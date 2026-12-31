@@ -31,6 +31,7 @@ GROUP_COUNT = 12
 # stem -> powód pozostawienia samodzielnego targetu. Tylko przypadki, których generator nie wykrywa sam:
 # stan procesu, wywołanie po nazwie (`--test <stem>`). Pliki z `crate::` wykrywa crate_root_reasons().
 MANUAL_STANDALONE = {
+    "building_card_web_vectors": "R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231: own target for the building card vectors (cargo test --test building_card_web_vectors)",
     "parity_suite": "CI uruchamia `cargo test --test parity_suite`; nazwa targetu bez zmian",
     "suite_guard": "strażnik rejestracji (K6); nie może być modułem grupy, która sprawdza",
     "p6_m07a_grow": "ustawia env CIV_RIVER_PROFILE i czyta/zeruje globalny profil rzek (stan procesu)",

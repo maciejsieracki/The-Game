@@ -29,6 +29,7 @@
 #![warn(missing_docs)]
 
 pub mod battle;
+pub mod building_card;
 pub mod city_panel;
 pub mod diplo_list;
 pub mod ids;
@@ -46,6 +47,10 @@ pub mod validate;
 pub use battle::{
     BattleFortDto, BattleGridDto, BattleSetupDto, BattleSide, BattleUnitSpawnDto, BattleViewDto,
     FortKind, TowerMaterial,
+};
+pub use building_card::{
+    validate_building_card_rules, BuildingCardInvalid, BuildingCardRulesDto, OrderedNumberListMap,
+    OrderedNumberMap, OrderedStringMap, GAP_CIV_BONUSY, KNOWN_BUILDING_CARD_GAPS,
 };
 pub use city_panel::{
     validate_city_panel, CityPanelDto, CityPanelInvalid, GAP_BUDYNKI_BUDOWA, GAP_KOLEJKA_PRODUKCJI,

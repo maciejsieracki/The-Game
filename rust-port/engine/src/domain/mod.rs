@@ -40,6 +40,7 @@ pub mod brake_power_improvements;
 pub mod brake_power_producers;
 pub mod brake_power_rest;
 pub mod brake_war_effects;
+pub mod building_card_view;
 pub mod building_costs;
 pub mod city_capture_apply;
 pub mod city_growth;

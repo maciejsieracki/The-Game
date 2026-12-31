@@ -38,6 +38,10 @@ name = "bridge_contract"
 path = "tests/bridge_contract.rs"
 
 [[test]]
+name = "building_card_web_vectors"
+path = "tests/building_card_web_vectors.rs"
+
+[[test]]
 name = "p4_1j_general_target_vectors"
 path = "tests/p4_1j_general_target_vectors.rs"
 

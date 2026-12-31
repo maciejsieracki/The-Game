@@ -32,6 +32,7 @@ Pomiar lokalny (operator R1, ta sama współdzielona maszyna; czasy wall obcią�
 | --- | --- |
 | `ai_turn` | wykryte: `crate::` w tests/ai_turn.rs wymaga korzenia crate'a tego pliku |
 | `bridge_contract` | CI i tests/bridge_contract.cjs uruchamiają `cargo test --test bridge_contract` (D5-38); nazwa targetu bez zmian |
+| `building_card_web_vectors` | R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231: own target for the building card vectors (cargo test --test building_card_web_vectors) |
 | `p4_1j_general_target_vectors` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `p4_1j_planned_march_bounds` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `p4_1j_planned_march_pin_vectors` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
