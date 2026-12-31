@@ -36,8 +36,8 @@ use super::panel_window::{
 use super::present::{WindowFrame, TEST_WINDOW_USAGES};
 use super::runtime::{
     handle_cmd, publish_guards, send_arrived, test_battle, test_move_anim, test_reload_world,
-    test_render, test_scene, test_scene_mut, test_siege, test_to_main, test_world, tick_frame,
-    LastEvents, LoopStats, World,
+    test_render, test_render_window, test_scene, test_scene_mut, test_siege, test_to_main,
+    test_world, tick_frame, LastEvents, LoopStats, World,
 };
 use super::scene::{initial_zoom_flags, SessionScene};
 use super::siege_end::{self, SiegeEndDesk};
@@ -524,6 +524,15 @@ impl Screen {
         }
     }
 
+    /// One redraw of `thread_main`: the size of the texture that goes to the
+    /// screen.
+    fn drawn_size(&mut self, w: &mut Window) -> (u32, u32) {
+        let out = (w.state.size(), &mut self.out);
+        test_render_window(&mut w.world, &self.ctx, out, &w.rig).expect("render");
+        let texture = self.out.texture().expect("a frame");
+        (texture.width(), texture.height())
+    }
+
     fn picture(&mut self, w: &mut Window, name: &str) -> RgbaImage {
         let size = w.state.size();
         let image = test_render(&mut w.world, &self.ctx, size, &mut self.out, &w.rig);
@@ -645,6 +654,72 @@ fn storm_with_a_catapult_runs_from_the_start_to_the_map() {
         k,
         BattleActionKindDto::Boulder { .. }
     )));
+}
+
+/// `renderer.setPixelRatio(window.devicePixelRatio)` in the constructor of the
+/// battle (`battleScene.ts:3414` @ `07d2fbd72`) and only `setSize` after it
+/// (`_syncRendererSize`, `:9296-9307`): the map under the battle does not
+/// matter, a new scale of the screen waits for the next battle.
+#[test]
+fn a_storm_over_a_distant_map_is_drawn_at_the_scale_of_the_screen() {
+    let Some(mut screen) = Screen::new() else {
+        return;
+    };
+    let mut w = Window::new(ram_and_towers());
+    w.main = MainWindow::Shows;
+    let page = |w: &mut Window, (width, height): (u32, u32), scale: f64| {
+        w.cmd(LoopCmd::Input(WindowInput::ScaleFactor { scale }));
+        w.cmd(LoopCmd::Resize { width, height });
+    };
+    page(&mut w, (480, 300), 1.5);
+    let far = w.rig.controller().expect("camera").dist_limits().1;
+    let at = json!({ "kind": "focusHex", "q": 5, "r": 5, "dist": far });
+    w.input_from(UI_WINDOW_LABEL, at);
+    let mut seen = Vec::new();
+    let mut check = |w: &mut Window, what: &'static str, want: (u32, u32)| {
+        seen.push((what, screen.drawn_size(w), want));
+    };
+    w.frame(16.0);
+    // 320 x 200 CSS px times `Math.max(0.75, 2 * 0.35)` (`zoomLod.ts:117-120`).
+    check(&mut w, "map before", (240, 150));
+    w.ui(START);
+    w.frame(16.0);
+    assert!(w.open());
+    check(&mut w, "first frame of the battle", (480, 300));
+    for _ in 0..30 {
+        w.frame(16.7);
+    }
+    check(&mut w, "battle", (480, 300));
+    page(&mut w, (450, 360), 1.5);
+    assert_eq!(w.frame(16.7), FramePlan::Redraw);
+    check(&mut w, "battle, other size", (450, 360));
+    // 225 x 180 CSS px, still times 1.5.
+    page(&mut w, (450, 360), 2.0);
+    assert_eq!(w.frame(16.7), FramePlan::Redraw);
+    check(&mut w, "battle, other scale", (337, 270));
+    page(&mut w, (480, 300), 1.5);
+    w.ui(EngineCommand::SkipSiegeBattle);
+    for _ in 0..40 {
+        w.frame(100.0);
+    }
+    assert!(w.open() && w.last_frame().finished);
+    check(&mut w, "end screen", (480, 300));
+    w.close_screen();
+    w.play_out();
+    check(&mut w, "map after", (240, 150));
+    // The next battle takes the scale the screen has when it opens.
+    page(&mut w, (480, 300), 2.0);
+    let next = super::battle::tests::setup(civ_view_model::BattleSide::Atk);
+    test_battle(&mut w.world).sync(Some(&next)).expect("battle");
+    w.frame(16.7);
+    // It opened at scale 2, though nothing was drawn yet.
+    page(&mut w, (160, 100), 1.0);
+    check(&mut w, "next battle", (320, 200));
+    for (what, got, want) in &seen {
+        eprintln!("| {what} | {got:?} | {want:?} |");
+    }
+    assert_eq!(w.errors, Vec::<String>::new());
+    assert!(seen.iter().all(|(_, got, want)| got == want), "{seen:?}");
 }
 
 /// `SkipSiegeBattle` of the UI in the middle, also while paused.
@@ -1264,9 +1339,17 @@ fn a_storm_closes_the_choice_city_or_unit() {
         w.world.publish_key_guards(&mut guards);
         for (key, code) in [("1", "Digit1"), ("2", "Digit2"), ("Escape", "Escape")] {
             let sent = json!({ "kind": "keyDown", "key": key, "code": code, "repeat": false });
-            let key = MapKey::from_payload(WINDOW_LABEL, &sent).expect("a key for main");
-            let to_main = |_: &str, key| Err(format!("{key:?} went to {UI_WINDOW_LABEL}"));
-            key.route(&guards, to_main).expect("kept");
+            let map_key = MapKey::from_payload(WINDOW_LABEL, &sent).expect("a key for main");
+            let mut told = None;
+            let to_main = |_: &str, key| {
+                told = Some(serde_json::to_value(key)?);
+                Ok::<_, serde_json::Error>(())
+            };
+            map_key.route(&guards, to_main).expect("routed");
+            // Escape alone leaves the window, for an overlay of `main`
+            // (`escapeOverlayStack.ts:59-66`).
+            let want = (key == "Escape").then(|| overlay_escape(false));
+            assert_eq!(told, want, "{key}");
             w.input(sent);
         }
         for key in ["v", "h", "p"] {
@@ -3131,10 +3214,11 @@ fn escape_of_the_city_panel_over_a_storm_does_not_change_the_minimap() {
                     w.input_from(UI_WINDOW_LABEL, json!({ "kind": "restoreFocus" }));
                     assert!(!w.rig.city_panel_open());
                 }
-                // Without the panel it stays in the window; one that found the
-                // panel closed after all comes back from `main`.
+                // Without the panel it goes on for the other overlays only
+                // (`escapeOverlayStack.ts:59-66`); one that found the panel
+                // closed after all comes back from `main`.
                 25 | 55 => {
-                    assert_eq!(w.key_on_map(&escape), None);
+                    assert_eq!(w.key_on_map(&escape), Some(overlay_escape(false)));
                     let back = json!({ "kind": "keyDown", "key": "Escape" });
                     w.input_from(UI_WINDOW_LABEL, back);
                 }
@@ -3163,6 +3247,85 @@ fn escape_of_the_city_panel_over_a_storm_does_not_change_the_minimap() {
     assert_ne!(alone.1[9], alone.1[30], "no drag");
     assert!(alone.0 == with_panel.0, "another minimap after Escape");
     assert!(alone.1 == with_panel.1, "another camera after Escape");
+}
+
+/// What `main` gets for Escape of the 3D window over a battle without the city
+/// panel.
+fn overlay_escape(repeat: bool) -> Value {
+    json!({ "key": "Escape", "code": "Escape", "repeat": repeat, "overlayOnly": true })
+}
+
+/// Escape over a storm without the city panel
+/// (R-CLAUDE-R3D-D2-BITWA-ESC-NAKLADKI-20261230): `main` gets it for its
+/// overlays only, also held, and the battle, its minimap and camera and the
+/// selection do not notice. After the battle it goes as on the map again.
+#[test]
+fn escape_over_a_storm_is_only_for_the_overlays_of_main() {
+    let escape = |repeat: bool| json!({ "kind": "keyDown", "key": "Escape", "code": "Escape", "repeat": repeat });
+    let play = |pressed: bool| {
+        let mut w = Window::new(catapult());
+        w.ui(START);
+        w.frame(16.7);
+        let battle = w.board()["battle"].clone();
+        let mut cameras = Vec::new();
+        for i in 0..40 {
+            let page = match i {
+                10 => Some(json!({ "do": "grab" })),
+                11..=20 => Some(json!({ "do": "drag", "dx": 0.1, "dy": f64::from(i) * -0.01 })),
+                30 => Some(json!({ "do": "pause" })),
+                _ => None,
+            };
+            if let Some(input) = page {
+                w.page(&battle, &input).expect("accepted");
+            }
+            // During the fight, in the drag and in the pause.
+            if pressed && matches!(i, 5 | 15 | 35) {
+                for repeat in [false, true] {
+                    assert_eq!(w.key_on_map(&escape(repeat)), Some(overlay_escape(repeat)));
+                }
+                assert_eq!(
+                    w.key_on_map(&json!({ "kind": "keyUp", "key": "Escape" })),
+                    None
+                );
+            }
+            w.frame(16.7);
+            cameras.push(w.active_camera());
+        }
+        assert_eq!(w.errors, Vec::<String>::new());
+        let selected = w
+            .engine
+            .lock()
+            .expect("lock")
+            .adapter()
+            .state()
+            .selected_unit_id;
+        assert_eq!(selected, Some(ANCHOR), "Escape reached the map");
+        let tempo = w.board()["tempo"].clone();
+        assert_eq!(
+            (&tempo["paused"], &tempo["speedIdx"]),
+            (&json!(true), &json!(0))
+        );
+        (w, cameras)
+    };
+    let ((alone, without), (mut pressed, with)) = (play(false), play(true));
+    assert_ne!(without[9], without[25], "no drag");
+    assert!(
+        alone.boards == pressed.boards,
+        "another minimap after Escape"
+    );
+    assert!(without == with, "another camera after Escape");
+
+    // Unpause, so that the storm can end.
+    let battle = pressed.board()["battle"].clone();
+    pressed
+        .page(&battle, &json!({ "do": "pause" }))
+        .expect("accepted");
+    pressed.play_to_the_end();
+    pressed.frame(16.0);
+    pressed.close_screen();
+    pressed.play_out();
+    let on_the_map = json!({ "key": "Escape", "code": "Escape", "repeat": false });
+    assert_eq!(pressed.key_on_map(&escape(false)), Some(on_the_map));
 }
 
 /// The page of the panels has inputs of its own now, but the interface state
