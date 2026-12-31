@@ -1,6 +1,6 @@
 /**
  * battlePanels/battleAudio.ts — procedural battle sound (no files) and the M key of the battle.
- * (R-CLAUDE-R3D-D2-BITWA-DZWIEKI-M-20261231, round 2.)
+ * (topic D2-81, round 2.)
  *
  * Port of the audio block of the web battle (`gra/src/battle/battleScene.ts` @07d2fbd72): `_onKeyMute` (`:10936`),
  * the toggles (`:10951-10965`), the gains (`:10975-10989`), `_ensureAudio` (`:10997`), the synthesis of the sounds
@@ -11,8 +11,9 @@
  * Every entry point is guarded: a missing AudioContext (no Web Audio, blocked autoplay) makes all calls silent
  * no-ops, as in the web. The context is injected, so tests can pass a fake that records the nodes.
  *
- * Not in this module: the events of the battle that call the sounds (the Rust side has no bridge to the page yet),
- * and the window that receives the M key. See the battle report of the topic for what is still missing.
+ * Not in this module: the battle events that call the sounds. They reach the page from the Rust side and are
+ * consumed by `controller/battleAudio.ts`, attached in `main.ts`, which owns the context lifecycle and the M key
+ * of the `main` window. The 3D window forwards its M key to `main` as a `mute` event.
  */
 
 /** Minimal shape of the Web Audio objects used here (the subset of the DOM types the synthesis touches). */

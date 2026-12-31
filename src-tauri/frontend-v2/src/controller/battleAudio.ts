@@ -1,6 +1,6 @@
 /**
  * controller/battleAudio.ts — battle sounds and the M key in `main`
- * (R-CLAUDE-R3D-D2-BITWA-DZWIEKI-M-20261231, round 3).
+ * (topic D2-81, round 3).
  *
  * The synthesis is `battlePanels/battleAudio.ts` (the audio block of the web battle, `battleScene.ts` @07d2fbd72).
  * The map window sends the sound calls of the battle and its M key as `EVENT_BATTLE_AUDIO` (`battle_audio.rs`);

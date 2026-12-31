@@ -1,4 +1,4 @@
-//! Battle sounds for `main` (R-CLAUDE-R3D-D2-BITWA-DZWIEKI-M-20261231, round 3).
+//! Battle sounds for `main` (topic D2-81, round 3).
 //!
 //! The web plays a battle sound where it makes the scene call (`gra/src/battle/battleScene.ts`
 //! @07d2fbd72, synthesized in `frontend-v2/src/battlePanels/battleAudio.ts`). The playback of the

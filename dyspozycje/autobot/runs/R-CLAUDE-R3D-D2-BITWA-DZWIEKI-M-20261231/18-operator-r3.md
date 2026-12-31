@@ -57,8 +57,8 @@ RÓŻNICE I BRAK ŹRÓDŁA (jawnie, nie zgadywano):
 BLOKADY (jawna lista):
 1. Wiersz 2 tabeli (przełączniki Muzyka/Efekty w zębatce i tekst HUD „Dzwiek: WYL (M)”): NIEZROBIONE. Moduł ma toggleSfx/toggleMusic, ale HUD i zębatka nie są przeniesione; poza GOAL rundy (GOAL mówi o M), ale to część web-owego UI dźwięku.
 2. Próbne scalenie (wypisane, bez fetch i bez zmian w gałęziach obcych):
-   - claude-wip/d2-klawisze-zapisu (4b056650c3; 8848e85f6e to obiekt typu tree, nie commit): KONFLIKT w src-tauri/frontend-v2/src/main.ts, sąsiedztwo attachCameraKeys (dopisek attachBattleAudio kontra blok saveKeys). Rozstrzygnięcie: zachować obie zmiany przy integracji; nie rozwiązywano w tej rundzie.
-   - origin/rust-port-wip/claude-d2-podpowiedzi-fc (ad0db33b46): scalenie czyste (kod 0).
+   - claude-wip/d2-klawisze-zapisu (tip 10ec7a763975; 8848e85f6e i ad0db33b46 to obiekty typu tree, nie commity): KONFLIKT w src-tauri/frontend-v2/src/main.ts, sąsiedztwo attachCameraKeys (dopisek attachBattleAudio kontra blok saveKeys). Rozstrzygnięcie: zachować obie zmiany przy integracji; nie rozwiązywano w tej rundzie.
+   - origin/rust-port-wip/claude-d2-podpowiedzi-fc (d050e5928c): scalenie czyste (kod 0).
 3. Commit atrybucji (konflikt do decyzji Final Control, jak w rundzie 2): dispatch i polecenie tej rundy wymagają stopki `Co-Authored-By: Claude <noreply@anthropic.com>`; obowiązująca reguła atrybucji sesji wymaga `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`. Zastosowano regułę sesji (Haiku 5.5) oraz `Claude-Session: https://claude.ai/code/session_01Eq7NKF583cberr2XoJAVvf`. Wymaga rozstrzygnięcia przez Final Control; zmiana stopki to amend, nie zmiana kodu.
 4. Bramki długie (gpu3d-lokalnie, frontend-v2-testy-node, bridge-contract-cjs, src-tauri-clippy) nie były uruchomione przez bramkę domyślną; pokryte zastępczo jak wyżej. Jeśli Final Control wymaga `--pelne`, należy je uruchomić osobno.
 5. Odsłuch: NIE_ZMIERZONO.

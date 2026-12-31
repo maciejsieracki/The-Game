@@ -1,4 +1,4 @@
-// R-CLAUDE-R3D-D2-BITWA-DZWIEKI-M-20261231 (round 3): the battle audio controller of `main` is run through its real code
+// topic D2-81 (round 3): the battle audio controller of `main` is run through its real code
 // (bundled from TypeScript with esbuild), with a fake transport that delivers the events of Rust and a fake AudioContext
 // that records every node. The gains (0.25 master, 0.05 bed) are the ones of the web battle (battleScene.ts @07d2fbd72,
 // `_applyAudioGains`, :10975).

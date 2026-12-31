@@ -1,4 +1,4 @@
-// R-CLAUDE-R3D-D2-BITWA-DZWIEKI-M-20261231 (round 2): the battle sound module is run through a fake AudioContext that
+// topic D2-81 (round 2): the battle sound module is run through a fake AudioContext that
 // records every node, parameter event and start/stop time. The module is bundled from its TypeScript source with esbuild.
 // Numbers checked here are the ones of the web battle (gra/src/battle/battleScene.ts @07d2fbd72), see the comments.
 import assert from 'node:assert/strict';
