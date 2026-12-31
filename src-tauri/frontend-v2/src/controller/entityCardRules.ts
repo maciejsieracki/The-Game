@@ -21,6 +21,9 @@ export type BuildingCardRulesProvider = (buildingId: string, state: BuildingCard
 export const MOCK_BUILDING_CARD_RULES: BuildingCardRulesDto = {
   yieldAtDisplayLevel: {},
   yieldScale: {},
+  zadowolenieAtDisplayLevel: null,
+  zadowolenieScale: [],
+  gaps: [],
   mnoznikRole: null,
   cumulativeMnoznik: 0,
   structuralDefenseLine: null,

@@ -1562,6 +1562,12 @@ export interface BuildingCardStateDto {
  * klucze `BuildingDef.baza` (`praca|pieniadz|zywnosc|nauka|kultura|zadowolenie|obrona`).
  */
 export interface BuildingCardRulesDto {
+  /** `buildingHappinessAtLevel(building, displayLevel)` (web `formatHappinessDetailValue`); `null` when the building gives no happiness. */
+  zadowolenieAtDisplayLevel: number | null;
+  /** `buildingHappinessAtLevel(building, l)` for l = 1..maksPoziom; empty = no scale (web `null`). */
+  zadowolenieScale: readonly number[];
+  /** Gap names of the answer (`GAP_*` from the engine); empty = every field computed. */
+  gaps: readonly string[];
   /** `buildingEffectAtLevel(baza, przyrost, displayLevel)` per klucz plonu. */
   yieldAtDisplayLevel: Readonly<Record<string, number>>;
   /** `buildingEffectAtLevel(baza, przyrost, l)` dla l = 1..maksPoziom (indeks l−1) per klucz plonu. */

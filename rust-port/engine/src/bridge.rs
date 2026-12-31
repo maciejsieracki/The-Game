@@ -11,8 +11,9 @@ pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattl
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
-    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, TurnEventsDto,
-    UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
+    validate_building_card_rules, BuildingCardRulesDto, CityPanelDto, DiploListDto, FieldPowerDto,
+    FieldPowerQueryDto, HexYieldDto, TurnEventsDto, UnitCardDto, UnitFieldPowerDto,
+    UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -189,6 +190,17 @@ pub enum EngineCommand {
     /// oraz pole `diploList`; bez `StateChanged`. Fotel: `fog_session().active_seat` (jak `GetCityPanel`). Luki w `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetDiploList,
+    /// R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231: building card values (web `buildingAdapter.ts` at pin `07d2fbd72`):
+    /// costs, upkeep, level effect, happiness, multiplier, structural defence. Difficulty and pace come from the session
+    /// (`state.params`); the display level, owner and `hasCity` come from the query. The answer is `State` (state unchanged)
+    /// plus the field `buildingCardRules`; no `StateChanged`. Gaps are listed in the answer's `gaps`.
+    /// Additive: `CONTRACT_VERSION` stays 1.
+    GetBuildingCardRules {
+        building_id: String,
+        display_level: u32,
+        has_city: bool,
+        owner_id: u64,
+    },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -861,6 +873,10 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `turnEvents`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplo_list: Option<DiploListDto>,
+    /// R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231: answer of [`EngineCommand::GetBuildingCardRules`] next to `result`
+    /// (`State`); a sibling field like `diploList`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub building_card_rules: Option<BuildingCardRulesDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -1106,6 +1122,21 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231: [`EngineCommand::GetBuildingCardRules`]: the unchanged state and the
+    /// card rules. Adapters without a game session reject it.
+    fn building_card_rules(
+        &mut self,
+        building_id: &str,
+        display_level: u32,
+        has_city: bool,
+        owner_id: u64,
+    ) -> Result<(EngineState, BuildingCardRulesDto), BridgeError> {
+        let _ = (building_id, display_level, has_city, owner_id);
+        Err(BridgeError::engine_rejected(
+            "get_building_card_rules: this adapter does not provide a game session",
+        ))
+    }
+
     /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: [`EngineCommand::GetUnitCard`]: the unchanged state and the
     /// unit card. Adapters without a game session reject it.
     fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
@@ -1286,6 +1317,43 @@ fn diplo_list_for_state(
         .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e}")))?;
     civ_view_model::validate_diplo_list(&dto)
         .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e:?}")))?;
+    Ok(dto)
+}
+
+/// R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231: answer of [`EngineCommand::GetBuildingCardRules`] (web
+/// `buildingAdapter.ts` @ `07d2fbd72`). The values are computed by the engine
+/// (`civ_engine::domain::building_card_view`), difficulty and pace from the session state; the answer is checked by
+/// `validate_building_card_rules` before it leaves. An unknown building is a rejection, not a zeroed card.
+fn building_card_rules_for_bridge(
+    state: &EngineState,
+    building_id: &str,
+    display_level: u32,
+    has_city: bool,
+    owner_id: u64,
+) -> Result<BuildingCardRulesDto, BridgeError> {
+    use civ_engine::domain::building_card_view::{
+        building_card_rules_for_state, BuildingCardError, BuildingCardQuery,
+    };
+    let owner_id = i64::try_from(owner_id).map_err(|_| {
+        BridgeError::engine_rejected("get_building_card_rules: owner id is out of range")
+    })?;
+    let dto = building_card_rules_for_state(
+        state,
+        BuildingCardQuery {
+            building_id,
+            display_level,
+            has_city,
+            owner_id,
+        },
+    )
+    .map_err(|e| match e {
+        BuildingCardError::UnknownBuilding(id) => {
+            BridgeError::engine_rejected(format!("get_building_card_rules: unknown building {id}"))
+        }
+        other => BridgeError::internal(format!("get_building_card_rules: {other}")),
+    })?;
+    validate_building_card_rules(&dto)
+        .map_err(|e| BridgeError::internal(format!("get_building_card_rules: {e}")))?;
     Ok(dto)
 }
 
@@ -1592,6 +1660,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    building_card_rules: None,
                 },
                 events: Vec::new(),
             });
@@ -1619,6 +1688,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    building_card_rules: None,
                 },
                 events: Vec::new(),
             });
@@ -1646,6 +1716,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    building_card_rules: None,
                 },
                 events: Vec::new(),
             });
@@ -1668,6 +1739,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    building_card_rules: None,
                 },
                 events: Vec::new(),
             });
@@ -1690,6 +1762,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    building_card_rules: None,
                 },
                 events: Vec::new(),
             });
@@ -1712,6 +1785,7 @@ where
                     city_panel: Some(city_panel),
                     turn_events: None,
                     diplo_list: None,
+                    building_card_rules: None,
                 },
                 events: Vec::new(),
             });
@@ -1734,6 +1808,41 @@ where
                     city_panel: None,
                     turn_events: Some(turn_events),
                     diplo_list: None,
+                    building_card_rules: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if let EngineCommand::GetBuildingCardRules {
+            building_id,
+            display_level,
+            has_city,
+            owner_id,
+        } = &command
+        {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, building_card_rules) = self.adapter.building_card_rules(
+                building_id,
+                *display_level,
+                *has_city,
+                *owner_id,
+            )?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
+                    building_card_rules: Some(building_card_rules),
                 },
                 events: Vec::new(),
             });
@@ -1756,6 +1865,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: Some(diplo_list),
+                    building_card_rules: None,
                 },
                 events: Vec::new(),
             });
@@ -1778,6 +1888,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    building_card_rules: None,
                 },
                 events: Vec::new(),
             });
@@ -1898,6 +2009,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    building_card_rules: None,
                 },
                 events: Vec::new(),
             });
@@ -1920,6 +2032,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    building_card_rules: None,
                 },
                 events: Vec::new(),
             });
@@ -1953,6 +2066,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    building_card_rules: None,
                 },
                 events,
             });
@@ -1989,6 +2103,7 @@ where
             city_panel: None,
             turn_events: None,
             diplo_list: None,
+            building_card_rules: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -2180,6 +2295,14 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetDiploList => {
                 self.diplo_list()?;
             }
+            EngineCommand::GetBuildingCardRules {
+                building_id,
+                display_level,
+                has_city,
+                owner_id,
+            } => {
+                self.building_card_rules(&building_id, display_level, has_city, owner_id)?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -2250,6 +2373,23 @@ impl EnginePort for CivEngineAdapter {
     fn diplo_list(&mut self) -> Result<(EngineState, DiploListDto), BridgeError> {
         let viewer = self.game.fog_session().active_seat;
         let dto = diplo_list_for_state(self.game.state(), viewer)?;
+        Ok((self.game.state().clone(), dto))
+    }
+
+    fn building_card_rules(
+        &mut self,
+        building_id: &str,
+        display_level: u32,
+        has_city: bool,
+        owner_id: u64,
+    ) -> Result<(EngineState, BuildingCardRulesDto), BridgeError> {
+        let dto = building_card_rules_for_bridge(
+            self.game.state(),
+            building_id,
+            display_level,
+            has_city,
+            owner_id,
+        )?;
         Ok((self.game.state().clone(), dto))
     }
 
@@ -2500,6 +2640,16 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetDiploList => {
                 return self.diplo_list().map(|(state, _)| state);
             }
+            EngineCommand::GetBuildingCardRules {
+                building_id,
+                display_level,
+                has_city,
+                owner_id,
+            } => {
+                return self
+                    .building_card_rules(&building_id, display_level, has_city, owner_id)
+                    .map(|(state, _)| state);
+            }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
             }
@@ -2575,6 +2725,34 @@ impl EnginePort for MockEngineAdapter {
         })?;
         let viewer = game.fog_session().active_seat;
         let dto = diplo_list_for_state(game.state(), viewer)?;
+        Ok((self.state.clone(), dto))
+    }
+
+    fn building_card_rules(
+        &mut self,
+        building_id: &str,
+        display_level: u32,
+        has_city: bool,
+        owner_id: u64,
+    ) -> Result<(EngineState, BuildingCardRulesDto), BridgeError> {
+        self.calls.push(EngineCommand::GetBuildingCardRules {
+            building_id: building_id.to_owned(),
+            display_level,
+            has_city,
+            owner_id,
+        });
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected(
+                "get_building_card_rules: mock adapter has no game session",
+            )
+        })?;
+        let dto = building_card_rules_for_bridge(
+            game.state(),
+            building_id,
+            display_level,
+            has_city,
+            owner_id,
+        )?;
         Ok((self.state.clone(), dto))
     }
 

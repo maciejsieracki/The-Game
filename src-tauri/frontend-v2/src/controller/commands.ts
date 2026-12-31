@@ -44,6 +44,7 @@ import type {
   DiploListBridgeDto as DiploListBridgeDtoT,
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
+import type { BuildingCardRulesDto } from '../viewmodel/types';
 export type {
   EngineBridgeResponse,
   EngineBridgeResult,
@@ -153,6 +154,8 @@ export interface BridgeResponse<S = unknown> {
   turnEvents?: TurnEventsBridgeDtoT;
   /** `GetDiploList` → `diplo_list: Option<DiploListDto>` (`skip_serializing_if`, więc opcjonalne). */
   diploList?: DiploListBridgeDtoT;
+  /** `GetBuildingCardRules` → `building_card_rules: Option<BuildingCardRulesDto>` (`skip_serializing_if`, so optional). */
+  buildingCardRules?: BuildingCardRulesDto;
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */

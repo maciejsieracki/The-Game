@@ -23,6 +23,7 @@
  * konsument to renderer Rust (`renderer/src/battle/playback.rs`), nie panele TS.
  */
 import type {
+  BuildingCardRulesDto,
   FieldPowerDto,
   HexCoord,
   MapViewDto,
@@ -116,6 +117,18 @@ export type EngineCommand =
    * Luki w `gaps`, nie zera.
    */
   | { kind: 'get_diplo_list' }
+  /**
+   * `GetBuildingCardRules { building_id, display_level, has_city, owner_id }` (R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231):
+   * building card values (web `buildingAdapter.ts` @ `07d2fbd72`). Difficulty and pace come from the engine's session. Answer:
+   * `State` (state unchanged) + `buildingCardRules`. An unknown building is an `engine_rejected` error, not zeros. Gaps are in `gaps`.
+   */
+  | {
+      kind: 'get_building_card_rules';
+      building_id: string;
+      display_level: number;
+      has_city: boolean;
+      owner_id: number;
+    }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -419,6 +432,11 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_diplo_list`.
    */
   diploList?: DiploListBridgeDto;
+  /**
+   * R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231: Rust `BridgeResponse.building_card_rules: Option<BuildingCardRulesDto>`
+   * (camelCase) → `?:`. Only the answer of `get_building_card_rules`.
+   */
+  buildingCardRules?: BuildingCardRulesDto;
 }
 
 // ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────
@@ -609,6 +627,26 @@ export function getUnitCard(unitId: number): Extract<EngineCommand, { kind: 'get
     throw new RangeError(`get_unit_card: unit_id musi być nieujemną liczbą całkowitą (u64), dostałem ${String(unitId)}`);
   }
   return { kind: 'get_unit_card', unit_id: unitId };
+}
+
+/**
+ * `GetBuildingCardRules` (R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231). `display_level` and `owner_id` must be
+ * non-negative integers within the serde range (`u32` and `u64`, safe for JS); fractions and negative values are rejected.
+ */
+export function getBuildingCardRules(input: {
+  buildingId: string;
+  displayLevel: number;
+  hasCity: boolean;
+  ownerId: number;
+}): Extract<EngineCommand, { kind: 'get_building_card_rules' }> {
+  const { buildingId, displayLevel, hasCity, ownerId } = input;
+  if (!Number.isSafeInteger(displayLevel) || displayLevel < 0 || displayLevel > 0xffff_ffff) {
+    throw new RangeError(`get_building_card_rules: display_level must be an integer (u32), got ${String(displayLevel)}`);
+  }
+  if (!Number.isSafeInteger(ownerId) || ownerId < 0) {
+    throw new RangeError(`get_building_card_rules: owner_id must be a non-negative integer (u64), got ${String(ownerId)}`);
+  }
+  return { kind: 'get_building_card_rules', building_id: buildingId, display_level: displayLevel, has_city: hasCity, owner_id: ownerId };
 }
 
 /**

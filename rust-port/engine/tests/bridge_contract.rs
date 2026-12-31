@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 34] = [
+const COMMAND_KINDS: [&str; 35] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -66,6 +66,7 @@ const COMMAND_KINDS: [&str; 34] = [
     "get_city_panel",
     "get_turn_events",
     "get_diplo_list",
+    "get_building_card_rules",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -106,6 +107,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetCityPanel { .. } => 31,
         EngineCommand::GetTurnEvents => 32,
         EngineCommand::GetDiploList => 33,
+        EngineCommand::GetBuildingCardRules { .. } => 34,
     }
 }
 
@@ -224,6 +226,12 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::GetCityPanel { city_id: 1 },
         EngineCommand::GetTurnEvents,
         EngineCommand::GetDiploList,
+        EngineCommand::GetBuildingCardRules {
+            building_id: "koszary".to_owned(),
+            display_level: 1,
+            has_city: true,
+            owner_id: 0,
+        },
     ]
 }
 
@@ -2263,5 +2271,81 @@ fn get_city_panel_rejects_an_unknown_city_without_a_state_change() {
         state_from(&after.response.result),
         state_from(&created.response.result),
         "state unchanged after a rejected query"
+    );
+}
+
+/// R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231: `get_building_card_rules` - wire shape of the command, the answer is the
+/// unchanged state plus the sibling field `buildingCardRules` (values of the engine, web `buildingAdapter.ts` @ pin).
+#[test]
+fn get_building_card_rules_dispatch_is_read_only_and_answers_the_rules() {
+    let command: EngineCommand = serde_json::from_str(
+        r#"{"kind":"get_building_card_rules","building_id":"koszary","display_level":1,"has_city":true,"owner_id":0}"#,
+    )
+    .expect("command from JSON");
+    assert_eq!(
+        command,
+        EngineCommand::GetBuildingCardRules {
+            building_id: "koszary".to_owned(),
+            display_level: 1,
+            has_city: true,
+            owner_id: 0,
+        }
+    );
+    assert_eq!(
+        serde_json::to_string(&command).expect("serializes"),
+        r#"{"kind":"get_building_card_rules","building_id":"koszary","display_level":1,"has_city":true,"owner_id":0}"#
+    );
+
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
+    let created = bridge
+        .handle(BridgeRequest::new(
+            "create",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("create_session");
+    let created_json = serde_json::to_value(&created.response).expect("json");
+    assert!(
+        created_json.get("buildingCardRules").is_none(),
+        "old responses unchanged"
+    );
+
+    let dispatch = bridge
+        .handle(BridgeRequest::new("bc", command.clone()))
+        .expect("get_building_card_rules");
+    assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
+    assert_eq!(
+        state_from(&dispatch.response.result),
+        state_from(&created.response.result),
+        "state unchanged"
+    );
+    let json = serde_json::to_value(&dispatch.response).expect("json");
+    // Barracks, level 1, city, pace "niski", difficulty "Normalny": values from the web vectors (`building_card_web_vectors.json`).
+    assert_eq!(json["buildingCardRules"]["workCost"], json!(50.0));
+    assert_eq!(json["buildingCardRules"]["upkeepGold"], json!(8.0));
+    assert_eq!(
+        json["buildingCardRules"]["stockCost"]["drewno"],
+        json!(160.0)
+    );
+    assert_eq!(json["buildingCardRules"]["mnoznikRole"], "parametry");
+    assert_eq!(json["buildingCardRules"]["gaps"], json!(["civBonusy"]));
+    assert!(json.get("fieldPower").is_none(), "only the sibling field");
+
+    assert!(bridge
+        .handle(BridgeRequest::new(
+            "bc-unknown",
+            EngineCommand::GetBuildingCardRules {
+                building_id: "nie_ma_takiego".to_owned(),
+                display_level: 1,
+                has_city: true,
+                owner_id: 0,
+            },
+        ))
+        .is_err());
+    let mut mock = EngineBridge::new(MockEngineAdapter::default());
+    assert!(
+        mock.handle(BridgeRequest::new("bc-mock", command)).is_err(),
+        "mock without a session rejects"
     );
 }
