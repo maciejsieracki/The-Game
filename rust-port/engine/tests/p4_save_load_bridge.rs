@@ -1176,7 +1176,7 @@ fn cialo_sesji_ignoruje_nieznane_klucze_a_zla_forma_znanego_pola_to_blad() {
 //
 // K1 scope for this topic (decision B, round 2): deposits, deposit era, villages, barbarians.
 // Out of K1 scope:
-// - auto-explore: engine gap, test `flaga_eksploracji_jednostki_przezywa_zapis` (#[ignore]).
+// - auto-explore: engine gap, test `unit_auto_explore_flag_survives_save` (#[ignore]).
 // - barbarian camps (web `meta.barbCamps` and `meta.clearedBarbCampHexes`, `gra/src/main.ts:37460-37467`,
 //   load `main.ts:46718-46735`): engine BLOCK, no round-trip test. In Rust `BarbCamp` exists only in
 //   `src/domain/barbarians.rs`; `spawn_camps` and `tick_camps` have no callers outside that file, and neither
@@ -1287,7 +1287,7 @@ fn zloza_era_zloz_wioski_i_barbarzynca_przezywaja_tury_zapisu() {
         po.units
             .iter()
             .any(|u| u.owner_id == PlayerId::new(BARBARZYNCY)),
-        "barbarzynca i jego jednostka"
+        "barbarian and its unit"
     );
     assert_eq!(
         save(&mut loaded),
@@ -1320,22 +1320,22 @@ fn zapis_sprzed_pol_mapy_laduje_sie_z_pustymi_polami() {
 /// The test stays red until the engine fix; run `cargo test -- --ignored`.
 #[test]
 #[ignore = "D5-155 BLOCK: PlayableUnit has no autoExplore field (web units[].autoExplore); fix: dept D6"]
-fn flaga_eksploracji_jednostki_przezywa_zapis() {
+fn unit_auto_explore_flag_survives_save() {
     let mut b = bridge_for(stan_mapy_sejw());
     let mut zapis = json_of(&save(&mut b));
     zapis["playable"]["state"]["units"]
         .as_array_mut()
-        .expect("jednostki")
+        .expect("units")
         .last_mut()
-        .expect("jednostka")["autoExplore"] = json!(true);
+        .expect("unit")["autoExplore"] = json!(true);
     let (mut loaded, _) = load_in_new_session(&zapis.to_string());
     let ponownie = json_of(&save(&mut loaded));
     assert_eq!(
         ponownie["playable"]["state"]["units"]
             .as_array()
-            .expect("jednostki")
+            .expect("units")
             .last()
-            .expect("jednostka")["autoExplore"],
+            .expect("unit")["autoExplore"],
         json!(true)
     );
 }
