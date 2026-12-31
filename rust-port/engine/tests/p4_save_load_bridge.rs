@@ -27,7 +27,7 @@ use civ_engine::domain::city_capture_apply::{
 };
 use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
 use civ_engine::domain::playable::{
-    PlayableCity, PlayableGame, PlayableMarchStopReason, PlayablePlacedWonder,
+    PlayableCity, PlayableGame, PlayableHexFeatures, PlayableMarchStopReason, PlayablePlacedWonder,
     PlayablePlannedMarch, PlayablePlayer, PlayableReplaceUnit, PlayableSaveError,
     PlayableSiegeMachineKind, PlayableState, PlayableTerrain, PlayableUnit, PlayableUnitKind,
 };
@@ -1169,4 +1169,164 @@ fn cialo_sesji_ignoruje_nieznane_klucze_a_zla_forma_znanego_pola_to_blad() {
     )
     .expect_err("zla forma znanego pola");
     assert!(err.message.contains("load_game:"), "{}", err.message);
+}
+
+// ---------------------------------------------------------------------------------------------
+// D5-155 SEJW-STAN-MAPY: zloza, era zloz, wioski i barbarzyncy przezywaja tury zapisu
+// ---------------------------------------------------------------------------------------------
+
+const BARBARZYNCY: u64 = 9000;
+
+fn pole_mapy(
+    pozycja: PositionDto,
+    zloze: Option<&str>,
+    era: Option<i32>,
+    wioska: bool,
+) -> PlayableHexFeatures {
+    PlayableHexFeatures {
+        position: pozycja,
+        river: false,
+        river_edges: Vec::new(),
+        village: wioska,
+        village_population: u32::from(wioska),
+        deposit: zloze.map(str::to_owned),
+        deposit_min_era: era,
+    }
+}
+
+/// Scenariusz D5-155: cztery heksy z polami mapy (zloze z era, zloze bez era, dwie wioski) i barbarzynca
+/// z jednostka. Pozycje z kafelkow fixture, zeby lezaly na mapie.
+fn stan_mapy_sejw() -> PlayableState {
+    let mut st = PlayableGame::new_with_fixture_map(StartGameParams::default())
+        .expect("gra")
+        .state()
+        .clone();
+    let pozycje: Vec<PositionDto> = st
+        .map
+        .tiles
+        .iter()
+        .map(|t| t.position)
+        .step_by(11)
+        .take(4)
+        .collect();
+    st.map.features.hexes = vec![
+        pole_mapy(pozycje[0], Some("zelazo"), Some(2), false),
+        pole_mapy(pozycje[1], Some("zloto"), None, false),
+        pole_mapy(pozycje[2], None, None, true),
+        pole_mapy(pozycje[3], Some("zloze"), Some(0), true),
+    ];
+    st.players.push(PlayablePlayer {
+        id: PlayerId::new(BARBARZYNCY),
+        name: "barbarzyncy".into(),
+        civilization: "barbarzyncy".into(),
+        is_human: false,
+    });
+    let p = pozycje[1];
+    add_unit(&mut st, 60, BARBARZYNCY, (p.x(), p.y()), "Wojownik");
+    st
+}
+
+fn trzy_tury(b: &mut EngineBridge<CivEngineAdapter>) {
+    for _ in 0..3 {
+        send(b, EngineCommand::AdvanceTurn).expect("tura");
+    }
+}
+
+#[test]
+fn zloza_era_zloz_wioski_i_barbarzynca_przezywaja_tury_zapisu() {
+    let st0 = stan_mapy_sejw();
+    let mut b = bridge_for(st0.clone());
+    trzy_tury(&mut b);
+    let przed = get_state(&mut b);
+    assert!(przed.turn > st0.turn, "po trzech turach gra idzie dalej");
+    assert_eq!(przed.map.features.hexes.len(), 4, "scenariusz ma pola mapy");
+
+    let text = save(&mut b);
+    let (mut loaded, d) = load_in_new_session(&text);
+    assert_eq!(
+        state_of(&d),
+        &expected_after_load(przed.clone()),
+        "stan po wczytaniu = stan przed zapisem"
+    );
+    let po = get_state(&mut loaded);
+    assert_eq!(po, expected_after_load(przed.clone()));
+
+    // Osobne asercje na niepustych danych, zeby wypadniecie jednej z czesci bylo widoczne.
+    let hexy = &po.map.features.hexes;
+    assert_eq!(
+        hexy.iter().filter(|h| h.deposit.is_some()).count(),
+        3,
+        "zloza"
+    );
+    assert!(
+        hexy.iter()
+            .any(|h| h.deposit.as_deref() == Some("zelazo") && h.deposit_min_era == Some(2)),
+        "era zloza"
+    );
+    assert!(
+        hexy.iter()
+            .any(|h| h.deposit.as_deref() == Some("zloto") && h.deposit_min_era.is_none()),
+        "zloze bez ery (null)"
+    );
+    assert_eq!(
+        hexy.iter()
+            .filter(|h| h.village && h.village_population == 1)
+            .count(),
+        2,
+        "wioski"
+    );
+    assert!(
+        po.units
+            .iter()
+            .any(|u| u.owner_id == PlayerId::new(BARBARZYNCY)),
+        "barbarzynca i jego jednostka"
+    );
+    assert_eq!(
+        save(&mut loaded),
+        text,
+        "zapis -> odczyt -> zapis jest punktem stalym"
+    );
+}
+
+#[test]
+fn zapis_sprzed_pol_mapy_laduje_sie_z_pustymi_polami() {
+    let mut b = bridge_for(stan_mapy_sejw());
+    trzy_tury(&mut b);
+    let przed = get_state(&mut b);
+    let mut zapis = json_of(&save(&mut b));
+    zapis["playable"]["state"]["map"]
+        .as_object_mut()
+        .expect("mapa w ciele playable")
+        .remove("features");
+    assert!(zapis["playable"]["state"]["map"].get("features").is_none());
+
+    let (_, d) = load_in_new_session(&zapis.to_string());
+    let mut oczekiwany = przed;
+    oczekiwany.map.features = Default::default();
+    assert_eq!(state_of(&d), &expected_after_load(oczekiwany));
+}
+
+/// Luka D5-155 (BLOCK, nie naprawiana w tym temacie): web zapisuje flage `autoExplore` w tablicy `units`
+/// (`main.ts:37241`-zapis tablicy `units.slice()`), a `PlayableUnit` nie ma tego pola, wiec przy zapisie
+/// znika. Test czerwony do czasu poprawki silnika; uruchom `cargo test -- --ignored`.
+#[test]
+#[ignore = "D5-155 BLOCK: PlayableUnit nie ma pola autoExplore (web units[].autoExplore)"]
+fn flaga_eksploracji_jednostki_przezywa_zapis() {
+    let mut b = bridge_for(stan_mapy_sejw());
+    let mut zapis = json_of(&save(&mut b));
+    zapis["playable"]["state"]["units"]
+        .as_array_mut()
+        .expect("jednostki")
+        .last_mut()
+        .expect("jednostka")["autoExplore"] = json!(true);
+    let (mut loaded, _) = load_in_new_session(&zapis.to_string());
+    let ponownie = json_of(&save(&mut loaded));
+    assert_eq!(
+        ponownie["playable"]["state"]["units"]
+            .as_array()
+            .expect("jednostki")
+            .last()
+            .expect("jednostka")["autoExplore"],
+        json!(true)
+    );
 }
