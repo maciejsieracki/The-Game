@@ -858,8 +858,9 @@ function checkHidpi(res: any, map: any, canvas: HTMLCanvasElement, sc: any, city
 // range of D3D11 (ANGLE, WebView2 and Chrome on Windows, the only bundle target
 // of the game) and of SwiftShader is 1..1, so such lines stay 1 buffer pixel
 // wide; Mesa llvmpipe (the high reference) honours the width and would draw
-// them `devicePixelRatio` wide. Held at 1 in the `hidpi_*` scenes only; at
-// pixel ratio 1 (every other scene) three.js asks for 1 itself.
+// them `devicePixelRatio` wide. Held at 1 in the `hidpi_*` scenes only: at
+// pixel ratio 1 three.js asks for 1 itself, the `zoom_*` scenes (`dpr` 2) draw
+// no lines and `labels_max` (pixel ratio 0.75) passes its 0.75 through.
 // Returns the largest width asked for.
 function holdLineWidth(): () => number {
   let asked = 1;
