@@ -635,6 +635,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 112. MARSZ-ATAK-NA-HEKS: marsz z atakiem z sąsiedniego heksu przesuwa atakującego na heks wroga; sprawdzić wobec web i poprawić 1:1
 113. ZAJECIE-MIASTA-LUKI-2: luki z tabeli K1 poz. 53 (wiersze 21-28): foundedByOwner, wonderGateOk w kolejce przy zdobyciu, naukaPool i Spichlerz w łupie stolicy, komunikat o zjednoczeniu miast-państw
 114. OBOZY-BARBARZYNCOW-PARYTET (z testów D5-152, claude-d5-obozy-fc@00a6fc2d8): tundra w porcie nieprzechodnia (barbarians.rs:76, web :781); inna kolejność wyboru heksu w pierścieniu 2 (port :481-505, web :1481); web zależy od kolejności wstawiania heksów mapy (sprawdzić na realnej mapie). 1:1 jak web; linie potwierdzić na pinie 07d2fbd72; obozy prowadzi też D4 (D6-8) — przed startem uzgodnić pliki  ➡ przekazane do D4 (D4-45), decyzja orkiestratora
+115. ZAKLADANIE-MIAST (od orkiestratora, odblokowuje D2-68): komenda mostu i reguła zakładania kolejnych miast 1:1 web main.ts:16451-16530 (pin 07d2fbd72); w bridge.rs tylko dodawać (D3 tam pracuje)
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
