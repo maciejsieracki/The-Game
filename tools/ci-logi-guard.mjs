@@ -11,6 +11,7 @@
 // ${{ runner.temp }}/test-logs/. The last step matters: a step after it could fail
 // without an upload.
 // Rule 3: the wrapper script exists and is executable (checked with --root).
+// Rule 4: in a job on a windows-* runner, a step that calls the wrapper sets shell: bash.
 //
 // Usage: node tools/ci-logi-guard.mjs [--root <repo dir>]
 // Exit: 0 = no violation, 1 = violation, 2 = configuration or IO error.
@@ -23,10 +24,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const WRAPPER = '.github/scripts/run-logged.sh';
 export const UPLOAD_SHA = 'actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f';
+// Explicit exceptions (the whole file is exempt; scope decision for the owner, see the D5 report):
+// - rust-renderer.yml:160 runs cargo test unwrapped (tee to $RUNNER_TEMP/gpu-tests.log); that log
+//   is NOT uploaded on failure. rust-renderer.yml:519 upload is if: always() and covers web-compare only.
+// - tools-testy.yml:99 and :167 write their own per-file logs and print failing output themselves.
+// - tauri-gpu3d.yml tees its GPU log to $RUNNER_TEMP and uploads it from a failure()-only step of job gpu3d.
 export const EXEMPT_FILES = new Map([
-  ['rust-renderer.yml', 'tees its own GPU log to $RUNNER_TEMP; uploaded by if: always() steps'],
+  ['rust-renderer.yml', 'exempt: rust-renderer.yml:160 unwrapped cargo test (log not uploaded); :519 upload if: always() is web-compare only'],
   ['tauri-gpu3d.yml', 'tees its own GPU log to $RUNNER_TEMP; uploaded by a failure()-only step of job gpu3d'],
-  ['tools-testy.yml', 'writes a log per tools test file and prints the failing output itself'],
+  ['tools-testy.yml', 'exempt: :99 and :167 write their own per-file logs and print failing output themselves'],
 ]);
 
 const JOB_HEADER = /^  ([A-Za-z0-9_.-]+):\s*$/;
@@ -96,6 +102,17 @@ export function findViolations(workflows) {
       if (!wrapped || exempt) continue;
       const steps = stepsOf(job);
       const last = steps.at(-1) ?? [];
+      // Rule 4: on a windows-* runner the default shell is pwsh, which does not run the .sh wrapper;
+      // a step that calls the wrapper must set shell: bash itself.
+      const windows = job.lines.some((l) => /^    runs-on:\s*windows-/.test(l.text));
+      if (windows) {
+        for (const step of steps) {
+          const body = step.map((l) => l.text).join('\n');
+          if (body.includes(WRAPPER.split('/').pop()) && !/^\s*shell:\s*bash\s*$/m.test(body)) {
+            violations.push(`${file}:${step[0].no}: job ${job.id} runs on windows and its run-logged.sh step has no shell: bash`);
+          }
+        }
+      }
       const uploadIndex = steps.findIndex((step) => {
         const body = step.map((l) => l.text).join('\n');
         return body.includes(UPLOAD_SHA) && /if:\s*failure\(\)/.test(body) && UPLOAD_PATH.test(body);

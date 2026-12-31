@@ -104,6 +104,23 @@ test('a wrapped job with the upload as its last step passes', () => {
   assert.deepEqual(findViolations(fixture(head(WRAPPED) + UPLOAD)), []);
 });
 
+const winHead = (run) => head(run).replace('runs-on: ubuntu-latest', 'runs-on: windows-latest');
+const WRAPPED_BASH = '        shell: bash\n        run: bash ../../.github/scripts/run-logged.sh tests cargo test --locked\n';
+
+test('a windows job wrapped step without shell: bash is a violation', () => {
+  const v = findViolations(fixture(winHead(WRAPPED) + UPLOAD));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /runs on windows .* no shell: bash/);
+});
+
+test('a windows job wrapped step with shell: bash and the upload last passes', () => {
+  assert.deepEqual(findViolations(fixture(winHead(WRAPPED_BASH) + UPLOAD)), []);
+});
+
+test('the shell rule does not apply to a linux job', () => {
+  assert.deepEqual(findViolations(fixture(head(WRAPPED) + UPLOAD)), []);
+});
+
 test('--no-run compile steps and comments are not test commands', () => {
   const body = head('        run: cargo test --locked --no-run\n          # cargo test is described here\n');
   assert.deepEqual(findViolations(fixture(body)), []);

@@ -8,7 +8,9 @@
 # (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231).
 #
 # Exit: the status of COMMAND; 2 for a usage or name error.
-set -u
+# The status is taken from PIPESTATUS[0] (COMMAND), not from tee; pipefail is set too,
+# so a failing pipeline is never reported as success by accident.
+set -uo pipefail
 
 if [ "$#" -lt 2 ]; then
   echo "usage: run-logged.sh NAME COMMAND [ARGS...]" >&2
