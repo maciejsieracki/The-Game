@@ -38,3 +38,7 @@ Instalacja pinowanego Playwright/Chromium w CI jest dozwolona (tak już robią f
 
 ## DOPISEK 2026-12-31, RUNDA 3 (odpowiedzi działu; brak lokalnej przeglądarki NIE jest powodem BLOCK)
 (a) Tak: w jobie CI wolno użyć sudo i dowiązań /opt. (b) Pin płytkim fetch SHA jak w poz. 83; receptury BROWSER w tools/fixtures-repro.mjs. (c) Zmiana ma być gotowa do pierwszego przebiegu CI; uruchomi go dział po wypchnięciu i na jego podstawie wpisze wyłączenia. Napisz kod i krok workflow; lokalnie sprawdź to, co się da bez Chromium 141 (budowanie układów scratch, komendy, testy z podstawionym programem w miejsce przeglądarki, actionlint). Możesz orientacyjnie użyć dostępnej przeglądarki w scratch, oznaczając wynik jako nie-dowód. Status PASS-WITH-NOTES z listą tego, co potwierdzi dopiero CI.
+
+## DOPISEK 2026-12-31, RUNDA 4 (decyzje działu i zawężony zakres)
+(a) Wiersze z wersjami node/chromium maskuj jawną listą (plik i pole), jak w poz. 83; MANIFEST porównuj po maskowaniu. (b) Porównanie rekurencyjne (ref/ też), zbiór plików równy. (c) Piny edb8fb56 i 86d510c66 pobieraj płytkim git fetch --depth=1 w jobie, tak jak receptury REPIN; bez zmian web-pins.tsv. (d) Generator bez receptury zostaje z powodem „niepilnowany” i NIE daje kodu 2: job ma być zielony dla tych, które mają recepturę.
+Zakres tej rundy: receptury dla 5 jednoplikowych: labels, raster, text, textmix, image (gen.mjs), z testem na podstawionej przeglądarce/skrypcie i mutacją. Pozostałe 7 spisz jako otwarte. To nie może być BLOCK: brak Chromium 141 lokalnie jest znany.
