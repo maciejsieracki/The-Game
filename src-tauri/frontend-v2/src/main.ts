@@ -24,6 +24,11 @@ import type { FirstCityState } from './controller/foundFirstCity.ts';
 import { attachCameraKeys } from './controller/cameraKeys.ts';
 import { attachGameKeys, createEndTurn, listenMapKeys } from './controller/mapWindowKeys.ts';
 import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts';
+import type { LoadOutcome } from './controller/saveLoad.ts';
+import { createSaveKeys } from './controller/saveKeys.ts';
+import { createTauriSaveSlotsService } from './controller/saveSlots.ts';
+import { showHintMessage } from './controller/hintToast.ts';
+import { hideSaveLoadDialog } from './ui/saveLoadDialog';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
 import type { RivalsState } from './ui/rivalsPanel.ts';
@@ -35,7 +40,7 @@ import { createCityPanelHost } from './controller/cityPanelHost.ts';
 import { createCityPick } from './controller/cityPick.ts';
 import { listenMapPress } from './controller/mapPress.ts';
 import { createSiegeEnd } from './controller/siegeEnd.ts';
-import { createMapStateRefresh, listenUnitArrived } from './controller/mapStateEvents.ts';
+import { createMapStateRefresh, listenMinimapView, listenUnitArrived } from './controller/mapStateEvents.ts';
 import { createMapUi } from './controller/mapUiState.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
@@ -52,7 +57,7 @@ type SessionState = FirstCityState & RivalsState & {
   selectedUnitId?: number | null;
   // R-CLAUDE-KATALOG-PAYLOAD-B: odpowiedz State nie niesie `tiles` (mapa idzie przez render_session), tylko `tileCount`.
   map?: { width?: unknown; height?: unknown; tileCount?: unknown };
-  params?: { civId?: unknown; civName?: unknown; unsupportedFeatures?: unknown };
+  params?: { civId?: unknown; civName?: unknown; unsupportedFeatures?: unknown; mapSize?: unknown; difficulty?: unknown };
 };
 
 
@@ -339,17 +344,39 @@ async function boot(): Promise<void> {
     diploList,
     cityList,
   });
+  // The frame on the minimap follows the camera of the 3D window.
+  listenMinimapView(tauriTransport, (view) => focusPanels.cameraView(view));
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
   let nextStartAttempt = 0;
   let latestStartAttempt = 0;
   let activeGeneration = 0;
   let activeAttempt = 0;
-  // Pan keys of the 3D camera while this window has the focus; not on the start screen, in the wizard or in the 2D view.
   const is3dGame = () => activeGeneration > 0 && mapViewToggle.status().view === '3d';
-  attachCameraKeys(tauriTransport, is3dGame);
-  // Escape and N of the game; the same keys and Space pressed in the 3D window.
+  /** Re-reads the save buttons of the session view on the screen. */
+  let redrawSaveButtons = (): void => {};
+  // Ctrl or Meta with S and L: quick save and the list of saves.
+  const saveKeys = createSaveKeys<SessionState>({
+    actions: saveLoad,
+    slots: createTauriSaveSlotsService(tauriTransport),
+    sessionGeneration: () => activeGeneration,
+    showLoaded: (outcome) => showLoaded(outcome),
+    lastSaveChanged: () => redrawSaveButtons(),
+    mapWindow: {
+      bringMainForward: () => { tauriTransport.invoke<void>('gpu3d_input', { input: { kind: 'loadListShown' } }).catch(() => {}); },
+      focus: () => { if (is3dGame()) mapViewClient.focus3d().catch(() => {}); },
+    },
+    t,
+    tryT,
+    hint: showHintMessage,
+  });
+  // Pan keys of the 3D camera while this window has the focus; not on the start screen, in the wizard or in the 2D view.
+  // The list of saves follows the battle signal too.
+  attachCameraKeys(tauriTransport, is3dGame, (open) => saveKeys.battleChanged(open));
+  // Escape, N and the save keys of the game; the same keys and Space pressed in the 3D window.
   attachGameKeys({
+    quickSave: () => { void saveKeys.quickSave(); },
+    openLoadList: (fromMap) => { void saveKeys.openLoadList(fromMap); },
     dismissSelection: () => {
       if (siegeEnd.active) return; // `isBattleSceneOpen`
       // Pressed before the choice is on the screen; later the window itself takes Escape.
@@ -530,24 +557,12 @@ async function boot(): Promise<void> {
     const saveLoadPanel = renderSaveLoadPanel<SessionState>(document, {
       actions: saveLoad,
       t,
-      registerRedraw: (draw) => { redraws.push(draw); },
-      isCurrent: () => attempt === latestStartAttempt,
-      onLoaded: (outcome) => {
-        // Wczytanie zastępuje sesję: nowa generacja, nowa „próba” (unieważnia wyniki starej sesji).
-        const loadAttempt = ++nextStartAttempt;
-        latestStartAttempt = loadAttempt;
-        if (!shouldPresentRenderResult(loadAttempt, latestStartAttempt, outcome.sessionGeneration, outcome.rendered)) return;
-        activeGeneration = outcome.sessionGeneration;
-        activeAttempt = loadAttempt;
-        mapUi.newSession(activeGeneration); // `prepareSessionForLoad`, `:9792`
-        cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
-        cityAttack.close(); // `prepareSessionForLoad`, `:9790`
-        cityPanelHost.close(false); // `:9704`
-        diploList.drop();
-        cityList.drop();
-        siegeEnd.drop();
-        presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
+      registerRedraw: (draw) => {
+        redraws.push(draw);
+        redrawSaveButtons = draw;
       },
+      isCurrent: () => attempt === latestStartAttempt,
+      onLoaded: (outcome) => { showLoaded(outcome); },
     });
     result.append(saveLoadPanel);
     redraws.push(() => {
@@ -667,6 +682,27 @@ async function boot(): Promise<void> {
     cityList.refresh();
   };
 
+  /** A loaded game takes the place of the shown one (web `loadGameFromSlot`), also from the start screen. */
+  const showLoaded = (outcome: LoadOutcome<SessionState>): boolean => {
+    // Wczytanie zastępuje sesję: nowa generacja, nowa „próba” (unieważnia wyniki starej sesji).
+    const loadAttempt = ++nextStartAttempt;
+    latestStartAttempt = loadAttempt;
+    if (!shouldPresentRenderResult(loadAttempt, latestStartAttempt, outcome.sessionGeneration, outcome.rendered)) return false;
+    activeGeneration = outcome.sessionGeneration;
+    activeAttempt = loadAttempt;
+    mapUi.newSession(activeGeneration); // `prepareSessionForLoad`, `:9792`
+    hideSaveLoadDialog(); // `:9702`
+    closeWizard(); // `hideNewGameFlow`, `:9703`
+    cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
+    cityAttack.close(); // `prepareSessionForLoad`, `:9790`
+    cityPanelHost.close(false); // `:9704`
+    diploList.drop();
+    cityList.drop();
+    siegeEnd.drop();
+    presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
+    return true;
+  };
+
   /** Closes the wizard. A failing `hideNewGameFlow` leaves the overlay visible, so it is hidden directly. */
   const closeWizard = () => {
     const open = flow;
@@ -766,6 +802,7 @@ async function boot(): Promise<void> {
             diploList.drop();
             cityList.drop();
             siegeEnd.drop();
+            hideSaveLoadDialog();
             closeWizard();
             presentSession(state, rendered);
           } catch (error) {

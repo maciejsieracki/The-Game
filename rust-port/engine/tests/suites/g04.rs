@@ -7,10 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_8i_pick.rs"]
-mod p6_8i_pick;
-#[path = "../p6_8i_relief.rs"]
-mod p6_8i_relief;
 #[path = "../p6_8j_guards.rs"]
 mod p6_8j_guards;
 #[path = "../p6_8j_order.rs"]
@@ -37,6 +33,12 @@ mod p6_adv_q6_wire;
 mod p6_ai_peace_city_offer;
 #[path = "../p6_aipeace_balans.rs"]
 mod p6_aipeace_balans;
+#[path = "../p6_badania_gracza.rs"]
+mod p6_badania_gracza;
+#[path = "../p6_badania_gracza_bridge.rs"]
+mod p6_badania_gracza_bridge;
+#[path = "../p6_badania_gracza_replay.rs"]
+mod p6_badania_gracza_replay;
 #[path = "../p6_battle_setup.rs"]
 mod p6_battle_setup;
 #[path = "../p6_battle_setup_units.rs"]
@@ -67,6 +69,8 @@ mod p6_cred_wojna_vectors_r2;
 mod p6_credibility;
 #[path = "../p6_d4_civ_capacity.rs"]
 mod p6_d4_civ_capacity;
+#[path = "../p6_d4_civ_pm_count.rs"]
+mod p6_d4_civ_pm_count;
 #[path = "../p6_d4_cluster_center_branches.rs"]
 mod p6_d4_cluster_center_branches;
 #[path = "../p6_d4_gen_progress.rs"]
@@ -91,6 +95,8 @@ mod p6_d4_rival_distance;
 mod p6_d4_start_city_names;
 #[path = "../p6_d4_start_hex.rs"]
 mod p6_d4_start_hex;
+#[path = "../p6_d4_start_variants.rs"]
+mod p6_d4_start_variants;
 #[path = "../p6_dyplo_multiwar2_balance.rs"]
 mod p6_dyplo_multiwar2_balance;
 #[path = "../p6_dyplo_multiwar2_eraign.rs"]
@@ -103,7 +109,3 @@ mod p6_dyplo_multiwar2_peace_helpers;
 mod p6_dyplo_multiwar2_tick;
 #[path = "../p6_dyplo_multiwar_gates.rs"]
 mod p6_dyplo_multiwar_gates;
-#[path = "../p6_dyplo_multiwar_interciv.rs"]
-mod p6_dyplo_multiwar_interciv;
-#[path = "../p6_dyplo_multiwar_peace.rs"]
-mod p6_dyplo_multiwar_peace;

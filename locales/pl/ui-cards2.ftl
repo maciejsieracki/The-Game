@@ -115,6 +115,7 @@ tar-wymagania = Wymagania
 tar-spelnione = spełnione
 tar-koszt-nauki = Koszt nauki
 tar-epoka = Epoka
+tar-epoka-podtytul = Epoka
 tar-poziom = Poziom
 tar-surowiec-wymog-badania = Surowiec (wymóg badania)
 tar-charakterystyka = Charakterystyka

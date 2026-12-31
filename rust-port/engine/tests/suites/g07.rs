@@ -107,3 +107,5 @@ mod p6_m15_roads;
 mod p6_m16_divergence;
 #[path = "../p6_m16_doc.rs"]
 mod p6_m16_doc;
+#[path = "../p6_m16_gallery.rs"]
+mod p6_m16_gallery;

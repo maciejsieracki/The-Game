@@ -68,8 +68,8 @@ function quiet(fn) {
 test('the repository workflows pass the rule and contain the guarded test steps', () => {
   const r = runOnRepo(REPO);
   assert.deepEqual(r.violations, []);
-  // rust-renderer linux 3, rust-engine linux 4, windows 3, civ-i18n 1.
-  assert.ok(r.guarded >= 11, `guarded test steps: ${r.guarded}`);
+  // rust-renderer linux 2 (lavapipe install, gpu tests), rust-engine linux 4, windows 3, civ-i18n 1.
+  assert.ok(r.guarded >= 10, `guarded test steps: ${r.guarded}`);
 });
 
 test('mutation: removing the if of the gpu test step turns the guard red', () => {
@@ -81,30 +81,69 @@ test('mutation: removing the if of the gpu test step turns the guard red', () =>
   assert.match(v[0].problem, /no 'if:'/);
 });
 
-test('mutation: dropping the outcome check of the lavapipe step turns the guard red', () => {
+const GPU_STEP_IF = "if: (success() || failure()) && steps.rust.outcome == 'success'\n        run: |\n          set -eo pipefail";
+
+test('mutation: dropping the outcome check of the gpu test step turns the guard red', () => {
   const original = readFileSync(RENDERER, 'utf8');
-  const text = original.replace(
-    "if: (success() || failure()) && steps.lavapipe.outcome == 'success'",
-    'if: success() || failure()',
-  );
+  const text = original.replace(GPU_STEP_IF, "if: success() || failure()\n        run: |\n          set -eo pipefail");
   assert.notEqual(text, original, 'mutation did not apply');
   const v = violationsOf(text);
   assert.equal(v.length, 1);
+  assert.match(v[0].step, /^Tests \(feature gpu/);
   assert.match(v[0].problem, /lacks steps\.<id>\.outcome/);
 });
 
-test('mutation: always() in the condition of the cpu test step turns the guard red', () => {
+test('mutation: always() in the condition of the gpu test step turns the guard red', () => {
   const original = readFileSync(RENDERER, 'utf8');
-  const text = original.replace(
-    `if: ${GUARDED}\n        run: cargo test --locked --all-targets`,
-    "if: always() && steps.rust.outcome == 'success'\n        run: cargo test --locked --all-targets",
-  );
+  const text = original.replace(GPU_STEP_IF, "if: always() && steps.rust.outcome == 'success'\n        run: |\n          set -eo pipefail");
   assert.notEqual(text, original, 'mutation did not apply');
   const v = violationsOf(text);
   // The condition also loses success() || failure(), so two findings are expected.
   assert.ok(v.length >= 1);
-  assert.ok(v.every((x) => /^Tests \(CPU only\)/.test(x.step)));
+  assert.ok(v.every((x) => /^Tests \(feature gpu/.test(x.step)));
   assert.ok(v.some((x) => /always\(\)/.test(x.problem)));
+});
+
+// Topic R-CLAUDE-D5-CI-RENDERER-TESTY-DWA-RAZY-20261230: the linux job runs the tests once,
+// as the feature gpu build of all targets (no separate CPU-only test step). The clippy
+// steps keep the build without the gpu feature checked.
+function linuxJob(text) {
+  const start = text.indexOf('\n  linux:\n');
+  const end = text.indexOf('\n  msrv:\n');
+  assert.ok(start >= 0 && end > start, 'linux job not found in rust-renderer.yml');
+  return text.slice(start, end);
+}
+
+function linuxTestRuns(text) {
+  return linuxJob(text)
+    .split('\n')
+    .filter((l) => /\bcargo\s+test\b/.test(l) && !/^\s*#/.test(l));
+}
+
+test('linux job runs the tests once: the feature gpu build of all targets', () => {
+  const runs = linuxTestRuns(readFileSync(RENDERER, 'utf8'));
+  assert.equal(runs.length, 1, runs.join('\n'));
+  assert.match(runs[0], /cargo test --locked --all-targets --features gpu\b/);
+});
+
+test('mutation: removing the gpu test step turns the linux job check red', () => {
+  const original = readFileSync(RENDERER, 'utf8');
+  const start = original.indexOf('      - name: Tests (feature gpu');
+  const end = original.indexOf('\n  msrv:\n');
+  assert.ok(start > 0 && end > start, 'mutation did not apply');
+  const text = original.slice(0, start) + original.slice(end + 1);
+  assert.equal(linuxTestRuns(text).length, 0);
+});
+
+test('mutation: dropping --all-targets from the gpu test run turns the linux job check red', () => {
+  // The first occurrence is in the linux job (it is defined before msrv).
+  const original = readFileSync(RENDERER, 'utf8');
+  const text = original.replace(
+    'cargo test --locked --all-targets --features gpu --no-fail-fast',
+    'cargo test --locked --features gpu --no-fail-fast',
+  );
+  assert.notEqual(text, original, 'mutation did not apply');
+  assert.doesNotMatch(linuxTestRuns(text)[0] ?? '', /--all-targets --features gpu\b/);
 });
 
 test('a test step after red fmt with the full condition passes', () => {

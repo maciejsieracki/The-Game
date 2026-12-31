@@ -411,7 +411,7 @@ fn is_city_state_owner(state: &PlayableState, owner: PlayerId) -> bool {
 /// DECISION (luka calego portu): `advance_turn` nie symuluje ekonomii miast (brak liczenia produkcji/nauki
 /// miast), wiec dochod Nauki z miast jest tu 0.0. Pula AI rosnie wylacznie o premie trudnosci. Wstrzykniecie
 /// dochodu to parametr [`bank_ai_science`] (testy i przyszla ekonomia miast).
-pub fn ai_city_economy_science(_state: &PlayableState, _owner: PlayerId) -> f64 {
+pub fn city_economy_science(_state: &PlayableState, _owner: PlayerId) -> f64 {
     0.0
 }
 
@@ -540,7 +540,7 @@ pub fn run_ai_research_selection(state: &mut PlayableState, owners: &[PlayerId])
         } else {
             difficulty_science_bonus(level)
         };
-        let income = ai_city_economy_science(state, *owner) + bonus;
+        let income = city_economy_science(state, *owner) + bonus;
         bank_ai_science(state, *owner, income);
         let gate = empire_gate_for_owner(state, *owner);
         let ctx = owner_context(state, rules, techs, &gate, *owner);
