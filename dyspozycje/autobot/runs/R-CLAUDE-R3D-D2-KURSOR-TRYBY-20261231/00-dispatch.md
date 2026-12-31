@@ -62,3 +62,6 @@ Po D1-26 (claude-d1-okno-lista-fc@918de8e55, info D1 dot. D2-49): lista okna trz
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-kursor-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/10
+Pozycja 11 wymaga kursorów wg trybu (ruch, atak, budowa), więc zakaz z rundy 1 „BRAK W PORCIE, nie buduj” NIE dotyczy samych kursorów. Wdróż: miecz, domek, spinacz, ruch — wpiąć istniejący src-tauri/frontend-v2/src/ui/mapUnitCursor.ts (albo ten sam obrazek jako kursor okna map3d), z akcją pod kursorem liczoną w src-tauri z danych, które sesja już ma (web main.ts:32276-32344). Nie budujesz samych akcji (atak, wejście do miasta), tylko kursor. Czego z danych sesji nie da się policzyć bez rust-port, oznacz BRAK z powodem. Kursory bitwy polowej poza zakresem. To nie wymaga decyzji właściciela.
