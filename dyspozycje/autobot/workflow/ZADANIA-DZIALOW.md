@@ -187,7 +187,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 
 **MODEL: pozycje 1–19 OPUS, effort LOW (praca 3D); pozycja 20 (raport obozów) HAIKU, effort HIGH.**
 1. HIDE-DECOR-ULEPSZENIA — (już przydzielone). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r2 -fc rust-port-wip/claude-d3-hidedecor-ulepszenia-r2-fc@6fb9960e9 (zastępuje a00dc6464), na wip 2bd7c4077
-2. ULEPSZENIA-BUDOWA-DTO — [OPUS/low] stan budowy ulepszeń (postęp, typ) w DTO jak web. ⛔ BLOK: FC r2 DECISION_REQUIRED (9 wierszy w rust-port/renderer poza allowlistą), czeka na orkiestratora; kod a40bdb56d, bramki zielone
+2. ULEPSZENIA-BUDOWA-DTO — [OPUS/low] stan budowy ulepszeń (postęp, typ) w DTO jak web. ✅ ZROBIONE 2026-12-31 FC r2 (wiersze w rendererze dopuszczone przez orkiestratora) -fc rust-port-wip/claude-d3-ulepszenia-budowa-fc@9600c4140; wejdzie wspólną gałęzią
 3. BITWA-DTO — akcje/klatki walki w odpowiedzi silnika dla okna bitwy (dane jak web battle). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r3 -fc rust-port-wip/claude-d3-bitwa-dto-fc@c289b8786, na wip 2bd7c4077
 4. RUCH-SCIEZKA-SPRAWDZENIE — po integracji RUCH-SCIEZKA z sesji głównej: kontrakt movePath w bridge_contract i dekoderze frontu. ✅ ZROBIONE 2026-12-23 FC PASS -fc rust-port-wip/claude-d3-ruch-sciezka-fc@cfef76c38, na wip 552b823b9
 5. BUNT-OBLEZENIE-SILNIK — bunt/oblężenie wywołane przez silnik (nie wstrzyknięte w DTO) w teście render. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (oblężenie z silnika dowiedzione; buntu żywa sesja nie liczy → D6) -fc rust-port-wip/claude-d3-bunt-oblezenie-fc@66fc70f54, na wip 95be9dc09
