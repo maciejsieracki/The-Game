@@ -73,8 +73,12 @@ pub struct HexTooltipDto {
     /// Keys of the improvements on the hex (web `builtImprovementKeys`, `hexContextTooltip.ts:248-250`, which
     /// returns `improvementKeysForHex(hex)` in full).
     pub built_improvement_keys: Vec<String>,
-    /// The yields of the hex with the breakdown and the resource production (web tile panel, `hexContextTooltip.ts`
-    /// `fullTileYield` / `yieldParts`); the same answer as `GetTileYield`.
+    /// The yields of the hex with the breakdown (web tile panel, `hexContextTooltip.ts` `fullTileYield` /
+    /// `yieldParts`); the same answer as `GetTileYield`. INCOMPLETE against the web for a river and for a deposit:
+    /// the web river row (`hexContextTooltip.ts:264-279`) and the resource production of the deposit are missing,
+    /// because `tile_yield_view` sets neither `river_present` nor `zloze` on its `BuildHex`
+    /// (`tile_yield_view.rs:133-160`). Named in `gaps` as `tileYieldRiverAndDeposit`; the value is never zeroed for
+    /// those parts, the parts are simply not in it.
     pub tile_yield: vm::HexYieldDto,
     /// The city on the hex; `None` = no city.
     pub city: Option<HexTooltipCityDto>,
@@ -84,7 +88,8 @@ pub struct HexTooltipDto {
     /// `workedMagazyn` (web `hexWorkedForMagazyn`, the "przy 👤" rows), `lamaDeposit` (web `isLamaDepositVisibleForCiv`,
     /// no engine counterpart), `irrigation` (web `hexHasRiverAccess`, the engine helper is private),
     /// `cityOwnerLabel` (web `ownerDiploLabel`, a diplomacy text), `cityStateFlag` (web `startCityState`),
-    /// `hiddenDepositEra` (the era name of a hidden deposit is only in the Polish hint text).
+    /// `hiddenDepositEra` (the era name of a hidden deposit is only in the Polish hint text),
+    /// `tileYieldRiverAndDeposit` (the river row and the deposit production of `tileYield`, see that field).
     pub gaps: Vec<String>,
 }
 
@@ -221,7 +226,7 @@ pub fn hex_tooltip_view(
 }
 
 /// Names of the lines the engine cannot answer yet (mirrors [`HexTooltipDto::gaps`]).
-const GAPS: [&str; 8] = [
+const GAPS: [&str; 9] = [
     "improvementUnlocks",
     "possibleImprovements",
     "workedMagazyn",
@@ -230,4 +235,5 @@ const GAPS: [&str; 8] = [
     "cityOwnerLabel",
     "cityStateFlag",
     "hiddenDepositEra",
+    "tileYieldRiverAndDeposit",
 ];

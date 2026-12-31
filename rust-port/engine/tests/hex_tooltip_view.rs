@@ -98,6 +98,8 @@ fn hex_without_features_gets_full_data() {
     assert_eq!(plain.terrain_label_key, "hctp-wzgorza");
     assert_eq!(plain.tile_yield.total.labor, 3.0);
     assert!(plain.gaps.iter().any(|g| g == "improvementUnlocks"));
+    // The yield of `tileYield` lacks the river row and the deposit production (see the field doc): named, not zeroed.
+    assert!(plain.gaps.iter().any(|g| g == "tileYieldRiverAndDeposit"));
 }
 
 #[test]
