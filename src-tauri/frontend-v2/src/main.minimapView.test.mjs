@@ -14,6 +14,7 @@ import { transform } from 'esbuild';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../tools/dom-harness/build.mjs';
 import { NOBODY_KNOWN } from './diploList.fixture.mjs';
+import { staticCatalogFixture } from './controller/staticCatalogFixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'main-minimap-view-'));
@@ -143,6 +144,7 @@ W.__TAURI__ = {
         rust.cities = [];
       } else if (engine.kind === 'found_first_city') rust.cities.push({ id: 1, q: 1, r: 1 });
       else if (engine.kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;
+      else if (engine.kind === 'get_static_catalog') extra.staticCatalog = staticCatalogFixture();
       return { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
     },
   },
