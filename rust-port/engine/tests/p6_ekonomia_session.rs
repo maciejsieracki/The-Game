@@ -1,6 +1,7 @@
 //! R-CLAUDE-D6-TURA-EKONOMIA-20261231: the economy tick context built from the session state
-//! (`run_session_economy_tick`, stage A) and its wiring into `advance_turn` (stage B1: banking of the human and AI
-//! treasuries and of the city stock in the Economy phase).
+//! (`run_session_economy_tick`, stage A). The `advance_turn` wiring of stage B1 (banking of the human and AI treasuries
+//! and of the city stock in the Economy phase) has no test here yet: its expected values must come from the pinned web
+//! vectors (K2, `gen-ekonomia.mjs`), not from `run_session_economy_tick`; the test was removed until those exist.
 
 use civ_engine::domain::playable::{PlayableGame, StartGameParams};
 use civ_engine::domain::turn_economy_loop::run_session_economy_tick;
@@ -9,7 +10,7 @@ use civ_engine::domain::turn_economy_loop::run_session_economy_tick;
 const HUMAN_SEAT_OWNER_ID: i64 = 1;
 
 #[test]
-fn economy_tick_runs_on_founded_session_and_is_pure() {
+fn economy_tick_runs_on_founded_session_and_keeps_state() {
     let game = PlayableGame::new_with_founded_start_city(StartGameParams::default())
         .expect("new game with founded start city");
     let state = game.state().clone();
@@ -34,7 +35,12 @@ fn economy_tick_runs_on_founded_session_and_is_pure() {
         "human owner has a bank: {:?}",
         tick.outcome.banks
     );
-    // The tick reads the state; a second tick over the same state gives the same outcome.
+    assert_eq!(
+        game.state(),
+        &state,
+        "tick takes the state by reference only"
+    );
+    // A second tick over the same state gives the same outcome (determinism, on top of the purity check above).
     let again = run_session_economy_tick(game.state());
     assert_eq!(
         again.outcome, tick.outcome,
@@ -52,47 +58,6 @@ fn economy_tick_runs_on_session_without_cities() {
     let tick = run_session_economy_tick(game.state());
     assert!(tick.cities.is_empty());
     assert!(tick.extras.is_empty());
-}
-
-#[test]
-fn advance_turn_banks_the_city_economy_into_the_human_treasury() {
-    let mut game = PlayableGame::new_with_founded_start_city(StartGameParams::default())
-        .expect("new game with founded start city");
-    let before = game.state().clone();
-
-    // Expected value from the same tick over the pre-turn state (no war phase changes the treasury in this scenario).
-    let expected_tick = run_session_economy_tick(&before);
-    let bank = expected_tick
-        .outcome
-        .banks
-        .iter()
-        .find(|bank| bank.is_human && bank.owner_id == HUMAN_SEAT_OWNER_ID)
-        .expect("human bank");
-    let expected_treasury = bank.apply_treasury(before.economy.treasury);
-    assert_ne!(
-        expected_treasury, before.economy.treasury,
-        "the scenario gives the capital a non-zero city income, so the wiring is observable"
-    );
-
-    game.advance_turn().expect("advance turn");
-
-    assert_eq!(
-        game.state().economy.treasury,
-        expected_treasury,
-        "advance_turn writes the human bank into economy.treasury"
-    );
-    for (city_id, stock) in expected_tick
-        .cities
-        .iter()
-        .filter_map(|city| city.surowce.as_ref().map(|s| (&city.id, s)))
-    {
-        let id: u64 = city_id.parse().expect("city id is numeric");
-        assert_eq!(
-            game.state().economy.city_stock.get(&id),
-            Some(stock),
-            "city stock written back for city {id}"
-        );
-    }
 }
 
 #[test]

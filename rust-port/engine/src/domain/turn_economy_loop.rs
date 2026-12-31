@@ -1223,7 +1223,7 @@ fn session_trade_route_cash() -> (f64, f64) {
 /// Science per turn of every city of `owner`, keyed by city id (web `tick.nauka` of each of its cities).
 ///
 /// Inputs the session state does not have are explicit gaps (report R-CLAUDE-D6-TURA-EKONOMIA-20261231, round 2,
-/// gaps L1-L11): no order multipliers, no manual Work tax, no trade routes, no administrator, no access to Gold.
+/// gaps L1-L13): no order multipliers, no manual Work tax, no trade routes, no administrator, no access to Gold.
 /// The empire default Handel and Praca splits are seeded from the city defaults (`init_owner_default_podzial_*`).
 #[must_use]
 pub fn city_science_by_city(state: &PlayableState, owner: PlayerId) -> BTreeMap<u64, f64> {
@@ -1410,7 +1410,7 @@ pub struct SessionEconomyTick {
 /// `economy.city_stock`), buildings per city, placed world wonders, civilizations, humans, researched techs, era
 /// (`owner_epoch`), trade-based and native gold access and the active resource labels (`StateSources`), the culture
 /// border radius. Inputs the state does not have are explicit gaps (report R-CLAUDE-D6-TURA-EKONOMIA-20261231,
-/// round 2, gaps L1-L11): no order multipliers, no manual Work tax, no trade routes, no econ units, no forts
+/// round 2, gaps L1-L13): no order multipliers, no manual Work tax, no trade routes, no econ units, no forts
 /// territory nodes, no owner-level hex ownership, no explored-tech set. No value is taken from a web new-game default
 /// for these inputs; they are left empty on purpose.
 #[must_use]

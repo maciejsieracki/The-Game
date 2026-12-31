@@ -209,25 +209,12 @@ mod wiring {
 
     use civ_engine::domain::diplomacy::{ActiveDeal, TreatyEconomy, TreatyKind};
     use civ_engine::domain::playable::{
-        PlayableCity, PlayableGame, PlayableState, StartGameParams, FOUNDING_CITY_POPULATION,
+        PlayableCity, PlayableGame, StartGameParams, FOUNDING_CITY_POPULATION,
     };
-    use civ_engine::domain::turn_economy_loop::run_session_economy_tick;
     use civ_engine::domain::{CityId, PlayerId, PositionDto};
 
     const HUMAN: u64 = 1;
     const AI: u64 = 2;
-
-    /// City income (web `pieniadz`) banked into the AI treasury by the Economy phase of the next turn (web banking,
-    /// `main.ts:38958-38978`; stage B1 wiring). Measured on the state before the turn.
-    fn ai_bank_income(state: &PlayableState) -> f64 {
-        run_session_economy_tick(state)
-            .outcome
-            .banks
-            .iter()
-            .filter(|bank| !bank.is_human && bank.owner_id == AI as i64)
-            .map(|bank| bank.apply_treasury(0.0))
-            .sum()
-    }
 
     fn tribute_deal() -> ActiveDeal {
         let mut d = ActiveDeal::new(
@@ -274,9 +261,7 @@ mod wiring {
     fn trzy_tury_przyrosty_wojny_trafiaja_do_stanu() {
         let mut game = scenario();
         let mut seen = Vec::new();
-        let mut ai_income = Vec::new();
         for _ in 0..3 {
-            ai_income.push(ai_bank_income(game.state()));
             game.advance_turn().expect("advance_turn z danina");
             let s = game.state();
             seen.push((
@@ -284,21 +269,13 @@ mod wiring {
                 s.economy.ai_treasury_by_owner.get(&AI).copied(),
             ));
         }
-        // R-CLAUDE-D6-TURA-EKONOMIA-20261231 (stage B1): the Economy phase banks the AI city income (web `pieniadz`,
-        // `main.ts:38958-38978`), so the AI treasury also gains `ai_income` each turn. The tribute and the Scout lines
-        // stay as before. The income is the same tick run on the pre-turn state (wiring check, not a pin vector).
-        let (i1, i2, i3) = (ai_income[0], ai_income[1], ai_income[2]);
         assert_eq!(
             seen,
             // R-CLAUDE-TURA-AI-D-A-20261221: the AI also buys a Scout for gold each turn it can (web
             // `purchaseRecruitmentUnit`; price 4, no Manpower cost for a scout), so beside the tribute the AI
             // treasury drops by 4 in turns 1-2: 100-40-4 = 56, 56-40-4 = 12; turn 3: 12 < 40 breaks the tribute.
             // The human treasury (tribute only) is unchanged: 10 -> 50 -> 90 -> 90.
-            vec![
-                (50.0, Some(56.0 + i1)),
-                (90.0, Some(12.0 + i1 + i2)),
-                (90.0, Some(12.0 + i1 + i2 + i3)),
-            ],
+            vec![(50.0, Some(56.0)), (90.0, Some(12.0)), (90.0, Some(12.0)),],
             "wiring D6 -> PlayableState"
         );
         assert!(

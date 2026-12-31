@@ -4147,8 +4147,9 @@ impl PlayableGame {
     /// R-CLAUDE-D6-TURA-EKONOMIA-20261231 (stage B1): web `advanceCityEconomy` (`main.ts:38356`) and its banking
     /// (human `main.ts:38897-38905`, AI `main.ts:38958-38978`, `OwnerBank::apply_treasury`) in the Economy phase. Writes:
     /// - the human treasury (`economy.treasury`) and AI treasuries that have an entry (`ai_treasury_by_owner`); web
-    ///   reads a missing AI entry as 0 (`main.ts:38958`), the port skips it to keep the "absent producer" convention
-    ///   (gap L12 in the report);
+    ///   reads a missing AI entry as 0 (`main.ts:38958`) and banks into it, the port skips it to keep the "absent
+    ///   producer" convention (gap L12 in the report; the pinned capitulation vectors of `p6_kapitulacja` expect no
+    ///   banking for owner 101, so writing 0 is a decision for the orchestrator, not a silent change);
     /// - the city stock after the tick, including the resource upkeep deduction (`economy.city_stock`).
     ///
     /// Not written yet (stage B2, gaps in report R-CLAUDE-D6-TURA-EKONOMIA-20261231 round 2): population, fractional

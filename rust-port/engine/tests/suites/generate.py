@@ -169,7 +169,7 @@ def render_readme(groups, standalone):
         out.append(f"| `{s}` | {why} |")
     out += ["", "## Grupy", ""]
     for g, stems in groups.items():
-        out.append(f"### suite_{g} ({len(stems)} plików)")
+        out.append(f"### suite_{g} ({len(stems)} files)")
         out.append("")
         out.append(", ".join(f"`{s}`" for s in stems))
         out.append("")
