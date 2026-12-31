@@ -30,3 +30,11 @@ Rozstrzygnięcia według webu (pin), bez pytania właściciela:
 1. lodzie_rybackie 2/3/3 -> 6/6/6 wraz z wektorami ekonomii (regeneracja z pinu).
 2. 5 wierszy tech.json z pinu wraz z wektorami p6_1b i p6_tura_ai_c (regeneracja z pinu).
 Potem domknij tabelę 41 plików (ostatnie przeliczenie: 9 różnych, 12 brakujących — zweryfikuj). ui-params/ai-params/combat-params/econ-params (D6 poz. 51, 64-67) są w zakresie tego tematu zgodnie z dispatchem.
+
+## Dopisek D6 po rundzie 4 (decyzja działu, rozstrzyga web — bez pytania właściciela)
+a) Brąz według epoki: przenieść do portu jak web (poz. 67 rejestru: budynek_huta_braz_epoka2/3_przepustowosc, converters.ts:89-102;
+   turn_economy_resources.rs), usunąć ai_rush_jednostka_rezerwa_zlota i ai_rush_jednostka_max_na_ture, potem zregenerować
+   wektory q3/q5/q6/empirefood/repin z pinu i storage-caps.json (dopisek przy poz. 67). Test produkcji brązu w epoce 2 i 3.
+b) Zbadać 12 BRAK i domknąć ROZNI (ai-params, combat-params, ui-params) wg opisów poz. 51, 62, 64-67. Brakujące logiki nie
+   wymyślać; gdy to duży osobny port, opisać z plikiem i linią weba jako "pominięty z powodem + pozycja do rejestru".
+c) 42 testy gpu3d to brak sterownika Vulkan: uruchamiać z VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json.
