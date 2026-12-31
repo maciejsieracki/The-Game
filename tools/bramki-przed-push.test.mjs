@@ -807,6 +807,39 @@ test('B1: the node test gate finds the same test files as frontend-v2.yml, witho
   assert.ok(script.includes('node --test'), script);
 });
 
+test('D5 space path: the node test gate loads its read probe from a repository path with a space (map command as written)', () => {
+  // Real command of the map, run from a frontend-v2 directory whose path contains a space.
+  // The probe must load and log at least one read; a broken NODE_OPTIONS quoting makes node exit before any test.
+  // Found by content, not by position: the gate's command is the one whose script sets NODE_OPTIONS.
+  const withProbe = map.bramki['frontend-v2-testy-node'].polecenia.filter((p) => typeof p[2] === 'string' && p[2].includes('NODE_OPTIONS='));
+  assert.equal(withProbe.length, 1, 'exactly one command of the gate sets NODE_OPTIONS for the read probe');
+  const script = withProbe[0][2];
+  const root = mkdtempSync(path.join(tmpdir(), 'bramki space '));
+  try {
+    const fe = path.join(root, 'repo with space', 'src-tauri', 'frontend-v2');
+    mkdirSync(path.join(fe, 'src'), { recursive: true });
+    mkdirSync(path.join(fe, 'tools'), { recursive: true });
+    copyFileSync(path.join(REPO_ROOT, 'src-tauri', 'frontend-v2', 'tools', 'check-frontend-ci-paths.probe.mjs'),
+      path.join(fe, 'tools', 'check-frontend-ci-paths.probe.mjs'));
+    writeFileSync(path.join(fe, 'tools', 'check-frontend-ci-paths.mjs'), 'process.exit(0);\n');
+    // The test reads its own file with the sync fs call the probe records.
+    writeFileSync(path.join(fe, 'src', 'space.test.mjs'),
+      "import { test } from 'node:test';\nimport { readFileSync } from 'node:fs';\n"
+      + "test('space', () => { readFileSync(new URL(import.meta.url)); });\n");
+    // Without NODE_TEST_CONTEXT the child node --test would skip its files as recursive; the probe variables are the caller's.
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    delete env.NODE_OPTIONS;
+    delete env.CI_PATHS_PROBE_LOG;
+    const run = spawnSync('bash', ['-c', script], { cwd: fe, encoding: 'utf8', env });
+    assert.equal(run.status, 0, `${run.stdout}${run.stderr}`);
+    const logged = /Sonda odczytow: (\d+) wpisow/.exec(run.stdout);
+    assert.ok(logged && Number(logged[1]) > 0, `probe logged no read: ${run.stdout}`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('B1: the newgame-rust-path gate reads the pin from the repository root, runs the harness with --pin-dir, and never builds gra/', () => {
   const gate = map.bramki['frontend-v2-newgame-rust-path'];
   assert.equal(gate.szybka, true);
