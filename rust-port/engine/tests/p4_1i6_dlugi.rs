@@ -483,9 +483,9 @@ fn strzelec_wiezy_i_mur_kamienny() {
     );
 }
 
-/// Miasto bez obwarowań: szturm odrzucony typowanym błędem adaptera (`CityWithoutWall`) przed otwarciem bitwy.
+/// City without walls: the storm is refused with the typed `CityWithoutWall` error before a battle opens.
 #[test]
-fn bez_obwarowan_blad_adaptera_bez_bitwy() {
+fn city_without_wall_is_refused_before_battle_with_own_code() {
     let mut b = bridge_for(state(15, &[]));
     let e = send(
         &mut b,
