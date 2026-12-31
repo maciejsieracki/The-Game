@@ -1,0 +1,4 @@
+load=8.17 05:17:48
+p6_d4 240x168 pangea/4711: 139771 ms
+test result: ok. 381 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 805.81s
+load=8.64 05:31:14
