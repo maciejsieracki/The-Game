@@ -156,9 +156,9 @@ test('odmiana: wszystkie wpisy plural spełniają reguły strażnika (powód, wa
   assert.deepEqual(v, [], v.join('\n'));
 });
 
-test('inflection: there are 56 plural divergence entries (50 from the list: 52 minus two gainslots, W2, plus 2 bonus keys, objection 1 of defence r5, plus the building counter and the trade label, plus hex-liczba and cac-garrison-units-count from R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225), each has a Num selector', () => {
+test('inflection: there are 54 plural divergence entries (48 from the list (k04c/k04d borderradius removed, R-CLAUDE-D5-TEKSTY-K04CD): 52 minus two gainslots, W2, plus 2 bonus keys, objection 1 of defence r5, plus the building counter and the trade label, plus hex-liczba and cac-garrison-units-count from R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225), each has a Num selector', () => {
   const plural = DIVERGENCE.entries.filter((e) => e.kind === 'plural');
-  assert.equal(plural.length, 56);
+  assert.equal(plural.length, 54);
   assert.ok(plural.every((e) => e.selectors.length >= 1));
 });
 

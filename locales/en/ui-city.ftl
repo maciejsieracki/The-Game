@@ -282,10 +282,7 @@ k04c-kultura-udzial-kultury-wlasciciela = Owner's culture share
 k04c-kultura-suma-kultury = Culture total
 k04c-kultura-przyrost = Growth
 k04c-kultura-zasieg-granic = Border range
-k04c-kultura-borderradius-pierscieni = +{ $borderRadius } { $borderRadiusNum ->
-    [one] ring
-   *[other] rings
-  }
+k04c-kultura-borderradius-pierscieni = +{ $borderRadius } rings
 k04c-kultura-nastepny-prog = Next threshold
 k04c-kultura-pkt-kultury = culture pts
 k04c-kultura-maksymalny-zasieg = Maximum range
@@ -502,7 +499,7 @@ k04c-zamoznosc-wzory = Formulas
 k04c-zamoznosc-skarb-max-1-1 = ×Treasury = max(1, 1 + (W−1) × { $mnoznikNaPoziom })
 k04c-zamoznosc-prog-w-l-l = Threshold W(L→L+1) = { $progNaPoziom } × (L+1) × era
 k04c-zamoznosc-utrzymanie-rownowaga-w-pieniad = Upkeep = equilibrium rate × city money
-k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w = Equilibrium rate = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
+k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w = Equilibrium rate = { $utrzymanieBaza }% + (W/cap)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
 k04c-zamoznosc-skad-bierze-sie-pula = Where the pool comes from
 k04c-zamoznosc-suwak = Slider
 k04c-zamoznosc-udzialu = % share
@@ -520,7 +517,7 @@ k04c-zamoznosc-gdy-pula-spadnie-ponizej = When the pool falls below 0 → W−1 
 k04c-zamoznosc-rownowaga-w = Equilibrium rate
 k04c-zamoznosc-utrzymanieprzyca-pieniedzy-w0 = %→{ $utrzymaniePrzyCa }% of money (W0→cap)
 k04c-zamoznosc-szczescie = Happiness
-k04c-zamoznosc-w-0-karazero-dalej = W=0: { $karaZero }; then ⌊W × { $zadowolenieMax } / era limit⌋ — max +{ $zadowolenieMax2 } in every era (limit { $cap })
+k04c-zamoznosc-w-0-karazero-dalej = W=0: { $karaZero }; then ⌊W × { $zadowolenieMax } / era cap⌋ — max +{ $zadowolenieMax2 } in every era (cap { $cap })
 k04c-zamoznosc-kolejnosc-ticku-zamoznosci = Order of the wealth tick
 k04c-zamoznosc-wejscie-strumien-z-daninalblge = Input: the stream from { $daninaLblGen } = ⌊net trade × %{ $HANDEL_ZAMOZNOSC }⌋ — does not go to the treasury.
 k04c-zamoznosc-koszt-utrzymania-rownowaga-w = Upkeep cost = equilibrium rate × the city's gross money this turn.
@@ -625,10 +622,7 @@ k04d-kultura-stan-miasta-silnik = City state (engine)
 k04d-kultura-suma-kultury = Culture total
 k04d-kultura-przyrost = Growth
 k04d-kultura-granice = Borders
-k04d-kultura-borderradius-pierscieni-wokol = +{ $borderRadius } { $borderRadiusNum ->
-    [one] ring
-   *[other] rings
-  } around the city
+k04d-kultura-borderradius-pierscieni-wokol = +{ $borderRadius } rings around the city
 k04d-kultura-skad-bierze-sie-kultura = Where culture comes from
 k04d-kultura-plony-budynki = Yields + buildings
 k04d-kultura-teatr-swiatynia-cuda-patrz = Theatre, Temple, wonders — see the city card.

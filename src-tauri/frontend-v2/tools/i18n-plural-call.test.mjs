@@ -114,8 +114,8 @@ function tsFiles(dir) {
 
 const SELECTORS = numSelectorsOf(loadMessages('pl'));
 
-test('K2: 59 keys with a number selector in locales/pl (list derived from the file, not typed by hand; 55 list items minus two gainslot keys restored to base, W2, plus 2 bonus keys, objection 1 of defence r5, plus the building counter and the trade label, plus hex-liczba and cac-garrison-units-count from R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225)', () => {
-  assert.equal(SELECTORS.size, 59);
+test('K2: 57 keys with a number selector (59 minus k04c/k04d borderradius keys, fixed text in pl, R-CLAUDE-D5-TEKSTY-K04CD) in locales/pl (list derived from the file, not typed by hand; 55 list items minus two gainslot keys restored to base, W2, plus 2 bonus keys, objection 1 of defence r5, plus the building counter and the trade label, plus hex-liczba and cac-garrison-units-count from R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225)', () => {
+  assert.equal(SELECTORS.size, 57);
 });
 
 test('K2: każde wywołanie klucza z selektorem liczby w src/ podaje <nazwa>Num jako liczbę, nie napis', () => {

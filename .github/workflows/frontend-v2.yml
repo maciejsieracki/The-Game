@@ -241,6 +241,8 @@ jobs:
           node tools/dom-harness/run-k09a-deps.mjs || { echo "::error::run-k09a-deps exited with code $?"; k_rc=1; }
           node tools/dom-harness/run-k09a-wiring.mjs || { echo "::error::run-k09a-wiring exited with code $?"; k_rc=1; }
           node tools/dom-harness/run-k09b-wiring.mjs || { echo "::error::run-k09b-wiring exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k04c-units.mjs || { echo "::error::run-k04c-units exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k04d-units.mjs || { echo "::error::run-k04d-units exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)

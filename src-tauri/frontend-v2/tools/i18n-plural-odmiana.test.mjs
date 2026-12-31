@@ -131,13 +131,6 @@ const ROWS = [
       'z 22 surowców wymaganych w tej epoce osobno, nie ich sumy. Wiersz', 'z 25 surowców wymaganych w tej epoce osobno, nie ich sumy. Wiersz',
       'z 1.5 surowca wymaganego w tej epoce osobno, nie ich sumy. Wiersz'],
     en: ['of the 1 resource required in this era separately, not their sum. The', 'of the 2 resources required in this era separately, not their sum. The'] },
-  { key: 'k04c-kultura-borderradius-pierscieni', args: (n) => ({ borderRadius: d(n), borderRadiusNum: n }),
-    pl: ['+0 pierścieni', '+1 pierścień', '+2 pierścienie', '+5 pierścieni', '+12 pierścieni', '+21 pierścieni', '+22 pierścienie', '+25 pierścieni', '+1.5 pierścienia'],
-    en: ['+1 ring', '+2 rings'] },
-  { key: 'k04d-kultura-borderradius-pierscieni-wokol', args: (n) => ({ borderRadius: d(n), borderRadiusNum: n }),
-    pl: ['+0 pierścieni wokół miasta', '+1 pierścień wokół miasta', '+2 pierścienie wokół miasta', '+5 pierścieni wokół miasta', '+12 pierścieni wokół miasta',
-      '+21 pierścieni wokół miasta', '+22 pierścienie wokół miasta', '+25 pierścieni wokół miasta', '+1.5 pierścienia wokół miasta'],
-    en: ['+1 ring around the city', '+2 rings around the city'] },
   { key: 'k08e-karty-b-borderradius-pierscieni-wokol', args: (n) => ({ borderRadius: d(n), borderRadiusNum: n }),
     pl: ['+0 pierścieni wokół miasta', '+1 pierścień wokół miasta', '+2 pierścienie wokół miasta', '+5 pierścieni wokół miasta', '+12 pierścieni wokół miasta',
       '+21 pierścieni wokół miasta', '+22 pierścienie wokół miasta', '+25 pierścieni wokół miasta', '+1.5 pierścienia wokół miasta'],
@@ -370,9 +363,9 @@ const ROWS = [
     en: ['+1 from trade', '+2 from trade'] },
 ];
 
-test('K1: 57 keys (53 list items + 2 bonus keys + building counter + trade label, EN-PRZEGLAD-2), pl: 0, 1, 2, 5, 12, 21, 22, 25 and fraction 1.5 (where the call allows it) render the expected full text (real @fluent/bundle, locales/pl)', () => {
-  assert.equal(ROWS.length, 57, 'list has 53 items (55 minus two gainslot keys restored to base, W2), 2 bonus keys (outside the list), the building counter and the trade label (EN-PRZEGLAD-2)');
-  assert.equal(new Set(ROWS.map((r) => r.key)).size, 57, 'keys are distinct');
+test('K1: 55 keys (51 list items + 2 bonus keys + building counter + trade label, EN-PRZEGLAD-2), pl: 0, 1, 2, 5, 12, 21, 22, 25 and fraction 1.5 (where the call allows it) render the expected full text (real @fluent/bundle, locales/pl)', () => {
+  assert.equal(ROWS.length, 55, 'list has 51 items (53 minus the k04c/k04d borderradius keys, fixed in pl by R-CLAUDE-D5-TEKSTY-K04CD), 2 bonus keys (outside the list), the building counter and the trade label (EN-PRZEGLAD-2)');
+  assert.equal(new Set(ROWS.map((r) => r.key)).size, 55, 'keys are distinct');
   for (const row of ROWS) {
     const samples = row.fraction === false ? PL_SAMPLES.slice(0, -1) : PL_SAMPLES;
     assert.equal(row.pl.length, samples.length, `${row.key}: liczba wierszy pl`);
@@ -382,7 +375,7 @@ test('K1: 57 keys (53 list items + 2 bonus keys + building counter + trade label
   }
 });
 
-test('K4: 57 keys, en: 1 and 2 render the expected full text (real @fluent/bundle, locales/en)', () => {
+test('K4: 55 keys, en: 1 and 2 render the expected full text (real @fluent/bundle, locales/en)', () => {
   for (const row of ROWS) {
     assert.equal(row.en.length, 2, `${row.key}: dwa wiersze en`);
     [1, 2].forEach((n, i) => {
@@ -418,7 +411,7 @@ const PORT_ONLY_K3 = {
   },
 };
 
-test('K3: zapis liczby bez zmian dla 57 kluczy: 1000, 12345 i 1.5 — napis liczby przed (web) i po (port) jest identyczny', () => {
+test('K3: zapis liczby bez zmian dla 55 kluczy: 1000, 12345 i 1.5 — napis liczby przed (web) i po (port) jest identyczny', () => {
   for (const row of ROWS) {
     // "przed": the web text of the key (webValue) where the key has a plural entry; otherwise the hand-typed text.
     const web = DIVERGENCE.entries.find((e) => e.key === row.key && e.kind === 'plural');

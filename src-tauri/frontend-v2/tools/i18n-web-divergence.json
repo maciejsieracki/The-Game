@@ -287,34 +287,6 @@
       "reason": "Odmiana liczebnika (selektory { $citizenResCountNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „surowców”, „wymaganych”; reszta zdania i napis liczby bez zmian."
     },
     {
-      "key": "k04c-kultura-borderradius-pierscieni",
-      "lang": "pl",
-      "kind": "plural",
-      "selectors": [
-        "borderRadiusNum"
-      ],
-      "value": "+{ $borderRadius } { $borderRadiusNum -> [one] pierścień [few] pierścienie [many] pierścieni *[other] pierścienia }",
-      "webValue": "+{ $borderRadius } pierścieni",
-      "changedWords": [
-        "pierścieni"
-      ],
-      "reason": "Odmiana liczebnika (selektory { $borderRadiusNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „pierścieni”; reszta zdania i napis liczby bez zmian."
-    },
-    {
-      "key": "k04d-kultura-borderradius-pierscieni-wokol",
-      "lang": "pl",
-      "kind": "plural",
-      "selectors": [
-        "borderRadiusNum"
-      ],
-      "value": "+{ $borderRadius } { $borderRadiusNum -> [one] pierścień [few] pierścienie [many] pierścieni *[other] pierścienia } wokół miasta",
-      "webValue": "+{ $borderRadius } pierścieni wokół miasta",
-      "changedWords": [
-        "pierścieni"
-      ],
-      "reason": "Odmiana liczebnika (selektory { $borderRadiusNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „pierścieni”; reszta zdania i napis liczby bez zmian."
-    },
-    {
       "key": "k08e-karty-b-borderradius-pierscieni-wokol",
       "lang": "pl",
       "kind": "plural",
@@ -840,14 +812,6 @@
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
-      "key": "k04c-kultura-brak-danych-silnika-hak",
-      "lang": "pl",
-      "kind": "nazwa-z-kodu",
-      "webValue": "Brak danych silnika (hak getReligionState) — wartości z parametów powyżej.",
-      "value": "Brak danych silnika — wartości z parametrów powyżej.",
-      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
-    },
-    {
       "key": "k04c-porzadek-porpct",
       "lang": "pl",
       "kind": "nazwa-z-kodu",
@@ -1109,14 +1073,6 @@
       "kind": "nazwa-z-kodu",
       "webValue": "PorPct",
       "value": "Porządek %",
-      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
-    },
-    {
-      "key": "k04c-zamoznosc-w-0-karazero-dalej",
-      "lang": "pl",
-      "kind": "nazwa-z-kodu",
-      "webValue": "W=0: { $karaZero }; dalej floor(W × { $zadowolenieMax } / cap epoki) — max +{ $zadowolenieMax2 } w każdej epoce (cap { $cap })",
-      "value": "W=0: { $karaZero }; dalej ⌊W × { $zadowolenieMax } / limit epoki⌋ — max +{ $zadowolenieMax2 } w każdej epoce (limit { $cap })",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
@@ -1397,14 +1353,6 @@
       "kind": "nazwa-z-kodu",
       "webValue": "handelNetto = handelBrutto − strataKorupcji",
       "value": "Handel netto = handel brutto − strata z korupcji",
-      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
-    },
-    {
-      "key": "k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w",
-      "lang": "pl",
-      "kind": "nazwa-z-kodu",
-      "webValue": "Równowaga(W) = { $utrzymanieBaza }% + (W/cap)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)",
-      "value": "Procent równowagi = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
