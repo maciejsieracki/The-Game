@@ -530,7 +530,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 172. HARNESS-DOM-BAZA — [HAIKU/medium] 6 różnic harnessu DOM obecnych także na bazie (z FC D6 53+54): przyczyna i naprawa lub lista.
 173. CI-ANUL-POMIAR — [HAIKU/medium] po wejściu D5-163 na wip: czy przebiegi nie są już anulowane; liczby z gh api.
 174. CI-KOLEJKA — [HAIKU/medium] czas oczekiwania jobów w kolejce (renderer, MSRV, lint) i propozycja skrócenia bez utraty pokrycia. ✅ FC 2026-12-31 (raport), -fc rust-port-wip/claude-d5-kolejka-fc
-175. BRAMKI-SKRYPT — [HAIKU/medium] jeden skrypt w tools/ uruchamiający wszystkie lokalne bramki integracji, z czytelnym podsumowaniem i kodem wyjścia.
+175. BRAMKI-SKRYPT — [HAIKU/medium] jeden skrypt w tools/ uruchamiający wszystkie lokalne bramki integracji, z czytelnym podsumowaniem i kodem wyjścia. ▶ W TOKU 2026-12-31
 176. TESTY-CZAS-SILNIKA — [HAIKU/medium] 10 najwolniejszych testów silnika i skrócenie bez #[ignore]. ▶ W TOKU 2026-12-31
 177. EN-PARYTET-RAPORT — [HAIKU/medium] 362 klucze tylko-en w data.ftl: potwierdzić, że wyjątek jest opisany i pilnowany testem. ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-enpar-fc
 
