@@ -196,6 +196,7 @@ fn every_command() -> Vec<EngineCommand> {
             civ_start_epochs: None,
             civ_selected_epoch_id: None,
             civ_availability_batch: None,
+            new_game_limits: None,
         },
         EngineCommand::FoundFirstCity {
             position: Some(civ_engine::PositionDto::new(3, 4)),
@@ -503,6 +504,7 @@ fn new_game_catalog_query_returns_confirmed_city_state_menu_helpers() {
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("read-only catalog query succeeds");
@@ -567,6 +569,7 @@ fn assert_civ_roster_query_matches_canonical_helpers(map_label: &str, epoch_id: 
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("read-only roster query succeeds for a supported epoch");
@@ -646,6 +649,7 @@ fn assert_world_queries_match_canonical_helpers(
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("world query returns canonical helper results");
@@ -729,6 +733,7 @@ fn get_new_game_catalog_omits_absent_optional_world_inputs_on_the_wire() {
             civ_start_epochs: None,
             civ_selected_epoch_id: None,
             civ_availability_batch: None,
+            new_game_limits: None,
         },
     );
     let encoded = serde_json::to_value(&request).expect("request serializes");
@@ -755,6 +760,7 @@ fn new_game_catalog_clamps_city_state_count_with_provider_default_and_remains_re
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("read-only clamp query succeeds");
@@ -790,6 +796,7 @@ fn new_game_catalog_clamps_city_state_count_with_provider_default_and_remains_re
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         ))
         .expect("default clamp query handles zero input");
@@ -825,6 +832,7 @@ fn new_game_catalog_civ_matrix_profile_matches_canonical_builder_for_known_and_u
                     civ_start_epochs: None,
                     civ_selected_epoch_id: None,
                     civ_availability_batch: None,
+                    new_game_limits: None,
                 },
             ))
             .expect("read-only civ matrix profile query succeeds");
@@ -930,6 +938,7 @@ fn new_game_catalog_civ_availability_uses_only_start_epoch_list_and_matches_cano
                     civ_start_epochs: Some(epoki_startowe.to_vec()),
                     civ_selected_epoch_id: Some(epoch_id.to_owned()),
                     civ_availability_batch: None,
+                    new_game_limits: None,
                 },
             ))
             .expect("paired availability query succeeds");
@@ -1013,6 +1022,7 @@ fn new_game_catalog_civ_availability_batch_equals_single_queries_in_one_call() {
             civ_start_epochs,
             civ_selected_epoch_id,
             civ_availability_batch: batch,
+            new_game_limits: None,
         }
     }
 
@@ -1133,6 +1143,7 @@ fn new_game_catalog_civ_availability_rejects_unpaired_inputs() {
                     civ_start_epochs,
                     civ_selected_epoch_id,
                     civ_availability_batch: None,
+                    new_game_limits: None,
                 },
             ))
             .expect_err("half-present availability inputs are rejected");
@@ -1777,6 +1788,7 @@ fn new_game_catalog_response_is_light_without_map_tiles() {
                 civ_start_epochs: with_queries.then(|| vec!["starozytnosc".to_owned()]),
                 civ_selected_epoch_id: with_queries.then(|| "starozytnosc".to_owned()),
                 civ_availability_batch: None,
+                new_game_limits: None,
             },
         )
     };

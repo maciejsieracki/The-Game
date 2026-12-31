@@ -40,6 +40,8 @@ mod p6_8g_web_vectors_r4;
 mod p6_8h2_society_inputs;
 #[path = "../p6_d4_golden_maps_108x74.rs"]
 mod p6_d4_golden_maps_108x74;
+#[path = "../p6_d4_wizard_limits.rs"]
+mod p6_d4_wizard_limits;
 #[path = "../p6_dyplomacja_multiwar3_d.rs"]
 mod p6_dyplomacja_multiwar3_d;
 #[path = "../p6_econ_post_e2e.rs"]

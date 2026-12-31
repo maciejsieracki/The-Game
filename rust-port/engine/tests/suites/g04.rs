@@ -46,6 +46,8 @@ mod p6_adv_q5_tick;
 mod p6_cred_hak_bridge;
 #[path = "../p6_credibility.rs"]
 mod p6_credibility;
+#[path = "../p6_d4_new_game_limits.rs"]
+mod p6_d4_new_game_limits;
 #[path = "../p6_dyplomacja_multiwar3_e.rs"]
 mod p6_dyplomacja_multiwar3_e;
 #[path = "../p6_empirefood_e2e.rs"]
