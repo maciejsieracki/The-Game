@@ -1,7 +1,7 @@
 // Frontend i18n entry: same locales/<lang>/*.ftl files as the Rust side (ECHO E2), loaded via Vite ?raw.
 import { createI18n, LANGUAGE_CHANGED_EVENT, sourcesFromGlob } from './core.ts';
 import type { MessageArgs } from './core.ts';
-import { localeForLanguage } from './locale.ts';
+import { setLocaleLanguageSource } from './locale.ts';
 
 export { DEFAULT_LANGUAGE, LANGUAGE_CHANGED_EVENT } from './core.ts';
 export type { I18n, MessageArgs } from './core.ts';
@@ -22,8 +22,9 @@ const i18n = createI18n(sourcesFromGlob(glob), systemLanguages());
 export const t = (key: string, args?: MessageArgs): string => i18n.t(key, args);
 export const tryT = (key: string, args?: MessageArgs): string | undefined => i18n.tryT(key, args);
 export const getLanguage = (): string => i18n.language;
-/** Number, date and sort locale for the current language (PL -> pl-PL, EN -> en-GB); reads the language on each call. */
-export const currentLocale = (): string => localeForLanguage(i18n.language);
+// Number, date and sort locale of the current language (`currentLocale`) follows the same language as `t()`.
+setLocaleLanguageSource(() => i18n.language);
+export { currentLocale } from './locale.ts';
 export const availableLanguages = (): string[] => i18n.available();
 export const onLanguageChange = i18n.onLanguageChange;
 

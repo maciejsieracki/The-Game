@@ -5,7 +5,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { buildSync } from 'esbuild';
+import { reverseI18n } from '../i18n-overlay.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'civ-locale-'));
 const out = join(dir, 'locale.mjs');
@@ -13,7 +15,7 @@ buildSync({
   entryPoints: [new URL('../../src/i18n/locale.ts', import.meta.url).pathname],
   bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'silent',
 });
-const { localeForLanguage, PL_LOCALE, EN_LOCALE } = await import(out);
+const { localeForLanguage, currentLocale, setLocaleLanguageSource, PL_LOCALE, EN_LOCALE } = await import(out);
 rmSync(dir, { recursive: true, force: true });
 
 // Sample names where order depends on the locale: in PL the L-stroke letter is a separate letter after L; in EN it sorts like L.
@@ -48,4 +50,58 @@ test('date with time: PL format (dd.mm.yyyy) differs from EN (dd/mm/yyyy) and ma
 test('numbers: thousands separator depends on the language', () => {
   assert.equal((1234567).toLocaleString(localeForLanguage('en')), '1,234,567');
   assert.notEqual((1234567).toLocaleString(localeForLanguage('pl')), '1,234,567');
+});
+
+// K2: the locale follows the current language on every call (views read it at render time).
+test('currentLocale reads the language on each call: a language change applies at the next render', () => {
+  let language = 'pl';
+  setLocaleLanguageSource(() => language);
+  assert.equal(currentLocale(), 'pl-PL');
+  language = 'en';
+  assert.equal(currentLocale(), 'en-GB');
+  assert.deepEqual([...NAMES].sort((a, b) => a.localeCompare(b, currentLocale())), ['Łódź', 'Lublin', 'Zakopane', 'Zamość']); // i18n-allow: expected EN order
+  language = 'pl';
+  assert.equal(currentLocale(), PL_LOCALE);
+});
+
+// K1: the former 'pl'/'pl-PL' literals of the views now call currentLocale() (no literal left there).
+// Not in this list, left on purpose (see the report): scienceHubSnapshotLogic.ts (overlay mark would expose its pinned
+// Polish era names to the visible-text gate) and perfReport.ts (date only; its Polish labels are item 132).
+const K1_SITES = [
+  'src/ui/endScreen1E.ts', 'src/ui/saveLoadDialog.ts', 'src/ui/diploListHud.ts',
+  'src/ui/cityPanel/k06a-fundament.ts', 'src/ui/cityPanel/k07b-p2.ts', 'src/ui/newGameFlow.ts',
+];
+const FE_SRC = new URL('../../src/', import.meta.url);
+
+test('K1: each listed site takes its locale from currentLocale(), with no fixed pl/pl-PL literal left', () => {
+  for (const file of K1_SITES) {
+    const text = readFileSync(new URL(file.replace(/^src\//, ''), FE_SRC), 'utf8');
+    assert.match(text, /currentLocale\(\)/, file);
+    assert.doesNotMatch(text, /localeCompare\([^)]*, 'pl'\)|'pl-PL'/, file);
+  }
+});
+
+// Guard: the overlay reverses only the locale calls of its exact forms, so the byte gates keep the pinned sha
+// and a change elsewhere in the same file still changes the reversed text (the gate stays red).
+test('overlay reverses exactly the locale calls to the pinned literals and keeps other changes visible', () => {
+  const marked = [
+    "import { currentLocale } from '../i18n'; // i18n-overlay",
+    'const a = d.toLocaleString(currentLocale(), { dateStyle: "short" });',
+    "const b = x.localeCompare(y.name, currentLocale());",
+    'const c = q.trim().toLocaleLowerCase(currentLocale());',
+    '',
+  ].join('\n');
+  const reversed = reverseI18n(marked, new Map());
+  assert.equal(reversed, [
+    "const a = d.toLocaleString('pl-PL', { dateStyle: \"short\" });",
+    "const b = x.localeCompare(y.name, 'pl');",
+    "const c = q.trim().toLocaleLowerCase('pl-PL');",
+    '',
+  ].join('\n'));
+  const mutated = reverseI18n(marked.replace('const c', 'const extra = 1;\nconst c'), new Map());
+  assert.notEqual(mutated, reversed);
+  assert.match(mutated, /const extra = 1;/);
+  // A call outside the exact forms (other locale argument) is not reversed.
+  const other = reverseI18n("import { currentLocale } from '../i18n'; // i18n-overlay\nd.toLocaleString(getLocale());\n", new Map());
+  assert.equal(other, 'd.toLocaleString(getLocale());\n');
 });
