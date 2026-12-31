@@ -217,6 +217,31 @@ jobs:
           node tools/dom-harness/run-k04-units-b2.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units-b2 exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
+      # K-series harnesses, batch B (R-CLAUDE-D5-HARNESS-K-CI-B): jsdom, no browser. Wiring harnesses take no pin; the two
+      # pin harnesses run at pin repin-ui3-9b019a7d (listed for this job in web-pins.tsv). Red harnesses stay out of CI, with a
+      # reason and the error line in tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails.
+      - name: K-series harnesses B (jsdom, pin repin-ui3-9b019a7d)
+        timeout-minutes: 3
+        shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha repin-ui3-9b019a7d)"
+          pin_dir="$RUNNER_TEMP/pin-k-series-b"
+          rm -rf "$pin_dir"
+          mkdir -p "$pin_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          k_rc=0
+          node tools/dom-harness/run-k08a-units.mjs || { echo "::error::run-k08a-units exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k08c-wiring.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-wiring exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k08c-podzial-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-podzial-pin exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k08d-wiring.mjs || { echo "::error::run-k08d-wiring exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k08e-wiring.mjs || { echo "::error::run-k08e-wiring exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k09a-deps.mjs || { echo "::error::run-k09a-deps exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k09a-wiring.mjs || { echo "::error::run-k09a-wiring exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k09b-wiring.mjs || { echo "::error::run-k09b-wiring exited with code $?"; k_rc=1; }
+          exit "$k_rc"
+
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}
         env:
@@ -235,6 +260,15 @@ jobs:
           sudo timeout --kill-after=10 120 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update || echo "::warning::apt-get update did not finish in 120 s, the package lists may be stale"
           bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$PWD/node_modules/playwright/cli.js"
           node "$PWD/node_modules/playwright/cli.js" install chromium
+
+      # Tile-yield DOM harness (R-CLAUDE-TILE-YIELD-B-20261222) in CI since R-CLAUDE-D5-HARNESS-K-CI-B: headless Chromium of the
+      # Playwright installed by the step above (PLAYWRIGHT_BROWSERS_PATH is the chromium it finds; no --chromium argument).
+      - name: Harness tile-yield (Chromium)
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
+        run: node tools/dom-harness/run-tile-yield.mjs
 
       # Test data generators that need three.js 0.169.0 and Chromium (testdata-gen.test.mjs, R-CLAUDE-D5-TESTDATA-GENERATORY-GPU3D).
       # The step above installed both outside the repository. The node step "Testy frontend-v2" runs the same file without
