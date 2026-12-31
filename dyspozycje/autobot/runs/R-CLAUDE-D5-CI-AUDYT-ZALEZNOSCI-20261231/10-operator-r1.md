@@ -59,7 +59,7 @@ Akcje: actions/checkout@v4 i dtolnay/rust-toolchain@1.100.1 — przypięte tagie
 
 - actionlint -no-color: rc 0 (w tym shellcheck w run: blokach, shellcheck 0.9.0 lokalnie).
 - shellcheck: dostępny (0.9.0); bloki run: sprawdzane przez actionlint.
-- node tools/cargo-locked-check.mjs: rc 0, workflow=13, komend-cargo=51, Cargo.lock=8, naruszeń=0.
+- node tools/cargo-locked-check.mjs: rc 0, workflow=14, komend-cargo=58, Cargo.lock=8, naruszeń=0 (po zmianie; korekta Obrony r1: wcześniej podano workflow=13, komend-cargo=51, czyli stan bazy b373280944; baza: workflow=13, komend-cargo=51, Cargo.lock=8, naruszeń=0).
 - node --test tools/bramki-przed-push.test.mjs: 66/66 ok (po dodaniu rozbieżności; przed nią 1 fail K2 dla `cargo audit`, naprawiony).
 - node --test tools/*.test.mjs tools/i18n/*.test.mjs: 715/715 ok, rc 0.
 - node tools/i18n/check-new-code-en.mjs --base b373280944977615510d181ab7dfb3dac7bdc8d9: rc 0, 0 trafień, 121 dodanych linii w zakresie.
