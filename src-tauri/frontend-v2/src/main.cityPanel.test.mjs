@@ -770,11 +770,18 @@ function panelTexts() {
  * `Zwiadowca`, building `stolarnia`), where the name is the only text (or in the title of a unit, `· 22/22 HP`); the
  * numbers and signs of the panel; `Prod.`, the EN abbreviation of "Production" (`locales/en/ui-city.ftl`, k01a-fundament-prod).
  * Any other text that the EN panel shares with the PL panel is a Polish frontend text that was not moved to a key.
+ *
+ * The engine names are NOT translated by the frontend: they come from the engine data, and stay Polish in EN until the
+ * data is translated (owner decision, D5 round 2). Sources: `Rzym` ← rust-port/engine/data/city-names-pools.json:120
+ * (also civs.json:181); `Wojownik` ← rust-port/engine/data/units.json:3; `Zwiadowca` ← units.json:299;
+ * `stolarnia` ← rust-port/engine/data/buildings.json:3. The list covers the CITY_WITH_UNITS fixture only; the test
+ * below asserts that exactly these names are shared, so a new or vanished engine name makes it fail.
  */
-const ENGINE_NAME = /^(title: )?(Rzym|Wojownik|Zwiadowca|stolarnia)( · \d+\/\d+ HP)?$/;
-const EN_SHARED_OK = (text) => ENGINE_NAME.test(text) || /^[\d\s‹›×+\-·.:]*$/.test(text) || text === 'Prod.';
+const ENGINE_NAMES = ['Rzym', 'Wojownik', 'Zwiadowca', 'stolarnia'];
+const ENGINE_NAME = new RegExp(`^(title: )?(${ENGINE_NAMES.join('|')})( · \\d+\\/\\d+ HP)?$`);
+const EN_SHARED_OK = (text) => /^[\d\s‹›×+\-·.:]*$/.test(text) || text === 'Prod.';
 
-test('the EN panel repeats no Polish text of the frontend, in every tab (engine names and signs excepted)', async () => {
+test('the EN panel repeats no Polish text of the frontend, in every tab (the engine names listed above excepted)', async () => {
   await startGame(CITY_WITH_UNITS.game);
   emit('map3d://city-panel', { kind: 'open', sessionGeneration: rust.generation, cityId: 1 });
   await until('panel', frame);
@@ -783,16 +790,28 @@ test('the EN panel repeats no Polish text of the frontend, in every tab (engine 
     if (!$('.civ-v-garrison-detail-close')) $('.civ-v-garrison-label').click();
     assert.ok($('.civ-v-garrison-detail-close'), `tab ${i}`);
   };
+  const tabCount = tabs().length;
+  assert.equal(tabCount, 9);
   const shared = [];
-  for (let i = 0; i < 9; i += 1) {
-    paintTab(i);
-    const polish = new Set(panelTexts());
-    await choose('en');
-    paintTab(i);
-    shared.push(...panelTexts().filter((text) => polish.has(text) && !EN_SHARED_OK(text)).map((text) => `tab ${i}: ${text}`));
+  const engineNames = new Set();
+  try {
+    for (let i = 0; i < tabCount; i += 1) {
+      paintTab(i);
+      const polish = new Set(panelTexts());
+      await choose('en');
+      paintTab(i);
+      for (const text of panelTexts()) {
+        if (!polish.has(text)) continue;
+        if (ENGINE_NAME.test(text)) engineNames.add(text.replace(/^title: /, '').replace(/ · \d+\/\d+ HP$/, ''));
+        else if (!EN_SHARED_OK(text)) shared.push(`tab ${i}: ${text}`);
+      }
+      await choose('pl');
+    }
+  } finally {
     await choose('pl');
   }
   assert.deepEqual(shared, []);
+  assert.deepEqual([...engineNames].sort(), [...ENGINE_NAMES].sort());
   assert.deepEqual(errors, []);
 });
 
@@ -805,19 +824,25 @@ test('a new language changes every text of the open panel at once, in every tab,
     if (!$('.civ-v-garrison-detail-close')) $('.civ-v-garrison-label').click(); // with an open card
     assert.ok($('.civ-v-garrison-detail-close'), `tab ${i}`);
   };
-  for (let i = 0; i < 9; i += 1) {
-    paintTab(i);
-    const polish = panelTexts();
-    assert.ok(polish.includes('brak danych'), `tab ${i}`);
-    await choose('en');
-    const english = panelTexts();
-    // The panel painted anew in this language is the measure: nothing old may be left.
-    paintTab(i);
-    assert.deepEqual(english, panelTexts(), `tab ${i}`);
-    assert.ok(english.includes('no data') && !english.includes('brak danych'), `tab ${i}`);
-    assert.deepEqual(english.filter((text) => /[ąćęłńóśźż]/i.test(text)), [], `tab ${i}`);
+  const tabCount = tabs().length;
+  assert.equal(tabCount, 9);
+  try {
+    for (let i = 0; i < tabCount; i += 1) {
+      paintTab(i);
+      const polish = panelTexts();
+      assert.ok(polish.includes('brak danych'), `tab ${i}`);
+      await choose('en');
+      const english = panelTexts();
+      // The panel painted anew in this language is the measure: nothing old may be left.
+      paintTab(i);
+      assert.deepEqual(english, panelTexts(), `tab ${i}`);
+      assert.ok(english.includes('no data') && !english.includes('brak danych'), `tab ${i}`);
+      assert.deepEqual(english.filter((text) => /[ąćęłńóśźż]/i.test(text)), [], `tab ${i}`);
+      await choose('pl');
+      assert.deepEqual(panelTexts(), polish, `tab ${i}`);
+    }
+  } finally {
     await choose('pl');
-    assert.deepEqual(panelTexts(), polish, `tab ${i}`);
   }
   assert.deepEqual(errors, []);
 });
