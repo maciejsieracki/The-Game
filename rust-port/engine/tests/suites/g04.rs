@@ -83,6 +83,8 @@ mod p6_d4_golden_maps_108x74;
 mod p6_d4_golden_maps_168x120;
 #[path = "../p6_d4_land_modes.rs"]
 mod p6_d4_land_modes;
+#[path = "../p6_d4_overlay_deposits.rs"]
+mod p6_d4_overlay_deposits;
 #[path = "../p6_d4_player_cluster.rs"]
 mod p6_d4_player_cluster;
 #[path = "../p6_d4_rival_distance.rs"]
@@ -107,5 +109,3 @@ mod p6_dyplo_multiwar2_peace_helpers;
 mod p6_dyplo_multiwar2_tick;
 #[path = "../p6_dyplo_multiwar_gates.rs"]
 mod p6_dyplo_multiwar_gates;
-#[path = "../p6_dyplo_multiwar_interciv.rs"]
-mod p6_dyplo_multiwar_interciv;
