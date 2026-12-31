@@ -4,6 +4,11 @@
 //! then 100 calls to `advance_turn`. The session API has no separate AI-vs-AI mode; the AI phase runs for every
 //! non-human player, and the human player issues no commands (the turn ends without actions).
 //!
+//! GOAL "AI vs AI" is realised this way on purpose: `PlayableGame::new` always creates the human player
+//! (`is_human: true`, `rust-port/engine/src/domain/playable.rs:2102`), and `sync_ai_players_from_plan`
+//! (`playable.rs:1530-1545`) only adds or renames AI entries, it never removes or converts the human.
+//! A game built purely from AI players would need a constructor change, which is out of scope for D5.
+//!
 //! K1: 100 turns complete without a panic, the final turn is 101, and the game does not end early.
 //! K2: two runs with the same seed produce identical statistics after every turn.
 
