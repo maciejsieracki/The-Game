@@ -1,0 +1,36 @@
+binarka	test	wall_s	user_s	sys_s	rc	passed
+parity_suite	map_generator_golden_vector_matches_the_public_wire_contract	0.003	0.003	0.000	rc=0	1 passed
+suite_g08	p6_d4_genopts_session::civ_and_city_state_counts_map_matches_web	3.882	3.869	0.012	rc=0	1 passed
+suite_g08	p6_d4_genopts_session::default_settings_map_matches_web_continents_pangea	4.892	4.871	0.012	rc=0	1 passed
+suite_g08	p6_d4_genopts_session::default_settings_map_matches_web_islands_earth	5.562	5.525	0.012	rc=0	1 passed
+suite_g08	p6_d4_genopts_session::difficulty_and_village_switch_map_matches_web	5.955	5.932	0.020	rc=0	1 passed
+suite_g08	p6_d4_genopts_session::land_fraction_map_matches_web	5.835	5.783	0.000	rc=0	1 passed
+suite_g08	p6_d4_genopts_session::marker_1_save_affected_by_deposit_deletion_keeps_its_map	5.482	5.444	0.032	rc=0	1 passed
+suite_g08	p6_d4_genopts_session::old_markers_regenerate_the_maps_from_before_the_change	6.438	6.424	0.012	rc=0	1 passed
+suite_g08	p6_d4_genopts_session::save_round_trip_keeps_marker_and_map	1.493	1.476	0.016	rc=0	1 passed
+suite_g08	p6_d4_genopts_session::world_density_map_matches_web	7.522	7.507	0.012	rc=0	1 passed
+suite_g10	p6_d4_land_modes::continents_maps_match_web	9.145	9.135	0.000	rc=0	1 passed
+suite_g10	p6_d4_land_modes::earth_maps_match_web	5.092	5.078	0.012	rc=0	1 passed
+suite_g10	p6_d4_land_modes::islands_maps_match_web	10.963	10.953	0.004	rc=0	1 passed
+suite_g10	p6_d4_land_modes::pangea_maps_match_web	5.807	5.781	0.008	rc=0	1 passed
+suite_g08	p6_d4_player_cluster::cases_named_in_the_environment	0.004	0.000	0.003	rc=0	1 passed
+suite_g08	p6_d4_player_cluster::islands_20_with_default_city_states_have_a_player_cluster	16.458	16.364	0.028	rc=0	1 passed
+suite_g08	p6_d4_player_cluster::islands_20_without_city_states_have_no_player_cluster	15.400	15.387	0.000	rc=0	1 passed
+suite_g08	p6_d4_player_cluster::islands_30_without_city_states_have_no_player_cluster	28.292	28.268	0.012	rc=0	1 passed
+suite_g08	p6_d4_player_cluster::small_islands_without_city_states_have_a_player_cluster	2.254	2.249	0.004	rc=0	1 passed
+suite_g12	p6_d4_rival_distance::start_cities_and_distance_rejections_match_web	8.376	8.344	0.016	rc=0	1 passed
+suite_g10	p6_d4_start_hex::start_hex_matches_web_on_small_maps	18.346	18.127	0.102	rc=0	1 passed
+suite_g10	p6_d4_start_hex::start_hex_matches_web_on_standard_maps	34.553	34.463	0.061	rc=0	1 passed
+suite_g10	p6_d4_start_hex::start_hex_matches_web_on_tiny_maps	4.603	4.590	0.012	rc=0	1 passed
+suite_g11	p6_d4_start_variants::bronze_age_matrix_matches_web	8.183	8.163	0.008	rc=0	1 passed
+suite_g11	p6_d4_start_variants::crowded_maps_match_web	4.351	4.336	0.012	rc=0	1 passed
+suite_g11	p6_d4_start_variants::iron_age_matrix_matches_web	8.453	8.421	0.008	rc=0	1 passed
+suite_g11	p6_d4_start_variants::other_geographies_match_web	8.880	8.853	0.020	rc=0	1 passed
+suite_g11	p6_d4_start_variants::stone_age_matrix_matches_web	5.857	5.845	0.008	rc=0	1 passed
+suite_g06	p6_m18_b_generate::p6_m18_b_continents_168x120_matches_web	22.466	22.418	0.012	rc=0	1 passed
+suite_g06	p6_m18_b_generate::p6_m18_b_continents_matches_web	2.098	2.085	0.009	rc=0	1 passed
+suite_g06	p6_m18_b_generate::p6_m18_b_earth_matches_web	1.351	1.345	0.004	rc=0	1 passed
+suite_g06	p6_m18_b_generate::p6_m18_b_islands_matches_web	3.666	3.655	0.008	rc=0	1 passed
+suite_g06	p6_m18_b_generate::p6_m18_b_pangea_matches_web	1.972	1.963	0.008	rc=0	1 passed
+suite_g11	p6_d4_civ_capacity::d4_capacity_control_cells	11.033	11.002	0.020	rc=0	1 passed
+DONE
