@@ -1426,6 +1426,8 @@ pub struct SessionEconomyTick {
     pub outcome: GameEconomyTickOutcome,
     /// Web `empireFoodStates` after the tick, keyed by owner id.
     pub empire_food_states: Vec<(u64, session::PlayableEmpireFood)>,
+    /// Web `econUnits` of this tick with the food fields (`camping`, `onOwnTerritory`).
+    pub food_units: Vec<FoodUnit>,
 }
 
 /// Builds the economy tick context from the session state (`GameEconomyContext`, stage A of
@@ -1753,6 +1755,7 @@ pub fn run_session_economy_tick(state: &PlayableState) -> SessionEconomyTick {
         grace,
         outcome,
         empire_food_states,
+        food_units,
     }
 }
 

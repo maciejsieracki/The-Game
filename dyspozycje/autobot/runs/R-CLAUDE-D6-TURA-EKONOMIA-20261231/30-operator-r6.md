@@ -71,6 +71,7 @@ Argumenty `advanceCityEconomy` (wywołanie `main.ts:38356-38394`, sygnatura `tur
 | badania AI i gracza :38990, :39013 | :3030-3031 (faza Ai) |
 | produkcja :39765-39800 | :3055 `run_city_production` |
 | wzrost :39930 | :3056 `run_population_growth` |
+| bezpieczne racje po zmianie ludności :39959-39961, :21803 (dopisane przez Obronę r6) | `turn_economy_session.rs:433` `apply_live_safe_rations` |
 | utrzymanie Pracy :39967-39985 | `pay_praca_upkeep` |
 | akcje AI :40305 i dalej | `run_ai_phase_after_research` |
 
@@ -92,19 +93,25 @@ Argumenty `advanceCityEconomy` (wywołanie `main.ts:38356-38394`, sygnatura `tur
 ## K6. Luki wobec webu
 | luka | port | web |
 |---|---|---|
-| mnożniki porządku, szczęście, zużycie obywateli | turn_economy_loop.rs:1535; turn_economy_session.rs:366 | main.ts:38358, :39930-39955 |
-| szlaki handlowe | turn_economy_loop.rs:1242, :1657 | main.ts:38361, :38389 |
-| ręczny podatek z Pracy | turn_economy_loop.rs:1534 | main.ts:38390 |
-| leczenie z manpower i regeneracja manpower w stanie | turn_economy_loop.rs:1720 | main.ts:38371, turn-economy.ts:2906, :3037 |
-| atrycja armii z głodu (D6-85) | turn_economy_loop.rs:1710 | main.ts:38590 i nast. |
+| mnożniki porządku, szczęście, zużycie obywateli | turn_economy_loop.rs:1537; turn_economy_session.rs:385 | main.ts:38358, :39930-39955 |
+| szlaki handlowe | turn_economy_loop.rs:1242, :1659 | main.ts:38361, :38389 |
+| ręczny podatek z Pracy | turn_economy_loop.rs:1536 | main.ts:38390 |
+| leczenie z manpower i regeneracja manpower w stanie | turn_economy_loop.rs:1722 | main.ts:38371, turn-economy.ts:2906, :3037 |
+| atrycja armii z głodu (D6-85) | turn_economy_loop.rs:1712 | main.ts:38590 i nast. |
 | deficyt złota (D6-86) | brak | main.ts:39118 |
-| garnizon / obozowanie jednostek w żywności | turn_economy_loop.rs:1634 | main.ts:38242-38245 |
-| forty w węzłach terytorium, właściciel heksu | turn_economy_loop.rs:1573-1578 | buildAllTerritoryNodes, main.ts:5667 |
-| produkcja i rekrutacja jednostek, cuda (element wraca na przód kolejki) | turn_economy_session.rs:248 | main.ts:4405-4443, :39800 i nast. |
+| garnizon / obozowanie jednostek w żywności | turn_economy_loop.rs:1638 | main.ts:38242-38245 |
+| forty w węzłach terytorium, właściciel heksu | turn_economy_loop.rs:1575-1580 | buildAllTerritoryNodes, main.ts:5667 |
+| produkcja i rekrutacja jednostek, cuda (element wraca na przód kolejki) | turn_economy_session.rs:267 | main.ts:4405-4443, :39800 i nast. |
 | auto-budowa, administratorzy | brak | main.ts:38355, :39765-39800 |
-| wykluczone heksy przy rebalansie po wzroście | turn_economy_session.rs:373 | main.ts:39936 |
+| wykluczone heksy przy rebalansie po wzroście | turn_economy_session.rs:392 | main.ts:39936 |
 | drugi fotel człowieka nie ma skarbca (D6-33) | playable.rs:4213 | main.ts:38897 |
 | nauka kopii miast-państw gracza | ai_turn_exec.rs:122 | main.ts:38950 |
+| akumulacja kultury miasta (port liczy z `culture` zasięg granic, ale tura jej nie zwiększa) | playable.rs:758; brak kroku po turn_economy_session.rs:210 | main.ts:39298-39303 (pętla miast od :39257) |
+| konwersja i szerzenie religii, nacisk kulturowo-religijny | brak | main.ts:39278-39296, :39310-39407 |
+| bunt miasta i przejście do rebeliantów | brak | main.ts:39446-39600 |
+| migracja ludności przy buncie | brak | main.ts:39602-39615 |
+| budowa cudów na mapie z puli Pracy imperium | brak | main.ts:39989-40013 |
+| clamp racji na końcu tury liczony bez wymogu przepływu dla gracza portu (lista `[0]`, gracz portu to 1; znalezione przez Obronę r6, niepoprawione) | turn_economy_empirefood.rs:370 | main.ts:38397-38567, empire-food.ts:957 (`humanOwnerIds = [0]`, gracz web to 0) |
 
 ## RUNDY
 6/10.

@@ -29,9 +29,9 @@ const esbuild = await import(pathToFileURL(esbuildMain).href);
 const built = await esbuild.build({
   stdin: {
     contents: [
-      "export { advanceCityEconomy, sumEconomyForPlayerCities, refreshEconomyFoodTotals, recomputeCityFoodBalancesInEcon, militaryFoodConsumptionWithSpichlerz, buildEconParams } from './turn-economy';",
-      "export { advanceEmpireFood, freshEmpireFoodState, buildEmpireFoodParams, autoBalanceRationsToSolvency, autoRaiseRationsForGrowth, maxSafePoziomRacjiForCity } from './empire-food';",
-      "export { applyPostCentralPopulationGrowth, resolvePopulationMatrixForCiv, getCityRationLevel } from './population-growth-v85';",
+      "export { advanceCityEconomy, previewCityEconomy, sumEconomyForPlayerCities, refreshEconomyFoodTotals, recomputeCityFoodBalancesInEcon, militaryFoodConsumptionWithSpichlerz, spichlerzSolArmyBonusActive, buildEconParams } from './turn-economy';",
+      "export { advanceEmpireFood, freshEmpireFoodState, buildEmpireFoodParams, autoBalanceRationsToSolvency, autoRaiseRationsForGrowth, maxSafePoziomRacjiForCity, isCityAutoWyzywienieEnabled } from './empire-food';",
+      "export { applyPostCentralPopulationGrowth, resolvePopulationMatrixForCiv, getCityRationLevel, ensureCityRationDefaults } from './population-growth-v85';",
       "export { cityPopulationCap, resolvePopulationCapMatrixDelta } from './economy';",
       "export { loadUpkeepParams, buildUnitFoodTable } from './economy-upkeep';",
       "export { cityHasSpichlerzBuilding } from './building-resource-gate';",
@@ -82,6 +82,9 @@ function webMap(s) {
   }
   return { szerokoscQ: 1000, wysokoscR: 1000, hexes, seed: 1, rzeki: [], riverPaths: [] };
 }
+
+// Turns on which the live safe-ration step lowered a level, printed for the report.
+const liveClamps = [];
 
 function runScenario(name, s) {
   const difficulty = DIFFICULTY[s.difficulty];
@@ -180,7 +183,9 @@ function runScenario(name, s) {
       cityBuilt.set(city.id, web.applyCompletedBuildingIds(cityBuilt.get(city.id), adv.completed.id, data.buildings));
     }
     // main.ts:39930-39955 (population growth; no order state in the session)
+    const grown = new Set();
     web.applyPostCentralPopulationGrowth({
+      onCityPopulationChanged: (id) => grown.add(id),
       cities, econ, efResult: ef, map, territoryNodes: nodes,
       excludeHexKeysByCity: web.computeLostToNearerSiblingByCity(cities, map),
       econParams: web.buildEconParams(data, difficulty), rationParams: efParams.rationParams, difficulty,
@@ -189,13 +194,49 @@ function runScenario(name, s) {
       populationMatrixByOwnerId: new Map([[OWNER, web.resolvePopulationMatrixForCiv(s.civ)]]),
       spichlerzByCity: spichlerz, builtByCity: cityBuilt, ownerEraByOwner: new Map([[OWNER, 1]]),
     });
+    // main.ts:39959-39961 -> applyLiveSafeRationForCity (:21803), getMaxSafePoziomRacjiForPlayerCity (:21612)
+    for (const id of grown) {
+      const c = cities.find((x) => x.id === id);
+      if (!c || c.ownerId !== OWNER || !web.isCityAutoWyzywienieEnabled(c)) continue;
+      web.ensureCityRationDefaults(c);
+      const playerCities = cities.filter((x) => x.ownerId === OWNER && !x.oblegane);
+      const nodesNow = cities.map((x) => ({ q: x.q, r: x.r, pop: x.population, level: 1, ownerId: x.ownerId }));
+      const preview = web.previewCityEconomy(
+        playerCities, map, data, difficulty, cityBuilt, 1, techs, civs, new Map(), () => 1, () => techs,
+        new Map(), new Map(), nodesNow, new Map(), new Map(), () => false, () => [], () => ({}), handel, pracy,
+      );
+      const previewSpichlerz = new Map(preview.perCity.map((t) => [t.cityId, {
+        ceramikaActive: t.spichlerzCeramika ?? false, solActive: t.spichlerzSol ?? false,
+        maSpichlerzPop: t.maSpichlerz ?? false, maSpichlerzIIPop: t.maSpichlerzII ?? false,
+      }]));
+      const previewCap = new Map(playerCities.map((x) => {
+        const ids = cityBuilt.get(x.id) ?? [];
+        return [x.id, web.cityPopulationCap(ids.includes('akwedukt'), web.cityHasSpichlerzBuilding(ids),
+          web.buildEconParams(data, difficulty), web.resolvePopulationCapMatrixDelta(civs.get(OWNER) ?? null),
+          ids.includes('spichlerz_ii'))];
+      }));
+      const solCityIds = new Set(preview.perCity.filter((t) => t.spichlerzSol).map((t) => t.cityId));
+      const armyUnits = units.map((u) => ({
+        ownerId: u.ownerId, typeId: u.typeId, camping: false,
+        onOwnTerritory: web.territoryOwnerAt(u.q, u.r, nodesNow) === u.ownerId, inGarnizon: false,
+      }));
+      const armyCost = web.militaryFoodConsumptionWithSpichlerz(armyUnits, OWNER, upkeepParams, unitFoodTbl, {
+        solArmyOverride: solCityIds.size > 0 || web.spichlerzSolArmyBonusActive(OWNER), solCityIdsOverride: solCityIds,
+      });
+      const safe = web.maxSafePoziomRacjiForCity({
+        cityId: c.id, ownerId: OWNER, cities, econ: preview,
+        zapasyPrzed: foodStates.get(OWNER)?.zapasyPanstwa ?? 0, rationParams: efParams.rationParams,
+        spichlerzByCity: previewSpichlerz, kosztArmii: armyCost, popCapByCityId: previewCap,
+      });
+      if (web.getCityRationLevel(c) > safe) { c.poziomRacji = safe; liveClamps.push(`${name} turn ${rows.length + 1}: ${safe}`); }
+    }
     // main.ts:39967-39985 (Work upkeep of terrain improvements)
     const pracaUpkeep = econ.pracaUpkeepByOwner.get(OWNER) ?? 0;
     if (pracaUpkeep > 0) workPool = Math.max(0, workPool - pracaUpkeep);
     rows.push({
       population: city.population, treasury, stock: { ...(city.surowce ?? {}) },
       queue: prod.kolejka.map((i) => i.id), progress: prod.postep, built: cityBuilt.get(city.id),
-      work: workPool, stateFood: foodStates.get(OWNER)?.zapasyPanstwa ?? 0,
+      work: workPool, stateFood: foodStates.get(OWNER)?.zapasyPanstwa ?? 0, ration: city.poziomRacji,
     });
   }
   return rows;
@@ -205,3 +246,4 @@ const all = JSON.parse(readFileSync(join(here, 'ekonomia-inputs.json'), 'utf8'))
 const scenarios = Object.fromEntries(Object.entries(all).map(([name, s]) => [name, runScenario(name, s)]));
 writeFileSync(join(here, 'ekonomia-expected.json'), `${JSON.stringify({ pin: PIN, scenarios }, null, 1)}\n`);
 console.log(Object.entries(scenarios).map(([n, r]) => `${n}: ${JSON.stringify(r.at(-1))}`).join('\n'));
+console.log(`live ration clamps: ${JSON.stringify(liveClamps)}`);

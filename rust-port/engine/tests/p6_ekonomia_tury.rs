@@ -218,6 +218,7 @@ fn row(state: &PlayableState, city: u64) -> Value {
         "built": state.stores.buildings_by_city.get(&city).cloned().unwrap_or_default(),
         "work": state.economy.praca_pool_by_owner.get(&HUMAN).copied().unwrap_or(0.0),
         "stateFood": state.economy.empire_food_by_owner.get(&HUMAN).map_or(0.0, |f| f.state_stock),
+        "ration": state.economy.city_growth_by_city.get(&city).and_then(|g| g.ration_level),
     })
 }
 
@@ -296,13 +297,7 @@ fn a_save_in_the_middle_gives_the_same_following_turns() {
         for turn in 0..4 {
             continued.advance_turn().expect("turn");
             restored.advance_turn().expect("turn");
-            // The session save does not keep the last bit of some fractions (register D6-44, `serde_json` without
-            // `float_roundtrip`), so numbers are compared with the same 1e-9 tolerance as the oracle vectors.
-            approx(
-                &format!("{name} turn {turn}"),
-                &serde_json::to_value(continued.state()).expect("json"),
-                &serde_json::to_value(restored.state()).expect("json"),
-            );
+            assert_eq!(restored.state(), continued.state(), "{name} turn {turn}");
         }
     }
 }

@@ -10,14 +10,19 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::domain::city_growth::p6_7a::empire_food::build_empire_food_params;
+use crate::domain::city_growth::p6_7a::empire_food::{
+    build_empire_food_params, max_safe_poziom_racji_for_city, MaxSafePoziomOpts,
+};
 use crate::domain::city_growth::p6_7a::growth_v85::{
-    apply_post_central_population_growth_ext, resolve_population_matrix_for_civ_in,
-    PopulationChangeHooks, PostCentralGrowthExt, PostCentralGrowthOpts,
+    apply_post_central_population_growth_ext, ensure_city_ration_defaults,
+    resolve_population_matrix_for_civ_in, PopulationChangeHooks, PostCentralGrowthExt,
+    PostCentralGrowthOpts,
 };
 use crate::domain::city_growth::p6_7a::{
-    game_difficulty_from_web, CityEconomyTick, EconomyTickResult as GrowthEconomy, GameDifficulty,
-    GrowthCity, PopCapParams, SpichlerzCityBonusState,
+    city_has_spichlerz_building, city_population_cap, game_difficulty_from_web,
+    get_city_ration_level, resolve_population_cap_matrix_delta_in, CityEconomyTick,
+    EconomyTickResult as GrowthEconomy, GameDifficulty, GrowthCity, PopCapParams,
+    SpichlerzCityBonusState,
 };
 use crate::domain::civ_matrix::civ_matrix_param;
 use crate::domain::economy_city_params::load_econ_params;
@@ -27,9 +32,19 @@ use crate::domain::production_units::{
     apply_completed_building_ids, praca_imperial_pool_gain, BuildingLinkRow, CityProduction,
     PracaSplitTick, ProductionKind,
 };
+use crate::domain::siege_transfer_q5::{
+    apply_live_safe_ration_for_city, is_city_auto_wyzywienie_enabled,
+};
 use crate::domain::terrain::city_founding::p6_6b::cities::{City, FoodBuffer, WealthState};
-use crate::domain::turn_economy_empirefood::food_tick_of;
-use crate::domain::turn_economy_loop::{state_owner_civ, yield_data, SessionEconomyTick};
+use crate::domain::turn_economy::economy_upkeep_p2::{build_unit_food_table, load_upkeep_params};
+use crate::domain::turn_economy_advance::difficulty_enum;
+use crate::domain::turn_economy_empirefood::{
+    food_tick_of, military_food_consumption_with_spichlerz,
+};
+use crate::domain::turn_economy_loop::{
+    run_session_economy_tick, state_owner_civ, yield_data, SessionEconomyTick,
+};
+use crate::domain::turn_economy_upkeep::raw_econ_for_upkeep;
 
 /// Fields of a web `City` that the economy turn writes and that `PlayableCity` does not keep.
 /// Absent value = the founding value of the web `foundCityAt` (`cities.ts:1384-1407`).
@@ -120,11 +135,13 @@ pub struct PlayableEmpireFood {
     pub negative_stock_turns: Option<f64>,
 }
 
-struct NoHooks;
+#[derive(Default)]
+struct ChangedCities(Vec<String>);
 
+/// Collects the cities whose population changed (web `grownCityIdsForLiveRation`, `main.ts:39920`, `:39954`).
 /// Worked tiles of the session cities are computed again on every tick (auto mode, no manual tiles), so the web
-/// rebalance hooks have nothing to do.
-impl PopulationChangeHooks for NoHooks {
+/// rebalance hook has nothing to do.
+impl PopulationChangeHooks for ChangedCities {
     fn rebalance_workers_after_population_change(
         &mut self,
         _city: &mut GrowthCity,
@@ -134,7 +151,9 @@ impl PopulationChangeHooks for NoHooks {
     ) {
     }
 
-    fn on_city_population_changed(&mut self, _city_id: &str) {}
+    fn on_city_population_changed(&mut self, city_id: &str) {
+        self.0.push(city_id.to_owned());
+    }
 }
 
 /// Web `difficultyProductionMultForOwner` (`main.ts:9536`): only a major AI (`ai-difficulty-bonus.ts:18-22`);
@@ -376,13 +395,14 @@ pub(crate) fn run_population_growth(state: &mut PlayableState, tick: &SessionEco
         pin_matrix: Some(&data.matrix),
         ..PostCentralGrowthExt::default()
     };
+    let mut changed = ChangedCities::default();
     apply_post_central_population_growth_ext(
         &mut cities,
         &mut econ,
         &mut rows,
         &opts,
         &ext,
-        &mut NoHooks,
+        &mut changed,
     );
     for growth in &cities {
         let Ok(id) = growth.city.id.parse::<u64>() else {
@@ -401,6 +421,179 @@ pub(crate) fn run_population_growth(state: &mut PlayableState, tick: &SessionEco
             id,
             PlayableCityGrowth::of(&growth.city, growth.hunger_loss_ulamkowy),
         );
+    }
+    // Web `main.ts:39959-39961`: after the whole growth loop, so that every population is final.
+    apply_live_safe_rations(state, &changed.0, tick);
+}
+
+/// Web `applyLiveSafeRationForCity` (`main.ts:21803`) for every city whose population changed: a human city in
+/// auto feeding mode gets its ration level lowered to `getMaxSafePoziomRacjiForPlayerCity` (`main.ts:21612`).
+/// The web preview (`previewCityEconomy`) has the same food yields as a tick over the current state, which is not
+/// written back here. Only the primary human seat, as in the web (`ownerId !== 0`).
+fn apply_live_safe_rations(
+    state: &mut PlayableState,
+    changed: &[String],
+    tick: &SessionEconomyTick,
+) {
+    let human = HUMAN_PLAYER_ID;
+    let grown: Vec<u64> = changed
+        .iter()
+        .filter_map(|id| id.parse::<u64>().ok())
+        .filter(|&id| {
+            state
+                .cities
+                .iter()
+                .any(|c| c.id.get() == id && c.owner_id == human)
+        })
+        .collect();
+    let player_cities: BTreeSet<String> = state
+        .cities
+        .iter()
+        .filter(|c| c.owner_id == human && !state.oblegane.contains(&c.id))
+        .map(|c| c.id.get().to_string())
+        .collect();
+    if grown.is_empty() || player_cities.is_empty() {
+        return;
+    }
+    let data = yield_data();
+    let owner = super::state_owner_id(human);
+    let difficulty_label =
+        match crate::domain::ai_turn_core::difficulty_level(&state.params.difficulty) {
+            1 => "easy",
+            3 => "hard",
+            _ => "normal",
+        };
+    let preview = run_session_economy_tick(state);
+    let per_city: Vec<CityEconomyTick> = preview
+        .outcome
+        .tick
+        .result
+        .per_city
+        .iter()
+        .filter(|t| player_cities.contains(&t.city_id))
+        .map(food_tick_of)
+        .collect();
+    let spichlerz: BTreeMap<String, SpichlerzCityBonusState> = per_city
+        .iter()
+        .map(|t| {
+            (
+                t.city_id.clone(),
+                SpichlerzCityBonusState {
+                    ceramika_active: t.spichlerz_ceramika.unwrap_or(false),
+                    sol_active: t.spichlerz_sol.unwrap_or(false),
+                    ma_spichlerz_pop: t.ma_spichlerz.unwrap_or(false),
+                    ma_spichlerz_ii_pop: t.ma_spichlerz_ii.unwrap_or(false),
+                },
+            )
+        })
+        .collect();
+
+    let econ_cfg = load_econ_params(&data.econ, difficulty_label);
+    let pop_cap_params = PopCapParams {
+        akwedukt_prog_ludnosci: econ_cfg.akwedukt_prog_ludnosci,
+        spichlerz_prog_ludnosci: econ_cfg.spichlerz_prog_ludnosci,
+        spichlerz_ii_prog_ludnosci: Some(econ_cfg.spichlerz_ii_prog_ludnosci),
+        akwedukt_max_ludnosci: econ_cfg.akwedukt_max_ludnosci,
+    };
+    let civ = state_owner_civ(state, human);
+    let pop_cap: BTreeMap<String, f64> = state
+        .cities
+        .iter()
+        .filter(|c| player_cities.contains(&c.id.get().to_string()))
+        .map(|c| {
+            let built = state
+                .stores
+                .buildings_by_city
+                .get(&c.id.get())
+                .map(Vec::as_slice)
+                .unwrap_or(&[]);
+            let cap = city_population_cap(
+                built.iter().any(|b| b == "akwedukt"),
+                city_has_spichlerz_building(built),
+                &pop_cap_params,
+                resolve_population_cap_matrix_delta_in(&data.matrix, civ.as_deref()),
+                built.iter().any(|b| b == "spichlerz_ii"),
+            );
+            (c.id.get().to_string(), cap)
+        })
+        .collect();
+
+    // Web army cost of the safe level (`main.ts:21682-21712`); the Salt flag also holds the one of this turn's tick
+    // (`spichlerzSolArmyBonusActive(0)`).
+    let sol_cities: BTreeSet<String> = per_city
+        .iter()
+        .filter(|t| t.spichlerz_sol.unwrap_or(false))
+        .map(|t| t.city_id.clone())
+        .collect();
+    let sol_army = !sol_cities.is_empty()
+        || tick
+            .outcome
+            .tick
+            .result
+            .per_city
+            .iter()
+            .any(|t| t.owner_id == owner && t.spichlerz_sol);
+    let raw = raw_econ_for_upkeep(Some(&data.econ));
+    let army_cost = military_food_consumption_with_spichlerz(
+        &preview.food_units,
+        owner,
+        &load_upkeep_params(&raw, difficulty_enum(difficulty_label)),
+        &build_unit_food_table(&data.unit_rows),
+        sol_army,
+        &sol_cities,
+    );
+    let stock_before = state
+        .economy
+        .empire_food_by_owner
+        .get(&human.get())
+        .map_or(0.0, |f| f.state_stock);
+
+    let mut cities: Vec<GrowthCity> = state
+        .cities
+        .iter()
+        .map(|c| {
+            let mut city = super::state_city(c);
+            if let Some(growth) = state.economy.city_growth_by_city.get(&c.id.get()) {
+                growth.overlay(&mut city);
+            }
+            GrowthCity::new(city)
+        })
+        .collect();
+    let mut econ = GrowthEconomy {
+        per_city,
+        growth: 0.0,
+        starved: 0.0,
+    };
+    for id in grown {
+        let text = id.to_string();
+        let Some(index) = cities.iter().position(|c| c.city.id == text) else {
+            continue;
+        };
+        ensure_city_ration_defaults(&mut cities[index]);
+        let level = get_city_ration_level(&cities[index].city);
+        let auto =
+            is_city_auto_wyzywienie_enabled(0, cities[index].city.auto_wyzywienie, false, &[0]);
+        let max_safe = max_safe_poziom_racji_for_city(
+            &MaxSafePoziomOpts {
+                city_id: text,
+                owner_id: owner,
+                zapasy_przed: stock_before,
+                spichlerz_by_city: Some(&spichlerz),
+                koszt_armii: army_cost,
+                pop_cap_by_city_id: Some(&pop_cap),
+                human_owner_ids: vec![owner],
+            },
+            &mut cities,
+            &mut econ,
+        );
+        if let Some(lowered) = apply_live_safe_ration_for_city(0, auto, level, max_safe) {
+            cities[index].city.poziom_racji = Some(lowered);
+            if let Some(entry) = state.economy.city_growth_by_city.get_mut(&id) {
+                entry.ration_level = Some(lowered);
+                // Without the flag a lowered level 1-3 would be read as a legacy one on the next turn.
+                entry.ration_migrated = cities[index].city.ration_migrated_v114;
+            }
+        }
     }
 }
 
