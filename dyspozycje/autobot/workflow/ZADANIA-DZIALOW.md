@@ -489,7 +489,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 147. CI-WINDOWS-CHUNKS — [HAIKU/medium] po integracji D5-59 sprawdzić w CI Windows gałęzie cfg(windows), niezmierzone w D5-59. (dopisane 2026-12-31, orkiestrator)
 148. AUDYT-PO-PODBICIACH — [HAIKU/medium] po tematach DEP-* powtórzyć cargo audit i npm audit, raport co zostało; bez zmian kodu. (dopisane 2026-12-31, orkiestrator)
 149. REJESTR-RUST-WPISY — [HAIKU/medium] przygotować gałąź -fc z wpisami do dyspozycje/rust-port/REJESTR-RUST.md: MSRV renderera (wpis-REJESTR-RUST.md w runie R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230) i wyłączenie 3D na macOS (R-CLAUDE-P4-3D-DOMYSLNIE). (dopisane 2026-12-31, orkiestrator)
-150. BRAMKI-DLUGIE-SKRYPT — [HAIKU/medium] jeden skrypt w tools/ uruchamiający długie bramki (client, bridge, frontend) z czasami, z opisem użycia. (dopisane 2026-12-31, orkiestrator)
+150. BRAMKI-DLUGIE-SKRYPT — [HAIKU/medium] jeden skrypt w tools/ uruchamiający długie bramki (client, bridge, frontend) z czasami, z opisem użycia. (dopisane 2026-12-31, orkiestrator) ✅ FC PASS-WITH-NOTES 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-bramki-dlugie-fc@8067d6ab2
 151. GALEZIE-WIP-INWENTARZ — [HAIKU/medium] spis gałęzi rust-port-wip/*-wip i *-fc: które są już w wip, które czekają; tylko raport, niczego nie usuwać. (dopisane 2026-12-31, orkiestrator)
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
