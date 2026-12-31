@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 39] = [
+const COMMAND_KINDS: [&str; 40] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -71,6 +71,7 @@ const COMMAND_KINDS: [&str; 39] = [
     "dequeue_research_target",
     "reorder_research_plan",
     "get_human_research",
+    "disband_unit",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -116,6 +117,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::DequeueResearchTarget { .. } => 36,
         EngineCommand::ReorderResearchPlan { .. } => 37,
         EngineCommand::GetHumanResearch => 38,
+        EngineCommand::DisbandUnit { .. } => 39,
     }
 }
 
@@ -249,6 +251,7 @@ fn every_command() -> Vec<EngineCommand> {
             to_index: 1,
         },
         EngineCommand::GetHumanResearch,
+        EngineCommand::DisbandUnit { unit_id: 1 },
     ]
 }
 
@@ -2139,14 +2142,14 @@ fn get_tile_yield_command_wire_shape_and_response() {
         "old responses unchanged"
     );
 
-    // One hex per distinct terrain of the fixture map: the bridge answer equals the engine builder.
+    // One hex per distinct terrain and overlay of the fixture map: the bridge answer equals the engine builder.
     let mut seen = Vec::new();
     let mut forest_checked = false;
     for tile in &created_state.map.tiles {
-        if seen.contains(&tile.terrain) {
+        if seen.contains(&(tile.terrain, tile.forest)) {
             continue;
         }
-        seen.push(tile.terrain);
+        seen.push((tile.terrain, tile.forest));
         let (q, r) = (i32::from(tile.position.x()), i32::from(tile.position.y()));
         let dispatch = bridge
             .handle(BridgeRequest::new(
@@ -2174,7 +2177,7 @@ fn get_tile_yield_command_wire_shape_and_response() {
         assert_eq!(keys, ["era", "hex", "parts", "production", "total"]);
         assert_eq!(json["tileYield"]["hex"], json!({"q": q, "r": r}));
         assert_eq!(json["tileYield"]["parts"][0]["kind"], json!("terrain"));
-        if tile.terrain == civ_engine::domain::playable::PlayableTerrain::Forest {
+        if tile.forest {
             // The forest row is the `Las (nakładka)` modifier of `terrain-yields.json` (food -1, labor +3,
             // tax +2), not the wrong web constants of `hexContextTooltip.ts:110-111` (R-WEB).
             assert_eq!(json["tileYield"]["parts"][1]["kind"], json!("forest"));

@@ -3921,7 +3921,8 @@ mod tests {
         wonder: (i32, i32),
         /// A forest tile where a wonder is built later.
         site: (i32, i32),
-        /// The first city, its tile made a forest.
+        /// The first city, its tile made a forest in the save; the engine clears
+        /// a forest under a city on load (`enforceNoForestUnderCities`).
         city: (i32, i32),
     }
 
@@ -3946,7 +3947,9 @@ mod tests {
                             .iter_mut()
                             .find(|t| t["position"] == json!({ "x": q, "y": r }))
                             .expect("tile");
+                        // `"Forest"` of an old save loads as plains with the overlay.
                         t["terrain"] = json!(terrain);
+                        t["forest"] = json!(false);
                         n += 1;
                     }
                     n
@@ -4061,7 +4064,8 @@ mod tests {
         batches.iter().any(|b| b.label.starts_with(&label))
     }
 
-    /// [`SessionScene::test_show`].
+    /// [`SessionScene::test_show`]: a terrain arranged by the test, independent
+    /// of the generated session map.
     fn show_dto(
         scene: &mut SessionScene,
         map: &civ_view_model::MapViewDto,
@@ -4542,10 +4546,10 @@ mod tests {
         assert!(set(&new_game).is_empty(), "no city yet");
     }
 
-    /// The engine has no command that razes a city and knows no forest on a
-    /// hill (`Forest` = plains), so both come from its frame edited as a DTO:
-    /// hill and forest of one hex go with the city and do not come back. The
-    /// cursor meets the same solids as the eye.
+    /// The engine has no command that razes a city and clears the forest under
+    /// one, so both come from its frame edited as a DTO: hill and forest of one
+    /// hex go with the city and do not come back. The cursor meets the same
+    /// solids as the eye.
     #[test]
     fn window_keeps_hill_and_forest_hidden_when_the_city_is_gone() {
         let (_, _, mut scene, hex) = city_on_a_hill();

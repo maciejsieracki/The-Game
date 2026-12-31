@@ -52,16 +52,17 @@ fn state_of(sc: &Value) -> PlayableState {
     state.map.height = grid.len() as u16;
     for (y, row) in grid.iter().enumerate() {
         for (x, ch) in row.chars().enumerate() {
+            let forest = ch == 'F';
             let terrain = match ch {
-                'P' => PlayableTerrain::Plains,
+                'P' | 'F' => PlayableTerrain::Plains,
                 'H' => PlayableTerrain::Hills,
-                'F' => PlayableTerrain::Forest,
                 'W' => PlayableTerrain::Water,
                 other => panic!("nieznany teren {other}"),
             };
             state.map.tiles.push(PlayableTile {
                 position: PositionDto::new(x as u16, y as u16),
                 terrain,
+                forest,
                 passable: terrain != PlayableTerrain::Water,
             });
         }

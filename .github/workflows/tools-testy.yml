@@ -56,11 +56,11 @@ jobs:
     # measurements of R-CLAUDE-D5-CI-TESTY-TOOLS-20261230, rounds 1 and 2).
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
@@ -196,16 +196,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
       - name: Cache three and esbuild of the fixture recipes
-        uses: actions/cache@v5
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ${{ runner.temp }}/fixtures-repro-ref-cache
           key: fixtures-three-0.169.0-esbuild-0.24.0-node22
@@ -245,8 +245,12 @@ jobs:
           sudo ln -sfn "$PW_BROWSERS" /opt/pw-browsers
           test -e /opt/node22/lib/node_modules/playwright/package.json || { echo "::error::/opt link to playwright missing"; exit 1; }
 
+      # FIXTURES_PIN_TOKEN lets the pin fetch read a private origin (tools/fixtures-repro.mjs, fetchPins).
+      # The token is used only by the git fetch of the pins (pinFetchEnv: GIT_CONFIG header, not argv or a config file);
+      # no other child process does either (generators, npm, tar, git init/remote/cat-file/archive, web-pins.sh: generatorEnv, withoutPinToken, git() default env, extractPin, resolvePin); the checkout keeps persist-credentials: false.
       - name: Reproduce every fixture generator
         env:
           FIXTURES_REPRO_CACHE: ${{ runner.temp }}/fixtures-repro-ref-cache
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          FIXTURES_PIN_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node tools/fixtures-generatory.mjs

@@ -44,6 +44,7 @@ pub mod city_panel;
 pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
+pub mod hint;
 #[cfg(test)]
 mod map_block_tests;
 pub mod map_click;
@@ -400,6 +401,33 @@ fn notify_first_frame<R: Runtime>(app: &AppHandle<R>, session_generation: u64) {
     }
 }
 
+/// How the render thread shows the message of a click ([`ThreadArgs::show_hint`]).
+type ShowHint = Box<dyn Fn(hint::Hint) + Send>;
+
+/// How it sends an event of the loop ([`ThreadArgs::to_main`]).
+type ToWindows = Box<dyn Fn(state_event::MainEvent) -> bool + Send>;
+
+/// The ways of the render thread to the windows. The message of a click and the
+/// panels of a battle share one [`hint::Overlay`], whose states `over` gives to
+/// the window over the 3D window; `emit` gets the events for `main`.
+fn ways_to_windows(
+    over: impl Fn(Option<serde_json::Value>) + Clone + Send + 'static,
+    emit: impl Fn(state_event::MainEvent) -> bool + Send + 'static,
+) -> (ShowHint, ToWindows) {
+    let overlay = hint::Overlay::default();
+    let (shown, over_hint) = (overlay.clone(), over.clone());
+    let show_hint = Box::new(move |message: hint::Hint| over_hint(shown.hint(&message)));
+    let to_main = Box::new(move |event: state_event::MainEvent| {
+        if let state_event::MainEvent::BattlePanels(panels) = event {
+            let panels = panels.map(|panels| battle_panels::for_page(&panels));
+            over(overlay.panels(panels));
+            return true;
+        }
+        emit(event)
+    });
+    (show_hint, to_main)
+}
+
 /// Creates the surface of `window` (main thread) and starts the render
 /// thread; a surface failure hands `start` back for a later attempt
 /// (`None` = nothing left to retry with).
@@ -437,17 +465,16 @@ fn create_and_spawn<R: Runtime>(
             log::warn!("gpu3d: battle signal for {UI_WINDOW_LABEL}: {e}");
         }
     });
-    let to_main = Box::new(move |event: state_event::MainEvent| {
-        if let state_event::MainEvent::BattlePanels(panels) = event {
-            let panels = panels.map(|panels| battle_panels::for_page(&panels));
-            panel_window::update(&app, panels, stored_language(&app));
-            return true;
-        }
-        let name = event.name();
-        app.emit_to(UI_WINDOW_LABEL, name, event)
-            .map_err(|e| log::warn!("gpu3d: {name} for {UI_WINDOW_LABEL}: {e}"))
-            .is_ok()
-    });
+    let over_app = app.clone();
+    let (show_hint, to_main) = ways_to_windows(
+        move |state| panel_window::update(&over_app, state, stored_language(&over_app)),
+        move |event| {
+            let name = event.name();
+            app.emit_to(UI_WINDOW_LABEL, name, event)
+                .map_err(|e| log::warn!("gpu3d: {name} for {UI_WINDOW_LABEL}: {e}"))
+                .is_ok()
+        },
+    );
     let PendingStart {
         instance,
         engine,
@@ -467,6 +494,7 @@ fn create_and_spawn<R: Runtime>(
         autopilot,
         to_main,
         battle_to_main,
+        show_hint,
         renew: Box::new(move || renew_surface(&renew_app, label)),
         on_failed: Box::new(move |reason| thread_failed(&failed_app, reason)),
         on_done,
@@ -1254,6 +1282,84 @@ mod tests {
             "on_failed: Box::new(move |reason| thread_failed(&failed_app, reason)),",
         ] {
             assert!(start.contains(part), "{part}");
+        }
+    }
+
+    /// A message of a click and the panels of a battle reach the window over
+    /// the 3D window through one state; every other event goes to `main`.
+    #[test]
+    fn a_message_and_the_panels_reach_the_window_over_the_map() {
+        use battle_panels::{Field, Panels, Tempo, Viewport};
+        use state_event::MainEvent;
+
+        let (over, states) = mpsc::channel();
+        let (emit, emitted) = mpsc::channel();
+        let (show_hint, to_main) = ways_to_windows(
+            move |state| over.send(state).expect("state"),
+            move |event| emit.send(event).is_ok(),
+        );
+        let state = || states.try_recv().expect("a state").expect("shown");
+
+        show_hint(hint::Hint::target_hidden());
+        let first = state();
+        assert_eq!(first["hint"]["key"], "mh-target-hidden");
+        // No battle: the message stays on the screen.
+        assert!(to_main(MainEvent::BattlePanels(None)));
+        assert_eq!(state()["hint"], first["hint"]);
+
+        let panels = Panels {
+            siege: None,
+            battle: 4,
+            tempo: Tempo {
+                paused: false,
+                speed_idx: 1,
+                speed_max: 3,
+                speed_mul: 1.0,
+            },
+            field: Field {
+                cols: 1,
+                rows: 1,
+                terrain: "0".into(),
+            },
+            units: Vec::new(),
+            viewport: Viewport {
+                col_min: 0,
+                row_min: 0,
+                col_max: 1,
+                row_max: 1,
+            },
+            turn: 1,
+            labels: Default::default(),
+            camera: None,
+            card: None,
+            cursor: None,
+        };
+        assert!(to_main(MainEvent::BattlePanels(Some(Box::new(panels)))));
+        let battle = state();
+        assert_eq!(battle["battle"], 4);
+        assert!(battle["hint"].is_null(), "the battle covers the message");
+
+        assert!(emitted.try_recv().is_err(), "nothing of this for main");
+        assert!(to_main(MainEvent::state_changed(7)));
+        assert_eq!(emitted.try_recv(), Ok(MainEvent::state_changed(7)));
+        assert!(states.try_recv().is_err(), "not a state of the window");
+    }
+
+    /// Both ways need a running app, so what [`create_and_spawn`] gives to them
+    /// and to the render thread is read from the source.
+    #[test]
+    fn the_render_thread_gets_the_ways_to_both_windows() {
+        let source = include_str!("mod.rs").replace("\r\n", "\n");
+        let from = source.split("\nfn create_and_spawn<").nth(1);
+        let body = from.expect("function").split("\n}\n").next().expect("body");
+        let body = body.split_whitespace().collect::<Vec<_>>().join(" ");
+        for part in [
+            "let (show_hint, to_main) = ways_to_windows(",
+            "move |state| panel_window::update(&over_app, state, stored_language(&over_app)),",
+            "app.emit_to(UI_WINDOW_LABEL, name, event)",
+            "autopilot, to_main, battle_to_main, show_hint, renew:",
+        ] {
+            assert!(body.contains(part), "{part}");
         }
     }
 

@@ -108,6 +108,7 @@ fn plains_map() -> civ_engine::domain::playable::PlayableMap {
             tiles.push(PlayableTile {
                 position: PositionDto::new(x, y),
                 terrain: PlayableTerrain::Plains,
+                forest: false,
                 passable: true,
             });
         }

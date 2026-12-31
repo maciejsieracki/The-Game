@@ -93,6 +93,7 @@ fn state_for(inp: &Value) -> PlayableState {
             tiles.push(PlayableTile {
                 position: PositionDto::new(x, y),
                 terrain: PlayableTerrain::Plains,
+                forest: false,
                 passable: true,
             });
         }

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { buildSync } from 'esbuild';
-import { reverseI18n, LOCALE_MARK, OVERLAY_MARK } from '../i18n-overlay.mjs';
+import { reverseI18n, loadMessages, LOCALE_MARK, OVERLAY_MARK } from '../i18n-overlay.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'civ-locale-'));
 const out = join(dir, 'locale.mjs');
@@ -111,7 +111,7 @@ test('overlay reverses exactly the locale calls to the pinned literals and keeps
 // overlay mark, so the visible-text gate (which scans only overlay-marked files) skips these two files.
 test('locale-only files carry the narrow mark, not the overlay mark, and the overlay still reverses their locale calls', () => {
   assert.equal(LOCALE_MARK.includes(OVERLAY_MARK), false);
-  for (const file of ['src/ui/scienceHubSnapshotLogic.ts', 'src/ui/perfReport.ts']) {
+  for (const file of ['src/ui/scienceHubSnapshotLogic.ts']) {
     const text = readFileSync(new URL(file.replace(/^src\//, ''), FE_SRC), 'utf8');
     assert.equal(text.includes(OVERLAY_MARK), false, file);
     assert.equal(text.includes(LOCALE_MARK), true, file);
@@ -124,4 +124,14 @@ test('locale-only files carry the narrow mark, not the overlay mark, and the ove
     assert.notEqual(mutated, reversed, file);
     assert.match(mutated, /const zmianaTest = 1;/, file);
   }
+});
+
+// src/ui/perfReport.ts also has t() texts (R-CLAUDE-D5-I18N-RAPORT-CZASOW), so its locale import carries the overlay mark.
+test('perfReport has only the overlay mark and its locale call is reversed to the web literal', () => {
+  const text = readFileSync(new URL('ui/perfReport.ts', FE_SRC), 'utf8');
+  assert.equal(text.includes(OVERLAY_MARK), true);
+  assert.equal(text.includes(LOCALE_MARK), false);
+  const reversed = reverseI18n(text, loadMessages());
+  assert.doesNotMatch(reversed, /currentLocale/);
+  assert.match(reversed, /toLocaleString\('pl-PL'\)/);
 });
