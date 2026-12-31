@@ -51,3 +51,9 @@ R-PROC-AUTOBOT §9; bez zmian gra/, bez merge do wip, PR, parity-v2, deployu, pu
 2. Guard `ensure_no_siege_battle` zostaje jako udokumentowane ograniczenie portu (test odmowy).
 4. Ostrzeżenia i18n z pełnego ID tematu — przyjęte.
 5. `domain/mod.rs`, `tests/bridge_contract.rs` i guard+wywołanie w `playable.rs` — dopisane do allowlisty.
+
+## Dopisek działu D6 przed FC rundy 2 (rozstrzygnięcia wg zasady właściciela „najpierw web”, nie nowa decyzja właściciela)
+
+- Luka stockPaid: wpis ISTNIEJE w rejestrze D6 na gałęzi rust-port-wip/civ3-claude-20261220 jako „107. ROZWIAZANIE-ZWROT-SUROWCOW” (sekcja D6, ok. linii 617; numer 107 w sekcji innego działu to inny temat). Sprawdź: `git show origin/rust-port-wip/civ3-claude-20261220:dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md`. Zwrot surowców robi poz. 107 po D6-29; ten temat oddaje część: ludzie, usunięcie, oblężenie, odmowy, sejw. Kierunek jest wg weba (100%), więc nie ma pytania do właściciela.
+- Guard bitwy oblężenia: przyjęty przez dział jako ograniczenie portu (usunięcie jednostki w środku aktywnej bitwy zostawiłoby bitwę z nieistniejącą jednostką); udokumentowany i przetestowany.
+- domain/mod.rs, bridge_contract.rs: w allowliście. Unia TS 27 vs 40: dług sprzed tematu, należy do D3 (most/front), dział zgłosi orkiestratorowi.
