@@ -510,7 +510,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 156. ZLOTE-MAPY-CI — [HAIKU/medium] czas testów złotych map (w tym poz. 32) w CI silnika; skrócenie bez #[ignore] i bez usuwania przypadków, z pomiarem przed/po. ✅ FC 2026-12-31 (raport; skrócenia nie osiągnięto): -fc rust-port-wip/claude-d5-zlote-fc
 163. CI-ANULOWANIA — [HAIKU/medium] czeste wypchniecia na wip anuluja przebiegi (np. 9b951a538d): sprawdzic ustawienia concurrency i zapewnic, ze ostatni pelny przebieg galezi roboczej sie konczy.
 164. CI-CZAS-SILNIKA — [HAIKU/medium] czas joba Rust engine: rozbicie na kroki i podzial na rownolegle czesci bez pomijania testow.
-165. BRAMKI-FRONT — [HAIKU/medium] skrypt bramek przed wypchnieciem ma obejmowac typecheck i testy node frontu (partia 6 przeszla bramki z czerwonym frontem).
+165. BRAMKI-FRONT — [HAIKU/medium] skrypt bramek przed wypchnieciem ma obejmowac typecheck i testy node frontu (partia 6 przeszla bramki z czerwonym frontem). ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-bfront-fc
 166. I18N-KLUCZE-BRAKI — [HAIKU/medium] porownac klucze pl.ftl i en.ftl; test lub straznik brakujacych kluczy.
 167. CI-ARTEFAKTY-LOGI — [HAIKU/medium] przy czerwonym jobie zapisywac log testow jako artefakt (dzis trzeba czytac caly log joba).
 
