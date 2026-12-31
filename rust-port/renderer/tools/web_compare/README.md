@@ -178,7 +178,7 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 74 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 75 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
@@ -429,7 +429,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 74 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 75 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -2352,3 +2352,26 @@ Not covered: the web repaints the badge of a foreign city a move has just reveal
 the next `syncStatChips` (`syncUnitsRender` runs before `applyFogVisibility`,
 `main.ts:13502-13503`, `cities.ts:643-656`), so it lacks its badge until the next sync; the
 port draws the badge at once. The scenes have no such city.
+
+## Dimmed token of a deferred reveal (R-CLAUDE-R3D-D1-ZETON-PRZYGASZONY-20261230)
+
+The web keeps a finished unit of the player translucent until the AI turns end
+(`dimmedUnitIds`, `main.ts:14553`; `_applyDeferredDim`, `units.ts:6060-6086`:
+token materials capped at opacity 0.45, plate and signs stay full). Scene
+`deferred_token`: a full unit and, beside it, the same unit dimmed, one dimmed
+unit of an owner at war (war ring 0.38, under the cap) and one dimmed embarked
+unit (boat materials). The Rust side takes `units[].dimmed` of a frame through
+`MapScene::apply`, the web side `UnitRenderer.sync(units, stack,
+dimmedUnitIds)`. ROI per unit: `model@<id>` (the figure below the plate) and
+`plate@<id>`. The rings are not ROIs (thin lines next to the hex edge); their
+opacity is asserted on the batches.
+
+Measured 2026-12-31 (masked frame MAE / SSIM): medium 0.11 / 0.9956, worst ROI
+SSIM 0.9830 `plate@604`; high 0.34 / 0.9930, worst ROI SSIM 0.9789 `model@601`.
+The whole frame passes every negative below; only the ROIs see them.
+
+| negative (Rust frame only) | fails by (SSIM medium / high) |
+|---|---|
+| `WEB_COMPARE_NO_DIM=1` | `model@602` 0.8330 / 0.8323, `model@603` 0.8269 / 0.8435, `model@604` 0.8285 / 0.8374 |
+| `WEB_COMPARE_DIM_PLATE=1` | `plate@602` 0.7377 / 0.7345, `plate@603` 0.6589 / 0.6545, `plate@604` 0.6338 / 0.6355 |
+| `WEB_COMPARE_DROP_OBJECT=1` | `model@601` 0.4082, `plate@601` 0.2457 (medium) |

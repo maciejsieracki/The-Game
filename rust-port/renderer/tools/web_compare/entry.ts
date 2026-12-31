@@ -868,7 +868,9 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
       starvingRepIds: new Set<string>(st.starvingRepIds),
       goldDeficitRepIds: new Set<string>(st.goldDeficitRepIds),
       ...(st.vitalsByRepId ? { vitalsByRepId: new Map(st.vitalsByRepId) } : {}),
-    } as any);
+    } as any,
+    // `deferred_token`: `dimmedUnitIds` of the deferred reveal (main.ts:14553).
+    sc.dimmed ? new Set<string>(sc.dimmed) : undefined);
     if (st) tagUnitSprites(units);
     if (sc.signs || sc.unitOwners) {
       if (sc.signs) signInfo = checkSigns(units, res, sc.signs, canvas);
