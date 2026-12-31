@@ -1,14 +1,14 @@
 /**
- * jednostki-p8b-rozni.ts — PACZKA 8b/8: 4 JEDNOSTKI BEZ WLASNEGO MODELU
+ * jednostki-p8b-rozni.ts — PACZKA 8b/8: JEDNOSTKI BEZ WLASNEGO MODELU
  * (seria render-jednostki; wzorzec anatomii: hastati-falangita.ts KOREKTA v2,
  *  styl andyjski: jednostki-p2-inka.ts)
  * ---------------------------------------------------------------------------
- * Dzis wszystkie 4 renderuja sie GENERYKIEM buildCategoryModel('domyslny')
+ * Pierwotnie renderowaly sie GENERYKIEM buildCategoryModel('domyslny')
  * (chlop z dzida). Nowe bespoke buildery:
  *   buildStraznikHarappy(ownerColor)  - "Straznik bram Harappy" (Harappa, Braz)
  *   buildPiechotaInduska(ownerColor)  - "Piechota induska"      (Harappa, Braz)
  *   buildLegionRzymski(ownerColor)    - "Legion Rzymski"        (Rzym,    Braz)
- *   buildGwardzistaChampi(ownerColor) - "Gwardzista z champi"   (Inkowie, Braz)
+ *   ("Gwardzista z champi" ma model w braz-g8-inka.ts — R-WEB-GRAFIKA-BRAZ G8)
  *
  * WPIECIE (INTEGRATOR, gra-robocza/srcKopiaMaster/render/units.ts):
  *   buildNamedUnit() — NOWE case'y przed koncowym `return null` (~linia 1195):
@@ -17,8 +17,6 @@
  *     if (n.includes('piechota induska') || n.includes('indus infantry') ||
  *         n.includes('indusk')) return buildPiechotaInduska(ownerColor_);
  *     if (n.includes('legion rzymski') || n.includes('roman legion')) return buildLegionRzymski(ownerColor_);
- *     if (n.includes('gwardzista z champi') || n.includes('champi guard') ||
- *         (n.includes('champi') && n.includes('gwardz'))) return buildGwardzistaChampi(ownerColor_);
  *   UWAGA BUG LEGIONU (dzis renderuje sie jako chlop):
  *     - units.ts:1179  `if (n.includes('legion') && !n.includes('hastati')) return null;`
  *       swiadomy fallthrough do KATEGORII, ale...
@@ -45,13 +43,9 @@
  *     i owalny scutum (pole = KOLOR GRACZA), ale montefortino BRAZOWY BEZ pior
  *     (sam guzek), pectorale MNIEJSZE brazowe, gladius BRAZOWY, tunika
  *     CIEMNOczerwona, BEZ nagolennicy — mniej ozdob, rodzina na pierwszy rzut.
- *   GWARDZISTA Z CHAMPI (Inka): champi (maczugo-topor: gwiazda + OSTRZE, braz)
- *     w zamachu, mala pullcanca (pole = KOLOR GRACZA, zlota listwa, fredzle),
- *     zlote llautu + 3 piora, unku ochra + tokapu, zlote orejones — elitarny,
- *     ale skromniejszy niz Krolewska Gwardia z P2 (bez korony i choragwi).
  *
  * Budzet: Straznik 436 tri, Piechota 384, Legion 414 (Hastati 462 minus kita/
- * piora/nagolennica plus guzek), Gwardzista 456 — wszystkie <= ~460.
+ * piora/nagolennica plus guzek) — wszystkie <= ~460.
  */
 
 import * as THREE from 'three';
@@ -73,7 +67,6 @@ function makeMats(): { mats: THREE.Material[]; mat: MatFactory } {
 // ── paleta (zgodna z seria: units.ts + hastati-falangita + p2-inka) ─────────
 const P8_SKIN       = 0xe0ac69;   // skora jasna (Rzym)
 const P8_SKIN_INDUS = 0xb8824e;   // skora doliny Indusu (ciemniejsza, ciepla)
-const P8_SKIN_DARK  = 0xc89058;   // skora ogorzala (Inka — jak P2)
 const P8_COTTON     = 0xefe9d6;   // biala bawelna Harappy (jasniejsza od lnu)
 const P8_ECRU       = 0xe6ddc4;   // ecru zawoju piechoty
 const P8_REED       = 0xd8c07c;   // trzcina jasna (plecionka)
@@ -83,16 +76,11 @@ const P8_CARNELIAN  = 0xc05528;   // karneol (paciorki Harappy, klejnot)
 const P8_TEAL       = 0x2a9d8f;   // turkus (paciorki; akcent andyjski jak P2)
 const P8_DARKRED    = 0x7e211c;   // CIEMNA czerwien tuniki wczesnego legionu
 const P8_ROMAN_RED  = 0xa42a22;   // czerwien rzymska (odniesienie serii)
-const P8_OCHRE      = 0xc8932e;   // ochra unku (P2)
-const P8_RED        = 0xc0392b;   // czerwien tekstylna (P2)
-const P8_GOLD       = 0xe0b53a;   // zloto Inkow (P2)
 const P8_BRONZE     = 0xcf9234;   // braz
 const P8_BRONZE_LT  = 0xd0a050;   // jasny braz (klinga gladiusa z brazu)
 const P8_WOOD       = 0x7a5c3a;   // drewno
-const P8_WOOD_DK    = 0x5f4020;   // ciemne drewno (champi)
 const P8_LEATHER    = 0x6b4a28;   // skora/rzemienie
 const P8_STEEL      = 0xc2cad2;   // stal (grot wloczni straznika — jak seria)
-const P8_FEATHER    = 0xf4f0e6;   // biale pioro
 const P8_EYE        = 0x1a1008;   // oczy
 
 // ── wymiary sylwetki (rodzina NI_* z hastati-falangita.ts — spojna seria) ───
@@ -159,18 +147,6 @@ let gP8ScutShell:THREE.BufferGeometry | null = null;   // owalna skorupa (jak Ha
 let gP8ScutFace: THREE.BufferGeometry | null = null;   // pole (KOLOR GRACZA)
 let gP8Spina:   THREE.BoxGeometry | null = null;
 let gP8Umbo:    THREE.BoxGeometry | null = null;
-// Inka
-let gP8Band:    THREE.BoxGeometry | null = null;       // opaska llautu
-let gP8FeatherG:THREE.BoxGeometry | null = null;       // pioro
-let gP8CheckSq: THREE.BoxGeometry | null = null;       // kratka tokapu
-let gP8EarSpool:THREE.BoxGeometry | null = null;       // zloty kolczyk-krazek
-let gP8MaceHaft:THREE.BoxGeometry | null = null;
-let gP8MaceRay: THREE.BoxGeometry | null = null;       // ramie gwiazdy champi
-let gP8AxeBlade:THREE.BoxGeometry | null = null;       // OSTRZE champi
-let gP8AxeEdge: THREE.BoxGeometry | null = null;
-let gP8RectSh:  THREE.BoxGeometry | null = null;       // pullcanca mala
-let gP8ShTrim:  THREE.BoxGeometry | null = null;       // zlota listwa
-let gP8Fringe:  THREE.BoxGeometry | null = null;       // fredzel
 
 function getGP8Torso():   THREE.BoxGeometry { return (gP8Torso   ||= new THREE.BoxGeometry(P8_TORSO_W, P8_TORSO_H, P8_TORSO_D)); }
 function getGP8Neck():    THREE.BoxGeometry { return (gP8Neck    ||= new THREE.BoxGeometry(0.042 * HEX_R, P8_NECK_H * 1.6, 0.042 * HEX_R)); }
@@ -211,17 +187,6 @@ function getGP8BladeTip():THREE.ConeGeometry{ return (gP8BladeTip||= new THREE.C
 function getGP8Guard():   THREE.BoxGeometry { return (gP8Guard   ||= new THREE.BoxGeometry(0.056 * HEX_R, 0.018 * HEX_R, 0.024 * HEX_R)); }
 function getGP8Spina():   THREE.BoxGeometry { return (gP8Spina   ||= new THREE.BoxGeometry(0.020 * HEX_R, 0.300 * HEX_R, 0.014 * HEX_R)); }
 function getGP8Umbo():    THREE.BoxGeometry { return (gP8Umbo    ||= new THREE.BoxGeometry(0.052 * HEX_R, 0.052 * HEX_R, 0.026 * HEX_R)); }
-function getGP8Band():    THREE.BoxGeometry { return (gP8Band    ||= new THREE.BoxGeometry(0.142 * HEX_R, 0.026 * HEX_R, 0.142 * HEX_R)); }
-function getGP8FeatherG():THREE.BoxGeometry { return (gP8FeatherG||= new THREE.BoxGeometry(0.026 * HEX_R, 0.108 * HEX_R, 0.012 * HEX_R)); }
-function getGP8CheckSq(): THREE.BoxGeometry { return (gP8CheckSq ||= new THREE.BoxGeometry(0.036 * HEX_R, 0.036 * HEX_R, 0.010 * HEX_R)); }
-function getGP8EarSpool():THREE.BoxGeometry { return (gP8EarSpool||= new THREE.BoxGeometry(0.016 * HEX_R, 0.034 * HEX_R, 0.034 * HEX_R)); }
-function getGP8MaceHaft():THREE.BoxGeometry { return (gP8MaceHaft||= new THREE.BoxGeometry(0.022 * HEX_R, 0.300 * HEX_R, 0.022 * HEX_R)); }
-function getGP8MaceRay(): THREE.BoxGeometry { return (gP8MaceRay ||= new THREE.BoxGeometry(0.096 * HEX_R, 0.024 * HEX_R, 0.024 * HEX_R)); }
-function getGP8AxeBlade():THREE.BoxGeometry { return (gP8AxeBlade||= new THREE.BoxGeometry(0.070 * HEX_R, 0.048 * HEX_R, 0.014 * HEX_R)); }
-function getGP8AxeEdge(): THREE.BoxGeometry { return (gP8AxeEdge ||= new THREE.BoxGeometry(0.014 * HEX_R, 0.056 * HEX_R, 0.010 * HEX_R)); }
-function getGP8RectSh():  THREE.BoxGeometry { return (gP8RectSh  ||= new THREE.BoxGeometry(0.120 * HEX_R, 0.160 * HEX_R, 0.014 * HEX_R)); }
-function getGP8ShTrim():  THREE.BoxGeometry { return (gP8ShTrim  ||= new THREE.BoxGeometry(0.128 * HEX_R, 0.022 * HEX_R, 0.018 * HEX_R)); }
-function getGP8Fringe():  THREE.BoxGeometry { return (gP8Fringe  ||= new THREE.BoxGeometry(0.032 * HEX_R, 0.052 * HEX_R, 0.009 * HEX_R)); }
 
 // ── OWALNY SCUTUM (identyczna konstrukcja jak hastati-falangita.ts) ─────────
 function p8OvalRing(a: number, b: number, c: number, N: number): [number, number, number][] {
@@ -666,126 +631,6 @@ export function buildLegionRzymski(ownerColor_: number): THREE.Group {
   const umbo = new THREE.Mesh(getGP8Umbo(), mBronze);
   umbo.position.set(0, 0, 0.034 * HEX_R);
   sh.add(umbo);
-  group.add(sh);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = [];
-  return group;
-}
-
-// ---------------------------------------------------------------------------
-// 4. GWARDZISTA Z CHAMPI (Inkowie, Braz) — 456 tri, POZA ATAKU
-// Elitarny, ale SKROMNIEJSZY niz Krolewska Gwardia z P2 (bez korony z wachlarzem
-// i bez choragwi): CHAMPI = maczugo-topor z BRAZOWA glowica GWIAZDA + OSTRZE
-// w PRAWEJ (-X) dloni w zamachu szczytowym, MALA pullcanca (pole = KOLOR
-// GRACZA, zlota listwa, 2 fredzle) na LEWYM (+X) przedramieniu, ZLOTE llautu
-// + 3 piora (srodek biale, boki turkusowe), unku ochra z szachownica tokapu,
-// zlote orejones (nauszniki), pas chumpi turkusowy, wykrok (biodra -0.008).
-// Styl andyjski spojny z paczka P2 (tokapu, llautu, turkus + zloto).
-// ---------------------------------------------------------------------------
-export function buildGwardzistaChampi(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const { mats, mat } = makeMats();
-
-  const mOchre = mat(P8_OCHRE,    0.06, 0.80);
-  const mRed   = mat(P8_RED,      0.06, 0.78);
-  const mTeal  = mat(P8_TEAL,     0.06, 0.78);
-  const mGold  = mat(P8_GOLD,     0.55, 0.35);
-  const mFeath = mat(P8_FEATHER,  0.03, 0.92);
-  const mOwner = mat(ownerColor_, 0.16, 0.62);
-  const mWoodD = mat(P8_WOOD_DK,  0.05, 0.85);
-  const mBronz = mat(P8_BRONZE,   0.45, 0.42);
-  const mBronL = mat(P8_BRONZE_LT,0.55, 0.35);
-  const mLeath = mat(P8_LEATHER,  0.06, 0.82);
-
-  const HIP_Y = P8_HIP_Y - 0.008 * HEX_R;
-
-  // korpus: unku ochra, twarz ODKRYTA (llautu) => oczy; skora ogorzala jak P2
-  const mSkin = p8Core(group, mat, mOchre, P8_SKIN_DARK, true);
-  const skirt = new THREE.Mesh(getGP8Skirt(), mOchre);
-  skirt.position.set(0, P8_TORSO_BOT - 0.018 * HEX_R, 0);
-  group.add(skirt);
-  const hem = new THREE.Mesh(getGP8HemBand(), mRed);         // czerwony brzeg unku
-  hem.position.set(0, P8_TORSO_BOT - 0.050 * HEX_R, 0);
-  group.add(hem);
-  const belt = new THREE.Mesh(getGP8Belt(), mTeal);          // pas chumpi turkus
-  belt.position.set(0, 0.252 * HEX_R, 0);
-  group.add(belt);
-
-  // szachownica tokapu 3 kwadraty (czerwien/turkus) na piersi — znak elity
-  let ci = 0;
-  for (const dx of [-0.048, 0.0, 0.048]) {
-    const sq = new THREE.Mesh(getGP8CheckSq(), (ci++ % 2 === 0) ? mRed : mTeal);
-    sq.position.set(dx * HEX_R, P8_TORSO_CTR + 0.020 * HEX_R, P8_TORSO_D * 0.5 + 0.006 * HEX_R);
-    group.add(sq);
-  }
-
-  // nogi: pewny wykrok gwardzisty
-  p8BuildLeg(group,  P8_HIP_X,  0.50,  0.28, mOchre, mSkin, mLeath, HIP_Y);
-  p8BuildLeg(group, -P8_HIP_X, -0.45, -0.15, mOchre, mSkin, mLeath, HIP_Y);
-
-  // NAKRYCIE GLOWY: ZLOTE llautu + 3 piora (biale + 2 turkusowe) + orejones
-  const band = new THREE.Mesh(getGP8Band(), mGold);
-  band.position.set(0, P8_HEAD_CTR + 0.034 * HEX_R, 0);
-  group.add(band);
-  let fi = 0;
-  for (const az of [-0.26, 0.0, 0.26]) {
-    const f = new THREE.Mesh(getGP8FeatherG(), (fi++ === 1) ? mFeath : mTeal);
-    f.rotation.z = az;
-    f.position.set(Math.sin(az) * 0.050 * HEX_R, P8_HEAD_TOP + 0.054 * HEX_R, -0.010 * HEX_R);
-    group.add(f);
-  }
-  for (const sx of [-1, 1]) {                                // zlote nauszniki
-    const e = new THREE.Mesh(getGP8EarSpool(), mGold);
-    e.position.set(sx * (P8_HEAD_S * 0.5 + 0.007 * HEX_R), P8_HEAD_CTR - 0.012 * HEX_R, 0.006 * HEX_R);
-    group.add(e);
-  }
-
-  // PRAWE (-X) RAMIE + CHAMPI w zamachu szczytowym (glowica nad glowa):
-  // drzewce NA OSI przedramienia; glowica = GWIAZDA (3 skrzyzowane ramiona
-  // BRAZOWE prostopadle do drzewca) + plaskie OSTRZE topora z boku
-  const armR = p8BuildArm(group, -P8_SHLD_X, -2.45, 2.60, mOchre, mSkin, mSkin);
-  const fist = armR.wrist.clone().addScaledVector(armR.axis, 0.014 * HEX_R);
-  const wg = new THREE.Group();
-  wg.position.copy(fist);
-  wg.rotation.x = Math.PI - 2.60;
-  const haft = new THREE.Mesh(getGP8MaceHaft(), mWoodD);
-  haft.position.set(0, 0.100 * HEX_R, 0);
-  wg.add(haft);
-  for (const az of [0, Math.PI / 3, (2 * Math.PI) / 3]) {    // gwiazda champi
-    const ray = new THREE.Mesh(getGP8MaceRay(), mBronz);
-    ray.rotation.y = az;
-    ray.position.set(0, 0.210 * HEX_R, 0);
-    wg.add(ray);
-  }
-  const axeB = new THREE.Mesh(getGP8AxeBlade(), mBronz);     // OSTRZE z boku glowicy
-  axeB.position.set(0.078 * HEX_R, 0.210 * HEX_R, 0);
-  wg.add(axeB);
-  const axeE = new THREE.Mesh(getGP8AxeEdge(), mBronL);      // krawedz tnaca
-  axeE.position.set(0.116 * HEX_R, 0.210 * HEX_R, 0);
-  wg.add(axeE);
-  group.add(wg);
-
-  // LEWE (+X) RAMIE + MALA PULLCANCA przed korpusem (skromniejsza niz SUPER:
-  // bez zlotego slonca; zlota listwa + 2 fredzle)
-  const armL = p8BuildArm(group, P8_SHLD_X, 0.50, 1.10, mOchre, mSkin, null);
-  const sh = new THREE.Group();
-  sh.position.set(
-    armL.wrist.x - 0.020 * HEX_R,
-    armL.wrist.y + 0.030 * HEX_R,
-    armL.wrist.z + 0.040 * HEX_R,
-  );
-  sh.rotation.y = -0.20;
-  const face = new THREE.Mesh(getGP8RectSh(), mOwner);       // pole = KOLOR GRACZA
-  sh.add(face);
-  const trim = new THREE.Mesh(getGP8ShTrim(), mGold);        // zlota listwa gorna
-  trim.position.set(0, 0.082 * HEX_R, 0.004 * HEX_R);
-  sh.add(trim);
-  for (const [fx, colF] of [[-0.032, mTeal], [0.032, mRed]] as [number, THREE.MeshStandardMaterial][]) {
-    const fr = new THREE.Mesh(getGP8Fringe(), colF);
-    fr.position.set(fx * HEX_R, -0.108 * HEX_R, 0.002 * HEX_R);
-    sh.add(fr);
-  }
   group.add(sh);
 
   group.userData['mats'] = mats;

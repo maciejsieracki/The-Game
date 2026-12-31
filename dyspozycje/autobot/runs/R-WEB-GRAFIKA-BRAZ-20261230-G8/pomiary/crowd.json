@@ -1,0 +1,34 @@
+[
+ {
+  "ver": "przed",
+  "dist": 9,
+  "tokens": 200,
+  "calls": 1821,
+  "tris": 77418,
+  "medianMs": 86.7
+ },
+ {
+  "ver": "po",
+  "dist": 9,
+  "tokens": 200,
+  "calls": 312,
+  "tris": 1510758,
+  "medianMs": 466.1
+ },
+ {
+  "ver": "przed",
+  "dist": 20,
+  "tokens": 200,
+  "calls": 2500,
+  "tris": 102864,
+  "medianMs": 126
+ },
+ {
+  "ver": "po",
+  "dist": 20,
+  "tokens": 200,
+  "calls": 400,
+  "tris": 1927359,
+  "medianMs": 461.5
+ }
+]

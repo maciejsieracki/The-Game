@@ -1,0 +1,43 @@
+tools/ambush-deploy-identity-test.cjs EXIT=2 FAILLINES=0 |
+tools/ambush-deploy-line-width-test.cjs EXIT=0 FAILLINES=0 | PASS: zaskoczeni w dlugiej linii (max 3 w szeregu, konnica w linii) dla N=5/12/30/60 (240 checks)
+tools/ambush-deploy-lineside-guard-test.cjs EXIT=0 FAILLINES=0 | PASS: zaskoczona linia trzyma konnice/rydwany w linii (setup+Reset, N=5/12/30/60, las 3 %), normalna bitwa ma konnice na skrzydlach (757 checks)
+tools/ambush-deploy-scene-test.cjs EXIT=0 FAILLINES=0 | WYNIK: 26 OK / 0 FAIL
+tools/ambush-deploy-wiring-test.cjs EXIT=0 FAILLINES=0 | WYNIK: 15 OK / 0 FAIL
+tools/ambush-deploy-zone-visual-test.cjs EXIT=0 FAILLINES=0 | WYNIK: 11 OK / 0 FAIL
+tools/army-stack-limit-test.cjs EXIT=1 FAILLINES=1 | FAIL AssertionError [ERR_ASSERTION]: F2 narodziny z kolejki rekrutacji sa ograniczone wolnymi miejscami
+tools/battle-ambush-c-shape-deploy-test.cjs EXIT=0 FAILLINES=0 | WYNIK: 50 OK / 0 FAIL
+tools/battle-attack-dir-per-selection-test.cjs EXIT=0 FAILLINES=0 | battle-attack-dir-per-selection-test: OK, checks=32
+tools/battle-cap-500-test.cjs EXIT=0 FAILLINES=0 | PASS 59 asercji
+tools/battle-cavalry-flank-default-test.cjs EXIT=0 FAILLINES=0 | PASS: cavalry/chariots default to the wings on plains and on rough terrain, never ahead of the body (960 checks)
+tools/battle-commander-star-test.cjs EXIT=0 FAILLINES=0 | Wynik: 17 PASS, 0 FAIL
+tools/battle-deploy-cavalry-flanks-test.cjs EXIT=0 FAILLINES=0 | PASS: default start placement keeps cavalry/chariots on the wings, level with the body (536 checks, max distance to own unit 3)
+tools/battle-initial-placement-runtime-test.cjs EXIT=0 FAILLINES=0 | PASS: forced mounted fallback in production initial placement/reset stays close; old wide fallback mutation caught 4/4
+tools/battle-side-colors-3d-test.cjs EXIT=0 FAILLINES=0 | battle-side-colors-3d-test: OK (A: tokeny i sideColor dla atk/def, B: 4 modele + 4 awatary z kolorem strony, C: kontrakt roli, D: mapFieldBattle przekazuje rolę gracza)
+tools/braz-g8-modele-test.cjs EXIT=0 FAILLINES=0 | braz-g8-modele-test: 89 pass, 0 fail
+tools/impi-recruitment-discount-test.cjs EXIT=0 FAILLINES=0 | impi-recruitment-discount-test: 705 passed, 0 failed
+tools/map-models-scale-2x-test.cjs EXIT=2 FAILLINES=0 |     at checkExecSyncError (node:child_process:916:11)
+tools/memory-static-geometry-pool-test.cjs EXIT=0 FAILLINES=0 | WYNIK: 18 OK / 0 FAIL
+tools/memory-static-material-pool-pixel-test.cjs EXIT=0 FAILLINES=0 | WYNIK: 7 OK / 0 FAIL
+tools/memory-static-model-pool-pixel-test.cjs EXIT=0 FAILLINES=0 | WYNIK: 6 OK / 0 FAIL
+tools/memory-unit-static-merge-test.cjs EXIT=0 FAILLINES=0 | memory-unit-static-merge-test: 9 pass, 0 fail
+tools/render-unit-sharpness-guard.cjs EXIT=0 FAILLINES=0 | PASS guard
+tools/small-part-lod-test.cjs EXIT=0 FAILLINES=0 | small-part-lod-test: 24 pass, 0 fail
+tools/unit-card-3d-preview-coverage-test.cjs EXIT=1 FAILLINES=0 |     at failureErrorWithLog (/tmp/claude-0/s/652261097068/wt-braz-G8/gra/node_modules/esbuild/lib/main.js:1752:15)
+tools/unit-deferred-reveal-dim-real-render-test.cjs EXIT=0 FAILLINES=0 | Wynik: 19 pass / 0 fail
+tools/unit-info-card-contract-test.cjs EXIT=0 FAILLINES=0 | unit-info-card-contract-test: 23 pass, 0 fail
+tools/unit-info-card-entitycard-migration-test.cjs EXIT=1 FAILLINES=0 |     at failureErrorWithLog (/tmp/claude-0/s/652261097068/wt-braz-G8/gra/node_modules/esbuild/lib/main.js:1752:15)
+tools/unit-owner-emblem-ring-civ-color-test.cjs EXIT=0 FAILLINES=0 | unit-owner-emblem-ring-civ-color-test: 15 passed, 0 failed
+tools/unit-renderer-overlay-sync-test.cjs EXIT=0 FAILLINES=0 | unit-renderer-overlay-sync-test: 17 passed, 0 failed
+tools/wpiecie-dispatch-check.cjs EXIT=1 FAILLINES=0 |     at failureErrorWithLog (/tmp/claude-0/s/652261097068/wt-braz-G8/gra/node_modules/esbuild/lib/main.js:1752:15)
+tools/zelazo-celtowie-miecznik-rydwan-real-render-test.cjs EXIT=1 FAILLINES=1 | zelazo-celtowie-miecznik-rydwan-real-render-test: 81 pass, 1 fail
+tools/zelazo-celtowie-soldurii-gaesatae-real-render-test.cjs EXIT=1 FAILLINES=1 | zelazo-celtowie-soldurii-gaesatae-real-render-test: 41 pass, 1 fail
+tools/zelazo-falanga-real-render-test.cjs EXIT=0 FAILLINES=0 | zelazo-falanga-real-render-test: 50 pass, 0 fail
+tools/zelazo-germanie-real-render-test.cjs EXIT=1 FAILLINES=1 | zelazo-germanie-real-render-test: 79 pass, 1 fail
+tools/zelazo-jezdziec-oszczepami-real-render-test.cjs EXIT=1 FAILLINES=2 | zelazo-jezdziec-oszczepami-real-render-test: 55 pass, 2 fail
+tools/zelazo-katapulta-real-render-test.cjs EXIT=1 FAILLINES=2 | zelazo-katapulta-real-render-test: 20 pass, 2 fail
+tools/zelazo-konnica-asyryjska-real-render-test.cjs EXIT=1 FAILLINES=1 | zelazo-konnica-asyryjska-real-render-test: 30 pass, 1 fail
+tools/zelazo-mezopotamia-real-render-test.cjs EXIT=0 FAILLINES=0 | zelazo-mezopotamia-real-render-test: 72 pass, 0 fail
+tools/zelazo-slowianie-zulusi-real-render-test.cjs EXIT=1 FAILLINES=1 | zelazo-slowianie-zulusi-real-render-test: 74 pass, 1 fail (po aktualizacji mutacji M7; przed aktualizacja 73 pass, 2 fail)
+tools/zelazo-srodziemnomorze-real-render-test.cjs EXIT=1 FAILLINES=1 | zelazo-srodziemnomorze-real-render-test: 82 pass, 1 fail
+tools/zelazo-super-rzym-grecja-real-render-test.cjs EXIT=0 FAILLINES=0 | zelazo-super-rzym-grecja-real-render-test: 92 pass, 0 fail
+DONE
