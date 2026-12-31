@@ -9,7 +9,7 @@
  * next one after the answer to the last one, so every state is answered.
  */
 import { createTauriTransport } from '../controller/transport.ts';
-import { setLanguage, t } from '../i18n';
+import { getLanguage, setLanguage, t } from '../i18n';
 import { layoutSiegeHud1E, mountSiegeHud1E, setSiegeHudVisible, updateSiegeHud1E } from '../ui/siegeHud1E';
 import type { SiegeHudState } from '../ui/siegeHud1E';
 import type { BattleMinimapViewport } from '../ui/battleMinimap';
@@ -145,7 +145,10 @@ function show(state: PanelsState): void {
   drawn = state.seq;
   try {
     const texts = state.language !== language;
-    if (texts) setLanguage(state.language ?? navigator.languages);
+    if (texts) {
+      setLanguage(state.language ?? navigator.languages);
+      document.documentElement.lang = getLanguage();
+    }
     language = state.language;
     draw(state.panels, texts);
   } finally {
