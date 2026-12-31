@@ -779,6 +779,11 @@ function panelTexts() {
  * `Wojownik` ← rust-port/engine/data/units.json:3; `Zwiadowca` ← units.json:299;
  * `stolarnia` ← rust-port/engine/data/buildings.json:3. The list covers the CITY_WITH_UNITS fixture only; the test
  * below asserts that exactly these names are shared, so a new or vanished engine name makes it fail.
+ *
+ * SCOPE NOTE (round 4, Final Control item 4): this test measures ONE state of the city, CITY_WITH_UNITS (9 tabs, garrison
+ * card open, no buildings with a converter, no production queue). The key `k01b-r-prod` (EN `Output:`, PL `Prod.:`,
+ * rendered in k01b-r.ts only next to a converter building) is NOT in that state, so this test does not see it. Other
+ * states (buildings, queue) are not measured; a fixture for them is an owner decision (BLOCKER 2 in the run report).
  */
 const ENGINE_NAMES = ['Rzym', 'Wojownik', 'Zwiadowca', 'stolarnia'];
 const ENGINE_NAME = new RegExp(`^(title: )?(${ENGINE_NAMES.join('|')})( · \\d+\\/\\d+ HP)?$`);
@@ -816,6 +821,39 @@ test('the EN panel repeats no Polish text of the frontend, in every tab (the eng
   assert.deepEqual(shared, []);
   assert.deepEqual([...engineNames].sort(), [...ENGINE_NAMES].sort());
   assert.deepEqual(errors, []);
+});
+
+/**
+ * Writes the texts of the open city panel per tab, in PL and in EN, to the file named in D5_DUMP_FILE (a JSON with the
+ * keys `pl` and `en`, each a list of `{ tab, texts }`). Without the variable the test is skipped. Used to take the
+ * measurement in dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-PANELE-MONTAZ-20261231/ (command in 22-operator-r4.md).
+ * Scope: one state only, the CITY_WITH_UNITS fixture (no buildings, no production queue).
+ */
+test('dump: the open city panel texts per tab in PL and EN, to D5_DUMP_FILE', { skip: !process.env.D5_DUMP_FILE }, async () => {
+  await startGame(CITY_WITH_UNITS.game);
+  emit('map3d://city-panel', { kind: 'open', sessionGeneration: rust.generation, cityId: 1 });
+  await until('panel', frame);
+  const paintTab = (i) => {
+    tabs()[i].click();
+    if (!$('.civ-v-garrison-detail-close')) $('.civ-v-garrison-label').click();
+    assert.ok($('.civ-v-garrison-detail-close'), `tab ${i}`);
+  };
+  const tabCount = tabs().length;
+  const dump = { pl: [], en: [] };
+  try {
+    for (let i = 0; i < tabCount; i += 1) {
+      paintTab(i);
+      dump.pl.push({ tab: i, texts: panelTexts() });
+    }
+    await choose('en');
+    for (let i = 0; i < tabCount; i += 1) {
+      paintTab(i);
+      dump.en.push({ tab: i, texts: panelTexts() });
+    }
+  } finally {
+    await choose('pl');
+  }
+  writeFileSync(process.env.D5_DUMP_FILE, `${JSON.stringify(dump, null, 1)}\n`);
 });
 
 test('a new language changes every text of the open panel at once, in every tab, and back', async () => {

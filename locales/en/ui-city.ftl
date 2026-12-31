@@ -59,7 +59,7 @@ k01b-r-ture = /turn
 k01b-r-pancerz = Armour
 k01b-r-parametry = Parameters
 k01b-r-defenseproc-obrona = +{ $defenseProc }% Defence
-k01b-r-prod = Prod.:
+k01b-r-prod = Output:
 
 # src/ui/cityPanel/k01b-t.ts
 k01b-t-praca = Labour
