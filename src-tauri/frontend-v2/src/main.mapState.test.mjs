@@ -1,6 +1,7 @@
 // R-CLAUDE-R3D-D2-ZDARZENIE-STANU-DO-MAIN-20261223: an order given in the 3D window refreshes the panels of the real
 // main.ts. main.ts is bundled and run in jsdom; only the wizard and the Rust side are fake. The events and the states
 // of the engine come from testdata/state-event.json, which `gpu3d/map_click.rs` plays on the real engine and window.
+import { staticCatalogFixture } from './controller/staticCatalogFixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -117,6 +118,7 @@ let answerFrame = rendered;
 async function engineCommand({ requestId, contractVersion, command }) {
   const extra = {};
   if (command.kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
+  else if (command.kind === 'get_static_catalog') extra.staticCatalog = staticCatalogFixture();
   else if (command.kind === 'create_session') newSession(NEW_GAME);
   else if (command.kind === 'load_game') newSession(step('the first city').state);
   else if (command.kind === 'save_game') extra.saveGame = '{"save":1}';

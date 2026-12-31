@@ -122,6 +122,12 @@ export type EngineCommand =
    * Niedozwolony cel: `engine_rejected`; dla miasta ten sam typowany błąd `siegeBattle` co `start_siege_storm`.
    */
   | { kind: 'get_pre_battle'; unit_id: number; target: PreBattleTargetBridge }
+  /**
+   * `GetStaticCatalog` (R-CLAUDE-R3D-D3-KATALOG-STATYCZNY-DTO-20261224): static catalog (game data from the engine files,
+   * computed values equal to the pin, constants, labels). No parameters. Answer: `State` (light) + `staticCatalog`.
+ * Gaps are listed in `staticCatalog.gaps`; they are never zeros.
+   */
+  | { kind: 'get_static_catalog' }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -430,6 +436,8 @@ export interface EngineBridgeResponse<S = unknown> {
    * Tylko odpowiedź `get_pre_battle`.
    */
   preBattle?: PreBattleBridgeDto;
+  /** `GetStaticCatalog` → `static_catalog: Option<StaticCatalogDto>` (`skip_serializing_if`, so optional). */
+  staticCatalog?: StaticCatalogBridgeDto;
 }
 
 // ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────
@@ -534,6 +542,68 @@ export interface DiploListBridgeDto {
  */
 export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' }> {
   return { kind: 'get_diplo_list' };
+}
+
+// ─── Response of GetStaticCatalog (rust-port/view-model/src/static_catalog.rs + engine domain/static_catalog_view.rs) ───
+
+/**
+ * `StaticCatalogDto` from the bridge (camelCase, fields flattened). Game data (`buildings`, `units`, `tech`, `terrainImprovements`,
+ * `wonders`, `counters`, `powerParams`) is raw JSON from the engine files; differences from the web are D6 work, not a blocker.
+ * `gaps` = names of the fields read by the panels that the engine does not supply (order as in Rust).
+ */
+export interface StaticCatalogBridgeDto {
+  buildings: readonly unknown[];
+  units: readonly unknown[];
+  tech: { technologie: readonly unknown[]; readonly [field: string]: unknown };
+  terrainImprovements: Readonly<Record<string, unknown>>;
+  wonders: Readonly<Record<string, unknown>>;
+  counters: readonly unknown[];
+  powerParams: Readonly<Record<string, unknown>>;
+  unitCategory: Readonly<Record<string, string>>;
+  unitCategoryNameOnly: Readonly<Record<string, string>>;
+  techTerrainUnlockLabels: Readonly<Record<string, readonly string[]>>;
+  terrainImprovementWorkCost: Readonly<Record<string, number>>;
+  constants: {
+    handelSurowceKeys: readonly string[];
+    researchQueueMax: number;
+    mapGenPhaseTotal: number;
+    mapGenPhaseLabels: Readonly<Record<string, string>>;
+    maxProcentNauka: number;
+    minPodzialPracyBudynkiPercent: number;
+    maxPodzialPracyBudynkiPercent: number;
+    maxProcentPuliImperium: number;
+    maxUlepszeniaPracaAutoPercent: number;
+    handelPctStep: number;
+    wyzywienieMin: number;
+    wyzywienieMax: number;
+    wyzywienieStep: number;
+    citizenUpkeepRatePerCitizen: number;
+    barbarianCooperationDefaultDurationTurns: number;
+    progDominacjiPower: number;
+    tempoGry: Readonly<Record<string, number>>;
+    zywnoscNaPn: number;
+    progDarRelacja: number;
+    handelZaufaniePerTura: number;
+    audienceMultiOwnActionIds: readonly string[];
+    miastoAkcjeDozwolone: readonly string[];
+  };
+  labels: {
+    powerHudLabelPl: string;
+    podzialPracyPulaLbl: string;
+    podzialPracyPulaPelna: string;
+    podzialPracyPulaTip: string;
+    traktatHandlowyLabel: string;
+    resourceAccessTradeWithdrawnReason: string;
+    resourceKeyLabels: Readonly<Record<string, string>>;
+    stockResourceLabels: Readonly<Record<string, string>>;
+    daninaGenitive: string;
+  };
+  gaps: readonly string[];
+}
+
+/** `GetStaticCatalog` (R-CLAUDE-R3D-D3-KATALOG-STATYCZNY-DTO-20261224). No parameters. */
+export function getStaticCatalog(): Extract<EngineCommand, { kind: 'get_static_catalog' }> {
+  return { kind: 'get_static_catalog' };
 }
 
 // ─── GetPreBattle (view-model/src/pre_battle.rs) ─────────────────────────────

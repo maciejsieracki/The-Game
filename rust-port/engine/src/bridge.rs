@@ -8,6 +8,7 @@ pub use civ_engine::domain::dto_bridge::RenderLayersPayload;
 pub use civ_engine::domain::render_frame::{RenderFramePayload, RenderMapPayload, RenderUiParams};
 use civ_engine::domain::siege_battle_apply::SiegeBattleError;
 pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattlePayload, WallMs};
+use civ_engine::domain::static_catalog_view::StaticCatalogDto;
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
@@ -217,6 +218,10 @@ pub enum EngineCommand {
         unit_id: u64,
         target: PreBattleTarget,
     },
+    /// R-CLAUDE-R3D-D3-KATALOG-STATYCZNY-DTO-20261224: static catalog for the front (game data from the engine files, computed values
+    /// equal to the pin `07d2fbd72`, constants and labels; gaps in `gaps`). Answer: `State` (light, as in
+    /// `GetNewGameCatalog`) and the field `staticCatalog`; no `StateChanged`, no session. Additive: `CONTRACT_VERSION` stays 1.
+    GetStaticCatalog,
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -851,7 +856,7 @@ impl NewGameCatalogDto {
 }
 
 /// JSON response returned by the Tauri command.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BridgeResponse {
     pub contract_version: u16,
@@ -907,6 +912,10 @@ pub struct BridgeResponse {
     /// sibling field like `diploList`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pre_battle: Option<PreBattleDto>,
+    /// R-CLAUDE-R3D-D3-KATALOG-STATYCZNY-DTO-20261224: answer of [`EngineCommand::GetStaticCatalog`] next to `result`
+    /// (`State`); a sibling field like `preBattle`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub static_catalog: Option<StaticCatalogDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -1195,6 +1204,14 @@ pub trait EnginePort {
     fn new_game_catalog(&mut self) -> Result<NewGameCatalogDto, BridgeError> {
         Err(BridgeError::engine_rejected(
             "get_new_game_catalog: this adapter does not provide the Rust catalog",
+        ))
+    }
+
+    /// R-CLAUDE-R3D-D3-KATALOG-STATYCZNY-DTO-20261224: read the static catalog ([`EngineCommand::GetStaticCatalog`]).
+    /// Adapters without the Rust catalog reject it, like [`Self::new_game_catalog`].
+    fn static_catalog(&mut self) -> Result<StaticCatalogDto, BridgeError> {
+        Err(BridgeError::engine_rejected(
+            "get_static_catalog: this adapter does not provide the Rust catalog",
         ))
     }
 
@@ -1654,7 +1671,7 @@ fn abort_siege_battle(game: &mut PlayableGame) -> Result<SiegeBattlePayload, Sie
 }
 
 /// Result of dispatching one request, including events the Tauri shell emits.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct BridgeDispatch {
     pub response: BridgeResponse,
     pub events: Vec<BridgeEvent>,
@@ -1745,6 +1762,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     pre_battle: None,
+                    static_catalog: None,
                 },
                 events: Vec::new(),
             });
@@ -1774,6 +1792,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     pre_battle: None,
+                    static_catalog: None,
                 },
                 events: Vec::new(),
             });
@@ -1803,6 +1822,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     pre_battle: None,
+                    static_catalog: None,
                 },
                 events: Vec::new(),
             });
@@ -1827,6 +1847,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     pre_battle: None,
+                    static_catalog: None,
                 },
                 events: Vec::new(),
             });
@@ -1851,6 +1872,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     pre_battle: None,
+                    static_catalog: None,
                 },
                 events: Vec::new(),
             });
@@ -1875,6 +1897,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     pre_battle: None,
+                    static_catalog: None,
                 },
                 events: Vec::new(),
             });
@@ -1899,6 +1922,35 @@ where
                     turn_events: Some(turn_events),
                     diplo_list: None,
                     pre_battle: None,
+                    static_catalog: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if matches!(command, EngineCommand::GetStaticCatalog) {
+            // R-CLAUDE-R3D-D3-KATALOG-STATYCZNY-DTO-20261224: read-only, no session and no `StateChanged`. Like
+            // `GetNewGameCatalog` the state in `result` is light (map tiles empty).
+            let catalog = self.adapter.static_catalog()?;
+            let mut state = self.adapter.execute(EngineCommand::GetState)?;
+            state.map.tiles = Vec::new();
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    human_research: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
+                    pre_battle: None,
+                    static_catalog: Some(catalog),
                 },
                 events: Vec::new(),
             });
@@ -1923,6 +1975,7 @@ where
                     turn_events: None,
                     diplo_list: Some(diplo_list),
                     pre_battle: None,
+                    static_catalog: None,
                 },
                 events: Vec::new(),
             });
@@ -1941,11 +1994,13 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    human_research: None,
                     unit_card: None,
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
                     pre_battle: Some(pre_battle),
+                    static_catalog: None,
                 },
                 events: Vec::new(),
             });
@@ -1969,6 +2024,8 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    pre_battle: None,
+                    static_catalog: None,
                 },
                 events: Vec::new(),
             });
@@ -1993,6 +2050,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     pre_battle: None,
+                    static_catalog: None,
                 },
                 events: Vec::new(),
             });
@@ -2115,6 +2173,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     pre_battle: None,
+                    static_catalog: None,
                 },
                 events: Vec::new(),
             });
@@ -2139,6 +2198,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     pre_battle: None,
+                    static_catalog: None,
                 },
                 events: Vec::new(),
             });
@@ -2174,6 +2234,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     pre_battle: None,
+                    static_catalog: None,
                 },
                 events,
             });
@@ -2212,6 +2273,7 @@ where
             turn_events: None,
             diplo_list: None,
             pre_battle: None,
+            static_catalog: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -2401,6 +2463,11 @@ impl EnginePort for CivEngineAdapter {
                     "get_new_game_catalog must be handled as a read-only bridge query",
                 ));
             }
+            EngineCommand::GetStaticCatalog => {
+                return Err(BridgeError::internal(
+                    "get_static_catalog must be handled as a read-only bridge query",
+                ));
+            }
             EngineCommand::GetRenderLayers { seat } => {
                 self.render_layers(seat)?;
             }
@@ -2557,6 +2624,11 @@ impl EnginePort for CivEngineAdapter {
 
     fn new_game_catalog(&mut self) -> Result<NewGameCatalogDto, BridgeError> {
         NewGameCatalogDto::from_embedded_sources()
+    }
+
+    fn static_catalog(&mut self) -> Result<StaticCatalogDto, BridgeError> {
+        civ_engine::domain::static_catalog_view::static_catalog_from_embedded()
+            .map_err(BridgeError::engine_rejected)
     }
 }
 
@@ -2773,6 +2845,11 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetNewGameCatalog { .. } => {
                 return Err(BridgeError::engine_rejected(
                     "get_new_game_catalog: mock adapter does not provide the Rust catalog",
+                ));
+            }
+            EngineCommand::GetStaticCatalog => {
+                return Err(BridgeError::engine_rejected(
+                    "get_static_catalog: mock adapter does not provide the Rust catalog",
                 ));
             }
             // D6-52 (r2, defence objection 6): mock wired as in production

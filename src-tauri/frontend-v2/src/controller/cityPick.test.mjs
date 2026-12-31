@@ -2,6 +2,7 @@
 // "city or unit?" in `main`. Two real pages in jsdom: public/map3d/input.js (`map`) and the bundled main.ts (`W`); only
 // the wizard and Rust are fake. The fake gives the event of testdata/city-pick.json for the payloads of a click; the
 // Rust tests of `gpu3d/map_click.rs` get the same event from the same payloads and take the same answers.
+import { staticCatalogFixture } from './staticCatalogFixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -86,6 +87,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
   const extra = {};
   if (command.kind === rust.refuse) throw new Error(`refused ${command.kind}`);
   if (command.kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
+  else if (command.kind === 'get_static_catalog') extra.staticCatalog = staticCatalogFixture();
   else if (command.kind === 'create_session') newSession(null);
   else if (command.kind === 'select_unit') { rust.selected = command.unit_id; rust.log.push(`select ${command.unit_id}`); }
   else if (command.kind === 'clear_selection') { rust.selected = null; rust.log.push('clear'); }

@@ -1,6 +1,7 @@
 // R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223: in the real main.ts a click or key in the session view moves
 // the 3D camera (`gpu3d_input`). main.ts is bundled and run in jsdom; only the wizard and the Rust side are fake.
 // One boot for the whole file, so a listener left by an earlier view would show up as a second jump.
+import { staticCatalogFixture } from './controller/staticCatalogFixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -87,6 +88,7 @@ W.__TAURI__ = {
       if (rust.refuse === engine.kind) throw new Error(`refused ${engine.kind}`);
       const extra = {};
       if (engine.kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
+  else if (engine.kind === 'get_static_catalog') extra.staticCatalog = staticCatalogFixture();
       else if (engine.kind === 'save_game') extra.saveGame = '{"save":1}';
       else if (engine.kind === 'create_session' || engine.kind === 'load_game') {
         rust.generation += 1;

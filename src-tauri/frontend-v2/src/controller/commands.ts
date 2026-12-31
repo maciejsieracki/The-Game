@@ -32,7 +32,7 @@ export const TAURI_SET_LAST_PLAYED = 'set_last_played' as const;
 // komendy renderera, bitwy oblężniczej i zapisu), `PositionDto`, `StartGameParams`, `RenderUiParams`,
 // odpowiedzi `siegeBattle`/`saveGame` i budowniczowie komend żyją w `bridgeTypes.ts`.
 // Mapowanie HexCoord ↔ PositionDto: NIE_ZMIERZONO (P5-0 §10 pkt 5).
-import type { EngineCommand } from './bridgeTypes';
+import type { EngineCommand, StaticCatalogBridgeDto } from './bridgeTypes';
 import type {
   FieldPowerQueryDto as FieldPowerQueryDtoT,
   HexYieldDto as HexYieldDtoT,
@@ -156,6 +156,8 @@ export interface BridgeResponse<S = unknown> {
   diploList?: DiploListBridgeDtoT;
   /** `GetPreBattle` → `pre_battle: Option<PreBattleDto>` (`skip_serializing_if`, więc opcjonalne). */
   preBattle?: PreBattleBridgeDtoT;
+  /** `GetStaticCatalog` → `static_catalog: Option<StaticCatalogDto>` (`skip_serializing_if`, so optional). */
+  staticCatalog?: StaticCatalogBridgeDto;
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */

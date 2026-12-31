@@ -12,7 +12,6 @@ import type { PerfDiagnosticsDto, SaveSlotsDto, StaticCatalogDto } from '../view
 const MOCK_LABEL = 'MOCK' as const;
 
 export const MOCK_STATIC_CATALOG: StaticCatalogDto = {
-  contentHash: 'MOCK-static-catalog-p5-2',
   buildings: [],
   units: [
     { Jednostka: 'MOCK-Wojownik', Tech: 'MOCK-Brąz', 'Super-jednostka': null, 'Rola (linia)': 'MOCK', Typ: null },
@@ -65,16 +64,10 @@ export const MOCK_STATIC_CATALOG: StaticCatalogDto = {
     researchQueueMax: 0,
     progDominacjiPower: 0.5,
     citizenUpkeepRatePerCitizen: 0,
-    handelZlozeCenaBaza: 0,
     barbarianCooperationDefaultDurationTurns: 0,
     fogExploredBrightness: 0.5,
     mapGenPhaseTotal: 3,
     mapGenPhaseLabels: { prep: 'MOCK faza 1', terrain: 'MOCK faza 2', starts: 'MOCK faza 3' },
-    epochNumberToName: {},
-    improvementKeys: [],
-    cityBuildingPrereq: { mock: MOCK_LABEL },
-    waterAccessBuildingIds: [],
-    cityPanelRangeDepositLabels: { mock: MOCK_LABEL },
     tempoGry: { 'MOCK-tempo': 1 },
     // P5.6: stałe koszyka dyplomacji / audiencji (MOCK — nie kopia `gra/data`).
     zywnoscNaPn: 1,
@@ -93,7 +86,6 @@ export const MOCK_STATIC_CATALOG: StaticCatalogDto = {
     podzialPracyPulaLbl: 'MOCK',
     podzialPracyPulaPelna: 'MOCK',
     podzialPracyPulaTip: 'MOCK',
-    porBandLabels: [],
     traktatHandlowyLabel: 'MOCK',
     resourceAccessTradeWithdrawnReason: 'MOCK',
     powerHudLabelPl: 'MOCK-Moc',

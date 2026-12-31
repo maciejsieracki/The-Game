@@ -2,6 +2,7 @@
 // storm?" in `main`, and its button starts the battle. The real main.ts runs in jsdom; only the wizard and Rust are
 // fake. The event, the command and the refusals come from testdata/city-attack.json: `gpu3d/siege_tests.rs` gets the
 // event from a click in the real window, gives the command to the real engine and compares its refusals.
+import { staticCatalogFixture } from './staticCatalogFixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -71,6 +72,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
   const { kind } = command;
   const extra = {};
   if (kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
+  else if (kind === 'get_static_catalog') extra.staticCatalog = staticCatalogFixture();
   else if (kind === 'create_session' || kind === 'load_game') Object.assign(rust, { generation: rust.generation + 1, turn: 1 });
   else if (kind === 'save_game') extra.saveGame = '{"save":1}';
   else if (kind === 'advance_turn') { rust.turn += 1; rust.log.push(kind); }

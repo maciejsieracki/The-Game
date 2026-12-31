@@ -2,6 +2,7 @@
 // the DOM. testdata/city-panel.json (events of the window, answers of the engine, camera inputs) is played on the real
 // window and engine by `own_city_opens_its_panel_and_the_panel_gets_the_clicks` in `gpu3d/map_click.rs`. Fake here: the
 // wizard and the transport.
+import { staticCatalogFixture } from './controller/staticCatalogFixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -90,6 +91,7 @@ function engineCommand({ requestId, contractVersion, command }) {
   const extra = {};
   if (command.kind === rust.refuse) throw new Error(`refused ${command.kind}`);
   if (command.kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
+  else if (command.kind === 'get_static_catalog') extra.staticCatalog = staticCatalogFixture();
   else if (command.kind === 'create_session' || command.kind === 'load_game') newSession();
   else if (command.kind === 'save_game') extra.saveGame = '{"save":1}';
   else if (command.kind === 'advance_turn') rust.turn += 1;

@@ -69,6 +69,8 @@ mod smoke;
 mod start_reveal;
 #[path = "../state_dto.rs"]
 mod state_dto;
+#[path = "../static_catalog_contract.rs"]
+mod static_catalog_contract;
 #[path = "../steam_adapter.rs"]
 mod steam_adapter;
 #[path = "../structure_defense_max.rs"]

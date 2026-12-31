@@ -1,6 +1,7 @@
 // R-CLAUDE-R3D-D2-LISTA-DYPLOMACJI-MONTAZ-20261224: the diplomacy list in the real main.ts. main.ts is bundled and run in
 // jsdom; only the wizard and the Rust side are fake. The answers to `get_diplo_list` come from the real engine
 // (diploList.fixture.mjs). Web lines: gra/src/main.ts @07d2fbd72.
+import { staticCatalogFixture } from './controller/staticCatalogFixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -78,6 +79,7 @@ function engineCommand({ requestId, contractVersion, command }) {
   const extra = {};
   if (command.kind === rust.refuse) throw new Error(`refused ${command.kind}`);
   if (command.kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
+  else if (command.kind === 'get_static_catalog') extra.staticCatalog = staticCatalogFixture();
   else if (command.kind === 'create_session' || command.kind === 'load_game') Object.assign(rust, { generation: rust.generation + 1, turn: 1 });
   else if (command.kind === 'save_game') extra.saveGame = '{"save":1}';
   else if (command.kind === 'advance_turn') rust.turn += 1;

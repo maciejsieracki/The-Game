@@ -2,6 +2,7 @@
 // the real entry point is bundled and run in jsdom against a fake Tauri with the rules of
 // `get_map_view` / `set_map_view` (lib.rs, settings.rs); only the new-game wizard is a stub.
 // A "restart" is a new evaluation of main.js with the stored settings kept.
+import { staticCatalogFixture } from './controller/staticCatalogFixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -84,6 +85,7 @@ W.__TAURI__ = {
       assert.equal(command, 'engine_command');
       const { requestId, contractVersion, command: engine } = args.request;
       const response = { contractVersion, requestId, result: { kind: 'state', state: structuredClone(sessionState) } };
+      if (engine.kind === 'get_static_catalog') return { ...response, staticCatalog: staticCatalogFixture() };
       if (engine.kind === 'get_new_game_catalog') return { ...response, newGameCatalog: catalog };
       if (engine.kind === 'save_game') return { ...response, sessionGeneration: generation, saveGame: '{"save":1}' };
       assert.ok(engine.kind === 'create_session' || engine.kind === 'load_game', engine.kind);

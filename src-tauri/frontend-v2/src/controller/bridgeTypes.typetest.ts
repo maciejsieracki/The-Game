@@ -41,6 +41,7 @@ import type {
   DiploListBridgeDto,
   DiploListEntryBridgeDto,
   PreBattleBridgeDto,
+  StaticCatalogBridgeDto,
   PreBattleTargetBridge,
   PreBattleUnitBridgeDto,
   HexResourceProductionDto,
@@ -116,9 +117,10 @@ const RUST_COMMAND_KINDS = [
   'get_turn_events',
   'get_diplo_list',
   'get_pre_battle',
+  'get_static_catalog',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentySevenKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 27>>;
+export type _TwentyEightKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 28>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -168,6 +170,8 @@ export const COMMAND_FIXTURES = {
     { kind: 'get_pre_battle', unit_id: 7, target: { kind: 'unit', unit_id: 9 } },
     { kind: 'get_pre_battle', unit_id: 7, target: { kind: 'city', city_id: 900 } },
   ],
+  // bridge_contract.rs `command_index`: `{"kind":"get_static_catalog"}` (no parameters)
+  get_static_catalog: [{ kind: 'get_static_catalog' }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -485,6 +489,7 @@ export type _CmdDiploList = Expect<Equal<Cmd<'get_diplo_list'>, { kind: 'get_dip
 export type _CmdPreBattle = Expect<
   Equal<Cmd<'get_pre_battle'>, { kind: 'get_pre_battle'; unit_id: number; target: PreBattleTargetBridge }>
 >;
+export type _CmdStaticCatalog = Expect<Equal<Cmd<'get_static_catalog'>, { kind: 'get_static_catalog' }>>;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
 export type _CmdDeclareWar = Expect<Equal<Cmd<'declare_war'>, { kind: 'declare_war'; declarer: number; target: number }>>;
@@ -629,6 +634,7 @@ export type _EngineResponse = Expect<
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
       preBattle?: PreBattleBridgeDto;
+      staticCatalog?: StaticCatalogBridgeDto;
     }
   >
 >;
@@ -650,6 +656,7 @@ export type _NarrowResponse = Expect<
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
       preBattle?: PreBattleBridgeDto;
+      staticCatalog?: StaticCatalogBridgeDto;
     }
   >
 >;
@@ -669,6 +676,7 @@ export const CATALOG_RESPONSE_LITERAL = {
 } satisfies EngineBridgeResponse;
 export type _NarrowSiege = Expect<Equal<BridgeResponse['siegeBattle'], SiegeBattlePayload | undefined>>;
 export type _NarrowCatalog = Expect<Equal<BridgeResponse['newGameCatalog'], NewGameCatalogDto | undefined>>;
+export type _NarrowStaticCatalog = Expect<Equal<BridgeResponse['staticCatalog'], StaticCatalogBridgeDto | undefined>>;
 export type _NarrowSave = Expect<Equal<BridgeResponse['saveGame'], string | undefined>>;
 export type _BridgeError = Expect<
   Equal<

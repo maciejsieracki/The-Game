@@ -1,0 +1,5 @@
+# DOPISEK DO DISPATCHU r5 (dział D3, 2026-12-30 07:10 UTC)
+Runda 5 przerwana 2026-12-25 limitem użycia konta (INFRA) w trakcie pracy Operatora. Trwa ta sama, ostatnia runda 5/5.
+Stan zastany: 3b30b336e (scalenie z 3985e1714) i niezatwierdzone zmiany poprzednika w static_catalog_view.rs, static_catalog_contract.rs i view-model/src/static_catalog.rs. Przejrzyj je (git diff), zachowaj, jeśli są zgodne z 26-dispatch-r5.md, i zatwierdź przed dalszą pracą.
+Potem dołącz świeży wip e5fad4d3f6e205032996e70aab5912ffb47dec35 (git merge --no-ff; units.json jest tam już zgodny z pinem, więc lista znanych rozbieżności ma się skrócić bez czerwieni, dokładnie jak w punkcie 2 dispatchu).
+Znane, nie naprawiaj tutaj: rust-port/renderer/tests/view_unit_owners.rs:103 bez pola zloze_ukryte (naprawia wspólna gałąź D3, runda 3) oraz node tests/bridge_contract.cjs bez save_slots::* (D3-42 r5). Nową komendę powłoki dopisuje się w obu listach, ale get_static_catalog jest komendą silnika, więc jej to nie dotyczy; sprawdź.

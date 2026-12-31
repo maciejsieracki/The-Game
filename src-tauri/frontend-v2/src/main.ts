@@ -1,10 +1,12 @@
 /** Normal frontend-v2 entry point for the Rust-backed New Game flow. */
 import { createController, createTauriTransport, installStaticCatalog, isTauriAvailable } from './controller';
-import type { StaticCatalogDto } from './viewmodel/types';
+import type { CivsCatalogDto, QualityTierDto, StaticCatalogDto, UnitDefDto } from './viewmodel/types';
 import type { NewGameFlowQueryInput } from './ui/newGameFlow';
 import type { NewGameParams } from './ui/newGameFlow';
 import type { NewGameCatalogReader } from './controller/newGameCatalog.ts';
 import { createNewGameCatalogReader } from './controller/newGameCatalog.ts';
+import { createStaticCatalogReader } from './controller/staticCatalogRead.ts';
+import type { StaticCatalogBridgeDto } from './controller/bridgeTypes.ts';
 import { availabilityMapFromBatch, createRustNewGameQueriesProvider, planCivAvailabilityBatch } from './controller/newGameQueries';
 import type { CivAvailabilityQueryDto, NewGameCatalogDto } from './controller/newGameCatalog.ts';
 import { createSessionEventTransport } from './controller/sessionEvents.ts';
@@ -157,12 +159,54 @@ async function boot(): Promise<void> {
     app.replaceChildren(node('h1', t('boot-rust-connect-failed')), node('p', errorText(error)));
     return;
   }
+  // R-CLAUDE-R3D-D3-KATALOG-STATYCZNY-DTO-20261224: game data, computed values and constants from the engine (`GetStaticCatalog`).
+  // A read or shape error is visible, as for the new-game catalog error; there is no placeholder.
+  let staticPart: StaticCatalogBridgeDto;
+  try {
+    staticPart = await createStaticCatalogReader(tauriTransport).load();
+  } catch (error) {
+    app.replaceChildren(node('h1', t('boot-rust-connect-failed')), node('p', errorText(error)));
+    return;
+  }
+  // Catalog gaps (fields read by the panels that the engine does not supply yet) are explicit, not silent.
+  if (staticPart.gaps.length > 0) {
+    console.warn(`[civ-catalog] StaticCatalogDto gaps (no source in the engine): ${staticPart.gaps.join(', ')}`);
+  }
 
   // NewGameFlow, the camera focus panels and the diplomacy list consume only these exact catalog sections. Other panels stay unmounted.
-  installStaticCatalog({
+  // Typed mapping, no blanket cast. Three field-level casts remain, each named here and on its line below:
+  //   - `units`: `as UnitDefDto[]`. The decoder checks only that `units` is a list; its rows are not validated.
+  //   - `civs`: `as CivsCatalogDto`. The NewGame catalog sends `civs` as a generic record.
+  //   - `newGameDefaultRenderQuality`: `as QualityTierDto`. The engine sends any string here.
+  // `wiki: undefined` is the gap listed in `staticPart.gaps` (warned above). Records inside `buildings`, `units`, `counters`,
+  // `tech`, `terrainImprovements`, `wonders` and `powerParams` are not validated by the decoder.
+  const installed: StaticCatalogDto = {
     ...initialCatalog,
-    constants: { ...initialCatalog.constants, fogExploredBrightness: FOG_EXPLORED_BRIGHTNESS },
-  } as unknown as StaticCatalogDto);
+    // Raw `units.json` rows from the engine; the row shape is not validated by the decoder.
+    units: staticPart.units as UnitDefDto[],
+    // NewGame catalog sends `civs` as a generic record; the front reads it as `CivsCatalogDto`.
+    civs: initialCatalog.civs as CivsCatalogDto,
+    wiki: undefined,
+    buildings: staticPart.buildings,
+    tech: staticPart.tech,
+    terrainImprovements: staticPart.terrainImprovements,
+    wonders: staticPart.wonders,
+    counters: staticPart.counters,
+    powerParams: staticPart.powerParams,
+    unitCategory: staticPart.unitCategory,
+    unitCategoryNameOnly: staticPart.unitCategoryNameOnly,
+    techTerrainUnlockLabels: staticPart.techTerrainUnlockLabels,
+    terrainImprovementWorkCost: staticPart.terrainImprovementWorkCost,
+    labels: staticPart.labels,
+    constants: {
+      ...initialCatalog.constants,
+      ...staticPart.constants,
+      // The engine sends any string here; the front reads it as a `QualityTierDto` (`ui/newGameFlow.ts:62`).
+      newGameDefaultRenderQuality: initialCatalog.constants.newGameDefaultRenderQuality as QualityTierDto,
+      fogExploredBrightness: FOG_EXPLORED_BRIGHTNESS,
+    },
+  };
+  installStaticCatalog(installed);
   // After the catalog: a module of the panel reads it when it is evaluated (`ui/leaderPortraits.ts`).
   const { createDiploListPanel } = await import('./controller/diploListMount.ts');
   const { createCityListPanel } = await import('./controller/cityListMount.ts');
