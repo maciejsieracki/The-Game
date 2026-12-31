@@ -1,0 +1,93 @@
+//! R-CLAUDE-P3-DANE-PIN: dane `data/*.json` nie moga rozjechac sie z pinem weba `07d2fbd72` poza lista wyjatkow.
+//!
+//! Manifest (`p3_dane_pin/manifest.json`) powstaje z `git show` pinu przez `p3_dane_pin/gen_manifest.py`
+//! (`--check` sprawdza, czy manifest odpowiada pinowi i plikom). Wyjatki: warstwa `id` w `resources`,
+//! `society-params` i `tech` (sciezki pol w manifescie) oraz 12 plikow bez odpowiednika (`missing`).
+
+use serde_json::Value;
+use std::path::Path;
+
+const MANIFEST: &str = include_str!("p3_dane_pin/manifest.json");
+
+fn fnv1a(data: &[u8]) -> String {
+    let h = data.iter().fold(0xCBF2_9CE4_8422_2325_u64, |h, b| {
+        (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01B3)
+    });
+    format!("{h:016x}")
+}
+
+/// Postac kanoniczna jak w generatorze: klucze posortowane, bez spacji.
+fn canonical(v: &Value, out: &mut String) {
+    match v {
+        Value::Object(map) => {
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            out.push('{');
+            for (i, k) in keys.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                out.push_str(&serde_json::to_string(k).expect("key"));
+                out.push(':');
+                canonical(&map[k.as_str()], out);
+            }
+            out.push('}');
+        }
+        Value::Array(items) => {
+            out.push('[');
+            for (i, item) in items.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                canonical(item, out);
+            }
+            out.push(']');
+        }
+        other => out.push_str(&serde_json::to_string(other).expect("scalar")),
+    }
+}
+
+/// Usuwa pole portu `.../klucz` wskazane sciezka JSON Pointer; brak pola to blad.
+fn remove_port_id(root: &mut Value, pointer: &str) {
+    let (parent, key) = pointer.rsplit_once('/').expect("sciezka");
+    let target = root
+        .pointer_mut(parent)
+        .and_then(Value::as_object_mut)
+        .unwrap_or_else(|| panic!("brak obiektu {parent}"));
+    assert!(target.remove(key).is_some(), "brak pola portu {pointer}");
+}
+
+#[test]
+fn engine_data_matches_the_web_pin_except_listed_exceptions() {
+    let manifest: Value = serde_json::from_str(MANIFEST).expect("manifest");
+    assert_eq!(manifest["pin"], "07d2fbd72");
+    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
+    let files = manifest["files"].as_object().expect("files");
+    let missing = manifest["missing"].as_array().expect("missing");
+    assert_eq!(
+        files.len() + missing.len(),
+        usize::try_from(manifest["pin_json_count"].as_u64().expect("count")).expect("count")
+    );
+    for name in missing {
+        let name = name.as_str().expect("name");
+        assert!(!data.join(name).exists(), "{name}: dopisz do manifestu");
+    }
+    for (name, rule) in files {
+        let raw = std::fs::read(data.join(name)).unwrap_or_else(|e| panic!("{name}: {e}"));
+        if let Some(hash) = rule.get("bytes") {
+            assert_eq!(fnv1a(&raw), hash.as_str().expect("hash"), "{name}: rozjazd z pinem");
+        } else {
+            let mut value: Value = serde_json::from_slice(&raw).expect("json");
+            for pointer in rule["port_ids"].as_array().expect("port_ids") {
+                remove_port_id(&mut value, pointer.as_str().expect("pointer"));
+            }
+            let mut text = String::new();
+            canonical(&value, &mut text);
+            assert_eq!(
+                fnv1a(text.as_bytes()),
+                rule["canonical"].as_str().expect("hash"),
+                "{name}: rozjazd z pinem poza polami id"
+            );
+        }
+    }
+}

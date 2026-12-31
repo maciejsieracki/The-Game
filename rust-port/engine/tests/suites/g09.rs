@@ -12,6 +12,8 @@ mod diplo_list_view;
 mod economy_city_vectors_r3;
 #[path = "../improvements.rs"]
 mod improvements;
+#[path = "../p3_dane_pin.rs"]
+mod p3_dane_pin;
 #[path = "../p6_4_march.rs"]
 mod p6_4_march;
 #[path = "../p6_4_rally.rs"]
