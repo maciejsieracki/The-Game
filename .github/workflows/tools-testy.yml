@@ -145,8 +145,9 @@ jobs:
   # tools/fixtures-repro.mjs: shallow fetch of the web pins listed in .github/scripts/web-pins.tsv,
   # three@0.169.0 and esbuild@0.24.0 from npm, cached) and compares every output byte for byte with the
   # committed fixture. The repository is not written (the fixtures tree is hashed before and after).
-  # Red when a pin, a dependency, a browser build or a generator is missing or a committed byte differs
-  # (exit 2 = not checked, never green, only for a recipe's pin or dependency). BROWSER generators with no
+  # Red when a pin, a dependency, a browser build or a generator is missing or a committed byte differs.
+  # Exit 1 = a problem was found; exit 2 = not checked (a recipe's pin or dependency, or the pinned browser
+  # build: the BROWSER recipes are then not started). Both fail this job. BROWSER generators with no
   # recipe are listed as OPEN and do not change the exit code (round 4).
   # Measured round 3 (local, cold npm cache): 138 s wall for the whole guard, without the browser steps; with the cache about 2 min.
   # Estimate for round 4, NOT measured (no GitHub runner here; the first CI run measures it): checkout and setup-node

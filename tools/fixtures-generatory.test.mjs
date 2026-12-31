@@ -21,6 +21,7 @@ import {
   BROWSER_PIN,
   browserEntries,
   checkBrowserPrereqs,
+  runGuard,
 } from './fixtures-generatory.mjs';
 import { RECIPES, runReproduction } from './fixtures-repro.mjs';
 
@@ -202,4 +203,59 @@ test('mutation: one byte of a committed LOCAL output changed in a copy turns the
     assert.equal(r.ok, false);
     assert.ok(r.problems.some((p) => p.startsWith('camera/camera.json')), r.problems.join('\n'));
   });
+});
+
+// Round 7: the guard without the pinned browser, and the BROWSER summary line. The inventory, the CI
+// generators and the reproduction are substituted (no network); the browser preflight is the real one.
+const BROWSER_IDS = ['labels', 'raster', 'text', 'textmix', 'image'];
+
+async function guardRun({ withBuild = false, fail = [], otherProblems = [] } = {}) {
+  const base = await mkdtemp(join(tmpdir(), 'fixtures-guard-'));
+  const lines = [];
+  const seen = {};
+  try {
+    if (withBuild) await mkdir(join(base, 'chromium-1194'));
+    const code = await runGuard({
+      inventory: async () => ({ problems: otherProblems, count: 0, listed: 0 }),
+      ciGenerators: async () => ({ ok: true, problems: [], results: [] }),
+      reproduction: async ({ only }) => {
+        seen.ran = RECIPES.map((r) => r.id).filter((id) => !only || only.includes(id));
+        const results = seen.ran.map((id) => ({ id, ok: !fail.includes(id), problems: fail.includes(id) ? [`${id}: step failed`] : [], compared: [], ms: 0 }));
+        return { ok: fail.length === 0, problems: results.flatMap((r) => r.problems), results };
+      },
+      browserPrereqs: () => checkBrowserPrereqs(base),
+      log: (line) => lines.push(line),
+      logError: (line) => lines.push(line),
+    });
+    return { code, lines, ran: seen.ran, summary: lines.find((l) => l.startsWith('BROWSER: ')) };
+  } finally {
+    await rm(base, { recursive: true, force: true });
+  }
+}
+
+test('K2: without the pinned browser the BROWSER recipes are not started, NOT CHECKED with the reason, exit 2', async () => {
+  const r = await guardRun();
+  assert.equal(r.code, 2);
+  assert.deepEqual(r.ran, RECIPES.filter((x) => x.klass !== 'BROWSER').map((x) => x.id));
+  assert.ok(r.ran.length > 0);
+  assert.ok(r.lines.some((l) => l.startsWith('NOT CHECKED (BROWSER') && l.includes('chromium-1194 not found') && l.includes(BROWSER_IDS.join(', '))), r.lines.join('\n'));
+  assert.equal(r.summary, 'BROWSER: 0 reproduced, 0 failed, 5 not checked, 7 open (no recipe)');
+});
+
+test('K2: without the pinned browser another problem still makes the run red (exit 1, not 2)', async () => {
+  const other = await guardRun({ otherProblems: ['inventory entry has no file: x'] });
+  assert.equal(other.code, 1);
+  const recipe = await guardRun({ fail: ['camera'] });
+  assert.equal(recipe.code, 1);
+});
+
+test('the BROWSER summary counts only ok results as reproduced', async () => {
+  const green = await guardRun({ withBuild: true });
+  assert.equal(green.code, 0);
+  assert.equal(green.summary, 'BROWSER: 5 reproduced, 0 failed, 0 not checked, 7 open (no recipe)');
+  const all = await guardRun({ withBuild: true, fail: BROWSER_IDS });
+  assert.equal(all.code, 1);
+  assert.equal(all.summary, 'BROWSER: 0 reproduced, 5 failed, 0 not checked, 7 open (no recipe)');
+  const one = await guardRun({ withBuild: true, fail: ['text'] });
+  assert.equal(one.summary, 'BROWSER: 4 reproduced, 1 failed, 0 not checked, 7 open (no recipe)');
 });

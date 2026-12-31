@@ -4,6 +4,8 @@
 // textmix, image. A BROWSER recipe runs its generator in the fixture layout (scratch copy of the fixture
 // directory, assets linked to the repository, outputs written there). Its node and chromium version fields are
 // masked and checked against the pin range (node 22.x, Chromium 141.x); see VERSION_FIELDS and textMasks.
+// A BROWSER recipe needs the pinned browser build. This module does not check for it: the guard
+// (tools/fixtures-generatory.mjs) leaves these recipes out (`only`) when it is missing, as NOT CHECKED.
 //
 // Each recipe reproduces the steps written in the fixture directory README (the scratch layout
 // $S/{ref,websrc,refscript,out}), runs the generator in a fresh directory outside the repository,

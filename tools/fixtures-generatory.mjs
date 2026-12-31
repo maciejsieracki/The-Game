@@ -23,7 +23,10 @@
 //
 // Exit codes: 0 green (every recipe reproduced byte for byte; OPEN generators are listed, not errors);
 // 1 red (a problem was found); 2 not checked (NOT CHECKED: a pin or a dependency of a recipe is
-// missing, or the network is down; this is never reported as green).
+// missing, or the network is down; this is never reported as green, and CI fails on it).
+// Without the pinned browser build (PLAYWRIGHT_BROWSERS_PATH/chromium-1194) the BROWSER recipes are not
+// started: they are reported as NOT CHECKED with the reason, the other recipes still run, and the exit
+// code is 2, or 1 when another problem was found.
 //
 // Usage (from the repository root): node tools/fixtures-generatory.mjs
 // Optional: FIXTURES_REPRO_CACHE=<dir> keeps the three/esbuild install between runs (CI cache).
@@ -113,6 +116,23 @@ export function browserEntries(inventory = INVENTORY) {
 export function openBrowserEntries(recipes = RECIPES, inventory = INVENTORY) {
   const covered = new Set(recipes.flatMap((r) => r.files));
   return browserEntries(inventory).filter((e) => !covered.has(e.file));
+}
+
+// Recipe ids to run: all of them (undefined), or only the non-BROWSER ones when the browser pin is missing.
+export function recipeSelection(browserProblems, recipes = RECIPES) {
+  return browserProblems.length === 0 ? undefined : recipes.filter((r) => r.klass !== 'BROWSER').map((r) => r.id);
+}
+
+// Counts the BROWSER generators that have a recipe by the result of that recipe: reproduced (ok result),
+// failed (a result that is not ok), not checked (no result: the recipe did not run).
+export function browserCounts(results, recipes = RECIPES) {
+  const counts = { reproduced: 0, failed: 0, notChecked: 0 };
+  for (const recipe of recipes.filter((r) => r.klass === 'BROWSER')) {
+    const result = results.find((r) => r.id === recipe.id);
+    const key = !result ? 'notChecked' : result.ok ? 'reproduced' : 'failed';
+    counts[key] += recipe.files.length;
+  }
+  return counts;
 }
 
 // Preflight of the browser pin: returns the list of problems (empty = the pinned build directory exists).
@@ -399,57 +419,68 @@ export function checkRecipeCoverage(recipes, inventory = INVENTORY) {
   return problems;
 }
 
-async function main() {
+// The whole guard run; returns the exit code. The parameters are replaced only by the tests.
+export async function runGuard({
+  inventory = checkInventory,
+  ciGenerators = checkCiGenerators,
+  reproduction = runReproduction,
+  browserPrereqs = checkBrowserPrereqs,
+  log = console.log,
+  logError = console.error,
+} = {}) {
   const t0 = Date.now();
   const cacheDir = process.env.FIXTURES_REPRO_CACHE || REF_CACHE_DEFAULT;
-  const inv = await checkInventory(FIXTURES_DIR);
-  const ci = await checkCiGenerators({ root: FIXTURES_DIR, cacheDir });
+  const inv = await inventory(FIXTURES_DIR);
+  const ci = await ciGenerators({ root: FIXTURES_DIR, cacheDir });
   const counts = {};
   for (const e of INVENTORY) counts[e.klass] = (counts[e.klass] ?? 0) + 1;
-  console.log(
+  log(
     `scripts: ${inv.count} found, ${inv.listed} listed (${INVENTORY.length} generators, ${HELPERS.length} helpers); classes ${JSON.stringify(counts)}`,
   );
-  for (const r of ci.results) console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.id}: ${r.compared.length} committed output(s) checked`);
+  for (const r of ci.results) log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.id}: ${r.compared.length} committed output(s) checked`);
   const problems = [...inv.problems, ...ci.problems, ...checkRecipeCoverage(RECIPES)];
+
+  // Without the pinned browser build the BROWSER recipes are not started (not checked, not a failure).
+  const browserProblems = await browserPrereqs();
+  const only = recipeSelection(browserProblems);
+  if (browserProblems.length > 0) {
+    const skipped = RECIPES.filter((r) => r.klass === 'BROWSER').map((r) => r.id);
+    logError(`NOT CHECKED (BROWSER not checked: ${skipped.join(', ')}): ${browserProblems.join('; ')}`);
+    logError(`::error::browser fixtures not checked: ${browserProblems.join('; ')}`);
+  }
 
   let repro;
   const before = await snapshotTree(FIXTURES_DIR);
   try {
-    repro = await runReproduction({ root: FIXTURES_DIR, cacheDir });
+    repro = await reproduction({ root: FIXTURES_DIR, cacheDir, only });
   } catch (err) {
     if (!err.unavailable) throw err;
-    console.error(`NOT CHECKED (LOCAL/REPIN not checked): ${err.message}`);
+    logError(`NOT CHECKED (LOCAL/REPIN not checked): ${err.message}`);
     // The findings collected so far are printed too: a red inventory or CI result is not hidden
     // behind the not-checked exit code.
-    for (const p of problems) console.error(`::error::${p}`);
-    console.error(`::error::fixture reproduction not checked: ${err.message}`);
-    process.exitCode = 2;
-    return;
+    for (const p of problems) logError(`::error::${p}`);
+    logError(`::error::fixture reproduction not checked: ${err.message}`);
+    return 2;
   }
   for (const r of repro.results) {
-    console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.id}: ${r.compared.length} output(s) compared; ${(r.ms / 1000).toFixed(1)} s`);
+    log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.id}: ${r.compared.length} output(s) compared; ${(r.ms / 1000).toFixed(1)} s`);
   }
   for (const f of changedKeys(before, await snapshotTree(FIXTURES_DIR))) {
     problems.push(`fixtures tree changed during the reproduction: ${f}`);
   }
   problems.push(...repro.problems);
-  console.log(`reproduction: ${repro.results.length} recipes; wall ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  // BROWSER generators with a recipe were reproduced above; the pinned build must be present for them
-  // (a missing build is red, never green). The BROWSER generators with no recipe are OPEN: they are
-  // listed with their reason and do not change the exit code (round 4, decision (d)).
-  const browserProblems = await checkBrowserPrereqs();
-  problems.push(...browserProblems);
-  for (const p of problems) console.error(`::error::${p}`);
+  log(`reproduction: ${repro.results.length} recipes; wall ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  // The BROWSER generators with no recipe are OPEN: they are listed with their reason and do not change
+  // the exit code (round 4, decision (d)).
+  for (const p of problems) logError(`::error::${p}`);
   const open = openBrowserEntries(RECIPES);
-  for (const e of open) console.log(`OPEN ${e.file}: ${e.reason}`);
-  console.log(`BROWSER: ${browserEntries(INVENTORY).length - open.length} reproduced, ${open.length} open (no recipe)`);
-  if (problems.length > 0) {
-    process.exitCode = 1;
-    return;
-  }
-  process.exitCode = 0;
+  for (const e of open) log(`OPEN ${e.file}: ${e.reason}`);
+  const browser = browserCounts(repro.results);
+  log(`BROWSER: ${browser.reproduced} reproduced, ${browser.failed} failed, ${browser.notChecked} not checked, ${open.length} open (no recipe)`);
+  if (problems.length > 0) return 1;
+  return browserProblems.length > 0 ? 2 : 0;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  await main();
+  process.exitCode = await runGuard();
 }
