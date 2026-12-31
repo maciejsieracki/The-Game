@@ -102,22 +102,9 @@ jobs:
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --all-targets --no-fail-fast
 
-      # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
-      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step
-      # above. This step runs them on every run, also when the step above failed; only a
-      # cancelled job or a failed Rust install skips it (tools/rust-testy-po-lint.mjs).
-      - name: Slow engine targets
-        if: (success() || failure()) && steps.rust.outcome == 'success'
-        run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
-
       - name: Clippy
         if: success() || failure()
         run: cargo clippy --locked --all-targets -- -D warnings
-
-      # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
-      - name: Clippy (slow targets)
-        if: success() || failure()
-        run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
       - name: Benchmark profile compile
         if: success() || failure()
@@ -237,22 +224,9 @@ jobs:
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --all-targets --no-fail-fast
 
-      # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
-      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step
-      # above. This step runs them on every run, also when the step above failed; only a
-      # cancelled job or a failed Rust install skips it (tools/rust-testy-po-lint.mjs).
-      - name: Slow engine targets
-        if: (success() || failure()) && steps.rust.outcome == 'success'
-        run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
-
       - name: Clippy
         if: success() || failure()
         run: cargo clippy --locked --all-targets -- -D warnings
-
-      # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
-      - name: Clippy (slow targets)
-        if: success() || failure()
-        run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
       - name: Benchmark profile compile
         if: success() || failure()
@@ -261,6 +235,113 @@ jobs:
       - name: Deterministic module benchmark smoke
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --release --bench engine_modules -- --nocapture
+
+  # Wolne cele (test = false: suite_slow i p6_d4_relief_seeds) maja wlasna prace na tym samym
+  # systemie, rownolegla do glownej (linux/windows). Kroki, warunki i polecenia jak dawniej w tych
+  # jobach (tools/rust-testy-po-lint.mjs; strazniki w tests/suite_guard.rs). R-CLAUDE-D5-CI-CZAS-SILNIKA-20261231.
+  linux-slow:
+    name: Slow engine targets (suite_slow, p6_d4_relief_seeds), Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: rust-port/engine
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+    steps:
+      # Jak w jobie linux: zwolnienie dysku przed budowa (ubuntu-latest ma ~14 GB).
+      - name: Free disk space
+        working-directory: .
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo apt-get clean || true
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Fetch web pin object
+        shell: bash
+        working-directory: .
+        run: bash .github/scripts/web-pins.sh fetch rust-engine
+
+      - name: Install Rust 1.100.1 with quality tools
+        id: rust
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Slow engine targets
+        if: (success() || failure()) && steps.rust.outcome == 'success'
+        run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
+
+      # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
+      - name: Clippy (slow targets)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
+        run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
+
+  # Wolne cele (test = false: suite_slow i p6_d4_relief_seeds) maja wlasna prace na tym samym
+  # systemie, rownolegla do glownej (linux/windows). Kroki, warunki i polecenia jak dawniej w tych
+  # jobach (tools/rust-testy-po-lint.mjs; strazniki w tests/suite_guard.rs). R-CLAUDE-D5-CI-CZAS-SILNIKA-20261231.
+  windows-slow:
+    name: Slow engine targets (suite_slow, p6_d4_relief_seeds), native Windows
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: rust-port/engine
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+    steps:
+      # Jak w jobie windows: git z core.autocrlf=true zamienia LF -> CRLF (patrz komentarz tam).
+      - name: Disable autocrlf (LF jak na Linuksie)
+        shell: bash
+        working-directory: .
+        run: git config --global core.autocrlf false
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Fetch web pin object
+        shell: bash
+        working-directory: .
+        run: bash .github/scripts/web-pins.sh fetch rust-engine
+
+      - name: Install Rust 1.100.1 with quality tools
+        id: rust
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+
+      - name: Windows runner and toolchain readback
+        shell: pwsh
+        run: |
+          Write-Host "OS: $([System.Environment]::OSVersion.VersionString)"
+          Write-Host "Architecture: $env:PROCESSOR_ARCHITECTURE"
+          rustc --version --verbose
+          cargo --version
+          rustup show active-toolchain
+
+      - name: Slow engine targets
+        if: (success() || failure()) && steps.rust.outcome == 'success'
+        run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
+
+      # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
+      - name: Clippy (slow targets)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
+        run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
   # Guard: the test steps above keep their condition after a red lint step.
   # Runs tools/rust-testy-po-lint.mjs over every workflow (cheap, no build).
