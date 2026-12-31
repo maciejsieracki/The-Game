@@ -70,3 +70,6 @@ Decyzja właściciela (2026-12-31, formularz, odpowiedź A): plansza ładowania 
 
 ## DOPISEK, RUNDA 5/10
 Decyzja właściciela A („plansza w głównym oknie do chwili pierwszej klatki mapy 3D”) oznacza, że plansza ma być WIDOCZNA. Zrób wariant V1: dopóki nie przyszła pierwsza klatka sesji, main jest nad oknem 3D (także po apply_view(ThreeD) i raise()); po pierwszej klatce okno 3D wraca na wierzch i odzyskuje fokus klawiatury. Tak samo przy limicie 90 s, przejściu na 2D i awarii: fokus nie może zostać w złym oknie. Test przez prawdziwą obsługę okien, czerwieniejący po cofnięciu (kolejność i fokus). Natywne zachowanie oznacz NIE_ZMIERZONO; to nie jest powód do DECISION_REQUIRED.
+
+## DOPISEK, RUNDA 6/10
+Integracja: scal wip przez `git merge --no-ff 6d91bd95682bc301dc594f66332a123909894063` (bez rebase). Konflikt w src-tauri/frontend-v2/src/main.ts: zachowaj OBIE strony (plansza ładowania i to, co przyszło z wip, m.in. klawisze zapisu). Po scaleniu uruchom pełne bramki i testy obu stron. Zmian poza rozwiązaniem konfliktów i koniecznym dopasowaniem nie rób. Baza zakresu dla KOD-EN i przeglądu: 6d91bd95682bc301dc594f66332a123909894063. Znana czerwień bazy rust-testy-po-lint (naprawia D5), jeśli występuje, nie blokuje.
