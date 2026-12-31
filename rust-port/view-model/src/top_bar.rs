@@ -47,8 +47,10 @@ pub const GAP_EPOKA_BRAMKA: &str = "epokaBramka";
 /// Gap: the Spichlerz II salt bonus (web `uchwalaSolAktywna`, `uchwalaSolSpichlerzIICount`, `main.ts:22300-22330`).
 pub const GAP_USTAWA_SOL: &str = "uchwalaSol";
 /// Gap: treasury of a seat other than the human seat (web `ps.skarbiec` from `playerStateByHuman.get(ownerId)`,
-/// `main.ts:22232`). The engine keeps the treasury only for the human seat (`economy.treasury`), so `zloto` is OMITTED,
-/// not zeroed, for any other seat.
+/// `main.ts:22232`, `ps.skarbiec` at `main.ts:22408`). The engine keeps the human seat's treasury in `economy.treasury`.
+/// AI treasuries live in a different map, `economy.ai_treasury_by_owner` (web `aiSkarbiecByOwner`, `main.ts:10260`), which
+/// the web HUD does not read for `zloto`; the port therefore does not use it as the source. `zloto` is OMITTED,
+/// not zeroed, for any seat other than the human seat.
 pub const GAP_ZLOTO_FOTEL_OBCY: &str = "zlotoFotelObcy";
 
 /// Every known gap name, in the order of the report table. [`validate_top_bar`] rejects any other name.

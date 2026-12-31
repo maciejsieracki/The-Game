@@ -44,7 +44,7 @@ TABELA K1 — pole HudState → linia weba (main.ts, buildHudStateRaw od 22225, 
 | uchwalaSolAktywna, uchwalaSolSpichlerzIICount | 22300-22330 | brak | LUKA uchwalaSol |
 | wplyw | oznaczone @deprecated w hud.ts | — | pominięte bez luki (web: nie renderować) |
 
-Uwagi do tabeli: id fotela w silniku to HUMAN_PLAYER_ID = 1 (web: HUMAN_OWNER_PRIMARY = 0); port używa id silnika tak jak GetDiploList, bez przeliczenia. Dla fotela innego niż ludzki skarbiec nie jest w stanie (economy.treasury dotyczy tylko fotela ludzkiego), więc to luka, a nie zero.
+Uwagi do tabeli: id fotela w silniku to HUMAN_PLAYER_ID = 1 (web: HUMAN_OWNER_PRIMARY = 0); port używa id silnika tak jak GetDiploList, bez przeliczenia. Dla fotela innego niż ludzki skarbiec nie jest w stanie (economy.treasury dotyczy tylko fotela ludzkiego), więc to luka, a nie zero. Doprecyzowanie (odpowiedź na zarzut Evaluatora r2 nr 2): silnik trzyma skarbce AI w `economy.ai_treasury_by_owner` (`rust-port/engine/src/domain/playable.rs`, pole `PlayableReplaceEconomy`; web `aiSkarbiecByOwner`, `main.ts:10260`). Web HUD czyta `zloto` z `ps.skarbiec` (`main.ts:22408`, `ps = playerStateByHuman.get(ownerId)`), a nie z `aiSkarbiecByOwner`, więc mapy AI nie używa się jako źródła `zloto`; dla fotela obcego pole jest pomijane z luką `zlotoFotelObcy`.
 
 TESTY (wynik dokładny):
 - rust-port/view-model: cargo test (pełny) — wszystkie zielone; top_bar_dto 7/7.

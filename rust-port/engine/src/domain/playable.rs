@@ -2374,6 +2374,12 @@ impl PlayableGame {
         &self.state
     }
 
+    /// Test-only mutable access to the state, for fixtures in read-model tests (e.g. `top_bar_view`).
+    #[cfg(test)]
+    pub(crate) fn state_mut_for_test(&mut self) -> &mut PlayableState {
+        &mut self.state
+    }
+
     /// USTAW-SZYBKOSC-A: stan gracza (badania) nowej sesji z tempem `params.speed` (web `main.ts:44498`).
     /// Tempo jest wyprowadzane ze stanu sesji (`params.speed` jest zapisywane), wiec nie ma osobnego
     /// pola ani zmiany formatu zapisu. Zakres A: tylko tempo kosztu badan (`tempo_gry`); pace budynkow,
