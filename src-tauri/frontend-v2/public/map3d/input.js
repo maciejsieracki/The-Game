@@ -113,6 +113,9 @@
         return { kind: type === 'mousedown' ? 'buttonDown' : 'buttonUp', button: e.button, x: px(e.clientX, dpr), y: px(e.clientY, dpr) };
       case 'pointercancel':
         return { kind: 'mouseUp' };
+      case 'dblclick':
+        // Web canvas `dblclick` (main.ts:32721 @07d2fbd72): the panel of the hex under the cursor.
+        return { kind: 'doubleClick', button: e.button, x: px(e.clientX, dpr), y: px(e.clientY, dpr) };
       case 'wheel':
         return { kind: 'wheel', x: px(e.clientX, dpr), y: px(e.clientY, dpr), deltaY: e.deltaY };
       case 'keydown':
@@ -191,6 +194,7 @@
   on(doc, 'mousedown');
   on(doc, 'mouseup');
   on(doc, 'pointercancel');
+  on(doc, 'dblclick');
   on(doc.documentElement, 'pointerleave');
   on(root, 'wheel', { passive: false });
   on(root, 'keydown');

@@ -19,6 +19,7 @@ import { attachHexSelection } from './controller/hexSelection.ts';
 import { createFoundFirstCityAction, foundFirstCityAvailability } from './controller/foundFirstCity.ts';
 import { renderFoundFirstCityPanel, setFoundCityTarget } from './ui/foundFirstCityPanel.ts';
 import { presentHexInfo } from './controller/hexInfoPresenter.ts';
+import { createHexContextPanel } from './controller/hexContext.ts';
 import { tileIcon } from './ui/hexTileYieldIcons.ts';
 import type { FirstCityState } from './controller/foundFirstCity.ts';
 import { attachCameraKeys } from './controller/cameraKeys.ts';
@@ -308,12 +309,22 @@ async function boot(): Promise<void> {
   // Minimap, army list and Space move the 3D camera (R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223).
   const cameraFocus = createCameraFocus(tauriTransport);
   const mapUi = createMapUi(tauriTransport);
+  // Double click on a hex in the 3D window (web `main.ts:32721-32732`).
+  const hexContext = createHexContextPanel({
+    transport: tauriTransport,
+    sessionGeneration: () => activeGeneration,
+    canShow: () => is3dGame() && !saveLoad.busy && !siegeEnd.active && !cityPanelHost.active && !cityPick.active,
+  });
   const diploList = createDiploListPanel({
     send: (command) => controller.send(command),
     sessionGeneration: () => activeGeneration,
     rendered: () => shownFrame,
     camera: cameraFocus,
-    changed: () => focusPanels.redrawToolbar(),
+    changed: () => {
+      // A side list and the hex panel are never up together (web `dismissToolbarSidePanels`, `main.ts:8502`).
+      if (diploList.isOpen()) hexContext.close();
+      focusPanels.redrawToolbar();
+    },
   });
   // The list of the player's cities (web `createCityListHud`, `main.ts:26530`); its medallion is in `cameraFocusPanels.ts`.
   const cityList = createCityListPanel({
@@ -324,7 +335,10 @@ async function boot(): Promise<void> {
       focusPanels.hideLists();
       cityPanelHost.open(cityId);
     },
-    changed: () => focusPanels.redrawToolbar(),
+    changed: () => {
+      if (cityList.isOpen()) hexContext.close();
+      focusPanels.redrawToolbar();
+    },
   });
   const focusPanels = createCameraFocusPanels({
     camera: cameraFocus,
@@ -376,6 +390,7 @@ async function boot(): Promise<void> {
     panels: focusPanels,
     closeChoices: () => cityPick.close(false),
     coverPage: (covered) => {
+      if (covered) hexContext.close();
       app.style.visibility = covered ? 'hidden' : '';
       app.toggleAttribute('inert', covered);
     },
@@ -409,6 +424,7 @@ async function boot(): Promise<void> {
     sessionGeneration: () => activeGeneration,
     is3dView: () => mapViewToggle.status().view === '3d',
     closeChoices: () => {
+      hexContext.close();
       cityPick.close(false);
       cityAttack.close();
       cityPanelHost.close(false);
@@ -440,6 +456,7 @@ async function boot(): Promise<void> {
         cityPanelHost.refresh();
         diploList.refresh();
         cityList.refresh();
+        hexContext.refresh();
       }
       panelsDue = false;
     },
@@ -483,6 +500,7 @@ async function boot(): Promise<void> {
       settingsPanel.refresh();
       for (const draw of redraws) draw();
       redrawHexInfo();
+      hexContext.redraw();
       // Lista armii przebudowuje się w miejscu: przewinięcie i fokus klawiatury wraca przez keepViewState.
       keepViewState(document.querySelector<HTMLElement>('.civ-army-list-hud'), () => focusPanels.redraw());
       cityPanelHost.redraw();
@@ -664,6 +682,9 @@ async function boot(): Promise<void> {
       void fillHexInfo(hex, next).then(() => { if (pickedHex === hex) hexInfo.replaceChildren(next); });
     };
     mapState.presented();
+    // Web `foundFirstCity` closes the hex panel (`main.ts:16513`); any other new state redraws it.
+    if (notice === 'session-notice-founded') hexContext.close();
+    else hexContext.refresh();
     cityPanelHost.refresh();
     diploList.refresh();
     cityList.refresh();

@@ -26,8 +26,9 @@ use super::battle::{world_input_allowed, BattleOverlay};
 use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
+use super::hex_context::HexContextGate;
 use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
-use super::map_ui::MapUi;
+use super::map_ui::{BuildMode, MapUi};
 use super::move_anim::{capture, detect, marching_unit, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target};
@@ -356,6 +357,8 @@ pub(crate) struct World {
     city_pick: CityPickGate,
     /// Number of the last click that opened it.
     city_pick_seq: u64,
+    /// The hex context panel of `main` ([`super::hex_context`]).
+    hex_context: HexContextGate,
     /// Events for `main`, sent by the loop ([`send_to_main`]).
     to_main: Vec<MainEvent>,
     /// Events of a march, which wait for its end.
@@ -751,8 +754,10 @@ impl World {
             return Ok(ClickEffect::None);
         };
         if self.cancel_city_pick() {
+            self.hex_context.released(true);
             return Ok(ClickEffect::None);
         }
+        self.hex_context.released(false);
         let Some(scene) = self.scene.as_ref() else {
             return Ok(ClickEffect::None);
         };
@@ -760,8 +765,20 @@ impl World {
             return Ok(ClickEffect::None);
         }
         let id = self.city_pick_seq + 1;
+        // Web `mouseup` (`main.ts:32361-32421`): every click which is no drag
+        // (a placement in the build mode counts as a click) closes the panel.
+        if !click.drag || scene.build_view().mode().places() {
+            self.to_main
+                .extend(self.hex_context.hide(scene.generation()));
+        }
         let effect = run_click(scene, engine, rig, click, id)?;
         self.march_sent = effect == ClickEffect::Changed { moved: true };
+        if matches!(
+            effect,
+            ClickEffect::CityPick(_) | ClickEffect::CityAttack(_)
+        ) {
+            self.hex_context.dialog_opened();
+        }
         if let ClickEffect::Changed { moved } = effect {
             // `run_click` gives orders to this session only.
             self.arrival
@@ -784,6 +801,48 @@ impl World {
             self.to_main.push(MainEvent::CityPanel(*click));
         }
         Ok(effect)
+    }
+
+    /// Canvas `dblclick` (`main.ts:32721-32732`): the panel of the hex under
+    /// the cursor, by the terrain pick (`pickHexAt`, so no fogged hex). Nothing
+    /// while a unit moves or a battle, the city panel or a choice window
+    /// covers the map (`isAnimating`, `isWorldMapUnitMode()`), or when such a
+    /// window has taken one of the two clicks.
+    fn double_click(&mut self, rig: &CameraRig, x: f64, y: f64) -> Result<(), String> {
+        if self.battle.is_open()
+            || self.city_pick.is_open()
+            || self.move_anim.is_some()
+            || self.march_sent
+            || rig.city_panel_open()
+            || self.hex_context.taken_by_dialog()
+        {
+            return Ok(());
+        }
+        let (Some(scene), Some(camera)) = (self.scene.as_ref(), rig.pick_camera()) else {
+            return Ok(());
+        };
+        let (cx, cy) = rig.css_point(x, y);
+        if let Some(hex) = scene.pick_hex(&camera, &rig.client_rect(), cx, cy)? {
+            self.to_main
+                .push(self.hex_context.show(scene.generation(), hex));
+        }
+        Ok(())
+    }
+
+    /// The right button (web `contextmenu`, `main.ts:32219-32231`) closes the
+    /// hex panel, unless it ends the build mode or the map takes no input.
+    fn right_release(&mut self) {
+        let Some(scene) = self.scene.as_ref() else {
+            return;
+        };
+        if self.battle.is_open()
+            || self.move_anim.is_some()
+            || *scene.build_view().mode() != (BuildMode::Off {})
+        {
+            return;
+        }
+        self.to_main
+            .extend(self.hex_context.hide(scene.generation()));
     }
 
     /// Closes the choice "city or unit?" here and in `main`; `false` = none
@@ -901,6 +960,18 @@ fn map_input(
         }
         return;
     }
+    match *input {
+        WindowInput::DoubleClick { button: 0, x, y } => {
+            if let Err(e) = world.double_click(rig, x, y) {
+                report(e);
+            }
+            return;
+        }
+        WindowInput::MouseRelease { button: 2, .. } | WindowInput::ButtonUp { button: 2, .. } => {
+            world.right_release();
+        }
+        _ => {}
+    }
     let click = world.press.on_input(input, rig, world.battle.is_open());
     if let Some(click) = click {
         match world.click(engine, rig, click) {
@@ -1007,6 +1078,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         march_sent: false,
         city_pick: CityPickGate::default(),
         city_pick_seq: 0,
+        hex_context: HexContextGate::default(),
         to_main: Vec::new(),
         arrival: Arrival::default(),
         map_ui: None,
@@ -1539,6 +1611,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
             .map(|s| s.city_pick.clone())
             .unwrap_or_default(),
         city_pick_seq: 0,
+        hex_context: HexContextGate::default(),
         to_main: Vec::new(),
         arrival: Arrival::default(),
         map_ui: None,

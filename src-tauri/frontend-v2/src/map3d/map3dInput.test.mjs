@@ -229,3 +229,11 @@ test('a wrapper assigned to the frozen core.invoke is ignored (why trial #3 coun
   assert.equal(wrapped, 0);
   assert.equal(calls.length, 1);
 });
+
+// R-CLAUDE-P4-TOOLTIP-HEKSA-3D-20261231: web canvas `dblclick` (main.ts:32721 @07d2fbd72).
+test('a double click goes out with the button and the physical pixels', async () => {
+  const { doc, calls } = load();
+  doc.fire('dblclick', { button: 0, clientX: 100, clientY: 40 });
+  await tick();
+  assert.deepEqual(plain(calls.map((c) => c.args.input)), [{ kind: 'doubleClick', button: 0, x: 150, y: 60 }]);
+});

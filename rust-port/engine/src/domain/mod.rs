@@ -118,6 +118,8 @@ pub mod production_units;
 pub mod recruitment;
 pub mod render_frame;
 pub mod tile_yield_view;
+// R-CLAUDE-P4-TOOLTIP-HEKSA-3D-20261231: the hex context panel of the 3D map.
+pub mod hex_context_view;
 // Wymagane: replay.rs używa `civ_engine::`, a tests/replay.rs włącza go przez #[path]; lib test nie ma tej ścieżki.
 #[cfg(not(test))]
 pub mod replay;

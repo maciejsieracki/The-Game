@@ -43,6 +43,7 @@ pub mod city_panel;
 pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
+pub mod hex_context;
 pub mod map_click;
 pub mod map_ui;
 #[cfg(test)]

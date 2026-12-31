@@ -647,6 +647,7 @@ mod tests {
     use crate::bridge::BridgeResponse;
     use crate::gpu3d::city_panel::CITY_PANEL_EVENT;
     use crate::gpu3d::city_pick::{answer, FromMain, CITY_PICK_EVENT};
+    use crate::gpu3d::hex_context::HEX_CONTEXT_EVENT;
     use crate::gpu3d::pacing::{FramePlan, LoopCmd, LoopState};
     use crate::gpu3d::runtime::{
         handle_cmd, send_to_main, test_battle, test_draw_is_fresh, test_move_anim,
@@ -2673,5 +2674,135 @@ mod tests {
             w.end_glide();
             assert_eq!(w.state_events(), from_ref(&event), "arrived");
         }
+    }
+
+    impl Window {
+        /// The page sends the `dblclick` which follows two clicks in the
+        /// centre of the window.
+        fn double_click_event(&mut self) {
+            let dpr = self.dpr;
+            let (x, y) = (CSS.0 / 2.0 * dpr, CSS.1 / 2.0 * dpr);
+            self.page(&json!({ "kind": "doubleClick", "button": 0, "x": x, "y": y }));
+            self.drain();
+        }
+
+        /// What the browser sends for a double click.
+        fn double_click(&mut self) {
+            for _ in 0..2 {
+                self.gesture("click");
+                self.frame();
+            }
+            self.double_click_event();
+        }
+
+        /// The events about the hex context panel.
+        fn hex_events(&mut self) -> Vec<Value> {
+            self.sent(HEX_CONTEXT_EVENT)
+        }
+
+        fn show_of(&self, hex: (i32, i32)) -> Value {
+            let generation = test_scene(&self.world).generation();
+            json!({ "kind": "show", "sessionGeneration": generation, "q": hex.0, "r": hex.1 })
+        }
+
+        fn hide_of(&self) -> Value {
+            let generation = test_scene(&self.world).generation();
+            json!({ "kind": "hide", "sessionGeneration": generation })
+        }
+    }
+
+    /// R-CLAUDE-P4-TOOLTIP-HEKSA-3D-20261231: web `dblclick` on the map
+    /// (`main.ts:32721-32732`); a click which is no drag (`:32361-32421`) and
+    /// the right button (`:32219-32231`) close the panel.
+    #[test]
+    fn a_double_click_opens_the_hex_panel_and_a_click_or_the_right_button_closes_it() {
+        let hex = (128, 60);
+        for dpr in [1.0, 1.5] {
+            let mut w = Window::load(&save(), dpr);
+            w.aim(hex);
+            // A click alone opens nothing and has nothing to close.
+            w.gesture("click");
+            w.frame();
+            assert_eq!(w.hex_events(), [] as [Value; 0], "@{dpr}");
+            let before = w.read(PlayableState::clone);
+            w.double_click();
+            assert_eq!(w.hex_events(), [w.show_of(hex)], "@{dpr}");
+            assert!(w.read(PlayableState::clone) == before, "@{dpr}: no order");
+            // A drag and the middle button leave it open.
+            for gesture in ["drag", "middle", "cancel"] {
+                w.gesture(gesture);
+                w.frame();
+                assert_eq!(w.hex_events(), [] as [Value; 0], "{gesture} @{dpr}");
+            }
+            for gesture in ["click", "right"] {
+                w.aim(hex);
+                w.double_click();
+                w.hex_events();
+                w.gesture(gesture);
+                w.frame();
+                assert_eq!(w.hex_events(), [w.hide_of()], "{gesture} @{dpr}");
+                w.gesture(gesture);
+                w.frame();
+                assert_eq!(w.hex_events(), [] as [Value; 0], "{gesture} again @{dpr}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_hex_panel_does_not_open_off_the_map_or_over_it() {
+        let hex = (128, 60);
+        let none: [Value; 0] = [];
+
+        let mut w = Window::load(&save(), 1.0);
+        w.aim_off_map();
+        w.double_click();
+        assert_eq!(w.hex_events(), none, "off the map");
+
+        // Under the city panel.
+        w.aim(hex);
+        w.rig.apply(&WindowInput::SaveFocus);
+        w.double_click_event();
+        assert_eq!(w.hex_events(), none, "city panel");
+        w.rig.apply(&WindowInput::RestoreFocus);
+
+        // Under a battle.
+        w.aim(hex);
+        test_open_battle(&mut w.world, &battle());
+        w.tick();
+        w.double_click_event();
+        assert_eq!(w.hex_events(), none, "battle");
+
+        // The first click asks "city or unit?", the second closes the choice:
+        // both are taken by it, as under the window of the web.
+        let mut w = Window::load(&save(), 1.0);
+        w.aim(ROME);
+        w.double_click();
+        assert!(!w.events().is_empty(), "the choice was asked");
+        assert_eq!(w.hex_events(), none, "city or unit");
+        // The next double click elsewhere works again.
+        w.aim(hex);
+        w.double_click();
+        assert_eq!(w.hex_events(), [w.show_of(hex)]);
+    }
+
+    /// The right button which ends the build mode leaves the panel
+    /// (`main.ts:32219-32231`).
+    #[test]
+    fn the_right_button_in_the_build_mode_leaves_the_hex_panel() {
+        let hex = (128, 60);
+        let mut w = Window::load(&save(), 1.0);
+        w.aim(hex);
+        w.double_click();
+        assert_eq!(w.hex_events(), [w.show_of(hex)]);
+        let generation = test_scene(&w.world).generation();
+        let payload = crate::gpu3d::map_ui_tests::state(&json!({
+            "sessionGeneration": generation, "buildMode": { "kind": "open" },
+        }));
+        let input = parse_input(UI_WINDOW_LABEL, payload).expect("payload");
+        w.handle.send(LoopCmd::Input(input));
+        w.frame();
+        w.gesture("right");
+        w.frame();
+        assert_eq!(w.hex_events(), [] as [Value; 0]);
     }
 }

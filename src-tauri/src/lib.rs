@@ -26,6 +26,7 @@ use civ_client::{
     ClientError, MapDetailQuality, RenderClient, RenderFramePayload, RenderMapPayload,
     RenderSource, RenderUiParams, SessionRenderFrame, SessionRenderMap,
 };
+use civ_engine::domain::hex_context_view::HexContextView;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Runtime, State};
 
@@ -419,6 +420,39 @@ fn focus_map3d<R: Runtime>(app: AppHandle<R>) -> Result<MapViewStatus, settings:
     Ok(status)
 }
 
+/// The hex context panel of the 3D map (web `buildHexContextPanelMessage`,
+/// `main.ts:6788` @ `07d2fbd72`) for the session `session_generation`; reads
+/// only.
+#[tauri::command]
+fn get_hex_context(
+    state: State<'_, EngineStateHandle>,
+    session_generation: u64,
+    q: i32,
+    r: i32,
+) -> Result<HexContextView, BridgeError> {
+    hex_context_of(&state.0, session_generation, q, r)
+}
+
+fn hex_context_of(
+    engine: &Mutex<EngineBridge<CivEngineAdapter>>,
+    session_generation: u64,
+    q: i32,
+    r: i32,
+) -> Result<HexContextView, BridgeError> {
+    let engine = engine
+        .lock()
+        .map_err(|_| BridgeError::internal("engine state lock is poisoned"))?;
+    if engine.session_generation() != Some(session_generation) {
+        return Err(BridgeError::invalid_request(format!(
+            "get_hex_context: session generation {session_generation} is not the current one"
+        )));
+    }
+    engine
+        .adapter()
+        .hex_context(q, r)
+        .map_err(|error| BridgeError::engine_rejected(error.to_string()))
+}
+
 /// Input of the 3D window. Tauri sets `webview` to the real sender: `map3d`
 /// sends its pointer, wheel and keys; `main` sends camera focus requests, the
 /// keys of the cameras and of a battle, Escape, the interface state of the map
@@ -464,6 +498,7 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             set_map_view,
             focus_map3d,
             gpu3d_input,
+            get_hex_context,
             save_slots::list_saves,
             save_slots::write_save,
             save_slots::read_save,
@@ -530,6 +565,29 @@ mod tests {
             .response
             .session_generation
             .expect("CreateSession response generation")
+    }
+
+    /// R-CLAUDE-P4-TOOLTIP-HEKSA-3D-20261231: the command reads only the shown session.
+    #[test]
+    fn the_hex_context_is_read_for_the_current_session_only() {
+        let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        let generation = create_identical_session(&engine, "hex-context");
+        let before = engine
+            .lock()
+            .expect("engine lock")
+            .adapter()
+            .state()
+            .clone();
+
+        let view = hex_context_of(&engine, generation, 1, 1).expect("hex of the map");
+        assert_eq!((view.q, view.r), (1, 1));
+        let off = hex_context_of(&engine, generation, -1, 0).expect_err("off the map");
+        assert!(format!("{off:?}").contains("-1"), "{off:?}");
+        hex_context_of(&engine, generation + 1, 1, 1).expect_err("another session");
+        assert!(
+            *engine.lock().expect("engine lock").adapter().state() == before,
+            "a query changes nothing"
+        );
     }
 
     #[test]

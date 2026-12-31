@@ -1580,6 +1580,12 @@ where
         &mut self.adapter
     }
 
+    /// The generation of the shown session; `None` before the first one. For
+    /// read-only queries outside [`EngineBridge::handle`].
+    pub fn session_generation(&self) -> Option<u64> {
+        self.session_generation
+    }
+
     /// [`EngineBridge::handle`] with the map generation progress of this call (D4 POSTEP-GENERACJI): every
     /// report the generator makes while the request runs (CreateSession and the other map generations) goes to
     /// `progress` on the calling thread. The receiver is removed when the call returns or unwinds; `handle`
@@ -2149,6 +2155,19 @@ impl CivEngineAdapter {
 
     pub fn state(&self) -> &PlayableState {
         self.game.state()
+    }
+
+    /// R-CLAUDE-P4-TOOLTIP-HEKSA-3D-20261231: the hex context panel of the 3D map (web
+    /// `buildHexContextPanelMessage`, `main.ts:6788` @ `07d2fbd72`); reads only.
+    pub fn hex_context(
+        &self,
+        q: i32,
+        r: i32,
+    ) -> Result<
+        civ_engine::domain::hex_context_view::HexContextView,
+        civ_engine::domain::hex_context_view::HexContextError,
+    > {
+        self.game.hex_context(q, r)
     }
 
     /// R-CLAUDE-R3D-RUCH-SCIEZKA-20261223: the last executed `MoveUnit` segment (web `movePath` of

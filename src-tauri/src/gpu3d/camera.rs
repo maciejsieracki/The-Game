@@ -49,6 +49,10 @@ pub enum WindowInput {
     /// [`super::map_click`]). The camera gets the [`Self::MouseUp`] that
     /// follows it ([`Self::expand`]).
     MouseRelease { button: i32, x: f64, y: f64 },
+    /// Double click on the map (web canvas `dblclick`, `main.ts:32721`
+    /// `@07d2fbd72`, [`super::hex_context`]); it follows the two releases and
+    /// moves no camera.
+    DoubleClick { button: i32, x: f64, y: f64 },
     /// Button pressed while another one is held. The page gives one
     /// `pointerdown` for the first button and one `pointerup` for the last, but
     /// `mousedown` and `mouseup` for each. The map of the web listens to the
@@ -267,6 +271,7 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
         // is followed by its `MouseUp`.
         WindowInput::Focus { focused: true }
         | WindowInput::MouseRelease { .. }
+        | WindowInput::DoubleClick { .. }
         | WindowInput::ScaleFactor { .. }
         | WindowInput::FocusHex { .. }
         | WindowInput::SaveFocus
