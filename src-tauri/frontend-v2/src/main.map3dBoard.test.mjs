@@ -210,3 +210,54 @@ test('a failure that switches back to 2D takes the board down', async () => {
   await until('view 2d', () => toggles()[0].dataset.view === '2d');
   assert.equal($(BOARD), null, 'the 3D window is gone, so the board goes too');
 });
+
+// main.ts arms the board limit with window.setTimeout. These tests record the timers instead of running them,
+// so the 90 s limit can be fired on demand and the test stays instant.
+const LIMIT_MS = 90_000;
+/** Runs `body` with recorded timers; returns the recorded timers still pending (id -> { fn, ms }). */
+async function withRecordedTimers(body) {
+  const realSetTimeout = W.setTimeout;
+  const realClearTimeout = W.clearTimeout;
+  const timers = new Map();
+  let nextId = 1;
+  W.setTimeout = (fn, ms) => {
+    const id = nextId;
+    nextId += 1;
+    timers.set(id, { fn, ms });
+    return id;
+  };
+  W.clearTimeout = (id) => { timers.delete(id); };
+  try {
+    await body(timers);
+  } finally {
+    W.setTimeout = realSetTimeout;
+    W.clearTimeout = realClearTimeout;
+  }
+}
+
+test('the 90 s limit takes the board down when no first frame comes', async () => {
+  await boot({ stored: null, available: true });
+  await withRecordedTimers(async (timers) => {
+    await startGame();
+    assert.ok($(BOARD), 'the board is shown while the first frame is pending');
+    const limits = [...timers.entries()].filter(([, timer]) => timer.ms === LIMIT_MS);
+    assert.equal(limits.length, 1, 'exactly one 90 s limit is armed with the board');
+    limits[0][1].fn();
+    assert.equal($(BOARD), null, 'the limit fired without a first frame: the board is taken down');
+  });
+});
+
+test('the first frame clears the pending 90 s limit', async () => {
+  await boot({ stored: null, available: true });
+  await withRecordedTimers(async (timers) => {
+    await startGame();
+    assert.equal([...timers.values()].filter((timer) => timer.ms === LIMIT_MS).length, 1, 'the limit is armed');
+    firstFrame();
+    assert.equal($(BOARD), null, 'the first frame takes the board down');
+    assert.equal(
+      [...timers.values()].filter((timer) => timer.ms === LIMIT_MS).length,
+      0,
+      'the first frame clears the 90 s limit',
+    );
+  });
+});

@@ -1,9 +1,11 @@
 # Tabela D2-17: ekran ładowania okna map3d vs web (pin 07d2fbd72)
 
 Wzorzec: `gra/src/ui/mapLoadingOverlay.ts` (web), wywołania w `gra/src/main.ts` (nowa gra 44946, wczytanie 44826, postęp `setProgress` 44965, błąd 44968, `hide` 92).
-Port: `src-tauri/frontend-v2/public/map3d/index.html` (strona okna map3d), `src-tauri/src/gpu3d/{runtime,mod}.rs` (sygnał pierwszej klatki).
+Port (stan aktualny, runda 3+): `src-tauri/frontend-v2/src/main.ts` (plansza w oknie `main`), `src-tauri/src/gpu3d/{runtime,mod}.rs` (sygnał pierwszej klatki `map3d://first-frame`). Wcześniej port był w `public/map3d/index.html` (nakładka usunięta w rundzie 3).
 
-## Pomiar PRZED / PO (statyczny: kod i zliczenia; okna natywnego NIE uruchamiano)
+> **HISTORYCZNE (runda 1-2): sekcje „Pomiar PRZED / PO”, „Elementy ekranu web” (rundy 2), „Zastrzeżenia” do sekcji „Stan po rundzie 3” poniżej.** Opisują stan z rundy 2 (nakładka w `public/map3d/index.html`, `civMap3dFirstFrame`), który już nie istnieje. Aktualny stan: sekcja „Stan po rundzie 3” i „Runda 4” na końcu. Nie czytać jako bieżącego.
+
+## Pomiar PRZED / PO (HISTORYCZNE, runda 2; statyczny: kod i zliczenia; okna natywnego NIE uruchamiano)
 
 | Pomiar | PRZED (baza aaf2a46) | PO (ta runda) |
 |---|---|---|
@@ -12,7 +14,7 @@ Port: `src-tauri/frontend-v2/public/map3d/index.html` (strona okna map3d), `src-
 | co okno pokazuje przed pierwszą klatką sesji | brak nakładki; okno ma tylko przezroczystą stronę i surface; pierwsza prezentowana klatka to solid frame `CLEAR_COLOR` (runtime.rs:320, gałąź `None` w `render`, runtime.rs:700) | to samo tło; nakładka „Tworzenie świata” jest w DOM, ale czy jest widoczna nad powierzchnią wgpu, NIE ZWERYFIKOWANO (spike RR-T1: HTML nie był widoczny nad wgpu, `mod.rs:1-18`) |
 | co okno pokazuje w pierwszej klatce sesji | klatka mapy; brak nakładki wcześniej | klatka mapy; wywołanie `civMap3dFirstFrame` przy tej klatce (kod); efekt widoczny NIE ZWERYFIKOWANO |
 
-## Elementy ekranu web
+## Elementy ekranu web (HISTORYCZNE, runda 2: port w `public/map3d/index.html`, usunięty w rundzie 3)
 
 | # | Element web (plik:linia @07d2fbd72) | Port PRZED | Port PO | Status |
 |---|---|---|---|---|
@@ -29,7 +31,7 @@ Port: `src-tauri/frontend-v2/public/map3d/index.html` (strona okna map3d), `src-
 | 11 | Stan błędu: komunikat + „Spróbuj ponownie” (mapLoadingOverlay.ts:237-252) | BRAK | BRAK: nakładka zostaje przy błędzie GPU; błędy GPU to poz. 18/86 (osobne tematy, nie dublowane) | BRAK W PORCIE |
 | 12 | Blokada zdarzeń kanwy pod nakładką (mapLoadingOverlay.ts:86-101) | BRAK | nakładka ma `pointer-events:auto`; czy blokuje wejście kanwy wgpu, a nie tylko DOM, NIE ZWERYFIKOWANO (kanwa wgpu jest w tym samym oknie, patrz wiersz 1) | NIE ZWERYFIKOWANO — ryzyko: pod powierzchnią wgpu |
 
-## Zastrzeżenia
+## Zastrzeżenia (HISTORYCZNE, runda 2; blokada widoczności z tej sekcji zastąpiona przez „Runda 4”)
 
 - Okno natywne i Windows: NIE_ZMIERZONO (nie uruchamiano aplikacji Tauri; zakaz z dispatchu). Wygląd potwierdza tylko kod i zliczenia.
 - Napisy PL są wpisane w index.html z markerami `i18n-allow` (strona statyczna bez i18n). Wersja EN i wybór języka nie są zrobione.
@@ -60,6 +62,20 @@ Plansza ładowania jest w GŁÓWNYM oknie gry (`main`, `src/ui/mapLoadingOverlay
 Próbne scalenie z D2-33 (gałąź claude-d2-gen-ekran, `map_gen_progress.rs`, raporty postępu w `handle_create_session`): D2-33 może zasilić fazę i pasek (wiersze 6 i 8) przez ten sam overlay; ten temat nie dubluje raportów postępu.
 
 Zastrzeżenia:
-- WIDOCZNOŚĆ (blokada READY_FOR_DEPLOY): plansza jest w oknie `main`, pierwsza klatka w oknie `map3d` (osobne okno natywne, bez `parent`, bez `set_position`). Dowód statyczny NIE istnieje i kod mówi przeciwnie: okno 3D jest pokazywane i dostaje fokus (`gpu3d/mod.rs:565` `show()`, `:591` i `:598` `raise()` z `set_focus()`), więc nic w kodzie nie stawia `main` nad nim. Status: NIE_ZMIERZONO (zakaz uruchamiania Tauri). Rozstrzygnięcie: wariant A/B/C z sekcji „Blokada — widoczność” (decyzja właściciela) albo zgoda na natywną weryfikację.
-- Zachowanie przy minimalizacji okna 3D: NIE_ZMIERZONO; ochroną jest limit 90 s w `main.ts`.
+- Zachowanie przy minimalizacji okna 3D: NIE_ZMIERZONO; ochroną jest limit 90 s w `main.ts`. Limit 90 s (`MAP3D_BOARD_TIMEOUT_MS`, main.ts:198) ma test w `main.map3dBoard.test.mjs`: „the 90 s limit takes the board down when no first frame comes” i „the first frame clears the pending 90 s limit” (runda 4; mutacja: wywołanie `hideMap3dBoard` w timerze zastąpione pustą funkcją → `not ok 7`, zob. log `node-r4-mut.log`).
+
+## Runda 4: widoczność planszy względem okna 3D (blokada READY_FOR_DEPLOY, DECYZJA WŁAŚCICIELA)
+
+Stan kodu (statyczny, bez natywnego uruchomienia):
+- Plansza jest w oknie `main`. Pierwsza klatka sesji rysuje się w oknie `map3d` (osobne okno natywne, bez `parent`, `visible(false)` przy tworzeniu: `gpu3d/mod.rs:309-311`).
+- Powierzchnia wgpu powstaje tylko na pokazanym oknie: `surface.rs:50-51` (`wants_attempt(window_visible)`), `mod.rs:485`. Okno 3D nie może więc zostać ukryte do pierwszej klatki (wariant z rundy 2 jest niewykonalny).
+- Okno 3D jest pokazywane i dostaje fokus przy `apply_view(ThreeD)` (`mod.rs:686-700`, `show()` + `set_focus()`), a `raise()` (`mod.rs:557-569`) robi to samo. Nic w kodzie nie podnosi okna `main` ani nie zmienia z-order w fazie „oczekiwanie na pierwszą klatkę”. Wniosek statyczny: do pierwszej klatki plansza w `main` może być zasłonięta przez okno 3D.
+- Weryfikacja natywna: NIE_ZMIERZONO (zakaz uruchamiania Tauri w tym temacie).
+
+Warianty dla właściciela (wybór wymagany przed READY_FOR_DEPLOY):
+- **V1 (zmiana kodu, nie zweryfikowana natywnie):** w `apply_view(ThreeD)` i `raise()`, dopóki sygnał `map3d://first-frame` nie przyszedł, ponownie pokazać i sfokusować `main` (`show` + `unminimize` + `set_focus`) po pokazaniu okna 3D. Ryzyko: fokus klawiatury wraca do `main`, a sterowanie kamerą w 3D wymaga fokusu okna 3D (ryzyko regresji wejścia; do sprawdzenia natywnie).
+- **V2 (bez zmiany kodu, przyjęcie ryzyka):** plansza do pierwszej klatki jest w `main` pod oknem 3D, a jej widoczność zależy od tego, czy okno 3D jest już przezroczyste w pierwszej klatce. Akceptacja wyglądu wymaga natywnej weryfikacji.
+- **V3 (weryfikacja natywna):** po zgodzie właściciela na uruchomienie aplikacji Tauri na Windows i Linux: zrzut okna w fazie oczekiwania na pierwszą klatkę. Dopiero wynik decyduje między V1 a V2.
+
+Rekomendacja Operatora: V3, a potem V1 lub V2 zależnie od wyniku. Operator nie wybiera wariantu sam, bo wybór zmienia wejście klawiatury (kryterium właściciela).
 - Ponowne otwarcie 3D bez nowej sesji nie pokazuje planszy, jeśli pierwsza klatka tej sesji już była (haczyk jednorazowy na generację).
