@@ -185,6 +185,8 @@ pub fn overlay_batches(
                 polygon_offset: None,
             },
             render_order: n.render_order,
+            // Plate, badge row and stars are groups with `renderOrder` 0.
+            group_order: 0,
             sort_center,
             sort_point: Some(world_sort_point(&worlds[i].e, sort_center)),
         });

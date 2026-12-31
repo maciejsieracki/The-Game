@@ -196,6 +196,20 @@ fn state_of(sc: &Value, step: &Value) -> PlayableState {
             .war
             .opaque
             .insert("diplomaticContactEstablished".to_owned(), json!(web_ids));
+    } else {
+        // Vector without `contacts`: the old harness assumption (contact with every AI) is written explicitly in web
+        // numbering, flat list = main seat (web 0; `main.ts:46828-46843`, written at `main.ts:37311`). Production
+        // (`human_contact_allows`) does not assume a contact (D6-52, A1).
+        // Parity-keeping injection, not a measurement of the change (see the p6 war-declaration tests, K8).
+        let web_ids: Vec<i64> = owners
+            .iter()
+            .filter(|&&o| o != 1)
+            .map(|&o| web_owner_id(o as i64))
+            .collect();
+        state
+            .war
+            .opaque
+            .insert("diplomaticContactEstablished".to_owned(), json!(web_ids));
     }
     add_players(&mut state, &owners);
     state
@@ -973,7 +987,7 @@ fn eliminating_the_besieger_drops_its_siege_locks() {
     add_besiegers(&mut state, 3, "Włócznik", None);
     scan_auto_sieges_after_ai_turn(&mut state);
     assert_eq!(locked(&state), 3);
-    let result = eliminate_owner(&mut state, &mut Vec::new(), 2);
+    let result = eliminate_owner(&mut state, &mut Vec::new(), 2).expect("eliminacja");
     assert_eq!(result.usuniete_jednostki, 3);
     assert!(state.oblega_city_by_unit.is_empty());
 }

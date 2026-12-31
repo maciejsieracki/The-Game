@@ -4,7 +4,7 @@
  "srodowiskoWspolne": [
   "REQUIRE_GPU=1: ustawia runner (tools/ignorowane-testy.mjs, uruchomPrawdziwie) dla kazdego testu; czytany przez Gpu::new w resize_leak_tests.rs (wpis T03) i new_game_move_end_turn_frames w e2e_tests.rs (poza lista)",
   "WGPU_* (wgpu 30.x): WGPU_BACKEND, WGPU_POWER_PREF, WGPU_ADAPTER_NAME, WGPU_GL_DEBUG_FNS, WGPU_DX12_* i pozostale WGPU_* czytane przez wgpu przy tworzeniu instancji i adaptera (InstanceDescriptor::new_*_from_env, PowerPreference::from_env, Backend::from_env w crate wgpu-types/wgpu); czytane przez Gpu::new w resize_leak_tests.rs (wpis T03), init_gpu w runtime.rs, make_instance i try_setup w mod.rs oraz GpuContext::new_headless w rust-port/renderer/src/gpu/context.rs; ustawiane przez uzytkownika lub CI, testy ich nie zapisuja",
-  "CIV_GPU3D_MSAA: czyta tylko msaa_env_override w runtime.rs, wolane z init_gpu i sync_antialias w runtime.rs; oba wywolywane z thread_main w runtime.rs (takze przez open_gpu i recovery::recover) oraz z testow w recovery.rs (poza lista); zaden z 16 testow ich nie wola, wiec zaden wpis nie czyta CIV_GPU3D_MSAA",
+  "CIV_GPU3D_MSAA: czyta tylko msaa_env_override w runtime.rs, wolane z init_gpu i sync_antialias w runtime.rs; oba wywolywane z thread_main w runtime.rs (takze przez open_gpu i recovery::recover) oraz z testow w recovery.rs (poza lista); zaden z 17 testow ich nie wola, wiec zaden wpis nie czyta CIV_GPU3D_MSAA",
   "CARGO_*, CARGO_TARGET_DIR: ustawiane przez cargo/workflow, nie czytane przez testy z listy (env! w the_end_screen_carries_the_result_of_the_engine w siege_tests.rs jest czasu kompilacji)"
  ],
  "testy": [
@@ -286,6 +286,23 @@
    "srodowisko": [],
    "limitSekund": 900,
    "opis": "koszt warstwy bitwy w jednej klatce okna (Window::new: CPU, bez adaptera wgpu; potwierdzone przebiegiem bez adaptera)"
+  },
+  {
+   "id": "T17",
+   "crate": "src-tauri",
+   "plik": "src-tauri/src/gpu3d/resize_leak_tests.rs",
+   "funkcja": "perf_battle_frame_over_a_distant_map",
+   "pelnaNazwa": "gpu3d::resize_leak_tests::perf_battle_frame_over_a_distant_map",
+   "cel": "lib",
+   "feature": "gpu3d",
+   "profil": "dev",
+   "powod": "measurement",
+   "dzial": "D2",
+   "gpu": true,
+   "zapisuje": "nie",
+   "srodowisko": [],
+   "limitSekund": 900,
+   "opis": "koszt klatki bitwy nad oddaloną mapą: rozdzielczość mapy i bitwy na przemian (GpuContext::new_headless; brak adaptera to błąd, bez SKIPPED)"
   }
  ]
 }
