@@ -1,0 +1,3 @@
+binarka	test	wall_s	user_s	sys_s	rc	passed
+suite_g11	mapgen_gen_opts::gestosc_relief_pustynia_las_zmieniaja_mape_zgodnie_z_kierunkiem_weba	0.059	0.044	n/d	rc=0	1 passed
+suite_g11	mapgen_gen_opts::gestosc_relief_pustynia_las_zmieniaja_mape_zgodnie_z_kierunkiem_weba	0.075	0.046	n/d	rc=0	1 passed

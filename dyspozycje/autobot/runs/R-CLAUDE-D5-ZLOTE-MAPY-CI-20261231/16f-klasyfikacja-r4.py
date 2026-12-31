@@ -3,7 +3,7 @@
 # (1) dochodzi do generatora map (generate / generate_map* / generate_session_* / session_generated_*)
 # ORAZ (2) dochodzi do zapisanego oczekiwania: include_str!/include_bytes! (plik web/golden),
 # stała hashu (0x + >=8 hex, fnv, hash) albo pin/wektor (golden|vector|wektor|pin w ciele lub nazwie).
-# Użycie: python3 -I klasyfikacja3.py <katalog tests/>
+# Użycie: python3 -I 16f-klasyfikacja-r4.py <katalog tests/>
 import os, re, sys
 root = sys.argv[1]
 GEN = re.compile(r'\b(generate_map\w*|generate_session_\w+|session_generated_\w+|generate)\s*\(')
