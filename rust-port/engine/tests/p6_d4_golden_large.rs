@@ -1,4 +1,4 @@
-//! D4 golden maps, large sizes: Duży 240x168, Ogromny 336x238, Super Huge 672x476, 4 world types each
+//! D4 golden maps, large sizes: large 240x168, huge 336x238, super huge 672x476, 4 world types each
 //! (R-CLAUDE-D4-DUZE-MAPY-SEEDY-20261230). Same method and serialisation as the smaller golden maps
 //! (`p6_d4_golden_maps_vectors/golden.rs`). The hashes in `p6_d4_golden_large_vectors/web-d4-*.json`
 //! come from the RUNNING web code @07d2fbd72 (`gen_d4_golden_large.mjs`, usage in its header);
@@ -13,7 +13,8 @@
 //! ```
 //!
 //! `P6_D4_LARGE=<substring of the tag>` (e.g. `240x168` or `336x238-pangea`) runs a part of the maps.
-//! Measured run time: see the topic report (`10-operator-r1.md` in the run directory).
+//! Measured time of `all` on a loaded 4-core machine, release build: about 80 minutes (single maps
+//! from 20 s to 16 minutes), plus the release build. The default series takes about 35 s here.
 
 use std::io::Write as _;
 
