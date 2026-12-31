@@ -131,7 +131,10 @@ const FLAT_ITEMS: [Item; 16] = [
     built(Rownina, &["pastwisko"]),
     built(Laka, &["fort"]),
     built(Rownina, &["posterunek"]),
-    metal(Laka, "sol"),
+    // Plain, not meadow: with the plain ground of the neighbours behind it no
+    // meadow/plain prism overlap crosses a ROI of the salt lumps. Overlaps of
+    // two plain shades remain and do not decide a verdict (README).
+    metal(Rownina, "sol"),
     deposit(Rownina, ZlozeKonia),
     on_nakladka(Laka, Las, &["wyrab"]),
     under_forest(Rownina, "konie"),

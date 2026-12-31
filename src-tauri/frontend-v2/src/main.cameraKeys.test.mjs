@@ -101,12 +101,16 @@ const fields = Object.fromEntries(['input', 'textarea', 'select', 'contenteditab
   return [name, W.document.body.appendChild(field)];
 }));
 const PAN = ['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
-/** Payloads sent by one DOM event of this window; the default action of a pan key (typing, scrolling) must stay. */
+/**
+ * Payloads sent by one DOM event of this window; the default action of a pan key (typing, scrolling) must stay. Ctrl or
+ * Meta with S is the quick save, which keeps it (web `main.ts:44013-44014`).
+ */
 function fire(type, key, target = W.document.body, init = {}) {
   rust.sent = [];
   const event = new W.KeyboardEvent(type, { key, bubbles: true, cancelable: true, ...init });
   target.dispatchEvent(event);
-  if (PAN.includes(key)) assert.equal(event.defaultPrevented, false, `${type} ${key} keeps its default action`);
+  const save = type === 'keydown' && key === 's' && Boolean(init.ctrlKey || init.metaKey);
+  if (PAN.includes(key)) assert.equal(event.defaultPrevented, save, `${type} ${key}: default action`);
   return rust.sent;
 }
 const tap = (key, target, init) => [...fire('keydown', key, target, init), ...fire('keyup', key, target, init)];

@@ -569,6 +569,13 @@ not of the port. Method now (no threshold changed):
   (as before, `windows > 0` is part of the pass rule) — never a silent
   PASS; the fix is in the method or the ROI size, not in the thresholds.
 
+A ROI with `cloudMask: false` in `scene.json` skips the mask and is measured on
+every pixel (R-CLAUDE-R3D-D1-TERENY-KOMPLET-20261231). Only the ROIs of the
+terrain scenes set it: polar land (`0xeef2f8`) is itself a light grey blob, so
+the mask would cut every dark Rust pixel on it out of the ROI and judge only the
+correct ones. Those scenes assert that no sky cloud is in front of a ROI. The
+whole frame and the ROIs of all other scenes keep the mask.
+
 Measured then on the same frames (llvmpipe vs Chromium SwiftShader, in high
 too; 13 scenes × medium/high, plus the `WEB_COMPARE_DROP_OBJECT=1` negatives): every verdict
 unchanged except `borders` / high FAIL → PASS (that ROI: MAE 2.66, BAD% 0,
@@ -1894,6 +1901,26 @@ meadow around it. On a mountain or a wooded hill a mine or a deposit stands behi
 trees) of its own hex; on some shapes of the solid no pixel of it is left, in the web too, so the
 scenes put them on hexes that show them.
 
+**Ground under a small object** (R-CLAUDE-R3D-D1-CI-MAP-FLAT-20261230). The web draws each hex prism
+with radius `1.008 R` (`render/scene.ts`, Roblox style) and all flat land has one height, so two
+neighbouring hexes share a strip of coplanar top faces, under 2 px wide in these scenes. Which
+colour a pixel of that strip gets is depth fighting: it is not the same in SwiftShader and in
+lavapipe, nor in two lavapipe versions. In `map_flat` the ROIs of the salt and ore markers hold only 4 to 6 SSIM
+windows, so where the two hexes differ much in colour one such pixel in a flat window can decide the verdict.
+The salt marker of `map_flat` stood on meadow next to plain: CI (Mesa 26.2.4) drew one pixel of
+`zloze_sol@16,7#1` in meadow where the web and Mesa 25.2.8 draw plain, SSIM 0.8906 against 0.9973.
+The marker now stands on plain, like the four hexes behind and beside it, and none of its ROIs
+touches a strip between meadow and plain; `farma@15,8`, on the meadow hex in front, now does (SSIM
+0.9391 on Mesa 25.2.8, 0.9573 on 26.2.4). Strips between shades of plain remain: the web paints each
+plain hex in one of 5 greens (`ROWNINA_SHADES`, `render/scene.ts`), and `zloze_sol@16,7#0`, `#1`,
+`#2` and `#4` contain such a boundary. Lavapipe does not always match the web there (Mesa 26.2.4
+draws 6 pixels of `#2` unlike both the web and Mesa 25.2.8). The shades meeting here are only about
+6 to 15 luma levels apart, against about 38 to 53 between meadow and plain at these ROIs before the move, and
+they do not take a salt ROI below the 0.90 threshold: with every pixel of those strips drawn in the other shade
+than the web draws (synthetic, on the frames of both Mesa versions), the lowest one is `#4` at 0.935. Put a new
+small object where one terrain type lies behind its ROI. Shades of that type are acceptable, but check the
+margin: some pairs of the five are farther apart than the ones met here.
+
 Which scene judges which key (pin `07d2fbd72`):
 
 | key | ground | scene |
@@ -1957,13 +1984,13 @@ of the failing ROI. The narrowest is `wyrab`, a few planks between trees.
 | map_flat | droga@15,8 | 0.08 / 0.14 / 0.9934 | 0.71 / 0.00 / 0.9827 | 29.23 / 32.41 / 0.2466 | 30.36 / 33.19 / 0.2746 | 0.6534 / 0.6254 |
 | map_flat | tartak@16,8 | 0.16 / 0.00 / 0.9921 | 0.96 / 0.07 / 0.9821 | 6.25 / 11.40 / 0.6501 | 6.42 / 10.89 / 0.6254 | 0.2499 / 0.2746 |
 | map_flat | irygacja@16,6 | 0.65 / 1.23 / 0.9357 | 2.37 / 0.15 / 0.9475 | 6.04 / 11.60 / 0.7012 | 6.22 / 8.29 / 0.7817 | 0.1988 / 0.1183 |
-| map_flat | farma@15,8 | 0.21 / 0.31 / 0.9873 | 1.46 / 0.10 / 0.9785 | 12.53 / 18.83 / 0.6189 | 13.23 / 19.08 / 0.6275 | 0.2811 / 0.2725 |
+| map_flat | farma@15,8 | 0.91 / 1.94 / 0.9391 | 1.55 / 0.10 / 0.9759 | 13.20 / 20.46 / 0.5978 | 13.28 / 19.03 / 0.6392 | 0.3022 / 0.2608 |
 | map_flat | oboz_lowiecki@16,8 | 1.12 / 2.04 / 0.9209 | 1.21 / 0.07 / 0.9671 | 6.64 / 11.51 / 0.6191 | 6.27 / 9.28 / 0.7301 | 0.2809 / 0.1699 |
 | map_flat | bydlo@15,8 | 0.05 / 0.11 / 0.9995 | 0.75 / 0.11 / 0.9853 | 5.85 / 5.96 / 0.5794 | 6.39 / 6.16 / 0.5804 | 0.3206 / 0.3196 |
 | map_flat | fort@15,8 | 0.32 / 0.21 / 0.9741 | 1.54 / 0.17 / 0.9612 | 17.27 / 27.13 / 0.5802 | 18.95 / 27.21 / 0.5958 | 0.3198 / 0.3042 |
 | map_flat | zloze_gliny@18,5 | 0.27 / 0.00 / 0.9723 | 0.83 / 0.14 / 0.9712 | 4.80 / 8.33 / 0.6468 | 5.11 / 8.33 / 0.6869 | 0.2532 / 0.2131 |
 | map_flat | zloze_rudy@14,6 | 0.74 / 1.77 / 0.9285 | 1.41 / 0.00 / 0.9150 | 4.83 / 9.60 / 0.3476 | 4.13 / 5.56 / 0.4678 | 0.5524 / 0.4322 |
-| map_flat | zloze_sol@16,7 | 1.13 / 1.32 / 0.9392 | 1.62 / 0.22 / 0.9634 | 12.03 / 9.11 / 0.2813 | 10.59 / 9.09 / 0.2989 | 0.6187 / 0.6011 |
+| map_flat | zloze_sol@16,7 | 0.24 / 0.19 / 0.9422 | 0.83 / 0.00 / 0.9703 | 8.32 / 9.11 / 0.3162 | 7.39 / 7.78 / 0.3535 | 0.5838 / 0.5465 |
 | map_flat | zloze_konia@17,7 | 0.81 / 1.27 / 0.9641 | 1.26 / 0.06 / 0.9699 | 8.59 / 15.59 / 0.5053 | 9.36 / 14.71 / 0.5389 | 0.3947 / 0.3611 |
 | map_flat | zloze_konie@14,8 | 0.13 / 0.13 / 0.9941 | 0.94 / 0.22 / 0.9619 | 4.20 / 10.38 / 0.7259 | 4.97 / 9.99 / 0.7251 | 0.1741 / 0.1749 |
 | map_flattened | fort@15,5 | 0.17 / 0.25 / 0.9962 | 1.40 / 0.00 / 0.9768 | 7.95 / 9.40 / 0.6173 | 8.44 / 7.52 / 0.6197 | 0.2827 / 0.2803 |
@@ -2594,6 +2621,197 @@ alike:
 A depth tested flame is not a negative: nothing in these scenes stands in front of a glyph, so it
 changes no pixel (the tallest of 16 wonder models measured ends 1.25 world units above the ground);
 the data test holds `depthTest: false`.
+
+## Large maps (R-CLAUDE-R3D-D1-MAPA-DUZA-UPROSZCZENIA-20261230)
+
+One map on each side of every hex-count threshold of the web
+(`mapRenderStyle.ts:50-54`), a close-up (`camDist` 9) on a river mouth:
+`lite_medium_at` / `_above` (3000 / 3002 hexes, `mapDetailQuality: 'medium'`;
+3001 is prime), `lite_large_at` / `_above` (8000 / 8001), `river_fast_below` /
+`_at` (31992 / 32000). ROIs: the same hex boxes around the mouth on both sides.
+`scene.json` `simplify` carries the coast layers (instances, strip height),
+cloud puffs, river meshes and triangles of the Rust frame; `checkSimplify`
+(`entry.ts`) compares them with the web scene graph, because a thinner strip or
+a river batching changes no pixel that a threshold could see. The map is
+`tests/fixtures/large_maps/mod.rs`; the exact neighbours N / N+1 of every
+threshold are compared as data in `tests/large_map_simplify.rs`. The side
+rivers of the scene maps are `tributary` / `short`, which the default river
+stage does not draw, so the scenes check the merged mouths of the fast path
+but not its land batch size; the data test does (`medium` side rivers).
+
+The two main rivers are listed nearer first: the web draws opaque meshes of one
+material front to back (three `painterSortStable`), the port in insertion order
+(`src/gpu/draw.rs`, `draw_order_by`), and `checkDrawOrder` compares that order
+for river meshes whose screen boxes overlap. The pixels do not depend on it.
+
+Negative tests are source mutations. A threshold moved by 1, `robloxLite` or
+the fast river path switched off and the land batch of 128 set to 32 each make
+`large_map_simplify` fail. Scenes fail too for 3000 → 2999, 8000 → 7999 /
+8001, 32000 → 32001, `robloxLite` off and the fast path off. 3000 → 3001 and
+32000 → 31999 are caught by the data test only (the nearest scenes on that
+side have 3002 and 31992 hexes), as is the batch size. What no check
+sees (decimation, mouth dedup, `scene_build_fast`): see
+`tests/fixtures/large_maps/README.md`.
+
+## Zoom-out thresholds (R-CLAUDE-R3D-D1-ZOOM-POZIOMY-SCENA-20261230)
+
+The web has five levels by `t = (dist - minDist) / (maxDist - minDist)`
+(`zoomLod.ts:36-48`), applied by `setZoomLod` (`scene.ts:3516-3525`):
+`applyZoomGpuSettings` (`:3241-3250`, pixel ratio, shadows) and
+`applyZoomLodDecor` (`:3252-3513`, decor). On every map up to 144 hexes wide
+`maxDist` is 320 and `minDist` 8/3.
+
+| level | from dist | solids, forest, jungle, dunes, oases, coast (`styledDecor`) | rivers | shadows | pixel ratio (`pixelRatioMul`) |
+|---|---|---|---|---|---|
+| 0 | 8/3 | on | on | preset (`high` only) | 1.0 |
+| 1 | 66.13 | on | on | off | 0.85 |
+| 2 | 129.6 | off | on | off | 0.65 |
+| 3 | 193.07 | off | on | off | 0.5 |
+| 4 | 256.53 | off | off | off | 0.35 |
+
+`forestInst`, `forestTrunkInst`, `terrainDetailInst` and `coastDecorInst` of
+`zoomLodFlags` switch nothing in the game style (`roblox`): their meshes have 0
+instances (`:1804-1857`, `:1940-1985`) and the meadow decor is not built
+(`DEKOR_ENABLED = false`, `:1903-1909`). Improvements, deposits, villages,
+wonders, cities, units, clouds and the ocean are not gated by the level.
+
+`zoom_<one|two|three|four>_near` / `_far` draw both sides of each threshold
+(`tests/gpu_web_compare/zoom.rs`): camera distances that are adjacent `f64`
+values, so the pair differs only by the switch; window 960 x 600 CSS px at
+device pixel ratio 2 (`scene.json` `dpr`), so the drawing buffer is 1920x1200,
+1632x1020, 1248x780, 960x600 and 720x450 from level 0 to 4. The web page bisects
+the thresholds itself and compares, bit for bit, the distances and on both sides
+level, shadows, pixel ratio, buffer, drawn instances per family and shadow
+casters (`entry.ts` `runZoomStep`). Each `_near` web frame is reached from the
+farther side, each `_far` frame from level 0. In `high` the threshold 1 scenes
+also measure the sun visibility (`shadow:*` ROIs, mountains and hills).
+
+Measured 2026-12-30 (Mesa 25.2.8), all eight scenes PASS: worst ROI SSIM
+medium 0.9435 (`river` of `zoom_four_far`), high 0.9485 (`hills` of
+`zoom_two_near`); frame MAE at most 0.13 medium, 0.60 high. Drawn instances
+right before / after each threshold on this map, both sides equal: shadow casters (high) 1380 / 0 at threshold 1; relief solids 280 / 0,
+coast 648 / 0, forest clumps 140 / 0, dunes and oases 75 / 0 at threshold 2;
+rivers 8 / 0 at threshold 4.
+
+Negatives (`WEB_COMPARE_ZOOM`): `late` / `early` (Rust thresholds 1 unit
+farther / closer) and `off` (never leaves level 0) FAIL the data check;
+`keep-decor` and `keep-shadows` (data check off) FAIL the block ROIs resp. the
+`shadow:*` ROIs; `keep-rivers` FAILs the data check only (a ribbon is below a
+pixel at level 4, no ROI sees it).
+
+Not covered by these scenes: the window draws the relief solids and the coast at
+every level (`src-tauri/src/gpu3d/scene.rs` `world_batches` takes no zoom flags,
+and `terrain_pick_scene(true)` picks the solids at every level).
+
+## Projectiles (R-CLAUDE-R3D-D1-BITWA-POCISKI-20261231)
+
+The web battle has these projectiles (pin `07d2fbd72`, `battle/battleScene.ts`):
+
+| projectile | web | model | flight |
+|---|---|---|---|
+| arrow (bows, chariot archers, a siege machine shooting a unit, everything unknown) | `projectileKind` `:1661-1671`, `makeProjectileMesh` `:1684-1773` | shaft, iron head, fletching | 380 ms, straight line + `sin(p·π)·0.6`, torso to torso (`tileTopY + 0.5`), +X aimed once at the target |
+| javelin | same | longer, thicker shaft, head | same |
+| pilum (Legionista, Hastati) | same | shaft, iron shank, head | same |
+| sling stone | same | sphere `0.05`, 8 x 6 | same |
+| wall tower shot | `_fireOneTower` `:4223-4266` | kind of the strongest ranged unit of the era | 380 ms from `(x − 0.5, 4.2, z)` |
+| catapult stone at a wall | `_attackWallTile` `:7540-7568`, `_spawnCatapultBoulder` `:7571-7605` | sphere `0.32`, 7 x 7 | 700 ms, `tileTopY + 0.8` → height 1.5, arc `3.5`, no rotation |
+
+The port has every one (`battle/dynamics.rs`, `battle/siege_towers.rs`,
+`battle/playback.rs`). Two scenes show them in flight, each at its own
+progress:
+
+| scene | content, moment |
+|---|---|
+| `battle_shots` | arrow, javelin, pilum, sling stone and the Katapulta shot at a unit, hilly ground; 192 ms (progress 0.25-0.51) |
+| `battle_shots_siege` | catapult stone at a wall tile (progress 0.46) and a tower javelin (0.51); 320 ms |
+
+The page starts them with `_doRangedAttack`, `_attackWallTile` and
+`_fireOneTower`; the port gets `Facing` + `Shot`, `Boulder` and `TowerShot`
+through `BattlePlayback`, with the ammunition frame of the shot. ROIs: a
+window on the tail, the middle and the head of every shaft, the box of every
+stone, and the ground shadow of the catapult stone. The whole frame does not
+see a projectile: with any of them left out the frame still passes and only
+its ROIs fail.
+
+Measured 2026-12-31 (masked MAE / BAD% / SSIM; worst projectile ROI SSIM):
+
+| scene | medium | high |
+|---|---|---|
+| `battle_shots` | 0.28 / 0.09 / 0.9938; 0.9852 | 0.17 / 0.08 / 0.9954; 0.9857 |
+| `battle_shots_siege` | 0.29 / 0.02 / 0.9912; 0.9836 | 0.12 / 0.02 / 0.9940; 0.9838 |
+
+Negatives (every one FAILs, by ROIs; `shot-turned` cannot change the sling
+stone, a sphere):
+
+- `WEB_COMPARE_DROP_LABEL=shot@arrow:11` (`javelin:12`, `pilum:13`,
+  `sling:14`, `arrow:15`, `tower`, `stone`): one projectile left out.
+- `WEB_COMPARE_BATTLE=shot-turned`: turned by 90 degrees.
+- `WEB_COMPARE_BATTLE=shot-flat`: without the arc (a wrong point of the path).
+- `WEB_COMPARE_BATTLE=other-moment`: three frames (48 ms) earlier.
+- With `WEB_COMPARE_BATTLE_DATA=1` the object comparison in the page fails too.
+
+Data at more moments: `tests/battle_projectiles_web.rs` compares launch points,
+model, position and quaternion bit for bit with vectors of the pin methods
+(`tests/battle_projectiles_gen.mjs`, `--check` for drift).
+
+## Terrain kinds: `terrain_flat`, `terrain_relief`, `terrain_water` (R-CLAUDE-R3D-D1-TERENY-KOMPLET-20261231)
+
+One colour and one height ROI for each of the 8 `TerenBazowy` kinds, and a second colour ROI on
+the relief solid of the hill and the mountain. Code and layout:
+`tests/gpu_web_compare/terrain_kinds.rs`; the whole map is one ground (deep sea, or polar land in
+`terrain_water`), without rivers or objects, so each test hex stands alone under the close
+`object_camera` (factor 0.48).
+
+| kind | colour (`mapRenderStyle.ts`) | surface top (`mapRenderStyle.ts`) | scene |
+|---|---|---|---|
+| `laka` | `0x94bf78` `:520`, shades `scene.ts:207` | 0.46 `:192` | `terrain_flat` |
+| `rownina` | `0xb0ca7e` `:521`, shades `scene.ts:208` | 0.46 `:193` | `terrain_flat` |
+| `pustynia` | `0xe0c88e` `:522` | 0.46 `:194` | `terrain_flat` |
+| `polarny` | `0xeef2f8` `:525` | 0.46 `:197` | `terrain_flat` |
+| `wzgorza` | `0x7ea872` `:523` | 0.64 `:195` | `terrain_relief` |
+| `gory` | `0x9da8b4` `:524` | 0.78 `:196` | `terrain_relief` |
+| `plytkie_morze` | `0x82c8e0` `:519` | 0.18 (`seaSurfaceY`, `scene.ts:2265`) | `terrain_water` |
+| `morze` | `0x5594ad` `:517` | 0.18 `:190` | `terrain_water` |
+
+`color@<kind>` is inside the top face (hill and mountain: inside the front sides of the prism, the
+top is under the solid). `solid@<kind>` (hill and mountain) is a 24x16 rectangle that the front
+faces of the solid cover in full (computed from the geometry, the nearest one to the middle of the
+solid).
+
+`height@<kind>` lies around the middle of the back left edge of the hex at the nominal surface top.
+On every kind but the hill this is the edge of the prism, against the sea or the walls of the polar
+ring. On the hill the solid covers that edge, so `height@wzgorza` lies on the summit of the solid:
+it judges the height of the solid, not of the prism under it. An error of the hill prism height
+alone is judged by `color@wzgorza` (measured with -0.1, -0.04 and +0.04, medium and high) and by
+the exact comparison. No ROI is on the overlap of two prisms of different terrain at one height, so
+the z-fighting of another Mesa cannot move a ROI.
+
+Besides the ROIs, `checkTerrainKinds` of `entry.ts` compares exactly (tolerance 1e-5): the kinds
+with ROIs against `TerenBazowy` of the web, the surface top and colour of the Rust prism of every
+test hex against the web instance, and the instance matrix, triangle corners and corner colours of
+the hill and mountain solids. A hex with a web solid must have a `solid@` ROI. The unit tests
+`every_terrain_kind_has_a_colour_and_a_height_roi` and
+`a_terrain_kind_without_roi_is_reported_missing` hold the completeness without a browser.
+
+**Negative tests** (`WEB_COMPARE_TERRAIN`, Rust frame only; with `WEB_COMPARE_TERRAIN_ROI_ONLY=1`
+the ROIs alone judge). The whole frame PASSes every one of them; only the ROIs of the broken hex
+FAIL, medium and high (every terrain ROI has `cloudMask: false`, see "Cloud mask and SSIM
+windows", so polar land is measured like the other kinds):
+
+- `color:<kind>=<other>` (9 pairs, polar included) and `swap:<kind>=<other>` (9 pairs): `color@<kind>`
+  (and `height@<kind>`, except `color:wzgorza`, whose height ROI is on the solid; `color` changes the
+  prism and the coast only, `swap` of the hill and the mountain also fails `solid@<kind>`).
+- `solid:<kind>=<r>,<g>,<b>` (vertex colours of the solid multiplied; `gory` and `wzgorza` with
+  `0.5,0.5,0.5`, `0.3,0.6,0.2` and `0.85,0.85,0.85`): `solid@<kind>` (hill: `height@wzgorza` too).
+  The exact comparison fails it already at `0.99,0.99,0.99`.
+- `height:<kind>=±0.04` (all 8 kinds): `height@<kind>`. `±0.02` too, except `pustynia` at high (the
+  exact comparison still fails it, and also `±0.01`).
+- `patch:<kind>=<scale>` (flat land only): a dark deep sea hexagon, `<scale>` times the hex, on top
+  of it, so only a part of the face has a wrong colour. `color@<kind>` fails; `polarny` 0.35 / 0.45:
+  MAE 74.52 / 111.10 (medium), 74.60 / 111.16 (high). With the cloud mask those two passed with
+  MAE 0.00-0.62. The exact comparison does not see the patch (it keeps the hex of its source), so the
+  ROI alone judges, with or without `WEB_COMPARE_TERRAIN_ROI_ONLY`.
+- `drop:<kind>`: the web page fails with "kinds without a colour and a height ROI".
 
 ## Breaches (R-CLAUDE-R3D-D1-BITWA-WYLOM-20261231)
 

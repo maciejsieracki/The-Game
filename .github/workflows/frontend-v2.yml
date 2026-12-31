@@ -92,9 +92,9 @@ jobs:
     env:
       PLAYWRIGHT_VERSION: "1.63.0"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -254,7 +254,7 @@ jobs:
       # (failure() = porazka kroku poprzedzajacego go; ostatni krok wezla node to harness nowej gry). Web/port/diff PNG + JSON; retencja 7 dni.
       - name: Dowod rozbieznosci zrzutu nowej gry (tylko przy porazce)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: newgame-pix-diag-${{ github.run_id }}-${{ github.run_attempt }}
           path: src-tauri/frontend-v2/newgame-diag/
@@ -308,7 +308,7 @@ jobs:
       # on every run (pass or fail) so the cause of the PNG difference on the runner can be read from the artifact. Retention 7 days.
       - name: Upload the PNG evidence of the repin harnesses
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: repin-pix-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/repin-pix/

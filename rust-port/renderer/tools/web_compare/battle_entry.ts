@@ -16,10 +16,13 @@
 // armies, so `_placeUnits` spawns the units. What a battle would do to them is
 // started by the methods of the class: `_doMove` and `_doMeleeAttack` at their
 // moments, `_moveDeployUnit` for a unit moved in the deploy phase, and the two bar
-// updates after a value was set. The battle itself (`play`) never starts, so no
-// turn is planned and the only random number that reaches the picture, the hit
-// roll of `_singleBlow` (:8960), is not drawn: it falls 150 ms into a blow
-// (`BLOW_HIT_T`) and `now` lies before it.
+// updates after a value was set. The battle_shots* scenes
+// (R-CLAUDE-R3D-D1-BITWA-POCISKI-20261231) start the projectiles the same way:
+// `_doRangedAttack`, `_attackWallTile` (the catapult stone) and `_fireOneTower`;
+// their blows come 380 / 700 ms later, after the picture. The battle itself
+// (`play`) never starts, so no turn is planned and the only random number that
+// reaches the picture, the hit roll of `_singleBlow` (:8960), is not drawn: it
+// falls 150 ms into a blow (`BLOW_HIT_T`) and `now` lies before it.
 // The battle_breach_* scenes (R-CLAUDE-R3D-D1-BITWA-WYLOM-20261231) call
 // `_breachWallTile` / `_breachGate` of the class on the built board; the frame
 // is drawn before and after, and every ROI of a fallen part has to change.
@@ -112,6 +115,16 @@ const army = (list: any[] | undefined): any[] => (list ?? []).map((u) => {
     hp: stats.health * u.hp, maxHp: stats.health, isArmyCommander: u.commander === true,
   };
 });
+
+// One shot of the tower of `row`, with the shooter `_fireSiegeTowers` passes
+// (`battleScene.ts:4210-4219`).
+function fireTower(b: any, row: number): void {
+  const t = b.siegeTowers.find((x: any) => x.row === row);
+  const shooter = b.towerShooterRow;
+  if (!t || !shooter) throw new Error(`web_compare tower: row ${row}`);
+  b._fireOneTower(t, shooter, String(shooter.Jednostka ?? 'Strzelec'),
+    Number(shooter.Health ?? shooter.health ?? 1) || 1);
+}
 
 const unitOf = (b: any, id: number) => [...b.atk, ...b.def].find((ru: any) => ru.bu.id === String(id));
 
@@ -229,9 +242,12 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
   for (wall = sc.timeline ? 1000 : 0; sc.timeline; wall += 16) {
     runFrame();
     const vNow = b._now();
-    for (const { at, move, melee } of sc.timeline.steps) {
+    for (const { at, move, melee, shot, stone, tower } of sc.timeline.steps) {
       if (at !== vNow) continue;
       if (move) b._doMove(unitOf(b, move[0]), move[1], move[2], () => {});
+      else if (shot) b._doRangedAttack(unitOf(b, shot[0]), unitOf(b, shot[1]), () => {});
+      else if (stone) b._attackWallTile(unitOf(b, stone[0]), stone[1], () => {});
+      else if (tower) fireTower(b, tower[0]);
       else b._doMeleeAttack(unitOf(b, melee[0]), unitOf(b, melee[1]), () => {});
     }
     if (vNow >= sc.timeline.now) {
