@@ -2738,9 +2738,9 @@ reading its code (pin 07d2fbd72 for the web), the app was not started.
 
 **The window paints the city badge canvases at scale 1 at every display scale.**
 
-- `src-tauri/src/gpu3d/scene.rs:408`: `CityStatChips::new(None)` (canvas sizes);
-- `scene.rs:649`: the `None` scale of `city_badge_sprites` (painting);
-- `scene.rs:1547`: the same `None` in the test-only `exported_labels`, so the
+- `src-tauri/src/gpu3d/scene.rs:415`: `CityStatChips::new(None)` (canvas sizes);
+- `scene.rs:656`: the `None` scale of `city_badge_sprites` (painting);
+- `scene.rs:1651`: the same `None` in the test-only `exported_labels`, so the
   window tests that compare it with `label_batches` do not notice.
 
 `None` means scale 1 (`badge_pixel_ratio`). The web multiplies by
@@ -2761,7 +2761,7 @@ The fix is in `src-tauri` and needs its own topic:
 
 - pass the display scale (`WindowInput::ScaleFactor`, `rig.scale()`) to both
   calls and to `exported_labels`;
-- give the chips the new scale after a change (`gpu3d/mod.rs:893`):
+- give the chips the new scale after a change (`gpu3d/mod.rs:912`):
   `CityStatChips` keeps the value of `new` and has no setter
   (`cities/sync/stat_chips.rs:137`);
 - check the invalidation of `badge_textures` and of the chip texture sizes: both
@@ -2771,7 +2771,7 @@ The fix is in `src-tauri` and needs its own topic:
   listener for a change of `devicePixelRatio`.
 
 **Drawing buffer size, inferred from code and not measured.**
-`render_target_size` (`gpu3d/runtime.rs:285-303`) computes
+`render_target_size` (`gpu3d/runtime.rs:285-306`) computes
 `floor(physical / scale * ratio)`, the web starts from the integer
 `canvas.clientWidth` (`scene.ts:1616-1620`). For 1283 px at scale 1.25 the port
 gives 1283, the web probably 1282. `checkHidpi` does not cover this function
