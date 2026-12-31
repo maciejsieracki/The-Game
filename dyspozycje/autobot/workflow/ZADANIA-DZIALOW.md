@@ -264,6 +264,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 76. ULEPSZENIA-LISTA-DTO — [OPUS/low] lista ulepszeń dla trybu budowy na mapie: koszt, dostępność i powód blokady; web main.ts:16333, 26726 (listTypes; pin 07d2fbd72). ⏸ W KOLEJCE po D6-43
 77. BITWA-MUR-CEGLA — [HAIKU/high] BattleFortDto (rust-port/view-model/src/battle.rs:68) dostaje rodzaj muru, wypełniany w rust-port/engine/src/domain/siege_battle_apply.rs:1480: budynek „mury” = mur ceglany (0x8b3a2a) jak web battle/battleScene.ts:2742, 4090 (pin 07d2fbd72). Rysowanie po stronie D1 po wejściu pola. Zlecenie orkiestratora 2026-12-25. ⏸ W KOLEJCE po wspólnej rundzie poz. 36 i poz. 55
 78. I18N-TEKSTY-3D-D3 — [HAIKU/medium] 40 kandydatów na polskie teksty na stałe w plikach działu; czy gracz EN je widzi, nie jest rozstrzygnięte: sprawdzić przy zmianie, widoczne przenieść na klucze (PL dosłownie z weba). Lista: rust-port-wip/claude-d5-widocznosc-fc:dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-TEKSTY-3D-WIDOCZNOSC-20261230/CZESC-D3.md (od D5 poz. 88, decyzja orkiestratora 2026-12-30).
+79. ZETON-PRZYGASZONY-DTO — [HAIKU/medium] rust-port render_frame.rs:659 ustawia `dimmed: false` na stałe, żeton w grze się nie przygasza; web main.ts:4518-4520, 15009-15012 (pin 07d2fbd72). Renderer D1: claude-d1-zeton-przygaszony-fc@d93dd555b (czeka na wip). ⏸ W KOLEJCE; po bieżącej pozycji (dotyka render_frame.rs).
 
 ## D4 MAPGEN (rust-port/engine/src/mapgen/**, start sesji z generatorem; decyzja właściciela 2026-12-23)
 
