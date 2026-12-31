@@ -30,7 +30,7 @@ if ! { sudo timeout --kill-after=10 "$fast_seconds" apt-get "${net[@]}" update &
   sudo timeout --kill-after=10 "$fast_seconds" apt-get "${net[@]}" install -y --download-only "$@"; }; then
   echo "::warning::apt: the default mirror failed or needed more than ${fast_seconds} s, switching"
   # Only when another mirror remains; otherwise the second pass uses the same one.
-  if [ -f "$mirror_file" ] && grep -v 'azure\.archive\.ubuntu\.com' "$mirror_file" | grep -q '://'; then
+  if [ -f "$mirror_file" ] && grep -q '://' < <(grep -v 'azure\.archive\.ubuntu\.com' "$mirror_file"); then
     sudo sed -i '/azure\.archive\.ubuntu\.com/d' "$mirror_file"
   fi
   sudo apt-get "${net[@]}" update
