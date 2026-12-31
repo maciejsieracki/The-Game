@@ -708,15 +708,13 @@ test('K2: every cargo, node and actionlint check of a workflow with local gates 
   }
 });
 
-test('K2 wrapper (review r2, finding 1): the Windows job of rust-engine.yml keeps its 7 checks behind bash ../../run-logged.sh', () => {
+test('K2 wrapper (review r2, finding 1): the Windows job of rust-engine.yml keeps its 5 main checks behind bash ../../run-logged.sh (slow targets run only in windows-slow)', () => {
   const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-engine.yml'), 'utf8');
   const windows = workflowChecks(text).filter((c) => c.job === 'windows');
   assert.deepEqual(windows.map((c) => [c.dir, c.command.text]), [
     ['rust-port/engine', 'cargo test --locked --test parity_suite'],
     ['rust-port/engine', 'cargo test --locked --all-targets --no-fail-fast'],
-    ['rust-port/engine', 'cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast'],
     ['rust-port/engine', 'cargo clippy --locked --all-targets -- -D warnings'],
-    ['rust-port/engine', 'cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings'],
     ['rust-port/engine', 'cargo bench --locked --bench engine_modules --no-run'],
     ['rust-port/engine', 'cargo test --locked --release --bench engine_modules -- --nocapture'],
   ]);

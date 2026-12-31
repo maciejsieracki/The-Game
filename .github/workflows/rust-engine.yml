@@ -102,22 +102,9 @@ jobs:
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: ${{ github.workspace }}/.github/scripts/run-logged.sh engine-all-targets cargo test --locked --all-targets --no-fail-fast
 
-      # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
-      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step
-      # above. This step runs them on every run, also when the step above failed; only a
-      # cancelled job or a failed Rust install skips it (tools/rust-testy-po-lint.mjs).
-      - name: Slow engine targets
-        if: (success() || failure()) && steps.rust.outcome == 'success'
-        run: ${{ github.workspace }}/.github/scripts/run-logged.sh engine-slow cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
-
       - name: Clippy
         if: success() || failure()
         run: cargo clippy --locked --all-targets -- -D warnings
-
-      # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
-      - name: Clippy (slow targets)
-        if: success() || failure()
-        run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
       - name: Benchmark profile compile
         if: success() || failure()
@@ -259,23 +246,9 @@ jobs:
         shell: bash
         run: bash ../../.github/scripts/run-logged.sh windows-all-targets cargo test --locked --all-targets --no-fail-fast
 
-      # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
-      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step
-      # above. This step runs them on every run, also when the step above failed; only a
-      # cancelled job or a failed Rust install skips it (tools/rust-testy-po-lint.mjs).
-      - name: Slow engine targets
-        if: (success() || failure()) && steps.rust.outcome == 'success'
-        shell: bash
-        run: bash ../../.github/scripts/run-logged.sh windows-slow cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
-
       - name: Clippy
         if: success() || failure()
         run: cargo clippy --locked --all-targets -- -D warnings
-
-      # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
-      - name: Clippy (slow targets)
-        if: success() || failure()
-        run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
       - name: Benchmark profile compile
         if: success() || failure()
@@ -357,12 +330,6 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # Wolne cele (test = false: suite_slow i p6_d4_relief_seeds) maja wlasna prace na tym samym
-  # systemie, rownolegla do glownej (linux/windows). Kroki, warunki i polecenia jak dawniej w tych
-  # jobach (tools/rust-testy-po-lint.mjs; strazniki w tests/suite_guard.rs). R-CLAUDE-D5-CI-CZAS-SILNIKA-20261231.
-
-
-
   windows-slow:
     name: Slow engine targets (suite_slow, p6_d4_relief_seeds), native Windows
     runs-on: windows-latest
@@ -429,7 +396,6 @@ jobs:
 
   # Guard: the test steps above keep their condition after a red lint step.
   # Runs tools/rust-testy-po-lint.mjs over every workflow (cheap, no build).
-
 
   guard:
     name: Guard - test steps after a lint step still run
