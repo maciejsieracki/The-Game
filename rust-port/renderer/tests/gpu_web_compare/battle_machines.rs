@@ -7,8 +7,15 @@
 //!
 //! Two scenes of one board, 64 ms apart in the life of every machine
 //! (`now` 608 and 672 ms): two rams (one started 64 ms later) and three
-//! catapults whose stones left at 0, 256 and 512 ms, so each frame shows the
+//! catapults whose stones left at 64, 256 and 512 ms, so each frame shows the
 //! rams at two points of the lunge and three points of the flight.
+//!
+//! The rams stand at column 38, one tile further back than the game attacks
+//! from (column 39): there a log point at full reach goes into the gate, and no
+//! wheel / pan position tried showed both points in both scenes. The game's own
+//! cells are compared as data in `tests/battle_machines_web.rs`. Camera, stone
+//! starts and ram cells are chosen so that both log points, all three stones and
+//! their ground shadows are on screen in both scenes.
 
 use super::*;
 
@@ -18,15 +25,15 @@ use civ_renderer::battle::field::DEF_FRONT_COL;
 use civ_renderer::battle::playback::SceneCall;
 
 const ATK: &[Soldier] = &[
-    soldier(11, "Taran", GOLD, 1.0, 1.0).at(39, 76),
-    soldier(15, "Taran", GOLD, 1.0, 1.0).at(39, 77),
+    soldier(11, "Taran", GOLD, 1.0, 1.0).at(38, 76),
+    soldier(15, "Taran", GOLD, 1.0, 1.0).at(38, 77),
     soldier(12, "Katapulta", GOLD, 1.0, 1.0).at(35, 79),
     soldier(13, "Katapulta", GOLD, 1.0, 1.0).at(33, 81),
     soldier(14, "Katapulta", GOLD, 1.0, 1.0).at(37, 80),
 ];
 const DEF: &[Soldier] = &[soldier(21, "Hastati", GREEN, 1.0, 1.0).at(43, 78)];
 const ORDERS: &[(f64, Order)] = &[
-    (0.0, Order::Stone(12, 79)),
+    (64.0, Order::Stone(12, 79)),
     (256.0, Order::Stone(13, 81)),
     (448.0, Order::Ram(11)),
     (512.0, Order::Stone(14, 80)),
@@ -40,9 +47,9 @@ const fn machine_board(name: &'static str, now: f64) -> Board {
         world: ("rownina", false, false),
         siege: Some(("rzym", "mury_kamienne")),
         script: &[
-            (-1900.0, None, 75),
-            (0.0, Some("KeyD"), 34),
-            (0.0, Some("KeyS"), 4),
+            (-1800.0, None, 75),
+            (0.0, Some("KeyD"), 28),
+            (0.0, Some("KeyS"), 8),
         ],
         atk: ATK,
         def: DEF,
@@ -123,7 +130,9 @@ impl Machines {
                 let p = scene.nodes[n].position;
                 p.z >= 0.2 && p.y > 0.1
             });
+            let before = out.len();
             out.extend(head.map(|&n| (format!("head@{id}"), n)));
+            assert!(out.len() > before, "ram {id}: no log point found");
         }
         for stone in &self.stones {
             let parts = scene.subtree(unit(stone.id).group).into_iter();
@@ -131,7 +140,9 @@ impl Machines {
                 let name = scene.nodes[n].name.as_str();
                 name.starts_with("kt-arm") || name.starts_with("kt-sling") || name == "kt-stone"
             });
+            let before = out.len();
             out.extend(arm.map(|(n, _)| (format!("arm@{}", stone.id), n)));
+            assert!(out.len() > before, "catapult {}: no arm found", stone.id);
             out.push((format!("stone@{}", stone.id), stone.node));
         }
         out
@@ -190,12 +201,11 @@ impl Machines {
                     })
                     .collect();
                 let b = project(&cast);
-                if inside(&b) {
-                    let mut r = windows(&format!("shadow:{label}"), b, css);
-                    r["layer"] = "shadow".into();
-                    r["casts"] = true.into();
-                    out.push(r);
-                }
+                assert!(inside(&b), "shadow:{label} is off the frame: {b:?}");
+                let mut r = windows(&format!("shadow:{label}"), b, css);
+                r["layer"] = "shadow".into();
+                r["casts"] = true.into();
+                out.push(r);
             }
         }
         out

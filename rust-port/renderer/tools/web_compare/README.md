@@ -2712,29 +2712,44 @@ actions through `BattlePlayback`, as the window plays them.
 
 `battle_machines_strike` (`now` 608 ms) and `battle_machines_recoil` (672 ms)
 show one board: two rams (one started 64 ms later) and three catapults whose
-stones left at 0, 256 and 512 ms. ROIs: every unit, the point of each ram log
-(`head@`), the arm and sling of each catapult (`arm@`), each stone and its
-ground shadow. The page calls `_attackGate` and `_attackWallTile`.
+stones left at 64, 256 and 512 ms. The rams stand at column 38, one tile further
+back than the game attacks from (column 39, `_siegeRamTowerStep`): there a log
+point at full reach goes into the gate and no wheel / pan position tried showed
+both points in both scenes. The game's cells are compared as data only. ROIs (41 per scene): the
+board, every unit, the point of each ram log (`head@`), the arm and sling of each
+catapult (`arm@`), each of the three stones and each of their three ground
+shadows. A ram without `head@` parts, a catapult without `arm@` parts or a stone
+shadow off the frame fails the Rust test. The page calls `_attackGate` and
+`_attackWallTile`.
 
 Measured 2026-12-31 (masked MAE / BAD% / SSIM of the frame):
 
 | scene | medium | high |
 |---|---|---|
-| `battle_machines_strike` | 0.27 / 0.04 / 0.9928 | 0.13 / 0.04 / 0.9954 |
-| `battle_machines_recoil` | 0.27 / 0.04 / 0.9927 | 0.13 / 0.04 / 0.9954 |
+| `battle_machines_strike` | 0.30 / 0.03 / 0.9909 | 0.14 / 0.03 / 0.9945 |
+| `battle_machines_recoil` | 0.30 / 0.03 / 0.9908 | 0.14 / 0.03 / 0.9945 |
+
+Worst SSIM of a `head@` / `arm@` / `stone@` / `shadow:stone@` ROI: 0.968 medium,
+0.970 high (`arm@13`).
 
 The two moments differ on both sides alike (high, pixels over 48 between the two
-frames, web / Rust: ram 11 1530 / 1518, stone 13 26001 / 26037, static defender
-0 / 0).
+frames in the ROI of both scenes joined, web / Rust: ram 11 2288 / 2296, ram 15
+1834 / 1839, stone 13 25488 / 25478, static defender 0 / 0).
 
-Negatives (every one FAILs, by ROIs):
+Negatives, run one by one for each of the two scenes in medium and in high (44
+runs, all FAIL by ROIs, frame thresholds still met):
 
-- `WEB_COMPARE_BATTLE=other-moment`: three frames (48 ms) earlier.
-- `WEB_COMPARE_BATTLE=ram-still`: the rams at the centre of their tiles.
-- `WEB_COMPARE_BATTLE=stone-still`: the stones where they left the catapults.
-- `WEB_COMPARE_DROP_LABEL=stone@12` (`13`, `14`, `arm@13`): a part left out.
-- With `WEB_COMPARE_BATTLE_DATA=1` the unit values or the object comparison in
-  the page fail too.
+| negative | red ROIs (both scenes, both qualities) |
+|---|---|
+| `WEB_COMPARE_DROP_LABEL=head@11`, `head@15` | that `head@` (SSIM 0.33-0.48) |
+| `WEB_COMPARE_DROP_LABEL=stone@12`, `stone@13`, `stone@14` | that `stone@` (0.53-0.69) and its `shadow:` (0.15-0.71) |
+| `WEB_COMPARE_DROP_LABEL=arm@12`, `arm@13`, `arm@14` | that `arm@` (0.63-0.69) and its `unit@` |
+| `WEB_COMPARE_BATTLE=other-moment` (48 ms earlier) | both `head@`, every stone and stone shadow |
+| `WEB_COMPARE_BATTLE=ram-still` (rams at their tile centres) | both `head@` and ram `unit@` |
+| `WEB_COMPARE_BATTLE=stone-still` (stones where they left) | every stone and stone shadow |
+
+With `WEB_COMPARE_BATTLE_DATA=1` the unit values (`other-moment`, `ram-still`)
+or the object comparison (`stone-still`) in the page fail too.
 
 Data at more moments: `tests/battle_machines_web.rs` compares position and
 quaternion of the rams and stones bit for bit with vectors of the pin methods
