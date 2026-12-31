@@ -115,7 +115,7 @@ const RUST_COMMAND_KINDS = [
   'disband_unit',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentySixKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 27>>;
+export type _TwentySevenKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 27>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<

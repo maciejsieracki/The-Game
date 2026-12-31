@@ -17,6 +17,10 @@
 //!   which is also the web result for a unit without a trace;
 //! - garrison sync (web `syncGarnizonForCity`): the port state has no garrison flag;
 //! - siege besieger fallback (web `siegeBesiegerByCity`): only `oblegajacyOwnerId` is read;
+//! - siege battle guard (NOT in web `disbandPlayerUnit`): `PlayableGame::disband_unit` refuses with
+//!   `SiegeBattleInProgress` while a siege battle is active, because the port keeps the battle as its own
+//!   state (`ActiveSiegeBattle`: `anchor_unit_id`, attacker/defender rosters) that a removed unit would leave
+//!   dangling. This is a deliberate divergence, not a parity claim; the orchestrator may instead drop the guard.
 //! - UI hints and the stack/army refresh of the web view (no UI in the engine).
 
 use crate::domain::ai_turn_core::owner_epoch;

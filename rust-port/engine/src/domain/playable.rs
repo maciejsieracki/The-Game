@@ -2306,6 +2306,9 @@ impl PlayableGame {
 
     /// R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: web `disbandPlayerUnit` (`main.ts:7327`) for a human unit.
     /// Refuses an unknown unit (`UnitNotFound`) or a foreign one (`UnitNotOwned`) and leaves the state unchanged.
+    /// Deliberate divergence from web (no guard there): during an active siege battle (`siege_battle`, which keeps
+    /// `anchor_unit_id` and the unit rosters) the disband is refused with `SiegeBattleInProgress`; see
+    /// `domain::unit_disband` (gaps) and the test `rozwiazanie_w_trakcie_bitwy_oblezenia_odmowa_bez_zmiany_stanu`.
     pub fn disband_unit(&mut self, unit_id: u64) -> Result<(), PlayableError> {
         self.ensure_no_siege_battle()?;
         crate::domain::unit_disband::disband_player_unit(&mut self.state, unit_id)
@@ -5149,6 +5152,22 @@ mod siege_battle_exit_tests {
         }
         add_unit(&mut st, 8001, 101, (4, 3));
         PlayableGame::from_state(st)
+    }
+
+    #[test]
+    fn rozwiazanie_w_trakcie_bitwy_oblezenia_odmowa_bez_zmiany_stanu() {
+        let mut g = storm_game();
+        g.start_siege_storm(CITY, 7001).expect("start");
+        assert!(g.siege_battle().is_some(), "bitwa aktywna");
+        let before = g.state.clone();
+        let e = g
+            .disband_unit(7002)
+            .expect_err("rozwiazanie w bitwie jest odrzucone");
+        assert!(
+            matches!(e, PlayableError::SiegeBattleInProgress { city_id: CITY }),
+            "{e:?}"
+        );
+        assert_eq!(g.state, before, "stan bez zmian");
     }
 
     #[test]
