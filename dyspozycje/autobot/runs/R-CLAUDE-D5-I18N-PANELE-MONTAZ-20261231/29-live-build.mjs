@@ -1,7 +1,10 @@
-import { bundle } from '/tmp/claude-0/s/978716030049/scratchpad/wt-panel-miasta/src-tauri/frontend-v2/tools/dom-harness/build.mjs';
+// Parametry środowiskowe: LIVE_DIR (katalog roboczy poza repo, z mock.mjs/main-entry.mjs/stub-newgame.mjs),
+// WT_ROOT (korzeń worktree tematu). Brak wartości domyślnych z lokalnej ścieżki.
+const need = (name) => { if (!process.env[name]) throw new Error(`brak zmiennej środowiskowej ${name}`); return process.env[name]; };
+const { bundle } = await import(`${need('WT_ROOT')}/src-tauri/frontend-v2/tools/dom-harness/build.mjs`);
 import { rmSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-const D = '/tmp/claude-0/s/978716030049/scratchpad/live-d5';
-const FE = '/tmp/claude-0/s/978716030049/scratchpad/wt-panel-miasta/src-tauri/frontend-v2';
+const D = need('LIVE_DIR');
+const FE = `${need('WT_ROOT')}/src-tauri/frontend-v2`;
 rmSync(`${D}/dist`, { recursive: true, force: true }); mkdirSync(`${D}/dist`, { recursive: true });
 await bundle([`${D}/mock.mjs`, `${D}/main-entry.mjs`], `${D}/dist`, { language: null, alias: [{ from: `${FE}/src/ui/newGameFlow`, to: `${D}/stub-newgame.mjs` }] });
 const { readdirSync } = await import('node:fs');

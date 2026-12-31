@@ -9,5 +9,6 @@ tab 6: EN check=true (repeat-texts-equal=true) MUTANT check=false (expected fals
 tab 7: EN check=true (repeat-texts-equal=true) MUTANT check=false (expected false)
 tab 8: EN check=true (repeat-texts-equal=true) MUTANT check=false (expected false)
 page errors: ["console: Failed to load resource: the server responded with a status of 404 (Not Found)"]
-404 responses: []
+404 responses (strona): []
+404 (serwer, metoda i URL zasobu): ["GET /favicon.ico"]
 [{"tab":0,"plProdHits":2,"enProdHits":["Production","Production"],"enPolishProdLeft":[]},{"tab":1,"plProdHits":2,"enProdHits":["Production","Production"],"enPolishProdLeft":[]},{"tab":2,"plProdHits":3,"enProdHits":["Production","Production","Production"],"enPolishProdLeft":[]},{"tab":3,"plProdHits":2,"enProdHits":["Production","Production"],"enPolishProdLeft":[]},{"tab":4,"plProdHits":2,"enProdHits":["Production","Production"],"enPolishProdLeft":[]},{"tab":5,"plProdHits":2,"enProdHits":["Production","Production"],"enPolishProdLeft":[]},{"tab":6,"plProdHits":2,"enProdHits":["Production","Production"],"enPolishProdLeft":[]},{"tab":7,"plProdHits":2,"enProdHits":["Production","Production"],"enPolishProdLeft":[]},{"tab":8,"plProdHits":2,"enProdHits":["Production","Production"],"enPolishProdLeft":[]}]
