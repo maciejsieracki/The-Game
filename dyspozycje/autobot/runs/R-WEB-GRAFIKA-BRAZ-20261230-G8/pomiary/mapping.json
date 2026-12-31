@@ -1,0 +1,68 @@
+[
+ {
+  "name": "Impi",
+  "cat": "wlocznik",
+  "zmieniony": true,
+  "model": "impi"
+ },
+ {
+  "name": "Impi",
+  "cat": "wlocznik",
+  "zmieniony": true,
+  "model": "impi"
+ },
+ {
+  "name": "uThulwana (Białe Tarcze)",
+  "cat": "super",
+  "zmieniony": true,
+  "model": "uthulwana"
+ },
+ {
+  "name": "uThulwana (White Shields)",
+  "cat": "super",
+  "zmieniony": true,
+  "model": "uthulwana"
+ },
+ {
+  "name": "Wojownik z toporem",
+  "cat": "topor",
+  "zmieniony": true,
+  "model": "topornik"
+ },
+ {
+  "name": "Procarz (Huaracoc)",
+  "cat": "procarz",
+  "zmieniony": true,
+  "model": "huaracoc"
+ },
+ {
+  "name": "Slinger (Huaraca)",
+  "cat": "procarz",
+  "zmieniony": true,
+  "model": "huaracoc"
+ },
+ {
+  "name": "Królewska Gwardia",
+  "cat": "super",
+  "zmieniony": true,
+  "model": "gwardia"
+ },
+ {
+  "name": "Royal Guard",
+  "cat": "super",
+  "zmieniony": true,
+  "model": "gwardia"
+ },
+ {
+  "name": "Gwardzista z champi",
+  "cat": "maczuga",
+  "zmieniony": true,
+  "model": "champi"
+ },
+ {
+  "name": "Champi Guardsman",
+  "cat": "maczuga",
+  "zmieniony": true,
+  "model": "champi"
+ }
+]

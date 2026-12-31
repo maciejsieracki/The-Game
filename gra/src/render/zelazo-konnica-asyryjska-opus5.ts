@@ -30,7 +30,8 @@
  *
  * USTAWIENIE 3/4: cała bryła na wewnętrznym pivocie obróconym o AC_YAW wokół
  * Y (jak w braz-konnica-opus5.ts) — koń bokiem-skosem do kamery czyta się
- * jako koń, nie jako plama.
+ * jako koń, nie jako plama. W widoku bitwy pivot (`pivot34`) jest zerowany,
+ * żeby koń szedł na wroga (units.ts `buildUnitModel(..., 'bitwa')`).
  *
  * KOLOR GRACZA (sloty tintu, dwa wspólne + jeden dodatkowy u łucznika):
  *   (1) CZAPRAK (derka pod jeźdźcem + obie płachty na boki konia) — główny
@@ -926,6 +927,7 @@ export function buildZelazoKonnicaLancowaAsyryjska(ownerColor_: number): THREE.G
   const { mats, mat } = makeMats();
   const root = new THREE.Group();
   root.rotation.y = AC_YAW;
+  root.name = 'pivot34';   // widok bitwy zeruje ten obrót (units.ts buildUnitModel)
   group.add(root);
 
   const m = acMakeMaterials(mat, ownerColor_);
@@ -1011,6 +1013,7 @@ export function buildZelazoKonnicaLuczniczaAsyryjska(ownerColor_: number): THREE
   const { mats, mat } = makeMats();
   const root = new THREE.Group();
   root.rotation.y = AC_YAW;
+  root.name = 'pivot34';   // widok bitwy zeruje ten obrót (units.ts buildUnitModel)
   group.add(root);
 
   const m = acMakeMaterials(mat, ownerColor_);

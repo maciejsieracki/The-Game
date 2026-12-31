@@ -619,10 +619,18 @@ function assertGeometry(m, pix, sil, src, unitRows, soft) {
   // H13 — ZERO REGRESJI SASIADOW. Trzy pozostale machiny musza wyjsc z T11
   // BEZ ZMIAN; ich liczby mesh i wysokosci to stan zastany, mierzony tu, nie
   // przepisany. Chroni przed rozlaniem rdzenia dispatchu na sasiada.
-  const sasiedzi = SIEGE_REF.map((u) => ({ key: u.key, mesh: m[u.key].meshCount, h: +m[u.key].height.toFixed(4) }));
+  // WYJATEK — Wieza oblezicza: od R-WEB-GRAFIKA-BRAZ-G9 jej zeton to kilka
+  // scalonych meshy (jak F1041), wiec prog liczby mesh jej nie opisuje. Zamiast
+  // progu: brak sladow buildCatapult (nazwy kt- i kotwica machineType).
+  const zKatapulty = (d) => d.names.some((x) => x.indexOf('kt-') === 0) || !!(d.anchors && d.anchors.machineType);
+  const sasiedzi = SIEGE_REF.map((u) => {
+    const d = m[u.key];
+    const ok = u.key === 'wieza' ? d.meshCount > 0 && !zKatapulty(d) : d.meshCount > 40;
+    return { key: u.key, mesh: d.meshCount, h: +d.height.toFixed(4), ok };
+  });
   const rozne = sasiedzi.filter((r) => r.mesh === K.meshCount);
   t('H13', '(H13) Taran, Taran okuty i Wieża oblężnicza NIE zostały przechwycone przez dispatch Katapulty',
-    rozne.length === 0 && sasiedzi.every((r) => r.mesh > 40),
+    rozne.length === 0 && sasiedzi.every((r) => r.ok),
     { sasiedzi, katapulta_mesh: K.meshCount });
 
   // H14 — SEKCJA HISTORYCZNA NIESIE KONKRET, nie sam naglowek. Kazdy punkt

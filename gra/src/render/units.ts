@@ -90,7 +90,18 @@ import { buildTaranOkutyOpus5 } from './braz-taran-opus5';
 import { buildWlocznikBrazOpus5 } from './braz-wlocznik-opus5';
 import { buildMiecznikBrazOpus5 } from './braz-miecznik-opus5';
 import { buildProcarzBrazOpus5 } from './braz-procarz-opus5';
+import { buildImpiBrazG8, buildUThulwanaBrazG8 } from './braz-g8-zulu';
+import {
+  buildTopornikBrazG8, buildHuaracocBrazG8, buildChampiBrazG8, buildKrolewskaGwardiaBrazG8,
+} from './braz-g8-inka';
 import { buildRydwanWolyBrazOpus5 } from './braz-rydwan-woly-opus5';
+// R-WEB-GRAFIKA-BRAZ-20261230-G4: cztery rydwany kulturowe Brązu w stylu
+// F1041, każdy z własną sylwetką (dotąd: egipski i sumeryjski — stare bryły,
+// mykeński i Shang — generyczny rydwan z jedną tarczą).
+import { buildRydwanEgipskiBraz } from './braz-rydwan-egipski';
+import { buildRydwanSumeryjskiBraz } from './braz-rydwan-sumeryjski';
+import { buildRydwanMykenskiBraz } from './braz-rydwan-mykenski';
+import { buildRydwanShangBraz } from './braz-rydwan-shang';
 // BRĄZ OPUS 5 — RYDWAN KAPADOKIJSKI (jednostka UNIKALNA Hetytów, units.json:
 // „Rydwan Kapadokijski"/„Cappadocian Chariot", Kultura=Nacja=Hetyci). Do
 // 2026-08-06 była to JEDYNA jednostka unikalna epoki Brązu bez własnej grafiki
@@ -137,10 +148,6 @@ import {
   buildWlocznik as newBuildWlocznik,
   buildMiecznik as newBuildMiecznik,
 } from './jednostki-p1-rdzen';
-import {
-  buildAxeWarriorInka as newBuildAxeWarriorInka,
-  buildInkaSlinger as newBuildInkaSlinger,
-} from './jednostki-p2-inka';
 import { buildShangHalberdier as newBuildShangHalberdier } from './jednostki-p4-melee';
 // R-WEB-GRAFIKA-BRAZ-20261230-G5: jednostki cywilizacji epoki brązu w stylu avatara Roblox.
 import { buildMykenskiBrazG5 } from './braz-g5-mykenski';
@@ -150,10 +157,6 @@ import { buildKhopeshBrazG5, buildMedzajBrazG5 } from './braz-g5-egipt';
 import { buildLucznikAkadBraz, buildLucznikAsyrBraz } from './braz-lucznicy-mez';
 import { buildWlocznikSumerBraz, buildGwardiaSumerBraz } from './braz-sumer-jednostki';
 import { buildGwardiaIshtarBraz, buildWojownikBabilonskiBraz } from './braz-babilon-jednostki';
-import {
-  buildImpi as newBuildImpi,
-  buildSiegeTower as newBuildSiegeTower,
-} from './jednostki-p57-wlocznie-machiny';
 import {
   buildSuperGreece as newBuildSuperGreece,
   buildSuperRome as newBuildSuperRome,
@@ -166,7 +169,6 @@ import {
   buildStraznikHarappy,
   buildPiechotaInduska,
   buildLegionRzymski,
-  buildGwardzistaChampi,
 } from './jednostki-p8b-rozni';
 import {
   buildGwardiaHetycka,
@@ -189,9 +191,10 @@ import {
   // T8: bespoke Berserker przeniesiony do serii Z3 (patrz linia dispatchu nizej).
   buildBerserker as buildBerserkerZ3,
 } from './jednostki-z3-plemiona';
-import { buildGalera as newBuildGalera } from './galera-model';
 // R-WEB-GRAFIKA-BRAZ-20261230-G7: sześć jednostek cywilizacji epoki brązu w stylu avatara Roblox.
 import { buildBrazG7 } from './braz-g7-jednostki';
+import { buildGaleraBrazG9 as newBuildGalera } from './braz-g9-galera';
+import { buildWiezaOblezniczaBrazG9 as newBuildSiegeTower } from './braz-g9-wieza';
 
 // ---------------------------------------------------------------------------
 // Terrain top-Y — spójne z scene.ts przez terrainVisualForStyle (Roblox/Civ)
@@ -1086,8 +1089,62 @@ const SUPER_Z_MODELEM_NAZWANYM =
  *                   units of different cultures (and the 7 super-units) look
  *                   clearly DISTINCT.  When omitted, output is identical to the
  *                   pre-existing 2-arg behaviour (no regression for main.ts).
+ * @param widok      'bitwa' zdejmuje ustawienie 3/4 konnych (patrz
+ *                   `ustawNaWprost`); domyślnie 'mapa' (mapa i miniatury).
  */
-export function buildUnitModel(category: string, ownerColor_: number, unitName?: string): THREE.Group {
+export function buildUnitModel(
+  category: string, ownerColor_: number, unitName?: string, widok: 'mapa' | 'bitwa' = 'mapa',
+): THREE.Group {
+  const g = wypalYawKorzenia(buildUnitModelSurowy(category, ownerColor_, unitName));
+  return widok === 'bitwa' ? ustawNaWprost(g) : g;
+}
+
+/**
+ * Konnica, obie konnice asyryjskie i Jeździec z oszczepami mają ustawienie
+ * 3/4 (obrót 1,02 rad), żeby na mapie koń był widoczny skosem. W bitwie kurs
+ * korzenia (`dirYaw`) dodawał się do tego obrotu i jednostka stała ok. 58° od
+ * wroga — tu ustawienie 3/4 jest cofane. Konie asyryjskie i Jeździec
+ * z oszczepami trzymają je w węźle `pivot34`; Konnica ma bryłę scaloną
+ * (węzeł nie przeżywa scalenia), więc podaje kąt w `userData['yaw34']`.
+ */
+function ustawNaWprost(g: THREE.Group): THREE.Group {
+  for (const c of g.children) if (c.name === 'pivot34') c.rotation.y = 0;
+  const yaw34 = g.userData['yaw34'] as number | undefined;
+  if (yaw34) obrocDzieci(g, -yaw34);
+  return g;
+}
+
+/**
+ * Obraca bezpośrednie dzieci żetonu wokół pionowej osi korzenia. Geometrie
+ * zostają nietknięte (są współdzielone między mapą a bitwą) — zmieniają się
+ * tylko transformacje meshy tego jednego żetonu.
+ */
+function obrocDzieci(g: THREE.Group, yaw: number): void {
+  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+  for (const c of g.children) {
+    c.position.applyQuaternion(q);
+    c.quaternion.premultiply(q);
+  }
+}
+
+/**
+ * Kontrakt orientacji: przód żetonu = +Z przy `rotation.y === 0` KORZENIA.
+ * Widok bitwy NADPISUJE `group.rotation.y` kierunkiem marszu (battleScene
+ * `dirYaw`), więc obrót 180° ustawiany przez starsze buildery na korzeniu
+ * (rydwany i kategoria `konnica`, modele zaprojektowane przodem do −Z) w
+ * bitwie ginął i jednostka stała tyłem do wroga (zgłoszenie właściciela
+ * 2026-12-30, rydwan mykeński). Obrót przenosimy na bezpośrednie dzieci:
+ * świat (mapa, miniatura) wygląda identycznie, a korzeń zostaje czysty.
+ */
+function wypalYawKorzenia(g: THREE.Group): THREE.Group {
+  const yaw = g.rotation.y;
+  if (yaw === 0) return g;
+  obrocDzieci(g, yaw);
+  g.rotation.set(0, 0, 0);
+  return g;
+}
+
+function buildUnitModelSurowy(category: string, ownerColor_: number, unitName?: string): THREE.Group {
   // Super-units dispatch to per-culture elite guards (visually distinct).
   if (category === 'super' && unitName) {
     // MARTWY KOD — NAPRAWA (2026-08-06): pięć super-jednostek ma w
@@ -1503,9 +1560,8 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   if (n.includes('soldurii') || n.includes('soldur')) return buildSoldurii(ownerColor_);
   if (n.includes('gaesatae')) return buildGaesatae(ownerColor_);
   if (n.includes('wojownik celtycki') || (n.includes('celtyck') && n.includes('wojownik'))) return buildCeltWarrior(ownerColor_);
-  // T9: jedyne dwa wywolania z `celtic = true` (nazwa PL nizej i EN dalej).
-  // Mykenski i Shang zostaja na domyslnej sciezce, wiec ich geometria jest
-  // identyczna jak przed T9 — pilnuje tego asercja regresji w tescie tematu.
+  // T9: wywolania `decorateChariot(..., celtic = true)` (nazwa PL nizej i EN
+  // dalej). Mykenski i Shang maja od G4 wlasne modele (braz-rydwan-*.ts).
   if (n.includes('rydwan celtycki') || (n.includes('rydwan') && n.includes('celtyck'))) {
     return decorateChariot(buildCategoryModel('rydwan', ownerColor_), ownerColor_, COLOR_GOLD_BR, COLOR_FOREST, true);
   }
@@ -1536,7 +1592,7 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   // BRONZE SPECIALS -------------------------------------------------------
   if (n.includes('wojownik mykensk') || (n.includes('mykensk') && n.includes('wojownik'))) return buildMycenaeanWarrior(ownerColor_);
   if (n.includes('rydwan mykensk') || (n.includes('rydwan') && n.includes('mykensk'))) {
-    return decorateChariot(buildCategoryModel('rydwan', ownerColor_), ownerColor_, COLOR_BRONZE, COLOR_WOAD);
+    return buildRydwanMykenskiBraz(ownerColor_);
   }
   // HETYCI — „Rydwan Kapadokijski" / „Cappadocian Chariot" (jednostka UNIKALNA,
   // Epoka=Brąz;Żelazo). MUSI stać PRZED fallbackiem do generycznego 'rydwan'
@@ -1548,7 +1604,7 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   if (n.includes('sherden')) return buildSherden(ownerColor_);
   if (n.includes('halabardnik shang') || (n.includes('shang') && n.includes('halabard'))) return buildShangHalberdier(ownerColor_);
   if (n.includes('rydwan shang') || (n.includes('rydwan') && n.includes('shang'))) {
-    return decorateChariot(buildCategoryModel('rydwan', ownerColor_), ownerColor_, COLOR_LACQUER, COLOR_LACQUER);
+    return buildRydwanShangBraz(ownerColor_);
   }
   if (n.includes('lucznik akadyjski') || n.includes('akadyjsk') || n.includes('akkad')) return buildAkkadianArcher(ownerColor_);
   // ENGLISH display-name aliases (battle now passes EN names in some paths) so a
@@ -1560,14 +1616,10 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   if (n.includes('germanic berserker')) return buildBerserkerZ3(ownerColor_);   // T8, jak wyzej
   if (n.includes('germanic warrior')) return buildGermanWarrior(ownerColor_);
   if (n.includes('mycenaean warrior')) return buildMycenaeanWarrior(ownerColor_);
-  if (n.includes('mycenaean chariot')) {
-    return decorateChariot(buildCategoryModel('rydwan', ownerColor_), ownerColor_, COLOR_BRONZE, COLOR_WOAD);
-  }
+  if (n.includes('mycenaean chariot')) return buildRydwanMykenskiBraz(ownerColor_);
   if (n.includes('sherden warrior')) return buildSherden(ownerColor_);
   if (n.includes('shang halberdier')) return buildShangHalberdier(ownerColor_);
-  if (n.includes('shang chariot')) {
-    return decorateChariot(buildCategoryModel('rydwan', ownerColor_), ownerColor_, COLOR_LACQUER, COLOR_LACQUER);
-  }
+  if (n.includes('shang chariot')) return buildRydwanShangBraz(ownerColor_);
   if (n.includes('akkadian archer')) return buildAkkadianArcher(ownerColor_);
   // ZULU -------------------------------------------------------------------
   if (n.includes('impi')) return buildImpi(ownerColor_);
@@ -1575,7 +1627,7 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   // SUMER ------------------------------------------------------------------
   if (n.includes('wlocznik sumeryjski') || n.includes('sumerian spearman')) return buildSumerianSpearman(ownerColor_);
   if (n.includes('lucznik sumeryjski') || n.includes('sumerian archer')) return buildSumerianArcher(ownerColor_);
-  if (n.includes('rydwan sumeryjski') || n.includes('sumerian chariot')) return buildSumerianChariot(ownerColor_);
+  if (n.includes('rydwan sumeryjski') || n.includes('sumerian chariot')) return buildRydwanSumeryjskiBraz(ownerColor_);
   // EGIPT ------------------------------------------------------------------
   if (n.includes('lucznik egipski') || n.includes('egyptian archer')) return buildEgyptianArcher(ownerColor_);
   // Łucznik nubijski (Brąz, Egipt, zastępuje Łucznika): dedykowany model
@@ -1583,7 +1635,7 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   // długi prosty łuk self-bow wyraźnie dłuższy niż egipski, skórzana przepaska.
   if (n.includes('lucznik nubijski') || n.includes('nubian archer')) return buildNubianArcherOpus5(ownerColor_);
   if (n.includes('wojownik z khopesh') || n.includes('khopesh warrior')) return buildKhopeshWarrior(ownerColor_);
-  if (n.includes('rydwan egipski') || n.includes('egyptian chariot')) return buildEgyptianChariot(ownerColor_);
+  if (n.includes('rydwan egipski') || n.includes('egyptian chariot')) return buildRydwanEgipskiBraz(ownerColor_);
   // INKA -------------------------------------------------------------------
   if (n.includes('oszczepnik') && (n.includes('estolic') || n.includes('estolic'))) return buildInkaJavelineer(ownerColor_);
   if (n.includes('javelineer') && n.includes('estolica')) return buildInkaJavelineer(ownerColor_);
@@ -1683,7 +1735,7 @@ function buildNamedUnit(n: string, ownerColor_: number): THREE.Group | null {
   if (n.includes('straznik bram') || n.includes('gatekeeper') || (n.includes('harap') && n.includes('straznik'))) return buildStraznikHarappy(ownerColor_);
   if (n.includes('piechota induska') || n.includes('indus infantry') || n.includes('indusk')) return buildPiechotaInduska(ownerColor_);
   if (n.includes('legion rzymski') || n.includes('roman legion')) return buildLegionRzymski(ownerColor_);
-  if (n.includes('gwardzista z champi') || n.includes('champi guard') || (n.includes('champi') && n.includes('gwardz'))) return buildGwardzistaChampi(ownerColor_);
+  if (n.includes('gwardzista z champi') || n.includes('champi guard') || (n.includes('champi') && n.includes('gwardz'))) return buildChampiBrazG8(ownerColor_);
   // RZYM KLASYCZNY — Legion (imperialny, rezerwa) → buildCategoryModel('legionista')
   // Bespoke alias żeby przyszła jednostka "Legion" z buildNamedUnit dostawała własny model.
   // Na razie delegujemy do kategorii legionista (lorica segmentata, rezerwa).
@@ -1795,15 +1847,14 @@ function buildMaceWarrior(ownerColor_: number): THREE.Group {
 
 // --- Inka: WOJOWNIK Z TOPOREM (Axe Warrior) ----------------------------------
 /**
- * Andyjski wojownik z brązowym toporem (tumi / T-kształt).
- * RÓŻNI SIĘ od Mace Warrior głównie bronią (topór zamiast maczugi)
- * i detalami stroju (mniej geometryczny wzór, inne nakrycie głowy).
- * Wyposażenie: prosta tunika, BRĄZOWY TOPÓR T-kształtny na drzewcu,
- * mała tarcza, pojedyncze pióro na głowie. ownerColor na tarczy/piórze.
+ * Andyjski wojownik z brązowym toporem: pleciony hełm z kitą, pikowany
+ * napierśnik na unku, płaszcz i mała prostokątna tarcza.
+ * ownerColor: kita, płaszcz, pas rąbka, pole tarczy.
+ * Model: braz-g8-inka.ts (R-WEB-GRAFIKA-BRAZ G8).
  */
 function buildAxeWarriorInka(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p2-inka.ts).
-  return newBuildAxeWarriorInka(ownerColor_);
+  // R-WEB-GRAFIKA-BRAZ G8: model avatara Roblox (braz-g8-inka.ts).
+  return buildTopornikBrazG8(ownerColor_);
 }
 
 // --- Grecja: HIEROS LOCHOS (Święty Zastęp / Sacred Band) -------------------
@@ -1957,8 +2008,8 @@ function buildHastati(ownerColor_: number): THREE.Group {
  * oval cowhide shield (black-and-white), minimal kit.  Reads instantly Zulu.
  */
 function buildImpi(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p57-wlocznie-machiny.ts).
-  return newBuildImpi(ownerColor_);
+  // R-WEB-GRAFIKA-BRAZ G8: model avatara Roblox (braz-g8-zulu.ts).
+  return buildImpiBrazG8(ownerColor_);
 }
 
 /**
@@ -1993,208 +2044,6 @@ function buildSumerianArcher(ownerColor_: number): THREE.Group {
   return buildSumerianArcherOpus5(ownerColor_);
 }
 
-/**
- * Rydwan sumeryjski — heavy early chariot: SOLID disc wheels (no spokes),
- * onager-pulled look (wide body), copper/fleece accents.  Reuses the chariot
- * group but re-skins disc wheels and adds fleece kaunakes to the driver.
- */
-function buildSumerianChariot(ownerColor_: number): THREE.Group {
-  const group = new THREE.Group();
-  const mats: THREE.Material[] = [];
-  const mat = makeMatFactory(mats);
-  const perGeo: THREE.BufferGeometry[] = [];
-
-  const mWood   = mat(0x6a5020,      0.05, 0.85);  // dark old wood
-  const mBronze = mat(COLOR_BRONZE,  0.42, 0.45);
-  const mBronzL = mat(COLOR_BRONZE_LT,0.50, 0.38);
-  const mOwner  = mat(ownerColor_,   0.10, 0.70);
-  const mHorse  = mat(0x7a5c30,      0.10, 0.80);  // muted dun = onager colour
-  const mMane   = mat(0x3a2c1a,      0.05, 0.85);
-  const mSkin   = mat(COLOR_SKIN,    0.05, 0.80);
-  const mCloth  = mat(COLOR_TEAL,    0.06, 0.80);  // Sumer teal driver
-  const mFleece = mat(0xd8c8a0,      0.04, 0.96);
-  const mDark   = mat(COLOR_TROUSERS,0.05, 0.85);
-
-  // SOLID disc wheels (no spokes) — the Sumerian hallmark.
-  const WHEEL_R = 0.090 * HEX_R;
-  const WHEEL_Y = WHEEL_R;
-  const AXLE_Y  = WHEEL_Y;
-  const CAR_FLOOR_Y = AXLE_Y + WHEEL_R * 0.30;
-
-  for (const [sx, sign] of [[0.190 * HEX_R, 1], [-0.190 * HEX_R, -1]] as [number,number][]) {
-    // Solid disc wheel.
-    const gW = new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, 0.030 * HEX_R, 14, 1);
-    perGeo.push(gW);
-    const mW = new THREE.Mesh(gW, mWood);
-    mW.rotation.z = Math.PI / 2;
-    mW.position.set(sx, WHEEL_Y, -0.005 * HEX_R);
-    group.add(mW);
-    // Bronze rim.
-    const gRim = new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, 0.036 * HEX_R, 14, 1, true);
-    perGeo.push(gRim);
-    const mRim = new THREE.Mesh(gRim, mBronze);
-    mRim.rotation.z = Math.PI / 2;
-    mRim.position.set(sx, WHEEL_Y, -0.005 * HEX_R);
-    group.add(mRim);
-    // Hub cap centre disc (solid wheel detail).
-    const gHub = new THREE.CylinderGeometry(0.025 * HEX_R, 0.025 * HEX_R, 0.040 * HEX_R, 8, 1);
-    perGeo.push(gHub);
-    const mHub = new THREE.Mesh(gHub, mBronzL);
-    mHub.rotation.z = Math.PI / 2;
-    mHub.position.set(sx + sign * 0.012 * HEX_R, WHEEL_Y, -0.005 * HEX_R);
-    group.add(mHub);
-  }
-
-  // Axle.
-  const gAxle = new THREE.BoxGeometry(0.40 * HEX_R, 0.020 * HEX_R, 0.020 * HEX_R);
-  perGeo.push(gAxle);
-  const mAxle = new THREE.Mesh(gAxle, mBronze);
-  mAxle.position.set(0, AXLE_Y, -0.005 * HEX_R);
-  group.add(mAxle);
-
-  // Heavier car body (wider, deeper box).
-  const gFloor = new THREE.BoxGeometry(0.30 * HEX_R, 0.022 * HEX_R, 0.28 * HEX_R);
-  perGeo.push(gFloor);
-  const mFloor = new THREE.Mesh(gFloor, mWood);
-  mFloor.position.set(0, CAR_FLOOR_Y, 0.07 * HEX_R);
-  group.add(mFloor);
-  // Front wall (owner colour).
-  const gFW = new THREE.BoxGeometry(0.30 * HEX_R, 0.12 * HEX_R, 0.022 * HEX_R);
-  perGeo.push(gFW);
-  const mFW = new THREE.Mesh(gFW, mOwner);
-  mFW.position.set(0, CAR_FLOOR_Y + 0.06 * HEX_R, -0.055 * HEX_R);
-  group.add(mFW);
-  // Side walls.
-  for (const sx of [0.140 * HEX_R, -0.140 * HEX_R]) {
-    const gSide = new THREE.BoxGeometry(0.022 * HEX_R, 0.10 * HEX_R, 0.28 * HEX_R);
-    perGeo.push(gSide);
-    const mSide = new THREE.Mesh(gSide, mWood);
-    mSide.position.set(sx, CAR_FLOOR_Y + 0.05 * HEX_R, 0.07 * HEX_R);
-    group.add(mSide);
-  }
-  // Bronze top trim on front wall.
-  const gTrim = new THREE.BoxGeometry(0.32 * HEX_R, 0.018 * HEX_R, 0.024 * HEX_R);
-  perGeo.push(gTrim);
-  const mTrim = new THREE.Mesh(gTrim, mBronze);
-  mTrim.position.set(0, CAR_FLOOR_Y + 0.118 * HEX_R, -0.055 * HEX_R);
-  group.add(mTrim);
-
-  // Draw pole + yoke.
-  const POLE_Z_START = -0.066 * HEX_R;
-  const POLE_Z_END   = -0.32  * HEX_R;
-  const POLE_LEN = Math.abs(POLE_Z_END - POLE_Z_START);
-  const gPole = new THREE.BoxGeometry(0.022 * HEX_R, 0.022 * HEX_R, POLE_LEN);
-  perGeo.push(gPole);
-  const mPole = new THREE.Mesh(gPole, mWood);
-  mPole.position.set(0, CAR_FLOOR_Y, (POLE_Z_START + POLE_Z_END) * 0.5);
-  group.add(mPole);
-  const gYoke = new THREE.BoxGeometry(0.28 * HEX_R, 0.022 * HEX_R, 0.022 * HEX_R);
-  perGeo.push(gYoke);
-  const mYoke = new THREE.Mesh(gYoke, mBronze);
-  mYoke.position.set(0, CAR_FLOOR_Y, POLE_Z_END);
-  group.add(mYoke);
-
-  // TWO onagers (horses with dun colouring) — same buildHorse helper.
-  const HORSE_Z = POLE_Z_END - 0.08 * HEX_R;
-  for (const hx of [0.10 * HEX_R, -0.10 * HEX_R]) {
-    buildHorse(group, mat, mHorse, mMane, mDark, hx, HORSE_Z);
-  }
-
-  // Driver (scaled down, teal + fleece fringe, conical helm).
-  const DRV_SCALE  = 0.82;
-  const DRV_LEG_H  = AV_LEG_H  * DRV_SCALE;
-  const DRV_TRS_H  = AV_TORSO_H * DRV_SCALE;
-  const DRV_TRS_W  = AV_TORSO_W * DRV_SCALE;
-  const DRV_TRS_D  = AV_TORSO_D * DRV_SCALE;
-  const DRV_ARM_W  = AV_ARM_W  * DRV_SCALE;
-  const DRV_ARM_H  = AV_ARM_H  * DRV_SCALE;
-  const DRV_ARM_D  = AV_ARM_D  * DRV_SCALE;
-  const DRV_HEAD_S = AV_HEAD_S * DRV_SCALE;
-  const DRV_ARM_OX = DRV_TRS_W * 0.5 + DRV_ARM_W * 0.5 + 0.002 * HEX_R;
-  const DRV_BASE   = CAR_FLOOR_Y + 0.008 * HEX_R;
-  const DRV_LEG_CTR  = DRV_BASE + DRV_LEG_H * 0.5;
-  const DRV_TRS_BOT  = DRV_BASE + DRV_LEG_H;
-  const DRV_TRS_CTR  = DRV_TRS_BOT + DRV_TRS_H * 0.5;
-  const DRV_TRS_TOP  = DRV_TRS_BOT + DRV_TRS_H;
-  const DRV_ARM_CTR  = DRV_TRS_BOT + DRV_TRS_H * 0.55;
-  const DRV_HEAD_CTR = DRV_TRS_TOP + AV_NECK_H * DRV_SCALE + DRV_HEAD_S * 0.5;
-
-  const driverGroup = new THREE.Group();
-  driverGroup.rotation.y = Math.PI;
-  group.add(driverGroup);
-
-  const gDLL = new THREE.BoxGeometry(AV_LEG_W * DRV_SCALE, DRV_LEG_H, AV_LEG_W * DRV_SCALE);
-  perGeo.push(gDLL);
-  const mDLL = new THREE.Mesh(gDLL, mDark);
-  mDLL.position.set(-(AV_LEG_SEP + AV_LEG_W * DRV_SCALE * 0.5), DRV_LEG_CTR, 0.03 * HEX_R);
-  driverGroup.add(mDLL);
-  const gDLR = new THREE.BoxGeometry(AV_LEG_W * DRV_SCALE, DRV_LEG_H, AV_LEG_W * DRV_SCALE);
-  perGeo.push(gDLR);
-  const mDLR = new THREE.Mesh(gDLR, mDark);
-  mDLR.position.set( (AV_LEG_SEP + AV_LEG_W * DRV_SCALE * 0.5), DRV_LEG_CTR, 0.03 * HEX_R);
-  driverGroup.add(mDLR);
-
-  const gDTrs = new THREE.BoxGeometry(DRV_TRS_W, DRV_TRS_H, DRV_TRS_D);
-  perGeo.push(gDTrs);
-  const mDTrs = new THREE.Mesh(gDTrs, mCloth);
-  mDTrs.position.set(0, DRV_TRS_CTR, 0.03 * HEX_R);
-  driverGroup.add(mDTrs);
-  // Fleece hem below torso.
-  const gFleeceH = new THREE.BoxGeometry(DRV_TRS_W * 1.08, 0.026 * HEX_R, DRV_TRS_D * 1.05);
-  perGeo.push(gFleeceH);
-  const mFleeceH = new THREE.Mesh(gFleeceH, mFleece);
-  mFleeceH.position.set(0, DRV_TRS_BOT - 0.014 * HEX_R, 0.03 * HEX_R);
-  driverGroup.add(mFleeceH);
-  // Owner sash.
-  const gDSash = new THREE.BoxGeometry(DRV_TRS_W * 0.85, DRV_TRS_H * 0.28, 0.012 * HEX_R);
-  perGeo.push(gDSash);
-  const mDSash = new THREE.Mesh(gDSash, mOwner);
-  mDSash.position.set(0, DRV_TRS_CTR, 0.03 * HEX_R + DRV_TRS_D * 0.5 + 0.002 * HEX_R);
-  driverGroup.add(mDSash);
-
-  for (const sx of [-1, 1]) {
-    const gArm = new THREE.BoxGeometry(DRV_ARM_W, DRV_ARM_H, DRV_ARM_D);
-    perGeo.push(gArm);
-    const mArm = new THREE.Mesh(gArm, mCloth);
-    mArm.position.set(sx * DRV_ARM_OX, DRV_ARM_CTR, 0.03 * HEX_R);
-    driverGroup.add(mArm);
-  }
-
-  const gDHead = new THREE.BoxGeometry(DRV_HEAD_S, DRV_HEAD_S, DRV_HEAD_S);
-  perGeo.push(gDHead);
-  const mDHead = new THREE.Mesh(gDHead, mSkin);
-  mDHead.position.set(0, DRV_HEAD_CTR, 0.03 * HEX_R);
-  driverGroup.add(mDHead);
-  // Eyes.
-  const dEyeZ = DRV_HEAD_S * 0.5 + 0.002 * HEX_R;
-  for (const [ex, ey] of [[-0.024, 0.008], [0.024, 0.008]] as [number,number][]) {
-    const gE = new THREE.BoxGeometry(0.015 * HEX_R, 0.011 * HEX_R, 0.008 * HEX_R);
-    perGeo.push(gE);
-    const mE = new THREE.Mesh(gE, mat(COLOR_DARK_EYE, 0.02, 0.95));
-    mE.position.set(ex * HEX_R, DRV_HEAD_CTR + ey * HEX_R, 0.03 * HEX_R + dEyeZ);
-    driverGroup.add(mE);
-  }
-  // Conical copper helm on driver.
-  const gHelm = new THREE.CylinderGeometry(0.020 * HEX_R * DRV_SCALE, 0.072 * HEX_R * DRV_SCALE, 0.085 * HEX_R * DRV_SCALE, 8, 1);
-  perGeo.push(gHelm);
-  const mHelm = new THREE.Mesh(gHelm, mBronze);
-  mHelm.position.set(0, DRV_HEAD_CTR + DRV_HEAD_S * 0.52, 0.03 * HEX_R);
-  driverGroup.add(mHelm);
-
-  // Reins.
-  const gRein = new THREE.BoxGeometry(0.12 * HEX_R, 0.008 * HEX_R, 0.008 * HEX_R);
-  perGeo.push(gRein);
-  const mRein = new THREE.Mesh(gRein, mDark);
-  mRein.rotation.y = Math.PI * 0.5;
-  mRein.position.set(0, DRV_ARM_CTR, 0.03 * HEX_R - DRV_TRS_D * 0.5 - 0.06 * HEX_R);
-  driverGroup.add(mRein);
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = perGeo;
-  group.rotation.y = Math.PI;
-  return group;
-}
-
 // --- EGIPT SPECIALS --------------------------------------------------------
 
 /**
@@ -2217,67 +2066,6 @@ function buildKhopeshWarrior(ownerColor_: number): THREE.Group {
   return buildKhopeshBrazG5(ownerColor_);
 }
 
-/**
- * Rydwan egipski — light 2-horse chariot with ARCHER on board (bow raised),
- * white linen + blue-striped nemes on driver, gold accents.
- */
-function buildEgyptianChariot(ownerColor_: number): THREE.Group {
-  // Start from the generic chariot but override driver appearance.
-  const group = buildCategoryModel('rydwan', ownerColor_);
-  const mats = group.userData['mats'] as THREE.Material[];
-  const perGeo = (group.userData['perTokenGeos'] as THREE.BufferGeometry[]) ?? [];
-  const mat = makeMatFactory(mats);
-
-  // Add a composite bow on the front-right of the car (Egyptian archer carry).
-  const mWood   = mat(0x6e4a24,    0.05, 0.82);
-  const mString = mat(0xe8e0cc,    0.02, 0.95);
-  const mGold   = mat(COLOR_GOLD,  0.55, 0.38);
-  const mBlue   = mat(COLOR_WOAD,  0.05, 0.75);
-
-  // Car was built near Z=0, floor at ~WHEEL_R + WHEEL_R*0.3 above ground.
-  // We'll place a bow held upright on the right side of the car.
-  const WHEEL_R   = 0.085 * HEX_R;
-  const WHEEL_Y   = WHEEL_R;
-  const CAR_FLOOR_Y = WHEEL_Y + WHEEL_R * 0.30;
-
-  const BOW_X = 0.10 * HEX_R;
-  const BOW_Y_CTR = CAR_FLOOR_Y + 0.25 * HEX_R;
-
-  const bowSegs: [number, number, number][] = [
-    [0.18, 0.0, 0.0], [0.14, 0.10, 0.30], [0.14, -0.10, 0.30],
-  ];
-  for (const [h, dy, rot] of bowSegs) {
-    const gSeg = new THREE.BoxGeometry(0.015 * HEX_R, h * HEX_R, 0.015 * HEX_R);
-    perGeo.push(gSeg);
-    const mSeg = new THREE.Mesh(gSeg, mWood);
-    mSeg.rotation.x = rot;
-    mSeg.position.set(BOW_X, BOW_Y_CTR + dy * HEX_R, 0.06 * HEX_R);
-    group.add(mSeg);
-  }
-  const gBStr = new THREE.BoxGeometry(0.005 * HEX_R, 0.36 * HEX_R, 0.005 * HEX_R);
-  perGeo.push(gBStr);
-  const mBStr = new THREE.Mesh(gBStr, mString);
-  mBStr.position.set(BOW_X + 0.015 * HEX_R, BOW_Y_CTR, 0.08 * HEX_R);
-  group.add(mBStr);
-
-  // Gold trim strip on front wall (Egyptian gilt).
-  const gGoldTrim = new THREE.BoxGeometry(0.30 * HEX_R, 0.014 * HEX_R, 0.024 * HEX_R);
-  perGeo.push(gGoldTrim);
-  const mGoldTrimM = new THREE.Mesh(gGoldTrim, mGold);
-  mGoldTrimM.position.set(0, CAR_FLOOR_Y + 0.115 * HEX_R, -0.050 * HEX_R);
-  group.add(mGoldTrimM);
-
-  // Blue stripe on car front panel (over the ownerColor front wall).
-  const gBlueStripe = new THREE.BoxGeometry(0.28 * HEX_R, 0.016 * HEX_R, 0.022 * HEX_R);
-  perGeo.push(gBlueStripe);
-  const mBlueStripe = new THREE.Mesh(gBlueStripe, mBlue);
-  mBlueStripe.position.set(0, CAR_FLOOR_Y + 0.068 * HEX_R, -0.050 * HEX_R);
-  group.add(mBlueStripe);
-
-  group.userData['perTokenGeos'] = perGeo;
-  return group;
-}
-
 // --- INKA SPECIALS ---------------------------------------------------------
 
 /**
@@ -2294,8 +2082,8 @@ function buildInkaJavelineer(ownerColor_: number): THREE.Group {
  * ear ornaments, red headband.  Distinctly Inca vs generic ochre slinger.
  */
 function buildInkaSlinger(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p2-inka.ts).
-  return newBuildInkaSlinger(ownerColor_);
+  // R-WEB-GRAFIKA-BRAZ G8: model avatara Roblox (braz-g8-inka.ts).
+  return buildHuaracocBrazG8(ownerColor_);
 }
 
 // --- CHINY SPECIALS --------------------------------------------------------
@@ -3487,7 +3275,7 @@ function buildCatapult(ownerColor_: number): THREE.Group {
  * Front +Z.
  */
 function buildSiegeTower(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p57-wlocznie-machiny.ts).
+  // R-WEB-GRAFIKA-BRAZ-20261230-G9: model klockowy (braz-g9-wieza.ts).
   return newBuildSiegeTower(ownerColor_);
 }
 
@@ -4542,10 +4330,8 @@ function buildCategoryModel(category: string, ownerColor_: number): THREE.Group 
 
     // -----------------------------------------------------------------------
     case 'galera': {
-      // GRAFIKA-JEDNOSTKI 2b: deleguje do bespoke modelu (galera-model.ts) —
-      // oko apotropaiczne, trójzębny taran, żagiel z emblematem gracza, 8
-      // wioseł/burta, 2 marynarzy, aplustre. Stary token (hull/mast/oars
-      // ad-hoc powyżej) zastąpiony 1:1 (interfejs HULL_Y/dziób na -Z bez zmian).
+      // R-WEB-GRAFIKA-BRAZ-20261230-G9: model klockowy (braz-g9-galera.ts) —
+      // długa łódź wiosłowa z załogą; dziób na +Z (zwrot zakładany przez widok bitwy).
       return newBuildGalera(ownerColor_);
     }
 
@@ -4808,403 +4594,21 @@ function buildHuBenWei(ownerColor_: number): THREE.Group {
 
 // --- uThulwana (Zulu, White Shields / Białe Tarcze) -----------------------
 /**
- * Elitarny pułk uThulwana — bardziej ozdobny niż zwykły wojownik Zulu:
- *  • DUŻA BIAŁA owalna tarcza isihlangu (większa niż standardowa Nguni)
- *  • IKLWA (krótka, szeroka, kłująca) + KNOBKERRIE (maczuga knotted) u pasa
- *  • opaska z futra (isigqoko) + PIÓRO ŻURAWIA (nkwe) na głowie
- *  • ozdoby z KROWICH OGONÓW na ramionach i nogach (biało-brązowe tufty)
- *  • ownerColor na bandolierze + uchwycie knobkerrie
+ * Elitarny pułk uThulwana: isicoco, pióro żurawia, biała wielka tarcza, białe ogony,
+ * sztandar w barwie gracza. Model: braz-g8-zulu.ts (R-WEB-GRAFIKA-BRAZ G8).
  */
 function buildUThulwana(ownerColor_: number): THREE.Group {
-  // NAPRAWA 2026-08-06: drugim argumentem buildBaseAvatar jest kolor TKANINY,
-  // którą kryte są tors, ramiona i szyja. Podanie COLOR_HIDE_RED ubierało
-  // Zulusa w czerwoną tunikę z długimi rękawami — a uThulwana walczyli z GOŁYM
-  // torsem (zbroi nie nosili wcale). Kolor skóry daje nagi tors; przepaskę
-  // biodrową (ochra) dokłada getGeoLoincloth niżej.
-  const { group, mats } = buildBaseAvatar(COLOR_SKIN_DARK, COLOR_SKIN_DARK, ownerColor_);
-  const mat = makeMatFactory(mats);
-  const mOchre  = mat(COLOR_HIDE_RED,  0.06, 0.84);
-  const mWhite  = mat(COLOR_PAINT_WHT, 0.03, 0.94);
-  const mBlack  = mat(0x1e1610,        0.05, 0.86);
-  const mFur    = mat(COLOR_FUR,       0.08, 0.82);
-  const mWood   = mat(0x7a5030,        0.05, 0.85);
-  const mOwner  = mat(ownerColor_,     0.12, 0.66);
-  const perGeo: THREE.BufferGeometry[] = [];
-
-  // Lędźwiowy (ochre) + ownerColor bandolier skośny przez pierś
-  const mLoin = new THREE.Mesh(getGeoLoincloth(), mOchre);
-  mLoin.position.set(0, AV_Y_TORSO_BOT + 0.02 * HEX_R, 0);
-  group.add(mLoin);
-  const gBand = new THREE.BoxGeometry(0.030 * HEX_R, 0.260 * HEX_R, 0.012 * HEX_R);
-  perGeo.push(gBand);
-  const mBandM = new THREE.Mesh(gBand, mOwner);
-  mBandM.rotation.z = 0.65;
-  mBandM.position.set(0, AV_Y_TORSO_CTR, AV_TORSO_D * 0.5 + 0.007 * HEX_R);
-  group.add(mBandM);
-
-  // OZDOBY Z KROWICH OGONÓW — białe tufty na ramionach i kostkach
-  for (const sx of [-AV_ARM_OFFSET_X, AV_ARM_OFFSET_X]) {
-    // ramię — biały tuft
-    const gT = new THREE.BoxGeometry(AV_ARM_W * 1.4, 0.052 * HEX_R, AV_ARM_D * 1.4);
-    perGeo.push(gT);
-    const mT = new THREE.Mesh(gT, mWhite);
-    mT.position.set(sx, AV_Y_ARM_CTR - AV_ARM_H * 0.5 + 0.06 * HEX_R, 0);
-    group.add(mT);
-    // drugi tuft nad pierwszym
-    const gT2 = new THREE.BoxGeometry(AV_ARM_W * 1.2, 0.040 * HEX_R, AV_ARM_D * 1.2);
-    perGeo.push(gT2);
-    const mT2 = new THREE.Mesh(gT2, mFur);
-    mT2.position.set(sx, AV_Y_ARM_CTR - AV_ARM_H * 0.5 + 0.11 * HEX_R, 0);
-    group.add(mT2);
-  }
-  // kostki — tufty z ogonów
-  for (const lx of [-AV_LEG_SEP - AV_LEG_W * 0.5, AV_LEG_SEP + AV_LEG_W * 0.5]) {
-    const gA = new THREE.BoxGeometry(AV_LEG_W * 1.3, 0.046 * HEX_R, AV_LEG_W * 1.3);
-    perGeo.push(gA);
-    const mA = new THREE.Mesh(gA, mWhite);
-    mA.position.set(lx, AV_Y_LEG_BOT + 0.06 * HEX_R, 0);
-    group.add(mA);
-  }
-
-  // OPASKA FUTRA (isicoco) + PIÓRO ŻURAWIA na głowie
-  // NAPRAWA 2026-08-06 — „PŁYTA NA GŁOWIE". Opaska leżała NAD czubkiem głowy
-  // (0.152 × 0.152 przy głowie 0.13 i grubości 0.032). Kamera gry stoi pod 52°,
-  // więc patrzy na GÓRNĄ ścianę takiej płyty: pozioma płytka o głębokości g
-  // rzutuje się na ekran jako dodatkowe g·cos(52°) ≈ 0.6·g „wysokości".
-  // Płyta 0.152 dawała więc ~0.09 pozornej wysokości ponad swoje 0.032 i
-  // czytała się jako KLOCEK zamiast opaski (to samo psuło hełm Sumeru, koronę
-  // Inków i rondo Hu Ben Wei).
-  // Lekarstwo: obręcz WSUNIĘTA w głowę — jej góra (0.560) jest niżej niż czubek
-  // głowy (0.580), więc z góry widać skórę/włosy, a opaska pokazuje się tylko
-  // jako obwódka na bokach czaszki. Dokładnie tak nosi się isicoco.
-  // Kolor: CZARNY, nie futrzany brąz — COLOR_FUR jest prawie tym samym brązem
-  // co COLOR_SKIN_DARK, więc opaska zlewała się z głową w jedną bryłę.
-  // Kolor: CZARNY, nie futrzany brąz — COLOR_FUR jest prawie tym samym brązem
-  // co COLOR_SKIN_DARK, więc opaska zlewała się z głową w jedną bryłę.
-  // Wysokość: dolna krawędź (0.545) MUSI być powyżej linii oczu (0.525),
-  // inaczej obręcz nasuwa się na twarz — a jej górna (0.573) poniżej czubka
-  // głowy (0.580), żeby nie tworzyć „płyty" oglądanej z góry pod 52°.
-  const gHat = new THREE.BoxGeometry(0.150 * HEX_R, 0.028 * HEX_R, 0.150 * HEX_R);
-  perGeo.push(gHat);
-  const mHat = new THREE.Mesh(gHat, mBlack);
-  mHat.position.set(0, AV_Y_HEAD_CTR + 0.044 * HEX_R, 0);
-  group.add(mHat);
-  // Futrzany akcent isicoco na czubku (amashoba) — wąski, nie cała czapa.
-  const gHatB = new THREE.BoxGeometry(0.104 * HEX_R, 0.016 * HEX_R, 0.104 * HEX_R);
-  perGeo.push(gHatB);
-  const mHatB = new THREE.Mesh(gHatB, mFur);
-  mHatB.position.set(0, AV_Y_HEAD_TOP + 0.004 * HEX_R, 0);
-  group.add(mHatB);
-  // Pióro żurawia (nkwe) — wąskie, białe, lekko skośne ku tyłowi
-  // NAPRAWA 2026-08-06 (D3 z recenzji Evaluatora): pióro 0.190 × HEX_R plus
-  // czubek na AV_Y_HEAD_TOP + 0.205 wynosiły całą sylwetkę na 0.8057 × HEX_R,
-  // przy rodzinie super-jednostek Brązu w paśmie 0.7504 (Inka) … 0.7832
-  // (Gwardia Sumeru) — uThulwana była o ~0.05 × HEX_R wyższa od najwyższej
-  // siostry i o 0.055 od Medżaja, przez co na mapie czytała się jako jednostka
-  // z innej skali. Pióro skrócone o 0.060 (0.190 → 0.130), ale zakotwiczone
-  // DOŁEM w tym samym miejscu (0.6047), więc pióropusz nadal wychodzi wyraźnie
-  // ponad opaskę isicoco i zostaje cechą rozpoznawczą; skraca się tylko część
-  // stercząca w pustkę. Wysokość spada do 0.7757 × HEX_R (≤ 0.78).
-  const gPFeat = new THREE.BoxGeometry(0.016 * HEX_R, 0.130 * HEX_R, 0.010 * HEX_R);
-  perGeo.push(gPFeat);
-  const mPFeat = new THREE.Mesh(gPFeat, mWhite);
-  mPFeat.rotation.z = 0.12;
-  mPFeat.position.set(0.008 * HEX_R, AV_Y_HEAD_TOP + 0.090 * HEX_R, -0.018 * HEX_R);
-  group.add(mPFeat);
-  // Czarny czubek pióra
-  const gPTip = new THREE.BoxGeometry(0.014 * HEX_R, 0.040 * HEX_R, 0.008 * HEX_R);
-  perGeo.push(gPTip);
-  const mPTip = new THREE.Mesh(gPTip, mBlack);
-  mPTip.rotation.z = 0.12;
-  mPTip.position.set(0.010 * HEX_R, AV_Y_HEAD_TOP + 0.175 * HEX_R, -0.018 * HEX_R);
-  group.add(mPTip);
-
-  // IKLWA — krótka kłująca włócznia (prawa ręka)
-  const SP_X = AV_ARM_OFFSET_X + AV_ARM_W * 0.5 + 0.014 * HEX_R;
-  const gShaft = new THREE.BoxGeometry(0.018 * HEX_R, 0.30 * HEX_R, 0.018 * HEX_R);
-  perGeo.push(gShaft);
-  const mShaft = new THREE.Mesh(gShaft, mWood);
-  mShaft.position.set(SP_X, AV_Y_TORSO_CTR + 0.02 * HEX_R, 0.01 * HEX_R);
-  group.add(mShaft);
-  const gBlade = new THREE.BoxGeometry(0.042 * HEX_R, 0.115 * HEX_R, 0.014 * HEX_R);
-  perGeo.push(gBlade);
-  const mBlade = new THREE.Mesh(gBlade, mat(COLOR_STEEL, 0.50, 0.40));
-  mBlade.position.set(SP_X, AV_Y_TORSO_CTR + 0.02 * HEX_R + 0.152 * HEX_R + 0.058 * HEX_R, 0.01 * HEX_R);
-  group.add(mBlade);
-
-  // KNOBKERRIE (maczuga knotted) u pasa — lewa strona biodra
-  const KX = -(AV_ARM_OFFSET_X * 0.5);
-  const gKS = new THREE.BoxGeometry(0.014 * HEX_R, 0.120 * HEX_R, 0.014 * HEX_R);
-  perGeo.push(gKS);
-  const mKS = new THREE.Mesh(gKS, mWood);
-  mKS.rotation.z = 0.30;
-  mKS.position.set(KX, AV_Y_TORSO_BOT + 0.06 * HEX_R, 0.012 * HEX_R);
-  group.add(mKS);
-  const gKnob = new THREE.SphereGeometry(0.022 * HEX_R, 8, 6);
-  perGeo.push(gKnob);
-  const mKnob = new THREE.Mesh(gKnob, mOwner);
-  mKnob.position.set(KX + 0.016 * HEX_R, AV_Y_TORSO_BOT + 0.12 * HEX_R, 0.014 * HEX_R);
-  group.add(mKnob);
-
-  // DUŻA BIAŁA OWALNA TARCZA isihlangu — znak pułku „Białe Tarcze"
-  // NAPRAWA 2026-08-06 — DWA BŁĘDY NARAZ:
-  //  (1) ORIENTACJA: `rotation.z = π/2` kładło oś walca na światowy X, więc lico
-  //      tarczy patrzyło w bok i kamera gry (azymut 0, elewacja 52°) widziała ją
-  //      DOKŁADNIE KRAWĘDZIĄ — z sylwetki wystawał biały pasek grubości 0.027
-  //      i największy atrybut jednostki (tarcza w nazwie!) był niewidoczny.
-  //      Poprawnie jest `rotation.x = π/2`, jak w jednostki-p6-super.ts.
-  //  (2) SKALA W ZŁYCH OSIACH: scale (1.0, 1.50, 2.30) przy tamtej rotacji dawało
-  //      tarczę o wysokości 0.16 i GŁĘBOKOŚCI 0.37 — czyli placek wystający do
-  //      przodu i do tyłu. Dlatego czarne plamy (dy = ±0.095) i drewniany
-  //      grzbiet (0.32 wysokości) wisiały POZA tarczą wysoką na 0.16.
-  //      Po rotacji X skala mapuje się X → szerokość, Z → wysokość, Y → grubość,
-  //      więc tarcza ma teraz 0.185 × 0.336 i plamy oraz grzbiet leżą NA niej.
-  const SH_X = -(AV_ARM_OFFSET_X + AV_ARM_W * 0.5 + 0.022 * HEX_R);
-  const SH_Y = AV_Y_TORSO_CTR + 0.02 * HEX_R;
-  const SH_Z = 0.048 * HEX_R;                      // przed przedramieniem
-  const mShield = new THREE.Mesh(getGeoOvalShield(), mWhite);
-  mShield.rotation.x = Math.PI / 2;
-  mShield.scale.set(1.16, 1.20, 2.10);   // 0.185 szer. × 0.336 wys. × 0.022 grub.
-  mShield.position.set(SH_X, SH_Y, SH_Z);
-  group.add(mShield);
-  // Czarne plamy na skórze (wzór plemienny uThulwana)
-  for (const dy of [0.095, 0.0, -0.095]) {
-    const gPatch = new THREE.BoxGeometry(0.030 * HEX_R, 0.070 * HEX_R, 0.016 * HEX_R);
-    perGeo.push(gPatch);
-    const mPatch = new THREE.Mesh(gPatch, mBlack);
-    mPatch.position.set(SH_X - 0.036 * HEX_R, SH_Y + dy * HEX_R, SH_Z + 0.010 * HEX_R);
-    group.add(mPatch);
-  }
-  // Drewniany kij (spine) tarczy — pionowo przez środek lica
-  const gSpine = new THREE.BoxGeometry(0.018 * HEX_R, 0.320 * HEX_R, 0.016 * HEX_R);
-  perGeo.push(gSpine);
-  const mSpine = new THREE.Mesh(gSpine, mWood);
-  mSpine.position.set(SH_X + 0.012 * HEX_R, SH_Y, SH_Z + 0.010 * HEX_R);
-  group.add(mSpine);
-
-  addSuperBanner(group, mat(0x6b4a26, 0.10, 0.70), mOwner, mWhite, perGeo);
-  addBoots(group, mat(COLOR_SKIN_DARK, 0.05, 0.85));
-  addHands(group, mat(COLOR_SKIN_DARK, 0.05, 0.85));
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = perGeo;
-  return group;
+  return buildUThulwanaBrazG8(ownerColor_);
 }
 
 // --- Inkaski Royal Guard (Królewska Gwardia Inkaów) -----------------------
 /**
- * Królewska gwardia inkaskiego Sapa Inki — BOGATSZY niż buildMaceWarrior (Chaska):
- *  • PIÓROPUSZ-KORONA (kolorowe tropikalne pióra + złote elementy)
- *  • ZŁOTY DYSK SŁOŃCA (Punchao) na piersi
- *  • PIKOWANY PANCERZ z ZŁOTYMI PŁYTKAMI (ichcahuipilli ze złotem)
- *  • MACZUGA z gwiaździstą głowicą ZŁOTĄ (zamiast kamiennej jak w buildMaceWarrior)
- *  • TUMI (ofiarny nóż półksiężycowy) u pasa jako atrybut królewski
- *  • prostokątna tarcza z GEOMETRYCZNYM WZOREM (tokapu) — ownerColor
- *  • złoto i ownerColor dominują
+ * Królewska Gwardia: złota korona z wachlarzem piór, wielkie orejones, złoty pektorał,
+ * długi płaszcz w barwie gracza, halabarda i wysoka tarcza z tocapu.
+ * Model: braz-g8-inka.ts (R-WEB-GRAFIKA-BRAZ G8).
  */
 function buildInkaRoyalGuard(ownerColor_: number): THREE.Group {
-  const { group, mats } = buildBaseAvatar(COLOR_SKIN_DARK, COLOR_OCHRE, ownerColor_);
-  const mat = makeMatFactory(mats);
-  const mOchre  = mat(COLOR_OCHRE,     0.06, 0.80);
-  const mGold   = mat(COLOR_GOLD_BR,   0.62, 0.28);   // złoto jaśniejsze
-  const mRed    = mat(COLOR_RED_VIV,   0.06, 0.78);
-  const mTeal   = mat(COLOR_TEAL,      0.06, 0.78);
-  const mGreen  = mat(COLOR_FOREST,    0.06, 0.78);
-  const mFeath  = mat(COLOR_FEATHER,   0.03, 0.92);
-  const mOwner  = mat(ownerColor_,     0.16, 0.62);
-  const mWood   = mat(0x6b4a26,        0.05, 0.85);
-  const mSteel  = mat(COLOR_STEEL,     0.50, 0.40);
-  const perGeo: THREE.BufferGeometry[] = [];
-
-  // PIKOWANY PANCERZ (ichcahuipilli) — ochre z poziomymi pasami
-  // NAPRAWA 2026-08-06 — WSZYSTKO NA ZŁOTO. Ochrowy pancerz + 3 złote pasy +
-  // złote naramienniki + złoty rąbek + złoty dysk + złota korona dawały bryłę
-  // w jednym, jednolitym złocie: z kąta gry 52° jednostka czytała się jako
-  // ZŁOTY KLOCEK bez żadnego detalu. Andyjskie tkaniny to mocne kontrasty
-  // (czerwień + ochra + złoto), więc środkowy pas idzie na czerwień tkaniny —
-  // złoto zostaje AKCENTEM, a nie tłem.
-  const mTunic = new THREE.Mesh(getGeoCuirassBox(), mOchre);
-  mTunic.scale.set(1.02, 1.04, 1.02);
-  mTunic.position.set(0, AV_Y_TORSO_CTR, 0);
-  group.add(mTunic);
-  for (const [dy, mBand] of [[0.07, mGold], [0.0, mRed], [-0.07, mGold]] as const) {
-    const gGP = new THREE.BoxGeometry(0.190 * HEX_R, 0.020 * HEX_R, 0.135 * HEX_R);
-    perGeo.push(gGP);
-    const mGP = new THREE.Mesh(gGP, mBand);
-    mGP.position.set(0, AV_Y_TORSO_CTR + dy * HEX_R, 0.003 * HEX_R);
-    group.add(mGP);
-  }
-  // Krawędź złota na ramionach
-  for (const sx of [-1, 1]) {
-    const sp = new THREE.Mesh(getGeoShoulderPad(), mGold);
-    sp.position.set(sx * (AV_ARM_OFFSET_X - 0.005 * HEX_R), AV_Y_TORSO_TOP - 0.015 * HEX_R, 0);
-    group.add(sp);
-  }
-
-  // ZŁOTY DYSK SŁOŃCA (Punchao) na piersi — na CIEMNOCZERWONYM polu, żeby
-  // złoto miało się od czego odciąć (dawniej złoto na złocie = plama).
-  // UWAGA NA GŁĘBOKOŚĆ: złote pasy pancerza wyżej mają BoxGeometry o głębokości
-  // 0.135 (opasują kirys), więc ich przednia ściana sięga z = 0.0705 — dysk i
-  // czerwone pole muszą być PRZED tą płaszczyzną, inaczej pasy je zasłaniają.
-  const PUN_Z = AV_TORSO_D * 0.5 + 0.026 * HEX_R;   // 0.076
-  const PUN_Y = AV_Y_TORSO_CTR + 0.060 * HEX_R;
-  const gPanel = new THREE.BoxGeometry(0.150 * HEX_R, 0.120 * HEX_R, 0.010 * HEX_R);
-  perGeo.push(gPanel);
-  const mPanel = new THREE.Mesh(gPanel, mRed);
-  mPanel.position.set(0, PUN_Y, PUN_Z);
-  group.add(mPanel);
-  const gDisc = new THREE.CylinderGeometry(0.044 * HEX_R, 0.044 * HEX_R, 0.014 * HEX_R, 14, 1);
-  perGeo.push(gDisc);
-  const mDisc = new THREE.Mesh(gDisc, mGold);
-  mDisc.rotation.x = Math.PI / 2;
-  mDisc.position.set(0, PUN_Y, PUN_Z + 0.008 * HEX_R);
-  group.add(mDisc);
-  // Promienie słońca (8 krótkich złotych prostokątów radialnie) — wysunięte POZA
-  // krawędź dysku (dawniej promień 0.046 przy tarczy 0.052, więc chowały się
-  // w dysku i całość zlewała się w jedną złotą plamę).
-  for (let i = 0; i < 8; i++) {
-    const ang = (i * Math.PI * 2) / 8;
-    const gRay = new THREE.BoxGeometry(0.013 * HEX_R, 0.036 * HEX_R, 0.010 * HEX_R);
-    perGeo.push(gRay);
-    const mRay = new THREE.Mesh(gRay, mGold);
-    mRay.rotation.z = ang;
-    mRay.position.set(
-      Math.sin(ang) * 0.056 * HEX_R,
-      PUN_Y + Math.cos(ang) * 0.056 * HEX_R,
-      PUN_Z + 0.006 * HEX_R
-    );
-    group.add(mRay);
-  }
-  addTunicHem(group, mGold);
-
-  // LLAUTU (czerwona plecionka na czole) + ZŁOTE ZĘBY KORONY
-  // NAPRAWA 2026-08-06: złota płyta 0.165 × 0.165 leżała PONAD czubkiem głowy
-  // (głowa ma bok 0.13) i kamera pod 52° patrzyła na jej górną ścianę — z góry
-  // taka płyta rzutuje się na duży czworokąt, więc głowa znikała pod złotym
-  // klockiem (ten sam błąd co opaska uThulwany, hełm Sumeru, rondo Hu Ben Wei).
-  // Teraz opaska jest WSUNIĘTA w czaszkę (góra 0.560 < czubek głowy 0.580),
-  // a nad głowę wystają tylko złote zęby — sylwetka zostaje głową w koronie.
-  const gCrown = new THREE.BoxGeometry(0.148 * HEX_R, 0.032 * HEX_R, 0.148 * HEX_R);
-  perGeo.push(gCrown);
-  const mCrown = new THREE.Mesh(gCrown, mRed);          // llautu = czerwień
-  mCrown.position.set(0, AV_Y_HEAD_CTR + 0.029 * HEX_R, 0);
-  group.add(mCrown);
-  // Złote zęby korony — nad opaską, wąskie, żeby nie robiły płyty
-  for (const px of [-0.048, -0.016, 0.016, 0.048]) {
-    const gTooth = new THREE.BoxGeometry(0.022 * HEX_R, 0.034 * HEX_R, 0.018 * HEX_R);
-    perGeo.push(gTooth);
-    const mTooth = new THREE.Mesh(gTooth, mGold);
-    mTooth.position.set(px * HEX_R, AV_Y_HEAD_TOP + 0.012 * HEX_R, 0);
-    group.add(mTooth);
-  }
-  // Pióra — gęsty wachlarz kolorowych piór
-  const featColors = [mRed, mTeal, mGreen, mFeath, mOwner, mRed, mTeal, mGreen];
-  for (let fi = 0; fi < 8; fi++) {
-    const ax = (fi - 3.5) * 0.16;
-    const gF = new THREE.BoxGeometry(0.016 * HEX_R, 0.140 * HEX_R, 0.010 * HEX_R);
-    perGeo.push(gF);
-    const mF = new THREE.Mesh(gF, featColors[fi]);
-    mF.rotation.z = ax;
-    mF.position.set(Math.sin(ax) * 0.050 * HEX_R, AV_Y_HEAD_TOP + 0.100 * HEX_R, -0.006 * HEX_R);
-    group.add(mF);
-  }
-
-  // MACZUGA ZŁOTA z gwiaździstą głowicą (w prawej ręce — jak buildMaceWarrior ale gold+)
-  // NAPRAWA 2026-08-06 (D1 + D2 z recenzji Evaluatora — JEDNA bryła, jedna
-  // poprawka, bo obie wady miały wspólną przyczynę: trzy elementy maczugi
-  // ustawiane były NIEZALEŻNIE od siebie i od dłoni):
-  //   D1 — trzonek to był współdzielony getGeoClubHandle() (0.16 × HEX_R
-  //        wysokości) postawiony na y = 0.36..0.52, czyli 0.0945 × HEX_R PONAD
-  //        dłonią (addHands: środek 0.243, góra 0.2655). Maczuga wisiała w
-  //        powietrzu obok ramienia.
-  //   D2 — głowica startowała na y = 0.595 (hubY 0.620 − pół sześcianu 0.025)
-  //        przy trzonku kończącym się na 0.520, więc między drzewcem a gwiazdą
-  //        ziała przerwa 0.075 × HEX_R (a do najniższego promienia 0.044) —
-  //        widoczna gołym okiem z kamery gry.
-  // Rozwiązanie: trzonek dostaje WŁASNĄ, dłuższą geometrię (0.34 × HEX_R) i
-  // biegnie od y = 0.180 do 0.520 — przechodzi więc PRZEZ pięść (chwyt w
-  // dolnej jednej trzeciej drzewca, dokładnie jak włócznia Gwardii Sumeru,
-  // która przeszła recenzję), a głowica jest kotwiczona do GÓRY TRZONKA
-  // (M_HAFT_TOP), nie do torsu — przerwa znika z definicji i nie może wrócić
-  // przy kolejnej zmianie proporcji. Wysokość sylwetki bez zmian (0.7504),
-  // bo o niej decyduje pióropusz-korona, nie maczuga.
-  const M_X = AV_ARM_OFFSET_X + AV_ARM_W * 0.5 + 0.018 * HEX_R;
-  const M_HAND_Y  = AV_Y_ARM_CTR - AV_ARM_H * 0.5 + 0.022 * HEX_R;   // 0.2430
-  const M_HAFT_LEN = 0.340 * HEX_R;
-  const M_HAFT_BOT = M_HAND_Y - 0.063 * HEX_R;                       // 0.1800
-  const M_HAFT_TOP = M_HAFT_BOT + M_HAFT_LEN;                        // 0.5200
-  const gHaft = new THREE.BoxGeometry(0.030 * HEX_R, M_HAFT_LEN, 0.030 * HEX_R);
-  perGeo.push(gHaft);
-  const mHaft = new THREE.Mesh(gHaft, mWood);
-  mHaft.position.set(M_X, M_HAFT_BOT + M_HAFT_LEN * 0.5, 0.01 * HEX_R);
-  group.add(mHaft);
-  const gHub = new THREE.BoxGeometry(0.050 * HEX_R, 0.050 * HEX_R, 0.050 * HEX_R);
-  perGeo.push(gHub);
-  const mHub = new THREE.Mesh(gHub, mGold);
-  const hubY = M_HAFT_TOP + 0.025 * HEX_R;   // spód głowicy = góra trzonka
-  mHub.position.set(M_X, hubY, 0.01 * HEX_R);
-  group.add(mHub);
-  for (const ang of [0, Math.PI/3, (2*Math.PI)/3, Math.PI, (4*Math.PI)/3, (5*Math.PI)/3]) {
-    const gPt = new THREE.BoxGeometry(0.054 * HEX_R, 0.018 * HEX_R, 0.018 * HEX_R);
-    perGeo.push(gPt);
-    const mPt = new THREE.Mesh(gPt, mGold);
-    mPt.rotation.z = ang;
-    mPt.position.set(M_X + Math.cos(ang) * 0.032 * HEX_R, hubY + Math.sin(ang) * 0.032 * HEX_R, 0.01 * HEX_R);
-    group.add(mPt);
-  }
-
-  // TUMI (nóż półksiężycowy) u pasa — unikalny atrybut królewski
-  const TUX = AV_ARM_OFFSET_X * 0.25;
-  const gTumi = new THREE.BoxGeometry(0.050 * HEX_R, 0.030 * HEX_R, 0.010 * HEX_R);
-  perGeo.push(gTumi);
-  const mTumi = new THREE.Mesh(gTumi, mGold);
-  mTumi.rotation.z = 0.25;
-  mTumi.position.set(-TUX, AV_Y_TORSO_BOT + 0.03 * HEX_R, AV_TORSO_D * 0.5 + 0.012 * HEX_R);
-  group.add(mTumi);
-  // Półksiężycowe ostrze (dolna część)
-  const gTBl = new THREE.BoxGeometry(0.042 * HEX_R, 0.040 * HEX_R, 0.010 * HEX_R);
-  perGeo.push(gTBl);
-  const mTBl = new THREE.Mesh(gTBl, mSteel);
-  mTBl.rotation.z = 0.25;
-  mTBl.position.set(-TUX + 0.002 * HEX_R, AV_Y_TORSO_BOT + 0.060 * HEX_R, AV_TORSO_D * 0.5 + 0.012 * HEX_R);
-  group.add(mTBl);
-
-  // TARCZA prostokątna z geometrycznym wzorem (tokapu) — ownerColor + złote pasy
-  // NAPRAWA 2026-08-06: pięć złotych belek (3 pasy + 2 obrzeża) na tarczy o
-  // wysokości 0.21 zostawiało z pola gracza tylko cienkie szczeliny — tarcza
-  // czytała się jako stos złotych sztabek. Zostają DWA pasy tokapu i obrzeża;
-  // tarcza wysunięta przed przedramię, żeby nie ginęła w linii korpusu.
-  const SH_X = -(AV_ARM_OFFSET_X + AV_ARM_W * 0.5 + 0.018 * HEX_R);
-  const SH_Z = 0.046 * HEX_R;
-  const gSh = new THREE.BoxGeometry(0.135 * HEX_R, 0.210 * HEX_R, 0.018 * HEX_R);
-  perGeo.push(gSh);
-  const mSh = new THREE.Mesh(gSh, mOwner);
-  mSh.position.set(SH_X, AV_Y_TORSO_CTR, SH_Z);
-  group.add(mSh);
-  // Złote pasy tokapu (geometryczny wzór)
-  for (const dy of [0.045, -0.045]) {
-    const gP = new THREE.BoxGeometry(0.135 * HEX_R, 0.014 * HEX_R, 0.020 * HEX_R);
-    perGeo.push(gP);
-    const mP = new THREE.Mesh(gP, mGold);
-    mP.position.set(SH_X, AV_Y_TORSO_CTR + dy * HEX_R, SH_Z + 0.004 * HEX_R);
-    group.add(mP);
-  }
-  // Złote obrzeża góra/dół
-  for (const dy of [0.100, -0.100]) {
-    const gRim = new THREE.BoxGeometry(0.135 * HEX_R, 0.012 * HEX_R, 0.022 * HEX_R);
-    perGeo.push(gRim);
-    const mRim = new THREE.Mesh(gRim, mGold);
-    mRim.position.set(SH_X, AV_Y_TORSO_CTR + dy * HEX_R, SH_Z + 0.004 * HEX_R);
-    group.add(mRim);
-  }
-
-  addSuperBanner(group, mat(0x6b4a26, 0.10, 0.70), mOwner, mGold, perGeo);
-  addBoots(group, mat(COLOR_SKIN_DARK, 0.05, 0.85));
-  addHands(group, mat(COLOR_SKIN_DARK, 0.05, 0.85));
-
-  group.userData['mats'] = mats;
-  group.userData['perTokenGeos'] = perGeo;
-  return group;
+  return buildKrolewskaGwardiaBrazG8(ownerColor_);
 }
 
 // ===========================================================================
@@ -5387,7 +4791,7 @@ function attachEmbarkBoat(group: THREE.Group): void {
   const woodDark  = mkMat(0x7a5530);
 
   const boat = new THREE.Group();
-  const Y = 0.06 * HEX_R; // kadłub nisko na kafelku wody (jak galera: HULL_Y)
+  const Y = 0.06 * HEX_R; // kadłub nisko na kafelku wody
 
   // Dno.
   const bottom = new THREE.Mesh(mkBox(0.34, 0.05, 0.62), woodDark);
@@ -5400,7 +4804,7 @@ function attachEmbarkBoat(group: THREE.Group): void {
   const sideR = new THREE.Mesh(mkBox(0.06, 0.12, 0.62), woodLight);
   sideR.position.set(0.17 * HEX_R, Y + 0.06 * HEX_R, 0);
   boat.add(sideR);
-  // Dziób (−Z, jak galera) i rufa (+Z) — uniesione klocki.
+  // Dziób (−Z) i rufa (+Z) — uniesione klocki.
   const bow = new THREE.Mesh(mkBox(0.30, 0.14, 0.10), woodLight);
   bow.position.set(0, Y + 0.05 * HEX_R, -0.33 * HEX_R);
   bow.rotation.x = -0.35;

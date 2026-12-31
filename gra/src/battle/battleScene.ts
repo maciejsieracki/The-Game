@@ -4663,7 +4663,7 @@ export class BattleScene {
       let group: THREE.Group;
       try {
         const modelName = String((bu.stats as any)?.['Jednostka'] ?? bu.nazwa);
-        group = buildUnitModel(bu.kategoria, sideColor(side, this._playerControlSide()), modelName);
+        group = buildUnitModel(bu.kategoria, sideColor(side, this._playerControlSide()), modelName, 'bitwa');
       } catch (_) {
         group = makeFallbackAvatar(sideColor(side, this._playerControlSide()));
       }
@@ -4833,7 +4833,7 @@ export class BattleScene {
       let group: THREE.Group;
       try {
         const modelName = String((bu.stats as any)?.['Jednostka'] ?? bu.nazwa);
-        group = buildUnitModel(bu.kategoria, sideColor('def', this._playerControlSide()), modelName);
+        group = buildUnitModel(bu.kategoria, sideColor('def', this._playerControlSide()), modelName, 'bitwa');
       } catch (_) {
         group = makeFallbackAvatar(sideColor('def', this._playerControlSide()));
       }
@@ -5570,7 +5570,7 @@ export class BattleScene {
           // key the renderer/buildNamedUnit match on); bu.nazwa now holds the
           // ENGLISH display name, so use stats['Jednostka'] for dispatch.
           const modelName = String((bu.stats as any)?.['Jednostka'] ?? bu.nazwa);
-          group = buildUnitModel(bu.kategoria, sideColor(side, this._playerControlSide()), modelName);
+          group = buildUnitModel(bu.kategoria, sideColor(side, this._playerControlSide()), modelName, 'bitwa');
         } catch (_) {
           group = makeFallbackAvatar(sideColor(side, this._playerControlSide()));
         }
@@ -18546,7 +18546,7 @@ export class BattleScene {
       let group: THREE.Group;
       try {
         const modelName = String((bu.stats as any)?.['Jednostka'] ?? bu.nazwa);
-        group = buildUnitModel(bu.kategoria, sideColor(side, this._playerControlSide()), modelName);
+        group = buildUnitModel(bu.kategoria, sideColor(side, this._playerControlSide()), modelName, 'bitwa');
       } catch (_) {
         group = makeFallbackAvatar(sideColor(side, this._playerControlSide()));
       }

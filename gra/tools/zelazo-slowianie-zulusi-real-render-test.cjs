@@ -210,10 +210,14 @@ const MUTATIONS = [
     from: '  tipI.position.copy(armR.wrist.clone().addScaledVector(ax, 0.246 * HEX_R));',
     to:   '  tipI.position.copy(armR.wrist.clone().addScaledVector(ax, 0.400 * HEX_R));' },
 
-  { id: 'M7', cel: 'H7', plik: Z3_TS,
-    opis: 'tarcza iButho z powrotem w rozmiarze Impi — dwie jednostki, jedna figurka',
-    from: '  const ISI = 1.25;',
-    to:   '  const ISI = 1.00;' },
+  // R-WEB-GRAFIKA-BRAZ G8: Impi ma nowy model (braz-g8-zulu.ts), wiec samo
+  // pomniejszenie tarczy iButho nie robi juz z pary jednej figurki. H7 i prog
+  // bez zmian — mutacja odtwarza „jedna figurke”: buildImpi zwraca model iButho.
+  // Kierunek odwrotny (iButho -> Impi) czerwienil tez asercje czesci iButho.
+  { id: 'M7', cel: 'H7', plik: UNITS_TS,
+    opis: 'Impi dispatchowany do modelu iButho — dwie jednostki, jedna figurka',
+    from: '  return buildImpiBrazG8(ownerColor_);',
+    to:   '  return buildIButho(ownerColor_);' },
 
   { id: 'M8', cel: 'H8', plik: Z3_TS,
     opis: 'tarcza iButho poza obrys heksu (promien > 0.866)',

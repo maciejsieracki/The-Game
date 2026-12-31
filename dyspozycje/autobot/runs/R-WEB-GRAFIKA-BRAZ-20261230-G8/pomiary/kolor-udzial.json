@@ -1,0 +1,86 @@
+[
+ {
+  "ver": "przed",
+  "key": "impi",
+  "przod": 4.2,
+  "gra52": 3.3,
+  "tyl": 0
+ },
+ {
+  "ver": "przed",
+  "key": "uthulwana",
+  "przod": 6.5,
+  "gra52": 6.1,
+  "tyl": 3.5
+ },
+ {
+  "ver": "przed",
+  "key": "topornik",
+  "przod": 9.1,
+  "gra52": 7.8,
+  "tyl": 2.1
+ },
+ {
+  "ver": "przed",
+  "key": "huaracoc",
+  "przod": 5.8,
+  "gra52": 4.3,
+  "tyl": 5.3
+ },
+ {
+  "ver": "przed",
+  "key": "champi",
+  "przod": 14.7,
+  "gra52": 9.5,
+  "tyl": 2.3
+ },
+ {
+  "ver": "przed",
+  "key": "gwardia",
+  "przod": 13.8,
+  "gra52": 10.5,
+  "tyl": 10.1
+ },
+ {
+  "ver": "po",
+  "key": "impi",
+  "przod": 14.7,
+  "gra52": 17.5,
+  "tyl": 9.7
+ },
+ {
+  "ver": "po",
+  "key": "uthulwana",
+  "przod": 13.7,
+  "gra52": 16,
+  "tyl": 13.6
+ },
+ {
+  "ver": "po",
+  "key": "topornik",
+  "przod": 12.7,
+  "gra52": 11.3,
+  "tyl": 27.8
+ },
+ {
+  "ver": "po",
+  "key": "huaracoc",
+  "przod": 8.7,
+  "gra52": 8.8,
+  "tyl": 26.9
+ },
+ {
+  "ver": "po",
+  "key": "champi",
+  "przod": 16.6,
+  "gra52": 15.2,
+  "tyl": 10.8
+ },
+ {
+  "ver": "po",
+  "key": "gwardia",
+  "przod": 14.5,
+  "gra52": 14.1,
+  "tyl": 37.6
+ }
+]

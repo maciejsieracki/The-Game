@@ -1,0 +1,97 @@
+Testy R-WEB-GRAFIKA-BRAZ-20261230-INT1046. merged = scalone (d83ee0d21, src identyczne w HEAD), base = 07f8a40c5 (FALA 1045).
+Testy z drzew skopiowanych poza worktree; format: nazwa exit czas[s] | wynik.
+
+== merged (test z gra/tools)
+braz-g5-modele-test exit=0 s=5 | braz-g5-modele-test: 74 pass, 0 fail
+braz-rydwan-reach-test exit=0 s=2 | 14 PASS, 0 FAIL
+braz-g8-modele-test exit=0 s=6 | braz-g8-modele-test: 89 pass, 0 fail
+braz-g9-modele-test exit=0 s=5 | PASS Galera atak: nogi siedzącej załogi (52/52) w obrysie poszycia, największe wyjście -0.025 j.a. (<= 0,002)
+braz-rydwany-orientacja-test exit=0 s=41 | braz-rydwany-orientacja-test: 95 pass, 0 fail
+memory-growth-merge-index-test exit=0 s=1 | WYNIK: 24 OK, 0 FAIL
+memory-static-material-pool-pixel-test exit=0 s=32 | WYNIK: 7 OK / 0 FAIL
+memory-static-model-pool-pixel-test exit=0 s=14 | WYNIK: 6 OK / 0 FAIL
+memory-unit-static-merge-test exit=1 s=382 | [pid=16091][err] [1231/033601.722478:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+small-part-lod-test exit=0 s=3 | small-part-lod-test: 24 pass, 0 fail
+unit-info-card-contract-test exit=0 s=0 | unit-info-card-contract-test: 23 pass, 0 fail
+entity-card-contract-test exit=0 s=7 | [entity-card-contract-test] 75 pass, 0 fail
+siege-tower-breach-everywhere-test exit=0 s=256 | 
+battle-siege-archers-advance-when-infantry-frozen-test exit=1 s=641 | 
+battle-siege-machines-walls-test exit=0 s=99 | 
+battle-siege-machines-walls-mutation-test exit=0 s=104 | OK battle-siege-machines-walls-mutation-test (9/9 wykrytych)
+battle-siege-nearby-units-join-test exit=0 s=1 | battle-siege-nearby-units-join-test: PASS=14 FAIL=0
+zelazo-celtowie-miecznik-rydwan-real-render-test exit=1 s=234 | zelazo-celtowie-miecznik-rydwan-real-render-test: 81 pass, 1 fail
+zelazo-katapulta-real-render-test exit=1 s=146 | zelazo-katapulta-real-render-test: 20 pass, 2 fail
+zelazo-slowianie-zulusi-real-render-test exit=1 s=390 | zelazo-slowianie-zulusi-real-render-test: 74 pass, 1 fail
+zelazo-celtowie-soldurii-gaesatae-real-render-test exit=1 s=111 | zelazo-celtowie-soldurii-gaesatae-real-render-test: 41 pass, 1 fail
+zelazo-falanga-real-render-test exit=1 s=93 | zelazo-falanga-real-render-test: 49 pass, 1 fail
+zelazo-germanie-real-render-test exit=1 s=219 | zelazo-germanie-real-render-test: 79 pass, 1 fail
+zelazo-jezdziec-oszczepami-real-render-test exit=1 s=90 | zelazo-jezdziec-oszczepami-real-render-test: 55 pass, 2 fail
+zelazo-konnica-asyryjska-real-render-test exit=1 s=103 | zelazo-konnica-asyryjska-real-render-test: 30 pass, 1 fail
+zelazo-mezopotamia-real-render-test exit=0 s=95 | zelazo-mezopotamia-real-render-test: 72 pass, 0 fail
+zelazo-srodziemnomorze-real-render-test exit=1 s=105 | zelazo-srodziemnomorze-real-render-test: 82 pass, 1 fail
+zelazo-super-rzym-grecja-real-render-test exit=0 s=112 | zelazo-super-rzym-grecja-real-render-test: 92 pass, 0 fail
+commander-star-emblem-test exit=0 s=0 | commander-star-emblem-test: 12 passed, 0 failed
+et-turn-lbl-kontrast-real-render-test exit=0 s=3 | et-turn-lbl-kontrast-real-render-test: 17 pass, 0 fail
+general-hex-ring-outline-test exit=0 s=0 | Wynik: 28 PASS, 0 FAIL
+hotseat-etap6e-render-noop-test exit=2 s=2 | 
+improvement-build-highlight-lifecycle-test exit=0 s=0 | 39 passed, 0 failed
+unit-deferred-reveal-dim-real-render-test exit=0 s=6 | Wynik: 19 pass / 0 fail
+unit-renderer-overlay-sync-test exit=0 s=1 | unit-renderer-overlay-sync-test: 17 passed, 0 failed
+shared-war-memory-test exit=0 s=0 | WYNIK: 674 PASS / 0 FAIL
+web-memory-leaks-test exit=0 s=2 | 69 passed, 0 failed
+
+== base
+braz-g5-modele-test exit=0 s=5 | braz-g5-modele-test: 74 pass, 0 fail
+braz-rydwan-reach-test exit=0 s=2 | 14 PASS, 0 FAIL
+braz-g8-modele-test BRAK
+braz-g9-modele-test BRAK
+braz-rydwany-orientacja-test BRAK
+memory-growth-merge-index-test exit=0 s=2 | WYNIK: 24 OK, 0 FAIL
+memory-static-material-pool-pixel-test exit=0 s=33 | WYNIK: 7 OK / 0 FAIL
+memory-static-model-pool-pixel-test exit=0 s=20 | WYNIK: 6 OK / 0 FAIL
+memory-unit-static-merge-test exit=0 s=48 | memory-unit-static-merge-test: 9 pass, 0 fail
+small-part-lod-test exit=0 s=1 | small-part-lod-test: 24 pass, 0 fail
+unit-info-card-contract-test exit=0 s=0 | unit-info-card-contract-test: 23 pass, 0 fail
+entity-card-contract-test exit=0 s=3 | [entity-card-contract-test] 75 pass, 0 fail
+siege-tower-breach-everywhere-test exit=1 s=439 | 
+battle-siege-archers-advance-when-infantry-frozen-test exit=1 s=752 | 
+battle-siege-machines-walls-test exit=0 s=95 | 
+battle-siege-machines-walls-mutation-test exit=0 s=104 | OK battle-siege-machines-walls-mutation-test (9/9 wykrytych)
+battle-siege-nearby-units-join-test exit=0 s=2 | battle-siege-nearby-units-join-test: PASS=14 FAIL=0
+zelazo-celtowie-miecznik-rydwan-real-render-test exit=1 s=219 | zelazo-celtowie-miecznik-rydwan-real-render-test: 81 pass, 1 fail
+zelazo-katapulta-real-render-test exit=1 s=155 | zelazo-katapulta-real-render-test: 20 pass, 2 fail
+zelazo-slowianie-zulusi-real-render-test exit=1 s=319 | zelazo-slowianie-zulusi-real-render-test: 74 pass, 1 fail
+zelazo-celtowie-soldurii-gaesatae-real-render-test exit=1 s=84 | zelazo-celtowie-soldurii-gaesatae-real-render-test: 41 pass, 1 fail
+zelazo-falanga-real-render-test exit=1 s=135 | zelazo-falanga-real-render-test: 49 pass, 1 fail
+zelazo-germanie-real-render-test exit=1 s=208 | zelazo-germanie-real-render-test: 79 pass, 1 fail
+zelazo-jezdziec-oszczepami-real-render-test exit=1 s=59 | zelazo-jezdziec-oszczepami-real-render-test: 55 pass, 2 fail
+zelazo-konnica-asyryjska-real-render-test exit=1 s=80 | zelazo-konnica-asyryjska-real-render-test: 30 pass, 1 fail
+zelazo-mezopotamia-real-render-test exit=0 s=122 | zelazo-mezopotamia-real-render-test: 72 pass, 0 fail
+zelazo-srodziemnomorze-real-render-test exit=1 s=132 | zelazo-srodziemnomorze-real-render-test: 82 pass, 1 fail
+zelazo-super-rzym-grecja-real-render-test exit=0 s=184 | zelazo-super-rzym-grecja-real-render-test: 92 pass, 0 fail
+commander-star-emblem-test exit=0 s=1 | commander-star-emblem-test: 12 passed, 0 failed
+et-turn-lbl-kontrast-real-render-test exit=0 s=4 | et-turn-lbl-kontrast-real-render-test: 17 pass, 0 fail
+general-hex-ring-outline-test exit=0 s=1 | Wynik: 28 PASS, 0 FAIL
+hotseat-etap6e-render-noop-test exit=2 s=2 | 
+improvement-build-highlight-lifecycle-test exit=0 s=1 | 39 passed, 0 failed
+unit-deferred-reveal-dim-real-render-test exit=0 s=6 | Wynik: 19 pass / 0 fail
+unit-renderer-overlay-sync-test exit=0 s=1 | unit-renderer-overlay-sync-test: 17 passed, 0 failed
+shared-war-memory-test exit=0 s=1 | WYNIK: 674 PASS / 0 FAIL
+web-memory-leaks-test exit=0 s=2 | 69 passed, 0 failed
+
+== testy na buildzie (dist poza repo)
+merged dup exit=0 s=31 | 
+merged cpurel exit=0 s=43 | WYNIK: 20 OK, 0 FAIL
+merged geompool exit=0 s=8 | WYNIK: 18 OK / 0 FAIL
+merged ascii exit=1 s=5 | WYNIK: 17 OK / 1 FAIL
+base dup exit=0 s=29 | 
+base cpurel exit=0 s=51 | WYNIK: 20 OK, 0 FAIL
+base geompool exit=0 s=8 | WYNIK: 18 OK / 0 FAIL
+base ascii exit=1 s=4 | WYNIK: 17 OK / 1 FAIL
+merged menupix exit=0 s=15 | WYNIK: 3 OK, 0 FAIL
+merged vispar exit=0 s=101 | WYNIK: 4 OK, 0 FAIL
+
+== powtorki
+merged memory-unit-static-merge-test (pierwszy bieg: GPU process isn't usable przy load ok. 25) -> powtorka: exit=0, 9 pass, 0 fail
+merged zelazo-celtowie-miecznik-rydwan po przywroceniu progu dKapM=PROG_PARA: 81 pass, 1 fail (tylko 0e, jak w base); H19 PASS
+base siege-tower-breach-everywhere: exit=1 = page.waitForFunction Timeout 30000ms (measureScene) pod obciazeniem; nie powtarzany, merged exit=0
