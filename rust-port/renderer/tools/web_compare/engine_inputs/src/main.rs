@@ -15,7 +15,10 @@
 //!   (`battleScene.ts:2776-2817`, `:4158-4176`); with `armies` also the spawned
 //!   units (`_placeUnits`, `:5276-5553`: cell, facing, wall walk, category,
 //!   morale and ammunition) and the turns of `timeline` (`_updateFacing`,
-//!   `:8334`, `_doMeleeAttack`, `:9104`);
+//!   `:8334`, `_doMeleeAttack`, `:9104`), and with a walled siege
+//!   `towerShooter` (`_placeSiegeTowers`, `:4167`); a `volley` step of the
+//!   timeline gives `volley`, the shots of `_fireSiegeTowers` (`:4208-4219`,
+//!   `_fireOneTower`, `:4223-4232`);
 //! - `move`: a stack march with cities, embarking and fog ([`session_move`]);
 //! - `wonders`: `{placed, owners, eras}` → `civColorForOwner` per owner and, per
 //!   entry of `eras` (owner id → era), the `wonders[]` of the engine
@@ -41,6 +44,9 @@ use civ_engine::domain::battle_setup::{
 };
 use civ_engine::domain::battle_setup_terrain::WorldTerrainInput;
 use civ_engine::domain::battle_setup_units::{place_units_on_field, SetupUnit, Side};
+use civ_engine::domain::city_towers::{
+    strongest_ranged_unit_for_era, tower_range_for, UnitRow, DEFAULT_TOWER_MIN_RANGE,
+};
 use civ_engine::domain::city_view::civ_color_for_owner;
 use civ_engine::domain::overlays_view::wonder_views_with_era;
 use civ_engine::domain::pathfinding::ruch_jednostek::{
@@ -56,7 +62,9 @@ use civ_engine::domain::siege_city_fortification::CityFortificationKind;
 use civ_engine::domain::siege_tactics_end::BattleSide;
 use civ_engine::domain::siege_tactics_inputs_pos::{facing_toward, JsVal};
 use civ_engine::domain::siege_tactics_inputs_unit::{StatRow, UVal};
+use civ_engine::domain::siege_tactics_loop::TOWER_STAGGER_MS;
 use civ_engine::domain::siege_tactics_ranged_forward::{nearest_enemy_forward, ForwardUnit};
+use civ_engine::domain::siege_tactics_tower::{pick_tower_target, TowerTarget};
 use civ_engine::domain::society_breakdown::{load_revolt_params, update_revolt_grace};
 use civ_engine::domain::terrain::CityNode;
 use civ_engine::domain::territory::{collect_territory_hex_keys_by_owner, TerritoryNode};
@@ -304,6 +312,7 @@ fn battle(req: &Value) -> Value {
         Some(CityFortificationKind::Mur) => ("mur", Some("kamien")),
     };
     let units = req["armies"].is_object().then(|| units(req, &field));
+    let wall_col = field.siege.as_ref().map_or(0, |s| s.layout.wall_col);
     let mut out = json!({
         "grid": {
             "cols": field.map.cols(), "rows": field.map.rows(), "tiles": field.map.tiles(),
@@ -318,7 +327,70 @@ fn battle(req: &Value) -> Value {
         out["units"] = units;
         out["facings"] = facings;
     }
+    out["towerShooter"] = tower_shooter(req, tower.is_some());
+    let volley = volley(req, &out, wall_col);
+    out["volley"] = volley;
     out
+}
+
+/// `tower_shooter` of `siege_battle_apply.rs`: the row of
+/// `strongestRangedUnitForEra` for the defender's civ, only with a wall that
+/// has towers. The era is 1, the value of the pin without `defenderEra`.
+fn tower_shooter(req: &Value, towers: bool) -> Value {
+    if !towers {
+        return Value::Null;
+    }
+    let rows: Vec<UnitRow> = serde_json::from_str(UNITS_JSON).expect("units.json");
+    strongest_ranged_unit_for_era(&rows, 1.0, req["defCiv"].as_str()).map_or(Value::Null, |row| {
+        let text = |key: &str| row.get(key).and_then(Value::as_str);
+        json!({ "typ": text("Typ"), "jednostka": text("Jednostka") }) // i18n-allow: units.json keys
+    })
+}
+
+/// The shots of the `volley` step of `timeline` (`_fireSiegeTowers`): every
+/// tower that no `destroy` step before it has broken takes the next stagger
+/// slot, and shoots if `pickTowerTarget` finds an attacker (a unit with
+/// `place`, at that cell). `delay` is the value `_schedule` gets.
+fn volley(req: &Value, out: &Value, wall_col: i64) -> Value {
+    let steps = req["timeline"].as_array().map_or(&[][..], Vec::as_slice);
+    let Some(at) = steps.iter().position(|s| s["volley"] == true) else {
+        return Value::Null;
+    };
+    let rows: Vec<UnitRow> = serde_json::from_str(UNITS_JSON).expect("units.json");
+    let shooter = strongest_ranged_unit_for_era(&rows, 1.0, req["defCiv"].as_str());
+    let range = tower_range_for(shooter, DEFAULT_TOWER_MIN_RANGE);
+    let broken: Vec<i64> = steps[..at]
+        .iter()
+        .filter_map(|s| s["destroy"][0].as_i64())
+        .collect();
+    let mut ids = Vec::new();
+    let mut targets = Vec::new();
+    let units = out["units"].as_array().expect("armies of a volley scene");
+    for u in units.iter().filter(|u| u["side"] == "atk") {
+        let id = u["id"].as_u64().expect("unit id");
+        let army = req["armies"]["atk"].as_array().expect("atk");
+        let place = &army.iter().find(|a| a["id"] == id).expect("atk unit")["place"];
+        ids.push(id);
+        targets.push(TowerTarget {
+            q: place[0].as_i64().expect("col of an attacker with place"),
+            r: place[1].as_i64().expect("row of an attacker with place"),
+            hp: num(u, "hp"),
+            dead: false,
+        });
+    }
+    let mut delay = 0.0;
+    let mut shots = Vec::new();
+    let towers = out["fort"]["towerRows"].as_array().expect("tower rows");
+    for row in towers.iter().filter_map(Value::as_i64) {
+        if broken.contains(&row) {
+            continue;
+        }
+        if let Some(k) = pick_tower_target(wall_col, row, range, &targets) {
+            shots.push(json!({ "delay": delay, "row": row, "target": ids[k] }));
+        }
+        delay += TOWER_STAGGER_MS;
+    }
+    shots.into()
 }
 
 /// One army of the request: `BattleUnit`s of the types in `units.json`, as
@@ -404,11 +476,19 @@ fn units(req: &Value, field: &BattleField) -> (Value, Value) {
             "onWallWalkway": p.on_wall_walkway, "hp": bu.hp, "maxHp": bu.max_hp,
             "morale": morale, "moraleMax": morale, "ammoLeft": ammo, "ammoMax": ammo,
         }));
+        // The tile the unit stands on when the orders run: after
+        // `_moveDeployUnit` for a unit with `place`.
+        let side = if def { "def" } else { "atk" };
+        let tile = req["armies"][side][p.index]["place"]
+            .as_array()
+            .map_or((p.col as f64, p.row as f64), |t| {
+                (t[0].as_f64().expect("col"), t[1].as_f64().expect("row"))
+            });
         state.push((
             id,
             f64::from(p.facing as u8),
             ForwardUnit {
-                tile: (p.col as f64, p.row as f64),
+                tile,
                 side: if def {
                     BattleSide::Defender
                 } else {
@@ -429,6 +509,10 @@ fn units(req: &Value, field: &BattleField) -> (Value, Value) {
     let facings: Vec<Value> = steps
         .iter()
         .map(|step| {
+            // A tower order turns nobody.
+            if step["destroy"].is_array() || step["volley"] == true || step["tower"].is_array() {
+                return Value::Null;
+            }
             let num = |v: &Value| v.as_f64().expect("number");
             let find = |id: &Value| {
                 let id = id.as_u64().expect("unit id");

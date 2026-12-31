@@ -178,7 +178,7 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 104 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 108 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
@@ -430,7 +430,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 104 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 108 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -2762,3 +2762,34 @@ The whole frame passes every negative below; only the ROIs see them.
 | `WEB_COMPARE_NO_DIM=1` | `model@602` 0.8330 / 0.8323, `model@603` 0.8269 / 0.8435, `model@604` 0.8285 / 0.8374 |
 | `WEB_COMPARE_DIM_PLATE=1` | `plate@602` 0.7377 / 0.7345, `plate@603` 0.6589 / 0.6545, `plate@604` 0.6338 / 0.6355 |
 | `WEB_COMPARE_DROP_OBJECT=1` | `model@601` 0.4082, `plate@601` 0.2457 (medium) |
+
+## Wall towers (R-CLAUDE-R3D-D1-BITWA-WIEZE-20261231)
+
+Towers of the city wall / palisade (`_placeSiegeTowers`, `battleScene.ts:4158`),
+a broken tower (`_destroyTowerAtRow`, `:4194`) and the volley
+(`_fireSiegeTowers`, `:4208`, `_fireOneTower`, `:4223`). The port takes
+`TowerDestroyed` / `TowerShot` through `BattlePlayback`; the targets and stagger
+slots of the volley come from the engine's rules (`engine_inputs`,
+`pick_tower_target`, `TOWER_STAGGER_MS`). The page calls the methods of the
+class and compares the towers (place, broken, hidden) and the projectiles
+(`t0`, `from`, `to`, position) as numbers (`towerData`).
+
+| scene | shows | ROI |
+|---|---|---|
+| `battle_towers_stone` | stone towers on the wall | `tower@<row>`, `shadow:tower@<row>` |
+| `battle_towers_palisade` | wooden towers on the palisade | the same |
+| `battle_towers_destroyed` | rows 70 and 78 broken, wall standing | the same, `gone@<row>`, `shadow:gone@<row>` |
+| `battle_towers_volley` | row 66 broken, towers of rows 70 and 74 in flight at 3200 ms | towers, `shot@tower:<row>/tail\|mid\|head` |
+
+Measured 2026-12-31 (masked frame MAE / SSIM): medium 0.36-0.37 /
+0.9829-0.9831, worst ROI SSIM 0.9542 `shot@tower:70/tail`; high 0.17-0.18 /
+0.9882-0.9884, worst ROI SSIM 0.9492 the same ROI.
+
+| negative (Rust frame only) | fails |
+|---|---|
+| `WEB_COMPARE_DROP_LABEL=tower@<row>` | the ROIs of that tower (and of its shadow) |
+| `WEB_COMPARE_BATTLE=tower-kept` (`_destroyed`) | `gone@78`, `shadow:gone@78` |
+| `WEB_COMPARE_DROP_LABEL=shot@` or `shot@tower:<row>` | the three ROIs of each dropped javelin |
+
+With `WEB_COMPARE_BATTLE_DATA=1` the same negatives fail on the data
+(`towers[19] visible web true rust false`).
