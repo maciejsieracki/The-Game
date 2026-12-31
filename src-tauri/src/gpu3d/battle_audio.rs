@@ -62,6 +62,23 @@ pub struct SoundPlay {
 pub enum BattleAudioEvent {
     Sound(SoundPlay),
     Mute,
+    /// A press of the mouse or of a key in the map window or on the panels of the battle
+    /// (`_onAudioGesture`, `battleScene.ts:10991`): `main` makes the context and starts the bed.
+    Gesture,
+}
+
+/// The `pointerdown` or `keydown` of the web battle (`battleScene.ts:3523-3524`).
+#[must_use]
+pub const fn is_gesture(input: &super::camera::WindowInput) -> bool {
+    use super::camera::WindowInput;
+    matches!(
+        input,
+        WindowInput::MouseDown { .. }
+            | WindowInput::ButtonDown { .. }
+            | WindowInput::KeyDown { .. }
+            | WindowInput::CodeDown { .. }
+            | WindowInput::BattleKey { .. }
+    )
 }
 
 /// The sound of a scene call, if the web plays one for it.

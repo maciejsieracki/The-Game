@@ -176,6 +176,22 @@ test('a sound of the battle plays on the context made at the first gesture', () 
   assert.ok(ctx.created > before, 'the melee clash makes nodes');
 });
 
+test('a press in the map window or on the panels starts the audio without any gesture of this window', () => {
+  const { transport, contexts } = setup();
+  transport.emit(EVENT_BATTLE, true);
+  transport.emit(EVENT_BATTLE_AUDIO, sound('melee'));
+  assert.equal(contexts.length, 0, 'no context before a gesture');
+  transport.emit(EVENT_BATTLE_AUDIO, { kind: 'gesture' });
+  assert.equal(contexts.length, 1);
+  const ctx = contexts[0];
+  const before = ctx.created;
+  assert.ok(before > 2, 'the bed starts with the context: more than the two buses');
+  transport.emit(EVENT_BATTLE_AUDIO, sound('melee'));
+  assert.ok(ctx.created > before, 'the melee clash makes nodes');
+  transport.emit(EVENT_BATTLE_AUDIO, { kind: 'gesture' });
+  assert.equal(contexts.length, 1, 'one context for the battle');
+});
+
 test('the sounds of a battle that is not open are ignored', () => {
   const { transport, target, contexts } = setup();
   transport.emit(EVENT_BATTLE_AUDIO, sound('shot'));

@@ -3007,6 +3007,28 @@ fn inputs_of_the_page_end_with_the_fight() {
     assert_eq!(w.inbox.panels().take(), Vec::<PanelInput>::new());
 }
 
+/// A press on the panels of a storm reaches `main` once, as a gesture of the battle audio.
+#[test]
+fn a_press_on_the_panels_is_a_gesture_of_the_battle_audio() {
+    let mut w = Window::new(ram_and_towers());
+    w.ui(START);
+    w.frame(16.7);
+    let battle = w.board()["battle"].clone();
+    let audio = |w: &Window| {
+        let of = |n: &&&str| **n == super::battle_audio::BATTLE_AUDIO_EVENT;
+        w.names.iter().filter(of).count()
+    };
+    let before = audio(&w);
+    w.frame(16.7);
+    assert_eq!(audio(&w), before, "no sound is due in these frames");
+    w.page(&battle, &json!({ "do": "gesture" }))
+        .expect("accepted");
+    w.frame(16.7);
+    assert_eq!(audio(&w), before + 1);
+    w.frame(16.7);
+    assert_eq!(audio(&w), before + 1, "once per press");
+}
+
 // ---- The minimap of a battle and a march on the map (D2-52B with D2-25) ----
 
 /// A storm that opens over a unit on its way: `main` hears of the state and

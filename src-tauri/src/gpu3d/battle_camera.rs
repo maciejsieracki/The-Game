@@ -830,7 +830,10 @@ mod tests {
         w.cmd(LoopCmd::Input(input));
         assert_eq!(
             test_to_main(&mut w.world, &gate),
-            [MainEvent::BattleAudio(BattleAudioEvent::Mute)]
+            [
+                MainEvent::BattleAudio(BattleAudioEvent::Gesture),
+                MainEvent::BattleAudio(BattleAudioEvent::Mute),
+            ]
         );
         let other = parse_input(
             WINDOW_LABEL,
@@ -838,7 +841,78 @@ mod tests {
         )
         .expect("accepted");
         w.cmd(LoopCmd::Input(other));
-        assert!(test_to_main(&mut w.world, &gate).is_empty());
+        assert_eq!(
+            test_to_main(&mut w.world, &gate),
+            [MainEvent::BattleAudio(BattleAudioEvent::Gesture)]
+        );
+    }
+
+    /// Every press in the map window during a battle reaches `main` as a gesture of the battle
+    /// audio, also a key which only `main` reads; a release, a move and the map give none.
+    #[test]
+    fn a_press_in_the_map_window_is_a_gesture_of_the_battle_audio() {
+        use super::super::battle_audio::BattleAudioEvent;
+        use super::super::runtime::{publish_guards, LoopStats};
+        use super::super::state_event::MainEvent;
+        use super::super::window_keys::MapKey;
+        use super::super::{Gpu3dHandle, SurfaceSlot};
+        use serde_json::json;
+        /// The payload through `gpu3d_input` and the loop: what `main` hears of the audio.
+        fn heard(w: &mut Window, sent: &serde_json::Value) -> Vec<MainEvent> {
+            let mut guards = LoopStats::default();
+            publish_guards(&w.world, &w.rig, &mut guards);
+            let (tx, rx) = std::sync::mpsc::channel();
+            let handle = Gpu3dHandle {
+                tx: Mutex::new(tx),
+                join: Mutex::new(None),
+                stats: Arc::new(Mutex::new(guards)),
+                surface: Mutex::new(SurfaceSlot {
+                    phase: Default::default(),
+                    start: None,
+                }),
+            };
+            let input = parse_input(WINDOW_LABEL, sent.clone()).expect("accepted");
+            let key = MapKey::from_payload(WINDOW_LABEL, sent);
+            handle
+                .take(key, input, |_, _| Ok::<_, ()>(()))
+                .expect("emit");
+            for cmd in rx.try_iter() {
+                w.cmd(cmd);
+            }
+            test_to_main(&mut w.world, &CityPickGate::default())
+                .into_iter()
+                .filter(|e| matches!(e, MainEvent::BattleAudio(_)))
+                .collect()
+        }
+        let gesture = [MainEvent::BattleAudio(BattleAudioEvent::Gesture)];
+        let presses = [
+            json!({ "kind": "mouseDown", "button": 0, "x": 5, "y": 5 }),
+            json!({ "kind": "buttonDown", "button": 2, "x": 5, "y": 5 }),
+            json!({ "kind": "keyDown", "key": "ArrowUp" }),
+            json!({ "kind": "codeDown", "key": "x", "code": "KeyX" }),
+            json!({ "kind": "battleKey", "key": "h", "code": "KeyH" }),
+            json!({ "kind": "keyDown", "key": " ", "code": "Space", "repeat": false }),
+            json!({ "kind": "keyDown", "key": "Enter", "code": "Enter", "repeat": false }),
+            // Comma goes to `main` only, as a camera payload.
+            json!({ "kind": "codeDown", "key": ",", "code": "Comma" }),
+        ];
+        let quiet = [
+            json!({ "kind": "mouseMove", "x": 6, "y": 6 }),
+            json!({ "kind": "mouseRelease", "button": 0, "x": 6, "y": 6 }),
+            json!({ "kind": "wheel", "x": 6, "y": 6, "deltaY": 100 }),
+            json!({ "kind": "keyUp", "key": "ArrowUp" }),
+        ];
+        let mut w = Window::in_battle();
+        for sent in &presses {
+            assert_eq!(heard(&mut w, sent), gesture, "{sent}");
+        }
+        for sent in &quiet {
+            assert_eq!(heard(&mut w, sent), [], "{sent}");
+        }
+        w.battle(None);
+        for sent in &presses {
+            assert_eq!(heard(&mut w, sent), [], "no battle: {sent}");
+        }
     }
 
     /// The end of the battle plays in the frame its action comes due, and

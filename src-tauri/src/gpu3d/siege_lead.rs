@@ -212,6 +212,8 @@ pub struct SiegeLead {
     applied: bool,
     /// Session of a result this window has applied, `main` not told yet.
     saved: Option<u64>,
+    /// The panels were pressed, `main` not told yet.
+    gesture: bool,
 }
 
 impl SiegeLead {
@@ -227,6 +229,7 @@ impl SiegeLead {
             panels,
             applied: false,
             saved: None,
+            gesture: false,
         }
     }
 
@@ -302,6 +305,10 @@ impl SiegeLead {
     fn use_panels(&mut self, battle: &mut BattleOverlay) {
         for input in self.inbox.panels().take() {
             let to_camera = match input {
+                PanelInput::Gesture {} => {
+                    self.gesture = true;
+                    continue;
+                }
                 PanelInput::Pause {} => {
                     battle.toggle_pause();
                     continue;
@@ -494,6 +501,11 @@ impl SiegeLead {
     /// Session of a result this window has applied since the last call.
     pub fn take_saved(&mut self) -> Option<u64> {
         self.saved.take()
+    }
+
+    /// A press on the panels since the last call ([`super::battle_audio`]).
+    pub fn take_gesture(&mut self) -> bool {
+        std::mem::take(&mut self.gesture)
     }
 
     /// Events of the end screen for `main` since the last call.

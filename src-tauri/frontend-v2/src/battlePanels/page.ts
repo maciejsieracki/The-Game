@@ -163,6 +163,11 @@ const minimap = mountTempoMinimap(overlay, (input) => answer({ kind: 'input', ba
 minimap.element.style.display = 'none';
 const layer = mountBattleLayer(overlay);
 window.addEventListener('resize', report);
+// The battle starts its sounds at the first press on its overlay (`battleScene.ts:3523`); `main` owns them. This
+// window never has the keyboard (`focusable(false)` in `panel_window.rs`).
+window.addEventListener('pointerdown', () => {
+  if (known.battle !== undefined) answer({ kind: 'input', battle: known.battle, input: { do: 'gesture' } });
+}, true);
 transport
   .listen<PanelsState>(STATE, show)
   .then(() => answer({ kind: 'ready' }))

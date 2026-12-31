@@ -3,9 +3,12 @@
  * (topic D2-81, round 3).
  *
  * The synthesis is `battlePanels/battleAudio.ts` (the audio block of the web battle, `battleScene.ts` @07d2fbd72).
- * The map window sends the sound calls of the battle and its M key as `EVENT_BATTLE_AUDIO` (`battle_audio.rs`);
+ * The map window sends the sound calls of the battle, its M key and the presses of the map window and of the battle
+ * panels as `EVENT_BATTLE_AUDIO` (`battle_audio.rs`);
  * this module owns the AudioContext of the battle in `main`:
  * - a battle opens (`EVENT_BATTLE` true): a new `BattleAudio`, its context is created on the first gesture;
+ * - a `gesture` event (a press in the map window or on the panels) is a gesture like one of `main`: the player
+ *   fights there, so `main` may get none of its own;
  * - a gesture of `main` (pointer or key, capture) creates the context and starts the bed (`_onAudioGesture`);
  * - the M key of `main` toggles the sounds and the music (`_onKeyMute`); the M key of the map window arrives as
  *   an event with the same effect;
@@ -29,7 +32,8 @@ export type BattleSoundName = 'melee' | 'shot' | 'death' | 'rout' | 'victory' | 
 /** `BattleAudioEvent` of `battle_audio.rs`; `kind` is its tag. */
 export type BattleAudioPayload =
   | { kind: 'sound'; sound: BattleSoundName; speedMul: number }
-  | { kind: 'mute' };
+  | { kind: 'mute' }
+  | { kind: 'gesture' };
 
 /** Fields that need the letters and arrows themselves (`cameraKeys.ts`, `cityUxKeyboardBlockedTarget`). */
 const EDITABLE = 'input, textarea, select, [contenteditable="true"]';
@@ -127,7 +131,9 @@ export function attachBattleAudio(transport: Pick<Transport, 'listen'>, env: Bat
 
   transport.listen<BattleAudioPayload>(EVENT_BATTLE_AUDIO, (payload) => {
     if (!audio) return;
-    if (payload.kind === 'mute') {
+    if (payload.kind === 'gesture') {
+      audio.onGesture();
+    } else if (payload.kind === 'mute') {
       audio.handleKey({ key: 'm', ctrlKey: false, metaKey: false, altKey: false, editableTarget: false });
     } else {
       playBattleSound(audio, payload.sound, payload.speedMul);
