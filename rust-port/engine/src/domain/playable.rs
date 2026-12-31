@@ -2462,6 +2462,15 @@ impl PlayableGame {
         self.state.selected_unit_id = None;
     }
 
+    /// R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: web `disbandPlayerUnit` (`main.ts:7327-7388`) for a human unit.
+    /// Refuses an unknown unit (`UnitNotFound`) or a foreign one (`UnitNotOwned`) and leaves the state unchanged.
+    /// Deliberate divergence from web (no guard there): during an active siege battle the disband is refused with
+    /// `SiegeBattleInProgress`; the guard and its test live in `domain::unit_disband`.
+    pub fn disband_unit(&mut self, unit_id: u64) -> Result<(), PlayableError> {
+        crate::domain::unit_disband::refuse_during_siege_battle(self.siege_battle.as_ref())?;
+        crate::domain::unit_disband::disband_player_unit(&mut self.state, unit_id)
+    }
+
     /// Komenda `move_unit { unit_id, destination }` bez jawnego celu ataku; patrz
     /// [`PlayableGame::move_unit_with_attack`].
     pub fn move_unit(

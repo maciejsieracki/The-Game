@@ -38,7 +38,7 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { RECIPES, runReproduction } from './fixtures-repro.mjs';
+import { RECIPES, runReproduction, withoutPinToken } from './fixtures-repro.mjs';
 
 const execFileP = promisify(execFile);
 
@@ -307,11 +307,12 @@ export async function fetchThree(workDir, cacheDir) {
     await execFileP('npm', ['pack', 'three@0.169.0', '--pack-destination', dest, '--silent'], {
       cwd: dest,
       timeout: 180000,
+      env: withoutPinToken(process.env),
     });
   }
   const sha = createHash('sha256').update(await readFile(tgz)).digest('hex');
   if (sha !== THREE_TGZ_SHA256) throw new Error(`three tarball sha256 ${sha} differs from the pin`);
-  await execFileP('tar', ['-xzf', tgz, '-C', packDir], { timeout: 60000 });
+  await execFileP('tar', ['-xzf', tgz, '-C', packDir], { timeout: 60000, env: withoutPinToken(process.env) });
   return join(packDir, 'package');
 }
 
@@ -338,6 +339,7 @@ async function runGenerator(gen, root, workDir, ctx) {
       timeout: 300000,
       maxBuffer: 512 * 1024 * 1024,
       encoding: 'buffer',
+      env: withoutPinToken(process.env),
     });
     stdout = res.stdout;
   } catch (err) {

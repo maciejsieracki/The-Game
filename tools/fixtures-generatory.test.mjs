@@ -107,6 +107,26 @@ test('CI generators reproduce the committed fixtures byte for byte, tree unchang
   for (const r of ci.results) assert.ok(r.compared.length > 0, `${r.id} compared no output`);
 });
 
+test('CI generator child process gets no pin token, even when the parent process has one', async () => {
+  const before = process.env.FIXTURES_PIN_TOKEN;
+  process.env.FIXTURES_PIN_TOKEN = 'tok-ci-7c2';
+  try {
+    await withCopy(async (root, base) => {
+      // The first CI generator is replaced by a script that reports the token it sees and fails.
+      const gen = CI_GENERATORS[0];
+      await writeFile(join(root, gen.dir, gen.script), "process.stderr.write('token=' + String(process.env.FIXTURES_PIN_TOKEN));\nprocess.exit(1);\n");
+      await mkdir(join(base, 'work'), { recursive: true });
+      const ci = await checkCiGenerators({ root, workDir: join(base, 'work') });
+      const r = ci.results.find((x) => x.id === gen.id);
+      assert.ok(r.problems.some((p) => p.includes('token=undefined')), r.problems.join('\n'));
+      assert.ok(!ci.problems.join('\n').includes('tok-ci-7c2'));
+    });
+  } finally {
+    if (before === undefined) delete process.env.FIXTURES_PIN_TOKEN;
+    else process.env.FIXTURES_PIN_TOKEN = before;
+  }
+});
+
 test('a changed version string in a fixture is masked (green)', async () => {
   await withCopy(async (root, base) => {
     const path = join(root, 'jsmath', 'manifest.json');
