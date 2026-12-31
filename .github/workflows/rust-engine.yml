@@ -101,8 +101,9 @@ jobs:
         run: cargo test --locked --all-targets --no-fail-fast
 
       # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
-      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step above. This step runs them on every run, also when
-      # the step above failed; only a cancelled job skips it.
+      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step
+      # above. This step runs them on every run, also when the step above failed; only a
+      # cancelled job skips it.
       - name: Slow engine targets
         if: always() && !cancelled()
         run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
@@ -231,8 +232,9 @@ jobs:
         run: cargo test --locked --all-targets --no-fail-fast
 
       # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
-      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step above. This step runs them on every run, also when
-      # the step above failed; only a cancelled job skips it.
+      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step
+      # above. This step runs them on every run, also when the step above failed; only a
+      # cancelled job skips it.
       - name: Slow engine targets
         if: always() && !cancelled()
         run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
