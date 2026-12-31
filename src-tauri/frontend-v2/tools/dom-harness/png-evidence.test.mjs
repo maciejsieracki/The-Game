@@ -34,6 +34,15 @@ test('artificial difference: both files are written', () => {
   });
 });
 
+test('both PNG undefined: no file, no directory, not counted as written', () => {
+  withDir((dir) => {
+    const r = writePngEvidence(dir, [{ name: 'ng-k5', web: undefined, port: undefined }]);
+    assert.deepEqual(r.written, []);
+    assert.equal(r.skipped, 0);
+    assert.equal(existsSync(dir), false);
+  });
+});
+
 test('port PNG missing counts as a difference: web file only', () => {
   withDir((dir) => {
     const r = writePngEvidence(dir, [{ name: 'ng-k4~row@360x640', web: Buffer.from([9]), port: undefined }]);

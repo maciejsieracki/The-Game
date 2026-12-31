@@ -31,6 +31,7 @@ export function writePngEvidence(dir, pairs) {
   let skipped = 0;
   let bytes = 0;
   for (const { name, web, port } of pairs) {
+    if (web === undefined && port === undefined) continue;
     const equal = web !== undefined && port !== undefined && Buffer.compare(web, port) === 0;
     if (equal) continue;
     const size = (web?.length ?? 0) + (port?.length ?? 0);
