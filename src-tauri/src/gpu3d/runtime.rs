@@ -27,7 +27,7 @@ use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
 use super::hint::Hint;
-use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
+use super::map_click::{map_cursor_at, run_click, ClickEffect, ClickTracker, MapCursor, MapMouse};
 use super::map_ui::MapUi;
 use super::move_anim::{capture, detect, marching_unit, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
@@ -124,6 +124,8 @@ pub struct ThreadArgs {
     pub to_main: Box<dyn Fn(MainEvent) -> bool + Send>,
     /// Tells `main` that a battle has covered or left the map.
     pub battle_to_main: Box<dyn Fn(bool) + Send>,
+    /// Sets the cursor of the map window to a [`MapCursor`] (`applyMapCanvasCursor`).
+    pub cursor_to_window: Box<dyn Fn(MapCursor) + Send>,
     /// Shows the message of a click over the map.
     pub show_hint: Box<dyn Fn(Hint) + Send>,
     /// A new surface after the graphics card was lost.
@@ -368,6 +370,9 @@ pub(crate) struct World {
     /// The message of the last click, shown by the loop ([`send_to_main`]).
     hint: Option<Hint>,
     show_hint: Box<dyn Fn(Hint) + Send>,
+    /// The cursor last sent to the map window (`None` = none sent yet).
+    cursor: Option<MapCursor>,
+    cursor_to_window: Box<dyn Fn(MapCursor) + Send>,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -756,6 +761,36 @@ impl World {
     /// the choice "city or unit?" open it lands on the backdrop of the web
     /// window and only cancels (`cityUnitPick.ts:162-167`). A press only tells
     /// `main` to close its side lists, whatever the release will do.
+    /// Sends the cursor over the map to its window when it changed (web
+    /// `applyMapCanvasCursor`, `main.ts:14733`). A unit cursor needs a pointer
+    /// move over the map with a selected unit; a battle, the choice "city or
+    /// unit?", the city panel, a glide, the build mode, a pointer that left and
+    /// a nothing-selected map give the default cursor.
+    fn send_cursor(
+        &mut self,
+        engine: &SharedEngine,
+        rig: &CameraRig,
+        moved: bool,
+    ) -> Result<(), String> {
+        let idle = !moved
+            || self.battle.is_open()
+            || self.city_pick.is_open()
+            || rig.city_panel_open()
+            || self.move_anim.is_some();
+        let kind = match self.scene.as_ref() {
+            Some(scene) if !idle => match scene.hover_hex() {
+                Some(hover) => map_cursor_at(scene, engine, hover)?,
+                None => MapCursor::Default,
+            },
+            _ => MapCursor::Default,
+        };
+        if self.cursor != Some(kind) {
+            self.cursor = Some(kind);
+            (self.cursor_to_window)(kind);
+        }
+        Ok(())
+    }
+
     fn click(
         &mut self,
         engine: &SharedEngine,
@@ -956,7 +991,15 @@ fn map_input(
         _ => Ok(false),
     };
     if world.battle.is_open() {
-        if let Err(e) = badge {
+        let cursor = if matches!(
+            input,
+            WindowInput::MouseMove { .. } | WindowInput::CursorLeft
+        ) {
+            world.send_cursor(engine, rig, false).err()
+        } else {
+            None
+        };
+        if let Some(e) = badge.err().or(cursor) {
             report(e);
         }
         if !rig.city_panel_takes(input) {
@@ -973,6 +1016,16 @@ fn map_input(
         WindowInput::CursorLeft => badge,
         WindowInput::KeyDown { key } if key == "Escape" => world.clear_selection(engine),
         _ => Ok(false),
+    };
+    // The cursor follows the hover that `hover_at` has just set.
+    let changed = match input {
+        WindowInput::MouseMove { .. } => {
+            changed.and_then(|c| world.send_cursor(engine, rig, true).map(|()| c))
+        }
+        WindowInput::CursorLeft => {
+            changed.and_then(|c| world.send_cursor(engine, rig, false).map(|()| c))
+        }
+        _ => changed,
     };
     match changed {
         Ok(true) => state.camera_changed(),
@@ -1030,6 +1083,8 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         map_ui: None,
         hint: None,
         show_hint: Box::new(drop),
+        cursor: None,
+        cursor_to_window: Box::new(drop),
     }
 }
 
@@ -1559,6 +1614,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         autopilot,
         to_main,
         battle_to_main,
+        cursor_to_window,
         show_hint,
         renew,
         on_failed: _,
@@ -1599,6 +1655,8 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         map_ui: None,
         hint: None,
         show_hint,
+        cursor: None,
+        cursor_to_window,
     };
     let mut world = LastEvents::of_loop(&mut world, &engine, &to_main);
     let mut battle_signal = BattleSignal::new(battle_to_main);

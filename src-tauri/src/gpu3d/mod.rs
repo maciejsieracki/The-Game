@@ -433,6 +433,19 @@ fn create_and_spawn<R: Runtime>(
             log::warn!("gpu3d: battle signal for {UI_WINDOW_LABEL}: {e}");
         }
     });
+    let cursor_app = app.clone();
+    let cursor_to_window = Box::new(move |kind: map_click::MapCursor| {
+        let Some(window) = cursor_app.get_webview_window(WINDOW_LABEL) else {
+            return;
+        };
+        let script = format!(
+            "window.civMap3dInput && window.civMap3dInput.setCursor('{}')",
+            kind.name()
+        );
+        if let Err(e) = window.eval(script) {
+            log::warn!("gpu3d: {WINDOW_LABEL}: cannot set the cursor: {e}");
+        }
+    });
     let over_app = app.clone();
     let (show_hint, to_main) = ways_to_windows(
         move |state| panel_window::update(&over_app, state, stored_language(&over_app)),
@@ -462,6 +475,7 @@ fn create_and_spawn<R: Runtime>(
         autopilot,
         to_main,
         battle_to_main,
+        cursor_to_window,
         show_hint,
         renew: Box::new(move || renew_surface(&renew_app, label)),
         on_failed: Box::new(move |reason| thread_failed(&failed_app, reason)),
@@ -1265,7 +1279,7 @@ mod tests {
             "let (show_hint, to_main) = ways_to_windows(",
             "move |state| panel_window::update(&over_app, state, stored_language(&over_app)),",
             "app.emit_to(UI_WINDOW_LABEL, name, event)",
-            "autopilot, to_main, battle_to_main, show_hint, renew:",
+            "autopilot, to_main, battle_to_main, cursor_to_window, show_hint, renew:",
         ] {
             assert!(body.contains(part), "{part}");
         }
