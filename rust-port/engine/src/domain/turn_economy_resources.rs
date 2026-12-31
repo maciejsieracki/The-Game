@@ -389,19 +389,37 @@ pub fn run_converters(
     cur
 }
 
-/// Web `converterThroughputsForOwner` budowany w `simulateResourcePipelineForPreview`
-/// (`turn-economy.ts:1428-1435`): per receptura `loadThroughput` + skalowanie epoka wlasciciela.
+/// Ścieżka ADVANCE (web `advanceCityEconomy`, `turn-economy.ts:2464-2500`): fallback brakującego
+/// wiersza epoki = już wczytana bazowa przepustowość receptury.
 pub fn converter_throughputs_for_era(
     raw: &Value,
     difficulty: &str,
     era: f64,
 ) -> BTreeMap<String, f64> {
+    converter_throughputs_with_fallback(raw, difficulty, era, false)
+}
+
+/// Ścieżka PODGLĄDU (web `simulateResourcePipelineForPreview`, `turn-economy.ts:1500-1510`):
+/// fallback brakującego wiersza epoki = `recipe.throughputFallback`, nie bazowa przepustowość.
+pub fn converter_throughputs_for_era_preview(
+    raw: &Value,
+    difficulty: &str,
+    era: f64,
+) -> BTreeMap<String, f64> {
+    converter_throughputs_with_fallback(raw, difficulty, era, true)
+}
+
+fn converter_throughputs_with_fallback(
+    raw: &Value,
+    difficulty: &str,
+    era: f64,
+    preview: bool,
+) -> BTreeMap<String, f64> {
     let mut out = BTreeMap::new();
     for recipe in default_converter_recipes() {
         // Web `converterThroughputEraParamKey` + ramka z `converterThroughputsForEra`: gdy receptura ma
         // jawne wiersze per epoka, bierzemy je wprost (bez mnoznika epoki); inaczej skalowanie epoka.
-        // Fallback wiersza epoki = bazowa przepustowosc receptury (web `advanceCityEconomy`,
-        // `turn-economy.ts:2464-2487`: `loadThroughput(eraKey, converterThroughputs[id] ?? fallback)`).
+        // Fallback wiersza epoki zalezy od sciezki (patrz dwie funkcje wyzej).
         let base_param = load_throughput(
             raw,
             recipe.throughput_param_key,
@@ -409,7 +427,16 @@ pub fn converter_throughputs_for_era(
             recipe.throughput_fallback,
         );
         let base = match converter_throughput_era_param_key(recipe, era) {
-            Some(era_key) => load_throughput(raw, era_key, difficulty, base_param),
+            Some(era_key) => load_throughput(
+                raw,
+                era_key,
+                difficulty,
+                if preview {
+                    recipe.throughput_fallback
+                } else {
+                    base_param
+                },
+            ),
             None => base_param,
         };
         let value = if recipe.throughput_era_param_keys.is_empty() {
@@ -773,5 +800,27 @@ pub fn run_city_economy_resource_phase<T: StockCitySource>(
         drain_params,
         tick,
         garncarnia_surplus_zadowolenie_by_owner: garncarnia,
+    }
+}
+
+#[cfg(test)]
+mod preview_vs_advance_tests {
+    use super::*;
+
+    /// Bez wiersza epoki brazu: advance bierze baze receptury, podglad `throughputFallback`
+    /// (web `turn-economy.ts:2484` i `:1503`).
+    #[test]
+    fn missing_era_row_fallback_differs_between_preview_and_advance() {
+        let recipe = default_converter_recipes()
+            .iter()
+            .find(|r| !r.throughput_era_param_keys.is_empty())
+            .expect("braz z wierszami epoki");
+        let raw = serde_json::json!({"budynki": {
+            (recipe.throughput_param_key): {"easy": 7, "normal": 7, "hard": 7}
+        }});
+        let advance = converter_throughputs_for_era(&raw, "normal", 2.0);
+        let preview = converter_throughputs_for_era_preview(&raw, "normal", 2.0);
+        assert_eq!(advance[recipe.id], 7.0);
+        assert_eq!(preview[recipe.id], recipe.throughput_fallback);
     }
 }
