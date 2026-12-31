@@ -146,8 +146,10 @@ fn session_map_168x120_renders_offscreen() {
     assert_eq!(img_after.data, img_again.data, "deterministic frame");
     let background = img_after
         .data
-        .chunks_exact(4)
-        .filter(|p| *p == BACKGROUND)
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .filter(|p| **p == BACKGROUND)
         .count();
     let total = (WIDTH * HEIGHT) as usize;
     report(&format!(

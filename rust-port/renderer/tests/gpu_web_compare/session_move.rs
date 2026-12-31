@@ -600,8 +600,10 @@ fn roi_part(o: &Object, all: &[MeshBatch]) -> Vec<MeshBatch> {
 fn extreme(batches: &[MeshBatch], axis: usize, cam: &WebInitialCamera) -> Option<[f64; 2]> {
     let points = batches.iter().flat_map(|b| {
         b.positions
-            .chunks_exact(3)
-            .filter_map(|v| screen_box(std::iter::once(v), &b.matrices[0], cam))
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .filter_map(|v| screen_box(std::iter::once(v.as_slice()), &b.matrices[0], cam))
     });
     let [x, y, ..] = points.min_by(|a, b| a[axis].total_cmp(&b[axis]))?;
     Some([x, y])
