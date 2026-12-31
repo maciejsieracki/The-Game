@@ -30,3 +30,10 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Zanim zgłosisz pytanie lub DECISION_REQUIRED, sprawdź web (pin 07d2fbd72: git show/git grep gra/src, gra/data). Jeśli web rozstrzyga, zrób jak w webie i zapisz w raporcie plik:linia; pytanie „czy jak w webie” jest zakazane, także w uwagach „decyzja człowieka”. DECISION_REQUIRED tylko, gdy web nie rozstrzyga albo sprawa jest spoza gry (limit rund, uprawnienia, środowisko, zmiana progu). Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK działu (po rundzie 1, 2026-12-31) — runda 2 (limit 10)
+- Brakujące large_maps/gen.mjs i gen_entry.ts pochodzą z claude-d1-sceny-paczka2-fc (w partii orkiestratora, jeszcze nie na wip). Gałąź tematu ma ją teraz scaloną: dopisać te 2 skrypty do inwentarza (z przepisem odtworzenia, jeśli klasa LOCAL), liczby w teście poprawić.
+- Komentarz o liczbie przepisów w .github/workflows/tools-testy.yml: allowlista rozszerzona o tę linię; poprawić na faktyczną liczbę (najlepiej bez liczby).
+- Zakres ocenia się względem commitów własnych tematu; scalone gałęzie -fc są w zakresie z polecenia orkiestratora.
+- Raporty etapów dołącza dział po Final Control; to nie jest zarzut. Stopka commitów: bez zmian, to nie jest zarzut.
+- Te sprawy są rozstrzygnięte, nie są DECISION_REQUIRED.
