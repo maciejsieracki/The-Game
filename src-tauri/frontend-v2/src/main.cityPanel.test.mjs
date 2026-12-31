@@ -768,7 +768,9 @@ function panelTexts() {
 /**
  * Texts that the EN panel may share with the PL panel: names the engine sends (city name `Rzym`, units `Wojownik` and
  * `Zwiadowca`, building `stolarnia`), where the name is the only text (or in the title of a unit, `· 22/22 HP`); the
- * numbers and signs of the panel; `Prod.`, the EN abbreviation of "Production" (`locales/en/ui-city.ftl`, k01a-fundament-prod).
+ * numbers and signs of the panel. `Prod.` is no longer an exception: the EN values of k01a-fundament-prod
+ * (`locales/en/ui-city.ftl:11`) and k07b-p2-prod (`locales/en/ui-city2.ftl:559`) are `Production`, so a Polish `Prod.`
+ * left in the EN panel is reported like any other Polish text.
  * Any other text that the EN panel shares with the PL panel is a Polish frontend text that was not moved to a key.
  *
  * The engine names are NOT translated by the frontend: they come from the engine data and stay Polish in EN for now.
@@ -780,7 +782,7 @@ function panelTexts() {
  */
 const ENGINE_NAMES = ['Rzym', 'Wojownik', 'Zwiadowca', 'stolarnia'];
 const ENGINE_NAME = new RegExp(`^(title: )?(${ENGINE_NAMES.join('|')})( · \\d+\\/\\d+ HP)?$`);
-const EN_SHARED_OK = (text) => /^[\d\s‹›×+\-·.:]*$/.test(text) || text === 'Prod.';
+const EN_SHARED_OK = (text) => /^[\d\s‹›×+\-·.:]*$/.test(text);
 
 test('the EN panel repeats no Polish text of the frontend, in every tab (the engine names listed above excepted)', async () => {
   await startGame(CITY_WITH_UNITS.game);
