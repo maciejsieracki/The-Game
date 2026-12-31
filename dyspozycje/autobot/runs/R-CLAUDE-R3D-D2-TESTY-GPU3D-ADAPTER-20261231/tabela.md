@@ -95,3 +95,14 @@ Uwaga: `recovery.rs` i `resize_leak_tests.rs` mają własne pomocniki (`open_hea
 
 1. Usunięty warunek paniki w `no_adapter_line` (`if false && require`): `require_gpu_turns_a_missing_adapter_into_a_failure` pada. Plik przywrócony z kopii.
 2. Jedno wywołanie `no_adapter` w `present.rs:826` zamienione z powrotem na `eprintln!("SKIPPED …")`: `skips_go_through_the_one_helper` pada z lokalizacją `present.rs:826`. Plik przywrócony z kopii.
+
+## Wynik rundy 3
+
+- Wymuszony brak adaptera, `REQUIRE_GPU=1` (`r3-forced-require.log`): 292 zdanych, 45 niezdanych, 14 ignorowanych (351). Niezdane = 34 grupa A + LOD (runda 3) + 10 grupa B. Zero linii `SKIPPED` na stderr; pięć testów siege przechodzi cicho przez nazwany wyjątek `UNMIGRATED_SITE` (grupa BRAK).
+- Normalnie, bez `REQUIRE_GPU` (podział na dwa wywołania, bo jedno przekroczyło limit 900 s): `r3-normal-a.log` 284 zdanych, 0 niezdanych, 10 ignorowanych; `r3-normal-b.log` (filtr `gpu3d::siege_tests`) 53 zdanych, 0 niezdanych, 4 ignorowane. Razem 337 zdanych, 14 ignorowanych.
+- Strażnicy `test_gpu`: `every_adapter_request_is_a_skip_site_or_fails_loudly`, `require_gpu_turns_a_missing_adapter_into_a_failure`, `skips_go_through_the_one_helper`, `unmigrated_site_occurs_once`, `without_require_gpu_a_missing_adapter_is_a_skip_line` zielone w obu trybach.
+- `cargo fmt --check`, `cargo clippy --locked --features gpu3d --all-targets -- -D warnings`, `cargo clippy --locked --all-targets -- -D warnings`: rc 0 (`r3-gate-*.log`).
+- `git diff --check` rc 0; `tools/i18n/check-new-code-en.mjs --base 3b3a0c000… --head HEAD`: 0 trafień.
+- `tools/bramki-przed-push.mjs --base 3b3a0c000…`: szybkie bramki zielone, exit 0; dlugie gpu3d-lokalnie i src-tauri-clippy zastąpione powyższymi przebiegami, `--pelne` nie uruchamiano (ten tryb uruchamia cargo bez blokady).
+- Testy node frontend-v2 (lista z `frontend-v2-testy-node`, `r3-frontend-node.log`): rc 0, check-frontend-ci-paths ok.
+
