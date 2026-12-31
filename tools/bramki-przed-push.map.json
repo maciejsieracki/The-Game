@@ -202,6 +202,16 @@
       "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin edb8fb56115e9dec0a58614dfb23ca6173d60c9a",
       "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; npm run harness:newgame-rust-path -- --pin-dir \"$pin_dir\""]]
     },
+    "frontend-v2-harnesy-k": {
+      "opis": "Harnesy K-serii zielone przy pinie edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A), ten sam krok co frontend-v2.yml: run-k03 bez pinu, potem run-k02-breakdown, run-k02-units, run-k04-units, run-k04-units-b2 z --pin-dir z git archive. Pomiar CI-like: ok. 3,7 s wall, bez przegladarki.",
+      "szybka": true,
+      "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["npm", "git"],
+      "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
+      "wymagaObiektowGit": ["edb8fb56115e9dec0a58614dfb23ca6173d60c9a"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin edb8fb56115e9dec0a58614dfb23ca6173d60c9a",
+      "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; node tools/dom-harness/run-k03.mjs && node tools/dom-harness/run-k02-breakdown.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k02-units.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04-units.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04-units-b2.mjs --pin-dir \"$pin_dir\""]]
+    },
     "frontend-v2-testy-node": {
       "opis": "Wszystkie testy node frontendu v2 (*.test.mjs w src/ i tools/), ta sama lista plikow co krok CI w frontend-v2.yml, z jedna roznica: lokalna lista pomija tools/check-frontend-ci-paths.test.mjs (ta jest w frontend-ci-sciezki-testy); krok CI jej nie wyklucza. Pomiar 3 x: ok. 128 s real, 218-231 s CPU; dluga, uruchamiana tylko z --pelne. Od D5-98 te same testy biegna z sonda odczytow (NODE_OPTIONS=--import, jak krok CI), a potem check-frontend-ci-paths.mjs --dynamic; jedno uruchomienie testow, pusty log = czerwono. Sonda pinow (WEB_PINS_PROBE, drugi wpis NODE_OPTIONS w kroku CI) jest poza ta bramka",
       "szybka": false,
@@ -578,9 +588,14 @@
       ]
     },
     "frontend-v2.yml": {
-      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "testdata-gen-testy", "apt-install-test", "web-pins-testy"],
+      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-harnesy-k", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "testdata-gen-testy", "apt-install-test", "web-pins-testy"],
       "rozbieznosci": [
         {"wzorzec": "node tools/check-web-pins-ci.mjs --job frontend-v2", "powod": "Straznik pinow weba: czyta log probe'a git z krokow node (CI_WEB_PINS_PROBE_LOG, tools/check-web-pins-ci.probe.mjs); log powstaje tylko w CI, lokalnie tej kontroli nie ma. Lista i straznik sa sprawdzane lokalnie przez bramke web-pins-testy."},
+        {"wzorzec": "node tools/dom-harness/run-k03.mjs", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k02-breakdown.mjs --pin-dir", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k02-units.mjs --pin-dir", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k04-units.mjs --pin-dir", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k04-units-b2.mjs --pin-dir", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
         {
           "wzorzec": "node --test \"${files[@]}\"",
           "powod": "Ta sama lista plikow (find src tools, *.test.mjs) jest w bramce frontend-v2-testy-node, bez tools/check-frontend-ci-paths.test.mjs (ten plik ma frontend-ci-sciezki-testy, zeby nie biegl dwa razy). Argv bramki to bash -c, wiec tekst polecenia rozni sie od kroku CI. Bramka dluga: NIE URUCHOMIONO bez --pelne."
