@@ -73,3 +73,6 @@ Decyzja właściciela A („plansza w głównym oknie do chwili pierwszej klatki
 
 ## DOPISEK, RUNDA 6/10
 Integracja: scal wip przez `git merge --no-ff 6d91bd95682bc301dc594f66332a123909894063` (bez rebase). Konflikt w src-tauri/frontend-v2/src/main.ts: zachowaj OBIE strony (plansza ładowania i to, co przyszło z wip, m.in. klawisze zapisu). Po scaleniu uruchom pełne bramki i testy obu stron. Zmian poza rozwiązaniem konfliktów i koniecznym dopasowaniem nie rób. Baza zakresu dla KOD-EN i przeglądu: 6d91bd95682bc301dc594f66332a123909894063. Znana czerwień bazy rust-testy-po-lint (naprawia D5), jeśli występuje, nie blokuje.
+
+## DOPISEK, RUNDA 7/10
+Integracja: scal wip przez `git merge --no-ff 0b7ffe755f8a45d4764771370e66576fc09bcab4` (partia 7; bez rebase). Konflikt w src-tauri/src/gpu3d/mod.rs (i ewentualne inne): zachowaj OBIE strony. Po scaleniu uruchom pełne bramki (node --test na WSZYSTKICH plikach *.test.mjs). Zmian poza rozwiązaniem konfliktów i koniecznym dopasowaniem nie rób. Baza zakresu dla KOD-EN i przeglądu: 0b7ffe755f8a45d4764771370e66576fc09bcab4.
