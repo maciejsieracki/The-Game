@@ -127,3 +127,46 @@ bste-pokaz-informacje-o-wersji = Pokaż informację o wersji
 
 # src/ui/formatCompactNumber.ts
 fcnr-dokladnie = Dokładnie:
+
+# src/ui/perfReport.ts (R-CLAUDE-D5-I18N-RAPORT-CZASOW-20261231): raport czasów mapy, tekst PL bez zmian znak w znak.
+prr-title = === Civ — raport czasów ładowania mapy ===
+prr-date = Data: { $value }
+prr-meta-size = rozmiar: { $label }
+prr-meta-shape = kształt: { $label }
+prr-hexes-line = { $hexes } heksów · nakładek { $overlays }
+prr-error = BŁĄD buildScene: { $error }
+prr-gen-head = GENERATOR (ms):
+prr-river-off = {"  "}Rzeki (gen): WYŁĄCZONE
+prr-river-main = {"  "}Rzeki (gen): TYLKO GŁÓWNE (riverGenPhase=main)
+prr-river-main-medium = {"  "}Rzeki (gen): GŁÓWNE + ŚREDNIE (riverGenPhase=main+medium)
+prr-no-data = {"  "}(brak danych)
+prr-sum = RAZEM: { $ms } ms
+prr-scene-head = SCENA (ms):
+prr-scene-hexes = Heksy: { $ms } ms
+prr-scene-coast = Brzeg: { $ms } ms
+prr-scene-overlays = Nakładki: { $ms } ms
+prr-scene-rivers = Rzeki: { $ms } ms
+prr-scene-tail = Finał: { $ms } ms
+prr-sum-all = RAZEM (generator + scena): { $ms } ms
+prr-hexes-detail-head = Heksy — podetapy (ms):
+prr-hexes-alloc = alokacja={ $alloc } pryzmy={ $prisms } relief={ $relief }
+prr-hexes-loop = styled={ $styled } brzeg={ $coast } pustynia={ $desert } fin={ $fin }
+prr-overlays-detail-head = Nakładki — podetapy (ms):
+prr-ov-a = scalMerge={ $merge } instancje={ $instances }
+prr-ov-b = collapsed={ $collapsed } skipMerged={ $skipMerged }
+prr-ov-c = skipLight={ $skipLight }
+prr-post-head = PO SCENIE / CAŁOŚĆ (ms):
+prr-handoff = Przekazanie z workera (ponad fazy gen): { $ms } ms
+prr-post-scene = Po scenie / finishLoading: { $ms } ms
+prr-wall = WALL-CLOCK (Nowa gra → hide overlay): { $ms } ms
+prr-unmeasured = Niemierzone (wall − suma faz): { $ms } ms
+prr-steps-head = POST-SCENE — podkroki (ms):
+prr-sum-steps = RAZEM podkroki: { $ms } ms
+prr-build-stamp = Stempel builda: { $stamp }
+prr-title-short = Czasy ostatniej mapy
+prr-chip-title = Pokaż raport czasów ładowania mapy
+prr-close = Zamknij
+prr-download = Pobierz ponownie
+prr-file-size-default = mapa
+prr-file-shape-default = swiat
+prr-file-unknown = nieznany

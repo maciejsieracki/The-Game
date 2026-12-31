@@ -25,7 +25,7 @@ const MUTS = [
   ['M3 ikona bez wiersza UnitDef czyta mapę „z wierszem”', 'src/ui/icons/brandAssets.ts', `u !== undefined);`, `true);`],
   ['M4 klasa przycisku victoryScreen', 'src/ui/victoryScreen.ts', `class="vsc-btn-primary"`, `class="vsc-btn-primary x"`],
   ['M5 domyślna liczba faz overlay', 'src/ui/mapLoadingOverlay.ts', `phaseTotal ?? staticCatalog().constants.mapGenPhaseTotal`, `phaseTotal ?? 9`],
-  ['M6 stempel builda w raporcie', 'src/ui/perfReport.ts', '`Stempel builda: ${perfDiagnostics().buildStamp}`', '`Stempel builda: ${perfDiagnostics().buildStamp}!`'],
+  ['M6 stempel builda w raporcie', 'src/ui/perfReport.ts', '`${t('prr-build-stamp', { stamp: perfDiagnostics().buildStamp })}`', '`${t('prr-build-stamp', { stamp: perfDiagnostics().buildStamp })}!`'],
   ['M7 wiersz lokalny traktowany jak zapis z dysku', 'src/ui/saveLoadDialog.ts', `const isFsa = s.slotId.startsWith(FSA_SLOT_PREFIX);`, `const isFsa = true;`],
   ['M8 jasność mgły explored na minimapie', 'src/ui/minimapHud.ts', `ctx.globalAlpha = staticCatalog().constants.fogExploredBrightness;`, `ctx.globalAlpha = 0.3;`],
   ['M9 akceptacja traktatu odwrócona', 'src/ui/diplomacyAcceptanceBalance.ts', `const accepted = preview.accepted;\n  const balancePn = preview.balancePn;\n  const balCls`, `const accepted = !preview.accepted;\n  const balancePn = preview.balancePn;\n  const balCls`],
