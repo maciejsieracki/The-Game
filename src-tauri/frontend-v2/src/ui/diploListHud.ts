@@ -21,6 +21,7 @@ import { SIDE_PANEL_LEFT, SIDE_PANEL_TOP } from './sidePanelLayout';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { t } from '../i18n'; // i18n-overlay
 import { valueLabel } from './i18nValues'; // i18n-overlay
+import { currentLocale } from '../i18n'; // i18n-overlay
 
 export interface DiploListEntry {
   id: string;
@@ -63,7 +64,7 @@ export function compareDiploListEntries(a: DiploListEntry, b: DiploListEntry): n
   const aCityState = a.isCityState ? 1 : 0;
   const bCityState = b.isCityState ? 1 : 0;
   if (aCityState !== bCityState) return aCityState - bCityState;
-  return a.name.localeCompare(b.name, 'pl');
+  return a.name.localeCompare(b.name, currentLocale());
 }
 
 /** Podsumowanie państwa gracza na liście dyplomacji. */

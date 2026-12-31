@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * run-k08c-podzial-pin.mjs — harness WYKONUJĄCY `renderPodzialPracy` pinu `edb8fb56` (partia `podzial` K08C, runda 2)
+ * run-k08c-podzial-pin.mjs — harness EXECUTING `renderPodzialPracy` of pin `9b019a7d8` (`podzial` batch K08C, round 2)
  * względem portu `src/ui/cityPanel/k08c-podzial.ts`, po wiringu K08C (`controller/k08cWiring.ts`).
  *
  * PIN-EXEC (verbatim): pin `gra/src/ui/cityPanel.ts:5212-5288` `renderPodzialPracy`. Zależności obu wersji identyczne

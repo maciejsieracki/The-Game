@@ -1,12 +1,14 @@
 {
   "meta": {
     "status": "P3-23 ETAP 3, grupa WALKA: macierz counter (wiersz 35g). Tabela jest edytowalnym zrodlem prawdy: zmienia sie konkretna liczbe w polu mnoznik danej pary (atakujacy, cel). Pelna macierz 8 x 8 (stany skonczone, Q3=A); pary bez wpisu w counters.json maja mnoznik 1.0 (brak premii).",
-    "pin_web": "edb8fb56",
-    "zrodlo_web": "gra/src/game/combat.ts counterMultiplier (wiersze Rodzaj=Atak, Status=potwierdzone; Bonus % -> 1 + Bonus/100) na gra/data/counters.json; generator gen-counter-web.mjs (uruchomiony kod TS), weryfikator verify-counter-web.py",
+    "pin_web": "07d2fbd72",
+    "zrodlo_web": "gra/src/game/combat.ts counterMultiplier on gra/data/counters.json at pin 07d2fbd72 (Attack rows, status confirmed)",
     "status_rust": "ROZWINIETE",
     "rust": "rust-port/engine/src/domain/combat.rs counter_multiplier (odczyt przez data::derived::counter_multiplier_value); bonuses_vs_type z danych jednostki nadal nadpisuja tabele",
     "pinowane_w_tescie": "NIE: tests/counter_multipliers.rs sprawdza wylacznie ksztalt i kompletnosc",
-    "wygenerowano": "R-RUSTPORT-P3-23-FLATTEN-STAGE3-Q1 runda 1"
+    "wygenerowano": "R-CLAUDE-D6-DATA-REPIN-COUNTERS-20261225 runda 3",
+    "generator": "dyspozycje/autobot/runs/R-RUSTPORT-P3-23-FLATTEN-STAGE3-Q1/gen-counter-web.mjs (run on pin 07d2fbd72)",
+    "adapter": "rust-port/engine/tests/p6_repin_counter_derived_adapter.mjs"
   },
   "typy": [
     "spearman",

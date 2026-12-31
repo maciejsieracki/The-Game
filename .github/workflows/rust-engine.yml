@@ -100,9 +100,22 @@ jobs:
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --all-targets --no-fail-fast
 
+      # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
+      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step
+      # above. This step runs them on every run, also when the step above failed; only a
+      # cancelled job or a failed Rust install skips it (tools/rust-testy-po-lint.mjs).
+      - name: Slow engine targets
+        if: (success() || failure()) && steps.rust.outcome == 'success'
+        run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
+
       - name: Clippy
         if: success() || failure()
         run: cargo clippy --locked --all-targets -- -D warnings
+
+      # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
+      - name: Clippy (slow targets)
+        if: success() || failure()
+        run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
       - name: Benchmark profile compile
         if: success() || failure()
@@ -131,6 +144,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
@@ -153,6 +168,8 @@ jobs:
   windows:
     name: Native Windows parity, tests, clippy and benchmarks
     runs-on: windows-latest
+    # 90 min is unchanged. The job time after the suite_slow split is not measured yet: it needs a CI
+    # run after the push (D5 GRUPY-STABILNE, criterion G8). Change the limit only on that measurement.
     timeout-minutes: 90
     defaults:
       run:
@@ -216,9 +233,22 @@ jobs:
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --all-targets --no-fail-fast
 
+      # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
+      # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step
+      # above. This step runs them on every run, also when the step above failed; only a
+      # cancelled job or a failed Rust install skips it (tools/rust-testy-po-lint.mjs).
+      - name: Slow engine targets
+        if: (success() || failure()) && steps.rust.outcome == 'success'
+        run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
+
       - name: Clippy
         if: success() || failure()
         run: cargo clippy --locked --all-targets -- -D warnings
+
+      # Clippy --all-targets skips test = false targets, so the slow targets are linted here.
+      - name: Clippy (slow targets)
+        if: success() || failure()
+        run: cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings
 
       - name: Benchmark profile compile
         if: success() || failure()
@@ -237,6 +267,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v5
