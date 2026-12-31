@@ -9,16 +9,25 @@
 //! (web `if (!hex) return null`), so it is rejected here.
 //!
 //! Texts: the DTO carries i18n keys (`hctp-*`, `locales/pl/ui-cards.ftl`) and stable resource / improvement keys,
-//! never Polish display text. Yields and production come from [`crate::domain::tile_yield_view`] (no second formula).
+//! never Polish display text. Yield formulas are the engine's (`hex_tile_yield`, `tile_yield_full`, the improvement
+//! helpers); the breakdown is built here from a `BuildHex` that carries the river, which `tile_yield_view` lacks.
+//! The era comes from [`crate::domain::tile_yield_view`].
 //!
 //! Fields the engine cannot give yet are listed in [`HexTooltipDto::gaps`], never zeroed (see that field).
+
+use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
 use civ_view_model as vm;
 
+use crate::data::terrain_map::{parse_terrain_yields, TerrainYieldsFile};
+use crate::domain::economy_yield::{tile_yield_full, WorkedTileImpInput};
 use crate::domain::improvement_build::BuildHex;
-use crate::domain::improvements::{improvement_keys_for_hex, HexLike};
+use crate::domain::improvements::{
+    improvement_bonus_for_key_era, improvement_keys_for_hex,
+    territory_resource_yield_for_improvement, HexLike, TileYield,
+};
 use crate::domain::playable::PlayableState;
 use crate::domain::playable_movement::klucz_of;
 use crate::domain::render_frame::build_terrain;
@@ -27,7 +36,7 @@ use crate::domain::resource_access::active_access::{
 };
 use crate::domain::start_position::Overlay;
 use crate::domain::tile_yield_view::{tile_yield_view, TileYieldError};
-use crate::domain::turn_economy_territory::terrain_web_key;
+use crate::domain::turn_economy_territory::{hex_tile_yield, terrain_web_key};
 use crate::domain::types::PositionDto;
 
 /// Deposit line of the tooltip (web `collectResourceLabels`, `hexContextTooltip.ts:331-357`).
@@ -74,11 +83,10 @@ pub struct HexTooltipDto {
     /// returns `improvementKeysForHex(hex)` in full).
     pub built_improvement_keys: Vec<String>,
     /// The yields of the hex with the breakdown (web tile panel, `hexContextTooltip.ts` `fullTileYield` /
-    /// `yieldParts`); the same answer as `GetTileYield`. INCOMPLETE against the web for a river and for a deposit:
-    /// the web river row (`hexContextTooltip.ts:264-279`) and the resource production of the deposit are missing,
-    /// because `tile_yield_view` sets neither `river_present` nor `zloze` on its `BuildHex`
-    /// (`tile_yield_view.rs:133-160`). Named in `gaps` as `tileYieldRiverAndDeposit`; the value is never zeroed for
-    /// those parts, the parts are simply not in it.
+    /// `yieldParts`). Built from this module's own `BuildHex`, which carries the river (`river_present`) and the
+    /// deposit (`zloze`), so a river hex gets the river row and its total (web `maRzeke`). A deposit changes nothing
+    /// here: the web yield functions ignore `zloze` (`oreYieldFromImprovements`, `territoryResourceYieldForImprovement`).
+    /// For a hex without a river this is the same answer as `GetTileYield`.
     pub tile_yield: vm::HexYieldDto,
     /// The city on the hex; `None` = no city.
     pub city: Option<HexTooltipCityDto>,
@@ -88,8 +96,7 @@ pub struct HexTooltipDto {
     /// `workedMagazyn` (web `hexWorkedForMagazyn`, the "przy 👤" rows), `lamaDeposit` (web `isLamaDepositVisibleForCiv`,
     /// no engine counterpart), `irrigation` (web `hexHasRiverAccess`, the engine helper is private),
     /// `cityOwnerLabel` (web `ownerDiploLabel`, a diplomacy text), `cityStateFlag` (web `startCityState`),
-    /// `hiddenDepositEra` (the era name of a hidden deposit is only in the Polish hint text),
-    /// `tileYieldRiverAndDeposit` (the river row and the deposit production of `tileYield`, see that field).
+    /// `hiddenDepositEra` (the era name of a hidden deposit is only in the Polish hint text).
     pub gaps: Vec<String>,
 }
 
@@ -177,9 +184,11 @@ pub fn hex_tooltip_view(
         .iter()
         .find(|t| t.position == hex)
         .ok_or(HexTooltipError::UnknownHex(q, r))?;
-    let tile_yield = tile_yield_view(state, hex, None).map_err(HexTooltipError::Yield)?;
-    // The era is the one the yield part used (web `currentEra: player.era`); the era index is whole.
-    let era = tile_yield.era.round() as i64;
+    // The era is the one the yield part uses (web `currentEra: player.era`); the era index is whole.
+    let era_view = tile_yield_view(state, hex, None)
+        .map_err(HexTooltipError::Yield)?
+        .era;
+    let era = era_view.round() as i64;
 
     let (terrain, overlay) = build_terrain(tile.terrain);
     let features = state.map.features.hexes.iter().find(|f| f.position == hex);
@@ -193,6 +202,7 @@ pub fn hex_tooltip_view(
     build_hex.ulepszenia = layers.and_then(|l| l.ulepszenia.clone());
     build_hex.zloze = features.and_then(|f| f.deposit.clone());
     build_hex.river_present = features.is_some_and(|f| f.river);
+    let tile_yield = full_tile_yield(q, r, &build_hex, era_view)?;
 
     let keys = improvement_keys_for_hex(&HexLike {
         ulepszenie: build_hex.ulepszenie.clone(),
@@ -225,8 +235,143 @@ pub fn hex_tooltip_view(
     })
 }
 
+fn terrain_yields() -> Result<&'static TerrainYieldsFile, HexTooltipError> {
+    static DATA: OnceLock<Result<TerrainYieldsFile, String>> = OnceLock::new();
+    DATA.get_or_init(|| parse_terrain_yields().map_err(|e| e.to_string()))
+        .as_ref()
+        .map_err(|e| HexTooltipError::Yield(TileYieldError::Data(e.clone())))
+}
+
+const fn values_of(y: &TileYield) -> vm::HexYieldValuesDto {
+    vm::HexYieldValuesDto {
+        food: y.zywnosc,
+        labor: y.praca,
+        tax: y.handel,
+        wood: y.drewno,
+        stone: y.kamien,
+        clay: y.glina,
+        ore: y.ruda,
+        iron_ore: y.ruda_zelaza,
+    }
+}
+
+const fn delta_of(y: &TileYield) -> vm::HexYieldDeltaDto {
+    vm::HexYieldDeltaDto {
+        food: y.zywnosc,
+        labor: y.praca,
+        tax: y.handel,
+    }
+}
+
+/// Web `terrainBaseYield` / the `Las (nakladka)` and `Rzeka` modifier rows as signed deltas (see
+/// `tile_yield_view::modifier_delta`, the same read from the data file).
+fn modifier_delta(data: &TerrainYieldsFile, name: &str) -> vm::HexYieldDeltaDto {
+    data.terrain_modifiers
+        .iter()
+        .find(|m| m.modyfikator == name)
+        .map_or(
+            vm::HexYieldDeltaDto {
+                food: 0.0,
+                labor: 0.0,
+                tax: 0.0,
+            },
+            |m| vm::HexYieldDeltaDto {
+                food: m.zywnosc as f64,
+                labor: m.praca as f64,
+                tax: m.podatek as f64,
+            },
+        )
+}
+
+/// Yield panel of the tooltip, built from this module's full `BuildHex` (river and deposit included). Same breakdown
+/// and order as `tile_yield_view` (web `fullTileYield` / `yieldParts`: terrain, forest, river, improvements), but the
+/// `BuildHex` carries `river_present` and `zloze`, which `tile_yield_view` does not set. The web yield functions take
+/// `zloze` and ignore it, so only the river changes the numbers.
+fn full_tile_yield(
+    q: i32,
+    r: i32,
+    hex: &BuildHex,
+    era: f64,
+) -> Result<vm::HexYieldDto, HexTooltipError> {
+    let data = terrain_yields()?;
+    let total = hex_tile_yield(data, hex, Some(era));
+
+    let base = tile_yield_full(
+        data,
+        &WorkedTileImpInput {
+            teren_bazowy: terrain_web_key(hex.terrain),
+            nakladka: "brak",
+            ma_rzeke: false,
+            ulepszenia_keys: None,
+            ulepszenie_key: None,
+            zloze: None,
+            wlasciciel_era: None,
+        },
+    );
+    let mut parts = vec![vm::HexYieldPartDto {
+        kind: vm::HexYieldPartKind::Terrain,
+        key: None,
+        delta: delta_of(&base),
+    }];
+    if hex.overlay.web_value() == "las" {
+        parts.push(vm::HexYieldPartDto {
+            kind: vm::HexYieldPartKind::Forest,
+            key: None,
+            delta: modifier_delta(data, "Las (nakładka)"),
+        });
+    }
+    if hex.river_present {
+        parts.push(vm::HexYieldPartDto {
+            kind: vm::HexYieldPartKind::River,
+            key: None,
+            delta: modifier_delta(data, "Rzeka"),
+        });
+    }
+    let keys = improvement_keys_for_hex(&HexLike {
+        ulepszenie: hex.ulepszenie.clone(),
+        ulepszenia: hex.ulepszenia.clone(),
+        nakladka: Some(hex.overlay),
+        zloze: hex.zloze.clone(),
+    });
+    let mut production = Vec::new();
+    for key in &keys {
+        let bonus = improvement_bonus_for_key_era(key, Some(era));
+        let delta = vm::HexYieldDeltaDto {
+            food: bonus.zywnosc.unwrap_or(0.0),
+            labor: bonus.praca.unwrap_or(0.0),
+            tax: bonus.handel.unwrap_or(0.0) + bonus.pieniadz.unwrap_or(0.0),
+        };
+        // Web `hasBonus`: any non-zero city yield.
+        if delta.food != 0.0 || delta.labor != 0.0 || delta.tax != 0.0 {
+            parts.push(vm::HexYieldPartDto {
+                kind: vm::HexYieldPartKind::Improvement,
+                key: Some(key.clone()),
+                delta,
+            });
+        }
+        if let Some(row) =
+            territory_resource_yield_for_improvement(Some(key), hex.zloze.as_deref(), Some(era))
+                .filter(|row| row.amount > 0.0)
+        {
+            production.push(vm::HexResourceProductionDto {
+                improvement_key: key.clone(),
+                resource_key: row.resource_key,
+                amount: row.amount,
+            });
+        }
+    }
+
+    Ok(vm::HexYieldDto {
+        hex: vm::HexCoord::new(q, r),
+        era,
+        total: values_of(&total),
+        parts,
+        production,
+    })
+}
+
 /// Names of the lines the engine cannot answer yet (mirrors [`HexTooltipDto::gaps`]).
-const GAPS: [&str; 9] = [
+const GAPS: [&str; 8] = [
     "improvementUnlocks",
     "possibleImprovements",
     "workedMagazyn",
@@ -235,5 +380,4 @@ const GAPS: [&str; 9] = [
     "cityOwnerLabel",
     "cityStateFlag",
     "hiddenDepositEra",
-    "tileYieldRiverAndDeposit",
 ];

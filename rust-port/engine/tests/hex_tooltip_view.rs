@@ -18,6 +18,7 @@ use civ_engine::domain::playable::{
 use civ_engine::domain::tile_yield_view::tile_yield_view;
 use civ_engine::domain::types::PositionDto;
 use civ_engine::PlayableGame;
+use civ_view_model as vm;
 
 fn state_with(epoch: &str, cells: &[(u16, PlayableTerrain, Option<&str>)]) -> PlayableState {
     let game = PlayableGame::new(StartGameParams {
@@ -98,8 +99,56 @@ fn hex_without_features_gets_full_data() {
     assert_eq!(plain.terrain_label_key, "hctp-wzgorza");
     assert_eq!(plain.tile_yield.total.labor, 3.0);
     assert!(plain.gaps.iter().any(|g| g == "improvementUnlocks"));
-    // The yield of `tileYield` lacks the river row and the deposit production (see the field doc): named, not zeroed.
-    assert!(plain.gaps.iter().any(|g| g == "tileYieldRiverAndDeposit"));
+    assert_eq!(
+        plain.gaps.len(),
+        8,
+        "gaps are the eight lines the engine cannot give"
+    );
+}
+
+#[test]
+fn river_hex_yield_carries_the_river_row_and_the_web_total() {
+    // x0 plains (base 2/2/1 food/labor/tax) with a river. Web `fullTileYield` passes `maRzeke`, so the total gets the
+    // `Rzeka` modifier (food +3, labor +2, tax +3 in terrain-yields.json), and `yieldParts` adds the `rzeka` row.
+    let mut state = state_with("kamien", &[(0, PlayableTerrain::Plains, None)]);
+    state.map.features.hexes = vec![feature(0, true, None)];
+    let dto = hex_tooltip_view(&state, PositionDto::new(0, 0)).expect("tooltip");
+    assert_eq!(dto.tile_yield.total.food, 5.0);
+    assert_eq!(dto.tile_yield.total.labor, 4.0);
+    assert_eq!(dto.tile_yield.total.tax, 4.0);
+    let kinds: Vec<_> = dto.tile_yield.parts.iter().map(|p| p.kind).collect();
+    assert_eq!(
+        kinds,
+        vec![vm::HexYieldPartKind::Terrain, vm::HexYieldPartKind::River]
+    );
+    let river = &dto.tile_yield.parts[1];
+    assert_eq!(river.delta.food, 3.0);
+    assert_eq!(river.delta.labor, 2.0);
+    assert_eq!(river.delta.tax, 3.0);
+    // `GetTileYield` (`tile_yield_view`) builds its BuildHex without the river: its total stays at the bare plains.
+    let bare = tile_yield_view(&state, PositionDto::new(0, 0), None).expect("yield");
+    assert_eq!(bare.total.food, 2.0);
+    assert_eq!(bare.parts.len(), 1);
+}
+
+#[test]
+fn deposit_hex_yield_matches_the_web_which_ignores_the_deposit_in_yields() {
+    // Web `fullTileYield` passes `zloze`, but `oreYieldFromImprovements` and `territoryResourceYieldForImprovement`
+    // ignore it: a copper mine on a deposit yields and produces exactly what the same mine yields without it.
+    let bare = state_with(
+        "kamien",
+        &[(0, PlayableTerrain::Plains, Some("kopalnia_miedzi"))],
+    );
+    let mut with_deposit = bare.clone();
+    with_deposit.map.features.hexes = vec![feature(0, false, Some("zloto"))];
+    let plain = hex_tooltip_view(&bare, PositionDto::new(0, 0)).expect("tooltip");
+    let deposit = hex_tooltip_view(&with_deposit, PositionDto::new(0, 0)).expect("tooltip");
+    assert_eq!(
+        deposit.deposit.as_ref().map(|d| d.resource_key.as_str()),
+        Some("zloto")
+    );
+    assert_eq!(plain.tile_yield, deposit.tile_yield);
+    assert!(!plain.gaps.iter().any(|g| g == "tileYieldRiverAndDeposit"));
 }
 
 #[test]

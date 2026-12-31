@@ -35,7 +35,6 @@ export const KNOWN_HEX_TOOLTIP_GAPS = [
   'cityOwnerLabel',
   'cityStateFlag',
   'hiddenDepositEra',
-  'tileYieldRiverAndDeposit',
 ] as const;
 
 /** Error raised when decoding a `GetHexTooltip` response fails (a field breaks the contract). */

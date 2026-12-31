@@ -74,5 +74,5 @@ test('rejects a missing field, an unknown key, a non-i18n terrain and a wrong ga
 
 test('a response without hexTooltip is a decode error, not an empty tooltip', () => {
   assert.throws(() => decodeHexTooltipResponse({ requestId: 'x' }), HexTooltipDecodeError);
-  assert.equal(KNOWN_HEX_TOOLTIP_GAPS.length, 9);
+  assert.equal(KNOWN_HEX_TOOLTIP_GAPS.length, 8);
 });
