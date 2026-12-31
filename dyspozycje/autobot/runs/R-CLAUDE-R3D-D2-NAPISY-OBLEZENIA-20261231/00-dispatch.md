@@ -62,3 +62,6 @@ Po D1-26 (claude-d1-okno-lista-fc@918de8e55, info D1 dot. D2-49): lista okna trz
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-napisy-oblezenia-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/10
+Integracja: scal aktualny wip przez `git merge --no-ff 1a0a5c76d233de68aff8369cabe970c025715718` (bez rebase). Konflikty: locales/pl/common.ftl, locales/en/common.ftl, src-tauri/src/gpu3d/mod.rs: zachowaj OBIE strony. Po scaleniu uruchom pełne bramki (testy gpu3d, w tym strażnik test_gpu jeśli jest w wip: nowe pomijanie bez adaptera przez test_gpu::no_adapter). Zmian poza rozwiązaniem konfliktów i koniecznym dopasowaniem nie rób. Baza zakresu dla KOD-EN i przeglądu: 1a0a5c76d233de68aff8369cabe970c025715718. Znana czerwień bazy rust-testy-po-lint (naprawia D5), jeśli występuje, nie blokuje.
