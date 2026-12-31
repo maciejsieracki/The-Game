@@ -84,3 +84,6 @@ Do zrobienia:
 
 Pomiar na tym samym kodzie silnika (nowy podział 29cf24a25, stary podział 751a7565c; suma „finished in”): Windows 2173 s → 2401 s (+10,5%, wspólne programy równie szybkie: 605 s i 611 s); Linux 1617 s → 1609 s przy maszynie szybszej o 8–12%, czyli ok. +11% po korekcie. Próg 5% przekroczony.
 Decyzja orkiestratora 2026-12-24: wariant A, przyjmuje +3–4 min CI silnika. Integracja po wspólnej rundzie D3 (36/37+24+46/47); przed nią dział dołącza wip i przegenerowuje grupy.
+
+## DOPISEK 2026-12-31, RUNDA 4 (dołączenie wip po rundzie D3)
+Commit 6bdba9de7462d5e3e835e5e05156ca463565efbd: merge wip, konflikty tylko w tests/suites (przegenerowane przez generate.py), dwa zdania G7 w DZIALY.md (poza dawną allowlistą, dozwolone). Ocena: czy po scaleniu wszystkie pliki tests/*.rs z obu stron są w grupach albo jawnie osobne (żaden test nie zginął), generate.py --check, test_generate, cargo +1.100.1 test --locked --test suite_guard, strażniki, actionlint, mapa bramek. Pełny przebieg silnika zrobi CI.
