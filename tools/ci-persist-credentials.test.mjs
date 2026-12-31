@@ -10,7 +10,7 @@ import {
   readWorkflows,
 } from './ci-persist-credentials.mjs';
 
-const CHECKOUT_LINE = '      - uses: actions/checkout@v5\n';
+const CHECKOUT_LINE = '      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5\n';
 const PERSIST_LINE = '          persist-credentials: false\n';
 
 // A copy of the repository workflows with one file's text replaced.

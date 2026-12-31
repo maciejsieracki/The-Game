@@ -17,7 +17,14 @@ use civ_engine::domain::types::PositionDto;
 use civ_engine::PlayableGame;
 use civ_view_model::{HexYieldPartKind, HexYieldValuesDto};
 
-fn state_with(epoch: &str, cells: &[(u16, PlayableTerrain, Option<&str>)]) -> PlayableState {
+/// Base terrain + forest overlay of a cell.
+type Cell = (PlayableTerrain, bool);
+const PLAINS: Cell = (PlayableTerrain::Plains, false);
+const HILLS: Cell = (PlayableTerrain::Hills, false);
+const FOREST: Cell = (PlayableTerrain::Plains, true);
+const WATER: Cell = (PlayableTerrain::Water, false);
+
+fn state_with(epoch: &str, cells: &[(u16, Cell, Option<&str>)]) -> PlayableState {
     let game = PlayableGame::new(StartGameParams {
         seed: 3,
         epoch_id: epoch.to_owned(),
@@ -27,10 +34,11 @@ fn state_with(epoch: &str, cells: &[(u16, PlayableTerrain, Option<&str>)]) -> Pl
     let mut state = game.state().clone();
     let mut tiles = Vec::new();
     let mut improvements = Vec::new();
-    for &(x, terrain, imp) in cells {
+    for &(x, (terrain, forest), imp) in cells {
         tiles.push(PlayableTile {
             position: PositionDto::new(x, 0),
             terrain,
+            forest,
             passable: true,
         });
         if let Some(key) = imp {
@@ -71,13 +79,13 @@ fn yields_for_terrains_and_improvements_match_web_values() {
     let state = state_with(
         "kamien",
         &[
-            (0, PlayableTerrain::Plains, None),
-            (1, PlayableTerrain::Hills, None),
-            (2, PlayableTerrain::Forest, None),
-            (3, PlayableTerrain::Water, None),
-            (4, PlayableTerrain::Plains, Some("farma")),
-            (5, PlayableTerrain::Hills, Some("kamieniolom")),
-            (6, PlayableTerrain::Plains, Some("tartak")),
+            (0, PLAINS, None),
+            (1, HILLS, None),
+            (2, FOREST, None),
+            (3, WATER, None),
+            (4, PLAINS, Some("farma")),
+            (5, HILLS, Some("kamieniolom")),
+            (6, PLAINS, Some("tartak")),
         ],
     );
     let at = |x: u16| tile_yield_view(&state, PositionDto::new(x, 0), None).expect("yield");
@@ -102,9 +110,9 @@ fn totals_equal_the_economy_function_for_every_cell() {
     use civ_engine::data::terrain_map::parse_terrain_yields;
     use civ_engine::domain::turn_economy_territory::hex_tile_yield;
     let cells = [
-        (0, PlayableTerrain::Plains, Some("farma")),
-        (1, PlayableTerrain::Hills, Some("kamieniolom")),
-        (2, PlayableTerrain::Forest, Some("tartak")),
+        (0, PLAINS, Some("farma")),
+        (1, HILLS, Some("kamieniolom")),
+        (2, FOREST, Some("tartak")),
     ];
     let data = parse_terrain_yields().expect("data");
     for epoch in ["kamien", "braz", "zelazo"] {
@@ -112,10 +120,10 @@ fn totals_equal_the_economy_function_for_every_cell() {
         for (x, terrain, imp) in cells {
             let dto = tile_yield_view(&state, PositionDto::new(x, 0), None).expect("yield");
             let (t, o) = match terrain {
-                PlayableTerrain::Plains => (TerrainType::Plains, Overlay::Brak),
-                PlayableTerrain::Hills => (TerrainType::Hills, Overlay::Brak),
-                PlayableTerrain::Forest => (TerrainType::Plains, Overlay::Las),
-                PlayableTerrain::Water => (TerrainType::Ocean, Overlay::Brak),
+                PLAINS => (TerrainType::Plains, Overlay::Brak),
+                HILLS => (TerrainType::Hills, Overlay::Brak),
+                FOREST => (TerrainType::Plains, Overlay::Las),
+                other => panic!("cell {other:?}"),
             };
             let mut hex = BuildHex::new(i32::from(x), 0, t, o);
             hex.ulepszenie = imp.map(str::to_owned);
@@ -132,7 +140,7 @@ fn totals_equal_the_economy_function_for_every_cell() {
 
 #[test]
 fn improvement_yield_scales_with_the_viewer_era() {
-    let cells = [(0, PlayableTerrain::Plains, Some("farma"))];
+    let cells = [(0, PLAINS, Some("farma"))];
     let kamien = tile_yield_view(&state_with("kamien", &cells), PositionDto::new(0, 0), None)
         .expect("kamien");
     let braz =
@@ -150,10 +158,7 @@ fn improvement_yield_scales_with_the_viewer_era() {
 fn breakdown_lists_terrain_forest_and_improvements_in_web_order() {
     let state = state_with(
         "kamien",
-        &[
-            (0, PlayableTerrain::Forest, Some("tartak")),
-            (1, PlayableTerrain::Hills, Some("kamieniolom")),
-        ],
+        &[(0, FOREST, Some("tartak")), (1, HILLS, Some("kamieniolom"))],
     );
     let forest = tile_yield_view(&state, PositionDto::new(0, 0), None).expect("forest");
     let kinds: Vec<_> = forest.parts.iter().map(|p| p.kind).collect();
@@ -189,10 +194,7 @@ fn breakdown_lists_terrain_forest_and_improvements_in_web_order() {
 fn resource_production_of_an_improvement_is_listed() {
     let state = state_with(
         "kamien",
-        &[
-            (0, PlayableTerrain::Hills, Some("kamieniolom")),
-            (1, PlayableTerrain::Plains, Some("farma")),
-        ],
+        &[(0, HILLS, Some("kamieniolom")), (1, PLAINS, Some("farma"))],
     );
     let quarry = tile_yield_view(&state, PositionDto::new(0, 0), None).expect("quarry");
     assert_eq!(quarry.production.len(), 1);
@@ -206,7 +208,7 @@ fn resource_production_of_an_improvement_is_listed() {
 
 #[test]
 fn off_map_hex_is_an_error() {
-    let state = state_with("kamien", &[(0, PlayableTerrain::Plains, None)]);
+    let state = state_with("kamien", &[(0, PLAINS, None)]);
     assert_eq!(
         tile_yield_view(&state, PositionDto::new(5, 5), None),
         Err(TileYieldError::UnknownHex(5, 5))
@@ -215,10 +217,7 @@ fn off_map_hex_is_an_error() {
 
 #[test]
 fn json_shape_is_camel_case() {
-    let state = state_with(
-        "kamien",
-        &[(0, PlayableTerrain::Hills, Some("kamieniolom"))],
-    );
+    let state = state_with("kamien", &[(0, HILLS, Some("kamieniolom"))]);
     let dto = tile_yield_view(&state, PositionDto::new(0, 0), None).expect("yield");
     let v = serde_json::to_value(&dto).expect("json");
     assert_eq!(v["hex"], serde_json::json!({"q": 0, "r": 0}));

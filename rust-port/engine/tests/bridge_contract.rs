@@ -2142,14 +2142,14 @@ fn get_tile_yield_command_wire_shape_and_response() {
         "old responses unchanged"
     );
 
-    // One hex per distinct terrain of the fixture map: the bridge answer equals the engine builder.
+    // One hex per distinct terrain and overlay of the fixture map: the bridge answer equals the engine builder.
     let mut seen = Vec::new();
     let mut forest_checked = false;
     for tile in &created_state.map.tiles {
-        if seen.contains(&tile.terrain) {
+        if seen.contains(&(tile.terrain, tile.forest)) {
             continue;
         }
-        seen.push(tile.terrain);
+        seen.push((tile.terrain, tile.forest));
         let (q, r) = (i32::from(tile.position.x()), i32::from(tile.position.y()));
         let dispatch = bridge
             .handle(BridgeRequest::new(
@@ -2177,7 +2177,7 @@ fn get_tile_yield_command_wire_shape_and_response() {
         assert_eq!(keys, ["era", "hex", "parts", "production", "total"]);
         assert_eq!(json["tileYield"]["hex"], json!({"q": q, "r": r}));
         assert_eq!(json["tileYield"]["parts"][0]["kind"], json!("terrain"));
-        if tile.terrain == civ_engine::domain::playable::PlayableTerrain::Forest {
+        if tile.forest {
             // The forest row is the `Las (nakładka)` modifier of `terrain-yields.json` (food -1, labor +3,
             // tax +2), not the wrong web constants of `hexContextTooltip.ts:110-111` (R-WEB).
             assert_eq!(json["tileYield"]["parts"][1]["kind"], json!("forest"));

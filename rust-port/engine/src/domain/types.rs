@@ -143,21 +143,75 @@ impl fmt::Display for PositionDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TerrainDto {
+    Grassland,
     Plains,
     Hills,
-    Forest,
+    Mountains,
+    Desert,
+    Polar,
+    ShallowWater,
     Water,
 }
 
+/// Terrain name as found in a save: a current name, or `"Forest"` of saves in which the forest was a
+/// terrain of its own (before R-CLAUDE-D4-TERENY-8-20261223).
+#[derive(Deserialize)]
+pub(crate) enum SavedTerrain<T> {
+    Forest,
+    #[serde(untagged)]
+    Current(T),
+}
+
+impl<T> SavedTerrain<T> {
+    /// Base terrain and forest overlay; the old `"Forest"` is `plains` with the overlay.
+    pub(crate) fn split(self, plains: T, forest: bool) -> (T, bool) {
+        match self {
+            Self::Forest => (plains, true),
+            Self::Current(terrain) => (terrain, forest),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(from = "SavedTileDto")]
 pub struct TileDto {
     position: PositionDto,
     terrain: TerrainDto,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    forest: bool,
+}
+
+#[derive(Deserialize)]
+struct SavedTileDto {
+    position: PositionDto,
+    terrain: SavedTerrain<TerrainDto>,
+    #[serde(default)]
+    forest: bool,
+}
+
+impl From<SavedTileDto> for TileDto {
+    fn from(saved: SavedTileDto) -> Self {
+        let (terrain, forest) = saved.terrain.split(TerrainDto::Plains, saved.forest);
+        Self::new(saved.position, terrain).with_forest(forest)
+    }
 }
 
 impl TileDto {
     pub const fn new(position: PositionDto, terrain: TerrainDto) -> Self {
-        Self { position, terrain }
+        Self {
+            position,
+            terrain,
+            forest: false,
+        }
+    }
+
+    pub const fn with_forest(mut self, forest: bool) -> Self {
+        self.forest = forest;
+        self
+    }
+
+    pub const fn forest(self) -> bool {
+        self.forest
     }
 
     pub const fn position(self) -> PositionDto {

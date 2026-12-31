@@ -42,6 +42,8 @@ mod p6_cred_wojna_vectors_r2;
 mod p6_d4_cluster_center_branches;
 #[path = "../p6_d4_golden_maps.rs"]
 mod p6_d4_golden_maps;
+#[path = "../p6_d4_terrain8_state.rs"]
+mod p6_d4_terrain8_state;
 #[path = "../p6_m02_tables.rs"]
 mod p6_m02_tables;
 #[path = "../p6_m05a_relief.rs"]

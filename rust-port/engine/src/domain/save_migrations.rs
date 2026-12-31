@@ -235,7 +235,7 @@ pub struct LoadMigrationReport {
 }
 
 /// Web `mapHexPassableForUnit` (`main.ts:33392`): heks istnieje i nie jest woda ani gorami.
-/// ZALOZENIE: `TerrainDto` nie ma gor (Plains/Hills/Forest/Water), wiec odpada tylko woda.
+/// Polar terrain is open here, as in the web (only the move cost closes it).
 fn hex_passable(state: &GameStateDto, q: i64, r: i64) -> bool {
     let (Ok(x), Ok(y)) = (u16::try_from(q), u16::try_from(r)) else {
         return false;
@@ -246,7 +246,12 @@ fn hex_passable(state: &GameStateDto, q: i64, r: i64) -> bool {
         .tiles()
         .iter()
         .find(|t| t.position() == pos)
-        .is_some_and(|t| t.terrain() != TerrainDto::Water)
+        .is_some_and(|t| {
+            !matches!(
+                t.terrain(),
+                TerrainDto::Water | TerrainDto::ShallowWater | TerrainDto::Mountains
+            )
+        })
 }
 
 /// Web `demoteGeneralsOverLimit` (`main.ts:46566-46571`): najmlodsi wodzowie ponad limit epoki

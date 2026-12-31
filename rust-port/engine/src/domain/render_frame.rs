@@ -89,9 +89,9 @@ use crate::domain::pathfinding::ruch_jednostek::{Klucz, RuchJednostka};
 use crate::domain::playable::PlayableFortKind;
 use crate::domain::playable::{
     PlayableFogSession, PlayableGame, PlayableHexFeatures, PlayableHexImprovement, PlayableState,
-    PlayableTerrain, PlayableUnit,
+    PlayableTerrain, PlayableTile, PlayableUnit,
 };
-use crate::domain::playable_movement::{klucz_of, ruch_jednostki_from_state};
+use crate::domain::playable_movement::{klucz_of, ruch_jednostki_from_state, teren_of};
 use crate::domain::recruitment::army_merge::{
     compute_stack_display, RosterEntry, StackVitals, StackVitalsDeps, StosJednostka,
 };
@@ -351,13 +351,13 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     RenderFrameGap {
         field: "overlays.buildHighlight zrodla spoza stanu",
         produced: "wonderBuildSites = [], hexClearingStates = {}, tradeRouteKonUnlocked = false; nakladka tylko \
-                   Brak / Las (nakladki zloz zawsze puste); teren tylko z 4 rodzajow PlayableTerrain",
+                   Brak / Las (nakladki zloz zawsze puste)",
         reason: "stan nie ma budow cudow w toku, wycinki lasu ani grantow tras handlowych; web w takim stanie \
                  daje te same wejscia (main.ts:5199-5205, :16293-16325). Zloza (hex.zloze) i rzeki pochodza z \
-                 map.features. Rozbieznosc z webem: stan nie ma zloz zapisanych w nakladce \
-                 (Nakladka.Zloze*, D4-21 i D3-29) ani pelnego terenu (plytkie morze = woda, gory = wzgorza, \
-                 las zakrywa wzgorze; D4-7), wiec web na pelnym terenie wskazuje inne heksy, np. glinianka \
-                 118 zamiast 72, warzelnia soli 72 zamiast 10 (Standardowy, seed 42). Druga rozbieznosc: zakladanie \
+                 map.features, teren i las z kafli (8 terenow webu). Rozbieznosc z webem: stan nie ma zloz \
+                 zapisanych w nakladce (Nakladka.ZlozeGliny i .ZlozeKonia; D4-21 i D3-29), wiec port nie \
+                 wskazuje tam glinianki ani stadniny, a owce wskazuje mimo zloza; np. glinianka 65 zamiast \
+                 99, stadnina 0 zamiast 3, owce 15 zamiast 12 (Standardowy, seed 42). Druga rozbieznosc: zakladanie \
                  miasta trzyma 5 heksow od kazdego miasta, a web 3 heksy od miasta-panstwa (startCityState, \
                  cities.ts:1303-1305), wiec port wskazuje mniej heksow",
     },
@@ -390,15 +390,11 @@ fn unit_defs() -> Result<&'static HashMap<String, UnitRecord>, RenderFrameError>
     .map_err(|e| RenderFrameError::UnitsData(e.clone()))
 }
 
-/// Teren stanu -> (`terenBazowy`, `nakladka`) weba; to samo odwzorowanie co
-/// [`teren_of`](crate::domain::playable_movement::teren_of) (`Forest` = `rownina` + las).
-const fn terrain_labels(terrain: PlayableTerrain) -> (&'static str, &'static str) {
-    match terrain {
-        PlayableTerrain::Plains => ("rownina", "brak"),
-        PlayableTerrain::Hills => ("wzgorza", "brak"),
-        PlayableTerrain::Forest => ("rownina", "las"),
-        PlayableTerrain::Water => ("morze", "brak"),
-    }
+/// Session tile -> web (`terenBazowy`, `nakladka`). The state has no deposit overlays, so the overlay is
+/// the forest or nothing.
+fn terrain_labels(tile: &PlayableTile) -> (&'static str, &'static str) {
+    let overlay = if tile.forest { "las" } else { "brak" };
+    (teren_of(tile.terrain).web_value(), overlay)
 }
 
 /// Pola generatora mapy (`map.features.hexes`: rzeka, wioska, zloze) po pozycji heksa.
@@ -426,7 +422,7 @@ pub fn snapshot_map_of(state: &PlayableState) -> SnapshotMap {
         .iter()
         .map(|tile| {
             let (q, r) = klucz_of(tile.position);
-            let (teren, nakladka) = terrain_labels(tile.terrain);
+            let (teren, nakladka) = terrain_labels(tile);
             let layers = state
                 .map
                 .improvements
@@ -1399,12 +1395,16 @@ fn js_hex_coord(v: f64) -> i32 {
     v as i32
 }
 
-/// Teren bazowy kafla stanu dla logiki cudow (`terenBazowy`; `Forest` = `rownina` + las, jak
-/// [`terrain_labels`]).
+/// Teren bazowy kafla stanu dla logiki cudow (`terenBazowy`).
 const fn wonder_terrain(terrain: PlayableTerrain) -> WonderTerrain {
     match terrain {
-        PlayableTerrain::Plains | PlayableTerrain::Forest => WonderTerrain::Plains,
+        PlayableTerrain::Grassland => WonderTerrain::Grassland,
+        PlayableTerrain::Plains => WonderTerrain::Plains,
         PlayableTerrain::Hills => WonderTerrain::Hills,
+        PlayableTerrain::Mountains => WonderTerrain::Mountains,
+        PlayableTerrain::Desert => WonderTerrain::Desert,
+        PlayableTerrain::Polar => WonderTerrain::Tundra,
+        PlayableTerrain::ShallowWater => WonderTerrain::ShallowWater,
         PlayableTerrain::Water => WonderTerrain::Ocean,
     }
 }
@@ -1470,13 +1470,23 @@ fn qualifying_wonder_hexes(state: &PlayableState, seat: PlayerId) -> Vec<(i32, i
 }
 
 /// Teren i nakladka kafla stanu dla budowy ulepszen (to samo co [`terrain_labels`]).
-pub(crate) const fn build_terrain(terrain: PlayableTerrain) -> (ImprovementTerrain, Overlay) {
-    match terrain {
-        PlayableTerrain::Plains => (ImprovementTerrain::Plains, Overlay::Brak),
-        PlayableTerrain::Hills => (ImprovementTerrain::Hills, Overlay::Brak),
-        PlayableTerrain::Forest => (ImprovementTerrain::Plains, Overlay::Las),
-        PlayableTerrain::Water => (ImprovementTerrain::Ocean, Overlay::Brak),
-    }
+pub(crate) const fn build_terrain(tile: &PlayableTile) -> (ImprovementTerrain, Overlay) {
+    let terrain = match tile.terrain {
+        PlayableTerrain::Grassland => ImprovementTerrain::Grassland,
+        PlayableTerrain::Plains => ImprovementTerrain::Plains,
+        PlayableTerrain::Hills => ImprovementTerrain::Hills,
+        PlayableTerrain::Mountains => ImprovementTerrain::Mountains,
+        PlayableTerrain::Desert => ImprovementTerrain::Desert,
+        PlayableTerrain::Polar => ImprovementTerrain::Tundra,
+        PlayableTerrain::ShallowWater => ImprovementTerrain::ShallowWater,
+        PlayableTerrain::Water => ImprovementTerrain::Ocean,
+    };
+    let overlay = if tile.forest {
+        Overlay::Las
+    } else {
+        Overlay::Brak
+    };
+    (terrain, overlay)
 }
 
 /// Klucze K6 ulepszen z `PlayableGame` (web `hexClearingStates` i `pendingImprovementsTurn`).
@@ -1521,7 +1531,7 @@ pub(crate) fn improvement_build_state(
     let mut placed_from_hex: Vec<String> = Vec::new();
     for tile in &state.map.tiles {
         let (q, r) = klucz_of(tile.position);
-        let (terrain, overlay) = build_terrain(tile.terrain);
+        let (terrain, overlay) = build_terrain(tile);
         let layers = improvements.get(&tile.position);
         let mut hex = BuildHex::new(q, r, terrain, overlay);
         // Web ma na kazdym heksie `hex.ulepszenie` (`Ulepszenie.Brak` = "brak"). Tu `None`: reguly czytaja brak

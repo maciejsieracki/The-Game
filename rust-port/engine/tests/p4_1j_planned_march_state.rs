@@ -35,6 +35,9 @@ use save_load::{
 use serde_json::{json, Number, Value};
 use snapshot::decode_snapshot_str;
 
+#[path = "p6_d4_terrain8_vectors/old_forest.rs"]
+mod old_forest;
+
 const NEW_KEYS: [&str; 4] = [
     "plannedMarches",
     "marchAttackTargets",
@@ -149,12 +152,12 @@ fn golden_state_files_reserialize_byte_identical() {
     let state: PlayableState = serde_json::from_str(SAVE_PRE_STORES).expect("save_pre_stores");
     let again = serde_json::to_string_pretty(&serde_json::to_value(&state).expect("value"))
         .expect("pretty");
-    assert_eq!(again, SAVE_PRE_STORES.trim_end_matches('\n'));
+    assert_eq!(again, old_forest::migrated_sorted_text(SAVE_PRE_STORES));
 
     // pre-etap2-state.json: `to_string_pretty` w kolejnosci pol struktury.
     let state: PlayableState = serde_json::from_str(PRE_ETAP2_STATE).expect("pre-etap2");
     let again = serde_json::to_string_pretty(&state).expect("pretty");
-    assert_eq!(again, PRE_ETAP2_STATE.trim_end_matches('\n'));
+    assert_eq!(again, old_forest::migrated_struct_text(PRE_ETAP2_STATE));
 
     // old_state_pre_pop.json (zwarty, sprzed `population`/`culture` miast): juz przed P4-1J ponowna
     // serializacja dopisuje te dwa pola, wiec bajtow pliku nie da sie odtworzyc. Sprawdzamy, ze
@@ -166,8 +169,7 @@ fn golden_state_files_reserialize_byte_identical() {
         assert!(city.remove("population").is_some());
         assert!(city.remove("culture").is_some());
     }
-    let old: Value = serde_json::from_str(OLD_STATE_PRE_POP).expect("json");
-    assert_eq!(again, old);
+    assert_eq!(again, old_forest::migrated(OLD_STATE_PRE_POP));
 
     for (name, text) in [
         ("save_pre_stores", SAVE_PRE_STORES),

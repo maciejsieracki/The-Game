@@ -26,6 +26,7 @@ use super::battle::{world_input_allowed, BattleOverlay};
 use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
+use super::hint::Hint;
 use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
 use super::map_ui::MapUi;
 use super::move_anim::{capture, detect, marching_unit, ActiveMove};
@@ -123,6 +124,8 @@ pub struct ThreadArgs {
     pub to_main: Box<dyn Fn(MainEvent) -> bool + Send>,
     /// Tells `main` that a battle has covered or left the map.
     pub battle_to_main: Box<dyn Fn(bool) + Send>,
+    /// Shows the message of a click over the map.
+    pub show_hint: Box<dyn Fn(Hint) + Send>,
     /// A new surface after the graphics card was lost.
     pub renew: Renew,
     /// Called once when the 3D view cannot go on, with the reason.
@@ -362,6 +365,9 @@ pub(crate) struct World {
     arrival: Arrival,
     /// The last interface state sent by `main`; its session may come later.
     map_ui: Option<MapUi>,
+    /// The message of the last click, shown by the loop ([`send_to_main`]).
+    hint: Option<Hint>,
+    show_hint: Box<dyn Fn(Hint) + Send>,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -771,7 +777,7 @@ impl World {
             return Ok(ClickEffect::None);
         }
         let id = self.city_pick_seq + 1;
-        let effect = run_click(scene, engine, rig, click, id)?;
+        let effect = run_click(scene, engine, rig, click, id, &mut self.hint)?;
         self.march_sent = effect == ClickEffect::Changed { moved: true };
         if let ClickEffect::Changed { moved } = effect {
             // `run_click` gives orders to this session only.
@@ -1022,6 +1028,8 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         to_main: Vec::new(),
         arrival: Arrival::default(),
         map_ui: None,
+        hint: None,
+        show_hint: Box::new(drop),
     }
 }
 
@@ -1039,6 +1047,12 @@ pub(crate) fn test_to_main(world: &mut World, gate: &CityPickGate) -> Vec<MainEv
         true
     });
     sent.into_inner()
+}
+
+/// Where a test world shows the messages of its clicks.
+#[cfg(test)]
+pub(crate) fn test_show_hint(world: &mut World, show: Box<dyn Fn(Hint) + Send>) {
+    world.show_hint = show;
 }
 
 /// [`map_input`] for tests (errors panic).
@@ -1368,8 +1382,11 @@ fn set_camera_gate(world: &World, rig: &CameraRig) {
 }
 
 /// Sends the waiting events to `main`; `to_main` gives `false` when the event
-/// was not sent.
+/// was not sent. A waiting message of the map is shown with them.
 pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> bool) {
+    if let Some(hint) = world.hint.take() {
+        (world.show_hint)(hint);
+    }
     for event in world.to_main.drain(..) {
         let asks = matches!(event, MainEvent::CityPick(_));
         let ends = matches!(event, MainEvent::SiegeEnd(_));
@@ -1542,6 +1559,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         autopilot,
         to_main,
         battle_to_main,
+        show_hint,
         renew,
         on_failed: _,
         on_done,
@@ -1579,6 +1597,8 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         to_main: Vec::new(),
         arrival: Arrival::default(),
         map_ui: None,
+        hint: None,
+        show_hint,
     };
     let mut world = LastEvents::of_loop(&mut world, &engine, &to_main);
     let mut battle_signal = BattleSignal::new(battle_to_main);
@@ -3189,7 +3209,17 @@ mod tests {
             let made = w.new_batches(&last, "fog");
             let hex = w.frames.land[2000];
             let deposit = format!("deposit:{},{}#", hex.q, hex.r);
-            let parts = ["prism:", "backdrop:", "las:", "solid:", "river:", &deposit];
+            // `coast:` and `djungla:`: hex 2000 of the generated session map is a jungle on a shore.
+            let parts = [
+                "prism:",
+                "backdrop:",
+                "las:",
+                "solid:",
+                "river:",
+                "coast:",
+                "djungla:",
+                &deposit,
+            ];
             of(&made, &parts);
             assert!(made.len() < last.len() / 10, "{state:?}: {made:?}");
         }

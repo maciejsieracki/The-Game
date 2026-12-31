@@ -40,14 +40,18 @@ writeFileSync(bundleFile, built.outputFiles[0].text);
 const web = await import(pathToFileURL(bundleFile).href);
 const data = web.loadGameData();
 
-// Terrain of the port's four playable tiles, as `render_frame::build_terrain` maps them.
-const TERRAIN = { Plains: ['rownina', 'brak'], Hills: ['wzgorza', 'brak'], Forest: ['rownina', 'las'], Water: ['morze', 'brak'] };
+// Terrain of the port's playable tiles, as `render_frame::build_terrain` maps them; forest is a separate overlay.
+const TERRAIN = {
+  Grassland: 'laka', Plains: 'rownina', Hills: 'wzgorza', Mountains: 'gory', // i18n-allow: web terrain keys
+  Desert: 'pustynia', Polar: 'polarny', ShallowWater: 'plytkie_morze', Water: 'morze', // i18n-allow: web terrain keys
+};
 const DIFFICULTY = { 'Łatwy': 'easy', Normalny: 'normal', Trudny: 'hard' };
 
 function webMap(s) {
   const hexes = {};
-  for (const [q, r, terrain] of s.tiles) {
-    const [terenBazowy, nakladka] = TERRAIN[terrain];
+  for (const [q, r, terrain, forest] of s.tiles) {
+    const terenBazowy = TERRAIN[terrain];
+    const nakladka = forest ? 'las' : 'brak';
     hexes[`${q},${r}`] = { coords: { q, r }, terenBazowy, nakladka, rzeka: { obecna: false } };
   }
   for (const [q, r, river, deposit] of s.features) {

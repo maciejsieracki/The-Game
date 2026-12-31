@@ -93,9 +93,9 @@ jobs:
     env:
       PLAYWRIGHT_VERSION: "1.63.0"
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
           cache: npm
@@ -311,7 +311,7 @@ jobs:
       # (failure() = porazka kroku poprzedzajacego go; ostatni krok wezla node to harness nowej gry). Web/port/diff PNG + JSON; retencja 7 dni.
       - name: Dowod rozbieznosci zrzutu nowej gry (tylko przy porazce)
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: newgame-pix-diag-${{ github.run_id }}-${{ github.run_attempt }}
           path: src-tauri/frontend-v2/newgame-diag/
@@ -368,7 +368,7 @@ jobs:
       # upload-artifact v6 runs on Node 24 (v4 and v5 run on Node 20).
       - name: Upload the PNG evidence of the repin harnesses
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: repin-pix-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/repin-pix/
