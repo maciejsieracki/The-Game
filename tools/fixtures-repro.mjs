@@ -214,6 +214,29 @@ export const RECIPES = [
     steps: [{ run: ['node', 'build.mjs'] }, { run: ['node', 'gen.mjs', '{out}'] }],
     outputs: ['models.json', 'overlays.json', 'siege.json'],
   },
+  {
+    // Layout as in city_walls/README.md: the bundle imports ../websrc/gra/src (refscript sibling).
+    id: 'city_walls', dir: 'city_walls', pin: PIN_NAMES.r4, klass: 'LOCAL', files: ['city_walls/gen.ts'],
+    copies: [['city_walls/gen.ts', 'walls_gen.ts']],
+    steps: [
+      { run: [ESB, 'walls_gen.ts', '--bundle', '--platform=node', '--format=esm', '--outfile=walls_gen.mjs', '--log-level=warning', '--loader:.png=dataurl', '--loader:.jpg=dataurl', '--loader:.svg=text', '--define:import.meta.env.DEV=false'] },
+      { run: ['node', 'walls_gen.mjs', '{out}'] },
+    ],
+    outputs: ['walls.json'],
+  },
+  {
+    // build.mjs takes the work dir of the web sources (gra/src, gra/data) and the output file.
+    id: 'unit_catalog', dir: 'unit_catalog', pin: PIN_NAMES.r4, klass: 'LOCAL', files: ['unit_catalog/gen.ts'],
+    copies: [['unit_catalog/gen.ts', 'gen.ts'], ['unit_catalog/build.mjs', 'build.mjs']],
+    steps: [{ run: ['node', 'build.mjs', '../websrc', '{out}/unit_catalog.json'] }],
+    outputs: ['unit_catalog.json'],
+  },
+  {
+    id: 'wonder_ruins', dir: 'wonder_ruins', pin: PIN_NAMES.r4, klass: 'LOCAL', files: ['wonder_ruins/gen.ts'],
+    copies: [['wonder_ruins/gen.ts', 'gen.ts'], ['wonder_ruins/build.mjs', 'build.mjs']],
+    steps: [{ run: ['node', 'build.mjs', '../websrc', '{out}/ruins.json'] }],
+    outputs: ['ruins.json'],
+  },
 ];
 
 async function git(args, opts = {}) {

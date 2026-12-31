@@ -31,13 +31,13 @@ async function withCopy(fn) {
   }
 }
 
-test('inventory lists all 38 generators and 20 helpers: every script of the fixtures tree and nothing else', async () => {
+test('inventory lists all 45 generators and 22 helpers: every script of the fixtures tree and nothing else', async () => {
   const inv = await checkInventory(FIXTURES_DIR);
   assert.deepEqual(inv.problems, []);
-  assert.equal(INVENTORY.length, 38);
-  assert.equal(HELPERS.length, 20);
-  assert.equal(inv.count, 58);
-  assert.equal(inv.listed, 58);
+  assert.equal(INVENTORY.length, 45);
+  assert.equal(HELPERS.length, 22);
+  assert.equal(inv.count, 67);
+  assert.equal(inv.listed, 67);
 });
 
 test('decor/box_sign.mjs (outside the gen* pattern) is a LOCAL generator in the decor recipe', () => {

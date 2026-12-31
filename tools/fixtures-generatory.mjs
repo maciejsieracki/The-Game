@@ -64,6 +64,9 @@ export const INVENTORY = [
   { file: 'battle3d/gen_units.ts', klass: 'REPIN', reason: 'units.json identical at origin/main 86d510c66; differs at edb8fb56 (directory README)' },
   { file: 'camera/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 1/1 output identical' },
   { file: 'cities/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 2/2 outputs identical' },
+  { file: 'cities_revolt/gen_sprite.mjs', klass: 'BROWSER', reason: 'node driver of gen_sprite.ts: launches headless Chromium (playwright-core, CHROMIUM_PATH) and writes sprite_vectors.json; not installed here' },
+  { file: 'cities_revolt/gen_sprite.ts', klass: 'BROWSER', reason: 'browser half, bundled by gen_sprite.mjs and run in headless Chromium (real 2D canvas) on the pin 07d2fbd72' },
+  { file: 'city_walls/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin 07d2fbd72 (render/cities.ts, three@0.169.0); walls.json; 1/1 output identical' },
   { file: 'cityoverlay/gen.mjs', klass: 'BROWSER', reason: 'node half of the browser pair; Chromium 141 canvases' },
   { file: 'cityoverlay/gen.ts', klass: 'BROWSER', reason: 'browser half, executed in headless Chromium 141' },
   { file: 'core/gen.ts', klass: 'LOCAL', reason: 'web pin 9b019a7d8; 8/8 outputs identical' },
@@ -75,6 +78,8 @@ export const INVENTORY = [
   { file: 'jsmath/gen.mjs', klass: 'CI', reason: 'node only; version fields node and v8 masked; 12/12 .bin identical' },
   { file: 'jsnum/gen_to_fixed.mjs', klass: 'CI', reason: 'node only; header line (version) masked; case lines identical' },
   { file: 'labels/gen.mjs', klass: 'BROWSER', reason: 'DOM/CSS laid out in headless Chromium 141' },
+  { file: 'large_maps/gen.mjs', klass: 'BROWSER', reason: 'node driver of gen_entry.ts: esbuild bundle, then the web buildScene of pin 07d2fbd72 runs in headless Chromium (playwright-core, SwiftShader, CHROMIUM_PATH); writes vectors.json (sha256 in large_maps/README.md); not installed here' },
+  { file: 'large_maps/gen_entry.ts', klass: 'BROWSER', reason: 'browser half, bundled by large_maps/gen.mjs next to the pin sources (gra/src) and run in headless Chromium; calls buildScene unchanged' },
   { file: 'misc/gen.ts', klass: 'REPIN', reason: 'at origin/main 86d510c66 models.json, overlays.json and siege.json identical (measured in round 3); at edb8fb56 overlays.json differs (tint opacity)' },
   { file: 'misc/gen_relief.ts', klass: 'REPIN', reason: 'relief_real.json identical at origin/main 86d510c66 (directory README: re-pinned)' },
   { file: 'overlay/gen.mjs', klass: 'BROWSER', reason: 'node half of the browser pair; Chromium 141' },
@@ -86,10 +91,12 @@ export const INVENTORY = [
   { file: 'text/gen.mjs', klass: 'BROWSER', reason: 'Canvas 2D with bundled fonts in headless Chromium 141' },
   { file: 'textmix/gen.mjs', klass: 'BROWSER', reason: 'Canvas 2D with bundled fonts and emoji in headless Chromium 141' },
   { file: 'unit_core/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; unit_core.json identical' },
+  { file: 'unit_catalog/gen.ts', klass: 'LOCAL', reason: 'bundled by unit_catalog/build.mjs against the web pin 07d2fbd72 (render/units.ts UnitRenderer.sync); unit_catalog.json' },
   { file: 'unit_core/gen_trig.mjs', klass: 'CI', reason: 'node only; version fields node and v8 masked; trig.json otherwise identical' },
   { file: 'units_braz/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; units_braz.json identical (matches its .sha256)' },
   { file: 'units_kamien/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 1/1 output identical' },
   { file: 'units_zelazo/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 1/1 output identical' },
+  { file: 'wonder_ruins/gen.ts', klass: 'LOCAL', reason: 'bundled by wonder_ruins/build.mjs against the web pin 07d2fbd72 (render/wonderRenderer.ts WonderRenderer.sync); ruins.json' },
   { file: 'wonders/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 3/3 outputs identical' },
 ];
 
@@ -117,6 +124,8 @@ export const HELPERS = [
   { file: 'units_kamien/build.mjs', role: 'BUNDLER', reason: 'esbuild entry of units_kamien/gen.ts; writes a bundle' },
   { file: 'units_zelazo/build.mjs', role: 'BUNDLER', reason: 'esbuild entry of units_zelazo/gen.ts; writes a bundle' },
   { file: 'unit_core/build.mjs', role: 'BUNDLER', reason: 'esbuild entry of unit_core/gen.ts; writes a bundle' },
+  { file: 'unit_catalog/build.mjs', role: 'BUNDLER', reason: 'esbuild entry of unit_catalog/gen.ts (web sources of the pin in the work dir); bundles it and runs the bundle with the output path' },
+  { file: 'wonder_ruins/build.mjs', role: 'BUNDLER', reason: 'esbuild entry of wonder_ruins/gen.ts (web sources of the pin in the work dir); bundles it and runs the bundle with the output path' },
 ];
 
 // Version strings are the only bytes masked before a comparison. Each entry is [regex, replacement].
