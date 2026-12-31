@@ -699,6 +699,26 @@ test('K2: every cargo, node and actionlint check of a workflow with local gates 
   }
 });
 
+// Review r1, finding 1: a documented difference for a CI step with --pin-dir is accepted by the K2 match
+// on its text alone, so the local gate could drop that step and K2 would stay green. This guard requires
+// every such step to be a step of a local gate chain of its own workflow (run-k01b, run-k02-styles and
+// run-k05a-units are in frontend-v2-harnesy-kb; the same rule covers the part B steps).
+test('K2 pin: every CI harness step with --pin-dir is a step of a local gate chain of its workflow', () => {
+  for (const file of realWorkflowFiles) {
+    const entry = map.workflowy[file];
+    const localText = (entry.lokalne ?? [])
+      .flatMap((name) => (map.bramki[name]?.polecenia ?? []).map((argv) => argv.join(' ')))
+      .join('\n');
+    for (const difference of entry.rozbieznosci ?? []) {
+      if (!difference.wzorzec.includes('--pin-dir')) {
+        continue;
+      }
+      assert.ok(localText.includes(difference.wzorzec),
+        `${file}: CI step "${difference.wzorzec}" has a documented difference but no local gate chain of this workflow runs it`);
+    }
+  }
+});
+
 test('summary: CI-only and long parts are never reported as green (K5)', () => {
   const onlyCi = summarize([{ nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO', powod: 'GPU' }]);
   assert.equal(onlyCi.exitCode, 0);
