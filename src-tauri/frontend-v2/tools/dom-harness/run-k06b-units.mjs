@@ -22,6 +22,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pinFileLabel, rangeForPinDir } from './repin-ui2g-rev.mjs'; // REPIN-UI-2-G r2 (Z6): etykieta = rewizja faktycznego --pin-dir
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs'; // R-CLAUDE-D5-HARNESS-CZERWONE-K-B r4: jawna tabela odstępstw
 import { rawPlugin, brandGlobPlugin } from './esbuild-vite-plugins.mjs';
 
 /** Plugin: `../uiParams` w porcie -> stub z JSON-em pinu (ten sam zestaw parametrow po obu stronach; jak run-k06a-units). */
@@ -314,6 +315,7 @@ globalThis.window = dom.window;
 globalThis.document = dom.window.document;
 let exitCode = 0;
 let comparisons = 0;
+const odsUzyte = new Set(); // klucze tabeli odstępstw użyte w tym przebiegu
 let diffs = 0;
 const report = [];
 
@@ -403,7 +405,9 @@ try {
       }
     }
     comparisons++;
-    const a = JSON.stringify(results.pin);
+    const odsPin = applyOdstepstwa('run-k06b-units', JSON.stringify(results.pin)); // pin → port tylko dla wpisów tabeli
+    for (const k of odsPin.uzyte) odsUzyte.add(k);
+    const a = odsPin.text;
     const b = JSON.stringify(results.v2);
     if (a !== b) {
       diffs++;
@@ -425,6 +429,8 @@ try {
     }
   }
 
+  const odsMartwe = martweWpisy('run-k06b-units', odsUzyte);
+  if (odsMartwe.length) { console.error(`MARTWE WPISY ODSTĘPSTW: ${odsMartwe.join(', ')}`); diffs += odsMartwe.length; }
   console.log(JSON.stringify({ comparisons, diffs, units: DOM_UNITS.length, pinFile: pinFileLabel(PIN_DIR), portDir: 'src/ui/cityPanel' }, null, 1));
   if (report.length) {
     // Podsumowanie różnic: pole, błędy po obu stronach, pierwsza rozbieżna pozycja dziennika.
