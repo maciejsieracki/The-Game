@@ -312,7 +312,12 @@ impl Gpu {
 }
 
 fn changed_pixels(a: &RgbaImage, b: &RgbaImage) -> usize {
-    let pairs = a.data.chunks_exact(4).zip(b.data.chunks_exact(4));
+    let pairs = a
+        .data
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(b.data.as_chunks::<4>().0.iter());
     pairs.filter(|(a, b)| a != b).count()
 }
 

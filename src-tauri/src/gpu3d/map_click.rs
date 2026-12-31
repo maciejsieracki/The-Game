@@ -1042,8 +1042,9 @@ mod tests {
                 assert_eq!(w.selected(), None, "{gesture} @{dpr}");
                 // The release also ends the drag of the camera.
                 let camera = w.rig.focus_state();
-                for x in [10.0, 90.0, 300.0] {
-                    w.page(&json!({ "kind": "mouseMove", "x": x, "y": 20.0 }));
+                // Away from the screen edge, which pans the map by itself.
+                for x in [60.0, 90.0, 300.0] {
+                    w.page(&json!({ "kind": "mouseMove", "x": x, "y": 60.0 }));
                 }
                 w.frame();
                 assert_eq!(w.rig.focus_state(), camera, "{gesture} @{dpr}");
@@ -1124,8 +1125,9 @@ mod tests {
         assert!(reloaded(w.frame()));
         assert_eq!(w.selected(), Some(WARRIOR));
         assert_eq!(w.state_events().len(), 1);
-        w.page(&json!({ "kind": "mouseMove", "x": 10.0, "y": 20.0 }));
-        w.page(&json!({ "kind": "mouseMove", "x": 90.0, "y": 20.0 }));
+        // Away from the screen edge, which pans the map by itself.
+        w.page(&json!({ "kind": "mouseMove", "x": 60.0, "y": 60.0 }));
+        w.page(&json!({ "kind": "mouseMove", "x": 90.0, "y": 60.0 }));
         w.page(&at("mouseRelease", 2));
         w.frame();
         assert_eq!(w.state_events(), [] as [Value; 0]);
@@ -2683,5 +2685,40 @@ mod tests {
             w.end_glide();
             assert_eq!(w.state_events(), from_ref(&event), "arrived");
         }
+    }
+
+    /// A held pan key does not move the map while the window is minimised:
+    /// the web loop is a `requestAnimationFrame` loop and stops in a hidden
+    /// window (`main.ts:44052`, `:44060`). Only the frames after the window is
+    /// back may pan.
+    #[test]
+    fn a_minimised_window_does_not_pan_with_a_held_key() {
+        let mut w = Window::with(&[]);
+        w.frame();
+        w.handle
+            .send(LoopCmd::Input(WindowInput::KeyDown { key: "d".into() }));
+        w.tick();
+        let shown = w.rig.focus_state();
+        w.tick();
+        assert_ne!(
+            w.rig.focus_state(),
+            shown,
+            "the held key pans a shown window"
+        );
+        w.handle.send(LoopCmd::Resize {
+            width: 0,
+            height: 0,
+        });
+        w.tick();
+        let minimised = w.rig.focus_state();
+        for _ in 0..100 {
+            w.tick();
+            assert_eq!(w.state.plan(), FramePlan::Idle);
+        }
+        assert_eq!(
+            w.rig.focus_state(),
+            minimised,
+            "nothing pans while minimised"
+        );
     }
 }

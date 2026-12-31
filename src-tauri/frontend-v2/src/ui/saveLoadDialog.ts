@@ -7,6 +7,7 @@ import type { SaveSlotMetaDto as SaveSlotMeta } from '../viewmodel/types';
 import { saveSlotsService } from '../controller/saveSlots';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { t } from '../i18n'; // i18n-overlay
+import { currentLocale } from '../i18n'; // i18n-overlay
 
 // P5.2: odczyt/usuwanie zapisów i nadawanie identyfikatorów slotów wykonuje powłoka (Rust/Tauri,
 // P5-0 §6.15 + §7, komendy P2-5 §2.10) przez `SaveSlotsService` — zamiast `game/save.ts`
@@ -133,7 +134,7 @@ function formatSavedAt(iso: string): string {
   try {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return iso.slice(0, 16).replace('T', ' ');
-    return d.toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' });
+    return d.toLocaleString(currentLocale(), { dateStyle: 'short', timeStyle: 'short' });
   } catch {
     return iso.slice(0, 16);
   }

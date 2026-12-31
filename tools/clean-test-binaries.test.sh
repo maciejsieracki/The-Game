@@ -83,6 +83,9 @@ gone() { [ ! -e "$1" ] && [ ! -L "$1" ]; }
 WORK=$(mktemp -d)
 # Uzytkownik nobody (T12) musi moc wejsc do katalogu testu.
 chmod 755 -- "$WORK"
+# FIFO do blokowania procesow trzymajacych binarki (patrz start_hold).
+HOLDFIFO="$WORK/holdfifo"
+mkfifo -- "$HOLDFIFO"
 HELD_PID=""
 LOCK_PID=""
 CARGO_PID=""
@@ -139,6 +142,18 @@ setage() { touch -d "@$(( NOW - $2 * 60 ))" -- "$1"; }
 mkbin() { printf 'bin\n' >"$1"; chmod 755 "$1"; setage "$1" "$2"; }
 mkaux() { printf 'dep\n' >"$1"; setage "$1" "$2"; }
 
+# Proces trzymajacy binarke. Nie kopiujemy /bin/sleep: na Ubuntu 26.04 coreutils to uutils
+# (multicall, applet wybierany z argv[0]), wiec kopia o nazwie held-... konczy sie od razu
+# ("unknown applet") i test nie ma czego trzymac. Kopia bash dziala pod dowolna nazwa.
+# Test nie zalezy od sleep: blokuje sie w read na FIFO (limit 600 s), a jego exe to kopia bash.
+HOLD_SRC=$(readlink -f -- "$(command -v bash)")
+mkhold() { cp -L -- "$HOLD_SRC" "$1"; chmod 755 -- "$1"; }
+# Uruchamia binarke $1 w tle; ustawia HELD_PID.
+start_hold() {
+  "$1" -c 'read -r -t 600 _ <&9' 9<>"$HOLDFIFO" </dev/null >/dev/null 2>&1 &
+  HELD_PID=$!
+}
+
 # Uruchomienie jako nobody (T12): wymaga roota i setpriv; inaczej T12 jest pominiety.
 NOBODY=(setpriv --reuid=65534 --regid=65534 --clear-groups)
 can_nobody() {
@@ -174,8 +189,7 @@ build_fixture() {
   mkbin "$d/bar-aaaaaaaaaaaaaaaa" 100; mkaux "$d/bar-aaaaaaaaaaaaaaaa.d" 100
   mkbin "$d/bar-bbbbbbbbbbbbbbbb" 10
   # held: stara, ale uruchomiona w tej chwili -> zostaje.
-  cp -L /bin/sleep "$d/held-cccccccccccccccc"
-  chmod 755 "$d/held-cccccccccccccccc"
+  mkhold "$d/held-cccccccccccccccc"
   setage "$d/held-cccccccccccccccc" 5000
   mkbin "$d/held-dddddddddddddddd" 10
   # rlib/rmeta i build-script nie sa binarkami testowymi z deps.
@@ -198,8 +212,7 @@ build_fixture() {
   ln -s "$OUT/rel" "$ROOT/rel"
 
   # Proces trzymajacy binarke held-cccc (stara, w uzyciu).
-  "$d/held-cccccccccccccccc" 600 </dev/null >/dev/null 2>&1 &
-  HELD_PID=$!
+  start_hold "$d/held-cccccccccccccccc"
   sleep 0.2
 }
 
@@ -443,10 +456,8 @@ if can_nobody; then
   build_fixture
   stop_held
   chmod 666 -- "$ROOT/debug/.cargo-lock"
-  cp -L /bin/sleep "$OUT/outsider"
-  chmod 755 -- "$OUT/outsider"
-  "$OUT/outsider" 600 </dev/null >/dev/null 2>&1 &
-  HELD_PID=$!
+  mkhold "$OUT/outsider"
+  start_hold "$OUT/outsider"
   sleep 0.2
   chown -R 65534:65534 -- "$ROOT"
   cp -- "$SCRIPT" "$WORK/clean-copy.sh"
@@ -471,8 +482,7 @@ if can_nobody; then
   LNK="$WORK/fx$FX/alias"
   ln -s -- "$ROOT" "$LNK"
   chmod 666 -- "$ROOT/debug/.cargo-lock"
-  "$LNK/debug/deps/held-cccccccccccccccc" 600 </dev/null >/dev/null 2>&1 &
-  HELD_PID=$!
+  start_hold "$LNK/debug/deps/held-cccccccccccccccc"
   sleep 0.2
   chown -R 65534:65534 -- "$ROOT"
   cp -- "$SCRIPT" "$WORK/clean-copy.sh"

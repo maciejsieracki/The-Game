@@ -717,7 +717,7 @@ mod tests {
         let m = &tint.matrices[0];
         let near = |h: Hex| {
             let (x, z) = centre(h);
-            let mut points = tint.positions.chunks_exact(3);
+            let mut points = tint.positions.as_chunks::<3>().0.iter();
             points.any(|p| (p[0] + m[12] - x).hypot(p[2] + m[14] - z) < 0.5)
         };
         let shown = w.shown();
@@ -985,7 +985,12 @@ mod tests {
     }
 
     fn changed(a: &RgbaImage, b: &RgbaImage) -> usize {
-        let pairs = a.data.chunks_exact(4).zip(b.data.chunks_exact(4));
+        let pairs = a
+            .data
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(b.data.as_chunks::<4>().0.iter());
         pairs.filter(|(a, b)| a != b).count()
     }
 

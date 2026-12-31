@@ -1,0 +1,111 @@
+lp	wpis	pole	werdykt	dowod (polecenie i wynik / miejsce w CI)
+1	(korzen mapy)	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+2	bramki.bramki-testy	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+3	bramki.web-pins-testy	opis	ZGODNE	pliki .github/scripts/web-pins.test.sh i tools/check-web-pins-ci.test.mjs istnieja; web-pins.sh ma podkomende fetch (opis: fetch na plytkim klonie)
+4	bramki.web-compare-pin-testy	opis	ZGODNE	tools/web-compare-pin.test.mjs odwoluje sie do build-web.sh (9 trafien); tools/web_compare/build-web.sh istnieje
+5	bramki.git-diff-check	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+6	bramki.i18n-kod-en	opis	ZGODNE	code-language.yml:77-84 tryb blokujacy --mode error; r2: check-new-code-en --mode error --base 933e2049 --push: 0 hit, rc 0
+7	bramki.i18n-kod-en-testy	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+8	bramki.actionlint	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+9	bramki.cargo-locked	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+10	bramki.apt-install-test	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+11	bramki.msrv-spojnosc	opis	ZGODNE	msrv.yml (msrv-spojnosc, 4 trafienia), cargo-locked.yml (cargo-locked-check); pliki tools/msrv-spojnosc.* istnieja
+12	bramki.cargo-lock-wersje	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+13	bramki.tauri-windows-check-straznik	opis	ZGODNE	tauri-windows-check.yml:115-121: `cargo check --locked --all-targets` i `--all-targets --features gpu3d` (plus wersje bez --all-targets: 103-109)
+14	bramki.rust-lint-coverage	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+15	bramki.ignorowane-testy	opis	ZGODNE	tauri-gpu3d.yml (18 trafien "ignorowane"/guard list ignore)
+16	bramki.gpu3d-czasy-testy	opis	ZGODNE	tauri-gpu3d.yml:248 "Timing summary (10 slowest tests, time budget)" uzywa tools/gpu3d-czasy.mjs
+17	bramki.rust-testy-po-lint	opis	ZGODNE	rust-renderer.yml (10) i rust-engine.yml (14) zawieraja `success() || failure()`
+18	bramki.web-compare-high-straznik	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+19	bramki.web-compare-high-testy	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+20	bramki.web-compare-podsumowanie-skrypt	opis	ZAKTUALIZOWANE	rust-renderer.yml:486-489 krok "Web compare summary (every scene of medium and high)" uruchamia `node tools/web-compare-podsumowanie.mjs --baseline`; r2 poprawka: "Step Summary" (krok, ktorego CI nie ma) zastapione nazwa kroku z CI, tekst opisu map:138 i :445, powod :677; asercja D5-OPISY w bramki-przed-push.test.mjs (68/68)
+21	bramki.web-compare-podsumowanie-testy	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+22	bramki.web-compare-lokalnie-testy	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+23	bramki.web-compare-lokalnie	opis	NIEODTWORZONE-OZNACZONE	tools/web-compare-lokalnie.mjs:44,51 domyslne sceny/jakosci (r1); czas ok. 45 s zimno NIEODTWORZONY (brak lavapipe i Chromium w srodowisku), oznaczony w opisie
+24	bramki.gpu3d-filtr-testy	opis	ZGODNE	E1 (plik tools/gpu3d-filtr.test.mjs istnieje); gpu3d-filtr --baza ... --plan r2: "no changed file affects the gpu3d tests; not applicable"
+25	bramki.gpu3d-lokalnie	opis	NIEODTWORZONE-OZNACZONE	polecenie zgodne: tools/gpu3d-filtr.mjs:222 `test --locked --features gpu3d ... -- --test-threads=1`, tauri-gpu3d.yml:202 + REQUIRE_GPU=1 (gpu3d-filtr.mjs:229). Czas 20 min i liczba 26 z 29 modulow NIEODTWORZONE (brak ICD Mesa lavapipe w /usr/share/vulkan/icd.d: sa asahi, gfxstream, intel_hasvk); oznaczone w opisie na 20 min
+26	bramki.bridge-contract-engine	opis	ZGODNE	rust-port/engine/tests/bridge_contract.rs zawiera include_str (1 trafienie); src-tauri/src/lib.rs istnieje
+27	bramki.bridge-contract-listy-komend	opis	ZGODNE	r2: `node tests/bridge_contract.cjs --handlers-only` -> "handler lists: PASS", "tauri shell behavioral probe: NOT RUN (--handlers-only)", zgodnie z opisem
+28	bramki.frontend-v2-szybkie	opis	ZAKTUALIZOWANE	npm run typecheck 5,8 s; typecheck:harness 3,9 s; check 21,2 s; harness:i18n 4,0 s (PASS); harness:i18n:mutate 118,2 s; razem 153,1 s rc 0 (opis 113 s nieodtworzony 1:1, dopisano pomiar r2); kolejnosc CI: frontend-v2.yml linie 159,166,171,178,229 (check, harness:i18n, typecheck:harness, mutate, typecheck) zgodna
+29	bramki.frontend-v2-szybkie	podpowiedz	ZAKTUALIZOWANE	npm run typecheck 5,8 s; typecheck:harness 3,9 s; check 21,2 s; harness:i18n 4,0 s (PASS); harness:i18n:mutate 118,2 s; razem 153,1 s rc 0 (opis 113 s nieodtworzony 1:1, dopisano pomiar r2); kolejnosc CI: frontend-v2.yml linie 159,166,171,178,229 (check, harness:i18n, typecheck:harness, mutate, typecheck) zgodna
+30	bramki.frontend-v2-newgame-rust-path	opis	ZAKTUALIZOWANE	git archive edb8fb56 gra/src gra/data: 0,45 s, 65 MB; harness --pin-dir: 2,0 s, exit 0, przypadkow 24, niespelnionych 0; bramka razem 2,9 s rc 0 (opis 0,4 s / 1,5 s, dopisano r2)
+31	bramki.frontend-v2-newgame-rust-path	podpowiedz	ZAKTUALIZOWANE	git archive edb8fb56 gra/src gra/data: 0,45 s, 65 MB; harness --pin-dir: 2,0 s, exit 0, przypadkow 24, niespelnionych 0; bramka razem 2,9 s rc 0 (opis 0,4 s / 1,5 s, dopisano r2)
+32	bramki.frontend-v2-testy-node	opis	ZAKTUALIZOWANE	polecenie = krok CI `find src tools -name *.test.mjs | sort` (frontend-v2.yml:136-145) minus check-frontend-ci-paths.test.mjs; r2 149,6 s real rc 0, sonda 87714 wpisow, check-frontend-ci-paths ok (opis 128 s nieodtworzony 1:1, dopisano r2)
+33	bramki.frontend-v2-testy-node	podpowiedz	ZAKTUALIZOWANE	polecenie = krok CI `find src tools -name *.test.mjs | sort` (frontend-v2.yml:136-145) minus check-frontend-ci-paths.test.mjs; r2 149,6 s real rc 0, sonda 87714 wpisow, check-frontend-ci-paths ok (opis 128 s nieodtworzony 1:1, dopisano r2)
+34	bramki.frontend-ci-sciezki-testy	opis	ZGODNE	src-tauri/frontend-v2/tools/check-frontend-ci-paths.test.mjs istnieje (E1)
+35	bramki.testdata-gen-testy	opis	ZGODNE	frontend-v2.yml:206 three@0.169.0; frontend-v2.yml CIV_TESTDATA_EXTERNAL (2 trafienia); src-tauri/frontend-v2/tools/testdata-gen.test.mjs istnieje
+36	bramki.testdata-gen-testy	podpowiedz	ZGODNE	frontend-v2.yml:206 three@0.169.0; frontend-v2.yml CIV_TESTDATA_EXTERNAL (2 trafienia); src-tauri/frontend-v2/tools/testdata-gen.test.mjs istnieje
+37	bramki.bridge-contract-cjs	opis	NIEODTWORZONE-OZNACZONE	tests/bridge_contract.cjs zawiera probe (23 trafienia); czas ok. 20 min NIEODTWORZONY w r2 (poza zakresem tej rundy), oznaczony w opisie
+38	bramki.engine-clippy	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+39	bramki.engine-testy	opis	ZGODNE	rust-port/engine/tests/parity_suite.rs istnieje; rust-engine.yml zawiera `cargo test --locked --test parity_suite` (ROZB hit)
+40	bramki.engine-grupy-testy	opis	ZGODNE	r2: python3 -m unittest discover -s tests/suites -p test_*.py: OK; python3 tests/suites/generate.py --check: OK rc 0
+41	bramki.view-model-testy	opis	ZAKTUALIZOWANE	cargo test --locked --all-targets --no-fail-fast (view-model): 160 passed, 0 failed; czas 14,5 s real wraz z kompilacja (opis 10,7 s NIEODTWORZONE, oznaczone)
+42	bramki.client-testy	opis	ZAKTUALIZOWANE	cargo test --locked --all-targets -- --list: 293 testow, 210 mostu; --list "bridge::" per binarka: 6x35; krok1 `-- --skip "bridge::"`: 83 passed 0 failed (7m28s real); krok2 `--test engine_bridge_renderer "bridge::"`: 35 passed (1m43s real); 11m20s starej komendy NIEODTWORZONE, oznaczone w opisie
+43	bramki.view-model-clippy	opis	ZGODNE	rust-lint.yml job view-model (linia 64), polecenie zgodne z K2
+44	bramki.client-clippy	opis	ZGODNE	rust-lint.yml job client (linia 93), polecenie zgodne z K2
+45	bramki.i18n-clippy	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+46	bramki.i18n-testy	opis	ZGODNE	rust-port/i18n/src/lib.rs:20 include_str! locales/pl/common.ftl
+47	bramki.renderer-clippy	opis	ZGODNE	pliki z opisu istnieja (sprawdzenie r2); polecenia pokryte testem K2 (67/67 pass)
+48	bramki.engine-inputs-clippy	opis	ZGODNE	rust-lint.yml:185 job web-compare-engine-inputs istnieje
+49	bramki.renderer-testy	opis	ZGODNE	rust-renderer.yml (krok Tests, feature gpu, r1 152-156) - opis zgodny
+50	bramki.src-tauri-clippy	opis	ZGODNE	rust-lint.yml:214 job src-tauri; CI buduje frontend przed clippy (r1: 246-250)
+51	reguly.0	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+52	reguly.1	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+53	reguly.2	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+54	reguly.3	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+55	reguly.4	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+56	reguly.5	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+57	reguly.6	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+58	reguly.7	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+59	reguly.8	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+60	reguly.9	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+61	reguly.10	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+62	reguly.11	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+63	reguly.12	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+64	reguly.13	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+65	reguly.14	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+66	reguly.15	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+67	reguly.16	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+68	reguly.17	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+69	reguly.18	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+70	reguly.19	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+71	reguly.20	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+72	reguly.21	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+73	reguly.22	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+74	reguly.23	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+75	reguly.24	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+76	reguly.25	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+77	reguly.26	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+78	reguly.27	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+79	reguly.28	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+80	reguly.29	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+81	reguly.30	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+82	reguly.31	opis	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+83	crate.rust-port/spike-gpu-embed	powod	ZGODNE	wskazane pliki/workflowy z tekstu istnieja (mechaniczne sprawdzenie r2 wszystkich 110 tekstow); powiazanie z bramkami sprawdza test mapy (67/67 pass)
+84	workflowy.bridge-contract.yml.wyjatki	powod	ZGODNE	sciezki z opisu i brak bramki lokalnej potwierdzone (r2: powod zgodny z workflow)
+85	workflowy.bridge-contract.yml	tylkoCI	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+86	workflowy.code-language.yml.rozbieznosci.0	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+87	workflowy.frontend-v2.yml.rozbieznosci.0	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+88	workflowy.frontend-v2.yml.rozbieznosci.1	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+89	workflowy.frontend-v2.yml.rozbieznosci.2	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+90	workflowy.frontend-v2.yml	tylkoCI	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+91	workflowy.rust-engine.yml.rozbieznosci.0	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+92	workflowy.rust-engine.yml.rozbieznosci.1	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+93	workflowy.rust-engine.yml.rozbieznosci.2	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+94	workflowy.rust-engine.yml.rozbieznosci.3	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+95	workflowy.rust-engine.yml.rozbieznosci.4	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+96	workflowy.rust-engine.yml	tylkoCI	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+97	workflowy.rust-engine.yml.wyjatki	powod	ZGODNE	sciezki z opisu i brak bramki lokalnej potwierdzone (r2: powod zgodny z workflow)
+98	workflowy.rust-renderer.yml.rozbieznosci.0	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+99	workflowy.rust-renderer.yml.rozbieznosci.1	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+100	workflowy.rust-renderer.yml	tylkoCI	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+101	workflowy.tools-testy.yml	tylkoCI	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+102	workflowy.tauri-gpu3d.yml.rozbieznosci.0	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+103	workflowy.tauri-gpu3d.yml	tylkoCI	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+104	workflowy.tauri-windows.yml	tylkoCI	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+105	workflowy.msrv.yml.rozbieznosci.0	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+106	workflowy.msrv.yml	tylkoCI	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+107	workflowy.msrv.yml.wyjatki	powod	ZGODNE	sciezki z opisu i brak bramki lokalnej potwierdzone (r2: powod zgodny z workflow)
+108	workflowy.tauri-windows-check.yml.rozbieznosci.0	powod	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+109	workflowy.tauri-windows-check.yml	tylkoCI	ZGODNE	tylkoCI/powod zgodne z workflow (r2: odwolania do krokow CI sprawdzone grepem, patrz wiersze workflowy)
+110	workflowy.tauri-windows-check.yml.wyjatki	powod	ZGODNE	sciezki z opisu i brak bramki lokalnej potwierdzone (r2: powod zgodny z workflow)

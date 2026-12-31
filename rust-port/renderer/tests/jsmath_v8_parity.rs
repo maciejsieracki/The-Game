@@ -25,8 +25,10 @@ fn rows(name: &str, arity: usize) -> Vec<Vec<f64>> {
     bytes
         .chunks_exact(width)
         .map(|row| {
-            row.chunks_exact(8)
-                .map(|b| f64::from_le_bytes(b.try_into().expect("8 bytes")))
+            row.as_chunks::<8>()
+                .0
+                .iter()
+                .map(|b| f64::from_le_bytes(*b))
                 .collect()
         })
         .collect()

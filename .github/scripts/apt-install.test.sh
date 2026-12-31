@@ -82,6 +82,26 @@ deps 'deps: count differs from the list' 'Missing system dependencies (3):\n  pk
 deps 'deps: unknown format' 'sudo apt-get install pkg-a pkg-b\n' 0 1 0
 deps 'deps: Playwright failed' '' 1 1 0
 
+# The answer of Playwright 1.56.1: one command line, exit 0 (`sh -c` when it runs as root).
+cmd='sh -c "apt-get update&& apt-get install -y --no-install-recommends'
+deps '1.56.1: command line (non-root)' "sudo -- $cmd pkg-a pkg-b\"\n" 0 0 1
+deps '1.56.1: command line (root)' "$cmd pkg-a pkg-b\"\n" 0 0 1
+# Real sample: `install-deps --dry-run chromium` of playwright-core 1.56.1 on ubuntu24.04-x64 (stdout, non-root).
+real='libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 libdbus-1-3 libdrm2 libgbm1 libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxkbcommon0 libxrandr2 xvfb fonts-noto-color-emoji fonts-unifont libfontconfig1 libfreetype6 xfonts-cyrillic xfonts-scalable fonts-liberation fonts-ipafont-gothic fonts-wqy-zenhei fonts-tlwg-loma-otf fonts-freefont-ttf'
+export LOG="$work/log" APT_MIRROR_FILE="$work/mirrors" FAKE=ok ANSWER="sudo -- $cmd $real\"\n" ANSWER_STATUS=0
+: > "$LOG"; printf '%b' "$two" > "$APT_MIRROR_FILE"
+PATH="$work/bin:$PATH" bash "$here/playwright-deps.sh" cli.js > "$work/out" 2>&1
+check '1.56.1: real sample accepted' [ "$?" -eq 0 ]
+check '1.56.1: real sample, exactly these packages' [ "$(grep -v -- --download-only "$LOG" | grep -c -- "install -y --no-install-recommends $real\$")" -eq 1 ]
+# Still red: the same command with anything that is not a package list, or around it.
+deps '1.56.1: exit status 1' "sudo -- $cmd pkg-a pkg-b\"\n" 1 1 0
+deps '1.56.1: no packages' "sudo -- $cmd\"\n" 0 1 0
+deps '1.56.1: further command' "sudo -- $cmd pkg-a&& true pkg-b\"\n" 0 1 0
+deps '1.56.1: option among packages' "sudo -- $cmd pkg-a --force-yes\"\n" 0 1 0
+deps '1.56.1: extra line before' "something\nsudo -- $cmd pkg-a pkg-b\"\n" 0 1 0
+deps '1.56.1: extra line after' "sudo -- $cmd pkg-a pkg-b\"\nsomething\n" 0 1 0
+deps '1.56.1: other command' 'sudo -- sh -c "apt-get update&& apt-get upgrade -y pkg-a pkg-b"\n' 0 1 0
+
 # Workflows install system packages only through these scripts: no `--with-deps` (Playwright runs its own apt-get on the
 # default mirror, without the fallback and without a time limit) and no direct `apt-get install` in a workflow line.
 # Comment lines are skipped; the matches are printed with their line numbers.
