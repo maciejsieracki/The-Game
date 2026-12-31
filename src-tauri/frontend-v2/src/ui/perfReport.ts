@@ -8,6 +8,7 @@ import type {
 } from '../viewmodel/types';
 import { staticCatalog } from '../controller/staticCatalog';
 import { perfDiagnostics } from '../controller/diagnostics';
+import { currentLocale } from '../i18n/locale'; // i18n-locale
 
 // P5.2 (D-UI-7, rozstrzygnięcie tymczasowe: tylko typy/struktura, bez sond WebGL): stan, który web
 // czytał z `buildInfo.ts` i `map/riverGenSwitch.ts`, dostarcza powłoka (`PerfDiagnosticsDto`);
@@ -80,7 +81,7 @@ export function buildPerfReportText(opts: PerfReportPersistOptions): string {
   const lines: string[] = [];
 
   lines.push('=== Civ — raport czasów ładowania mapy ===');
-  lines.push(`Data: ${new Date().toLocaleString('pl-PL')}`);
+  lines.push(`Data: ${new Date().toLocaleString(currentLocale())}`);
 
   const metaParts: string[] = [];
   if (opts.rozmiarLabel) metaParts.push(`rozmiar: ${opts.rozmiarLabel}`);

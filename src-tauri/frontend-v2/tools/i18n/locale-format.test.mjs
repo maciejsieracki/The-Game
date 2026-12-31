@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { buildSync } from 'esbuild';
-import { reverseI18n } from '../i18n-overlay.mjs';
+import { reverseI18n, LOCALE_MARK, OVERLAY_MARK } from '../i18n-overlay.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'civ-locale-'));
 const out = join(dir, 'locale.mjs');
@@ -65,11 +65,12 @@ test('currentLocale reads the language on each call: a language change applies a
 });
 
 // K1: the former 'pl'/'pl-PL' literals of the views now call currentLocale() (no literal left there).
-// Not in this list, left on purpose (see the report): scienceHubSnapshotLogic.ts (overlay mark would expose its pinned
-// Polish era names to the visible-text gate) and perfReport.ts (date only; its Polish labels are item 132).
+// scienceHubSnapshotLogic.ts and perfReport.ts take the narrow mark `// i18n-locale` (locale calls only, no overlay mark),
+// so the visible-text gate does not scan their Polish era names / report labels (item 132 stays open).
 const K1_SITES = [
   'src/ui/endScreen1E.ts', 'src/ui/saveLoadDialog.ts', 'src/ui/diploListHud.ts',
   'src/ui/cityPanel/k06a-fundament.ts', 'src/ui/cityPanel/k07b-p2.ts', 'src/ui/newGameFlow.ts',
+  'src/ui/scienceHubSnapshotLogic.ts', 'src/ui/perfReport.ts',
 ];
 const FE_SRC = new URL('../../src/', import.meta.url);
 
@@ -104,4 +105,23 @@ test('overlay reverses exactly the locale calls to the pinned literals and keeps
   // A call outside the exact forms (other locale argument) is not reversed.
   const other = reverseI18n("import { currentLocale } from '../i18n'; // i18n-overlay\nd.toLocaleString(getLocale());\n", new Map());
   assert.equal(other, 'd.toLocaleString(getLocale());\n');
+});
+
+// Narrow locale mark (R-CLAUDE-D5-I18N-FORMAT-I-SORTOWANIE-20261231, addendum after r2): the mark must not contain the
+// overlay mark, so the visible-text gate (which scans only overlay-marked files) skips these two files.
+test('locale-only files carry the narrow mark, not the overlay mark, and the overlay still reverses their locale calls', () => {
+  assert.equal(LOCALE_MARK.includes(OVERLAY_MARK), false);
+  for (const file of ['src/ui/scienceHubSnapshotLogic.ts', 'src/ui/perfReport.ts']) {
+    const text = readFileSync(new URL(file.replace(/^src\//, ''), FE_SRC), 'utf8');
+    assert.equal(text.includes(OVERLAY_MARK), false, file);
+    assert.equal(text.includes(LOCALE_MARK), true, file);
+    // Reversed text: the import line is gone and the locale call is the web literal again (no t() expansion here).
+    const reversed = reverseI18n(text, new Map());
+    assert.doesNotMatch(reversed, /i18n-locale|currentLocale/, file);
+    assert.match(reversed, /localeCompare\(b\.name, 'pl'\)|toLocaleString\('pl-PL'\)/, file);
+    // Guard: another change in the same file stays in the reversed text, so the byte gate stays red.
+    const mutated = reverseI18n(text.replace(/\n(export )/, '\nconst zmianaTest = 1;\n$1'), new Map());
+    assert.notEqual(mutated, reversed, file);
+    assert.match(mutated, /const zmianaTest = 1;/, file);
+  }
 });
