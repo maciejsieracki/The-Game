@@ -28,7 +28,7 @@ BAZA: 80c97f98a87bb6f484be9910ce663d36546ce4e4 (gałąź claude-wip/d5-vite-anal
    - Wpływ na wybór wariantu: bez zmian. Override `build.target: 'es2020'` (`src-tauri/frontend-v2/vite.config.ts:15`) jest identyczny w A i B, więc cel i minimum przeglądarek wynikowego kodu są takie same (chrome 80 / edge 80 / firefox 80 / safari 14.1 / ios 14.5). Różnica wartości domyślnych Vite dotyczy tylko scenariusza usunięcia override.
 
 2. PRZYJMUJĘ — pole ZMIANY/COMMIT w `22-operator-r4.md` nie zawierało SHA.
-   - Naprawa: `22-operator-r4.md`, sekcja ZMIANY/COMMIT, pierwsza lista: „Commit operatora r4 (ten raport i punkty 1-2): `80c97f98a87bb6f484be9910ce663d36546ce4e4`”. Commit obrony r4 wskazany przez SHA w polu `commit` StructuredOutput i w tym raporcie (commit nie może być wpisany do pliku, który sam zawiera; SHA poza plikiem).
+   - Naprawa: `22-operator-r4.md`, sekcja ZMIANY/COMMIT, pierwsza lista: „Commit operatora r4 (ten raport i punkty 1-2): `80c97f98a87bb6f484be9910ce663d36546ce4e4`”. Commit obrony r4 podano poza plikiem: SHA jest w polu `commit` StructuredOutput obrony r4 i w logu gałęzi `claude-wip/d5-vite-analiza`. SHA nie jest zapisane w tym pliku, bo commit nie może być wpisany do pliku, który sam jest jego częścią.
    - Dowód: `git show 80c97f98a8 --stat` pokazuje trzy pliki runu (18-dev-server-base-r3.txt, 18-operator-r3.md, 22-operator-r4.md).
 
 3. PRZYJMUJĘ — wpis HTTP w `18-dev-server-base-r3.txt` był ręczny.
