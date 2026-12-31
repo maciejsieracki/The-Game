@@ -879,7 +879,7 @@ pub(super) fn frame_billboards(
     // Over everything: the web element is above the canvas (`main.ts:17583`).
     let css = rig.client_rect();
     let css = (css.width, css.height);
-    extra.extend(scene.siege_label_batches(camera, css, size, siege_labels::language())?);
+    extra.extend(scene.siege_label_batches(camera, css, size, &siege_labels::title())?);
     Ok(extra)
 }
 

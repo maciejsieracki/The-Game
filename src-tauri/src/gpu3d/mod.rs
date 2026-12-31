@@ -471,10 +471,12 @@ pub fn guarded_commands<R: Runtime>(
 }
 
 /// The frontend reported the language of the system (`settings::set_system_language`).
-/// Without a stored choice the open 3D window takes it; with a choice nothing changes.
+/// Without a stored choice the open 3D window and the siege labels take it; with a
+/// choice nothing changes.
 pub fn system_language_changed<R: Runtime>(app: &AppHandle<R>) {
     let chosen = stored_language(app);
     if chosen.is_none() {
+        siege_labels::set_language(None);
         set_map_window_language(app, None);
         panel_window::set_language(app, None);
     }

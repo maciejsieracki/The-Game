@@ -23,7 +23,7 @@
 | 19 | zostaje pod panelem miasta (bez filtra `isVisible`) | main.ts:17567-17568 | brak | tak samo | ZROBIONE |
 | 20 | znika po końcu oblężenia | main.ts:17557-17566 | brak | lista liczona z bieżącej ramki; test przez listę i obraz | ZROBIONE |
 | 21 | w czasie bitwy niewidoczny (nakładka bitwy nad mapą) | nakładka sceny bitwy | brak | `World::render` rysuje wtedy tylko bitwę | ZROBIONE |
-| 22 | język | web tylko PL (literały) | brak | PL; EN tylko przy zapisanym wyborze `en` | RÓŻNICA (rozszerzenie portu, patrz uwaga) |
+| 22 | język | web tylko PL (literały) | brak | jak tytuły okien 3D: zapisany wybór, bez niego język systemu, EN jako zapas; przy polskim wyborze lub systemie tekst z webu | RÓŻNICA (rozszerzenie portu, patrz uwaga) |
 
 ## Uwagi
 
@@ -32,8 +32,12 @@
 - Kryterium 3 dispatchu („nie zdradza miast ukrytych we mgle (jak web)”): przesłanka jest sprzeczna z webem. Web nie
   sprawdza mgły (`refreshSiegeHtmlLabels`), co potwierdza zrzut `web-mgla.png` (miasto „Daleko” na nieodkrytym heksie).
   Port robi jak web (stała dyspozycja właściciela 2026-12-24). Znacznik 3D oblężenia w porcie i w webie też nie zna mgły.
-- Język: bez zapisanego wyboru interfejs idzie za językiem systemu (EN jako zapas), a okno natywne tego języka nie zna i
-  pokazuje PL jak web. Wyłącznie zapisany wybór `en` daje „UNDER SIEGE”.
+- Język: web zna tylko polski. Port liczy tytuł napisu tą samą regułą co tytuły okien 3D i paneli
+  (`settings::window_title`: zapisany wybór, bez niego język systemu zgłoszony przez frontend, EN gdy nieznany).
+  Przy polskim wyborze albo polskim systemie bez wyboru jest „OBŁĘŻENIE” jak w webie, inaczej „UNDER SIEGE”. Tytuł
+  jest brany przy tworzeniu okna, po zmianie wyboru i po zgłoszeniu języka systemu; po zmianie wyboru w trakcie gry
+  nowy tytuł pojawia się przy następnym przerysowaniu mapy. Literały napisów renderera (np. powód trybu budowy,
+  `labels/style.rs:90`) są poza zakresem tematu i zostają po polsku.
 - Bez licznika ramka jest o jedną linię (ok. 15 px CSS) niższa niż w webie; dolna krawędź i szerokość są te same
   (web 106.16 x 65.23, port 106.16 x 50.31 px dla „Testpolis”, 1280x800, DPR 1).
 

@@ -879,8 +879,8 @@ impl SessionScene {
 
     /// The siege labels of the web over the besieged cities of the last frame
     /// ([`super::siege_labels`]): screen-space quads for `camera` on a window of
-    /// `css` CSS pixels drawn at `target` pixels, in `language`. Empty without
-    /// a siege.
+    /// `css` CSS pixels drawn at `target` pixels, with the title `title`. Empty
+    /// without a siege.
     ///
     /// # Errors
     ///
@@ -890,7 +890,7 @@ impl SessionScene {
         camera: &PickCamera,
         css: (f64, f64),
         target: (u32, u32),
-        language: &'static str,
+        title: &str,
     ) -> Result<Vec<SharedBatch>, String> {
         let units = self.scene()?.units();
         let Some(frame) = self.client.last_frame() else {
@@ -905,7 +905,7 @@ impl SessionScene {
             .labels
             .lock()
             .map_err(|_| "label cache lock poisoned".to_owned())?;
-        Ok(labels.sieges.batches(frame, units, &view, language))
+        Ok(labels.sieges.batches(frame, units, &view, title))
     }
 
     /// How many times the terrain pick index was built (cache diagnostics).

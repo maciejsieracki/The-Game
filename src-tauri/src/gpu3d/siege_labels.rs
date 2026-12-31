@@ -13,9 +13,8 @@
 //! engine does not report it yet (D3-64).
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, PoisonError};
 
-use civ_i18n::Localizer;
 use civ_renderer::gpu::{BatchTexture, BillboardCache, SharedBatch, SpriteDraw};
 use civ_renderer::labels::{
     anchored_rect, layout_r5_titled, r5_anchor_world, render_label, siege_label_position,
@@ -27,6 +26,8 @@ use civ_renderer::pick::hex::{axial_to_world, HexCoord, HEX_R};
 use civ_renderer::pick::three::{Mat4, Vec3};
 use civ_view_model::RenderLayersDto;
 
+use crate::settings;
+
 /// Label prefix of the siege label quads (not `siege:`, the 3D marker).
 pub const SIEGE_LABEL_PREFIX: &str = "siege-label:";
 
@@ -37,34 +38,35 @@ const VIEW_DEPTH: f64 = 1.0;
 /// Over every group and sprite of the map.
 const TOP_GROUP_ORDER: i32 = i32::MAX;
 
-/// The player chose English. The web page shows Polish, so does the window
-/// without that choice.
-static ENGLISH: AtomicBool = AtomicBool::new(false);
+/// Key of the title in `locales/*/common.ftl`.
+const TITLE_KEY: &str = "siege-label-title";
 
-/// The language of the labels for the stored choice of the settings
-/// (`None` = no choice: Polish, as on the web).
+/// Title painted now; `None` until [`set_language`] or the first [`title`].
+static TITLE: Mutex<Option<String>> = Mutex::new(None);
+
+/// The title for the stored choice of the settings, by the rule of the titles
+/// of the 3D windows ([`settings::window_title`]): the choice, without one the
+/// system language, EN when neither is known. The web page is Polish only.
 #[must_use]
-pub fn language_of(stored: Option<&str>) -> &'static str {
-    if stored == Some("en") {
-        "en"
-    } else {
-        "pl"
-    }
+pub fn title_of(stored: Option<&str>) -> String {
+    settings::window_title(stored, TITLE_KEY)
 }
 
-/// The stored language of the settings (`None` = no choice).
+/// Takes the title again: after a new stored choice and after the system
+/// language was reported (`None` = no choice).
 pub fn set_language(stored: Option<&str>) {
-    ENGLISH.store(language_of(stored) == "en", Ordering::Relaxed);
+    let title = title_of(stored);
+    *TITLE.lock().unwrap_or_else(PoisonError::into_inner) = Some(title);
 }
 
-/// Language of the labels painted now.
+/// Title of the labels painted now.
 #[must_use]
-pub fn language() -> &'static str {
-    if ENGLISH.load(Ordering::Relaxed) {
-        "en"
-    } else {
-        "pl"
-    }
+pub fn title() -> String {
+    TITLE
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get_or_insert_with(|| title_of(None))
+        .clone()
 }
 
 /// A painted label: the canvas, its margin and the size of the border box.
@@ -80,8 +82,8 @@ pub struct SiegeLabels {
     quads: BillboardCache,
     /// Batch labels of the last frame.
     shown: Vec<String>,
-    /// By language, city name and device scale; only what the last frame drew.
-    painted: HashMap<(&'static str, String, u64), Painted>,
+    /// By title, city name and device scale; only what the last frame drew.
+    painted: HashMap<(String, String, u64), Painted>,
 }
 
 /// One frame of the window.
@@ -102,7 +104,7 @@ impl SiegeLabels {
         frame: &RenderLayersDto,
         units: &MapUnitRenderer,
         view: &Viewport<'_>,
-        language: &'static str,
+        title: &str,
     ) -> Vec<SharedBatch> {
         let (width, height) = view.target;
         let (css_w, css_h) = view.css;
@@ -128,10 +130,10 @@ impl SiegeLabels {
             };
             let painted = self
                 .painted
-                .entry((language, city.name.clone(), scale.to_bits()))
+                .entry((title.to_owned(), city.name.clone(), scale.to_bits()))
                 .or_insert_with_key(|key| {
                     let kept = last.remove(key);
-                    kept.unwrap_or_else(|| paint(&city.name, scale, language))
+                    kept.unwrap_or_else(|| paint(title, &city.name, scale))
                 });
             let layout = &painted.layout;
             let (bx, by, _, _) = anchored_rect(
@@ -163,8 +165,7 @@ impl SiegeLabels {
 }
 
 /// The canvas of the label of `city` at `scale` device pixels per CSS pixel.
-fn paint(city: &str, scale: f64, language: &str) -> Painted {
-    let title = Localizer::new(language).t("siege-label-title", &[]);
+fn paint(title: &str, city: &str, scale: f64) -> Painted {
     // The text node after the icon starts with a space (`main.ts:17574`).
     let layout = layout_r5_titled(&format!(" {title}"), city);
     let label = render_label(&layout, scale, 1.0);

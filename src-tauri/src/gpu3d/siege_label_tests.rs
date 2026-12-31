@@ -19,7 +19,7 @@ use super::runtime::{
     test_scene, test_scene_mut, test_world, World,
 };
 use super::scene::{world_camera, SessionScene};
-use super::siege_labels::{language_of, SIEGE_LABEL_PREFIX};
+use super::siege_labels::{set_language, title_of, SIEGE_LABEL_PREFIX};
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
 
 /// Window of the tests: CSS size = target size (scale 1).
@@ -47,7 +47,10 @@ struct Window {
 }
 
 impl Window {
+    /// The player chose Polish: the title of the web. Every test of the process
+    /// stores the same choice, so the shared title does not change under one.
     fn new(game: PlayableGame) -> Self {
+        set_language(Some("pl"));
         let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
         let params = StartGameParams::default();
         let request = BridgeRequest::new("new", EngineCommand::CreateSession { params });
@@ -246,7 +249,10 @@ fn window_list_has_the_siege_label_while_the_city_is_besieged() {
     let labels = w.labels();
     assert_eq!(labels.len(), 1, "one besieged city");
     assert_eq!(labels[0].label, format!("{SIEGE_LABEL_PREFIX}{id}"));
-    assert!(labels[0].texture.is_some());
+    // The stored choice reaches the drawn list: the canvas of the web.
+    let web = render_label(&layout_r5(&w.frame().cities[0].name), 1.0, 1.0);
+    let texture = labels[0].texture.as_ref().expect("canvas");
+    assert!(*texture.rgba == web.to_straight(), "the canvas of the web");
     // Over every other batch of the frame, not depth tested.
     let all = w.drawn();
     let top = all.iter().map(|b| (b.group_order, b.render_order)).max();
@@ -390,16 +396,19 @@ fn window_redraw_places_the_label_by_css_pixels_at_any_pixel_ratio() {
     }
 }
 
-/// English only when the player chose it; the Polish title is the web one.
+/// The rule of the titles of the 3D windows: the stored choice; without one the
+/// system language, EN when unknown (no test reports one). The system branch is
+/// covered by the tests of `settings::window_title`. The Polish title is the web one.
 #[test]
-fn the_title_follows_the_chosen_language() {
-    assert_eq!(language_of(None), "pl");
-    assert_eq!(language_of(Some("pl")), "pl");
-    assert_eq!(language_of(Some("en")), "en");
-    let t = |lang| civ_i18n::Localizer::new(lang).t("siege-label-title", &[]);
+fn the_title_follows_the_language_rule_of_the_window_titles() {
+    for stored in [None, Some("pl"), Some("en"), Some("de")] {
+        let window = crate::settings::window_title(stored, "siege-label-title");
+        assert_eq!(title_of(stored), window, "{stored:?}");
+    }
     let web = civ_renderer::labels::style::R5_TITLE;
-    assert_eq!(format!(" {}", t("pl")), web);
-    assert_eq!(t("en"), "UNDER SIEGE");
+    assert_eq!(format!(" {}", title_of(Some("pl"))), web);
+    assert_eq!(title_of(Some("en")), "UNDER SIEGE");
+    assert_eq!(title_of(None), "UNDER SIEGE");
     let w = Window::new(game());
     let scene = test_scene(&w.world);
     let camera = world_camera(scene.map_size(), SIZE.0, SIZE.1);
@@ -407,13 +416,13 @@ fn the_title_follows_the_chosen_language() {
     let mut lifted = Window::new(game());
     besiege(&mut lifted, 0);
     let scene = test_scene(&lifted.world);
-    let of = |lang| {
-        let list = scene.siege_label_batches(&camera, css, SIZE, lang);
+    let of = |stored| {
+        let list = scene.siege_label_batches(&camera, css, SIZE, &title_of(stored));
         let list = list.expect("labels");
         let texture = list[0].texture.clone().expect("canvas");
         (texture.width, texture.rgba)
     };
-    let (pl, en) = (of("pl"), of("en"));
+    let (pl, en) = (of(Some("pl")), of(Some("en")));
     assert_ne!(pl.1, en.1, "another title");
     let web_canvas = render_label(&layout_r5(&lifted.frame().cities[0].name), 1.0, 1.0);
     assert_eq!(pl.0, web_canvas.width);
