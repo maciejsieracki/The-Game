@@ -2594,3 +2594,53 @@ alike:
 A depth tested flame is not a negative: nothing in these scenes stands in front of a glyph, so it
 changes no pixel (the tallest of 16 wonder models measured ends 1.25 world units above the ground);
 the data test holds `depthTest: false`.
+
+## Breaches (R-CLAUDE-R3D-D1-BITWA-WYLOM-20261231)
+
+The wall after `_breachWallTile` and the gate after `_breachGate` (`battleScene.ts:7638-7801`).
+The page builds the siege board and calls these two methods of the class; the port takes the
+actions of the engine (`TowerDestroyed`, `WallBreach`, `GateBreach`) through `BattlePlayback`,
+the path of the window.
+
+| scene | what falls | frame |
+|---|---|---|
+| `battle_breach_wall` | stone wall, tiles 74, 81, 73, 82 (74 and 82 carry a tower) | 2400 × 1200 |
+| `battle_breach_gate` | the gate of the stone wall | 2400 × 1200 |
+| `battle_breach_palisade` | palisade, the same four tiles and the gate | 2400 × 1200 |
+
+**The web hides the mirrored segment.** The wall group is turned by `rotation.y = PI / 2`
+(`:4095`), so the local X of a segment maps to world −Z: breaching row `r` puts the rubble on row
+`r` and opens the hole at about row `155 - r` (the middle of the wall is row 77.5). The port does
+the same. The rows come in mirrored pairs (74 / 81, 73 / 82), so every rubble heap lies in a hole.
+
+Besides the data comparison of the battle board (tiles before and after, every drawn object with
+its vertices, material, colour and matrices — rubble count, place, turn and colour, and the hidden
+parts), both sides draw the frame **before and after** the breach: in every ROI of a fallen part
+(`gap@`, `tower@`, `rubble@`, `gate-gone`) at least 5 % of the pixels have to differ by more than
+48, else the run fails (`assert_breach_shows`, `breachShows` of `battle_entry.ts`). The frames
+before are `rust_before.png` / `web_before.png`.
+
+The data of the breaches is also held without a browser by `tests/battle3d_dynamics.rs` and
+`tests/repin3d_a3.rs` (web vectors: rubble node by node, hidden segments, towers, gate).
+
+Measured without any change of the renderer (masked MAE / SSIM; worst ROI of a fallen part):
+
+| scene | medium | high |
+|---|---|---|
+| `battle_breach_wall` | 0.36 / 0.9849; `tower@74` 0.9821 | 0.17 / 0.9901; `tower@74` 0.9845 |
+| `battle_breach_gate` | 0.34 / 0.9854; `gate-gone` 0.9917 | 0.16 / 0.9907; `gate-gone` 0.9943 |
+| `battle_breach_palisade` | 0.41 / 0.9843; `gap@82` 0.9755 | 0.22 / 0.9894; `gap@82` 0.9762 |
+
+**Negative tests** (Rust frame only), `WEB_COMPARE_BATTLE=<mode>`; every one fails a ROI in
+medium and high (the whole frame still passes, so only the ROIs see them):
+
+| mode | scenes | what |
+|---|---|---|
+| `no-rubble` | wall, palisade | no rubble |
+| `rubble-seed` | wall, palisade | the heap of the next row (another `tileJitter` seed) on the fallen tile |
+| `wall-kept` | wall, palisade | the hidden segments left standing |
+| `tower-kept` | wall, palisade | the destroyed towers left standing |
+| `gate-kept` | gate, palisade | the gate and the hidden gate meshes left standing |
+
+With `WEB_COMPARE_BATTLE_DATA=1` the data comparison of the page stays on and fails on the drawn
+objects (checked for `rubble-seed`, `wall-kept`, `gate-kept`, `no-rubble`).

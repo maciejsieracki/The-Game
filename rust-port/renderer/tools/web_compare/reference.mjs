@@ -27,6 +27,9 @@ const SCENE_QUALITY = new Map([
   ['battle_units_siege', 'high'],
   ['battle_units_move', 'high'],
   ['battle_units_attack', 'high'],
+  ['battle_breach_wall', 'high'],
+  ['battle_breach_gate', 'high'],
+  ['battle_breach_palisade', 'high'],
 ]);
 
 // Render quality `scene` must be drawn at in a run of `quality`.
