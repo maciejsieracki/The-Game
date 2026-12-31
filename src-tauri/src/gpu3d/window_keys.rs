@@ -1,4 +1,5 @@
-//! Space, Escape, N, 1, 2, Enter and the arrows pressed in the 3D window
+//! Space, Escape, N, 1, 2, Enter, the arrows and Ctrl or Meta with S or L pressed
+//! in the 3D window
 //! (R-CLAUDE-R3D-D2-KLAWISZE-SKOKU-OKNO-3D-20261223).
 //!
 //! The web has one `keydown` listener for the whole page (`main.ts:43908-44040`
@@ -7,6 +8,12 @@
 //!
 //! `input.js` -> command `gpu3d_input` -> [`MapKey::route`] -> event
 //! [`KEY_EVENT`] -> `frontend-v2/src/controller/mapWindowKeys.ts`.
+//!
+//! Ctrl or Meta with S or L are the quick save and the list of saves (web
+//! `main.ts:44012-44024`, R-CLAUDE-R3D-D2-KLAWISZE-ZAPISU-MAP3D-20261231). The
+//! web listener asks about no battle and no march for them, so they always go
+//! on. S pans the camera as well, like in the web (`camera.ts:222`): the page
+//! sends it twice, like an arrow.
 //!
 //! 1, 2 and Enter answer the choice "city or unit?" that a click on the map
 //! opened in `main` ([`super::city_pick`]), Space too; without it `main` drops
@@ -78,6 +85,19 @@ pub struct MapKey {
     key: String,
     code: String,
     repeat: bool,
+    /// The modifiers, only with a save key.
+    #[serde(
+        default,
+        rename = "ctrlKey",
+        skip_serializing_if = "std::ops::Not::not"
+    )]
+    ctrl_key: bool,
+    #[serde(
+        default,
+        rename = "metaKey",
+        skip_serializing_if = "std::ops::Not::not"
+    )]
+    meta_key: bool,
     /// Comma or period: does nothing in `main` but change the city.
     #[serde(default, rename = "panelOnly", skip_serializing)]
     panel_only: bool,
@@ -118,6 +138,8 @@ impl MapKey {
             code: code.to_owned(),
             // Not in the payload; the panel does not read it.
             repeat: false,
+            ctrl_key: false,
+            meta_key: false,
             panel_only: true,
             overlay_only: false,
         })
@@ -135,11 +157,17 @@ impl MapKey {
             .switches_city()
     }
 
+    /// Quick save or the list of saves.
+    fn is_save_key(&self) -> bool {
+        (self.ctrl_key || self.meta_key)
+            && (self.key.eq_ignore_ascii_case("s") || self.key.eq_ignore_ascii_case("l"))
+    }
+
     /// Hands the key to `emit(event, key)` unless the web would ignore it: a
     /// battle covers the map (`isWorldMapUnitMode`, `main.ts:6733`), Space
     /// while a unit moves (`isAnimating`, `:43936`), or comma and period without
-    /// the city panel. A key of the open city panel passes: its listeners ask
-    /// about no battle. Nor does the stack of Escape: under a battle it goes on
+    /// the city panel. A save key always passes. A key of the open city panel
+    /// passes: its listeners ask about no battle. Nor does the stack of Escape: under a battle it goes on
     /// marked `overlayOnly`, and `main` drops it when it has no overlay. An
     /// Escape that finds the panel closed after all comes back from `main`,
     /// and under a battle the render thread ignores it.
@@ -157,6 +185,7 @@ impl MapKey {
         self.overlay_only = !for_panel && guards.battle_open && self.key == "Escape";
         let stopped = !for_panel
             && !self.overlay_only
+            && !self.is_save_key()
             && (guards.battle_open || (space && guards.gliding) || self.panel_only);
         if stopped {
             return Ok(());
@@ -372,6 +401,61 @@ mod tests {
         // The dot of the numpad has the `key` of the panel.
         let dot = serde_json::json!({ "kind": "codeDown", "key": ".", "code": "NumpadDecimal" });
         assert!(call(WINDOW_LABEL, &dot, &panel).0.is_some());
+    }
+
+    /// One key of `testdata/save-keys.json`. The node test
+    /// `main.saveKeys.test.mjs` plays `dom` on the real `input.js`, checks
+    /// `sent` and `prevented`, gives `event` to the real `main.ts` and checks
+    /// `effect`.
+    #[derive(Deserialize)]
+    struct SaveStep {
+        sent: Vec<Value>,
+        /// Payload of [`KEY_EVENT`]; `None` = nothing goes to `main`.
+        event: Option<Value>,
+    }
+
+    /// Ctrl or Meta with S or L go to `main` once each, in every state of the
+    /// loop, and S keeps panning the camera (web `main.ts:44012-44024`).
+    #[test]
+    fn save_keys_reach_main_in_every_state() {
+        let steps: Vec<SaveStep> =
+            serde_json::from_str(include_str!("testdata/save-keys.json")).expect("fixture");
+        for (battle_open, gliding, city_panel_open) in
+            (0..8).map(|n| (n & 1 != 0, n & 2 != 0, n & 4 != 0))
+        {
+            let guards = LoopStats {
+                battle_open,
+                gliding,
+                city_panel_open,
+                ..Default::default()
+            };
+            for step in &steps {
+                let (mut events, mut inputs) = (Vec::new(), 0);
+                for sent in &step.sent {
+                    let (event, to_loop) = call(WINDOW_LABEL, sent, &guards);
+                    events.extend(event);
+                    inputs += to_loop.len();
+                    assert_eq!(MapKey::from_payload(UI_WINDOW_LABEL, sent), None);
+                }
+                let want = Vec::from_iter(step.event.clone().map(|e| (KEY_EVENT.to_owned(), e)));
+                assert_eq!(events, want, "{:?} {guards:?}", step.sent);
+                assert_eq!(inputs, step.sent.len() - want.len(), "{:?}", step.sent);
+            }
+        }
+    }
+
+    /// Only `main` may say that the list of saves is about to be drawn; that
+    /// brings `main` to the front.
+    #[test]
+    fn the_load_list_brings_main_forward() {
+        use super::super::city_pick::{answer, CityPickGate, FromMain};
+        let sent = serde_json::json!({ "kind": "loadListShown" });
+        assert_eq!(FromMain::from_payload(WINDOW_LABEL, &sent), None);
+        let from_main = FromMain::from_payload(UI_WINDOW_LABEL, &sent).expect("answer");
+        assert_eq!(
+            answer(&CityPickGate::default(), from_main),
+            Some(UI_WINDOW_LABEL)
+        );
     }
 
     /// The battle guard is for the game keys only: the camera keys go on to the
@@ -635,6 +719,73 @@ mod battle_signal_tests {
             let a = test_battle(&mut self.world).active()?;
             Some((a.clock.speed_idx(), a.bars_visible, a.clock.paused()))
         }
+    }
+
+    /// Payloads of `sent` of one step of `testdata/save-keys.json`: Ctrl+S is
+    /// step 0, Ctrl+L step 5.
+    fn save_keys(step: usize) -> Vec<Value> {
+        let steps: Value =
+            serde_json::from_str(include_str!("testdata/save-keys.json")).expect("fixture");
+        steps[step]["sent"].as_array().expect("sent").clone()
+    }
+
+    /// Over a real storm the loop publishes a battle, and the save keys still
+    /// reach `main`: the web listener asks about no battle for them.
+    #[test]
+    fn save_keys_pass_a_real_storm() {
+        let mut l = Loop::new();
+        l.storm();
+        assert_eq!(l.told(), [true]);
+        let before = l.look();
+        for (step, key) in [(0, "s"), (5, "l")] {
+            let to_main = l.page(WINDOW_LABEL, &save_keys(step));
+            assert_eq!(to_main.len(), 1, "{key}: {to_main:?}");
+            assert_eq!(
+                (&to_main[0]["key"], &to_main[0]["ctrlKey"]),
+                (&key.into(), &true.into())
+            );
+        }
+        assert_eq!(l.look(), before, "no battle key");
+    }
+
+    /// The keys from the 3D window, then what `main` does with them
+    /// (`main.saveKeys.test.mjs`) on the real engine and the real slot files:
+    /// Ctrl+S writes the slot `autosave`, Ctrl+L loads it.
+    #[test]
+    fn a_quick_save_key_and_a_load_round_trip_through_the_real_slot_files() {
+        use crate::save_slots::{load_save, slots_dto, store_last_played, store_save};
+
+        let dir = std::env::temp_dir().join(format!("civ-save-keys-{}", std::process::id()));
+        std::fs::remove_dir_all(&dir).ok();
+        let mut l = Loop::new();
+        let turn = |l: &Loop| l.engine.lock().expect("lock").adapter().state().turn;
+        let saved_turn = turn(&l);
+
+        assert_eq!(l.page(WINDOW_LABEL, &save_keys(0))[0]["key"], "s");
+        let text = l.ui(EngineCommand::SaveGame).expect("save");
+        store_save(
+            &dir,
+            "autosave",
+            &text,
+            "Quick save",
+            "2026-12-31T12:00:00.000Z",
+        )
+        .expect("write_save");
+        store_last_played(&dir, "autosave").expect("set_last_played");
+
+        l.ui(EngineCommand::AdvanceTurn);
+        assert_ne!(turn(&l), saved_turn);
+
+        assert_eq!(l.page(WINDOW_LABEL, &save_keys(5))[0]["key"], "l");
+        let listed = slots_dto(&dir).expect("list_saves");
+        assert_eq!(listed.last_played.as_deref(), Some("autosave"));
+        assert_eq!(listed.slots.len(), 1);
+        assert_eq!(listed.slots[0].meta.label, "Quick save");
+        let content = load_save(&dir, "autosave").expect("read_save");
+        assert_eq!(content, text);
+        l.ui(EngineCommand::LoadGame { save: content });
+        assert_eq!(turn(&l), saved_turn);
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     /// One scene of `testdata/battle-city-keys.json`, see `battle_camera.rs`.

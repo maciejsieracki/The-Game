@@ -27,6 +27,7 @@ use super::diplomacy::RelationStatus;
 use super::diplomacy_aggressor::AggressorEngineState;
 use super::diplomacy_player_war::declare_war_by_player;
 use super::diplomacy_truce_flow::TruceDiplomacy;
+use super::economy_city_terrain::js_number_from_str;
 use super::eliminacja::read_eliminated;
 use super::improvement_build::{
     compute_improvement_build_impact, create_improvement_build_api,
@@ -277,11 +278,46 @@ where
             value
         }
         serde_json::Value::String(text) if text.is_empty() => return Ok(0),
-        serde_json::Value::String(text) => js_number_from_text(&text),
+        serde_json::Value::String(text) => js_number_from_str(&text),
         // Arrays and objects are truthy; their JS `Number()` is not modelled (the wizard never sends them).
         serde_json::Value::Array(_) | serde_json::Value::Object(_) => f64::NAN,
     };
     Ok(clamp_city_states(number))
+}
+
+/// Web `params.civTypesCount || default` (main.ts:44429): a falsy value is missing and gives 0, resolved in
+/// `normalized`. A truthy value reaches the generator and the cluster plan without a clamp. Both read it as
+/// JS `Number(value)`; a count above `u16::MAX` is saturated: the cluster plan caps it by the civ pool, and a
+/// large finite village target already takes every free site.
+/// With a value below 1 or `NaN` the web cluster plan throws and the game does not start: an error here.
+/// Fractions, arrays and objects are not modelled (the wizard never sends them): an error as well.
+/// Not modelled either (the wizard sends a finite count, newGameFlow.ts:2177): a count that makes the web
+/// village target infinite (`Infinity`, or a finite value such as 1e308 that overflows the product). Web
+/// `placeVillages` then falls back to land / 140; the port starts with the saturated count and more villages.
+fn civ_types_count_or_zero<'de, D>(deserializer: D) -> Result<u16, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let value = serde_json::Value::deserialize(deserializer)?;
+    let number = match &value {
+        serde_json::Value::Null | serde_json::Value::Bool(false) => return Ok(0),
+        serde_json::Value::Bool(true) => 1.0,
+        serde_json::Value::Number(number) => match number.as_f64().unwrap_or(f64::NAN) {
+            // Matches -0 too (falsy in JS).
+            0.0 => return Ok(0),
+            other => other,
+        },
+        serde_json::Value::String(text) if text.is_empty() => return Ok(0),
+        serde_json::Value::String(text) => js_number_from_str(text),
+        serde_json::Value::Array(_) | serde_json::Value::Object(_) => f64::NAN,
+    };
+    let capped = number.min(f64::from(u16::MAX));
+    if number.is_nan() || number < 1.0 || capped.fract() != 0.0 {
+        return Err(<D::Error as serde::de::Error>::custom(format!(
+            "civTypesCount must be a positive whole number, got {value}"
+        )));
+    }
+    Ok(capped as u16)
 }
 
 /// Web `parseInt(String(rivals), 10)` (main.ts:44440), read when `cityStatesCount` is falsy. A result of 0 or NaN
@@ -308,15 +344,6 @@ where
 fn clamp_city_states(raw: f64) -> u16 {
     let clamped = super::mapgen::params::clamp_miasta_panstwa_count(raw, false);
     u16::try_from(clamped).unwrap_or(u16::MAX)
-}
-
-/// JS `Number(text)`: surrounding whitespace is ignored, empty text is 0, other non-numeric text is NaN.
-fn js_number_from_text(text: &str) -> f64 {
-    let trimmed = text.trim();
-    if trimmed.is_empty() {
-        return 0.0;
-    }
-    trimmed.parse::<f64>().unwrap_or(f64::NAN)
 }
 
 /// JS `parseInt(text, 10)`: leading whitespace, an optional sign and decimal digits. No digits give NaN.
@@ -392,6 +419,9 @@ pub struct StartGameParams {
     pub render_quality: String,
     pub map_detail_quality_label: String,
     pub map_detail_quality: String,
+    /// Web `civTypesCount`, read by [`civ_types_count_or_zero`]: 0 means falsy (missing), so `normalized`
+    /// takes the default of the map size.
+    #[serde(default, deserialize_with = "civ_types_count_or_zero")]
     pub civ_types_count: u16,
     /// Web `cityStatesCount`, read by [`city_states_count_or_zero`]: the clamped count; 0 means falsy (missing),
     /// so `normalized` falls back to `rivals`.
@@ -486,6 +516,7 @@ impl Default for StartGameParams {
 impl StartGameParams {
     fn normalized(self) -> Self {
         let city_states_count = self.resolved_city_states_count();
+        let civ_types_count = self.resolved_civ_types_count();
         let advanced = self.normalized_advanced();
         Self {
             seed: if self.seed == 0 {
@@ -497,8 +528,28 @@ impl StartGameParams {
             // `rivals` was already read with web rules by its deserializer; this only copies the resolved count.
             rivals: city_states_count,
             city_states_count,
+            civ_types_count,
             advanced,
             ..self
+        }
+    }
+
+    /// Web `_menuMapSize = params.mapSize || 'Standardowy'` (main.ts:44428).
+    fn map_size_or_default(&self) -> &str {
+        if self.map_size.is_empty() {
+            "Standardowy"
+        } else {
+            self.map_size.as_str()
+        }
+    }
+
+    /// Web `_menuCivTypesCount` (main.ts:44429): `civTypesCount || defaultCivTypesFromMapLabel(mapSize)`; the
+    /// web passes no epoch here, so the default is the one of the Stone Age for every start epoch.
+    fn resolved_civ_types_count(&self) -> u16 {
+        if self.civ_types_count != 0 {
+            self.civ_types_count
+        } else {
+            default_civ_types_count(self.map_size_or_default(), "kamien")
         }
     }
 
@@ -526,17 +577,12 @@ impl StartGameParams {
         if self.advanced.city_state_difficulty_override.as_deref() == Some("off") {
             return 0;
         }
-        let map_size = if self.map_size.is_empty() {
-            "Standardowy"
-        } else {
-            self.map_size.as_str()
-        };
         let raw = if self.city_states_count != 0 {
             self.city_states_count
         } else if self.rivals != 0 {
             self.rivals
         } else {
-            default_city_states_count(map_size)
+            default_city_states_count(self.map_size_or_default())
         };
         clamp_city_states(f64::from(raw))
     }
@@ -560,11 +606,6 @@ impl StartGameParams {
         if self.world_type_id.trim().is_empty() {
             return Err(PlayableError::InvalidStartParams(
                 "typSwiata must not be empty".to_owned(),
-            ));
-        }
-        if self.civ_types_count == 0 {
-            return Err(PlayableError::InvalidStartParams(
-                "civTypesCount must be greater than zero".to_owned(),
             ));
         }
         if self.land_fraction_percent > 100 {
@@ -930,6 +971,10 @@ pub struct PlayableReplaceEconomy {
     /// wlasciciela AI. Brak wpisu = 0 (web `?? 0`). Zasila ja faza AI (`ai_turn_research`).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub ai_science_pool_by_owner: BTreeMap<u64, f64>,
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: research state of each human seat (pool, current tech, target, queue);
+    /// the researched set stays in `stores.researched_techs_by_owner`. Empty entries are not stored.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub human_research_by_owner: BTreeMap<u64, super::player_research::HumanResearchState>,
     /// R-CLAUDE-TURA-AI-D-A-20261221: Manpower miast (web `City.manpower`), klucz: id miasta. Brak wpisu =
     /// web `manpower === undefined` = pelny limit (`city_manpower_current`). Zmienia sie tylko przy zakupie
     /// jednostki (`ai_turn_purchase`).
@@ -1667,6 +1712,8 @@ impl PlayableState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PlayableError {
     InvalidStartParams(String),
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: refusal of a research command or a research data failure.
+    HumanResearch(super::player_research::HumanResearchError),
     UnitNotFound(u64),
     UnitNotOwned(u64),
     UnitNotSelected(u64),
@@ -1770,6 +1817,7 @@ impl fmt::Display for PlayableError {
             Self::InvalidStartParams(message) => {
                 write!(formatter, "invalid start params: {message}")
             }
+            Self::HumanResearch(error) => write!(formatter, "research: {error}"),
             Self::UnitNotFound(id) => write!(formatter, "unit {id} does not exist"),
             Self::UnitNotOwned(id) => {
                 write!(formatter, "unit {id} is not owned by the human player")
@@ -2153,6 +2201,15 @@ impl PlayableGame {
         // P6-ZWYCIESTWO-WIRING: flaga startowa = miasto gracza zalozone przy starcie (pin main.ts:16508 /
         // nowa gra main.ts:45645-45646 dodaja fotel do zbioru miast). Nie jest sztywnym `true`.
         let gracz_kiedys_mial_miasto = cities.iter().any(|city| city.owner_id == HUMAN_PLAYER_ID);
+        // `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: technologies of the earlier epochs at the start (web `newGame`, main.ts:44933).
+        let starting_researched =
+            super::player_research::starting_researched_techs(&params.epoch_id)?;
+        let mut starting_stores = PlayableStores::default();
+        if !starting_researched.is_empty() {
+            starting_stores
+                .researched_techs_by_owner
+                .insert(HUMAN_OWNER_ID.unsigned_abs(), starting_researched);
+        }
         let status = if plan.web_start {
             format!(
                 "Sesja {} · {} · mapa {}. Załóż pierwsze miasto.",
@@ -2178,7 +2235,7 @@ impl PlayableGame {
             last_advanced_phases: Vec::new(),
             status,
             war,
-            stores: PlayableStores::default(),
+            stores: starting_stores,
             economy: PlayableReplaceEconomy::default(),
             forts: Vec::new(),
             gracz_kiedys_mial_miasto,
@@ -2738,6 +2795,55 @@ impl PlayableGame {
         Ok(())
     }
 
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: command `set_research_target` (web `selectPlayerResearchSlug`, main.ts:8578).
+    /// Refused (state unchanged) when the tech is unknown, researched, or not available (prerequisites, gates).
+    pub fn set_research_target(&mut self, tech_id: &str) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        super::player_research::set_target(&mut self.state, tech_id)
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: command `enqueue_research_target` (web `enqueueOrSetPlayerResearchSlug`).
+    pub fn enqueue_research_target(&mut self, tech_id: &str) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        super::player_research::enqueue(&mut self.state, tech_id)
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: command `dequeue_research_target` (web `dequeuePlayerResearchSlug`).
+    pub fn dequeue_research_target(&mut self, tech_id: &str) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        super::player_research::dequeue(&mut self.state, tech_id)
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: command `reorder_research_plan` (web `reorderPlayerResearchQueue`).
+    pub fn reorder_research_plan(
+        &mut self,
+        from_index: u64,
+        to_index: u64,
+    ) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        super::player_research::reorder(&mut self.state, from_index, to_index)
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: read-only research view of the human seat.
+    pub fn human_research_view(
+        &self,
+    ) -> Result<super::player_research::HumanResearchView, PlayableError> {
+        super::player_research::view(&self.state)
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: read-only answer of `get_human_research` (criterion K2).
+    pub fn human_research_dto(
+        &self,
+    ) -> Result<super::player_research::HumanResearchDto, PlayableError> {
+        super::player_research::dto(&self.state)
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: scenario setter for tests; puts the pool value directly (not produced
+    /// by a turn). Tests that use it must say so.
+    pub fn set_human_research_pool_for_scenario(&mut self, value: f64) {
+        super::player_research::set_pool_for_scenario(&mut self.state, value);
+    }
+
     /// P6-WIRE-WAR-R7K7-C: ustawia pule Pracy wlasciciela (takze gracza ludzkiego; `ownerPracaPool`).
     /// Wartosci NaN i nieskonczone sa odrzucane.
     pub fn set_owner_praca_pool(&mut self, owner: u64, value: f64) -> Result<(), PlayableError> {
@@ -2955,6 +3061,9 @@ impl PlayableGame {
         let units_before = self.state.units.clone();
         let cities_before = self.state.cities.clone();
         let city_prod_before = self.state.city_prod_by_city.clone();
+        // `R-CLAUDE-D6-BADANIA-GRACZA-20261224` (K7): the human research step writes the researched set; an incomplete
+        // turn (or a failed step) restores it. The research pool and plan live in `economy`, restored by `economy_before`.
+        let researched_before = self.state.stores.researched_techs_by_owner.clone();
         let mut phases = Vec::with_capacity(PHASE_COUNT);
         while let Some(entry) = self.phase_queue.peek_next() {
             if entry.turn() != current_turn {
@@ -3023,8 +3132,39 @@ impl PlayableGame {
             // adapter stanu -> planista -> wykonawca (budowa, ruch, zalozenie miasta, koniec tury).
             // Zakres i odstepstwa od weba: naglowek `ai_turn_exec.rs` (czesc B: atak, marsz, zakup, badania).
             if entry.phase() == TurnPhase::Ai {
-                self.last_ai_phase =
-                    crate::domain::ai_turn_exec::run_ai_phase_session(&mut self.state);
+                // Order of the end-of-turn research as in the web (`runWorldEndTurn`): the AI research selection
+                // (main.ts:38990), then the human research step (`researchStep` on the human seat, main.ts:39013),
+                // then the AI phase with recruitment and actions (main.ts:39800 and onward).
+                // `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: the AI research step was moved out of `run_ai_phase_session`
+                // to make this order explicit. The AI research step writes the AI pools and the AI research state
+                // (`stores`), so on a failed human step the AI research changes are rolled back with the rest.
+                let stores_before_ai = self.state.stores.clone();
+                let researched_ai =
+                    crate::domain::ai_turn_exec::run_ai_phase_research(&mut self.state);
+                if let Err(error) = crate::domain::player_research::run_turn_step(&mut self.state) {
+                    // R-CLAUDE-D6-BADANIA-GRACZA-20261224 (round 3, F2): a failed human step rolls back the same snapshots
+                    // as an incomplete phase queue (below). The phases before this one (Diplomacy, the Economy tick of the
+                    // hex clearings and the siege tick) have already changed the map, the clearings, the cities and the
+                    // units, so restoring only the queue, war, economy and stores is not enough. The AI research writes
+                    // `stores` (`ai_research_current_by_owner`), so the whole `stores` snapshot is restored here.
+                    self.phase_queue = queue_before;
+                    self.state.war = war_before;
+                    self.state.economy = economy_before;
+                    self.state.stores = stores_before_ai;
+                    self.state.koniec_gry = koniec_before;
+                    self.state.gracz_kiedys_mial_miasto = flag_before;
+                    self.state.player_ever_owned_city = ever_owned_before;
+                    self.state.units = units_before;
+                    self.state.cities = cities_before;
+                    self.state.city_prod_by_city = city_prod_before;
+                    self.state.map = map_before;
+                    self.hex_clearing = clearing_before;
+                    return Err(error);
+                }
+                self.last_ai_phase = crate::domain::ai_turn_exec::run_ai_phase_after_research(
+                    &mut self.state,
+                    researched_ai,
+                );
                 // Web `finalizeCityFounding` (`main.ts:16172`): miasto zalozone w fazie AI konczy wycinke na heksie.
                 self.end_clearings_under_cities();
             }
@@ -3040,6 +3180,7 @@ impl PlayableGame {
             self.state.gracz_kiedys_mial_miasto = flag_before;
             self.state.player_ever_owned_city = ever_owned_before;
             self.state.economy = economy_before;
+            self.state.stores.researched_techs_by_owner = researched_before;
             self.state.units = units_before;
             self.state.cities = cities_before;
             self.state.city_prod_by_city = city_prod_before;
@@ -6141,6 +6282,204 @@ mod brake_war_advance_tests {
             relation_status(&game),
             RelationStatus::War,
             "relacja obu stron = War"
+        );
+    }
+}
+
+#[cfg(test)]
+mod research_turn_tests {
+    //! `R-CLAUDE-D6-BADANIA-GRACZA-20261224` (criteria K5 and K7): the human research step of the turn is part of the
+    //! turn transaction, and it does not depend on the order of the AI research step.
+    use super::*;
+    use crate::domain::events::EventQueue;
+
+    fn human_pool(game: &PlayableGame) -> f64 {
+        game.human_research_view().expect("research view").pool
+    }
+
+    fn human_researched(game: &PlayableGame) -> Option<std::collections::BTreeSet<String>> {
+        game.state()
+            .stores
+            .researched_techs_by_owner
+            .get(&HUMAN_OWNER_ID.unsigned_abs())
+            .cloned()
+    }
+
+    /// A session with the first city, the first available tech as target and a pool that pays for it exactly.
+    fn scenario_with_funded_target() -> (PlayableGame, String) {
+        let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
+            seed: 7,
+            ..StartGameParams::default()
+        })
+        .expect("scenario: session with the first city");
+        let view = game.human_research_view().expect("research view");
+        let tech = view.available[0].clone();
+        game.set_research_target(&tech).expect("target");
+        let cost = game
+            .human_research_view()
+            .expect("research view")
+            .target_cost;
+        // Scenario value, not produced by a turn: the pool covers the target and a half.
+        game.set_human_research_pool_for_scenario(f64::from(cost) + 0.5);
+        (game, tech)
+    }
+
+    #[test]
+    fn complete_turn_spends_the_exact_cost_and_records_the_tech() {
+        let (mut game, tech) = scenario_with_funded_target();
+        let cost = f64::from(game.human_research_view().expect("view").target_cost);
+        game.advance_turn().expect("turn");
+        assert!(human_researched(&game).is_some_and(|set| set.contains(&tech)));
+        assert_eq!(human_pool(&game), 0.5, "exactly the cost is spent");
+        assert!(cost > 0.0);
+    }
+
+    #[test]
+    fn incomplete_turn_rolls_back_the_human_research_step() {
+        let (mut game, tech) = scenario_with_funded_target();
+        let turn = game.state().turn;
+        // The research step runs in the AI phase; the victory phase is missing, so the phase queue is incomplete
+        // after the step ran. The step must be rolled back with the rest of the turn.
+        let missing = TurnPhase::Victory;
+        assert!(missing.order_index() > TurnPhase::Ai.order_index());
+        game.phase_queue = EventQueue::new();
+        for phase in TurnPhase::all() {
+            if *phase != missing {
+                game.phase_queue
+                    .enqueue(turn, *phase, event_for_phase(turn, *phase));
+            }
+        }
+        let pool_before = human_pool(&game);
+        let researched_before = human_researched(&game);
+        let current_before = game.human_research_view().expect("view").target_id;
+
+        let error = game.advance_turn().expect_err("incomplete phase queue");
+        assert!(
+            matches!(error, PlayableError::TurnPhaseQueueIncomplete { .. }),
+            "{error:?}"
+        );
+        assert_eq!(game.state().turn, turn, "the turn does not advance");
+        assert_eq!(human_pool(&game), pool_before, "pool restored");
+        assert_eq!(
+            human_researched(&game),
+            researched_before,
+            "researched set restored"
+        );
+        assert!(!human_researched(&game).is_some_and(|set| set.contains(&tech)));
+        assert_eq!(
+            game.human_research_view().expect("view").target_id,
+            current_before
+        );
+    }
+
+    #[test]
+    fn failed_human_step_rolls_back_the_whole_turn() {
+        // F2 (round 3): the Economy phase ticks a hex clearing (turns_left) before the AI phase, where the human step
+        // fails. The failed step must restore the whole turn: the same snapshot set as an incomplete phase queue.
+        let (mut game, tech) = scenario_with_funded_target();
+        game.hex_clearing.push((
+            "1,1".to_owned(),
+            HexClearingState {
+                q: 1,
+                r: 1,
+                turns_left: 3,
+                praca_per_turn: 1,
+                owner_id: HUMAN_OWNER_ID,
+            },
+        ));
+        let before = game.state().clone();
+        let clearing_before = game.hex_clearing.clone();
+
+        crate::domain::player_research::FORCE_STEP_ERROR.with(|flag| flag.set(true));
+        let result = game.advance_turn();
+        crate::domain::player_research::FORCE_STEP_ERROR.with(|flag| flag.set(false));
+
+        let error = result.expect_err("forced human step error");
+        assert!(
+            matches!(error, PlayableError::HumanResearch(_)),
+            "{error:?}"
+        );
+        assert_eq!(
+            game.hex_clearing, clearing_before,
+            "clearing timers restored"
+        );
+        assert_eq!(game.state(), &before, "whole state restored");
+        assert!(!human_researched(&game).is_some_and(|set| set.contains(&tech)));
+    }
+
+    #[test]
+    fn human_and_ai_research_steps_commute_in_the_turn() {
+        let (game, tech) = scenario_with_funded_target();
+        let mut state = game.state().clone();
+        // AI science: scenario value for the first AI owner, so the AI research step has work to do too.
+        let ai_owner = state
+            .players
+            .iter()
+            .find(|player| !player.is_human)
+            .map(|player| player.id.get())
+            .expect("an AI owner in the start plan");
+        // The AI research selection works for owners with a city, so the scenario gives the AI owner one.
+        state.cities.push(PlayableCity {
+            id: CityId::new(900),
+            owner_id: PlayerId::new(ai_owner),
+            name: "ai-city".to_owned(),
+            position: PositionDto::new(5, 5),
+            is_capital: true,
+            population: FOUNDING_CITY_POPULATION,
+            culture: 0,
+        });
+        state
+            .economy
+            .ai_science_pool_by_owner
+            .insert(ai_owner, 5_000.0);
+        let ai_before = state
+            .stores
+            .researched_techs_by_owner
+            .get(&ai_owner)
+            .cloned();
+
+        // Order of `advance_turn` (web order): the AI research selection, the human research step, then the AI phase.
+        let mut web_order = state.clone();
+        let researched = crate::domain::ai_turn_exec::run_ai_phase_research(&mut web_order);
+        crate::domain::player_research::run_turn_step(&mut web_order).expect("human step");
+        crate::domain::ai_turn_exec::run_ai_phase_after_research(&mut web_order, researched);
+        // The order before this change: the human research step first, then the whole AI phase.
+        let mut human_first = state.clone();
+        crate::domain::player_research::run_turn_step(&mut human_first).expect("human step");
+        crate::domain::ai_turn_exec::run_ai_phase_session(&mut human_first);
+        // Reversed order: the whole AI phase, then the human research step.
+        let mut ai_first = state.clone();
+        crate::domain::ai_turn_exec::run_ai_phase_session(&mut ai_first);
+        crate::domain::player_research::run_turn_step(&mut ai_first).expect("human step");
+
+        assert!(web_order
+            .stores
+            .researched_techs_by_owner
+            .get(&HUMAN_OWNER_ID.unsigned_abs())
+            .is_some_and(|set| set.contains(&tech)));
+        assert_ne!(
+            web_order
+                .stores
+                .researched_techs_by_owner
+                .get(&ai_owner)
+                .cloned(),
+            ai_before,
+            "the AI research step did work in this scenario"
+        );
+        assert!(
+            researched > 0,
+            "the AI research count is reported to the AI phase"
+        );
+        let web_json = serde_json::to_string(&web_order).expect("state json");
+        assert_eq!(
+            web_json,
+            serde_json::to_string(&human_first).expect("state json"),
+            "the web order and the former human-first order give the same turn"
+        );
+        assert_eq!(
+            web_json,
+            serde_json::to_string(&ai_first).expect("state json"),
+            "the web order and the reversed order give the same turn"
         );
     }
 }

@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 36] = [
+const COMMAND_KINDS: [&str; 41] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -66,6 +66,11 @@ const COMMAND_KINDS: [&str; 36] = [
     "get_city_panel",
     "get_turn_events",
     "get_diplo_list",
+    "set_research_target",
+    "enqueue_research_target",
+    "dequeue_research_target",
+    "reorder_research_plan",
+    "get_human_research",
     "resolve_field_battle",
     "cancel_field_battle",
 ];
@@ -108,8 +113,13 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetCityPanel { .. } => 31,
         EngineCommand::GetTurnEvents => 32,
         EngineCommand::GetDiploList => 33,
-        EngineCommand::ResolveFieldBattle => 34,
-        EngineCommand::CancelFieldBattle => 35,
+        EngineCommand::SetResearchTarget { .. } => 34,
+        EngineCommand::EnqueueResearchTarget { .. } => 35,
+        EngineCommand::DequeueResearchTarget { .. } => 36,
+        EngineCommand::ReorderResearchPlan { .. } => 37,
+        EngineCommand::GetHumanResearch => 38,
+        EngineCommand::ResolveFieldBattle => 39,
+        EngineCommand::CancelFieldBattle => 40,
     }
 }
 
@@ -228,6 +238,20 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::GetCityPanel { city_id: 1 },
         EngineCommand::GetTurnEvents,
         EngineCommand::GetDiploList,
+        EngineCommand::SetResearchTarget {
+            tech_id: "sample_tech".to_owned(),
+        },
+        EngineCommand::EnqueueResearchTarget {
+            tech_id: "sample_tech".to_owned(),
+        },
+        EngineCommand::DequeueResearchTarget {
+            tech_id: "sample_tech".to_owned(),
+        },
+        EngineCommand::ReorderResearchPlan {
+            from_index: 0,
+            to_index: 1,
+        },
+        EngineCommand::GetHumanResearch,
         EngineCommand::ResolveFieldBattle,
         EngineCommand::CancelFieldBattle,
     ]

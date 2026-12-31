@@ -1,0 +1,442 @@
+// Reproduction of the LOCAL and REPIN renderer fixture generators (topic
+// R-CLAUDE-D5-FIXTURES-GENERATORY-RENDERER-20261230, round 3, variant b of K3).
+//
+// Each recipe reproduces the steps written in the fixture directory README (the scratch layout
+// $S/{ref,websrc,refscript,out}), runs the generator in a fresh directory outside the repository,
+// and compares every output byte for byte with the committed file. Nothing in the repository is
+// written: the fixture files are only read, and the web sources come from `git archive` of a
+// shallow fetch of the pin (scripts of .github/scripts/web-pins.sh, names from web-pins.tsv).
+//
+// Red (exit code 1) when: a pin or a dependency cannot be fetched or does not match its pin
+// (reported as NOT CHECKED, exit code 2 in the top-level guard); a step fails; the set of
+// generated files differs from the recipe list; a generated file differs from the committed one.
+// Patches are applied only to scratch copies (battle3d/dynamics_a5_gen.patch).
+
+import { execFile } from 'node:child_process';
+import { appendFile, cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+const execFileP = promisify(execFile);
+
+export const REPO_ROOT = fileURLToPath(new URL('../', import.meta.url));
+export const THREE_VERSION = '0.169.0';
+export const ESBUILD_VERSION = '0.24.0';
+// Integrity prefixes recorded in the fixture READMEs (sha512 of the npm tarballs).
+const INTEGRITY_PREFIX = { three: 'sha512-Ed906MA3', esbuild: 'sha512-FuLPevCh' };
+
+// Pins by name in .github/scripts/web-pins.tsv. The pin SHA is resolved with web-pins.sh.
+export const PIN_NAMES = {
+  manifest: 'pin-manifest', // edb8fb56115e9dec0a58614dfb23ca6173d60c9a
+  ui3: 'repin-ui3-9b019a7d', // 9b019a7d89090c7491a4c2ad75278a7a60d42a90
+  r4: 'repin-r4-07d2fbd7', // 07d2fbd72f758705f8e1d59cc4968027ffbafe75
+  newgame: 'newgame-86d510c', // 86d510c667268880414d693532ca012c9310589e
+};
+
+// The SHA each name must resolve to (prefix), so that a changed list cannot silently change a recipe.
+const PIN_PREFIX = {
+  'pin-manifest': 'edb8fb56',
+  'repin-ui3-9b019a7d': '9b019a7d',
+  'repin-r4-07d2fbd7': '07d2fbd7',
+  'newgame-86d510c': '86d510c6',
+};
+
+const ESB = '{ref}/node_modules/.bin/esbuild';
+const BUNDLE = ['--bundle', '--platform=node', '--format=esm', '--log-level=warning'];
+
+// Recipes. `files`: inventory entries (relative to the fixtures dir) this recipe covers.
+// `copies`: [fixtures-relative source, refscript-relative destination].
+// `steps`: run in order; `run` has cwd refscript; `{out}` is the output directory of this recipe,
+// `{ref}` the scratch ref directory (three, esbuild). `append`: [fixtures-relative, websrc-relative].
+// `patch`: fixtures-relative patch applied to the scratch copy in refscript.
+// `outputs`: exact set of generated file names, each compared with the committed file in `dir`.
+// `extra`: [refscript-relative, fixtures-relative] bundles compared as well.
+export const RECIPES = [
+  {
+    id: 'camera', dir: 'camera', pin: PIN_NAMES.manifest, klass: 'LOCAL', files: ['camera/gen.ts'],
+    copies: [['camera/gen.ts', 'camera_gen.ts']],
+    steps: [
+      { run: [ESB, 'camera_gen.ts', '--bundle', '--platform=node', '--format=esm', '--outfile=camera_gen.mjs', '--log-level=warning'] },
+      { run: ['node', 'camera_gen.mjs', '{out}'] },
+    ],
+    outputs: ['camera.json'],
+  },
+  {
+    id: 'cities', dir: 'cities', pin: PIN_NAMES.manifest, klass: 'LOCAL', files: ['cities/gen.ts'],
+    copies: [['cities/gen.ts', 'cities_gen.ts']],
+    steps: [
+      { run: [ESB, 'cities_gen.ts', '--bundle', '--platform=node', '--format=esm', '--outfile=cities_gen.mjs', '--log-level=warning', '--alias:three=../ref/node_modules/three'] },
+      { run: ['node', 'cities_gen.mjs', '{out}'] },
+    ],
+    outputs: ['models.json', 'renderer.json'],
+  },
+  {
+    id: 'decor', dir: 'decor', pin: PIN_NAMES.manifest, klass: 'LOCAL', files: ['decor/gen.ts', 'decor/box_sign.mjs'],
+    copies: [['decor/gen.ts', 'decor_gen.ts'], ['decor/box_sign.mjs', 'box_sign.mjs']],
+    steps: [
+      { run: [ESB, 'decor_gen.ts', '--bundle', '--platform=node', '--format=esm', '--outfile=decor_gen.mjs', '--log-level=warning'] },
+      { run: ['node', 'decor_gen.mjs', '{out}'] },
+      // decor/README.md: `node box_sign.mjs > box_sign.json`
+      { run: ['node', 'box_sign.mjs'], stdoutTo: '{out}/box_sign.json' },
+    ],
+    outputs: ['box_sign.json', 'builders.json', 'geometries.json', 'hashes.json', 'relief.json', 'relief_builders.json', 'riverlod.json'],
+  },
+  {
+    id: 'pick', dir: 'pick', pin: PIN_NAMES.manifest, klass: 'LOCAL', files: ['pick/gen.ts'],
+    copies: [['pick/gen.ts', 'gen.ts']],
+    steps: [
+      { run: [ESB, 'gen.ts', '--bundle', '--platform=node', '--format=esm', '--outfile=gen.mjs'] },
+      { run: ['node', 'gen.mjs', '{out}'] },
+    ],
+    outputs: ['geometry.json', 'golden_pick.json', 'math.json', 'scenes.json'],
+  },
+  {
+    id: 'terrain', dir: 'terrain', pin: PIN_NAMES.manifest, klass: 'LOCAL', files: ['terrain/gen.ts'],
+    copies: [['terrain/gen.ts', 'terrain_gen.ts']],
+    steps: [
+      { run: [ESB, 'terrain_gen.ts', '--bundle', '--platform=node', '--format=esm', '--outfile=terrain_gen.mjs', '--log-level=warning'] },
+      { run: ['node', 'terrain_gen.mjs', '{out}'] },
+    ],
+    outputs: ['color.json', 'map_A-lite.json', 'map_A.json', 'map_B.json', 'map_C.json', 'map_D.json', 'map_E.json', 'map_F.json'],
+  },
+  {
+    id: 'unit_core', dir: 'unit_core', pin: PIN_NAMES.manifest, klass: 'LOCAL', files: ['unit_core/gen.ts'],
+    copies: [['unit_core/gen.ts', 'gen.ts'], ['unit_core/build.mjs', 'build.mjs']],
+    steps: [
+      { run: ['node', 'build.mjs'] },
+      { run: ['node', 'gen.mjs', '{out}'] },
+    ],
+    outputs: ['unit_core.json'],
+  },
+  {
+    id: 'units_braz', dir: 'units_braz', pin: PIN_NAMES.manifest, klass: 'LOCAL', files: ['units_braz/gen.ts'],
+    copies: [['units_braz/gen.ts', 'gen.ts'], ['units_braz/build.mjs', 'build.mjs']],
+    steps: [{ run: ['node', 'build.mjs'] }, { run: ['node', 'gen.mjs', '{out}'] }],
+    outputs: ['units_braz.json'],
+  },
+  {
+    id: 'units_kamien', dir: 'units_kamien', pin: PIN_NAMES.manifest, klass: 'LOCAL', files: ['units_kamien/gen.ts'],
+    copies: [['units_kamien/gen.ts', 'gen.ts'], ['units_kamien/build.mjs', 'build.mjs']],
+    steps: [{ run: ['node', 'build.mjs'] }, { run: ['node', 'gen.mjs', '{out}'] }],
+    outputs: ['units_kamien.json'],
+  },
+  {
+    id: 'units_zelazo', dir: 'units_zelazo', pin: PIN_NAMES.manifest, klass: 'LOCAL', files: ['units_zelazo/gen.ts'],
+    copies: [['units_zelazo/gen.ts', 'gen.ts'], ['units_zelazo/build.mjs', 'build.mjs']],
+    steps: [{ run: ['node', 'build.mjs'] }, { run: ['node', 'gen.mjs', '{out}'] }],
+    outputs: ['units_zelazo.json'],
+  },
+  {
+    id: 'wonders', dir: 'wonders', pin: PIN_NAMES.manifest, klass: 'LOCAL', files: ['wonders/gen.ts'],
+    copies: [['wonders/gen.ts', 'wonders_gen.ts']],
+    steps: [
+      { run: [ESB, 'wonders_gen.ts', '--bundle', '--platform=node', '--format=esm', '--outfile=wonders_gen.mjs', '--log-level=warning'] },
+      { run: ['node', 'wonders_gen.mjs', '{out}'] },
+    ],
+    outputs: ['models.json', 'renderer.json', 'trig.json'],
+  },
+  {
+    id: 'battle3d-siege', dir: 'battle3d', pin: PIN_NAMES.manifest, klass: 'LOCAL',
+    files: ['battle3d/gen.ts', 'battle3d/gen.mjs'],
+    copies: [['battle3d/gen.ts', 'gen.ts'], ['battle3d/build.mjs', 'build.mjs']],
+    steps: [{ run: ['node', 'build.mjs'] }, { run: ['node', 'gen.mjs', '{out}'] }],
+    outputs: ['siege_wall.json'],
+    maskNode: ['siege_wall.json'],
+    extra: [['refscript/gen.mjs', 'battle3d/gen.mjs']],
+  },
+  {
+    id: 'core', dir: 'core', pin: PIN_NAMES.ui3, klass: 'LOCAL', files: ['core/gen.ts'],
+    copies: [['core/gen.ts', 'core_gen.ts']],
+    steps: [
+      { run: [ESB, 'core_gen.ts', '--bundle', '--platform=node', '--format=esm', '--outfile=core_gen.mjs', '--log-level=warning'] },
+      { run: ['node', 'core_gen.mjs', '{out}'] },
+    ],
+    outputs: ['bronze.json', 'fogdim.json', 'hexshape.json', 'hexutil.json', 'mapstyle.json', 'mergedecor.json', 'vitals.json', 'zoomlod.json'],
+  },
+  {
+    id: 'rivers', dir: 'rivers', pin: PIN_NAMES.r4, klass: 'LOCAL', files: ['rivers/gen.ts'],
+    copies: [['rivers/gen.ts', 'rivers_gen.ts'], ['rivers/build.mjs', 'build.mjs']],
+    steps: [{ run: ['node', 'build.mjs', '{ref}/node_modules/esbuild'] }, { run: ['node', 'rivers_gen.mjs', '{out}'] }],
+    outputs: ['rivers.json'],
+  },
+  {
+    id: 'improvements', dir: 'improvements', pin: PIN_NAMES.newgame, klass: 'REPIN', files: ['improvements/gen.ts'],
+    copies: [['improvements/gen.ts', 'improvements_gen.ts']],
+    append: [['improvements/legacy-export.txt', 'gra/src/render/robloxImprovements.ts']],
+    steps: [
+      { run: [ESB, 'improvements_gen.ts', '--bundle', '--platform=node', '--format=esm', '--outfile=improvements_gen.mjs', '--log-level=warning'] },
+      { run: ['node', 'improvements_gen.mjs', '{out}'] },
+    ],
+    outputs: ['data.json', 'legacy.json', 'models.json', 'protokeys.json', 'sigs.json'],
+  },
+  {
+    id: 'battle3d-field', dir: 'battle3d', pin: PIN_NAMES.newgame, klass: 'REPIN', files: ['battle3d/gen_field.ts'],
+    copies: [['battle3d/gen_field.ts', 'gen_field.ts'], ['battle3d/build_field.mjs', 'build_field.mjs'], ['battle3d/dom_stub.ts', 'dom_stub.ts'], ['battle3d/three_shim.ts', 'three_shim.ts']],
+    steps: [{ run: ['node', 'build_field.mjs'] }, { run: ['node', 'gen_field.mjs', '{out}'] }],
+    outputs: ['field.json'],
+    maskNode: ['field.json'],
+  },
+  {
+    id: 'battle3d-picking', dir: 'battle3d', pin: PIN_NAMES.newgame, klass: 'REPIN', files: ['battle3d/gen_picking.ts'],
+    copies: [['battle3d/gen_picking.ts', 'gen_picking.ts'], ['battle3d/build_picking.mjs', 'build_picking.mjs'], ['battle3d/dom_stub.ts', 'dom_stub.ts'], ['battle3d/three_shim.ts', 'three_shim.ts']],
+    steps: [{ run: ['node', 'build_picking.mjs'] }, { run: ['node', 'gen_picking.mjs', '{out}'] }],
+    outputs: ['picking.json'],
+    maskNode: ['picking.json'],
+  },
+  {
+    id: 'battle3d-units', dir: 'battle3d', pin: PIN_NAMES.newgame, klass: 'REPIN', files: ['battle3d/gen_units.ts'],
+    copies: [['battle3d/gen_units.ts', 'gen_units.ts'], ['battle3d/build_units.mjs', 'build_units.mjs'], ['battle3d/dom_stub.ts', 'dom_stub.ts'], ['battle3d/three_shim.ts', 'three_shim.ts']],
+    steps: [{ run: ['node', 'build_units.mjs'] }, { run: ['node', 'gen_units.mjs', '{out}'] }],
+    outputs: ['units.json'],
+    maskNode: ['units.json'],
+  },
+  {
+    // The generator without the patch fails with a TypeError (the patch is documented in the README);
+    // the patch is applied to the scratch copy only.
+    id: 'battle3d-dynamics', dir: 'battle3d', pin: PIN_NAMES.newgame, klass: 'REPIN', files: ['battle3d/gen_dynamics.ts'],
+    copies: [['battle3d/gen_dynamics.ts', 'gen_dynamics.ts'], ['battle3d/build_dynamics.mjs', 'build_dynamics.mjs'], ['battle3d/dom_stub.ts', 'dom_stub.ts'], ['battle3d/three_shim.ts', 'three_shim.ts']],
+    patch: 'battle3d/dynamics_a5_gen.patch',
+    steps: [{ run: ['node', 'build_dynamics.mjs'] }, { run: ['node', 'gen_dynamics.mjs', '{out}'] }],
+    outputs: ['dynamics.json'],
+    maskNode: ['dynamics.json'],
+  },
+  {
+    id: 'misc-relief', dir: 'misc', pin: PIN_NAMES.newgame, klass: 'REPIN', files: ['misc/gen_relief.ts'],
+    copies: [['misc/gen_relief.ts', 'gen_relief.ts'], ['misc/build_relief.mjs', 'build_relief.mjs']],
+    steps: [{ run: ['node', 'build_relief.mjs'] }, { run: ['node', 'gen_relief.mjs', '{out}'] }],
+    outputs: ['relief_real.json'],
+  },
+  {
+    id: 'misc', dir: 'misc', pin: PIN_NAMES.newgame, klass: 'REPIN', files: ['misc/gen.ts'],
+    copies: [['misc/gen.ts', 'gen.ts'], ['misc/build.mjs', 'build.mjs'], ['misc/relief_shim.ts', 'relief_shim.ts']],
+    steps: [{ run: ['node', 'build.mjs'] }, { run: ['node', 'gen.mjs', '{out}'] }],
+    outputs: ['models.json', 'overlays.json', 'siege.json'],
+  },
+  {
+    // Layout as in city_walls/README.md: the bundle imports ../websrc/gra/src (refscript sibling).
+    id: 'city_walls', dir: 'city_walls', pin: PIN_NAMES.r4, klass: 'LOCAL', files: ['city_walls/gen.ts'],
+    copies: [['city_walls/gen.ts', 'walls_gen.ts']],
+    steps: [
+      { run: [ESB, 'walls_gen.ts', '--bundle', '--platform=node', '--format=esm', '--outfile=walls_gen.mjs', '--log-level=warning', '--loader:.png=dataurl', '--loader:.jpg=dataurl', '--loader:.svg=text', '--define:import.meta.env.DEV=false'] },
+      { run: ['node', 'walls_gen.mjs', '{out}'] },
+    ],
+    outputs: ['walls.json'],
+  },
+  {
+    // build.mjs takes the work dir of the web sources (gra/src, gra/data) and the output file.
+    id: 'unit_catalog', dir: 'unit_catalog', pin: PIN_NAMES.r4, klass: 'LOCAL', files: ['unit_catalog/gen.ts'],
+    copies: [['unit_catalog/gen.ts', 'gen.ts'], ['unit_catalog/build.mjs', 'build.mjs']],
+    steps: [{ run: ['node', 'build.mjs', '../websrc', '{out}/unit_catalog.json'] }],
+    outputs: ['unit_catalog.json'],
+  },
+  {
+    id: 'wonder_ruins', dir: 'wonder_ruins', pin: PIN_NAMES.r4, klass: 'LOCAL', files: ['wonder_ruins/gen.ts'],
+    copies: [['wonder_ruins/gen.ts', 'gen.ts'], ['wonder_ruins/build.mjs', 'build.mjs']],
+    steps: [{ run: ['node', 'build.mjs', '../websrc', '{out}/ruins.json'] }],
+    outputs: ['ruins.json'],
+  },
+];
+
+async function git(args, opts = {}) {
+  return execFileP('git', args, { maxBuffer: 64 * 1024 * 1024, timeout: 600000, ...opts });
+}
+
+// Resolves a pin name to its full SHA with web-pins.sh and checks the expected prefix.
+export async function resolvePin(name, repoRoot = REPO_ROOT) {
+  const { stdout } = await execFileP('bash', ['.github/scripts/web-pins.sh', 'sha', name], { cwd: repoRoot, timeout: 60000 });
+  const sha = stdout.trim();
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`pin ${name}: not a full SHA: '${sha}'`);
+  if (!sha.startsWith(PIN_PREFIX[name])) throw new Error(`pin ${name}: ${sha} does not start with ${PIN_PREFIX[name]}`);
+  return sha;
+}
+
+// Shallow-fetches the pins (one fetch of depth 1 per SHA) into a throwaway repository and writes
+// `git archive` tarballs of gra/src and gra/data. Returns Map<sha, tarPath>.
+export async function fetchPins(shas, work, repoRoot = REPO_ROOT) {
+  const pinRepo = join(work, 'pins');
+  await mkdir(pinRepo, { recursive: true });
+  await git(['init', '--quiet', pinRepo]);
+  const { stdout: url } = await git(['-C', repoRoot, 'remote', 'get-url', 'origin']);
+  const tars = new Map();
+  for (const sha of shas) {
+    await git(['-C', pinRepo, 'fetch', '--no-tags', '--depth=1', url.trim(), sha]);
+    await git(['-C', pinRepo, 'cat-file', '-e', `${sha}^{commit}`]);
+    const tar = join(work, `pin-${sha}.tar`);
+    await execFileP('bash', ['-c', `git -C "$1" archive --format=tar "$2" gra/src gra/data > "$3"`, 'bash', pinRepo, sha, tar], { timeout: 600000 });
+    tars.set(sha, tar);
+  }
+  return tars;
+}
+
+// Makes sure the scratch ref directory holds three@0.169.0 and esbuild@0.24.0 with the pinned
+// integrity prefixes. `cacheDir` is reused across runs (CI caches it).
+export async function prepareRef(cacheDir) {
+  const ok = async () => {
+    try {
+      const lock = JSON.parse(await readFile(join(cacheDir, 'package-lock.json'), 'utf8'));
+      const three = JSON.parse(await readFile(join(cacheDir, 'node_modules/three/package.json'), 'utf8'));
+      const esb = JSON.parse(await readFile(join(cacheDir, 'node_modules/esbuild/package.json'), 'utf8'));
+      return three.version === THREE_VERSION && esb.version === ESBUILD_VERSION
+        && lock.packages['node_modules/three'].integrity.startsWith(INTEGRITY_PREFIX.three)
+        && lock.packages['node_modules/esbuild'].integrity.startsWith(INTEGRITY_PREFIX.esbuild);
+    } catch {
+      return false;
+    }
+  };
+  if (!(await ok())) {
+    await mkdir(cacheDir, { recursive: true });
+    await writeFile(join(cacheDir, 'package.json'), JSON.stringify({ name: 'ref', private: true }));
+    await execFileP('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', `three@${THREE_VERSION}`, `esbuild@${ESBUILD_VERSION}`], { cwd: cacheDir, timeout: 300000 });
+  }
+  if (!(await ok())) throw new Error(`ref: three@${THREE_VERSION} / esbuild@${ESBUILD_VERSION} do not match the pinned integrity`);
+}
+
+function firstDiff(a, b) {
+  const n = Math.min(a.length, b.length);
+  for (let i = 0; i < n; i++) if (a[i] !== b[i]) return i;
+  return a.length === b.length ? -1 : n;
+}
+
+function expand(s, ctx) {
+  return s.replaceAll('{ref}', ctx.ref).replaceAll('{out}', ctx.out).replaceAll('{refscript}', ctx.refscript);
+}
+
+async function runStep(argv, cwd, ctx, stdoutTo) {
+  const [cmd0, ...args0] = argv.map((a) => expand(a, ctx));
+  const cmd = cmd0 === 'node' ? process.execPath : cmd0;
+  try {
+    const { stdout } = await execFileP(cmd, args0, {
+      cwd,
+      timeout: 900000,
+      maxBuffer: 512 * 1024 * 1024,
+      encoding: 'buffer',
+      env: { ...process.env, NODE_PATH: ctx.nodePath },
+    });
+    if (stdoutTo) await writeFile(expand(stdoutTo, ctx), stdout);
+  } catch (err) {
+    const why = err.stderr ? String(err.stderr).slice(0, 600) : err.message;
+    throw new Error(`step failed (${argv.slice(0, 2).join(' ')}): ${why}`);
+  }
+}
+
+// Runs one recipe in the scratch tree S (S/ref must exist). Returns { id, ok, problems, compared, ms }.
+export async function runRecipe(recipe, { S, root, tars }) {
+  const t0 = Date.now();
+  const problems = [];
+  const refscript = join(S, 'refscript');
+  const websrc = join(S, 'websrc');
+  const out = join(S, 'out', recipe.id);
+  await rm(refscript, { recursive: true, force: true });
+  await rm(websrc, { recursive: true, force: true });
+  await rm(out, { recursive: true, force: true });
+  await mkdir(refscript, { recursive: true });
+  await mkdir(out, { recursive: true });
+  await mkdir(websrc, { recursive: true });
+  const ctx = { ref: join(S, 'ref'), out, refscript, nodePath: join(S, 'ref', 'node_modules') };
+  let compared = [];
+  try {
+    await execFileP('tar', ['-xf', tars.get(recipe.pinSha), '-C', websrc], { timeout: 600000 });
+    await runStepsLinks(S, refscript);
+    for (const [from, to] of recipe.copies) await cp(join(root, from), join(refscript, to));
+    for (const [from, to] of recipe.append ?? []) {
+      await appendFile(join(websrc, to), await readFile(join(root, from)));
+    }
+    if (recipe.patch) {
+      await runStep(['patch', '-p1', '--forward', '-i', join(root, recipe.patch)], refscript, ctx);
+    }
+    for (const step of recipe.steps) {
+      await runStep(step.run, refscript, ctx, step.stdoutTo);
+    }
+    const generated = (await readdir(out)).sort();
+    const expected = [...recipe.outputs].sort();
+    if (generated.join('\n') !== expected.join('\n')) {
+      problems.push(`${recipe.id}: output set differs (generated ${generated.join(', ') || 'none'}; expected ${expected.join(', ')})`);
+    }
+    for (const name of expected) {
+      if (!generated.includes(name)) continue;
+      let a = await readFile(join(out, name));
+      let b = await readFile(join(root, recipe.dir, name));
+      if ((recipe.maskNode ?? []).includes(name)) {
+        // Only the node version string is masked (the same rule as the CI generators' JSON_VERSIONS).
+        a = Buffer.from(a.toString('latin1').replace(/"node":"[^"]*"/g, '"node":"<VERSION>"'), 'latin1');
+        b = Buffer.from(b.toString('latin1').replace(/"node":"[^"]*"/g, '"node":"<VERSION>"'), 'latin1');
+      }
+      if (!a.equals(b)) problems.push(`${recipe.dir}/${name}: differs from the generator output at byte ${firstDiff(a, b)}`);
+      else compared.push(name);
+    }
+    for (const [from, to] of recipe.extra ?? []) {
+      const a = await readFile(join(S, from));
+      const b = await readFile(join(root, to));
+      if (!a.equals(b)) problems.push(`${to}: bundle differs from the one built here at byte ${firstDiff(a, b)}`);
+      else compared.push(`${to} (bundle)`);
+    }
+  } catch (err) {
+    problems.push(`${recipe.id}: ${err.message}`);
+  } finally {
+    await rm(refscript, { recursive: true, force: true });
+    await rm(websrc, { recursive: true, force: true });
+    await rm(out, { recursive: true, force: true });
+  }
+  return { id: recipe.id, ok: problems.length === 0, problems, compared, ms: Date.now() - t0 };
+}
+
+// node_modules links, as in the README layouts: refscript/node_modules and S/node_modules.
+async function runStepsLinks(S, refscript) {
+  await symlink(join(S, 'ref', 'node_modules'), join(refscript, 'node_modules'));
+  await symlink(join(S, 'ref', 'node_modules'), join(S, 'node_modules')).catch(() => {});
+}
+
+// Runs the recipes. Throws Error with `.unavailable = true` when a pin or the dependencies cannot be
+// prepared (the caller reports NOT CHECKED). Returns { ok, problems, results }.
+export async function runReproduction({ root, only, work, cacheDir, repoRoot = REPO_ROOT } = {}) {
+  const ownWork = work === undefined;
+  const W = ownWork ? await mkdtemp(join(tmpdir(), 'fixtures-repro-')) : work;
+  const S = join(W, 'S');
+  const results = [];
+  try {
+    const recipes = RECIPES.filter((r) => !only || only.includes(r.id));
+    if (only && recipes.length !== only.length) {
+      throw new Error(`unknown recipe in --only: ${only.filter((id) => !RECIPES.some((r) => r.id === id)).join(', ')}`);
+    }
+    let shas;
+    try {
+      const names = [...new Set(recipes.map((r) => r.pin))];
+      const resolved = new Map();
+      for (const name of names) resolved.set(name, await resolvePin(name, repoRoot));
+      shas = resolved;
+    } catch (err) {
+      err.unavailable = true;
+      err.message = `pin not available: ${err.message}`;
+      throw err;
+    }
+    let tars;
+    try {
+      tars = await fetchPins([...new Set(shas.values())], W, repoRoot);
+    } catch (err) {
+      err.unavailable = true;
+      err.message = `pin fetch failed: ${err.message.split('\n')[0]}`;
+      throw err;
+    }
+    try {
+      await mkdir(S, { recursive: true });
+      await prepareRef(cacheDir ?? join(W, 'ref-cache'));
+      await cp(cacheDir ?? join(W, 'ref-cache'), join(S, 'ref'), { recursive: true });
+    } catch (err) {
+      err.unavailable = true;
+      err.message = `dependencies not available: ${err.message.split('\n')[0]}`;
+      throw err;
+    }
+    for (const recipe of recipes) {
+      const pinSha = shas.get(recipe.pin);
+      const r = await runRecipe({ ...recipe, pinSha }, { S, root, tars: new Map([[pinSha, tars.get(pinSha)]]) });
+      results.push(r);
+    }
+    const problems = results.flatMap((r) => r.problems);
+    return { ok: problems.length === 0, problems, results };
+  } finally {
+    await rm(join(S, 'ref'), { recursive: true, force: true });
+    if (ownWork) await rm(W, { recursive: true, force: true });
+  }
+}

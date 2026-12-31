@@ -54,7 +54,10 @@ const browser = await chromium.launch({
   env: { ...process.env, LIBGL_ALWAYS_SOFTWARE: '1', GALLIUM_DRIVER: 'llvmpipe' },
 });
 try {
-  const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });
+  const scenePath = process.env.WEB_COMPARE_SCENE_JSON;
+  const scene = scenePath && existsSync(scenePath) ? JSON.parse(readFileSync(scenePath, 'utf8')) : {};
+  // `dpr`: device pixel ratio of the window (`zoom_*` scenes), else 1.
+  const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: scene.dpr ?? 1 });
   page.on('console', (m) => { if (m.type() === 'error') console.error(`[page] ${m.text()}`); });
   await page.setContent(
     `<!doctype html><html><body style="margin:0;overflow:hidden">` +
@@ -64,8 +67,6 @@ try {
     ([m, q]) => { window.__MAP = m; window.__OPTS = q ? { renderQuality: q } : undefined; },
     [JSON.parse(readFileSync(mapPath, 'utf8')), quality],
   );
-  const scenePath = process.env.WEB_COMPARE_SCENE_JSON;
-  const scene = scenePath && existsSync(scenePath) ? JSON.parse(readFileSync(scenePath, 'utf8')) : {};
   await page.evaluate((s) => { window.__SCENE = s; }, scene);
   await page.addScriptTag({ content: readFileSync(bundle, 'utf8') });
   await page.waitForFunction(() => window.__DONE || window.__ERR, null, { timeout: 600000 });
