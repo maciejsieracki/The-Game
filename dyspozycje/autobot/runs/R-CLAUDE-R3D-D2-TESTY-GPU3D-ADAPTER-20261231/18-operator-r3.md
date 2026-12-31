@@ -16,7 +16,7 @@ TESTY:
 - `cargo fmt --check`: rc 0 (`r3-gate-fmt.log`).
 - `cargo clippy --locked --features gpu3d --all-targets -- -D warnings`: rc 0 (`r3-gate-clippy-gpu3d.log`).
 - `cargo clippy --locked --all-targets -- -D warnings`: rc 0 (`r3-gate-clippy-plain.log`).
-- `git diff --check` (zakres 3b3a0c000…): rc 0.
+- `git diff --check` (zakres 3b3a0c000…): KOREKTA (Final Control r3): rc 2, tabela.md:108 (pusty wiersz na końcu pliku). Naprawione w rundzie 4 (zob. 22-operator-r4.md); teza „rc 0” z tej rundy była fałszywa.
 - `node tools/i18n/check-new-code-en.mjs --mode error --base 3b3a0c000… --head HEAD`: 0 trafień, rc 0. Nowy kod i komentarze po angielsku.
 - `node tools/bramki-przed-push.mjs --base 3b3a0c000a186de54088765c8a5cb4cdcffbc874` (`r3-bramki.log`): zielone git-diff-check, i18n-kod-en, ignorowane-testy, frontend-v2-szybkie (typecheck, typecheck:harness, check, harness:i18n, harness:i18n:mutate), frontend-v2-newgame-rust-path, frontend-ci-sciezki-testy; EXIT=0. Długie bramki gpu3d-lokalnie i src-tauri-clippy nie były uruchamiane przez skrypt (`--pelne` nie użyto: uruchamia cargo bez blokady); zastąpiły je powyższe przebiegi testów i clippy.
 - Testy node frontend-v2 z listy `frontend-v2-testy-node` (`r3-frontend-node.log`): rc 0, check-frontend-ci-paths ok, 117 plików spoza frontend-v2 odczytanych, 0 niepokrytych ścieżek.

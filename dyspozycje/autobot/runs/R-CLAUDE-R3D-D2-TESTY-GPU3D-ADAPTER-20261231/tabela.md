@@ -105,4 +105,3 @@ Uwaga: `recovery.rs` i `resize_leak_tests.rs` mają własne pomocniki (`open_hea
 - `git diff --check` rc 0; `tools/i18n/check-new-code-en.mjs --base 3b3a0c000… --head HEAD`: 0 trafień.
 - `tools/bramki-przed-push.mjs --base 3b3a0c000…`: szybkie bramki zielone, exit 0; dlugie gpu3d-lokalnie i src-tauri-clippy zastąpione powyższymi przebiegami, `--pelne` nie uruchamiano (ten tryb uruchamia cargo bez blokady).
 - Testy node frontend-v2 (lista z `frontend-v2-testy-node`, `r3-frontend-node.log`): rc 0, check-frontend-ci-paths ok.
-

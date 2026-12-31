@@ -173,48 +173,71 @@ fn loud_sites_occur_once() {
     }
 }
 
-/// Each adapter request must have a `no_adapter(` call within [`PAIR_WINDOW`]
-/// lines after it, and each call a request within [`PAIR_WINDOW`] lines before
-/// it. Pairing is per file, so a call cannot cover for a request elsewhere.
+/// Pairing and counting check for one source file. Each adapter request must
+/// have a `no_adapter(` call within [`PAIR_WINDOW`] lines after it, and each
+/// call a request within [`PAIR_WINDOW`] lines before it. On top of that the
+/// file-wide counts must match, so an extra request cannot hide next to an
+/// existing call. Returns one message per offending site or count mismatch.
+fn adapter_site_offenders(label: &str, name: &str, text: &str) -> Vec<String> {
+    let mut offenders = Vec::new();
+    let lines: Vec<&str> = text.lines().map(str::trim).collect();
+    let requests: Vec<usize> = (0..lines.len())
+        .filter(|&i| {
+            let line = lines[i];
+            requests_adapter(line) && !fails_loudly(name, line) && !is_unmigrated_site(name, line)
+        })
+        .collect();
+    let calls: Vec<usize> = (0..lines.len())
+        .filter(|&i| lines[i].contains("no_adapter("))
+        .collect();
+    let near = |a: usize, b: usize| a <= b && b - a <= PAIR_WINDOW;
+    for &r in &requests {
+        if !calls.iter().any(|&c| near(r, c)) {
+            offenders.push(format!("{label}:{} request without no_adapter", r + 1));
+        }
+    }
+    for &c in &calls {
+        if !requests.iter().any(|&r| near(r, c)) {
+            offenders.push(format!("{label}:{} no_adapter without request", c + 1));
+        }
+    }
+    if requests.len() != calls.len() {
+        offenders.push(format!(
+            "{label}: {} adapter requests but {} no_adapter calls",
+            requests.len(),
+            calls.len()
+        ));
+    }
+    offenders
+}
+
+/// Every adapter request in src/gpu3d must go through [`adapter_site_offenders`]
+/// without offenders; see that function for the rules.
 #[test]
 fn every_adapter_request_is_a_skip_site_or_fails_loudly() {
     let mut offenders = Vec::new();
     for (path, text) in gpu3d_sources() {
-        let name = file_name(&path);
-        let lines: Vec<&str> = text.lines().map(str::trim).collect();
-        let requests: Vec<usize> = (0..lines.len())
-            .filter(|&i| {
-                let line = lines[i];
-                requests_adapter(line)
-                    && !fails_loudly(name, line)
-                    && !is_unmigrated_site(name, line)
-            })
-            .collect();
-        let calls: Vec<usize> = (0..lines.len())
-            .filter(|&i| lines[i].contains("no_adapter("))
-            .collect();
-        let near = |a: usize, b: usize| a <= b && b - a <= PAIR_WINDOW;
-        for &r in &requests {
-            if !calls.iter().any(|&c| near(r, c)) {
-                offenders.push(format!(
-                    "{}:{} request without no_adapter",
-                    path.display(),
-                    r + 1
-                ));
-            }
-        }
-        for &c in &calls {
-            if !requests.iter().any(|&r| near(r, c)) {
-                offenders.push(format!(
-                    "{}:{} no_adapter without request",
-                    path.display(),
-                    c + 1
-                ));
-            }
-        }
+        let label = path.display().to_string();
+        offenders.extend(adapter_site_offenders(&label, file_name(&path), &text));
     }
     assert!(
         offenders.is_empty(),
         "every adapter request in src/gpu3d must call test_gpu::no_adapter on its missing-adapter path, or fail loudly: {offenders:?}"
+    );
+}
+
+/// Mutation check: a stray request one line before a real request/call pair
+/// is within the pairing window, so only the per-file count can catch it.
+#[test]
+fn stray_request_next_to_a_call_is_caught_by_the_count() {
+    let clean = "match GpuContext::new_headless() {\n    Err(err) => no_adapter(\"x\", &err),\n    Ok(ctx) => ctx,\n}";
+    assert!(adapter_site_offenders("clean.rs", "clean.rs", clean).is_empty());
+    let stray = "let stray = GpuContext::new_headless();\nmatch GpuContext::new_headless() {\n    Err(err) => no_adapter(\"x\", &err),\n    Ok(ctx) => ctx,\n}";
+    let found = adapter_site_offenders("stray.rs", "stray.rs", stray);
+    assert!(
+        found
+            .iter()
+            .any(|m| m.contains("2 adapter requests but 1 no_adapter calls")),
+        "the count must flag the stray request: {found:?}"
     );
 }
