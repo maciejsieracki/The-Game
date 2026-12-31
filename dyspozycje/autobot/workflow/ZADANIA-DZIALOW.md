@@ -500,7 +500,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 162. PINY-BEZ-TOKENU — fixtures-generatory pobiera piny bez tokenu (działa, bo repo publiczne): obsługa tokenu z env w CI i jasny błąd, gdy repo stanie się prywatne; token nigdy w logach. ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-piny-fc
 152. OBOZY-PARYTET-SEEDY — [HAIKU/high] po poz. 45: rozmieszczenie i tick obozów barbarzyńców port vs web na seedach (wektory z pinu, game/barbarians.ts), różnice z plik:linia.
 153. BARBARZYNCY-RUCH-SEEDY — [HAIKU/high] po poz. 46: 20 tur ruchu i ataków barbarzyńców port vs web na tych samych seedach; test wektorowy.
-154. WIOSKI-NAGRODY-SEEDY — [HAIKU/high] po poz. 47: każdy rodzaj nagrody i warunek losowania port vs web (wektory z pinu), w tym wejście AI i człowieka. ▶ W TOKU 2026-12-31
+154. WIOSKI-NAGRODY-SEEDY — [HAIKU/high] po poz. 47: każdy rodzaj nagrody i warunek losowania port vs web (wektory z pinu), w tym wejście AI i człowieka. ✅ FC 2026-12-31 (nagrody wiosek brak w porcie -> D6): -fc rust-port-wip/claude-d5-wioski-fc
 155. SEJW-STAN-MAPY — [HAIKU/high] sejw round-trip całego stanu mapy po turach: złoża, era złóż, wioski, obozy, barbarzyńcy, auto-eksploracja; stary sejw bez tych pól nadal się wczytuje. ✅ FC 2026-12-31 (wariant B; autoExplore i obozy -> D6): -fc rust-port-wip/claude-d5-sejw-fc@d5a6bc304
 156. ZLOTE-MAPY-CI — [HAIKU/medium] czas testów złotych map (w tym poz. 32) w CI silnika; skrócenie bez #[ignore] i bez usuwania przypadków, z pomiarem przed/po. ▶ W TOKU 2026-12-31
 
