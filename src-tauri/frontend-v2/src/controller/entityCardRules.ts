@@ -98,45 +98,37 @@ export async function requestBuildingCardRules(
   }
 }
 
-/** A card waiting for its values is marked with the query it waits for. */
+/** A card built without its values carries this mark: the session generation and the query it was built with. */
 const WAIT_ATTRIBUTE = 'data-rules-wait';
 
-/** The cards of this building on the screen that show no value and wait for no other query yet. */
-function claimCards(buildingId: string, key: string): void {
-  for (const card of Array.from(document.querySelectorAll('.entity-card[data-entity-kind="building"]'))) {
-    if (card.getAttribute('data-entity-id') !== buildingId || card.hasAttribute(WAIT_ATTRIBUTE)) continue;
-    const cost = card.querySelector('[data-section-key="cost-build"] .entity-card-row-value');
-    if (cost?.textContent === '—') card.setAttribute(WAIT_ATTRIBUTE, key);
-  }
+function engineQuery(buildingId: string, state: BuildingCardStateDto): BuildingCardRulesQuery {
+  return { buildingId, hasCity: state.hasCity, displayLevel: state.displayLevel, ownerId: engineOwnerId(state.ownerId) };
 }
 
-/** A card was built without its values: fetch them, then draw them into that card. */
+function waitId(generation: number, query: BuildingCardRulesQuery): string {
+  return `${generation}|${buildingCardRulesKey(query)}`;
+}
+
+/** A card was built without its values: fetch them, then draw them into the cards built with the same query. */
 function fetchOnOpen(query: BuildingCardRulesQuery, state: BuildingCardStateDto): void {
   const from = source;
   const generation = from?.sessionGeneration() ?? 0;
   if (!from || generation === 0) return;
-  const key = buildingCardRulesKey(query);
-  const id = `${generation}|${key}`;
-  let answer = pending.get(id);
-  if (!answer) {
-    answer = requestBuildingCardRules((command) => from.send(command), generation, query);
-    pending.set(id, answer);
-    void answer.finally(() => pending.delete(id));
-  }
-  const wanted = answer;
-  // The caller puts the card on the screen in the same task, so it is there in the microtask.
-  queueMicrotask(async () => {
-    if (typeof document === 'undefined') return;
-    claimCards(query.buildingId, key);
-    const rules = await wanted;
+  const id = waitId(generation, query);
+  if (pending.has(id)) return; // the running fetch draws every card with this mark
+  const answer = requestBuildingCardRules((command) => from.send(command), generation, query);
+  pending.set(id, answer);
+  // The caller puts the card on the screen in the same task, so it is there when the answer arrives.
+  void answer.then(async (rules) => {
+    pending.delete(id);
     if (source !== from || from.sessionGeneration() !== generation) return;
-    const cards = Array.from(document.querySelectorAll(`[${WAIT_ATTRIBUTE}="${key}"]`));
-    for (const card of cards) card.removeAttribute(WAIT_ATTRIBUTE);
-    if (!rules) return; // the unknown marker stays; the next opening asks again
+    if (!rules) return; // the unknown marker and the mark stay; the next opening of the same query asks again
     syncGeneration();
-    cache.set(key, rules); // kept also when the card was closed meanwhile
-    for (const card of cards) {
-      await from.redraw(card, query.buildingId, state).catch((error: unknown) => console.warn('building card:', error));
+    cache.set(buildingCardRulesKey(query), rules); // kept also when the card was closed meanwhile
+    if (typeof document === 'undefined') return;
+    for (const mark of Array.from(document.querySelectorAll(`[${WAIT_ATTRIBUTE}="${id}"]`))) {
+      const card = mark.closest('.entity-card');
+      if (card) await from.redraw(card, query.buildingId, state).catch((error: unknown) => console.warn('building card:', error));
     }
   });
 }
@@ -144,12 +136,7 @@ function fetchOnOpen(query: BuildingCardRulesQuery, state: BuildingCardStateDto)
 /** Default provider: reads the cache; a missing entry gives `null` and starts its fetch. */
 const fromCache: BuildingCardRulesProvider = (buildingId, state) => {
   syncGeneration();
-  const query: BuildingCardRulesQuery = {
-    buildingId,
-    hasCity: state.hasCity,
-    displayLevel: state.displayLevel,
-    ownerId: engineOwnerId(state.ownerId),
-  };
+  const query = engineQuery(buildingId, state);
   const hit = cache.get(buildingCardRulesKey(query));
   if (hit) return hit;
   fetchOnOpen(query, { ...state });
@@ -160,6 +147,18 @@ let provider: BuildingCardRulesProvider = fromCache;
 
 export function installBuildingCardRulesProvider(p: BuildingCardRulesProvider): void {
   provider = p;
+}
+
+/**
+ * HTML the card adapter puts into the card it builds: inert, and empty unless the card gets no value from the cache.
+ * It binds the card to its own query, so an answer is never drawn into a card built with another state.
+ */
+export function buildingCardRulesWaitMarker(buildingId: string, state: BuildingCardStateDto): string {
+  const generation = source?.sessionGeneration() ?? 0;
+  if (provider !== fromCache || generation === 0) return '';
+  const query = engineQuery(buildingId, state);
+  if (cache.has(buildingCardRulesKey(query))) return '';
+  return `<template ${WAIT_ATTRIBUTE}="${waitId(generation, query)}"></template>`;
 }
 
 /** Card values for the given state, or `null` when the engine has not given them. */

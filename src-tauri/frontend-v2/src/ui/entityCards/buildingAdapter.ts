@@ -38,7 +38,7 @@
 // statyczne z `StaticCatalogDto` (D-UI-4). Kształt `BuildingDef` = podzbiór pól czytanych niżej.
 import type { BuildingDefDto, BuildingCardRulesDto, BuildingCardStateDto } from '../../viewmodel/types';
 import { staticCatalog } from '../../controller/staticCatalog';
-import { buildingCardRules } from '../../controller/entityCardRules';
+import { buildingCardRules, buildingCardRulesWaitMarker } from '../../controller/entityCardRules';
 import { buildingIconSvg } from '../icons/brandAssets';
 
 type YieldKey = 'praca' | 'pieniadz' | 'zywnosc' | 'nauka' | 'kultura' | 'zadowolenie' | 'obrona';
@@ -375,7 +375,8 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
     id: building.id,
     title: building.nazwa,
     subtitle: text(building.kategoria) || undefined,
-    medallion: { kind: 'icon', svg: buildingIconSvg(building, building.id) },
+    // The medallion also carries the mark of a card that waits for its engine values (nothing otherwise).
+    medallion: { kind: 'icon', svg: buildingIconSvg(building, building.id) + buildingCardRulesWaitMarker(building.id, cityState) },
     headerChips,
     sections,
     civpediaLink: { folder: 'budynki', slug: building.id },

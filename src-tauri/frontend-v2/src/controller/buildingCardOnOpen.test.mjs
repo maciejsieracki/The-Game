@@ -161,10 +161,39 @@ test('no engine answer: the marker stays and the next opening asks again', async
   const dismiss = renderer.openEntityCard('building', 'koszary');
   await settle();
   assert.equal(values(cards('koszary')[0], 'cost-build')[0], '—');
-  assert.equal(cards('koszary')[0].hasAttribute('data-rules-wait'), false);
   dismiss();
   engine.answer = () => ENGINE_RULES;
   renderer.openEntityCard('building', 'koszary');
   await settle();
   assertFilled('koszary');
+});
+
+/** Engine values that tell the queries apart: the city card gets 101, the preview without a city 7. */
+const byQuery = (command) => ({ ...ENGINE_RULES, workCost: command.has_city ? 101 : 7 });
+const CITY_L3 = { hasCity: true, displayLevel: 3, buildCostPace: 'niski', difficulty: 'normal', ownerId: 1 };
+const costs = () => cards('koszary').map((card) => values(card, 'cost-build')[0].split(' ')[0]);
+const inline = (city) => {
+  const container = document.body.appendChild(document.createElement('div'));
+  renderer.openEntityCard('building', 'koszary', { mode: 'inline', container, ctx: city ? { city } : {} });
+};
+
+test('a card left without values never gets the answer of another query', async () => {
+  engine.answer = () => undefined;
+  inline(CITY_L3);
+  await settle();
+  engine.answer = byQuery;
+  inline(null);
+  await settle();
+  assert.deepEqual(costs(), ['—', '7']);
+  inline(CITY_L3); // the same query asks again and fills both cards built with it
+  await settle();
+  assert.deepEqual(costs(), ['101', '7', '101']);
+});
+
+test('two cards with different states built in one task each get their own values', async () => {
+  engine.answer = byQuery;
+  inline(CITY_L3);
+  inline(null);
+  await settle();
+  assert.deepEqual(costs(), ['101', '7']);
 });
