@@ -18,6 +18,9 @@ Właściciel 2026-12-23: ograniczenie „tylko 3D” zniesione dla D5/D6 (duży 
 - Jeden dawny plik: `cargo test --locked --test suite_gNN <nazwa>::`; grupę podaje `tests/suites/README.md`. Plik samodzielny: `cargo test --locked --test <nazwa>`.
 - Konflikt scalania w `tests/suites/*` lub w bloku GENERATED w `Cargo.toml`: weź dowolną stronę i uruchom generator ponownie.
 
+- Testy silnika dzielą się na grupy `suite_gNN` po skrócie nazwy pliku, więc nowy test wystarczy dodać jako `tests/<nazwa>.rs` i uruchomić `python3 tests/suites/generate.py`; zmienia to co najwyżej jedną grupę i nie wymaga ręcznej rejestracji.
+- Test trwający ponad 60 s solo dopisz do `SLOW_TESTS` w `tests/suites/generate.py` z pomiarem, do kroków „Slow engine targets” oraz „Clippy (slow targets)” w `.github/workflows/rust-engine.yml`, a także do poleceń `cargo test --locked --test <stem>` (bramka `engine-testy`) i `cargo clippy --locked --test <stem>` (bramka `engine-clippy`) w `tools/bramki-przed-push.map.json`; bez któregokolwiek z tych wpisów czerwieni `suite_guard` albo test K2 mapy bramek.
+
 ## Modele (dyspozycja właściciela 2026-12-23; źródło dla działów)
 
 - Prace 3D (renderer, okno, kamera, mapa 3D, DTO/mosty pod 3D, generator map pod 3D): OPUS, effort LOW, wszystkie etapy (Operator, Evaluator, Obrona, Final Control).

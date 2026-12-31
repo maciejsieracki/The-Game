@@ -30,9 +30,10 @@ name: "Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik po
 permissions:
   contents: read
 
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: rust-lint-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 # Fmt, clippy -D warnings and tests (cargo test --locked --all-targets) for crates
 # not covered by other workflows. Engine and i18n are in rust-engine.yml, renderer
@@ -51,10 +52,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -75,7 +78,9 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
@@ -104,7 +109,9 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
@@ -139,7 +146,9 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.100.1
         uses: dtolnay/rust-toolchain@1.100.1
@@ -147,10 +156,14 @@ jobs:
       - name: Tests (all targets)
         run: cargo test --locked --all-targets --no-fail-fast
 
-  # Every test target of civ-client, including the engine bridge included through
-  # #[path] by six of its test binaries. Local measurement (cold target, shared
-  # 4-core host): 293 tests passed in 8 test binaries, 11 min 20 s wall, 14 min 12 s
-  # user. The limit leaves room for a cold build on a slower runner.
+  # Every test target of civ-client. The engine bridge tests (engine/src/bridge.rs)
+  # are included through #[path] by six test binaries, so without the filter they
+  # ran six times each (210 of 293 executions, 35 unique names). The first step
+  # skips them in every binary; the second step runs them once, in
+  # engine_bridge_renderer, and a failing bridge test still turns the job red.
+  # Local measurement (cold target, shared 4-core host, before the change):
+  # 293 tests passed in 8 test binaries, 11 min 17 s wall. The limit leaves room
+  # for a cold build on a slower runner.
   client-tests:
     name: civ-client tests (cargo test --all-targets)
     runs-on: ubuntu-latest
@@ -165,13 +178,18 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.100.1
         uses: dtolnay/rust-toolchain@1.100.1
 
-      - name: Tests (all targets)
-        run: cargo test --locked --all-targets --no-fail-fast
+      - name: Tests (all targets, without engine bridge tests)
+        run: cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"
+
+      - name: Engine bridge tests (once, in engine_bridge_renderer)
+        run: cargo test --locked --test engine_bridge_renderer "bridge::"
 
   # Builds the inputs of three web_compare scenes through civ-engine (D1-5); a
   # separate workspace, so the renderer and engine jobs do not lint it.
@@ -189,7 +207,9 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
@@ -218,7 +238,9 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       # Biblioteki systemowe WebKitGTK/Tauri - ta sama lista co tools/cloud-setup.sh.
       - name: Biblioteki systemowe Tauri (Linux)
@@ -228,7 +250,7 @@ jobs:
             libayatana-appindicator3-dev libxdo-dev build-essential file
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -255,8 +277,11 @@ jobs:
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets -- -D warnings
 
-      # Feature gpu3d jest wylaczona domyslnie (Cargo.toml [features]); bez tego
-      # kroku modul src/gpu3d/** nie bylby lintowany wcale.
+      # Since 2026-12-31 `gpu3d` is a default feature (Cargo.toml [features]), so
+      # the step above already lints src/gpu3d/**. The explicit step stays: it
+      # does not depend on what `default` contains. The build without the 3D
+      # window (--no-default-features) is compiled by msrv.yml and
+      # tauri-windows-check.yml (cargo check); CI has no clippy run for it.
       - name: Clippy (feature gpu3d)
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets --features gpu3d -- -D warnings

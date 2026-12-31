@@ -407,7 +407,7 @@ fn summarize(w: &SiegeWall) -> Summary {
         for e in world[id].e {
             f.f64(e);
         }
-        for v in g.positions.chunks_exact(3) {
+        for v in g.positions.as_chunks::<3>().0 {
             let p =
                 Vec3::new(f64::from(v[0]), f64::from(v[1]), f64::from(v[2])).apply_mat4(&world[id]);
             b[0] = nan_min(b[0], p.x);

@@ -20,6 +20,7 @@ use super::rivers::{river_batches, RiverFog};
 use super::sky::sky_decor_batches;
 use super::terrain::{terrain_batches, TerrainBatch};
 use super::wonders::wonder_batches;
+use std::borrow::Borrow;
 use std::collections::HashSet;
 
 use crate::core::zoom_lod::ZoomLodFlags;
@@ -233,10 +234,14 @@ pub fn fog_of_war_from_sets(fog: &FogSets, land_reveal: bool) -> FogOfWar {
 
 /// Terrain part of `applyZoomLodDecor`: without `zoomFlags.styledDecor` the
 /// mountain / hill solids and the coast instances are not drawn
-/// (`scene.ts:3364-3396`).
-pub fn retain_terrain_at_zoom(batches: &mut Vec<TerrainBatch>, styled_decor: bool) {
+/// (`scene.ts:3364-3396`). `batches` may be owned or shared
+/// ([`super::draw::SharedBatch`]).
+pub fn retain_terrain_at_zoom<B: Borrow<TerrainBatch>>(batches: &mut Vec<B>, styled_decor: bool) {
     if !styled_decor {
-        batches.retain(|b| !b.label.starts_with("solid:") && !b.label.starts_with("coast:"));
+        batches.retain(|b| {
+            let label = &b.borrow().label;
+            !label.starts_with("solid:") && !label.starts_with("coast:")
+        });
     }
 }
 

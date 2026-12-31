@@ -1,5 +1,5 @@
-//! Native wgpu 3D window of the game (feature `gpu3d`, OFF by default;
-//! R-CLAUDE-R3D-OKNO-A-20261221).
+//! Native wgpu 3D window of the game (feature `gpu3d`, ON by default since
+//! R-CLAUDE-P4-3D-DOMYSLNIE-20261231; R-CLAUDE-R3D-OKNO-A-20261221).
 //!
 //! # Layer architecture (decision)
 //!
@@ -43,10 +43,15 @@ pub mod city_panel;
 pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
+#[cfg(test)]
+mod map_block_tests;
 pub mod map_click;
 pub mod map_ui;
 #[cfg(test)]
 mod map_ui_tests;
+pub mod minimap_view;
+#[cfg(test)]
+mod minimap_view_tests;
 pub mod move_anim;
 pub mod pacing;
 pub mod panel_window;
@@ -61,6 +66,8 @@ pub mod siege_end;
 pub mod siege_lead;
 #[cfg(test)]
 mod siege_tests;
+#[cfg(test)]
+mod siege_window_tests;
 pub mod state_event;
 pub mod surface;
 pub mod window_keys;
@@ -103,6 +110,9 @@ pub const VIEW_CHANGED_EVENT: &str = "map-view://changed";
 
 /// Command of `settings.rs` that stores the language.
 const LANGUAGE_COMMAND: &str = "set_language_setting";
+
+/// Key of the title of the 3D window in `locales/*/common.ftl`.
+const MAP_TITLE_KEY: &str = "window-title-map3d";
 
 /// Whether the window `label` is the [`input_target`] (its own input only).
 #[must_use]
@@ -298,11 +308,17 @@ fn window_for(app: &tauri::App, target: Target) -> Result<WebviewWindow, String>
         Target::SeparateWindow => {
             // Transparent input page (KAMERA-C): DOM listeners -> `gpu3d://input`.
             // Hidden until the stored map view is applied (FRONT-PRZELACZNIK-A).
-            WebviewWindowBuilder::new(app, WINDOW_LABEL, WebviewUrl::App(PAGE_PATH.into()))
-                .title("Civ The Game - 3D map")
-                .inner_size(1280.0, 800.0)
-                .transparent(true)
-                .visible(false)
+            let language = stored_language(app.handle());
+            let builder =
+                WebviewWindowBuilder::new(app, WINDOW_LABEL, WebviewUrl::App(PAGE_PATH.into()))
+                    .title(settings::window_title(language.as_deref(), MAP_TITLE_KEY))
+                    .initialization_script(settings::document_lang_init_script(language.as_deref()))
+                    .inner_size(1280.0, 800.0)
+                    .visible(false);
+            // Not on macOS (needs `macos-private-api`); 3D is off there, [`supported`].
+            #[cfg(not(target_os = "macos"))]
+            let builder = builder.transparent(true);
+            builder
                 .build()
                 .map_err(|e| format!("create window {WINDOW_LABEL}: {e}"))
         }
@@ -441,10 +457,35 @@ pub fn guarded_commands<R: Runtime>(
         // The command is not `async`: the choice is stored when it returns.
         let known = next(invoke);
         if let Some(app) = app {
-            panel_window::set_language(&app, stored_language(&app));
+            let chosen = stored_language(&app);
+            panel_window::set_language(&app, chosen.clone());
+            set_map_window_language(&app, chosen.as_deref());
         }
         known
     })
+}
+
+/// The frontend reported the language of the system (`settings::set_system_language`).
+/// Without a stored choice the open 3D window takes it; with a choice nothing changes.
+pub fn system_language_changed<R: Runtime>(app: &AppHandle<R>) {
+    let chosen = stored_language(app);
+    if chosen.is_none() {
+        set_map_window_language(app, None);
+        panel_window::set_language(app, None);
+    }
+}
+
+/// Title and page language of the 3D window follow the language the player chose.
+fn set_map_window_language<R: Runtime>(app: &AppHandle<R>, language: Option<&str>) {
+    let Some(window) = app.get_webview_window(WINDOW_LABEL) else {
+        return;
+    };
+    if let Err(e) = window.set_title(&settings::window_title(language, MAP_TITLE_KEY)) {
+        log::warn!("gpu3d: {WINDOW_LABEL}: cannot set the title: {e}");
+    }
+    if let Err(e) = window.eval(settings::set_document_lang_script(language)) {
+        log::warn!("gpu3d: {WINDOW_LABEL}: cannot set the page language: {e}");
+    }
 }
 
 /// Lazy path (Linux/GTK): tries to create the surface of the shown 3D window
@@ -735,7 +776,17 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// Whether the 3D view is offered on this system. Not on macOS: a transparent
+/// webview needs Tauri's `macos-private-api`, and the window was never run there.
+fn supported(macos: bool) -> Result<(), String> {
+    if macos {
+        return Err("the 3D window is not offered on macOS".to_owned());
+    }
+    Ok(())
+}
+
 fn try_setup(app: &mut tauri::App) -> Result<(), String> {
+    supported(cfg!(target_os = "macos"))?;
     let target = Target::parse(std::env::var("CIV_GPU3D_TARGET").ok().as_deref());
     let autopilot = parse_autopilot(
         std::env::var("CIV_GPU3D_AUTOPILOT").ok().as_deref(),
@@ -924,6 +975,13 @@ mod tests {
         assert_eq!(Target::parse(Some(" MAIN ")), Target::MainWindow);
         assert_eq!(Target::SeparateWindow.label(), "map3d");
         assert_eq!(Target::MainWindow.label(), "main");
+    }
+
+    /// macOS keeps the 2D map; Windows and Linux offer the 3D window.
+    #[test]
+    fn the_3d_view_is_not_offered_on_macos() {
+        assert_eq!(supported(false), Ok(()));
+        assert!(supported(true).unwrap_err().contains("macOS"));
     }
 
     #[test]

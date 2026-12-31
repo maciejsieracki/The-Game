@@ -3,7 +3,8 @@
 // A press on the map and battles that open and close over it. `sent` = the payload of the real script for the DOM event;
 // `map` = [target.x, target.z, dist] of the real `CameraController` (gra/src/render/camera.ts @07d2fbd72, read with
 // `git show`) after the step. As in the web page the open battle covers the canvas of the map (a press and the wheel do
-// not reach it), the `window` listeners go on. `battle` = the battle opens (true) or closes (false).
+// not reach it), the `window` listeners go on. `battle` = the battle opens (true) or closes (false). The edge-pan runs
+// while no battle is open (`edgePanActive: () => isWorldMapUnitMode()`, main.ts:2219) on a 1280 x 800 canvas.
 // `cancel` = the web has no listener for `pointercancel`; the port ends the drag there, so does this file.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -40,13 +41,16 @@ class Web {
       };
     };
     Object.assign(this, { canvas: target(), window: target(), document: target(), battle: false });
+    this.canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1280, height: 800 });
     const module = { exports: {} };
     vm.runInNewContext(code, {
       module, exports: module.exports, require: () => THREE, window: this.window, document: this.document,
     });
     const camera = { position: new Vector3(0, 30, 0), lookAt() {} };
     // The numbers of main.ts:2198-2200 that a drag and the wheel depend on.
-    this.camera = new module.exports.CameraController(camera, this.canvas, { x: 0, z: 0 }, { minDist: 8 / 3, maxDist: 320, keyPanSpeed: 0.3 });
+    this.camera = new module.exports.CameraController(camera, this.canvas, { x: 0, z: 0 }, {
+      minDist: 8 / 3, maxDist: 320, keyPanSpeed: 0.3, edgePanActive: () => !this.battle,
+    });
     this.camera.focusAt(0, 0, 30);
   }
   play({ event, dom, battle }) {

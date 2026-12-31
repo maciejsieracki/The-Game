@@ -1,0 +1,11 @@
+# 16-es-check.log: parser acorn 8.19.2, ecmaVersion 2020, sourceType module (skrypt 16-es-check.mjs uruchomiony z katalogu z node_modules/acorn -> /tmp/claude-0/s/978716030049/scratchpad/k-r1/tools/node_modules)
+# uruchomienie: node 16-es-check.mjs <katalog-assets> 2020
+# bundle: /tmp/claude-0/s/978716030049/scratchpad/k-r1/dist-{base,A,B}/assets (vite build do katalogu poza repo; zob. 14-operator-r2.md)
+root=/tmp/claude-0/s/978716030049/scratchpad/k-r1/dist-base/assets ecma=2020 js=9 niesparsowane=0
+root=/tmp/claude-0/s/978716030049/scratchpad/k-r1/dist-A/assets ecma=2020 js=9 niesparsowane=0
+root=/tmp/claude-0/s/978716030049/scratchpad/k-r1/dist-B/assets ecma=2020 js=10 niesparsowane=0
+# kontrola ujemna 1: ES2019 na dist-base
+root=/tmp/claude-0/s/978716030049/scratchpad/k-r1/dist-base/assets ecma=2019 js=9 niesparsowane=8
+# kontrola ujemna 2: a ??= 1 przy ES2020 (musi dać błąd)
+ERR /tmp/claude-0/s/978716030049/scratchpad/k-r1/negdir/neg.js Unexpected token (1:11)
+root=/tmp/claude-0/s/978716030049/scratchpad/k-r1/negdir ecma=2020 js=1 niesparsowane=1

@@ -6,7 +6,7 @@
 //
 // Moduly danych ladowane przez #[path] (lib.rs i src/data/** NIETKNIETE — zakaz z dispatchu).
 // Testy nie duplikuja asercji z data_*.rs; dodaja: kompletnosc ID/licznosci wzgledem web oraz
-// probe parsowania wszystkich 29 plikow `rust-port/engine/data/*.json`.
+// parse probe of all 30 files `rust-port/engine/data/*.json` (29 from web and 1 port-only).
 
 #[path = "../src/data/buildings_tech.rs"]
 mod buildings_tech;
@@ -77,8 +77,11 @@ const WEB_TERRAIN_TYPES_COUNT: usize = 8; // terrain-yields.json .terrain_types
 const WEB_TERRAIN_MODIFIERS_COUNT: usize = 2; // terrain-yields.json .terrain_modifiers
 const WEB_IMPROVEMENT_COUNT: usize = 22; // terrain-improvements.json: klucze nie zaczynajace sie od "_" (= WEB_IMPROVEMENT_KEYS)
 
-// Pliki JSON, dla ktorych parse musi sie powiesc (29 plikow w gra/data i w rust-port/engine/data).
+// JSON files which must parse: 29 files of gra/data plus the port-only `new-game-limits.json`
+// (D4 wizard limits, owner decision; no web counterpart).
 const WEB_JSON_FILE_COUNT: usize = 29;
+const PORT_ONLY_JSON_FILE_COUNT: usize = 1;
+const DATA_JSON_FILE_COUNT: usize = WEB_JSON_FILE_COUNT + PORT_ONLY_JSON_FILE_COUNT;
 
 #[test]
 fn web_pin_constants_are_internally_consistent() {
@@ -324,9 +327,9 @@ fn terrain_improvements_parses_strict_with_farma_and_posterunek() {
     assert!(!f.posterunek.nazwa.is_empty());
 }
 
-// (c, czesciowo) probe: wszystkie 29 plikow parsuje sie modulem Rust.
+// (c, partially) probe: all 30 files parse with a Rust module.
 #[test]
-fn all_29_data_files_parse_with_rust_modules() {
+fn all_30_data_files_parse_with_rust_modules() {
     let mut ok = 0usize;
     macro_rules! probe {
         ($name:expr, $e:expr) => {{
@@ -374,7 +377,14 @@ fn all_29_data_files_parse_with_rust_modules() {
     probe!("terrain-movement.json", parse_terrain_movement());
     probe!("terrain-yields.json", parse_terrain_yields());
     probe!("map-gen-params.json", parse_map_gen_params());
-    assert_eq!(ok, WEB_JSON_FILE_COUNT, "liczba probe != 29 (pin edb8fb56)");
+    probe!(
+        "new-game-limits.json",
+        load_file::<NewGameLimitsDataFile>(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data"),
+            "new-game-limits.json"
+        )
+    );
+    assert_eq!(ok, DATA_JSON_FILE_COUNT, "probe count != 30");
     // Pokrycie: katalog rust-port/engine/data ma dokladnie tyle plikow *.json, ile probe.
     let on_disk = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/data"))
         .expect("rust-port/engine/data")
@@ -702,7 +712,7 @@ const WEB_IMPROVEMENT_KEYS: &[&str] = &[
 ];
 
 // ---------------------------------------------------------------------------
-// R-RUSTPORT-P3-15-DATA-ROUNDTRIP-Q1 (plan P3.15): round-trip dla WSZYSTKICH 29 plikow.
+// R-RUSTPORT-P3-15-DATA-ROUNDTRIP-Q1 (plan P3.15): round-trip of ALL data files (30).
 // Typed (load_file z loadera P3.12, te same typy co w `data::*`) -> serde_json::to_value
 // -> porownanie z serde_json::Value surowego pliku. Serialize dodano w src/data/** (P3-15).
 //
@@ -723,7 +733,7 @@ use civ_engine::data::economy_society::{
     SocietyParams,
 };
 use civ_engine::data::economy_society_part2::{AiParams, EStartParams, UiParams};
-use civ_engine::data::loader::{load_file, DATA_FILES};
+use civ_engine::data::loader::{load_file, NewGameLimitsDataFile, DATA_FILES};
 use civ_engine::data::terrain_map::{
     MapGenParamsFile, TerrainImprovementsFile, TerrainMovementFile, TerrainYieldsFile,
 };
@@ -835,7 +845,7 @@ fn assert_roundtrip<T: DeserializeOwned + Serialize>(name: &str) {
 }
 
 /// Przypiete liczniki N1/N2 per plik (pomiar P3-15, dowod: P3-15-DATA-ROUNDTRIP.md §4 i §6.3).
-/// Sumy: N1 = 1202 (po REPIN 07d2fbd72: buildings 300, wonders 236), N2 = 122. Literalne `==` Value spelnione dla 22 plikow (N1 = N2 = 0).
+/// Sumy: N1 = 1202 (po REPIN 07d2fbd72: buildings 300, wonders 236), N2 = 122. Literal Value `==` holds for 23 files (N1 = N2 = 0).
 const RT_PINNED_NORMALIZATIONS: &[(&str, usize, usize)] = &[
     ("ai-params.json", 0, 0),
     ("auto-battle-params.json", 0, 0),
@@ -855,6 +865,7 @@ const RT_PINNED_NORMALIZATIONS: &[(&str, usize, usize)] = &[
     ("epoka-ludnosc-manpower.json", 0, 0),
     ("map-gen-params.json", 4, 1),
     ("miasto-params.json", 0, 0),
+    ("new-game-limits.json", 0, 0),
     ("power-params.json", 9, 8),
     ("resources.json", 0, 0),
     ("society-params.json", 0, 0),
@@ -869,10 +880,10 @@ const RT_PINNED_NORMALIZATIONS: &[(&str, usize, usize)] = &[
 ];
 
 #[test]
-fn roundtrip_pins_cover_all_29_files_exactly() {
+fn roundtrip_pins_cover_all_30_files_exactly() {
     assert_eq!(
         RT_PINNED_NORMALIZATIONS.len(),
-        WEB_JSON_FILE_COUNT,
+        DATA_JSON_FILE_COUNT,
         "P3-15: liczba przypietych licznikow N1/N2"
     );
     let pinned: BTreeSet<&str> = RT_PINNED_NORMALIZATIONS
@@ -893,7 +904,7 @@ fn roundtrip_pins_cover_all_29_files_exactly() {
 
 macro_rules! roundtrip_cases {
     ($( $test:ident : $ty:ty => $file:literal ),* $(,)?) => {
-        /// Nazwy 29 plikow objetych round-tripem (musza byc == DATA_FILES).
+        /// Names of the 30 files covered by the round-trip (must equal DATA_FILES).
         const RT_FILES: &[&str] = &[$($file),*];
         $(
             #[test]
@@ -934,14 +945,15 @@ roundtrip_cases! {
     rt_counters: Vec<CounterRule> => "counters.json",
     rt_auto_battle_params: AutoBattleParamsFile => "auto-battle-params.json",
     rt_power_params: PowerParamsFile => "power-params.json",
+    rt_new_game_limits: NewGameLimitsDataFile => "new-game-limits.json",
 }
 
 #[test]
-fn roundtrip_covers_all_29_data_files() {
+fn roundtrip_covers_all_30_data_files() {
     let rt: BTreeSet<&str> = RT_FILES.iter().copied().collect();
     assert_eq!(
         RT_FILES.len(),
-        WEB_JSON_FILE_COUNT,
+        DATA_JSON_FILE_COUNT,
         "P3-15: liczba plikow round-trip"
     );
     assert_eq!(

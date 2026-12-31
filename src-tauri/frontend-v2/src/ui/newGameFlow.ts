@@ -52,6 +52,7 @@ import heroIntroUrl from './assets/hero/hero-intro.png?url';
 import { installHudTitleTooltips } from './hudTitleTooltip';
 import { safeKolorHex } from './kolorHex';
 import { t } from '../i18n'; // i18n-overlay
+import { currentLocale } from '../i18n'; // i18n-overlay
 import { tryT } from '../i18n';
 import { dataSlug, dataText, settingDescId, settingLabelId, settingOptionId } from './dataText';
 import { civNameDisplay, civReligionKey, matrixParamKey, matrixReasonKey, matrixStatusKey, menuDescKey } from './engineTextKeys';
@@ -578,6 +579,10 @@ export interface NewGameFlowQueryInput {
   worldTypeLabel: string;
   worldDensityLabels: { resources: string; rivers: string; desert: string; forest: string; relief: string };
   cityStatesCountRaw: number;
+  /** Current land share (advanced option); the Rust wizard limits depend on it. */
+  landFractionPercent: number;
+  /** Chosen civilization count; `undefined` when the setting holds no number. */
+  civTypesCount?: number;
   civKey: string;
   epochIds: readonly string[];
   civilizations: readonly { id: string; startEpochs: readonly string[] }[];
@@ -1376,7 +1381,7 @@ function civMatrixCellSearchText(cell: CivMatrixSemanticCell): string {
     cell.statusLabelPl,
     cell.label,
     cell.explanationPl,
-  ].join(' ').toLocaleLowerCase('pl-PL');
+  ].join(' ').toLocaleLowerCase(currentLocale());
 }
 
 function appendCivMatrixCell(parent: HTMLElement, rawCell: CivMatrixSemanticCell): HTMLElement {
@@ -1519,7 +1524,7 @@ function appendCivMatrixProfile(parent: HTMLElement, civKey: string): void {
   box.appendChild(legend);
 
   const refresh = () => {
-    const query = search.value.trim().toLocaleLowerCase('pl-PL');
+    const query = search.value.trim().toLocaleLowerCase(currentLocale());
     const selectedFilter = filter.value;
     let visible = 0;
     let visibleInactive = 0;
@@ -1801,6 +1806,7 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
           setting.setIdx(next);
           refreshSv();
           markNewGamePrefsDirtyAndSave();
+          if (key === 'landFraction') render();
         };
         left.addEventListener('click', () => ch(-1));
         right.addEventListener('click', () => ch(1));
@@ -2296,6 +2302,8 @@ function buildParams(): NewGameParams {
   const epochCivMax = civRosterRows().length > 0
     ? maxCivTypesForStartEpoch(selEpoch, civRosterRows())
     : MAX_TYPY_CYWILIZACJI_MENU;
+  // Engine limits of the installed snapshot (D4); absent when the snapshot carries none.
+  const wizardLimits = newGameQueries().newGameLimits?.();
   const data = gameData();
   const startPreview = data && cfg?.previewAvailable !== false
     ? buildStartPreview({
@@ -2344,9 +2352,11 @@ function buildParams(): NewGameParams {
     civTypesCount: Math.min(
       Number.isFinite(civTypesCount) ? civTypesCount : typesDefault,
       epochCivMax,
+      wizardLimits?.civTypesEffective ?? Number.POSITIVE_INFINITY,
     ),
-    cityStatesCount: clampMiastaPanstwaCount(
-      Number.isFinite(cityStatesCount) ? cityStatesCount : cityDefault,
+    cityStatesCount: Math.min(
+      clampMiastaPanstwaCount(Number.isFinite(cityStatesCount) ? cityStatesCount : cityDefault),
+      wizardLimits?.cityStatesEffective ?? Number.POSITIVE_INFINITY,
     ),
     worldDensity,
     worldDensityLabels: densityLabels,
@@ -2521,6 +2531,8 @@ function appendMenuBackButton(parent: HTMLElement, className = 'hdr-menu-back'):
 }
 
 let renderGeneration = 0;
+/** Rounds of "prepare, sync menus and land share, prepare again if the input moved" before giving up. */
+const MAX_QUERY_SNAPSHOT_ROUNDS = 4;
 
 function currentQueryInput(): NewGameFlowQueryInput {
   const data = gameData();
@@ -2536,6 +2548,7 @@ function currentQueryInput(): NewGameFlowQueryInput {
     return { id, startEpochs: epochs };
   }).filter((entry) => entry.id.length > 0);
   const count = Number.parseInt(get('city_states_count', '0'), 10);
+  const civCount = Number.parseInt(get('civ_types_count', '0'), 10);
   return {
     mapSizeLabel: get('map_size', 'Standardowy'),
     startEpochId: selEpoch,
@@ -2548,6 +2561,8 @@ function currentQueryInput(): NewGameFlowQueryInput {
       relief: get('relief_density', 'Normalnie'),
     },
     cityStatesCountRaw: Number.isFinite(count) ? count : 0,
+    landFractionPercent: advOpts.landFractionPercent,
+    civTypesCount: Number.isFinite(civCount) ? civCount : undefined,
     civKey: selCiv ?? civilizations[0]?.id ?? DEFAULT_PLAYER_CIV_ID,
     epochIds: EPOCHS.map((epoch) => epoch.id),
     civilizations,
@@ -2569,18 +2584,22 @@ function render(): void {
   rootEl.appendChild(loading);
   const load = async () => {
     try {
-      const requested = currentQueryInput();
-      const firstProvider = await prepare(requested);
-      if (generation !== renderGeneration || rootEl === null) return;
-      installNewGameQueries(firstProvider);
-      ensureSelCivForEpoch();
-      syncMapScaleOptions();
-      syncAdvLandFromWorldType();
-      const synchronized = currentQueryInput();
-      if (JSON.stringify(requested) !== JSON.stringify(synchronized)) {
-        const selectedProvider = await prepare(synchronized);
+      let requested = currentQueryInput();
+      let provider = await prepare(requested);
+      // Each round installs the snapshot of the current input and lets the menus and the land share follow it.
+      // A moved input (a lowered count, the land share of a new world type) gets its own snapshot before the step
+      // is drawn, so the limits always belong to the values that are shown and sent.
+      for (let round = 1; ; round += 1) {
         if (generation !== renderGeneration || rootEl === null) return;
-        installNewGameQueries(selectedProvider);
+        installNewGameQueries(provider);
+        ensureSelCivForEpoch();
+        syncMapScaleOptions();
+        syncAdvLandFromWorldType();
+        const synchronized = currentQueryInput();
+        if (JSON.stringify(requested) === JSON.stringify(synchronized)) break;
+        if (round >= MAX_QUERY_SNAPSHOT_ROUNDS) throw new Error('new-game query snapshot does not settle');
+        requested = synchronized;
+        provider = await prepare(requested);
       }
       renderReady();
     } catch (error) {

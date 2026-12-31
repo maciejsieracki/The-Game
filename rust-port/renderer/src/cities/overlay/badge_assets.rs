@@ -506,8 +506,10 @@ mod tests {
         let changed = with
             .texture
             .rgba
-            .chunks_exact(4)
-            .zip(none.texture.rgba.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(none.texture.rgba.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         assert!(changed > 200, "medallion pixels changed: {changed}");

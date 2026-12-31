@@ -19,6 +19,8 @@ export const EVENT_STATE_CHANGED = 'engine_state_changed' as const;
 /** Komendy Tauri ustawienia języka (`src-tauri/src/settings.rs`; R-CLAUDE-I18N-JEZYK-A-20261221). */
 export const TAURI_GET_LANGUAGE_SETTING = 'get_language_setting' as const;
 export const TAURI_SET_LANGUAGE_SETTING = 'set_language_setting' as const;
+/** System language reported once at start (`settings::set_system_language`); not the player's choice. */
+export const TAURI_SET_SYSTEM_LANGUAGE = 'set_system_language' as const;
 // Save slots (`src-tauri/src/save_slots.rs`, R-CLAUDE-R3D-D3-SLOTY-ZAPISU-KOMENDY-20261224).
 export const TAURI_LIST_SAVES = 'list_saves' as const;
 export const TAURI_WRITE_SAVE = 'write_save' as const;

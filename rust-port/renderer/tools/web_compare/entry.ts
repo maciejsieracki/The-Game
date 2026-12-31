@@ -17,7 +17,10 @@ import { buildTarasy, tarasyWariantDlaHeksa } from './render/tarasy-model';
 import { buildWioska, buildObozBarbarzyncow, WIOSKA_OBOZ_LAYOUT } from './render/wioska-oboz';
 import { buildImprovementSectored, SECTOR_R_ELEVATED, type SectorReliefOpts } from './render/improvements';
 import { foodLayerFromAnimalDeposit, hexSuppressesDepositOverlay, improvementKeysForHex } from './game/terrain-improvements';
-import { GAME_MAP_RENDER_STYLE, reliefSurfaceSampler } from './render/mapRenderStyle';
+import {
+  GAME_MAP_RENDER_STYLE, getCoastSharedGeometries, normalizeMapRenderOptions, reliefSurfaceSampler,
+  resolveRenderPreset,
+} from './render/mapRenderStyle';
 import { HEX_R, axialToWorld, worldToAxial } from './render/hexutil';
 import { isWaterTerrain } from './units/setup';
 import { preservesHillRelief } from './game/relief-preserving-improvements';
@@ -27,6 +30,7 @@ import { Nakladka, TerenBazowy } from './types/hex';
 import { CameraController } from './render/camera';
 import { CityRenderer } from './render/cities';
 import { WonderRenderer } from './render/wonderRenderer';
+import { getWonderAbsolutEpoka, getWonderById } from './game/wonders-data';
 import { UnitRenderer } from './render/units';
 import { syncWorkerFieldOverlay } from './render/workerFieldOverlay';
 import { buildCityOkolicaOverlayGroup } from './render/cityOkolicaOverlay';
@@ -110,6 +114,11 @@ import { setUnitUpgradeBadgeAssets } from './render/unitUpgradeBadges';
 import chipDeathSvg from './ui/icons/brand/tier4/chip-death-40.svg';
 import bldKoszarySvg from './ui/icons/brand/buildings/bld-koszary.svg';
 import bldKuzniaSvg from './ui/icons/brand/buildings/bld-kuznia.svg';
+// Materials of the meshes the zoom levels switch (`zoom_*` scenes).
+import { TEREN_MATERIAL } from './render/teren-gory-wzgorza';
+import { LAS_MATERIAL } from './render/lasy-modele';
+import { DJUNGLA_MATERIAL } from './render/djungla-modele';
+import { coastSandMaterial, coastWaterMaterial } from './render/mapRenderStyle';
 const EPOCH_BY_ERA = ['kamien', 'braz', 'zelazo', 'antyk'];
 
 // brandAssets.ts:50-60
@@ -796,6 +805,265 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   (window as any).__TERRAIN = { web: got, rust: want };
   if (got !== want) throw new Error(`web_compare terrain: ${got} triangles in the web scene, ${want} in Rust`);
 }
+// Quality low (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230, `scene.json`
+// `lowQuality` of tests/gpu_web_compare.rs): both sides must really be low.
+// Checked on the web: the preset `buildScene` resolves for these options
+// (`resolveRenderPreset`, mapRenderStyle.ts:114-160) against the preset of the
+// port, then the scene graph it built (shadows, antialiasing, clouds of
+// `addRobloxSkyDecor`, lite coast geometries of `getCoastSharedGeometries`)
+// against what the Rust frame drew. A frame drawn at low without this data
+// fails, so a medium frame can not pass as low.
+function checkLowQuality(res: any, map: any, opts: any, want: any): void {
+  if (!want) throw new Error('web_compare low quality: no `lowQuality` in scene.json for a low frame');
+  const bad: string[] = [];
+  const differs = (name: string, web: unknown, rust: unknown) => {
+    if (web !== rust) bad.push(`${name}: web ${web}, Rust ${rust}`);
+  };
+  differs('mapDetailQuality', opts.mapDetailQuality, 'low');
+  const preset: any = resolveRenderPreset(normalizeMapRenderOptions(opts), Object.keys(map.hexes).length);
+  for (const key of Object.keys(want.preset)) differs(`preset.${key}`, preset[key], want.preset[key]);
+  let shadowLights = 0;
+  let puffs = 0;
+  let coastLite = 0;
+  let coastFull = 0;
+  const lite = new Set<unknown>(Object.values(getCoastSharedGeometries(true)));
+  const full = new Set<unknown>(Object.values(getCoastSharedGeometries(false)));
+  res.scene.traverse((o: any) => {
+    if (o.isDirectionalLight && o.castShadow) shadowLights++;
+    if (!o.isMesh) return;
+    if (o.geometry.type === 'IcosahedronGeometry' && o.material.transparent && o.material.opacity === 0.9) puffs++;
+    if (lite.has(o.geometry)) coastLite += o.count;
+    if (full.has(o.geometry)) coastFull += o.count;
+  });
+  differs('shadows', res.renderer.shadowMap.enabled || shadowLights > 0, want.drawn.shadows);
+  differs('antialias', res.renderer.getContext().getContextAttributes().antialias, want.drawn.antialias);
+  differs('clouds', puffs / 5, want.drawn.clouds);
+  differs('lite coast instances', coastLite, want.drawn.coastLite);
+  differs('full coast instances', coastFull, want.drawn.coastFull);
+  (window as any).__LOW = { preset, shadowLights, clouds: puffs / 5, coastLite, coastFull };
+  if (bad.length) throw new Error(`web_compare low quality: ${bad.join('; ')}`);
+}
+// The objects switched by the hex-count thresholds (R-CLAUDE-R3D-D1-MAPA-DUZA-
+// UPROSZCZENIA): coast layers (instances, strip height), cloud puffs, river
+// meshes and triangles of the `buildScene` graph against `scene.json`
+// `simplify` of the large-map scenes (tests/gpu_web_compare/large_maps.rs).
+// A strip height or a river batching that no pixel shows still fails.
+function checkSimplify(scene: THREE.Scene, want: any): unknown {
+  const coast = new Map<string, { instances: number; height: number }>();
+  let clouds = 0, riverMeshes = 0, riverTriangles = 0;
+  const near = (a: number, b: number) => Math.abs(a - b) < 1e-4;
+  scene.traverse((o: any) => {
+    if (!o.isMesh) return;
+    const g = o.geometry as THREE.BufferGeometry & { parameters?: any };
+    const p = g.parameters ?? {};
+    if (o.isInstancedMesh) {
+      // getCoastSharedGeometries (mapRenderStyle.ts:1490-1517), R = HEX_R.
+      const layer = g.type === 'CylinderGeometry' && near(p.radiusTop, HEX_R * 0.91) ? 'waterPool'
+        : g.type === 'CylinderGeometry' && near(p.radiusTop, HEX_R * 0.86) ? 'waterLagoon'
+          : g.type === 'BoxGeometry' && near(p.width, HEX_R * 1.04) ? 'waterEdge'
+            : g.type === 'BoxGeometry' && near(p.width, HEX_R * 0.78) ? 'waterTongue'
+              : g.type === 'BoxGeometry' && near(p.width, HEX_R * 1.02) ? 'landSand' : null;
+      if (!layer) return;
+      if (coast.has(layer)) throw new Error(`web_compare simplify: two ${layer} meshes`);
+      g.computeBoundingBox();
+      coast.set(layer, { instances: o.count, height: g.boundingBox!.max.y - g.boundingBox!.min.y });
+    } else if (g.type === 'IcosahedronGeometry' && (o.material as any).opacity === 0.9) {
+      clouds++; // addRobloxSkyDecor (robloxCity.ts:270-293)
+    } else if ([50, 55, 58].includes(o.renderOrder)) {
+      // River ribbons and mouths (scene.ts:2895-2992).
+      riverMeshes++;
+      riverTriangles += g.index!.count / 3;
+    }
+  });
+  const got = { coast: [...coast].map(([name, v]) => ({ coast: name, ...v })), clouds, riverMeshes, riverTriangles };
+  const bad: string[] = [];
+  const layers = new Set<string>([...coast.keys(), ...want.coast.map((c: any) => c.coast)]);
+  for (const name of layers) {
+    const w = coast.get(name);
+    const r = want.coast.find((c: any) => c.coast === name);
+    if (!w || !r || w.instances !== r.instances || !near(w.height, r.height)) {
+      bad.push(`${name} web ${JSON.stringify(w ?? null)} rust ${JSON.stringify(r ?? null)}`);
+    }
+  }
+  for (const k of ['clouds', 'riverMeshes', 'riverTriangles'] as const) {
+    if (got[k] !== want[k]) bad.push(`${k} web ${got[k]} rust ${want[k]}`);
+  }
+  if (bad.length) throw new Error(`web_compare simplify: ${bad.join('; ')}`);
+  return got;
+}
+// ---------------------------------------------------------------------------
+// `zoom_*` scenes (R-CLAUDE-R3D-D1-ZOOM-POZIOMY-SCENA-20261230, Rust
+// `gpu_web_compare/zoom.rs`): the zoom-out ladder of the web scene itself.
+// `zoomProbe` reads what is switched at a distance (level, shadows, pixel
+// ratio, drawing buffer, drawn instances per family, shadow casters) from the
+// objects of `buildScene` after `setZoomLod`; the four thresholds are bisected
+// with `getZoomLodLevel`. `scene.json` `zoomStep.switches` must have the same
+// distances (bit for bit) and the same probes on both sides of each one. Then
+// the game camera moves from `from` to `dist` (one frame drawn in between, so
+// three.js has compiled the state it leaves) and the frame is the one after
+// the switch, as in the frame loop (main.ts:44286-44289).
+// ---------------------------------------------------------------------------
+// scene.ts:1677-1678.
+const SUN_POSITION = new THREE.Vector3(60, 100, 40);
+function runZoomStep(res: any, map: any, canvas: HTMLCanvasElement, z: any): object {
+  const mapSpan = Math.max(map.szerokoscQ, map.wysokoscR) * HEX_R * 1.85;
+  const ctl = new CameraController(res.camera, canvas, res.center, {
+    minDist: 8 / 3, maxDist: Math.max(320, mapSpan * 1.2), keyPanSpeed: 0.3,
+  });
+  const { minDist, maxDist } = ctl.getDistLimits();
+  const zoomTo = (d: number): number => {
+    res.setZoomLod(d, minDist, maxDist);
+    return res.getZoomLodLevel();
+  };
+  // The sun, not the fill light of the roblox style.
+  const suns: THREE.DirectionalLight[] = [];
+  res.scene.traverse((o: any) => {
+    if (o.isDirectionalLight && o.position.equals(SUN_POSITION)) suns.push(o);
+  });
+  if (suns.length !== 1) throw new Error(`web_compare zoom: ${suns.length} suns`);
+  // The styled overlays (dunes, oases): the meshes beside the instanced ones
+  // that the web itself hides at `styledDecor` off (t = 0.5).
+  zoomTo(minDist + 0.5 * (maxDist - minDist));
+  const overlays = (res.scene.children as any[]).filter((o) => !o.visible && !o.isInstancedMesh);
+  const picks = new Set<any>(res.terrainPickMeshes);
+  const coastMats = [coastWaterMaterial(), coastSandMaterial()];
+  const drawn = (m: THREE.InstancedMesh): number => {
+    const at = new THREE.Matrix4();
+    let n = 0;
+    for (let i = 0; i < m.count; i++) {
+      m.getMatrixAt(i, at);
+      if (at.determinant() !== 0) n++;
+    }
+    return n;
+  };
+  const zoomProbe = (d: number): any => {
+    const level = zoomTo(d);
+    const shadows: boolean = res.renderer.shadowMap.enabled && suns[0]!.castShadow;
+    const got = { prisms: 0, solids: 0, coast: 0, forest: 0 };
+    let casters = 0, rivers = 0;
+    res.scene.traverseVisible((o: any) => {
+      if (o.isInstancedMesh) {
+        const kind = o.material === TEREN_MATERIAL ? 'solids'
+          : o.material === LAS_MATERIAL || o.material === DJUNGLA_MATERIAL ? 'forest'
+            : coastMats.includes(o.material) ? 'coast'
+              : picks.has(o) ? 'prisms' : null;
+        if (kind === null) return;
+        const n = drawn(o);
+        got[kind] += n;
+        if (shadows && o.castShadow) casters += n;
+      } else if (o.isMesh && [50, 55, 58].includes(o.renderOrder) && o.material.fog === false) {
+        rivers++;
+      }
+    });
+    return {
+      level, shadows, pixelRatio: res.renderer.getPixelRatio(), buffer: [canvas.width, canvas.height],
+      ...got, desert: overlays.filter((o) => o.visible).length, rivers, casters,
+    };
+  };
+  const bad: string[] = [];
+  const same = (what: string, web: any, rust: any) => {
+    for (const k of new Set([...Object.keys(web), ...Object.keys(rust)])) {
+      if (JSON.stringify(web[k]) !== JSON.stringify(rust[k])) {
+        bad.push(`${what} ${k}: web ${JSON.stringify(web[k])} rust ${JSON.stringify(rust[k])}`);
+      }
+    }
+  };
+  if (minDist !== z.limits[0] || maxDist !== z.limits[1]) bad.push(`limits web ${minDist},${maxDist} rust ${z.limits}`);
+  const switches: any[] = [];
+  for (let k = 1; k <= 4; k++) {
+    let near = minDist, far = maxDist;
+    for (;;) {
+      const mid = near + (far - near) / 2;
+      if (mid <= near || mid >= far) break;
+      if (zoomTo(mid) >= k) far = mid;
+      else near = mid;
+    }
+    const web = { level: k, near, far, before: zoomProbe(near), after: zoomProbe(far) };
+    switches.push(web);
+    const rust = z.switches[k - 1];
+    if (web.near !== rust.near || web.far !== rust.far) {
+      bad.push(`threshold ${k}: web ${web.near} -> ${web.far} rust ${rust.near} -> ${rust.far}`);
+    }
+    same(`threshold ${k} before`, web.before, rust.before);
+    same(`threshold ${k} after`, web.after, rust.after);
+  }
+  zoomTo(z.from);
+  ctl.focusAt(z.target[0], z.target[1], z.from);
+  res.camera.updateMatrixWorld();
+  res.renderer.render(res.scene, res.camera);
+  ctl.focusAt(z.target[0], z.target[1], z.dist);
+  res.camera.updateMatrixWorld();
+  const { dist } = ctl.getFocusState();
+  ctl.dispose();
+  const frame = zoomProbe(dist);
+  same('frame', frame, z.expect);
+  if (z.check && bad.length) throw new Error(`web_compare zoom: ${bad.slice(0, 8).join('; ')}`);
+  return { zoomFrame: { dist, ...frame }, zoomSwitches: switches, zoomDiffs: bad.length };
+}
+// `revealData` of the scenes reveal_land / reveal_rivers: the terrain instances
+// with a non-zero matrix by hex (terrainPickMeshes), the ocean plane and frame
+// bars, the background, the scene fog and the drawn index array of every river
+// ribbon (element by element), read from the web scene after setFog. Any
+// difference is an error.
+function checkRevealData(res: any, want: any): object {
+  const drawn: string[] = [];
+  const m = new THREE.Matrix4();
+  for (const mesh of res.terrainPickMeshes as THREE.InstancedMesh[]) {
+    if (!mesh.visible) continue;
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m);
+      if (m.elements.slice(0, 11).every((v) => v === 0)) continue;
+      const h = res.resolveTerrainPick(mesh, i);
+      if (h) drawn.push(`${h.q},${h.r}`);
+    }
+  }
+  drawn.sort();
+  const meshes = res.scene.children.filter((o: any) => o.isMesh);
+  const ocean = meshes.find((o: any) => o.renderOrder === -10);
+  if (!ocean) throw new Error('web_compare reveal: no ocean plane in the web scene');
+  const rivers = meshes.filter((o: any) => [50, 55, 58].includes(o.renderOrder) && o.material.fog === false);
+  const used = new Set<number>();
+  const wrong: string[] = [];
+  let indices = 0;
+  for (const [x, y, z, rust] of want.rivers as [number, number, number, number[]][]) {
+    const k = rivers.findIndex((o: any, i: number) => {
+      if (used.has(i)) return false;
+      o.geometry.computeBoundingSphere();
+      const c = o.geometry.boundingSphere.center;
+      return Math.hypot(c.x - x, c.y - y, c.z - z) <= 1e-3;
+    });
+    if (k < 0) {
+      wrong.push(`no web ribbon at ${x},${y},${z}`);
+      continue;
+    }
+    used.add(k);
+    const o = rivers[k] as any;
+    const g = o.geometry as THREE.BufferGeometry;
+    // A hidden mesh draws nothing; a non-indexed one draws 0..n-1.
+    const got: number[] = !o.visible ? [] : g.index ? Array.from(g.index.array)
+      : Array.from({ length: g.getAttribute('position').count }, (_, i) => i);
+    indices += got.length;
+    const at = got.findIndex((v, i) => v !== rust[i]);
+    if (got.length !== rust.length) wrong.push(`ribbon at ${x},${z}: web ${got.length} indices, Rust ${rust.length}`);
+    else if (at >= 0) wrong.push(`ribbon at ${x},${z}: index ${at} is web ${got[at]}, Rust ${rust[at]}`);
+  }
+  if (used.size !== rivers.length) wrong.push(`${rivers.length} web ribbons, ${used.size} matched`);
+  const same = (name: string, web: unknown, rust: unknown) => {
+    if (web !== rust) wrong.push(`${name}: web ${web}, Rust ${rust}`);
+  };
+  // Ocean plane + four frame bars share one visibility (scene.ts:3644-3648).
+  same('backdrop meshes', ocean.visible ? 5 : 0, want.backdrop);
+  same('background', res.scene.background.getHex(), want.background);
+  same('scene fog', res.scene.fog !== null, want.sceneFog);
+  const count = (a: string[]) => a.reduce((o, k) => o.set(k, (o.get(k) ?? 0) + 1), new Map<string, number>());
+  const w = count(drawn), r = count(want.terrain);
+  for (const k of new Set([...w.keys(), ...r.keys()])) {
+    if (w.get(k) !== r.get(k)) wrong.push(`terrain ${k}: web ${w.get(k) ?? 0}, Rust ${r.get(k) ?? 0}`);
+  }
+  const info = { terrain: drawn.length, rivers: rivers.length, indices, wrong: wrong.length };
+  if (wrong.length) throw new Error(`web_compare reveal data ${JSON.stringify(info)}: ${wrong.slice(0, 6).join('; ')}`);
+  return info;
+}
 // Extra scene input (`scene.json` of tests/gpu_web_compare.rs,
 // R-CLAUDE-R3D-WEB-COMPARE-SCENY): fog sets for `setFog`, cities for
 // `CityRenderer.sync` (models, stat badges, hex outlines), units for
@@ -812,7 +1080,9 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   // renderQuality + mapDetailQuality (robloxLite → 14 / 36 clouds).
   const opts = sc.opts ? { ...(w.__OPTS ?? {}), ...sc.opts } : w.__OPTS;
   const res = await buildScene(map, canvas, opts);
+  if (opts?.renderQuality === 'low') checkLowQuality(res, map, opts, sc.lowQuality);
   if (sc.terrainTriangles !== undefined) checkTerrain(res.scene, sc.terrainTriangles);
+  const simplify = sc.simplify ? checkSimplify(res.scene, sc.simplify) : undefined;
   // `terraces`: terraces built after the scene (syncHexUlepszenieFields).
   for (const hexKey of sc.terracesBuilt ?? []) map.hexes[hexKey].ulepszenia = ['tarasy'];
   if (sc.camera) {
@@ -826,9 +1096,15 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
     res.camera.updateMatrixWorld();
   }
   if (sc.gameCamera) gameCamera(res, map, canvas, sc.gameCamera);
+  const zoomStepInfo = sc.zoomStep ? runZoomStep(res, map, canvas, sc.zoomStep) : {};
   if (sc.fog) {
     // main.ts: addExplored(explored, vis) before setFog → explored ⊇ visible.
-    res.setFog(new Set<string>(sc.fog.visible), new Set<string>(sc.fog.explored));
+    // `reveal`: the options of refreshFog (main.ts:13489-13494, scenes
+    // reveal_land / reveal_rivers).
+    res.setFog(new Set<string>(sc.fog.visible), new Set<string>(sc.fog.explored), sc.reveal && {
+      landReveal: sc.reveal.landReveal,
+      riverRevealKeys: new Set<string>(sc.reveal.riverKeys),
+    });
   }
   const fogged: HexGroup[] = [];
   // Camera at a zoom limit (R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM), see below.
@@ -841,7 +1117,17 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
       // `cities-size` (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223): era per owner,
       // as `_cityRenderOpts.getEra` (main.ts:2949); absent = default 1.
       ...(sc.cityEra ? { getEra: (o: number) => sc.cityEra[String(o)] ?? 1 } : {}),
+      // `walls_*` (R-CLAUDE-R3D-D1-SCENA-MIASTA-MURY-20261230): civ, colour
+      // and wall of `_cityRenderOpts` (main.ts:2955-2978).
+      ...(sc.cityCiv ? { getCiv: (o: number) => sc.cityCiv[String(o)] } : {}),
+      ...(sc.cityColors ? { ownerColorFn: (o: number) => sc.cityColors[String(o)] } : {}),
+      ...(sc.cityWalls ? { getWallKind: (id: string) => sc.cityWalls[id] ?? 'none' } : {}),
+      ...(sc.hideStatChips ? { hideStatChips: true } : {}),
       getMapOutlineKind: (o: number) => (o === 0 ? 'player' : o === 1 ? 'war' : null),
+      // `revolt` / `revolt_far` (R-CLAUDE-R3D-D1-SCENA-MIASTO-BUNT-20261230): civ per
+      // owner and `getRevolt` (main.ts:2967-2970) with the ids the engine judged.
+      ...(sc.cityCiv ? { getCiv: (o: number) => sc.cityCiv[String(o)] } : {}),
+      ...(sc.revolt ? { getRevolt: (id: string) => sc.revolt.includes(id) } : {}),
     } as any;
     cities.sync(sc.cities, cityOpts);
     if (zoomed) {
@@ -868,7 +1154,9 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
       starvingRepIds: new Set<string>(st.starvingRepIds),
       goldDeficitRepIds: new Set<string>(st.goldDeficitRepIds),
       ...(st.vitalsByRepId ? { vitalsByRepId: new Map(st.vitalsByRepId) } : {}),
-    } as any);
+    } as any,
+    // `deferred_token`: `dimmedUnitIds` of the deferred reveal (main.ts:14553).
+    sc.dimmed ? new Set<string>(sc.dimmed) : undefined);
     if (st) tagUnitSprites(units);
     if (sc.signs || sc.unitOwners) {
       if (sc.signs) signInfo = checkSigns(units, res, sc.signs, canvas);
@@ -964,6 +1252,27 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
     // ownerColorFn (OWNER_COLORS), as the Rust scene.
     new WonderRenderer(res.scene, map).sync(sc.wonders);
   }
+  if (sc.ruins) {
+    // `wonder_ruins*` (R-CLAUDE-R3D-D1-SCENA-CUDA-RUINA-20261230):
+    // syncWonderRender (main.ts:4315-4318) once per era table of sc.ruins, so
+    // the standing wonders turn into ruins on the same renderer, as in the
+    // game. `ruin` = wonderIsRuin (main.ts:4199-4203), colours = civColorFn.
+    const s = sc.ruins;
+    const civColorFn = (o: number) => civColorForOwner(
+      civsJson as any, o, (id) => s.owners.find((x: any) => x.ownerId === id).civ,
+    );
+    const isRuin = (wonderId: string, era: number) => {
+      const wonder = getWonderById(wonderId);
+      return !!wonder && era > getWonderAbsolutEpoka(wonder);
+    };
+    const wonders = new WonderRenderer(res.scene, map);
+    for (const eras of s.eras) {
+      wonders.sync(
+        s.placed.map((p: any) => ({ ...p, ruin: isRuin(p.wonderId, eras[p.ownerId]) })),
+        { ownerColorFn: civColorFn },
+      );
+    }
+  }
   // reapplyCityHexDecorHides / reapplyWonderHexDecorHides (main.ts:16209-16212,
   // :4311-4313): `hideDecorAtHex` of the pin scene on every city and wonder hex
   // (R-CLAUDE-R3D-D1-SCENY-MODELE-20261224).
@@ -1032,6 +1341,10 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   w.__PNG = canvas.toDataURL('image/png');
   const zoomInfo = zoomed ? checkLabels(res, zoomed, sc, canvas) : {};
   const drawOrder = sc.drawOrder ? checkDrawOrder(res, sc.drawOrder, sc.webOnlyAllowed) : undefined;
+  // What setFog left to draw, against `revealData` of the Rust scene. A
+  // negative test changes the Rust frame on purpose and leaves it to the ROIs.
+  const revealInfo = sc.revealData && (!sc.webOnlyAllowed || sc.revealDataAlways)
+    ? checkRevealData(res, sc.revealData) : undefined;
   // What really drew the frame: the WebGL renderer and the sample count of
   // the canvas framebuffer of this very context (reference.mjs checks them).
   const gl = res.renderer.getContext() as WebGL2RenderingContext;
@@ -1049,7 +1362,10 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
     // Ends of the shadow layer of compare.mjs (R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI):
     // the same frame fully lit (no shadows) and fully shadowed (sun light 0).
     const suns: THREE.DirectionalLight[] = [];
-    res.scene.traverse((o: any) => { if (o.isDirectionalLight && o.castShadow) suns.push(o); });
+    // `zoom_*`: from level 1 the sun casts nothing (scene.ts:3246).
+    res.scene.traverse((o: any) => {
+      if (o.isDirectionalLight && (o.castShadow || (sc.zoomStep && o.position.equals(SUN_POSITION)))) suns.push(o);
+    });
     if (suns.length !== 1) throw new Error(`web_compare: ${suns.length} shadow casting lights, expected the sun`);
     res.renderer.shadowMap.enabled = false;
     suns[0]!.castShadow = false;
@@ -1061,6 +1377,6 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   }
   const camInfo = { pos: res.camera.position.toArray() };
   const siegeInfo = sieges ? checkSiegeZoom(res, map, canvas, sieges, sc.siege) : {};
-  w.__CAM = { terrainTriangles: w.__TERRAIN, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
+  w.__CAM = { terrainTriangles: w.__TERRAIN, lowQuality: w.__LOW, simplify, ...zoomStepInfo, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, revealInfo, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });
