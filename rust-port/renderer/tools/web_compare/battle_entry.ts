@@ -16,7 +16,10 @@
 // armies, so `_placeUnits` spawns the units. What a battle would do to them is
 // started by the methods of the class: `_doMove` and `_doMeleeAttack` at their
 // moments, `_moveDeployUnit` for a unit moved in the deploy phase, and the two bar
-// updates after a value was set. The battle itself (`play`) never starts, so no
+// updates after a value was set. The battle_machines_* scenes
+// (R-CLAUDE-R3D-D1-BITWA-MACHINY-20261231) start the siege machines the same
+// way: `_attackGate` (the ram lunge, `_animateRam`) and `_attackWallTile` (the
+// catapult stone, `_spawnCatapultBoulder`). The battle itself (`play`) never starts, so no
 // turn is planned and the only random number that reaches the picture, the hit
 // roll of `_singleBlow` (:8960), is not drawn: it falls 150 ms into a blow
 // (`BLOW_HIT_T`) and `now` lies before it.
@@ -194,9 +197,11 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
   for (wall = sc.timeline ? 1000 : 0; sc.timeline; wall += 16) {
     runFrame();
     const vNow = b._now();
-    for (const { at, move, melee } of sc.timeline.steps) {
+    for (const { at, move, melee, ram, stone } of sc.timeline.steps) {
       if (at !== vNow) continue;
       if (move) b._doMove(unitOf(b, move[0]), move[1], move[2], () => {});
+      else if (ram) b._attackGate(unitOf(b, ram[0]), () => {});
+      else if (stone) b._attackWallTile(unitOf(b, stone[0]), stone[1], () => {});
       else b._doMeleeAttack(unitOf(b, melee[0]), unitOf(b, melee[1]), () => {});
     }
     if (vNow >= sc.timeline.now) {

@@ -2695,3 +2695,48 @@ pixel at level 4, no ROI sees it).
 Not covered by these scenes: the window draws the relief solids and the coast at
 every level (`src-tauri/src/gpu3d/scene.rs` `world_batches` takes no zoom flags,
 and `terrain_pick_scene(true)` picks the solids at every level).
+
+## Siege machines in motion (R-CLAUDE-R3D-D1-BITWA-MACHINY-20261231)
+
+The web battle animates two machines (pin `07d2fbd72`, `battle/battleScene.ts`):
+
+| animation | web | called by | motion |
+|---|---|---|---|
+| ram lunge | `_animateRam` `:7339-7361` | `_attackGate` `:7323`, from `_siegeRamTowerStep` `:8028` | the whole unit group 0.25 towards the gate tile and back, 320 ms (triangle); bars stay |
+| catapult stone | `_spawnCatapultBoulder` `:7571-7605` | `_attackWallTile` `:7552`, from `_activateUnit` `:6209` | sphere 0.32, 7 x 7, 700 ms, `tileTopY + 0.8` to height 1.5, arc 3.5 |
+
+Neither turns the unit, and the web moves no part of either model: the arm of the
+catapult keeps its loaded pose while the stone flies. The port has both
+(`battle/dynamics.rs` `RamAnim`, `Boulder`), driven by the `Ram` and `Boulder`
+actions through `BattlePlayback`, as the window plays them.
+
+`battle_machines_strike` (`now` 608 ms) and `battle_machines_recoil` (672 ms)
+show one board: two rams (one started 64 ms later) and three catapults whose
+stones left at 0, 256 and 512 ms. ROIs: every unit, the point of each ram log
+(`head@`), the arm and sling of each catapult (`arm@`), each stone and its
+ground shadow. The page calls `_attackGate` and `_attackWallTile`.
+
+Measured 2026-12-31 (masked MAE / BAD% / SSIM of the frame):
+
+| scene | medium | high |
+|---|---|---|
+| `battle_machines_strike` | 0.27 / 0.04 / 0.9928 | 0.13 / 0.04 / 0.9954 |
+| `battle_machines_recoil` | 0.27 / 0.04 / 0.9927 | 0.13 / 0.04 / 0.9954 |
+
+The two moments differ on both sides alike (high, pixels over 48 between the two
+frames, web / Rust: ram 11 1530 / 1518, stone 13 26001 / 26037, static defender
+0 / 0).
+
+Negatives (every one FAILs, by ROIs):
+
+- `WEB_COMPARE_BATTLE=other-moment`: three frames (48 ms) earlier.
+- `WEB_COMPARE_BATTLE=ram-still`: the rams at the centre of their tiles.
+- `WEB_COMPARE_BATTLE=stone-still`: the stones where they left the catapults.
+- `WEB_COMPARE_DROP_LABEL=stone@12` (`13`, `14`, `arm@13`): a part left out.
+- With `WEB_COMPARE_BATTLE_DATA=1` the unit values or the object comparison in
+  the page fail too.
+
+Data at more moments: `tests/battle_machines_web.rs` compares position and
+quaternion of the rams and stones bit for bit with vectors of the pin methods
+(`tests/battle_machines_gen.mjs`, `--check` for drift), and that no other part of
+a machine moves.

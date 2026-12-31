@@ -19,7 +19,7 @@
 
 use super::*;
 
-use civ_renderer::battle::dynamics::{billboard_all, BLOW_HIT_T, MOVE_STEP_MS};
+use civ_renderer::battle::dynamics::{billboard_all, BLOW_HIT_T, BOULDER_MS, MOVE_STEP_MS, RAM_MS};
 use civ_renderer::battle::field::{
     cell_to_world, BattleField, FieldGeo, LightKind, BF_COLS, PLAY_COL0, PLAY_COL1, PLAY_MID_COL,
     PLAY_MID_ROW, PLAY_ROW0, PLAY_ROW1,
@@ -35,6 +35,10 @@ use civ_renderer::scene::{MaterialKind, NodeKind};
 use civ_renderer::view::battle_view_inputs;
 use civ_view_model::battle::{BattleActionDto, BattleActionKindDto};
 use serde_json::{json, Value};
+
+/// The siege machines in motion (`battle_machines_*`).
+#[path = "battle_machines.rs"]
+mod machines;
 
 /// One camera step: wheel `deltaY` (0 = none), held key, frames.
 type Step = (f64, Option<&'static str>, u32);
@@ -91,6 +95,10 @@ enum Order {
     Move(u64, i32, i32),
     /// `_doMeleeAttack(attacker, target)`.
     Melee(u64, u64),
+    /// `_attackGate(ram)`: the lunge of the battering ram at the gate.
+    Ram(u64),
+    /// `_attackWallTile(catapult, wallRow)`: the catapult stone.
+    Stone(u64, i32),
 }
 
 struct Board {
@@ -315,7 +323,7 @@ const BOARDS: [Board; 8] = [
 const NEGATIVE_ENV: &str = "WEB_COMPARE_BATTLE";
 
 /// [`BattleScene3`] of the board, through the DTO of the window.
-fn build(b: &Board) -> (BattleScene3, Value) {
+fn build(b: &Board) -> (BattleScene3, Value, BattlePlayback) {
     let mut world = json!({ "baza": b.world.0 });
     for (key, on) in [("las", b.world.1), ("rzeka", b.world.2)] {
         if on {
@@ -383,13 +391,14 @@ fn build(b: &Board) -> (BattleScene3, Value) {
             assert!(scene.move_deploy_unit(&u.id.to_string(), c, r));
         }
     }
-    play(b, &mut scene, facings.as_ref());
-    (scene, opts)
+    let playback = play(b, &mut scene, facings.as_ref());
+    (scene, opts, playback)
 }
 
 /// The orders of the board up to `now` through the playback of the window, frame
-/// by frame; `facings` = the `Dir` the engine gives after each order.
-fn play(b: &Board, scene: &mut BattleScene3, facings: Option<&Value>) {
+/// by frame; `facings` = the `Dir` the engine gives after each order (`null`
+/// for an order that turns nobody).
+fn play(b: &Board, scene: &mut BattleScene3, facings: Option<&Value>) -> BattlePlayback {
     let id = |n: u64| vm::UnitId::try_new(n).expect("unit id");
     let cell = |s: &BattleScene3, n: u64| {
         let name = n.to_string();
@@ -400,13 +409,12 @@ fn play(b: &Board, scene: &mut BattleScene3, facings: Option<&Value>) {
     let mut cells = std::collections::HashMap::new();
     let mut actions = Vec::new();
     for (k, (at, order)) in b.orders.iter().enumerate() {
-        let dir = facings.and_then(|f| f[k].as_f64()).expect("facing");
         #[allow(clippy::cast_possible_truncation)]
         let facing = |unit: u64| BattleActionKindDto::Facing {
             id: id(unit),
-            dir: dir as i32,
+            dir: facings.and_then(|f| f[k].as_f64()).expect("facing") as i32,
         };
-        let pair = match *order {
+        let kinds = match *order {
             Order::Move(unit, c, r) => {
                 let from = cells.insert(unit, (c, r)).unwrap_or(cell(scene, unit));
                 let step = BattleActionKindDto::Move {
@@ -417,7 +425,7 @@ fn play(b: &Board, scene: &mut BattleScene3, facings: Option<&Value>) {
                     to_row: r,
                     arrive_at: at + MOVE_STEP_MS,
                 };
-                [step, facing(unit)]
+                vec![step, facing(unit)]
             }
             Order::Melee(attacker, target) => {
                 let blow = BattleActionKindDto::Melee {
@@ -425,10 +433,23 @@ fn play(b: &Board, scene: &mut BattleScene3, facings: Option<&Value>) {
                     target: id(target),
                     hit_at: at + BLOW_HIT_T,
                 };
-                [facing(attacker), blow]
+                vec![facing(attacker), blow]
             }
+            Order::Ram(unit) => vec![BattleActionKindDto::Ram {
+                id: id(unit),
+                until: at + RAM_MS,
+            }],
+            Order::Stone(unit, row) => vec![BattleActionKindDto::Boulder {
+                id: id(unit),
+                row,
+                land_at: at + BOULDER_MS,
+            }],
         };
-        actions.extend(pair.map(|action| BattleActionDto { t0: *at, action }));
+        actions.extend(
+            kinds
+                .into_iter()
+                .map(|action| BattleActionDto { t0: *at, action }),
+        );
     }
     let mut playback = BattlePlayback::new(scene, PlaybackOpts::default());
     playback.push_actions(&actions).expect("orders");
@@ -441,6 +462,7 @@ fn play(b: &Board, scene: &mut BattleScene3, facings: Option<&Value>) {
         playback.play_until(scene, now, now).expect("playback");
         now += PIN_FRAME_MS;
     }
+    playback
 }
 
 /// The negative tests of the units: a wrong input of the Rust side.
@@ -533,6 +555,8 @@ fn steps(b: &Board) -> Vec<Value> {
     let step = |(at, order): &(f64, Order)| match order {
         Order::Move(id, c, r) => json!({ "at": at, "move": [id, c, r] }),
         Order::Melee(a, d) => json!({ "at": at, "melee": [a, d] }),
+        Order::Ram(id) => json!({ "at": at, "ram": [id] }),
+        Order::Stone(id, row) => json!({ "at": at, "stone": [id, row] }),
     };
     b.orders.iter().map(step).collect()
 }
@@ -628,11 +652,12 @@ fn named_nodes(s: &BattleScene3) -> Vec<(String, usize)> {
 }
 
 /// The negative tests of the Rust frame (module docs of the run script).
-fn spoil(s: &mut BattleScene3) -> Option<String> {
+fn spoil(s: &mut BattleScene3, m: &machines::Machines) -> Option<String> {
     if let Ok(prefix) = std::env::var("WEB_COMPARE_DROP_LABEL") {
         let drop: Vec<usize> = named_nodes(s)
             .into_iter()
             .chain(unit_nodes(s))
+            .chain(m.nodes(s))
             .filter(|(name, _)| name.starts_with(&prefix))
             .map(|(_, n)| n)
             .collect();
@@ -670,6 +695,8 @@ fn spoil(s: &mut BattleScene3) -> Option<String> {
         // Wrong before the scene was built or posed.
         "wrong-side" | "wrong-hp" | "wrong-morale" | "wrong-ammo" | "wrong-owner"
         | "other-moment" | "flat-bars" => {}
+        "ram-still" => m.still_rams(s),
+        "stone-still" => m.still_stones(s),
         "wrong-facing" => {
             for u in s.atk.iter().chain(&s.def) {
                 let node = &mut s.field.field.scene.nodes[u.group];
@@ -893,7 +920,13 @@ fn windows(label: &str, b: [f64; 4], (w, h): (u32, u32)) -> Value {
 /// of the frame that lies in it completely; surfaces larger than the frame
 /// (margin, zones, grass field) a fixed box on them; and the ground shadows of
 /// the casters, by geometry only (`shadow:` on the shadow layer).
-fn rois(s: &BattleScene3, view: &BattleView, canvas: &Canvas, css: (u32, u32)) -> Vec<Value> {
+fn rois(
+    s: &BattleScene3,
+    view: &BattleView,
+    canvas: &Canvas,
+    css: (u32, u32),
+    m: &machines::Machines,
+) -> Vec<Value> {
     let world = s.field.field.scene.world_matrices(None);
     let nodes = named_nodes(s);
     let (fw, fh) = (f64::from(css.0), f64::from(css.1));
@@ -1050,6 +1083,7 @@ fn rois(s: &BattleScene3, view: &BattleView, canvas: &Canvas, css: (u32, u32)) -
             out.push(r);
         }
     }
+    out.extend(m.rois(s, view, canvas, css));
     out
 }
 
@@ -1057,9 +1091,11 @@ fn rois(s: &BattleScene3, view: &BattleView, canvas: &Canvas, css: (u32, u32)) -
 pub fn run(ctx: &GpuContext, scene: &str) {
     let b = BOARDS
         .iter()
+        .chain(&machines::BOARDS)
         .find(|b| b.name == scene)
         .expect("battle scene");
-    let (mut s, opts) = build(b);
+    let (mut s, opts, playback) = build(b);
+    let machines = machines::Machines::of(b, &playback);
     let canvas = Canvas::new(f64::from(b.css.0), f64::from(b.css.1), 0.0, 0.0);
     // The frames of the window (`BattleCameraControl::frame`).
     let mut view = BattleView::new(s.field.camera, (0.0, 0.0));
@@ -1107,7 +1143,7 @@ pub fn run(ctx: &GpuContext, scene: &str) {
         .zip(start.iter().zip(at(&view)))
         .map(|(p, (a, b))| json!({ "at": p, "start": a, "end": b }))
         .collect();
-    let roi = rois(&s, &view, &canvas, b.css);
+    let roi = rois(&s, &view, &canvas, b.css, &machines);
     let mut ctx = ctx.clone();
     if negative().as_deref() == Some("aliased") {
         // As an adapter without MSAA: the picture the port drew at map quality
@@ -1125,7 +1161,7 @@ pub fn run(ctx: &GpuContext, scene: &str) {
     if b.siege.is_some() {
         json["brickWall"] = brick_wall();
     }
-    if let Some(name) = spoil(&mut s) {
+    if let Some(name) = spoil(&mut s, &machines) {
         // The page compares the data first; a negative test of the picture has to
         // get past it, a test of the data (`WEB_COMPARE_BATTLE_DATA=1`) not.
         if std::env::var_os("WEB_COMPARE_BATTLE_DATA").is_none() {

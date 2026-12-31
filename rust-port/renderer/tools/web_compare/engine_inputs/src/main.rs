@@ -429,6 +429,11 @@ fn units(req: &Value, field: &BattleField) -> (Value, Value) {
     let facings: Vec<Value> = steps
         .iter()
         .map(|step| {
+            // The ram lunge (`_attackGate`) and the catapult stone
+            // (`_attackWallTile`) turn nobody.
+            if step["ram"].is_array() || step["stone"].is_array() {
+                return Value::Null;
+            }
             let num = |v: &Value| v.as_f64().expect("number");
             let find = |id: &Value| {
                 let id = id.as_u64().expect("unit id");
