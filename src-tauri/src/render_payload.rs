@@ -536,11 +536,11 @@ pub fn decode_map(map: &CompactMap) -> Result<MapViewDto, DecodeError> {
             hexes.len()
         ));
     }
-    if !map.river_edges.hexes.chunks_exact(2).remainder().is_empty() {
+    if !map.river_edges.hexes.as_chunks::<2>().1.is_empty() {
         return err("riverEdges.hexes has an odd length");
     }
     let mut next = 0;
-    for pair in map.river_edges.hexes.chunks_exact(2) {
+    for pair in map.river_edges.hexes.as_chunks::<2>().0 {
         let index = skip_to(&mut next, pair[0], cells, "riverEdges")?;
         let Some(edges) = map.river_edges.dict.get(pair[1] as usize) else {
             return err(format!("riverEdges dict index {} out of range", pair[1]));
@@ -647,11 +647,11 @@ pub fn decode_frame(
 ) -> Result<RenderLayersDto, DecodeError> {
     let cells = map_hexes.len();
     let mut hex_state: Vec<HexDynDto> = vec![default_hex(); cells];
-    if !frame.hex_state.hexes.chunks_exact(3).remainder().is_empty() {
+    if !frame.hex_state.hexes.as_chunks::<3>().1.is_empty() {
         return err("hexState.hexes length is not a multiple of 3");
     }
     let mut next = 0;
-    for entry in frame.hex_state.hexes.chunks_exact(3) {
+    for entry in frame.hex_state.hexes.as_chunks::<3>().0 {
         let index = skip_to(&mut next, entry[0], cells, "hexState")?;
         let Some(pattern) = frame.hex_state.dict.get(entry[1] as usize) else {
             return err(format!("hexState dict index {} out of range", entry[1]));
