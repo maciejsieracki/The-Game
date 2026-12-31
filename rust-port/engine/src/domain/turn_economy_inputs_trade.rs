@@ -51,6 +51,7 @@ pub fn build_trade_tick_inputs(
     income_params: &PinTradeIncomeParams,
     wonder_trade_bonus_for_owner: &dyn Fn(i64, TradeRouteMedium) -> f64,
     targowisko_bonus_for_city: &dyn Fn(&str) -> f64,
+    city_has_port: &dyn Fn(&str) -> bool,
 ) -> TradeTickInputs {
     let mut b = compute_trade_route_income_by_city_breakdown(
         routes,
@@ -58,10 +59,13 @@ pub fn build_trade_tick_inputs(
         |owner: PlayerId, medium| wonder_trade_bonus_for_owner(owner.get() as i64, medium),
         targowisko_bonus_for_city,
     );
-    let sea_bonus = compute_sea_trade_bonus_income_by_city(
+    let mut sea_bonus = compute_sea_trade_bonus_income_by_city(
         &compute_sea_trade_route_count_by_city(routes),
         SeaTradeBonusParams::default(), // web `PORT_SEA_TRADE_BONUS_PIENIADZ` (`:1771`) = tabela derived
     );
+    // Web `computeSeaTradeBonusIncomeByCity` (pin `07d2fbd72`, R-WEB-TRADE-SEA-BONUS-REQUIRES-PORT-Q1):
+    // bonus ponad pierwszą trasę morską należy się tylko miastu z Portem (`port`/`port_wielki`).
+    sea_bonus.retain(|city, _| city_has_port(city));
     for (city, bonus) in &sea_bonus {
         *b.total_by_city.entry(city.clone()).or_insert(0.0) += bonus;
         *b.maritime_by_city.entry(city.clone()).or_insert(0.0) += bonus;
