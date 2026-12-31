@@ -17,7 +17,10 @@ import { buildTarasy, tarasyWariantDlaHeksa } from './render/tarasy-model';
 import { buildWioska, buildObozBarbarzyncow, WIOSKA_OBOZ_LAYOUT } from './render/wioska-oboz';
 import { buildImprovementSectored, SECTOR_R_ELEVATED, type SectorReliefOpts } from './render/improvements';
 import { foodLayerFromAnimalDeposit, hexSuppressesDepositOverlay, improvementKeysForHex } from './game/terrain-improvements';
-import { GAME_MAP_RENDER_STYLE, reliefSurfaceSampler } from './render/mapRenderStyle';
+import {
+  GAME_MAP_RENDER_STYLE, normalizeMapRenderOptions, reliefSurfaceSampler, resolveRenderPreset,
+} from './render/mapRenderStyle';
+import { effectivePixelRatio, zoomLodFlags } from './render/zoomLod';
 import { HEX_R, axialToWorld, worldToAxial } from './render/hexutil';
 import { isWaterTerrain } from './units/setup';
 import { preservesHillRelief } from './game/relief-preserving-improvements';
@@ -427,10 +430,13 @@ function zoomToLimit(res: any, map: any, canvas: HTMLCanvasElement, z: any): Zoo
     maxDist: Math.max(320, mapSpan * 1.2),
     keyPanSpeed: 0.3,
   });
-  for (let i = 0; i < 200; i++) {
-    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: z.out ? 100 : -100, cancelable: true }));
+  // `free` (`hidpi_*`): the distance of `scene.json` instead of a zoom limit.
+  if (!z.free) {
+    for (let i = 0; i < 200; i++) {
+      canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: z.out ? 100 : -100, cancelable: true }));
+    }
   }
-  ctl.focusAt(z.target[0], z.target[1]);
+  ctl.focusAt(z.target[0], z.target[1], z.free ? z.dist : undefined);
   ctl.dispose();
   res.camera.updateMatrixWorld();
   const { dist } = ctl.getFocusState();
@@ -782,6 +788,79 @@ function checkSigns(units: any, res: any, signs: any, canvas: HTMLCanvasElement)
   if (bad.length) throw new Error(`web_compare signs: ${bad.join('; ')}`);
   return { signs: found.size, signBoxMaxDelta: maxDelta, hiddenParts: hidden };
 }
+// `hidpi_*` (R-CLAUDE-R3D-D1-EKRAN-DPR-20261231): the page has the
+// `deviceScaleFactor` of `scene.json` `hidpi.scale`. Its drawing buffer and
+// badge canvases must have the sizes the port computed, and so must the web
+// code for every device scale, quality and zoom level of the two tables
+// (`devicePixelRatio` overridden while they run).
+function checkHidpi(res: any, map: any, canvas: HTMLCanvasElement, sc: any, cityOpts: any): void {
+  const h = sc.hidpi;
+  const bad: string[] = [];
+  const same = (what: string, web: number[], rust: number[]) => {
+    if (web.join('x') !== rust.join('x')) bad.push(`${what} web ${web.join('x')} rust ${rust.join('x')}`);
+  };
+  const badgeSizes = (root: THREE.Object3D) => {
+    const out: Record<string, number[]> = {};
+    root.traverse((o: any) => {
+      if (o.isSprite && o.userData.cityId !== undefined) {
+        const img = o.material.map.image as HTMLCanvasElement;
+        out[String(o.userData.cityId)] = [img.width, img.height];
+      }
+    });
+    return out;
+  };
+  const sameBadges = (what: string, web: Record<string, number[]>, rust: Record<string, number[]>) => {
+    same(`${what} ids`, Object.keys(web).sort() as any, Object.keys(rust).sort() as any);
+    for (const id of Object.keys(rust)) same(`${what} badge ${id}`, web[id] ?? [], rust[id]!);
+  };
+  const real = window.devicePixelRatio;
+  if (real !== h.scale) bad.push(`devicePixelRatio ${real}, scene ${h.scale}`);
+  same('drawing buffer', [canvas.width, canvas.height], h.buffer);
+  sameBadges('frame', badgeSizes(res.scene), h.badgeCanvas);
+  console.log(`hidpi web: devicePixelRatio ${real} buffer ${canvas.width}x${canvas.height} badge canvases ${JSON.stringify(badgeSizes(res.scene))}`);
+  const setDpr = (d: number) => Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => d });
+  const startRatio = res.renderer.getPixelRatio();
+  const cssW = canvas.clientWidth, cssH = canvas.clientHeight;
+  const hexCount = Object.keys(map.hexes).length;
+  for (const row of h.bufferTable) {
+    setDpr(row.dpr);
+    const preset = resolveRenderPreset(normalizeMapRenderOptions({ renderQuality: row.quality }), hexCount);
+    // scene.ts:1630 at start, :3243 after a zoom level change.
+    const ratio = row.level === 0 ? Math.min(window.devicePixelRatio, preset.pixelRatioMax)
+      : effectivePixelRatio(preset.pixelRatioMax, zoomLodFlags(row.level, preset.shadowsEnabled).pixelRatioMul);
+    res.renderer.setPixelRatio(ratio);
+    res.renderer.setSize(cssW, cssH, false);
+    same(`buffer dpr ${row.dpr} ${row.quality} level ${row.level}`, [canvas.width, canvas.height], row.size);
+  }
+  for (const row of h.badgeTable) {
+    setDpr(row.dpr);
+    const scratch = new THREE.Scene();
+    const cities = new CityRenderer(scratch, map);
+    cities.sync(sc.cities, cityOpts);
+    if (cities.setBadgeZoomLod(row.dist)) cities.syncStatChips(sc.cities, cityOpts);
+    sameBadges(`dpr ${row.dpr} dist ${row.dist}`, badgeSizes(scratch), row.sizes);
+    cities.dispose();
+  }
+  setDpr(real);
+  res.renderer.setPixelRatio(startRatio);
+  res.renderer.setSize(cssW, cssH, false);
+  if (bad.length) throw new Error(`web_compare hidpi: ${bad.join('; ')}`);
+  console.log(`hidpi web: ${h.bufferTable.length} buffer sizes and ${h.badgeTable.length} badge tables equal`);
+}
+// three.js asks `gl.lineWidth(linewidth * pixelRatio)` for every line. The
+// range of D3D11 (ANGLE, WebView2 and Chrome on Windows, the only bundle target
+// of the game) and of SwiftShader is 1..1, so such lines stay 1 buffer pixel
+// wide; Mesa llvmpipe (the high reference) honours the width and would draw
+// them `devicePixelRatio` wide. Held at 1 in the `hidpi_*` scenes only; at
+// pixel ratio 1 (every other scene) three.js asks for 1 itself.
+// Returns the largest width asked for.
+function holdLineWidth(): () => number {
+  let asked = 1;
+  WebGL2RenderingContext.prototype.lineWidth = function (width: number): void {
+    asked = Math.max(asked, width);
+  };
+  return () => asked;
+}
 // The triangles of the scene graph `buildScene` returns against those of the Rust
 // terrain, sky, rivers, desert and forests (`terrainTriangles` of scene.json,
 // R-CLAUDE-R3D-D1-WZGORZE-TABLICZKA-20261224): a hill, coast piece or cloud that one
@@ -811,6 +890,7 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   // `opts` of the cloud scenes per preset (R-CLAUDE-R3D-CHMURY-PRESET):
   // renderQuality + mapDetailQuality (robloxLite → 14 / 36 clouds).
   const opts = sc.opts ? { ...(w.__OPTS ?? {}), ...sc.opts } : w.__OPTS;
+  const askedLineWidth = sc.hidpi ? holdLineWidth() : null;
   const res = await buildScene(map, canvas, opts);
   if (sc.terrainTriangles !== undefined) checkTerrain(res.scene, sc.terrainTriangles);
   // `terraces`: terraces built after the scene (syncHexUlepszenieFields).
@@ -855,6 +935,7 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
     // cityMapStatChip.ts makeCityMapBadgeSprite); the compared frame is the
     // one after every repaint, as the Rust side paints with all images.
     await new Promise((r) => setTimeout(r, 1500));
+    if (sc.hidpi) checkHidpi(res, map, canvas, sc, cityOpts);
   }
   if (sc.units) {
     const units = new UnitRenderer(res.scene, map);
@@ -1030,6 +1111,9 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
   }
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');
+  if (askedLineWidth) {
+    console.log(`hidpi web: three.js asked for line width ${askedLineWidth()}, held at 1 (range 1..1 of D3D11)`);
+  }
   const zoomInfo = zoomed ? checkLabels(res, zoomed, sc, canvas) : {};
   const drawOrder = sc.drawOrder ? checkDrawOrder(res, sc.drawOrder, sc.webOnlyAllowed) : undefined;
   // What really drew the frame: the WebGL renderer and the sample count of

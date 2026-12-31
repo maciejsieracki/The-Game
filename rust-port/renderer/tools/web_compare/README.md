@@ -2352,3 +2352,36 @@ Not covered: the web repaints the badge of a foreign city a move has just reveal
 the next `syncStatChips` (`syncUnitsRender` runs before `applyFogVisibility`,
 `main.ts:13502-13503`, `cities.ts:643-656`), so it lacks its badge until the next sync; the
 port draws the badge at once. The scenes have no such city.
+
+## Display scale (`hidpi_*`, R-CLAUDE-R3D-D1-EKRAN-DPR-20261231)
+
+`hidpi_quarter`, `hidpi_half` and `hidpi_double` compare the frame of a display
+with scale 1.25, 1.5 and 2: `scene.json` `hidpi.scale` sets the
+`deviceScaleFactor` of the web page (`render-web.mjs`), the CSS window stays
+640 x 400, both frames are the drawing buffer (800x500, 960x600, 1280x800).
+One frame holds city outlines (lines), city badges, unit stat plates and yield
+labels (labels), stack badge, hunger and gold icons, worker icon and badge
+medallions (icons): 17 ROIs, among them the badge names alone.
+
+Sizes are compared as data too (`checkHidpi` of `entry.ts`): the drawing buffer
+and the badge canvases of the frame, and a table of 90 buffer sizes (6 device
+scales x 3 quality settings x 5 zoom levels, so also above `pixelRatioMax`) and
+18 badge canvas tables (6 scales x 3 badge LOD levels) that the web code
+computes in the same page with `devicePixelRatio` overridden.
+
+Two properties of the reference rasterisers, both held out of these scenes:
+
+- **Line width.** three.js asks `gl.lineWidth(pixelRatio)` for every line.
+  D3D11 (ANGLE, WebView2 / Chrome on Windows, the only bundle target of the
+  game) and SwiftShader have the range 1..1, Mesa llvmpipe honours the width.
+  `entry.ts` holds the width at 1 in `hidpi_*`. Without that the high reference
+  draws 2 px lines at scale 2 and the line ROIs fail (SSIM 0.78-0.91).
+- **Edges on pixel centres.** With the camera exactly over a hex some stat
+  plate edges fall on a pixel centre; SwiftShader (medium, 4 subpixel bits)
+  rounds them to another row than lavapipe (plate ROI SSIM 0.62 at scale 1.5;
+  against llvmpipe the same Rust frame gives 0.98). The camera target is moved
+  by 0.18 hex units and the test asserts that no plate vertex is within 0.05 px
+  of a pixel centre.
+
+The window (`src-tauri/src/gpu3d`) is not measured here: it sizes the drawing
+buffer itself and paints the badges itself.
