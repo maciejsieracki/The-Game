@@ -590,8 +590,10 @@ function checkOf(command) {
 // All checks of a workflow: { job, dir, command: { text, argv } }. dir is the repo-relative working
 // directory ('.' by default); steps whose directory is a runner path (${{ ... }}) are skipped.
 // The run-logged.sh wrapper (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231) sits in front of a test command;
-// the command itself is what these checks compare, so the prefix is removed first.
-const LOGGED_PREFIX = /\$\{\{ github\.workspace \}\}\/\.github\/scripts\/run-logged\.sh \S+ /g;
+// the command itself is what these checks compare, so the prefix is removed first. Three spellings occur in the
+// workflows: `${{ github.workspace }}/.github/scripts/run-logged.sh NAME` (linux steps), `bash ../../.github/...`
+// (Windows steps, working-directory rust-port/engine) and `"$rl"` (tools-testy.yml, per-file loop).
+const LOGGED_PREFIX = /(?:(?:bash )?(?:\$\{\{ github\.workspace \}\}|\.\.\/\.\.)\/\.github\/scripts\/run-logged\.sh|"\$rl") \S+ /g;
 function unwrapLogged(text) {
   return text.replace(LOGGED_PREFIX, '');
 }
@@ -704,6 +706,26 @@ test('K2: every cargo, node and actionlint check of a workflow with local gates 
       assert.ok(used.has(difference.wzorzec), `${file}: difference "${difference.wzorzec}" matches no check of this workflow (stale)`);
     }
   }
+});
+
+test('K2 wrapper (review r2, finding 1): the Windows job of rust-engine.yml keeps its 7 checks behind bash ../../run-logged.sh', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-engine.yml'), 'utf8');
+  const windows = workflowChecks(text).filter((c) => c.job === 'windows');
+  assert.deepEqual(windows.map((c) => [c.dir, c.command.text]), [
+    ['rust-port/engine', 'cargo test --locked --test parity_suite'],
+    ['rust-port/engine', 'cargo test --locked --all-targets --no-fail-fast'],
+    ['rust-port/engine', 'cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast'],
+    ['rust-port/engine', 'cargo clippy --locked --all-targets -- -D warnings'],
+    ['rust-port/engine', 'cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings'],
+    ['rust-port/engine', 'cargo bench --locked --bench engine_modules --no-run'],
+    ['rust-port/engine', 'cargo test --locked --release --bench engine_modules -- --nocapture'],
+  ]);
+});
+
+test('K2 wrapper (review r2, finding 2): the per-file loop of tools-testy.yml keeps its node --test check behind "$rl"', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'tools-testy.yml'), 'utf8');
+  const commands = workflowChecks(text).filter((c) => c.job === 'tools-testy').map((c) => c.command.text);
+  assert.ok(commands.some((t) => t.startsWith('node --test "$file"')), `tools-testy checks: ${commands.join(' | ')}`);
 });
 
 test('summary: CI-only and long parts are never reported as green (K5)', () => {
