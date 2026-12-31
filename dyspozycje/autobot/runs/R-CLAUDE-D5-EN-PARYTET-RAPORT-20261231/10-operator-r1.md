@@ -4,7 +4,7 @@ STATUS: PASS
 DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-EN-PARYTET-RAPORT-20261231
 GOAL: Poz. 177: potwierdzić, że 362 klucze tylko-en w data.ftl mają opisany wyjątek i że test go pilnuje (K1), mutacja nowego klucza tylko-en poza wyjątkiem i nowego klucza tylko-pl czerwieni test (K2), testy tools/*.test.mjs i i18n zielone (K3).
-ZMIANY/COMMIT: allowlista: `src-tauri/frontend-v2/tools/i18n-parity.test.mjs` (+4 testy mutacyjne, bez zmiany logiki produkcyjnej K1–K4). Commit: SHA w sekcji końcowej raportu (gałąź claude-wip/d5-enpar, worktree wt-enpar). Brak zmian w locales/, gra/, src/ ani Rust.
+ZMIANY/COMMIT: allowlista: `src-tauri/frontend-v2/tools/i18n-parity.test.mjs` (+4 testy mutacyjne, bez zmiany logiki produkcyjnej K1–K4). Commit: 0a3f31ed0705a4b77ecdd9a240553b203e8e5de9 (gałąź claude-wip/d5-enpar, worktree wt-enpar). Brak zmian w locales/, gra/, src/ ani Rust.
 TESTY:
 - Pomiar stanu wyjściowego (PRZED, worktree 7a09713d33): `node --test tools/i18n-parity.test.mjs` → 9/9 zielone; real 1,41 s, user 2,40 s.
 - Fakty o danych (locales/ w korzeniu repo): en/data.ftl = 362 wpisów (393 linie); klucze en-only = 362; wszystkie 362 w data.ftl; en-only poza data.ftl = 0; pl-only = 0; pl/data.ftl nie istnieje; duplikatów w data.ftl = 0.
