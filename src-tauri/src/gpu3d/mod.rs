@@ -65,6 +65,9 @@ mod resize_leak_tests;
 pub mod runtime;
 pub mod scene;
 pub mod siege_end;
+#[cfg(test)]
+mod siege_label_tests;
+pub mod siege_labels;
 pub mod siege_lead;
 #[cfg(test)]
 mod siege_tests;
@@ -421,6 +424,7 @@ fn create_and_spawn<R: Runtime>(
         }
     };
     let app = window.app_handle().clone();
+    siege_labels::set_language(stored_language(&app).as_deref());
     let (renew_app, failed_app) = (app.clone(), app.clone());
     let label = if window.label() == WINDOW_LABEL {
         WINDOW_LABEL
@@ -487,6 +491,7 @@ pub fn guarded_commands<R: Runtime>(
         let known = next(invoke);
         if let Some(app) = app {
             let chosen = stored_language(&app);
+            siege_labels::set_language(chosen.as_deref());
             panel_window::set_language(&app, chosen.clone());
             set_map_window_language(&app, chosen.as_deref());
         }
@@ -495,10 +500,12 @@ pub fn guarded_commands<R: Runtime>(
 }
 
 /// The frontend reported the language of the system (`settings::set_system_language`).
-/// Without a stored choice the open 3D window takes it; with a choice nothing changes.
+/// Without a stored choice the open 3D window and the siege labels take it; with a
+/// choice nothing changes.
 pub fn system_language_changed<R: Runtime>(app: &AppHandle<R>) {
     let chosen = stored_language(app);
     if chosen.is_none() {
+        siege_labels::set_language(None);
         set_map_window_language(app, None);
         panel_window::set_language(app, None);
     }
