@@ -1,0 +1,4 @@
+wariant	nazwa_testu	wall_s	user_s	sys_s	rc	passed
+base	p6_d4_start_city_names::vectors_cover_overlapping_name_pools	0.006	0.007	0.000	rc=0	passed=True
+base	p6_d4_start_city_names::cluster_plan_names_match_web	37.841	37.793	0.016	rc=0	passed=True
+base	p6_d4_start_city_names::session_start_city_names_match_web	78.905	78.448	0.084	rc=0	passed=True

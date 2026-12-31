@@ -23,7 +23,7 @@ BLOKADY:
 2. Nie zmierzono innych wariantów profilu dozwolonych allowlistą (inny opt-level, codegen-units, lto dla profilu testowego). Nie wiadomo, czy któryś skraca czas.
 3. Brak user dla przebiegów zbiorczych (wyjście `time` nie zostało zapisane) i brak user dla kandydata PO. Sumy user w tym raporcie pochodzą z pomiarów per przypadek.
 4. p6_d4_gen_progress.rs (zawiera kontrolę hashy złotych map) nie został zmierzony; wykluczenie wymaga decyzji właściciela, czy wchodzi w zakres poz. 156.
-5. Dalsze kroki wymagają decyzji właściciela: czy badać pozostałe warianty profilu (koszt: rebuild ok. 4 min i 3 przebiegi suite_slow na 4 wspólnych rdzeniach), czy zmienić zakres lub próg testów. Ta decyzja nie jest rozstrzygana przez web.
+5. Dalsze kroki wymagają decyzji właściciela: czy badać pozostałe warianty profilu (koszt: rebuild ok. 4 min i 3 przebiegi suite_slow na 4 wspólnych rdzeniach), czy zmienić zakres lub próg testów. Ta decyzja nie jest rozstrzygana przez web. ADNOTACJA (runda 3): ta pozycja BLOKADY 5 oraz NASTĘPNY KROK poniżej (eskalacja do właściciela) są ZASTĄPIONE przez 16-obrona-r2.md: wszystkie warianty profilu z allowlisty (V2-V5) zostały zmierzone, eskalacja nie jest potrzebna.
 RUNDY: 2/10 (poprawka Final Control z rundy 1, ten sam ID i gałąź)
-NASTĘPNY KROK: Evaluator weryfikuje korekty punktów 1-6 w tym raporcie (zwłaszcza sumy user 199,45 s i zakres p6_d4_gen_progress.rs); następnie Final Control. Decyzja właściciela: pozostałe warianty profilu i zakres poz. 156.
+NASTĘPNY KROK: Evaluator weryfikuje korekty punktów 1-6 w tym raporcie (zwłaszcza sumy user 199,45 s i zakres p6_d4_gen_progress.rs); następnie Final Control. Decyzja właściciela: pozostałe warianty profilu i zakres poz. 156. ADNOTACJA (runda 3): powyższy NASTĘPNY KROK jest ZASTĄPIONY przez 16-obrona-r2.md i 18-operator-r3.md; warianty profilu zmierzone, zakres poz. 156 rozstrzygnięty (start-city dopisany do K1).
 DEPLOY/PUSH: NIE WYKONANO

@@ -1,0 +1,41 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-ZLOTE-MAPY-CI-20261231
+GOAL: Poz. 156: skrócić czas testów złotych map w CI silnika bez #[ignore], bez usuwania przypadków i bez zmiany zachowania silnika; pomiar przed/po (wall i CPU user). Jeśli nie da się bez osłabienia: raport z liczbami.
+ZMIANY/COMMIT: Brak zmian w kodzie silnika, testach i Cargo.toml (rust-port/ bez zmian względem ad37b028e5; gra/ nietknięte). Zmiany tej rundy wyłącznie w katalogu runu:
+  - 16-obrona-r2.md: poprawiona liczba testów rundy 2 (35, nie 34; 6 + 19 + 5 + 5 = 35, zgodnie z 16c-pomiar-r2.tsv); dopisana korekta K1 o trzech testach p6_d4_start_city_names; doprecyzowany rozrzut ±25-30 % jako HIPOTEZA (jeden przebieg na wariant, nie zmierzony rozrzut); korekta numerów linii pozostaje (13-14 = #![allow(dead_code)], wektory 35-37, golden 38-39 w p6_d4_gen_progress.rs).
+  - 14-operator-r2.md: adnotacja, że BLOKADA 5 i NASTĘPNY KROK (eskalacja do właściciela) są zastąpione przez 16-obrona-r2.md; wszystkie warianty profilu z allowlisty zostały zmierzone.
+  - 16d-pomiar-start-city-r3.tsv (nowy): pomiar PRZED trzech testów p6_d4_start_city_names.
+  - 18-operator-r3.md (nowy): ten raport.
+  Nieśledzone 11-evaluator-r1.md i 13-final-control-r1.md nie wchodzą do commita (git add konkretnych plików, bez git add -A).
+  Commit: patrz pole commit w odpowiedzi strukturalnej.
+TESTY:
+- Punkt 1 FC r2 (p6_d4_start_city_names, suite_slow, tests/suites/slow.rs:15-16): zbadane w pliku. `generated_map` (linie 99-106) wywołuje `generate()`; wywołania w liniach 199 (`cluster_plan_names_match_web`) i 274 (`session_start_city_names_match_web`). Trzeci test `vectors_cover_overlapping_name_pools` (linie 181-192) nie generuje mapy, to kontrola wektorów `web-start-city-names.json`, a nie zestaw złoty. Pomiar PRZED wykonany w tej rundzie na HEAD 8442250a15 (rust-port identyczny z ad37b028e5): binarka `suite_slow` zbudowana w prywatnym CARGO_TARGET_DIR (CARGO_INCREMENTAL=0, CARGO_PROFILE_DEV_DEBUG=0, CARGO_PROFILE_TEST_DEBUG=0, toolchain 1.100.1, `--locked`, 3m 44s), uruchomienie `--exact --test-threads=1`, czas wall/user/sys z bash `time`, jeden przebieg na test:
+  | test | wall s | user s | sys s | rc | passed |
+  |---|---|---|---|---|---|
+  | vectors_cover_overlapping_name_pools (kontrola, bez generacji) | 0,006 | 0,007 | 0,000 | 0 | tak |
+  | cluster_plan_names_match_web (generuje mapy) | 37,841 | 37,793 | 0,016 | 0 | tak |
+  | session_start_city_names_match_web (generuje mapy) | 78,905 | 78,448 | 0,084 | 0 | tak |
+  Dane: dyspozycje/autobot/runs/R-CLAUDE-D5-ZLOTE-MAPY-CI-20261231/16d-pomiar-start-city-r3.tsv. Wyniki są zgodne z pomiarem FC na 8442250 (wall 79,6 s i 40,3 s) w granicach rozrzutu obciążenia (load ok. 5 na 4 rdzeniach).
+  Pomiar PO dla tych trzech testów nie został wykonany: kandydat profilu nie wszedł do commita, więc nie ma zmiany do zmierzenia (zgodnie z FC r2, pkt 1: „z pomiarem PRZED”).
+- Liczby po korekcie (wyłącznie PRZED, base):
+  - zmierzono 38 testów (35 z rundy 2 + 3 start-city); generujących mapy 34 (15 golden suite_g01/g06/slow + 17 gen_progress + 2 start-city); kontrole bez generacji 4 (golden vectors, gen_progress vectors, gen_progress rounding, start-city vectors);
+  - suma PRZED 38 testów: wall 439,19 s / user 429,18 s;
+  - suma PRZED 34 testów generujących mapy: wall 439,17 s / user 429,17 s;
+  - suma PRZED 35 testów z rundy 2 (bez start-city): wall 322,43 s / user 312,93 s (zgodnie z 16c-pomiar-r2.tsv, suma przeliczona skryptem awk).
+- Punkt 2 FC r2 (liczba 34 vs 35): poprawione w 16-obrona-r2.md (tabela, zakres wniosku, akapit PO, korekta w rundzie 3). Tabela i 16c-pomiar-r2.tsv: 35 wierszy base i 35 cand.
+- Punkt 3 FC r2 (V2-V5 w 14-operator-r2.md): dopisana adnotacja przy BLOKADZIE 5 i NASTĘPNYM KROKU, że są zastąpione przez 16-obrona-r2.md (warianty V2-V5 zmierzone, eskalacja niepotrzebna).
+- Punkt 4 FC r2 (rozrzut ±25-30 %): w 16-obrona-r2.md oznaczone jako HIPOTEZA z jednego przebiegu każdego wariantu, nie zmierzony rozrzut. Zawężenie wniosku do zmierzonego kandydata utrzymane.
+- Punkty 5 i 6 FC r2 (PO user kandydata, nazwy linii): bez zmian, zgodnie z FC r2.
+- K1: spełnione dla 38 testów (PRZED wall/user w tabelach powyżej i w 16c/16d). Kontrole bez generacji są nazwane wprost.
+- K2: nie dotyczy, bo nie zmieniono kodu testów ani asercji (rust-port bez zmian od ad37b028e5); mutacja nie była potrzebna.
+- K3 (bramki z FC r2, potwierdzone na 8442250; w tej rundzie zmieniono wyłącznie dokumentację): cargo +1.100.1 clippy --locked --all-targets -- -D warnings exit 0; cargo +1.100.1 test --locked --test suite_guard 36 passed; cargo +1.100.1 fmt --all -- --check exit 0; python3 tests/suites/generate.py --check exit 0; git diff --check exit 0 (potwierdzone ponownie w tej rundzie po edycji dokumentów).
+- Prywatny CARGO_TARGET_DIR (.target w worktree) usunięty po pomiarach. Worktree tematu nie usunięto.
+BLOKADY:
+1. Cel skrócenia nie został osiągnięty bez osłabienia testów. Jedyny zmierzony kandydat (civ-engine opt-level = 3 w profilu testowym) dał -7,1 % user dla 15 przypadków map, ale rozrzut pomiaru w tych warunkach (współdzielone 4 rdzenie, jeden przebieg na wariant) jest tego samego rzędu (hipoteza ±25-30 %). Kandydat odrzucony, nie wchodzi do commita. Zgodnie z dispatchem: raport z liczbami.
+2. Pomiar PO dla trzech testów start-city nie został wykonany (brak zmiany do zmierzenia). Pomiar PO dla 35 testów z rundy 2 zrobiono tylko dla kandydata, który został odrzucony.
+3. Rozrzut między przebiegami nie jest zmierzony (tylko hipoteza). Wymaga wielokrotnych przebiegów w czystych warunkach; to zadanie techniczne, nie decyzja właściciela.
+4. Brak decyzji właściciela: DECISION_REQUIRED nie zgłaszam (warianty profilu z allowlisty zmierzone, zakres K1 rozstrzygnięty z uzasadnieniem, próg testów nie jest zmieniany).
+RUNDY: 3/10 (ten sam ID i gałąź claude-wip/d5-zlote; poprawka Final Control r2 pkt 1-6)
+NASTĘPNY KROK: Evaluator r3 weryfikuje: 16d-pomiar-start-city-r3.tsv, sumy 38 testów w 16-obrona-r2.md (korekta rundy 3), adnotacje w 14-operator-r2.md, brak zmian w rust-port i Cargo.toml. Następnie Final Control r3.
+DEPLOY/PUSH: NIE WYKONANO

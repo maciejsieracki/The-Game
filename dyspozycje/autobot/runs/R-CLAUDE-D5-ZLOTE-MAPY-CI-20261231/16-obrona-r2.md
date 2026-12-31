@@ -21,14 +21,17 @@ TESTY:
   | suite_g01 p6_d4_golden_maps (76x52 + kontrola) | 6 | 5,31 | 4,93 | 4,59 | 4,57 | -7,3 % |
   | suite_g05 p6_d4_gen_progress (19) | 19 | 133,05 | 130,52 | 127,28 | 121,06 | -7,2 % |
   | razem 15 przypadków map (slow+g06+g01 bez kontroli) | 15 | 189,38 | 182,42 | 170,74 | 169,48 | -7,1 % |
-  | razem 34 testy zmierzone | 34 | 322,43 | 312,94 | 298,02 | 290,54 | -7,2 % |
+  | razem 35 testów zmierzonych w rundzie 2 (poprawiona liczba: 6 + 19 + 5 + 5 = 35, zgodnie z 16c-pomiar-r2.tsv) | 35 | 322,43 | 312,93 | 298,02 | 290,55 | -7,2 % |
   Sumy są sumami pojedynczych przebiegów testów (nie zbiorczego przebiegu binarki). Wartości PRZED z poprzedniej rundy (10c-pomiar-przypadki-PRZED-r2.txt, np. 168x120 seed_17 71,80 s wall) różnią się od tej sesji (59,80 s) o dziesiątki procent: to ten sam efekt obciążenia rdzeni, który opisuje pkt „Warianty profilu” niżej.
 
-- Zakres wniosku (zarzut 1): wniosek o czasach dotyczy wyłącznie 34 testów z tabeli; nie rozciągam go na inne testy suite_g01/g05/g06/slow.
+- Zakres wniosku (zarzut 1): wniosek o czasach dotyczy wyłącznie 35 testów z tabeli rundy 2 oraz 3 testów p6_d4_start_city_names (korekta rundy 3, niżej); nie rozciągam go na inne testy suite_g01/g05/g06/slow.
+
+- Korekta rundy 3 (Final Control r2, pkt 1-2): K1 obejmuje także `tests/p6_d4_start_city_names.rs` (suite_slow, `tests/suites/slow.rs:15-16`). Dwa testy generują mapy przez `generated_map` (linie 99-106; wywołania w liniach 199 i 274): `cluster_plan_names_match_web` (PRZED: wall 37,841 s / user 37,793 s) oraz `session_start_city_names_match_web` (PRZED: wall 78,905 s / user 78,448 s). Trzeci, `vectors_cover_overlapping_name_pools` (linie 181-192), nie generuje mapy: wall 0,006 s / user 0,007 s; to kontrola wektorów `web-start-city-names.json`, a nie zestaw złoty. Pomiar PRZED wykonano w rundzie 3 na HEAD 8442250a15 (`rust-port` identyczny z ad37b028e5), w tych samych warunkach (4 rdzenie współdzielone, load ok. 5), jeden przebieg na test, `--exact`, `--test-threads=1`; dane: `16d-pomiar-start-city-r3.tsv`. Pomiaru PO nie wykonano: kandydat profilu nie wszedł do commita, więc nie ma zmiany do zmierzenia.
+- Liczby po korekcie rundy 3 (wyłącznie PRZED, base): zmierzono 38 testów (35 z rundy 2 + 3). Generujących mapy: 34 (15 golden + 17 gen_progress + 2 start-city). Kontrole bez generacji: 4 (golden vectors, gen_progress vectors, gen_progress rounding, start-city vectors). Sumy PRZED dla 38 testów: wall 439,19 s / user 429,18 s; dla 34 generujących: wall 439,17 s / user 429,17 s.
 
 - K2: nie dotyczy, bo nie zmieniono kodu testów ani asercji (git diff --stat ad37b028e5 HEAD -- rust-port: pusty). Mutacja oczekiwanej wartości nie była potrzebna.
 
-- PO user dla kandydata (zarzut 3, PRZYJMUJĘ): kandydat zmierzony PO (wiersze `cand`) dla tych samych 34 testów, z user i wall. Wynik: user -7,1 % dla 15 przypadków map, -7,2 % dla 34 testów. Kandydat nie zostaje przyjęty: patrz pkt 2 (rozrzut pomiaru jest tego samego rzędu, co zysk) i BLOKADY.
+- PO user dla kandydata (zarzut 3, PRZYJMUJĘ): kandydat zmierzony PO (wiersze `cand`) dla tych samych 35 testów, z user i wall. Wynik: user -7,1 % dla 15 przypadków map, -7,2 % dla 35 testów. Kandydat nie zostaje przyjęty: patrz pkt 2 (rozrzut pomiaru jest tego samego rzędu, co zysk) i BLOKADY. Korekta liczby: w rundzie 2 dla tych testów zmierzono 35 testów (nie 34), wynik -7,2 % user dotyczy 35 testów.
 
 - Warianty profilu (zarzut 2, PRZYJMUJĘ): zmierzone zamiast eskalacji właścicielowi. Pomiar na suite_slow (5 przypadków 168x120) i suite_g06 (5 przypadków 108x74), te same warunki co PRE/PO; suite_g01 pominięto (ok. 5 s, poniżej 3 % czasu; kandydat i baza mają go w tabeli). Definicje (Cargo.toml, tylko sekcja profilu testowego, przywracane do HEAD po pomiarze):
   - base: bez zmian (civ-engine opt-level 1 z [profile.dev], deps opt-level 2);
@@ -44,7 +47,7 @@ TESTY:
   - V3: 219,96 / 232,90
   - V4: 172,95 / 173,34
   - V5: 179,36 / 180,11
-  Wniosek: żaden wariant z allowlisty nie daje powtarzalnego skrócenia. Najlepszy wynik (cand) to -7 % user względem bazy. Warianty V2 i V3 są wolniejsze od bazy o ok. 25-30 %, choć V2 (opt-level 2 zamiast 1 dla civ-engine) nie powinien być wolniejszy, a V3 (cgu=1) wolniejszy od cand o ok. 33 %. To wskazuje, że w tych warunkach (współdzielone 4 rdzenie) rozrzut między przebiegami sięga ok. ±25-30 % i zmierzone różnice rzędu kilku procent nie są rozstrzygające. Nie zmierzono w czystych warunkach (bez innych tematów na rdzeniach), bo nie było takiej możliwości w tej rundzie; to ograniczenie zapisuję wprost.
+  Wniosek: żaden wariant z allowlisty nie daje powtarzalnego skrócenia. Najlepszy wynik (cand) to -7 % user względem bazy. Warianty V2 i V3 są wolniejsze od bazy o ok. 25-30 %, choć V2 (opt-level 2 zamiast 1 dla civ-engine) nie powinien być wolniejszy, a V3 (cgu=1) wolniejszy od cand o ok. 33 %. HIPOTEZA (nie zmierzony rozrzut): każdy wariant był mierzony jednym przebiegiem, więc rozrzut „ok. ±25-30 %” nie jest zmierzony; to tylko hipoteza wynikająca z porównania V2 i V3 z bazą (V2 nie powinien być wolniejszy od bazy, co sugeruje szum, ale to nie jest dowód). Przy takiej liczbie przebiegów zmierzone różnice rzędu kilku procent nie są rozstrzygające. Nie zmierzono w czystych warunkach (bez innych tematów na rdzeniach), bo nie było takiej możliwości w tej rundzie; to ograniczenie zapisuję wprost.
 
 - Provenans PRZED (zarzut 4 z poprzedniej rundy, nadal aktualny): base zbudowano w tej rundzie z drzewa, w którym Cargo.toml == HEAD i git diff ad37b028e5 HEAD -- rust-port jest pusty; log: zlote-work/r2/build-base.log (rc=0).
 
