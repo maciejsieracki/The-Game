@@ -32,7 +32,7 @@ ZMIANY/COMMIT: allowlista = katalog runu. Zmienione pliki: `10-operator-r1.md` (
 
 - Brak blokad dostępu do danych CI.
 - Otwarte (nie blokuje tematu): czerwony Tools tests 52967504022 na 2a64399bc3, właściciel nieustalony.
-- Otwarte (nie blokuje tematu): brak Windows clippy/compile dla rust-port/renderer w CI.
+- Otwarte (nie blokuje tematu): brak Windows clippy/compile dla rust-port/renderer w CI. (skorygowane w r3: część „compile” nieaktualna, kompilacja lib civ-renderer na Windows potwierdzona, job 52967503995, linia 1135 logu, patrz `18-operator-r3.md`; treść historyczna zostaje bez zmian.)
 - DO DECYZJI CZŁOWIEKA (nie blokuje tematu): przebieg Windows na 97862d34ee (pozycja 5 raportu 14). Wymaga nowego uruchomienia CI, poza zakresem tego tematu.
 
 ## RUNDY

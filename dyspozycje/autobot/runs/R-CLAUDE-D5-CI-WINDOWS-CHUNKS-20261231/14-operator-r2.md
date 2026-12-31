@@ -49,7 +49,7 @@ ZMIANY/COMMIT: allowlista = katalog runu. Zmienione pliki: `10-operator-r1.md` (
 - rust-port/renderer/Cargo.toml: D5-59 usuwa `[lints.clippy]` i `[lints.rust]` (hunk `@@ -18,21 +18,6 @@`). Brak cfg(windows).
 - Pliki Rust z D5-59 z trafieniem „windows” (SSIM, `order.windows(2)`, nazwy testów), zero `cfg(windows)`.
 - Wniosek: D5-59 nie zmienia żadnego bloku `cfg(windows)`. Zmiana `[lints]` w renderer i src-tauri nie jest warunkowa platformowo.
-- Job Windows „Native Windows parity” kompiluje i clippy-uje `rust-port/engine` (civ-engine, civ-view-model), NIE renderer. Tauri „cargo check on Windows” (job 52967503995) obejmuje renderer: TAK dla kompilacji lib w konfiguracji gpu3d (log: „Checking civ-renderer”, linie 1135 i 1209; linia 1209 w kroku `cargo check --all-targets --features gpu3d`); NIE dla clippy; testy renderer niezweryfikowane.
+- Job Windows „Native Windows parity” kompiluje i clippy-uje `rust-port/engine` (civ-engine, civ-view-model), NIE renderer. Tauri „cargo check on Windows” (job 52967503995) obejmuje renderer: TAK dla kompilacji lib w konfiguracji gpu3d (log: „Checking civ-renderer”, linia 1135 w kroku `cargo check --locked` (konfiguracja domyślna = gpu3d, `src-tauri/Cargo.toml:21,36`); linia 1209 w kroku `cargo check --locked --no-default-features` (wariant bez gpu, `rust-port/client/Cargo.toml:20-24`)); NIE dla clippy; testy renderer niezweryfikowane.
 
 ## TESTY
 
