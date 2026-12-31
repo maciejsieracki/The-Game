@@ -1892,18 +1892,25 @@ meadow around it. On a mountain or a wooded hill a mine or a deposit stands behi
 trees) of its own hex; on some shapes of the solid no pixel of it is left, in the web too, so the
 scenes put them on hexes that show them.
 
-**Ground under a small object** (R-CLAUDE-R3D-D1-CI-MAP-FLAT-20261230). The web draws each hex
-prism with radius `1.008 R` (`render/scene.ts`, Roblox style) and all flat land has one height, so
-two neighbouring hexes share a strip of coplanar top faces, under 2 px wide in these scenes. Which
+**Ground under a small object** (R-CLAUDE-R3D-D1-CI-MAP-FLAT-20261230). The web draws each hex prism
+with radius `1.008 R` (`render/scene.ts`, Roblox style) and all flat land has one height, so two
+neighbouring hexes share a strip of coplanar top faces, under 2 px wide in these scenes. Which
 colour a pixel of that strip gets is depth fighting: it is not the same in SwiftShader and in
 lavapipe, nor in two lavapipe versions. A ROI of a small object holds only 4 to 6 SSIM windows, so
-where the two hexes differ in colour one such pixel in a flat window decides the verdict. The salt
-marker of `map_flat` stood on meadow next to plain: CI (Mesa 26.2.4) drew one pixel of
+where the two hexes differ much in colour one such pixel in a flat window can decide the verdict.
+The salt marker of `map_flat` stood on meadow next to plain: CI (Mesa 26.2.4) drew one pixel of
 `zloze_sol@16,7#1` in meadow where the web and Mesa 25.2.8 draw plain, SSIM 0.8906 against 0.9973.
 The marker now stands on plain, like the four hexes behind and beside it, and none of its ROIs
-reaches a strip of two colours; `farma@15,8`, on the meadow hex in front, now does (SSIM 0.9391 on
-Mesa 25.2.8, 0.9573 on 26.2.4). Put a new small object where its ROI has one ground colour behind
-it.
+touches a strip between meadow and plain; `farma@15,8`, on the meadow hex in front, now does (SSIM
+0.9391 on Mesa 25.2.8, 0.9573 on 26.2.4). Strips between shades of plain remain: the web paints each
+plain hex in one of 5 greens (`ROWNINA_SHADES`, `render/scene.ts`), and `zloze_sol@16,7#0`, `#1`,
+`#2` and `#4` contain such a boundary. Lavapipe does not always match the web there (Mesa 26.2.4
+draws 6 pixels of `#2` unlike both the web and Mesa 25.2.8). The shades meeting here are only about
+6 to 15 luma levels apart, against about 45 to 53 between meadow and plain, and they do not take a
+salt ROI below the 0.90 threshold: with every pixel of those strips drawn in the other shade than
+the web draws (synthetic, on the frames of both Mesa versions), the lowest one is `#4` at 0.935. Put
+a new small object where one terrain type lies behind its ROI. Shades of that type are acceptable,
+but check the margin: some pairs of the five are farther apart than the ones met here.
 
 Which scene judges which key (pin `07d2fbd72`):
 
