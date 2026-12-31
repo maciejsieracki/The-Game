@@ -34,3 +34,9 @@ Operator zgłosił, że 7 miejsc leży w plikach spiętych z pinem. Rozstrzygni�
 - Gdyby któregoś miejsca nie dało się odwrócić regułą bez zmiany oczekiwań: zostawić je i opisać; to nie blokuje reszty.
 - K2: sprawdzić testem, że po zmianie języka miejsca sortujące i formatujące dają nowy wynik przy następnym renderze.
 Numeracja rund: obowiązuje limit 10 (decyzja właściciela w sesji D5).
+
+## DOPISEK działu (po rundzie 2, 2026-12-31) — sprawa techniczna
+- scienceHubSnapshotLogic.ts i perfReport.ts: bez wpisów wyjątków w allow.json. Nakładka ma rozpoznawać osobny, węższy znacznik `// i18n-locale` (tylko odwracanie currentLocale(); znacznik NIE może zawierać ciągu `// i18n-overlay`, więc skan widocznego tekstu nie obejmuje tych plików — tak jak dziś). Test: plik z samym znacznikiem locale nie wpada do skanu, a inna zmiana w pliku nadal czerwieni bramkę pinu. Potem dopisać oba pliki do K1_SITES.
+- Gdy scienceHubSnapshotLogic.ts z importem i18n psuje harness Node run-c4: użyć czystego modułu i18n/locale.
+- perfReport: tylko data; napisy to poz. 132.
+- K2: pomiar testem pomocnika wystarcza (natywnej aplikacji nie uruchamiać); widoki w przeglądarce opisać jako niesprawdzone.
