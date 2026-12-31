@@ -7,8 +7,12 @@
 //!   function as the AI path). The effective variant (`R-MOC-RANKING-ROZJAZD-Q1=B`) is not ported: gap `mocEfektywna`;
 //! * split: a component flagged `military` (web `wojskowy`, that is Army + Recruits) goes to Military, the rest to
 //!   Economic; each sum is rounded like `Math.round` (`floor(x + 0.5)`);
-//! * list: `owners_for_power_ranking` (web `filterOwnersForPowerRanking`, city-states excluded, the player always kept);
-//!   the fog mode (`showAllCivs`) is not in the port state: gap `trybMgly`, the list is complete;
+//! * list: `owners_for_power_ranking` (web `filterOwnersForPowerRanking`, city-states excluded, the player always kept),
+//!   then the fog filter of the production mode (web `fogOn = true`): only the contacts of the seat (web
+//!   `getDiplomaticContacts`, the save read by `read_discovered`) and the player. The dev toggle (`showAllCivs`) is not
+//!   in the port state: gap `trybMgly`;
+//! * owners (web `allPowerOwnerIds`): the player, the city owners and the AI start owners (see `all_owner_ids`);
+//!   the absolute position counts all of them, as web `computeAbsolutePowerRank` does;
 //! * sorted descending by power, ties in owner id order (stable), position from 1;
 //! * absolute position: `compute_absolute_power_rank` (web `computeAbsolutePowerRank`);
 //! * an unknown seat, or a power calculation error for any owner, returns `Err` naming the field; no silent zero.
@@ -22,8 +26,10 @@ use civ_view_model::{
 
 use crate::domain::ai_turn_core::owner_epoch;
 use crate::domain::ai_turn_profile::{compute_absolute_power_rank, owners_for_power_ranking};
+use crate::domain::brake_inputs::all_power_owner_ids;
 use crate::domain::brake_power::{compute_objective_power, PowerComponent};
 use crate::domain::playable::PlayableState;
+use crate::domain::player_war_session::read_discovered;
 use crate::domain::state::p6_6b::display_names::OwnerCityStateOpts;
 use crate::domain::turn_war_inputs::{power_raw_for_owner, production_config};
 use crate::domain::PlayerId;
@@ -62,7 +68,9 @@ pub fn split_power(components: &[PowerComponent]) -> (i64, i64) {
 }
 
 /// Builds the answer from ready samples. `all_owner_ids` is every owner of the session (web `allPowerOwnerIds`);
-/// each of them that passes the ranking filter must have a sample.
+/// each of them that passes the ranking filter must have a sample. `contacts` is the fog filter (web
+/// `filterOwnersForPowerRanking` with `showAllCivs = false`): `Some(set)` lists only the owners in `set` and the
+/// viewer; `None` lists every civilization (web `showAllCivs = true`).
 ///
 /// # Errors
 ///
@@ -71,6 +79,7 @@ pub fn assemble_power_ranking(
     viewer: i64,
     all_owner_ids: &[i64],
     city_state_opts: Option<&OwnerCityStateOpts<'_>>,
+    contacts: Option<&HashSet<i64>>,
     samples: &[OwnerPowerSample],
     components: Vec<PowerComponentDto>,
 ) -> Result<PowerRankingDto, String> {
@@ -79,7 +88,10 @@ pub fn assemble_power_ranking(
             "powerRanking: owner {viewer} is not in the session"
         ));
     }
-    let eligible = owners_for_power_ranking(all_owner_ids, city_state_opts);
+    let eligible: Vec<i64> = owners_for_power_ranking(all_owner_ids, city_state_opts)
+        .into_iter()
+        .filter(|oid| contacts.is_none_or(|seen| *oid == viewer || seen.contains(oid)))
+        .collect();
     let mut rows: Vec<OwnerPowerSample> = Vec::with_capacity(eligible.len());
     for oid in &eligible {
         let sample = samples
@@ -138,19 +150,27 @@ pub fn assemble_power_ranking(
     })
 }
 
-/// Ids of all owners of the session: players and city owners, ascending, without duplicates (as `objective_power_by_owner`).
-fn all_owner_ids(state: &PlayableState) -> Vec<i64> {
-    let mut ids: Vec<i64> = state
+/// Ids of all owners of the session, as web `allPowerOwnerIds` (`main.ts:19124`): the player (web `0`), the city owners
+/// and the AI start owners (web `aiStartHexes`; here the non-human players, the same mapping as the war pipeline's
+/// `all_power_owner_ids`). Ascending, without duplicates. The port numbers players from 1, so the literal `0` of the
+/// shared helper is dropped and the viewer takes its place.
+fn all_owner_ids(state: &PlayableState, viewer: i64) -> Vec<i64> {
+    let city_owners: Vec<i64> = state
+        .cities
+        .iter()
+        .map(|c| i64::try_from(c.owner_id.get()).unwrap_or(i64::MAX))
+        .collect();
+    let ai_starts: Vec<i64> = state
         .players
         .iter()
+        .filter(|p| !p.is_human)
         .map(|p| i64::try_from(p.id.get()).unwrap_or(i64::MAX))
-        .chain(
-            state
-                .cities
-                .iter()
-                .map(|c| i64::try_from(c.owner_id.get()).unwrap_or(i64::MAX)),
-        )
         .collect();
+    let mut ids: Vec<i64> = all_power_owner_ids(&city_owners, &ai_starts)
+        .into_iter()
+        .filter(|&id| id != 0)
+        .collect();
+    ids.push(viewer);
     ids.sort_unstable();
     ids.dedup();
     ids
@@ -166,9 +186,20 @@ pub fn power_ranking_dto(
     viewer: PlayerId,
 ) -> Result<PowerRankingDto, String> {
     let config = production_config(state).map_err(|e| format!("powerRanking: {e:?}"))?;
-    let all = all_owner_ids(state);
+    if !state.players.iter().any(|p| p.id.get() == viewer.get()) {
+        return Err(format!(
+            "powerRanking: owner {} is not in the session",
+            viewer.get()
+        ));
+    }
     let viewer_id = i64::try_from(viewer.get())
         .map_err(|_| "powerRanking: viewer id out of range".to_owned())?;
+    let all = all_owner_ids(state, viewer_id);
+    // Fog filter of the production mode (web `fogOn = true`): the seat's contacts (web `getDiplomaticContacts`).
+    let contacts: HashSet<i64> = read_discovered(&state.war.opaque, viewer_id)
+        .map_err(|e| format!("powerRanking: contacts of seat {viewer_id}: {e}"))?
+        .into_iter()
+        .collect();
     let (simplified, typ_copy): (HashSet<i64>, HashSet<i64>) =
         state.start_plan.as_ref().map_or_else(
             || (HashSet::new(), HashSet::new()),
@@ -230,7 +261,14 @@ pub fn power_ranking_dto(
                 .map(|l| l.label.clone()),
         });
     }
-    assemble_power_ranking(viewer_id, &all, Some(&opts), &samples, viewer_components)
+    assemble_power_ranking(
+        viewer_id,
+        &all,
+        Some(&opts),
+        Some(&contacts),
+        &samples,
+        viewer_components,
+    )
 }
 
 #[cfg(test)]
@@ -255,7 +293,7 @@ mod tests {
     fn ranking_is_sorted_descending_and_numbered_from_one() {
         let all = [0, 1, 2];
         let samples = [sample(0, 50, 10), sample(1, 90, 30), sample(2, 70, 20)];
-        let dto = assemble_power_ranking(0, &all, None, &samples, no_components()).unwrap();
+        let dto = assemble_power_ranking(0, &all, None, None, &samples, no_components()).unwrap();
         let order: Vec<u64> = dto.ranking.iter().map(|r| r.owner_id).collect();
         assert_eq!(order, vec![1, 2, 0]);
         let ranks: Vec<u32> = dto.ranking.iter().map(|r| r.rank).collect();
@@ -279,7 +317,7 @@ mod tests {
             sample(2, 60, 0),
             sample(3, 40, 0),
         ];
-        let dto = assemble_power_ranking(0, &all, None, &samples, no_components()).unwrap();
+        let dto = assemble_power_ranking(0, &all, None, None, &samples, no_components()).unwrap();
         let order: Vec<u64> = dto.ranking.iter().map(|r| r.owner_id).collect();
         assert_eq!(order, vec![1, 2, 0, 3]);
     }
@@ -295,7 +333,8 @@ mod tests {
         };
         let all = [0, 1, 2];
         let samples = [sample(0, 50, 0), sample(1, 40, 0), sample(2, 999, 0)];
-        let dto = assemble_power_ranking(0, &all, Some(&opts), &samples, no_components()).unwrap();
+        let dto =
+            assemble_power_ranking(0, &all, Some(&opts), None, &samples, no_components()).unwrap();
         assert!(dto.ranking.iter().all(|r| r.owner_id != 2));
         assert_eq!(
             dto.absolute_rank,
@@ -307,7 +346,7 @@ mod tests {
     fn absolute_rank_counts_only_stronger_civilizations() {
         let all = [0, 1, 2];
         let samples = [sample(0, 50, 0), sample(1, 80, 0), sample(2, 30, 0)];
-        let dto = assemble_power_ranking(0, &all, None, &samples, no_components()).unwrap();
+        let dto = assemble_power_ranking(0, &all, None, None, &samples, no_components()).unwrap();
         assert_eq!(
             dto.absolute_rank,
             Some(AbsoluteRankDto { rank: 2, total: 3 })
@@ -318,14 +357,14 @@ mod tests {
     fn unknown_viewer_is_an_error_not_a_zero() {
         let all = [0, 1];
         let samples = [sample(0, 50, 0), sample(1, 40, 0)];
-        assert!(assemble_power_ranking(7, &all, None, &samples, no_components()).is_err());
+        assert!(assemble_power_ranking(7, &all, None, None, &samples, no_components()).is_err());
     }
 
     #[test]
     fn missing_sample_for_ranked_owner_is_an_error() {
         let all = [0, 1];
         let samples = [sample(0, 50, 0)];
-        assert!(assemble_power_ranking(0, &all, None, &samples, no_components()).is_err());
+        assert!(assemble_power_ranking(0, &all, None, None, &samples, no_components()).is_err());
     }
 
     #[test]
@@ -347,10 +386,31 @@ mod tests {
     }
 
     #[test]
+    fn fog_lists_only_contacts_and_the_player_but_absolute_counts_all() {
+        let all = [0, 1, 2, 3];
+        let samples = [
+            sample(0, 50, 0),
+            sample(1, 90, 0),
+            sample(2, 40, 0),
+            sample(3, 20, 0),
+        ];
+        let contacts: HashSet<i64> = [2].into_iter().collect();
+        let dto = assemble_power_ranking(0, &all, None, Some(&contacts), &samples, no_components())
+            .unwrap();
+        let order: Vec<u64> = dto.ranking.iter().map(|r| r.owner_id).collect();
+        assert_eq!(order, vec![0, 2]);
+        // Web computeAbsolutePowerRank ignores the fog: the position is counted among all four.
+        assert_eq!(
+            dto.absolute_rank,
+            Some(AbsoluteRankDto { rank: 2, total: 4 })
+        );
+    }
+
+    #[test]
     fn gaps_are_the_known_list_in_order() {
         let all = [0];
         let samples = [sample(0, 50, 0)];
-        let dto = assemble_power_ranking(0, &all, None, &samples, no_components()).unwrap();
+        let dto = assemble_power_ranking(0, &all, None, None, &samples, no_components()).unwrap();
         assert_eq!(
             dto.gaps.iter().map(String::as_str).collect::<Vec<_>>(),
             KNOWN_POWER_RANKING_GAPS.to_vec()

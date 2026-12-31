@@ -13,8 +13,9 @@ use serde::{Deserialize, Serialize};
 /// the nominal power (`power_raw_for_owner`, the same as the AI path); the difference comes from effective army, which
 /// the port does not compute.
 pub const GAP_MOC_EFEKTYWNA: &str = "mocEfektywna";
-/// Gap: fog-of-war mode (web `filterOwnersForPowerRanking(…, { showAllCivs: !fogOn })`). The port state carries no
-/// `fogOn`, so the ranking list is complete (all civilizations except city-states) without the contact filter.
+/// Gap: fog-of-war toggle (web `filterOwnersForPowerRanking(…, { showAllCivs: !fogOn })`, dev key F). The port state
+/// carries no `fogOn`: the answer is the production mode (`fogOn = true`), so the list holds the seat's contacts and the
+/// player only; the dev mode that lists every civilization is not ported.
 pub const GAP_TRYB_MGLY: &str = "trybMgly";
 /// Gap: civilization credibility (web `wiarygodnosc`, `getWiarygodnosc`). The port does not expose it in this DTO.
 pub const GAP_WIARYGODNOSC: &str = "wiarygodnosc";
@@ -103,7 +104,8 @@ pub struct PowerRankingDto {
     pub components: Vec<PowerComponentDto>,
     /// Country ranking: sorted descending by `power`, ties in owner id order, numbered from 1.
     pub ranking: Vec<PowerRankingRowDto>,
-    /// Absolute position of the player (web `absoluteRank`); omitted when the player is not in the ranking.
+    /// Absolute position of the player (web `absoluteRank`). The engine always fills it (the player is always an owner
+    /// of the session); the field is optional so that the JSON may omit it, and the validator checks it when present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub absolute_rank: Option<AbsoluteRankDto>,
     /// Gaps of this answer: exactly [`KNOWN_POWER_RANKING_GAPS`], in this order.
