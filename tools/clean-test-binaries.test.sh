@@ -101,11 +101,11 @@ stop_lock() {
   fi
   LOCK_PID=""
 }
-# Procesy builda cargo (build-script-build, rustc dla build.rs) maja w cmdline katalog
+# Procesy builda cargo (build-script-build albo build_script_build, rustc dla build.rs) maja w cmdline katalog
 # target albo katalog zrodel testowego crate. Po SIGKILL samego cargo (nie moze juz
 # zaspawnowac kolejnych procesow) osierocone potomki (PID 1) zabijamy wzorcem sciezki
 # z CARGO_PATS. Zwraca 1, gdy po 5 s zostal zywy proces pasujacy do wzorca.
-# Potomkowie (rekurencyjnie) PID-a: build-script-build leży pod cargo niezaleznie od
+# Potomkowie (rekurencyjnie) PID-a: build-script-build (lub build_script_build) leży pod cargo niezaleznie od
 # tego, czy build-dir jest w target (domyslnie), czy osobno (CARGO_BUILD_BUILD_DIR /
 # build.build-dir w konfiguracji runnera). Wzorzec sciezki nie zalezy od layoutu.
 descendants() {
@@ -115,11 +115,14 @@ descendants() {
     descendants "$c"
   done
 }
-# 0, gdy pod cargo (CARGO_PID) zyje proces build-script-build.
+# 0, gdy pod cargo (CARGO_PID) zyje proces build-script-build. Nazwa zalezy od toolchainu:
+# cargo bywa z myslnikami (build-script-build), bywa z podkreslnikami (build_script_build).
+# Oba warianty sa dopasowywane. 2>/dev/null przed "<" (bez tego bash wypisuje
+# "No such file" przy procesie, ktory zdazyl zniknac).
 build_script_alive() {
   local p
   for p in $(descendants "$CARGO_PID"); do
-    if tr '\0' ' ' <"/proc/$p/cmdline" 2>/dev/null | grep -q 'build-script-build'; then
+    if 2>/dev/null tr '\0' ' ' <"/proc/$p/cmdline" | grep -Eq 'build[-_]script[-_]build'; then
       return 0
     fi
   done
@@ -440,7 +443,7 @@ if command -v cargo >/dev/null 2>&1; then
       diag_cargo_tree | sed 's/^/  diag    /'
       echo "  diag  katalogi build: ${CARGO_BUILD_BUILD_DIR:-<domyslnie w target>}; \$ROOT/debug/build: $(find "$ROOT/debug/build" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l) wpisow"
     fi
-    check "prawdziwy cargo build: proces build-script-build wystartowal" [ "$bs" -eq 1 ]
+    check "prawdziwy cargo build: proces build-script (build-script-build albo build_script_build) wystartowal" [ "$bs" -eq 1 ]
     run bash "$SCRIPT" --delete "$ROOT"
     check "prawdziwy cargo build w toku: --delete kod 2" [ "$RC" -eq 2 ]
     check "prawdziwy cargo build w toku: komunikat KOMPILACJA W TOKU" grep -q 'KOMPILACJA W TOKU' "$OUTF"

@@ -21,8 +21,11 @@ export const FORBIDDEN_RUNTIMES = new Set(['node12', 'node16', 'node20']);
 
 const RAW = 'https://raw.githubusercontent.com';
 
-// Evidence: runs.using from each tag's action.yml, read on 2026-12-31.
+// Evidence: runs.using from each action.yml at the pinned commit (fetched on 2026-12-31, see `source`).
+// Keys are the pinned refs as written in the workflows (full commit SHA, see workflows-sha-pin.mjs).
 export const ACTION_RUNTIMES = {
+  // Tag refs: kept as runtime reference for the known-bad and known-good versions. Workflows no longer
+  // use them (they must be SHA-pinned, see workflows-sha-pin.mjs); the guard still reads them correctly.
   'actions/cache@v4': { runs_using: 'node20', source: `${RAW}/actions/cache/v4/action.yml` },
   'actions/cache@v5': { runs_using: 'node24', source: `${RAW}/actions/cache/v5/action.yml` },
   'actions/checkout@v5': { runs_using: 'node24', source: `${RAW}/actions/checkout/v5/action.yml` },
@@ -31,6 +34,12 @@ export const ACTION_RUNTIMES = {
   'actions/upload-artifact@v6': { runs_using: 'node24', source: `${RAW}/actions/upload-artifact/v6/action.yml` },
   'dtolnay/rust-toolchain@1.88.0': { runs_using: 'composite', source: `${RAW}/dtolnay/rust-toolchain/1.88.0/action.yml` },
   'dtolnay/rust-toolchain@1.100.1': { runs_using: 'composite', source: `${RAW}/dtolnay/rust-toolchain/1.100.1/action.yml` },
+  'actions/cache@caa296126883cff596d87d8935842f9db880ef25': { runs_using: 'node24', source: `${RAW}/actions/cache/caa296126883cff596d87d8935842f9db880ef25/action.yml` },
+  'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09': { runs_using: 'node24', source: `${RAW}/actions/checkout/fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09/action.yml` },
+  'actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444': { runs_using: 'node24', source: `${RAW}/actions/setup-node/a0853c24544627f65ddf259abe73b1d18a591444/action.yml` },
+  'actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f': { runs_using: 'node24', source: `${RAW}/actions/upload-artifact/b7c566a772e6b6bfb58ed0dc250532a479d7789f/action.yml` },
+  'dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b': { runs_using: 'composite', source: `${RAW}/dtolnay/rust-toolchain/be52e43a62bf64eb2a436df752ae83cd2f34e88b/action.yml` },
+  'dtolnay/rust-toolchain@b0370f15e7a32973a9170f1a645263f87c5f1d19': { runs_using: 'composite', source: `${RAW}/dtolnay/rust-toolchain/b0370f15e7a32973a9170f1a645263f87c5f1d19/action.yml` },
 };
 
 // Returns [{ line, ref }] for every non-comment `uses:` line in a workflow text.
