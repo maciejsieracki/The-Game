@@ -147,6 +147,10 @@ jobs:
       # Requirements of the runner: bash, flock and setpriv (util-linux), passwordless sudo (the test runs as root),
       # cargo for T10d (ubuntu-latest has it; without cargo T10d is a SKIP and the step fails).
       # -E keeps CARGO_HOME and RUSTUP_HOME; env sets PATH after sudo's secure_path, so the runner's cargo is found.
+      # Time of this step (measured 2026-12-31 in the sandbox, as root, not on a GitHub runner, machine load 5.5 on 4 cores):
+      # 23.5 s, 24.0 s and 16.3 s wall, 85 ok, 0 FAIL, 0 SKIP each time. The T10d cargo build is a crate with no
+      # dependencies and no registry access (--offline), so a cold cargo cache adds little. The job timeout (5 min)
+      # covers this step plus the step above (20-45 s); the measured total is far below it.
       - name: Test clean-test-binaries.sh (as root; a SKIP fails the step)
         shell: bash
         run: |
