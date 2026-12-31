@@ -45,6 +45,7 @@ session-map-missing = Odpowiedź nie zawierała rozmiaru mapy.
 session-unsupported-missing = Brak listy nieobsługiwanych funkcji w odpowiedzi silnika.
 session-notice-founded = Miasto założone.
 session-notice-loaded = Gra wczytana.
+session-unplaced-civs = Cywilizacje, które nie zmieściły się na mapie: { $count }.
 session-render-info = Odebrano mapę { $width } × { $height } i pierwszą ramkę tury { $turn } (sesja { $generation }).
 session-map-preview = Mapa poniżej jest zbudowana z danych podglądu mapy. To podgląd SVG, nie obraz natywnej sceny 3D.
 session-map-error = Nie można narysować mapy: { $message }
