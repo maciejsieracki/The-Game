@@ -1,3 +1,12 @@
+## ROBOCZA 60982424 -- 2026-12-31 -- FALA 1046: nowe modele 3D jednostek epoki brązu G4, G8, G9 (testowa)
+
+- Zakres: `R-WEB-GRAFIKA-BRAZ-20261230` (G4, G8, G9 i scalenie INT1046): rydwany egipski, sumeryjski, mykeński i Shang (w tym orientacja koni w bitwie), Impi, uThulwana, Wojownik z toporem, Procarz (Huaracoc), Królewska Gwardia, Gwardzista z champi, Galera, Wieża oblężnicza.
+- Źródło: `fd68afe11a327dc96e5ca492dc080798c3793798`; commit publikacji na `main`: `77dd087fc742b7a264ede3e4fd258487775f44e3`.
+- Bundle: MD5 `609824244b42fcd7d14e1acb008f54d7`, SHA-256 `7fd0eb6e3ea737f2f834183b92a12028b82d353ee0583efc1bfb7a4961775234`, `21865165` B; stempel `2026-12-31 08:39 PL`.
+- Weryfikacja: Final Control INT1046 PASS-WITH-NOTES; tsc 0 błędów; verify-robocza-bundle OK; audio-pack 1–3 bez zmian; Chromium (render programowy) ?playtest=walka/mapa/bitwa-duza bez błędów strony; GitHub Raw MD5 bundle, START.html i manifestu zgodne.
+- Ograniczenie: NIE ZMIERZONO płynności na prawdziwej karcie graficznej; wygląd w rozgrywce nie oceniony; EN "Axe Warrior" nadal buduje stary model; bundle POLE-BITWY bez zmian.
+- Rollback: pliki F1045 z commita `65564cb00`.
+
 ## ROBOCZA 692e94a6 -- 2026-12-31 -- FALA 1045: nowe modele 3D jednostek epoki brązu G5-G7 (testowa)
 
 - Zakres: `R-WEB-GRAFIKA-BRAZ-20261230` (G5–G7 i scalenie INT1045): 18 jednostek (m.in. khopesh, Medżaj, mykeński, Sherden, sumeryjskie, babilońskie, Shang, induska, hetycka, fenicka) i poprawka rydwanu mykeńskiego z G5.

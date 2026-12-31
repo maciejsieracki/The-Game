@@ -10175,3 +10175,7 @@ Prośba właściciela: przerobić jednostki epoki brązu, po akceptacji web, pot
 ## 2026-12-31 · R-WEB-GRAFIKA-BRAZ-20261230 · CZĘŚCIOWO ZREALIZOWANE (ROBOCZA F1045)
 
 Prośba właściciela: „wgraj G5–G7 do roboczej”, FALA 1045. Wdrożone: bundle MD5 `692e94a623a366d0470e696504bab2c3`, commit `65564cb00`. G8 (kontrola przeszła) oraz G4 i G9 (w toku) → FALA 1046 po osobnej zgodzie. Otwarte: ocena właściciela w grze, płynność na GPU, port do Rust.
+
+## 2026-12-31 · R-WEB-GRAFIKA-BRAZ-20261230 · CZĘŚCIOWO ZREALIZOWANE (ROBOCZA F1046)
+
+Prośba właściciela: „Wgraj FALĘ 1046”. Wdrożone G4, G8, G9: bundle MD5 `609824244b42fcd7d14e1acb008f54d7`, commit `77dd087fc`. Otwarte: ocena właściciela w grze, płynność na GPU, port modeli do Rust, stary model EN "Axe Warrior".
