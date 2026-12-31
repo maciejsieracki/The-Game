@@ -255,8 +255,11 @@ jobs:
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets -- -D warnings
 
-      # Feature gpu3d jest wylaczona domyslnie (Cargo.toml [features]); bez tego
-      # kroku modul src/gpu3d/** nie bylby lintowany wcale.
+      # Since 2026-12-31 `gpu3d` is a default feature (Cargo.toml [features]), so
+      # the step above already lints src/gpu3d/**. The explicit step stays: it
+      # does not depend on what `default` contains. The build without the 3D
+      # window (--no-default-features) is compiled by msrv.yml and
+      # tauri-windows-check.yml (cargo check); CI has no clippy run for it.
       - name: Clippy (feature gpu3d)
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets --features gpu3d -- -D warnings

@@ -20,7 +20,10 @@ jobs:
   bundle:
     name: Unsigned MSI and NSIS installers
     runs-on: windows-2022
-    timeout-minutes: 30
+    # 45, not 30: since 2026-12-31 the default features include `gpu3d` (wgpu and
+    # the renderer are part of the installer build). Runs without it took 23-24
+    # minutes (tauri-cli install ~11, installer build ~11).
+    timeout-minutes: 45
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0

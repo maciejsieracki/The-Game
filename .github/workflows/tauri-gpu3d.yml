@@ -1,6 +1,8 @@
 name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 
 # Testy cechy `gpu3d` crate src-tauri (R-CLAUDE-D5-CI-GPU3D-E2E-20261223).
+# Since 2026-12-31 (R-CLAUDE-P4-3D-DOMYSLNIE) `gpu3d` is a default feature;
+# `--features gpu3d` stays explicit, so the run does not depend on `default`.
 # Do tej pory żaden workflow nie uruchamiał testów src-tauri ani z cechą,
 # ani bez niej (tauri-windows.yml tylko buduje instalatory). Test
 # gpu3d::e2e_tests::new_game_move_end_turn_frames potrzebuje adaptera wgpu.

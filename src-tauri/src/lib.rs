@@ -739,6 +739,14 @@ mod tests {
         );
     }
 
+    /// Owner decision 2026-12-31: a plain build and the Windows installers of CI
+    /// (no feature flags) contain the 3D window.
+    #[test]
+    fn the_3d_window_is_a_default_feature() {
+        let manifest = include_str!("../Cargo.toml").replace("\r\n", "\n");
+        assert!(manifest.contains("\ndefault = [\"gpu3d\"]\n"));
+    }
+
     #[test]
     fn map_view_status_defaults_to_3d_and_falls_back_without_gpu3d() {
         use settings::MapView::{ThreeD, TwoD};
