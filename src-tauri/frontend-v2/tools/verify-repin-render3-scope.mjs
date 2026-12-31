@@ -16,6 +16,11 @@
 //       appearance = FAIL, update the plan), no status = OTWARTA (previous semantics).
 //       For ODLOZONA only code lines count: lines starting with `//` are ignored (codeOnly);
 //       block comments (slash-star form) and trailing comments after code are NOT ignored (over-strict: FAIL, never a bypass).
+//       ODLOZONA also checks wiring (`wiringCalls` in wiringDirs): the port functions of gpu/part_lod.rs
+//       (small_part_cutoff, unit_batches_lod, city_batches_lod) must NOT be called from production code.
+//       A call = name followed by `(` that is not preceded by `fn` (definition). Files named tests.rs,
+//       *_tests.rs, *_test.rs or inside a tests/ directory are not production and are ignored.
+//       Known limitation (over-strict): inline #[cfg(test)] blocks inside production files are NOT excluded.
 //
 // Usage: node tools/verify-repin-render3-scope.mjs [--self-test]
 // --self-test: mutates the manifest/anchors in memory; each mutation MUST yield FAIL (result: killed/total).
@@ -49,6 +54,16 @@ function codeOnly(src) {
     .split('\n')
     .filter((line) => !line.trimStart().startsWith('//'))
     .join('\n');
+}
+
+/** True for a path that is test code (not production): tests.rs, *_tests.rs, *_test.rs, or inside tests/. */
+function isTestPath(p) {
+  return /(^|\/)tests\.rs$|_tests?\.rs$/.test(p) || /(^|\/)tests\//.test(p);
+}
+
+/** Call sites of `name(` in production code: not preceded by an identifier char and not a `fn name(` definition. */
+function callRe(name) {
+  return new RegExp(`(?<!\\bfn\\s+)(?<![A-Za-z0-9_])${name}\\s*\\(`);
 }
 
 function walk(dir, out = []) {
@@ -109,6 +124,19 @@ export function verify(m, env) {
           if (src.includes(p)) errs.push(`C3: ${tag}ODLOZONA, ale ${f} zawiera "${p}" (luka podjęta? zaktualizuj plan/manifest)`);
         }
       }
+      // Wiring check: a port function that is called from production code means the frame is wired (update plan).
+      for (const dir of a.wiringDirs ?? []) {
+        const wfiles = env.list(dir);
+        if (wfiles == null) { errs.push(`C3: ${tag}brak katalogu ${dir} (wiringDirs)`); continue; }
+        for (const f of wfiles) {
+          if (isTestPath(f)) continue;
+          const src = codeOnly(env.read(f) ?? '');
+          for (const name of a.wiringCalls ?? []) {
+            if (callRe(name).test(src)) errs.push(`C3: ${tag}ODLOZONA, ale ${f} wywołuje "${name}(" poza definicją (port podpięty w produkcji? zaktualizuj plan/status)`);
+          }
+        }
+      }
+      if (!(a.wiringDirs?.length) || !(a.wiringCalls?.length)) errs.push(`C3: ${tag}ODLOZONA bez wiringDirs/wiringCalls`);
       continue;
     }
     if (status !== 'OTWARTA' && status !== 'ZAMKNIETA') { errs.push(`C3: ${tag}nieznany status ${status}`); continue; }
@@ -176,12 +204,27 @@ function readPatch(env, rel, from, to, after = '') {
   return { ...env, read: (p) => (p === target ? patched : env.read(p)) };
 }
 
+/** Env with an extra file `rel` (content `text`) listed in directory `dir`; other files unchanged. */
+function addFile(env, dir, rel, text) {
+  const path = `${dir}/${rel}`;
+  return {
+    ...env,
+    list: (d) => { const l = env.list(d); return d === dir && l ? [...l, path].sort() : l; },
+    read: (p) => (p === path ? text : env.read(p)),
+  };
+}
+
 function selfTest(env) {
   const clone = () => JSON.parse(JSON.stringify(manifest));
-  // Negative control: a comment that cites the web name must NOT count as an L3 port.
+  // Negative controls (each MUST yield no FAIL): comments, test-only calls, definitions are not wiring.
   const negatives = [
     ['comment citing smallPartLod (not a port)',(m) => [m, readPatch(env, 'gpu/part_lod.rs', 'pub const BUCKET_BASE', '// cites smallPartLod.ts\npub const BUCKET_BASE')]],
     ['indented /// doc comment citing apply_small_part_lod (not a port)', (m) => [m, readPatch(env, 'core/merge_decor.rs', 'pub fn build_merged_mesh', '    /// cites apply_small_part_lod\npub fn build_merged_mesh')]],
+    ['port call only in a tests.rs file of src (test code)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'scene/tests.rs', 'fn t() { let _ = unit_batches_lod(&u, 1.0); }')]],
+    ['port call only in a *_tests.rs file of src-tauri (test code)', (m) => [m, addFile(env, 'src-tauri/src', 'probe_tests.rs', 'fn t() { let _ = city_batches_lod(&c, 1.0); }')]],
+    ['port call only under a tests/ directory in src (test code)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'tests/probe.rs', 'fn t() { let _ = small_part_cutoff(1.0, 60.0, 900.0); }')]],
+    ['port name only in a // comment in src (not a call)', (m) => [m, readPatch(env, 'core/merge_decor.rs', 'pub fn build_merged_mesh', '// see unit_batches_lod(&u, 1.0)\npub fn build_merged_mesh')]],
+    ['port definition only (fn small_part_cutoff, not a call)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/probe_def.rs', 'pub fn small_part_cutoff(d: f64) -> f64 { d }')]],
   ];
   let negOk = 0;
   for (const [name, f] of negatives) {
@@ -208,6 +251,11 @@ function selfTest(env) {
     ['L1 marked as OTWARTA (old state)', (m) => { delete m.rustAnchors[0].status; m.rustAnchors[0].then = 'pixel_ratio_max: 1.5,'; return [m, env]; }],
     ['ZAMKNIETA without state condition', (m) => { delete m.rustAnchors[1].then; delete m.rustAnchors[1].notContains; return [m, env]; }],
     ['L3 without patterns', (m) => { m.rustAnchors[2].absentPatterns = []; return [m, env]; }],
+    // ODLOZONA wiring: a production call of a port function (renderer src, path-qualified call, src-tauri src) MUST fail
+    ['L3 wiring: production call unit_batches_lod (renderer src)', (m) => [m, readPatch(env, 'core/merge_decor.rs', 'pub fn build_merged_mesh', 'pub fn wiring_probe() { let _ = unit_batches_lod(&u, 1.0); }\npub fn build_merged_mesh')]],
+    ['L3 wiring: path-qualified call small_part_cutoff (renderer src)', (m) => [m, readPatch(env, 'core/merge_decor.rs', 'pub fn build_merged_mesh', 'pub fn wiring_probe() { let _ = crate::gpu::part_lod::small_part_cutoff(1.0, 60.0, 900.0); }\npub fn build_merged_mesh')]],
+    ['L3 wiring: production call city_batches_lod (src-tauri src)', (m) => [m, addFile(env, 'src-tauri/src', 'probe_wiring.rs', 'fn w() { let _ = city_batches_lod(&c, 1.0); }')]],
+    ['L3 wiring: wiringCalls removed from manifest', (m) => { m.rustAnchors[2].wiringCalls = []; return [m, env]; }],
     ['unknown status', (m) => { m.rustAnchors[2].status = 'ZAMKNIETA?'; return [m, env]; }],
     ['render dir in frontend-v2', (m) => [m, { ...env, hasRenderDir: true }]],
     ['three import in src', (m) => [m, { ...env, threeImports: ['x.ts'] }]],
