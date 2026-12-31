@@ -170,7 +170,7 @@
       "polecenia": [["node", "--test", "tools/gpu3d-filtr.test.mjs"]]
     },
     "gpu3d-lokalnie": {
-      "opis": "Testy gpu3d lokalnie (tools/gpu3d-filtr.mjs): cargo test --features gpu3d, szeregowo, REQUIRE_GPU=1 (jak tauri-gpu3d.yml); wybiera filtr modulu zmienionego pliku, a dla wspolnego modulu albo wejscia spoza modulu caly zestaw. Brak adaptera (Mesa lavapipe), SKIPPED albo 0 uruchomionych testow = NIE SPRAWDZONO (kod 3), nigdy zielone. Dlugi (kompilacja z cecha gpu3d, zimno kilka minut; caly zestaw ok. 20 min): tylko z --pelne. Nota o zakresie: regula wyboru (naglowek tools/gpu3d-filtr.mjs, pkt 5) daje w tym repo caly zestaw dla 26 z 29 modulow gpu3d, bo modul uzywany przez inne moduly zawsze idzie w caly zestaw; zawezenie wymaga domkniecia zaleznosci przez cechy i inferencje typow, wiec nie jest zrobione; ryzyko resztkowe opisane w naglowku skryptu. Cel cargo: CARGO_TARGET_DIR ustawiony przez bramke (albo --cel-cargo <katalog> przy bramki-przed-push.mjs); bez niego katalog tymczasowy w /tmp",
+      "opis": "Testy gpu3d lokalnie (tools/gpu3d-filtr.mjs): cargo test --locked --features gpu3d, szeregowo, REQUIRE_GPU=1 (jak tauri-gpu3d.yml); wybiera filtr modulu zmienionego pliku, a dla wspolnego modulu albo wejscia spoza modulu caly zestaw. Brak adaptera (Mesa lavapipe), SKIPPED albo 0 uruchomionych testow = NIE SPRAWDZONO (kod 3), nigdy zielone. Dlugi (kompilacja z cecha gpu3d, zimno kilka minut; caly zestaw ok. 20 min): tylko z --pelne. Nota o zakresie: regula wyboru (naglowek tools/gpu3d-filtr.mjs, pkt 5) daje w tym repo caly zestaw dla 26 z 29 modulow gpu3d, bo modul uzywany przez inne moduly zawsze idzie w caly zestaw; zawezenie wymaga domkniecia zaleznosci przez cechy i inferencje typow, wiec nie jest zrobione; ryzyko resztkowe opisane w naglowku skryptu. Cel cargo: CARGO_TARGET_DIR ustawiony przez bramke (albo --cel-cargo <katalog> przy bramki-przed-push.mjs); bez niego katalog tymczasowy w /tmp",
       "szybka": false,
       "katalog": ".",
       "cargo": true,
@@ -266,6 +266,12 @@
       "katalog": "rust-port/engine",
       "cargo": true,
       "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
+    },
+    "engine-grupy-testy": {
+      "opis": "Grupy testow silnika (rust-port/engine/tests/suites): testy generatora (python3 -m unittest) i zgodnosc grup i Cargo.toml z generatorem (generate.py --check), jak krok Test groups are up to date w jobie linux rust-engine.yml; w jobie windows tego kroku nie ma",
+      "szybka": true,
+      "katalog": "rust-port/engine",
+      "polecenia": [["python3", "-m", "unittest", "discover", "-s", "tests/suites", "-p", "test_*.py"], ["python3", "tests/suites/generate.py", "--check"]]
     },
     "view-model-testy": {
       "opis": "Testy view-modelu: cargo test --locked --all-targets --no-fail-fast (rust-lint.yml, job view-model-tests; pomiar 10,7 s real na zimnym targecie, 160 testow)",
@@ -552,12 +558,17 @@
       "opis": "regula wyboru testow gpu3d i ich testy (tools/gpu3d-filtr*.mjs)",
       "wzorce": ["tools/gpu3d-filtr*.mjs"],
       "bramki": ["gpu3d-filtr-testy"]
+    },
+    {
+      "opis": "grupy testow silnika (rust-engine.yml, krok Test groups are up to date; generator tests/suites/generate.py)",
+      "wzorce": ["rust-port/engine/tests/suites/**", "rust-port/engine/tests/*.rs", "rust-port/engine/Cargo.toml"],
+      "bramki": ["engine-grupy-testy"]
     }
   ],
   "pozaCrate": ["src-tauri/frontend-v2/**"],
   "crate": {
     "rust-port/engine": {
-      "bramki": ["bridge-contract-engine", "engine-clippy", "engine-testy"]
+      "bramki": ["bridge-contract-engine", "engine-clippy", "engine-testy", "engine-grupy-testy"]
     },
     "rust-port/view-model": {
       "bramki": ["view-model-clippy", "view-model-testy"]
@@ -591,7 +602,8 @@
       "wyjatki": {
         "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; kontrakt mostu uruchamia CI.",
         "sciezki": [".github/workflows/bridge-contract.yml"]
-      }
+      },
+      "tylkoCI": "Straznik czystosci repozytorium po tescie mostu (krok Test leaves the repository unchanged: git status --porcelain, po kroku Bridge contract) robi CI; lokalnie bridge-contract-cjs i bridge-contract-engine zostawiaja drzewo bez zmian tylko przy zalozeniu, ze nic nie zapisuje w repo, co nie jest sprawdzane."
     },
     "cargo-locked.yml": {
       "lokalne": ["cargo-locked", "msrv-spojnosc"]
@@ -621,7 +633,7 @@
       "tylkoCI": "Harness mapa-duza i harness:newgame wymagaja Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH, instalacja w CI); lokalnie nie ma gwarancji srodowiska. Harness Start Rust kreatora (harness:newgame-rust-path) jest lokalna bramka frontend-v2-newgame-rust-path."
     },
     "rust-engine.yml": {
-      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy", "rust-testy-po-lint"],
+      "lokalne": ["engine-clippy", "engine-testy", "engine-grupy-testy", "i18n-clippy", "i18n-testy", "rust-testy-po-lint"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --test parity_suite",
