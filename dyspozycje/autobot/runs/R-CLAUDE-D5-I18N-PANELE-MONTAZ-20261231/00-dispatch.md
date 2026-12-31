@@ -31,3 +31,6 @@ Panel, który się nie otworzył w harnessie, ma zero trafień i to nie jest wyn
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu, zmian w gra/. Agenci nie pushują. Komentarze po angielsku.
+
+## DOPISEK 2026-12-31, RUNDA 2 (instrukcja działu)
+Zrób K1–K3 w tej rundzie, sekcja po sekcji (sam rozmiar nie jest powodem BLOCK). Pomiar: dodaj scenę znacznikową dla zamontowanego panelu miasta (cityPanelHost/cityPanelSections) w tools/dom-harness/i18n-dto-marker-entry.ts albo zrzuć tekst DOM z testu montażu w EN i PL. Potem klucze dla tekstów frontendu (PL dosłownie z weba), testy i mutacja. Czego nie zdążysz, wypisz jako listę z plik:linia; status PASS-WITH-NOTES z liczbami przed i po. Dispatch jest na tej gałęzi lokalnej; to wystarcza.
