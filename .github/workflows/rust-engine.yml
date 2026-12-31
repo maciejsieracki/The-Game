@@ -103,9 +103,9 @@ jobs:
       # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
       # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step
       # above. This step runs them on every run, also when the step above failed; only a
-      # cancelled job skips it.
+      # cancelled job or a failed Rust install skips it (tools/rust-testy-po-lint.mjs).
       - name: Slow engine targets
-        if: always() && !cancelled()
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
 
       - name: Clippy
@@ -234,9 +234,9 @@ jobs:
       # Slow targets (test = false: suite_slow and p6_d4_relief_seeds, which needs its own
       # crate root; SLOW_TESTS in tests/suites/generate.py) are not built or run by the step
       # above. This step runs them on every run, also when the step above failed; only a
-      # cancelled job skips it.
+      # cancelled job or a failed Rust install skips it (tools/rust-testy-po-lint.mjs).
       - name: Slow engine targets
-        if: always() && !cancelled()
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast
 
       - name: Clippy
