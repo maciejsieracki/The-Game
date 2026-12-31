@@ -8,12 +8,16 @@
  * (gra/src/game/planned-march.ts) na scenariuszach A-D z raportu operatora (runda 2: wyniki identyczne z runda 1).
  */
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const esbuild = require(path.join(__dirname, 'node_modules', 'esbuild'));
 
 const GRA = path.resolve(process.argv[2] || path.join(__dirname, "pin", "gra"));
-const ENTRY = path.join(__dirname, '.k1-entry.ts');
-const BUNDLE = path.join(__dirname, '.k1-bundle.cjs');
+// Pliki robocze (wpis i bundle) trafiaja do katalogu tymczasowego poza repo
+// i sa usuwane po pomiarze; katalog runu nie dostaje zadnych plikow roboczych.
+const WORK = fs.mkdtempSync(path.join(process.env.K1_TMP || os.tmpdir(), 'k1-measure-'));
+const ENTRY = path.join(WORK, 'entry.ts');
+const BUNDLE = path.join(WORK, 'bundle.cjs');
 
 fs.writeFileSync(
   ENTRY,
@@ -72,3 +76,4 @@ run('B  dalej (2,0), zapas 4', [2, 0], 4, 4, 4);
 run('B2 dalej (2,0), zapas 2', [2, 0], 2, 4, 4);
 run('C  dalej (2,0), zapas 0', [2, 0], 0, 4, 4);
 run('D  daleko (3,0), zapas 1', [3, 0], 1, 2, 2);
+fs.rmSync(WORK, { recursive: true, force: true });
