@@ -449,7 +449,9 @@ test('the open window follows a change of the language', async () => {
   const en = translator('en');
   const { terrain } = WINDOW;
   try {
-    for (const [name, key] of [['Las', 'k07a-fundament-las'], ['Wzgórza', 'terrain-wzgorza'], ['Morze', 'terrain-morze']]) {
+    for (const [name, key] of [
+      ['Las', 'k07a-fundament-las'], ['Wzgórza', 'terrain-wzgorza'], ['Morze', 'terrain-morze'], // i18n-allow: engine values
+    ]) {
       WINDOW.terrain = name;
       marched();
       await until(name, () => text('.pb-ttl') === `Atakujesz: ${name}`);
