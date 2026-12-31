@@ -1,0 +1,26 @@
+STATUS: DECISION_REQUIRED
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-FIXTURES-INWENTARZ-20261231
+GOAL: Po połączeniu wip z -fc fixtures, ignorowane-3d, node24, cache-node24 i macierz polecenie `node --test tools/*.test.mjs` jest zielone; inwentarz generatorów fixtures zna wszystkie skrypty obecne na wip.
+ZMIANY/COMMIT: brak zmian w tej rundzie (Obrona nie edytowała plików; wszystkie zarzuty rozstrzygnięte dowodem z wytworu). Commit kodu: 4d805e486a (3 pliki: tools/fixtures-generatory.mjs, tools/fixtures-generatory.test.mjs, tools/fixtures-repro.mjs). Gałąź claude-wip/d5-inwentarz, worktree /tmp/claude-0/s/978716030049/scratchpad/wt-inwentarz, bez usuwania.
+TESTY: `node --test tools/fixtures-generatory.test.mjs` na 4d805e486a: tests 12, pass 12, fail 0, skipped 0, todo 0. Liczba przepisów: `RECIPES` w tools/fixtures-repro.mjs:56 ma 23 wpisy `id:`. Obecność skryptów na wip (FETCH_HEAD origin/rust-port-wip/civ3-claude-20261220, tip 601aef553a): brak w rust-port/renderer/tests/fixtures/large_maps/ (gen.mjs, gen_entry.ts). Pozostałe 7 skryptów z dispatchu są w HEAD 4d805e486a (cities_revolt/gen_sprite.mjs, cities_revolt/gen_sprite.ts, city_walls/gen.ts, unit_catalog/build.mjs, unit_catalog/gen.ts, wonder_ruins/build.mjs, wonder_ruins/gen.ts). Nie uruchomiono actionlint, check-new-code-en ani mutacji K3: Obrona nie zmieniła kodu, a bramki dotyczą zmian Operatora.
+BLOKADY: (1) komentarz w .github/workflows/tools-testy.yml:144 nadal mówi „20 recipes” (poza allowlistą, nie edytowany); (2) decyzja o zakresie scaleń (patrz zarzut 3); (3) decyzja o raportach w repo (zarzut 4); (4) liczenie rund (zarzut 5).
+RUNDY: 1/5 (dispatch 00-dispatch.md: „RUNDA: 1/5”; kontrakt CLAUDE.md używa /5; zlecenie mówiło 1/10 — patrz zarzut 5).
+NASTĘPNY KROK: decyzja orkiestratora w sprawach DO DECYZJI (zarzuty 1, 3, 4); po jej podjęciu Operator aktualizuje allowlistę albo zmianę komentarza wykonuje się przy integracji.
+DEPLOY/PUSH: NIE WYKONANO
+
+## Odpowiedzi na zarzuty Evaluatora
+
+1. PRZYJMUJĘ — Zarzut trafny. .github/workflows/tools-testy.yml:144 brzmi: „tools/fixtures-generatory.mjs runs the CI generators, the LOCAL and REPIN generators (20 recipes of tools/fixtures-repro.mjs …)”. RECIPES ma 23 wpisy (tools/fixtures-repro.mjs:56). Poprawka: „20 recipes” → „23 recipes” w linii 144. NIE wprowadzono jej w tej rundzie, bo plik jest poza allowlistą dispatchu, a CLAUDE.md wymaga sprawdzenia allowlisty przed zapisem. Proponowana zmiana: jeden wyraz w linii 144. Wymaga decyzji orkiestratora: rozszerzyć allowlistę albo poprawić przy integracji.
+
+2. PRZYJMUJĘ z korektą uzasadnienia — Właściwa liczba brakujących skryptów na wip to 7, nie 9. Dowód: na FETCH_HEAD (origin/rust-port-wip/civ3-claude-20261220) nie ma katalogu rust-port/renderer/tests/fixtures/large_maps/ (`git ls-tree -r --name-only FETCH_HEAD rust-port/renderer/tests/fixtures/large_maps` daje pusty wynik). Korekta: zarzut podaje, że `git log --all` dla large_maps jest pusty. To nieprawda: commity 966145de9f i 38a9f1496c dodają large_maps/gen.mjs i large_maps/gen_entry.ts, a są osiągalne z origin/rust-port-wip/claude-d1-sceny-paczka2-fc (`git branch -a --contains`). Te skrypty pochodzą z innej gałęzi, nie z wip, więc commit słusznie ich nie dopisuje. Liczba 58 → 65 w teście jest zgodna z 7 dopisanymi skryptami. Dispatch (00-dispatch.md, sekcja KONTEKST) jest błędny w liczbie 9 i powinien zostać skorygowany przez orkiestratora.
+
+3. DO DECYZJI CZŁOWIEKA — Fakt: `git diff --stat 7d388a5c HEAD` ma 81 plików, a `git diff --stat a67ea624eb HEAD` ma 3 pliki (ten sam zestaw co commit 4d805e486a). 7d388a5c jest przodkiem HEAD. Szerszy diff pochodzi z pięciu scaleń -fc wykonanych przed tym commitem (a67ea624eb, da28bf5f7e i wcześniejsze), w tym .github/workflows/*.yml, tools/ignorowane-testy*.mjs i tools/workflows-node24.mjs. GOAL wymaga połączenia tych gałęzi, a allowlista dispatchu tych plików nie wymienia. Wytwór nie rozstrzyga, czy scalone gałęzie są w zakresie tematu; zależy to od intencji orkiestratora. Uwaga: tools/fixtures-repro.mjs nie pasuje dosłownie do nazwy „fixtures-generatory*” z allowlisty; traktuję go jako część narzędzia fixtures-generatory, co też wymaga potwierdzenia.
+
+4. DO DECYZJI CZŁOWIEKA — Fakt: 10-operator-r1.md i 11-evaluator-r1.md są nieśledzone w worktree (`git status --short` pokazuje `??`). W HEAD katalog runu zawiera tylko 00-dispatch.md (`git ls-tree --name-only HEAD dyspozycje/autobot/runs/R-CLAUDE-D5-FIXTURES-INWENTARZ-20261231/`). Czy raporty Operatora i Evaluatora trafiają do repo, rozstrzyga orkiestrator. Ten plik nie jest tego rozstrzygnięciem. Ten raport (12-obrona-r1.md) też nie został dodany do commita.
+
+5. PRZYJMUJĘ — Rozbieżność jest prawdziwa. Plik dispatchu 00-dispatch.md ma linię „RUNDA: 1/5” i procedurę „Po 5 rundach LIMIT-5-EXCEEDED”. Zlecenie Obrony mówi „Runda 1/10”, a dispatch takiego limitu nie podaje. W raporcie podaję RUNDY 1/5 zgodnie z dispatchem i CLAUDE.md. Która liczba obowiązuje, rozstrzyga orkiestrator; kodu to nie dotyczy.
+
+## Obserwacje poza zarzutami
+- Test `tools/fixtures-generatory.test.mjs` przechodzi (12/12) na 4d805e486a, czyli inwentarz zna wszystkie 65 skryptów obecnych na wip (ocena z liczb testu, nie z osobnej mutacji).
+- Commit 4d805e486a w treści mówi „3 rekompozycje LOCAL” i „Dopisano … 7 skryptów”, co jest zgodne z dowodami powyżej.
