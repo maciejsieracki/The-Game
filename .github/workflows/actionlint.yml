@@ -14,9 +14,11 @@ name: actionlint (składnia workflow)
   push:
     paths:
       - ".github/**"
+      - "tools/**/*.sh"
   pull_request:
     paths:
       - ".github/**"
+      - "tools/**/*.sh"
   workflow_dispatch:
 
 permissions:
@@ -75,9 +77,12 @@ jobs:
       - name: Lint wszystkich workflow
         run: actionlint -no-color
 
+      # K3: lista skryptów z git ls-files w skrypcie (nie ręczna lista), więc
+      # nowy śledzony skrypt .sh w .github/ albo tools/ jest sprawdzany sam.
+      - name: Shellcheck wszystkich śledzonych skryptów .github i tools
+        run: bash .github/scripts/shellcheck-sledzone.sh
+
       # apt-install.sh is used by several workflows; the test runs on stubs
       # of sudo and apt-get, so it needs no network and takes seconds.
       - name: Test apt-install.sh and playwright-deps.sh
-        run: |
-          shellcheck .github/scripts/apt-install.sh .github/scripts/playwright-deps.sh .github/scripts/apt-install.test.sh
-          bash .github/scripts/apt-install.test.sh
+        run: bash .github/scripts/apt-install.test.sh

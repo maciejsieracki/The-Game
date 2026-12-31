@@ -46,6 +46,13 @@
       "narzedzia": ["actionlint", "shellcheck"],
       "polecenia": [["actionlint", "-no-color"]]
     },
+    "shellcheck-sledzone": {
+      "opis": "Shellcheck wszystkich sledzonych *.sh w .github/ i tools/ (lista z git ls-files w .github/scripts/shellcheck-sledzone.sh; ta sama co krok actionlint.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "narzedzia": ["shellcheck"],
+      "polecenia": [["bash", ".github/scripts/shellcheck-sledzone.sh"]]
+    },
     "cargo-locked": {
       "opis": "Kazde polecenie cargo w workflow ma --locked, Cargo.lock aktualny (cargo-locked.yml)",
       "szybka": true,
@@ -368,6 +375,11 @@
       "bramki": ["actionlint"]
     },
     {
+      "opis": "shellcheck wszystkich sledzonych skryptow .github/ i tools/ (actionlint.yml)",
+      "wzorce": [".github/**", "tools/**/*.sh"],
+      "bramki": ["shellcheck-sledzone"]
+    },
+    {
       "opis": "--locked i spojnosc Cargo.lock (cargo-locked.yml)",
       "wzorce": ["**/Cargo.toml", "**/Cargo.lock", ".github/workflows/**", "tools/cargo-locked-check*.mjs"],
       "bramki": ["cargo-locked"]
@@ -556,7 +568,7 @@
   },
   "workflowy": {
     "actionlint.yml": {
-      "lokalne": ["actionlint", "apt-install-test"]
+      "lokalne": ["actionlint", "shellcheck-sledzone", "apt-install-test"]
     },
     "bridge-contract.yml": {
       "lokalne": ["bridge-contract-engine", "bridge-contract-cjs", "apt-install-test"],
