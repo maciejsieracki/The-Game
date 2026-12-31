@@ -195,6 +195,28 @@ jobs:
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
           npm run harness:newgame-rust-path -- --pin-dir "$pin_dir"
 
+      # K-series harnesses that pass at pin edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A): jsdom, no browser. The pin is pin-manifest,
+      # exported with git archive as in the step above. Red harnesses stay out of CI, with a reason and the error line in
+      # tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails; the step fails at the end.
+      - name: K-series harnesses (jsdom, pin-manifest)
+        timeout-minutes: 3
+        shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha pin-manifest)"
+          pin_dir="$RUNNER_TEMP/pin-k-series"
+          rm -rf "$pin_dir"
+          mkdir -p "$pin_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          k_rc=0
+          node tools/dom-harness/run-k03.mjs || { echo "::error::run-k03 exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k02-breakdown.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-breakdown exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k02-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-units exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k04-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k04-units-b2.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units-b2 exited with code $?"; k_rc=1; }
+          exit "$k_rc"
+
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}
         env:
