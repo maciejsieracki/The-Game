@@ -95,7 +95,7 @@ UWAGA: punkty 1, 3 i 4 dotyczą plików spoza listy „poprawki ręczne” w all
 
 Bramki view-model, client, renderer, src-tauri i bridge_contract.cjs biegły na drzewie z f111ffde25 albo 009d2aec52; późniejsze commity zmieniają tylko dwa pliki testów (engine i front), a te bramki powtórzono.
 
-**payload_limit:** największa wartość `total=459008 B` (Kontynenty 99 dense wizard late SYNTHETIC), limit 500000 B; `hexState=176737` (limit 230000), `territory=61531` (limit 70000). W r4 było 459000 B.
+**payload_limit:** największa wartość `total=459008 B` (Kontynenty 99 dense wizard late SYNTHETIC), limit 500000 B; `territory=61531` (limit 70000); w tym samym scenariuszu `hexState=176737`, a największy `hexState` w przebiegu to 177310 B (Wyspy 13732 dense wizard late SYNTHETIC), limit 230000 B. W r4 było 459000 B.
 
 **Benchmark D3-19** (`cargo test --lib render_payload_bench -- --nocapture`, debug, sam):
 
