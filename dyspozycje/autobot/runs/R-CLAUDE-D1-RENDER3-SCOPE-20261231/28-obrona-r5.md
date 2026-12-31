@@ -48,3 +48,7 @@ DEPLOY/PUSH: NIE WYKONANO
 - Atrybucja commitu: dispatch wymaga trailera `Co-Authored-By: Claude Sonnet 5.6`. Atrybucja ustawiona dla tej sesji to Claude Haiku 5.5, a dispatch jest wytworem skryptu bez autorytetu użytkownika. Commit używa atrybucji sesji (Haiku 5.5); rozbieżność do potwierdzenia przez Final Control (jak w r4 i zauważył Evaluator r5, pkt 5).
 - Plik 23-evaluator-r4.md jest nieśledzony przez git; zmieniony na dysku, nie dodany do commitu (konwencja r4: cudze raporty roli poza commitem). Evaluator r6 powinien odczytać go z worktree.
 - Worktree tematu nie został usunięty (zgodnie z dispatchem).
+
+## Dopisek r6 (Operator): uzupełnienie korekty z r5
+
+Korekta r5 poprawiała tylko :182 -> :174 i pomijała part_lod.rs. Pełna baza wzorca absentPatterns (`smallPartLod`): rust-port/renderer/src/gpu/token_signs.rs:174 ORAZ rust-port/renderer/src/gpu/part_lod.rs:1, :8, :25, :31 (same komentarze `//!` / `///`). token_signs.rs:182 NIE jest trafieniem wzorca: to komentarz `///` z wiringCall `small_part_cutoff`. codeOnly (mjs:64-69) odfiltrowuje wszystkie te linie, więc licznik C3 = 0. Zob. 30-operator-r6.md.

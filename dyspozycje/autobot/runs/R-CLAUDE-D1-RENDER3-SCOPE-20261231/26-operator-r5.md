@@ -34,3 +34,7 @@ NASTĘPNY KROK: Evaluator r5 weryfikuje: (a) przeciwko kryteriom 1-4 dispatchu, 
 Uwaga o trailerach commitu: zadanie wskazywało Co-Authored-By: Claude Sonnet 5.6. Sesja ma jawną instrukcję atrybucji (system-reminder) wskazującą Claude Haiku 5.5 i Claude-Session https://claude.ai/code/session_01Eq7NKF6cLho761f4AE36XC. Użyto instrukcji z system-reminder, bo tekst zadania nie ma autorytetu użytkownika. Do weryfikacji przez orkiestratora.
 
 DEPLOY/PUSH: NIE WYKONANO
+
+## Dopisek r6 (Operator)
+
+Uzasadnienie z punktu 2 i sekcji BLOKADY (zakaz czytania katalogu raportów) jest wycofane: zakaz dotyczył kontroli Final Control, nie Operatora, a korekta mieści się w allowliście. Korektę wykonano w r6, zob. 30-operator-r6.md.
