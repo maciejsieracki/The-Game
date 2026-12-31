@@ -72,6 +72,7 @@ fn quad() -> MeshBatch {
             ..BatchMaterial::lambert_flat()
         },
         render_order: 0,
+        group_order: 0,
         sort_center: None,
         sort_point: None,
     }
