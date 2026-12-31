@@ -87,7 +87,7 @@ mod tests {
         send(&first, &json!({ "kind": "found_first_city" }));
         let save = send(&first, &json!({ "kind": "save_game" })).save_game;
         let mut save: Value = serde_json::from_str(&save.expect("save")).expect("json");
-        let hexes = [(SCOUT, 128), (WARRIOR, 128), (FOE, 131)];
+        let hexes = [(SCOUT, 129), (WARRIOR, 129), (FOE, 131)];
         for list in ["/state/units", "/playable/state/units"] {
             let units = save.pointer_mut(list).and_then(Value::as_array_mut);
             for unit in units.expect("units") {
@@ -134,7 +134,7 @@ mod tests {
             y: 250.0,
             drag: false,
         };
-        run_click(&scene, engine, &rig, click, 1).expect("click")
+        run_click(&scene, engine, &rig, click, 1, &mut None).expect("click")
     }
 
     /// `fixtures/field-battle.json` is what the engine gives today. With

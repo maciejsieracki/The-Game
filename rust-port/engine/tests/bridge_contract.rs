@@ -2330,6 +2330,7 @@ fn field_battle_bridge_answers_with_state_and_outcome() {
     let tile = |x: u16| PlayableTile {
         position: PositionDto::new(x, 0),
         terrain: PlayableTerrain::Plains,
+        forest: false,
         passable: PlayableTerrain::Plains.is_passable(),
     };
     let unit = |id: u64, owner: u64, x: u16| PlayableUnit {
@@ -2436,6 +2437,7 @@ fn bridge_with_pre_battle_window(at_war: bool) -> EngineBridge<CivEngineAdapter>
     let tile = |x: u16| PlayableTile {
         position: PositionDto::new(x, 0),
         terrain: PlayableTerrain::Plains,
+        forest: false,
         passable: PlayableTerrain::Plains.is_passable(),
     };
     let unit = |id: u64, owner: u64, x: u16| PlayableUnit {
@@ -2568,6 +2570,7 @@ fn move_unit_segment_ending_two_hexes_from_target_opens_no_window_through_the_br
     let tile = |x: u16| PlayableTile {
         position: PositionDto::new(x, 0),
         terrain: PlayableTerrain::Plains,
+        forest: false,
         passable: PlayableTerrain::Plains.is_passable(),
     };
     let unit = |id: u64, owner: u64, x: u16| PlayableUnit {
