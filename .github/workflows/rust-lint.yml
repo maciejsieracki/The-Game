@@ -147,10 +147,14 @@ jobs:
       - name: Tests (all targets)
         run: cargo test --locked --all-targets --no-fail-fast
 
-  # Every test target of civ-client, including the engine bridge included through
-  # #[path] by six of its test binaries. Local measurement (cold target, shared
-  # 4-core host): 293 tests passed in 8 test binaries, 11 min 20 s wall, 14 min 12 s
-  # user. The limit leaves room for a cold build on a slower runner.
+  # Every test target of civ-client. The engine bridge tests (engine/src/bridge.rs)
+  # are included through #[path] by six test binaries, so without the filter they
+  # ran six times each (210 of 293 executions, 35 unique names). The first step
+  # skips them in every binary; the second step runs them once, in
+  # engine_bridge_renderer, and a failing bridge test still turns the job red.
+  # Local measurement (cold target, shared 4-core host, before the change):
+  # 293 tests passed in 8 test binaries, 11 min 17 s wall. The limit leaves room
+  # for a cold build on a slower runner.
   client-tests:
     name: civ-client tests (cargo test --all-targets)
     runs-on: ubuntu-latest
@@ -170,8 +174,11 @@ jobs:
       - name: Install Rust 1.100.1
         uses: dtolnay/rust-toolchain@1.100.1
 
-      - name: Tests (all targets)
-        run: cargo test --locked --all-targets --no-fail-fast
+      - name: Tests (all targets, without engine bridge tests)
+        run: cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"
+
+      - name: Engine bridge tests (once, in engine_bridge_renderer)
+        run: cargo test --locked --test engine_bridge_renderer "bridge::"
 
   # Builds the inputs of three web_compare scenes through civ-engine (D1-5); a
   # separate workspace, so the renderer and engine jobs do not lint it.
