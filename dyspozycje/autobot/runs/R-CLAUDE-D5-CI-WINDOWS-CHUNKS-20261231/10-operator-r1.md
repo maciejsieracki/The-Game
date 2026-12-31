@@ -33,7 +33,7 @@ Tip gałęzi wip w chwili odczytu rundy 2 (20:42Z): c519f10448 („Rejestr D1: D
 
 ## K2: czerwone
 
-- Czerwony na 2a64399bc3 jest jeden job, NIE Windows: „Tools tests (node --test, every tools/**/*.test.mjs)”, przebieg 52967504022, failure. Log: `##[error]Process completed with exit code 1.` Plik testu w logu nie został wyodrębniony (grep po `Tools test failed:` / `tests=... fail=` nie dał linii z wynikiem). Właściciel: zespół Tools/CI. Do wyjaśnienia w kolejnej rundzie.
+- Czerwony na 2a64399bc3 jest jeden job, NIE Windows: „Tools tests (node --test, every tools/**/*.test.mjs)”, przebieg 52967504022, failure. Log: `##[error]Process completed with exit code 1.` Plik testu w logu nie został wyodrębniony (grep po `Tools test failed:` / `tests=... fail=` nie dał linii z wynikiem). Właściciel: nieustalony (brak CODEOWNERS na 11e9d4f7a3). Do wyjaśnienia w kolejnej rundzie.
 - Żaden job Windows nie jest czerwony na 2a64399bc3.
 - Brak zakończonego przebiegu Windows na 97862d34ee (integracja), 11e9d4f7a3 i c519f10448 (tipy wip). Pełny zestaw Windows istnieje tylko na 2a64399bc3 (drugi rodzic integracji) i jest zielony.
 
@@ -42,7 +42,7 @@ Tip gałęzi wip w chwili odczytu rundy 2 (20:42Z): c519f10448 („Rejestr D1: D
 Sprawdzenie w `git grep` na 11e9d4f7a3 (zakres rust-port/*.rs, src-tauri/*.rs, *.toml) i w `git show 0be343067c`:
 
 1. `#[cfg(windows)]` w kodzie Rust (4 pliki wg git grep): rust-port/spike-gpu-embed/src/app/mod.rs:49, src-tauri/src/gpu3d/panel_window.rs:480, 546, 635, 672, 700, 713. Żaden z tych plików nie jest w zbiorze plików D5-59. Nie dotknięte.
-2. `[target.'cfg(windows)'.dependencies]`: src-tauri/Cargo.toml:44 (windows = 0.61) i rust-port/spike-gpu-embed/Cargo.toml:50. D5-59 zmienia src-tauri/Cargo.toml tylko w sekcji `[lints]` (hunk `@@ -49,14 +48,0 @@`, usunięcie `[lints.clippy]` i `[lints.rust]`). Sekcja cfg(windows) nietknięta (linie 44–45 na wip, bez zmian w diffie 0be343067c).
+2. `[target.'cfg(windows)'.dependencies]`: src-tauri/Cargo.toml:44 (windows = 0.61) i rust-port/spike-gpu-embed/Cargo.toml:50. D5-59 zmienia src-tauri/Cargo.toml tylko w sekcji `[lints]` (hunk `@@ -46,17 +46,3 @@`, usunięcie `[lints.clippy]` i `[lints.rust]`). Sekcja cfg(windows) nietknięta (linie 44–45 na wip, bez zmian w diffie 0be343067c).
 3. `rust-port/renderer/Cargo.toml`: D5-59 usuwa `[lints.clippy]` i `[lints.rust]` (hunk `@@ -18,21 +18,6 @@`). Brak cfg(windows) w tym pliku.
 4. Pliki Rust z D5-59 zawierające słowo „windows”: rust-port/renderer/tests/gpu_web_compare.rs, gpu_web_compare/battle.rs, gpu_web_compare/revolt.rs, src-tauri/src/gpu3d/map_ui_tests.rs, scene.rs, siege_tests.rs. Trafienia to SSIM „windows” (okna 8×8), `order.windows(2)` i nazwy testów, NIE `cfg(windows)`. Sprawdzone grepem; zero trafień cfg w tych plikach.
 
@@ -57,7 +57,7 @@ Wniosek K3: D5-59 nie zmienia żadnego bloku cfg(windows). Jedyny dotknięty ele
 ## BLOKADY
 
 - Brak blokad dostępu do danych CI.
-- Otwarte (NIE blokuje tematu): czerwony Tools tests na 2a64399bc3 (run 52967504022), właściciel Tools/CI; przebieg Tools 53033756645 na tipie 11e9d4f7a3 zakończony success (patrz K1).
+- Otwarte (NIE blokuje tematu): czerwony Tools tests na 2a64399bc3 (run 52967504022), właściciel nieustalony; przebieg Tools 53033756645 na tipie 11e9d4f7a3 zakończony success (patrz K1).
 - Zamknięte (zarzut 2): zakres kroków clippy w job „Native Windows parity” ustalony w logu: rust-port/engine, nie renderer (patrz K3). Otwarte pozostaje: brak Windows clippy/compile dla rust-port/renderer w CI.
 - DO DECYZJI CZŁOWIEKA (nie blokuje tematu): czy wymagać przebiegu Windows na 97862d34ee. Wymaga nowego uruchomienia CI (push/rerun), poza zakresem tego tematu (tylko odczyt). Pytanie CI/polityki, spoza gry; web go nie rozstrzyga.
 

@@ -11,7 +11,7 @@ ZMIANY/COMMIT: allowlista = katalog runu. Zmienione pliki: `10-operator-r1.md` (
 
 1. Zarzut 1 (60 → 59 plików): NAPRAWIONE, potwierdzone. `10-operator-r1.md` linia 13 mówi „59 plików”. `git show --stat 0be343067c` = „59 files changed, 297 insertions(+), 173 deletions(-)”; `git diff --name-only 0be343067c^ 0be343067c` = 59 ścieżek. Poprawka była już w commicie c70c6e5593 (obrona r1); w tej rundzie zweryfikowana.
 
-2. Zarzut 2 (zakres Clippy w jobie Windows 163995112162): NAPRAWIONE w tekście. Kroki 11–12 to `cargo clippy` w `rust-port/engine` (defaults working-directory: `.github/workflows/rust-engine.yml`, linia 176; Clippy linia 248–250, Clippy slow linia 253–255). Zero trafień „renderer” w segmencie clippy. Wniosek o renderer wycofany w K3 (zdanie „WYCOFANE”), BLOKADACH (wpis zamknięty, otwarty tylko brak Windows clippy/compile dla renderer) i NASTĘPNYM KROKU. Otwarte: brak Windows clippy dla rust-port/renderer (48 plików zmienionych w zbiorze wip-vs-integracja) i brak Windows kompilacji renderer tests (30 plików).
+2. Zarzut 2 (zakres Clippy w jobie Windows 163995112162): NAPRAWIONE w tekście. Kroki 11–12 to `cargo clippy` w `rust-port/engine` (defaults working-directory: `.github/workflows/rust-engine.yml`, linia 176; komenda `cargo clippy` w linii 246, Clippy slow w linii 251; nazwy kroków w liniach 244 i 249). Zero trafień „renderer” w segmencie clippy. Wniosek o renderer wycofany w K3 (zdanie „WYCOFANE”), BLOKADACH (wpis zamknięty, otwarty tylko brak Windows clippy/compile dla renderer) i NASTĘPNYM KROKU. Otwarte: brak Windows clippy dla rust-port/renderer (48 plików zmienionych w zbiorze wip-vs-integracja) i brak Windows kompilacji renderer tests (30 plików).
 
 3. Zarzut 3 (przebieg 53033756645): NAPRAWIONE w tekście. Run to „Tools tests (node --test, every tools/**/*.test.mjs)”, NIE Windows. Odczyt w rundzie 2 (ok. 20:42Z): completed/success, createdAt 20:31:03Z, updatedAt 20:34:36Z. Dopisana adnotacja o wcześniejszym `in_progress` (stan sprzed odczytu). Wyraźnie: nie jest dowodem Windows w K1.
 
@@ -38,14 +38,14 @@ ZMIANY/COMMIT: allowlista = katalog runu. Zmienione pliki: `10-operator-r1.md` (
 
 ## K2: czerwone
 
-- Czerwony jest jeden job, NIE Windows: „Tools tests (node --test)”, przebieg 52967504022 na 2a64399bc3, failure. Właściciel: zespół Tools/CI. Plik testu nie został wyodrębniony z logu.
+- Czerwony jest jeden job, NIE Windows: „Tools tests (node --test)”, przebieg 52967504022 na 2a64399bc3, failure. Właściciel: nieustalony (w `.github/CODEOWNERS` ani `CODEOWNERS` na 11e9d4f7a3 brak pliku, a w raporcie nie ma innego źródła). Plik testu nie został wyodrębniony z logu.
 - Żaden job Windows nie jest czerwony na 2a64399bc3.
 - Brak przebiegu Windows na 97862d34ee, 11e9d4f7a3 i c519f10448 (patrz K1).
 
 ## K3: cfg(windows) dotknięte przez D5-59
 
 - `#[cfg(windows)]` w kodzie Rust (git grep na 11e9d4f7a3): rust-port/spike-gpu-embed/src/app/mod.rs:49, src-tauri/src/gpu3d/panel_window.rs:480, 546, 635, 672, 700, 713. Żaden nie jest w zbiorze plików D5-59. Nie dotknięte.
-- `[target.'cfg(windows)'.dependencies]`: src-tauri/Cargo.toml:44 (windows = 0.61), rust-port/spike-gpu-embed/Cargo.toml:50. D5-59 zmienia src-tauri/Cargo.toml tylko w `[lints]` (hunk `@@ -49,14 +48,0 @@`); sekcja cfg(windows) nietknięta.
+- `[target.'cfg(windows)'.dependencies]`: src-tauri/Cargo.toml:44 (windows = 0.61), rust-port/spike-gpu-embed/Cargo.toml:50. D5-59 zmienia src-tauri/Cargo.toml tylko w `[lints]` (hunk `@@ -46,17 +46,3 @@`); sekcja cfg(windows) nietknięta.
 - rust-port/renderer/Cargo.toml: D5-59 usuwa `[lints.clippy]` i `[lints.rust]` (hunk `@@ -18,21 +18,6 @@`). Brak cfg(windows).
 - Pliki Rust z D5-59 z trafieniem „windows” (SSIM, `order.windows(2)`, nazwy testów), zero `cfg(windows)`.
 - Wniosek: D5-59 nie zmienia żadnego bloku `cfg(windows)`. Zmiana `[lints]` w renderer i src-tauri nie jest warunkowa platformowo.
@@ -60,7 +60,7 @@ ZMIANY/COMMIT: allowlista = katalog runu. Zmienione pliki: `10-operator-r1.md` (
 ## BLOKADY
 
 - Brak blokad dostępu do danych CI.
-- Otwarte (nie blokuje tematu): czerwony Tools tests 52967504022 na 2a64399bc3 (właściciel Tools/CI).
+- Otwarte (nie blokuje tematu): czerwony Tools tests 52967504022 na 2a64399bc3 (właściciel nieustalony).
 - Otwarte (nie blokuje tematu): brak Windows clippy/compile dla rust-port/renderer w CI.
 - DO DECYZJI CZŁOWIEKA (nie blokuje tematu): przebieg Windows na 97862d34ee (pozycja 5).
 
