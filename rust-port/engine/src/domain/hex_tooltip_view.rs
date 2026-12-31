@@ -68,7 +68,7 @@ pub struct HexTooltipDto {
     pub forest: bool,
     /// The hex has a river (web `hex.rzeka?.obecna`, `hexContextTooltip.ts:364`).
     pub river: bool,
-    /// The deposit line; `None` = no deposit on the hex (web `brak złoża`, `hexContextTooltip.ts:560`).
+    /// The deposit line; `None` = no deposit on the hex (web's "no deposit" label, `hexContextTooltip.ts:560`).
     pub deposit: Option<HexTooltipDepositDto>,
     /// Keys of the improvements on the hex (web `builtImprovementKeys`, `hexContextTooltip.ts:248-250`, which
     /// returns `improvementKeysForHex(hex)` in full).

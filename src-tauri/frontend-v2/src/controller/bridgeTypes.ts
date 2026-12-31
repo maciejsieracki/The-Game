@@ -117,9 +117,9 @@ export type EngineCommand =
    */
   | { kind: 'get_diplo_list' }
   /**
-   * `GetHexTooltip { q: i32, r: i32 }` (R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231): dane podpowiedzi heksa (web
-   * `buildHexContextTooltipHtml`, `ui/hexContextTooltip.ts:492`, `buildHexContextPanelMessage`, `main.ts:6788`). Odpowiedź:
-   * `State` (stan bez zmian) + `hexTooltip`. Bez reguły mgły (web jej nie ma). Heks poza mapą = `engine_rejected`.
+   * `GetHexTooltip { q: i32, r: i32 }` (R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231): hex tooltip data (web
+   * `buildHexContextTooltipHtml`, `ui/hexContextTooltip.ts:492`, `buildHexContextPanelMessage`, `main.ts:6788`). Response:
+   * `State` (state unchanged) + `hexTooltip`. No fog rule (web has none). A hex off the map = `engine_rejected`.
    */
   | { kind: 'get_hex_tooltip'; q: number; r: number }
   /** `AdvanceTurn`. */
@@ -427,7 +427,7 @@ export interface EngineBridgeResponse<S = unknown> {
   diploList?: DiploListBridgeDto;
   /**
    * R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231: Rust `BridgeResponse.hex_tooltip: Option<HexTooltipDto>` (camelCase)
-   * → `?:`. Tylko odpowiedź `get_hex_tooltip`.
+   * → `?:`. Only the `get_hex_tooltip` response.
    */
   hexTooltip?: HexTooltipBridgeDto;
 }
@@ -536,15 +536,15 @@ export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' 
   return { kind: 'get_diplo_list' };
 }
 
-// ─── Odpowiedź GetHexTooltip (engine/src/domain/hex_tooltip_view.rs) ─────────
+// ─── GetHexTooltip response (engine/src/domain/hex_tooltip_view.rs) ──────────
 
-/** `HexTooltipDepositDto` (camelCase): linia złoża. `resourceKey` = klucz zasobu; `visible` = typ widoczny w tej epoce. */
+/** `HexTooltipDepositDto` (camelCase): deposit line. `resourceKey` = resource key; `visible` = the type is visible in this era. */
 export interface HexTooltipDepositBridgeDto {
   resourceKey: string;
   visible: boolean;
 }
 
-/** `HexTooltipCityDto` (camelCase): miasto na heksie (web `cityOn`). */
+/** `HexTooltipCityDto` (camelCase): city on the hex (web `cityOn`). */
 export interface HexTooltipCityBridgeDto {
   cityId: number;
   ownerId: number;
@@ -553,9 +553,9 @@ export interface HexTooltipCityBridgeDto {
 }
 
 /**
- * `HexTooltipDto` (camelCase, `deny_unknown_fields`): dane podpowiedzi heksa. Teksty są KLUCZAMI i18n (`terrainLabelKey`,
- * np. `hctp-laka`) lub kluczami zasobów/ulepszeń; polskie napisy dokłada `t()` po stronie widoku. Linie, których silnik
- * nie zna, są w `gaps` i nie występują w obiekcie (nigdy zero ani pusta lista jako dowód).
+ * `HexTooltipDto` (camelCase, `deny_unknown_fields`): hex tooltip data. Texts are i18n KEYS (`terrainLabelKey`,
+ * e.g. `hctp-laka`) or resource/improvement keys; the Polish strings are added by `t()` in the view. Lines the engine
+ * does not know are in `gaps` and are absent from the object (never a zero or an empty list as evidence).
  */
 export interface HexTooltipBridgeDto {
   hex: { q: number; r: number };
@@ -570,13 +570,13 @@ export interface HexTooltipBridgeDto {
 }
 
 /**
- * `GetHexTooltip { q, r }`. Współrzędne muszą być całkowitymi `i32` (serde odrzuca ułamki i liczby spoza zakresu);
- * heks spoza mapy odrzuca silnik (`engine_rejected`).
+ * `GetHexTooltip { q, r }`. Coordinates must be integer `i32` (serde rejects fractions and out-of-range numbers);
+ * the engine rejects a hex off the map (`engine_rejected`).
  */
 export function getHexTooltip(q: number, r: number): Extract<EngineCommand, { kind: 'get_hex_tooltip' }> {
   for (const [name, value] of [['q', q], ['r', r]] as const) {
     if (!Number.isInteger(value) || value < -2147483648 || value > 2147483647) {
-      throw new RangeError(`get_hex_tooltip: ${name} musi być liczbą całkowitą (i32), dostałem ${String(value)}`);
+      throw new RangeError(`get_hex_tooltip: ${name} must be an integer (i32), got ${String(value)}`);
     }
   }
   return { kind: 'get_hex_tooltip', q, r };

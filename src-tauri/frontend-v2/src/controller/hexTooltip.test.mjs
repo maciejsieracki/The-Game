@@ -44,7 +44,7 @@ test('decodes a plain hex answer and keeps the gaps in contract order', () => {
 test('a deposit and a city are decoded as given (hidden deposit keeps its key)', () => {
   const response = sample();
   response.hexTooltip.deposit = { resourceKey: 'zloto', visible: false };
-  response.hexTooltip.city = { cityId: 7, ownerId: 1, name: 'Miasto', population: 3 };
+  response.hexTooltip.city = { cityId: 7, ownerId: 1, name: 'City', population: 3 };
   const dto = decodeHexTooltipResponse(response);
   assert.deepEqual(dto.deposit, { resourceKey: 'zloto', visible: false });
   assert.equal(dto.city?.cityId, 7);
@@ -60,7 +60,7 @@ test('rejects a missing field, an unknown key, a non-i18n terrain and a wrong ga
   assert.throws(() => decodeHexTooltipResponse(extra), HexTooltipDecodeError);
 
   const polish = sample();
-  polish.hexTooltip.terrainLabelKey = 'Równina';
+  polish.hexTooltip.terrainLabelKey = 'Równina'; // i18n-allow: deliberate Polish label; the decoder must reject display text that is not an i18n key
   assert.throws(() => decodeHexTooltipResponse(polish), HexTooltipDecodeError);
 
   const order = sample();

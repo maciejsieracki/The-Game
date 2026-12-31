@@ -154,7 +154,7 @@ export interface BridgeResponse<S = unknown> {
   turnEvents?: TurnEventsBridgeDtoT;
   /** `GetDiploList` → `diplo_list: Option<DiploListDto>` (`skip_serializing_if`, więc opcjonalne). */
   diploList?: DiploListBridgeDtoT;
-  /** `GetHexTooltip` → `hex_tooltip: Option<HexTooltipDto>` (`skip_serializing_if`, więc opcjonalne). */
+  /** `GetHexTooltip` → `hex_tooltip: Option<HexTooltipDto>` (`skip_serializing_if`, so optional). */
   hexTooltip?: HexTooltipBridgeDtoT;
 }
 

@@ -6,8 +6,9 @@
 //! `:363` forest, `:364` river, `:331-357` deposit lines.
 //!
 //! Fog cases (round 2 decision: web rules): a visible, an explored-only and an unexplored hex get the same data. The
-//! function takes no fog input, so the tests below check that nothing is hidden from a hex with no features at all
-//! (the case an unexplored hex has in the state) and that a deposit line is never withheld by the tooltip itself.
+//! function takes no fog input, so the four fog cases are NOT separated by these tests. Coverage is indirect: the
+//! tests below check that a hex with no features at all (the case an unexplored hex has in the state) gets the full
+//! data, and that a deposit line carries its resource key. A fog rule added to the function would fail those tests.
 
 use civ_engine::domain::hex_tooltip_view::{hex_tooltip_view, HexTooltipError};
 use civ_engine::domain::playable::{
@@ -83,9 +84,9 @@ fn plain_hex_is_answered_with_its_terrain_key_and_the_tile_yield() {
 }
 
 #[test]
-fn hex_without_any_feature_is_not_hidden() {
+fn hex_without_features_gets_full_data() {
     // Unexplored-like hex: no features entry at all. Web shows the tooltip for any `map.hexes` entry (no fog rule),
-    // so the answer carries the full data, not a withheld one.
+    // so the answer carries the full data, not a withheld one. Not a fog-state test: the function has no fog input.
     let state = state_with(
         "kamien",
         &[
@@ -123,9 +124,9 @@ fn forest_river_and_improvement_come_from_the_hex_data() {
 }
 
 #[test]
-fn deposit_line_is_never_withheld_by_the_tooltip() {
-    // A deposit on the hex: the tooltip gives a deposit line either visible or as the era hint (web
-    // `hexDepositDisplayLabel` or `hexHiddenDepositHint`), never nothing. Keys are stable resource keys.
+fn deposit_line_carries_the_resource_key() {
+    // A deposit on the hex (visible in this era): the answer carries its resource key. The hidden-deposit era hint
+    // is not covered here (`hiddenDepositEra` is a gap in this DTO, see `GAPS`).
     let mut state = state_with("kamien", &[(0, PlayableTerrain::Plains, None)]);
     state.map.features.hexes = vec![feature(0, false, Some("zloto"))];
     let dto = hex_tooltip_view(&state, PositionDto::new(0, 0)).expect("tooltip");
@@ -150,7 +151,7 @@ fn dto_serializes_with_camel_case_keys_and_no_polish_text() {
     assert!(json.get("tileYield").is_some());
     let text = json.to_string();
     assert!(
-        !text.contains("Równina"),
+        !text.contains("Równina"), // i18n-allow: the test asserts that this Polish label is absent from the DTO
         "texts are keys, not Polish labels"
     );
 }

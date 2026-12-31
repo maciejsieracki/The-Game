@@ -1,18 +1,18 @@
 /**
- * controller/hexTooltip.ts — dane podpowiedzi heksa z mostu (`GetHexTooltip`, R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231).
+ * controller/hexTooltip.ts — hex tooltip data from the bridge (`GetHexTooltip`, R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231).
  *
- * Dane liczy Rust (`bridge.rs` `GetHexTooltip` → `BridgeResponse.hexTooltip`, `engine/src/domain/hex_tooltip_view.rs`).
- * Web: `gra/src/ui/hexContextTooltip.ts:492` (`buildHexContextTooltipHtml`) i `gra/src/main.ts:6788`
- * (`buildHexContextPanelMessage`) @ pin `07d2fbd72`. Ten moduł tylko DEKODUJE i sprawdza odpowiedź; nie składa HTML,
- * nie rysuje podpowiedzi i nie podłącza UI (to D2). Teksty dla gracza są kluczami i18n (`terrainLabelKey`,
- * `deposit.resourceKey`, `builtImprovementKeys`); polskie napisy dokłada `t()` po stronie widoku.
+ * Rust computes the data (`bridge.rs` `GetHexTooltip` → `BridgeResponse.hexTooltip`, `engine/src/domain/hex_tooltip_view.rs`).
+ * Web: `gra/src/ui/hexContextTooltip.ts:492` (`buildHexContextTooltipHtml`) and `gra/src/main.ts:6788`
+ * (`buildHexContextPanelMessage`) @ pin `07d2fbd72`. This module only DECODES and checks the response; it does not build
+ * HTML, does not draw the tooltip and does not connect the UI (that is D2). Player-facing texts are i18n keys
+ * (`terrainLabelKey`, `deposit.resourceKey`, `builtImprovementKeys`); the Polish strings are added by `t()` in the view.
  *
- * Reguła mgły: brak. Web nie filtruje heksów po widoczności, więc odpowiedź nie zależy od stanu mgły.
- * Luki (`gaps`) są jawne: linia z luką nie występuje w obiekcie, nigdy nie pokazuje zera.
+ * Fog rule: none. Web does not filter hexes by visibility, so the answer does not depend on the fog state.
+ * Gaps (`gaps`) are explicit: a line with a gap is absent from the object and never shows a zero.
  */
 import type { HexTooltipBridgeDto, HexTooltipDepositBridgeDto, HexTooltipCityBridgeDto } from './bridgeTypes.ts';
 
-/** Klucze pola `hexTooltip` w kolejności kontraktu (`deny_unknown_fields` po stronie Rust). */
+/** Keys of the `hexTooltip` field in contract order (`deny_unknown_fields` on the Rust side). */
 const HEX_TOOLTIP_KEYS = [
   'builtImprovementKeys',
   'city',
@@ -25,7 +25,7 @@ const HEX_TOOLTIP_KEYS = [
   'tileYield',
 ] as const;
 
-/** Luki, które silnik zgłasza w `gaps` (zgodne z `GAPS` w `hex_tooltip_view.rs`), w kolejności raportu. */
+/** Gaps that the engine reports in `gaps` (matching `GAPS` in `hex_tooltip_view.rs`), in report order. */
 export const KNOWN_HEX_TOOLTIP_GAPS = [
   'improvementUnlocks',
   'possibleImprovements',
@@ -37,7 +37,7 @@ export const KNOWN_HEX_TOOLTIP_GAPS = [
   'hiddenDepositEra',
 ] as const;
 
-/** Błąd dekodowania odpowiedzi `GetHexTooltip` (pole łamie regułę kontraktu). */
+/** Error raised when decoding a `GetHexTooltip` response fails (a field breaks the contract). */
 export class HexTooltipDecodeError extends Error {
   constructor(message: string) {
     super(message);
@@ -56,7 +56,7 @@ const isNonNegativeInt = (value: unknown): value is number =>
 function decodeDeposit(raw: unknown): HexTooltipDepositBridgeDto | null {
   if (raw === null) return null;
   if (!isRecord(raw) || typeof raw.resourceKey !== 'string' || raw.resourceKey.length === 0 || typeof raw.visible !== 'boolean') {
-    throw new HexTooltipDecodeError('hexTooltip: deposit musi mieć resourceKey (napis) i visible (bool).');
+    throw new HexTooltipDecodeError('hexTooltip: deposit must have resourceKey (string) and visible (boolean).');
   }
   return { resourceKey: raw.resourceKey, visible: raw.visible };
 }
@@ -70,60 +70,60 @@ function decodeCity(raw: unknown): HexTooltipCityBridgeDto | null {
     typeof raw.name !== 'string' ||
     !isNonNegativeInt(raw.population)
   ) {
-    throw new HexTooltipDecodeError('hexTooltip: city musi mieć cityId, ownerId, population (liczby >= 0) i name (napis).');
+    throw new HexTooltipDecodeError('hexTooltip: city must have cityId, ownerId, population (numbers >= 0) and name (string).');
   }
   return { cityId: raw.cityId, ownerId: raw.ownerId, name: raw.name, population: raw.population };
 }
 
 /**
- * Dekoduje `BridgeResponse` z `GetHexTooltip` (klucz `hexTooltip`). Sprawdza kształt, typy i unikalność luk
- * oraz kolejność luk zgodną z tabelą raportu. Zwraca kopię danych; nie modyfikuje odpowiedzi.
+ * Decodes the `BridgeResponse` of `GetHexTooltip` (key `hexTooltip`). Checks shape, types, gap uniqueness and the gap
+ * order matching the report table. Returns a copy of the data; does not modify the response.
  *
- * @throws {HexTooltipDecodeError} gdy odpowiedź nie ma pola `hexTooltip` albo pole łamie kontrakt.
+ * @throws {HexTooltipDecodeError} when the response has no `hexTooltip` field or the field breaks the contract.
  */
 export function decodeHexTooltipResponse(response: unknown): HexTooltipBridgeDto {
-  if (!isRecord(response)) throw new HexTooltipDecodeError('hexTooltip: odpowiedź mostu nie jest obiektem.');
+  if (!isRecord(response)) throw new HexTooltipDecodeError('hexTooltip: bridge response is not an object.');
   const raw = response.hexTooltip;
   if (raw === undefined) {
-    throw new HexTooltipDecodeError('hexTooltip: odpowiedź mostu nie zawiera pola hexTooltip (silnik bez GetHexTooltip?).');
+    throw new HexTooltipDecodeError('hexTooltip: bridge response has no hexTooltip field (engine without GetHexTooltip?).');
   }
-  if (!isRecord(raw)) throw new HexTooltipDecodeError('hexTooltip: pole hexTooltip musi być obiektem.');
+  if (!isRecord(raw)) throw new HexTooltipDecodeError('hexTooltip: the hexTooltip field must be an object.');
   const keys = Object.keys(raw).sort();
   if (keys.length !== HEX_TOOLTIP_KEYS.length || !keys.every((k, i) => k === HEX_TOOLTIP_KEYS[i])) {
-    throw new HexTooltipDecodeError('hexTooltip: pole hexTooltip ma niezgodny zestaw kluczy.');
+    throw new HexTooltipDecodeError('hexTooltip: the hexTooltip field has an unexpected set of keys.');
   }
 
   const hex = raw.hex;
   if (!isRecord(hex) || !isSafeInt(hex.q) || !isSafeInt(hex.r)) {
-    throw new HexTooltipDecodeError('hexTooltip: hex musi mieć całkowite q i r.');
+    throw new HexTooltipDecodeError('hexTooltip: hex must have integer q and r.');
   }
   if (typeof raw.terrainLabelKey !== 'string' || !raw.terrainLabelKey.startsWith('hctp-')) {
-    throw new HexTooltipDecodeError('hexTooltip: terrainLabelKey musi być kluczem i18n hctp-*.');
+    throw new HexTooltipDecodeError('hexTooltip: terrainLabelKey must be an i18n key hctp-*.');
   }
   if (typeof raw.forest !== 'boolean' || typeof raw.river !== 'boolean') {
-    throw new HexTooltipDecodeError('hexTooltip: forest i river muszą być logiczne.');
+    throw new HexTooltipDecodeError('hexTooltip: forest and river must be booleans.');
   }
   const keysBuilt = raw.builtImprovementKeys;
   if (!Array.isArray(keysBuilt) || !keysBuilt.every((k): k is string => typeof k === 'string' && k.length > 0)) {
-    throw new HexTooltipDecodeError('hexTooltip: builtImprovementKeys musi być tablicą kluczy (napisów).');
+    throw new HexTooltipDecodeError('hexTooltip: builtImprovementKeys must be an array of keys (strings).');
   }
-  // Plony: ta sama wartość co w `GetTileYield`. Tu sprawdzany jest tylko kształt (obiekt z polem total);
-  // pełnej walidacji plonów ten moduł nie robi.
+  // Yields: the same value as in `GetTileYield`. Only the shape (an object with a total field) is checked here;
+  // this module does not validate the yields in full.
   const tileYield = raw.tileYield;
   if (!isRecord(tileYield) || !isRecord(tileYield.total)) {
-    throw new HexTooltipDecodeError('hexTooltip: tileYield musi mieć pole total.');
+    throw new HexTooltipDecodeError('hexTooltip: tileYield must have a total field.');
   }
 
   const gaps = raw.gaps;
   if (!Array.isArray(gaps) || !gaps.every((g): g is string => typeof g === 'string')) {
-    throw new HexTooltipDecodeError('hexTooltip: gaps musi być tablicą napisów.');
+    throw new HexTooltipDecodeError('hexTooltip: gaps must be an array of strings.');
   }
   let lastKnownIndex = -1;
   for (const gap of gaps) {
     const knownIndex = (KNOWN_HEX_TOOLTIP_GAPS as readonly string[]).indexOf(gap);
-    if (knownIndex < 0) throw new HexTooltipDecodeError(`hexTooltip: nieznana luka "${gap}".`);
-    if (gaps.indexOf(gap) !== gaps.lastIndexOf(gap)) throw new HexTooltipDecodeError(`hexTooltip: luka "${gap}" podana dwa razy.`);
-    if (knownIndex <= lastKnownIndex) throw new HexTooltipDecodeError(`hexTooltip: luka "${gap}" poza kolejnością tabeli raportu.`);
+    if (knownIndex < 0) throw new HexTooltipDecodeError(`hexTooltip: unknown gap "${gap}".`);
+    if (gaps.indexOf(gap) !== gaps.lastIndexOf(gap)) throw new HexTooltipDecodeError(`hexTooltip: gap "${gap}" given twice.`);
+    if (knownIndex <= lastKnownIndex) throw new HexTooltipDecodeError(`hexTooltip: gap "${gap}" is out of the report table order.`);
     lastKnownIndex = knownIndex;
   }
 
