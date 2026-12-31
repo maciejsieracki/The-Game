@@ -9,7 +9,7 @@
 //!
 //! Swiadome ograniczenia (zob. raport): AI nie wchodzi do `state.players` (decyzja SESJA-AI-A: tura AI nie jest
 //! wpieta), jednostki AI/PM to `PlayableUnitKind::Warrior` z typem w `economy.units` (jak po zamianie),
-//! teren do sprawdzenia zakladania pochodzi z odtworzonego `GeneratedMap` (mapa sesji gubi gory/polar).
+//! the founding check reads its terrain from the `GeneratedMap` rebuilt from the session parameters.
 
 use std::collections::{BTreeMap, HashSet};
 use std::sync::OnceLock;
