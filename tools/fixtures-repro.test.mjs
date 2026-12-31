@@ -9,17 +9,20 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { checkRecipeCoverage, openBrowserEntries } from './fixtures-generatory.mjs';
 import {
+  PIN_NAMES,
   PIN_TOKEN_ENV,
   RECIPES,
   exclusionProblems,
+  extractPin,
   fetchPins,
   generatorEnv,
+  resolvePin,
   withoutPinToken,
   pinFetchEnv,
   pinFetchError,
@@ -379,6 +382,62 @@ test('generator env: the pin token is not passed to a generator child process; o
     { env: generatorEnv({ ...process.env, FIXTURES_PIN_TOKEN: 'tok-gen-9b1' }, '/np') },
   ).toString();
   assert.equal(seenByChild, 'undefined');
+});
+
+// Every child process of the pin path is observed with PATH shims (git, bash, tar): each shim logs whether
+// FIXTURES_PIN_TOKEN is in its environment, then runs the real binary. Only the git fetch of the pins may see it.
+test('pin path children: only the git fetch of the pins has the token; git init/remote, web-pins, git archive and tar do not', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'pin-children-'));
+  const token = 'tok-children-5e8';
+  const logFile = join(root, 'children.log');
+  const shimDir = join(root, 'shim');
+  const savedPath = process.env.PATH;
+  const realOf = (name) => execFileSync('sh', ['-c', `command -v ${name}`]).toString().trim();
+  try {
+    const { served, pinSha } = await makeOrigin(root);
+    const { server, url } = await startOrigin(served, basicFor(token));
+    try {
+      await mkdir(shimDir, { recursive: true });
+      for (const name of ['git', 'bash', 'tar']) {
+        const body = [
+          '#!/bin/sh',
+          'if [ -n "${FIXTURES_PIN_TOKEN+x}" ]; then t=1; else t=0; fi',
+          `printf '%s %s %s\\n' '${name}' "$t" "$*" >> '${logFile}'`,
+          `exec '${realOf(name)}' "$@"`,
+        ].join('\n') + '\n';
+        await writeFile(join(shimDir, name), body);
+        await chmod(join(shimDir, name), 0o755);
+      }
+      process.env.PATH = `${shimDir}:${savedPath}`;
+      const consumer = await consumerFor(root, url);
+      const work = join(root, 'work');
+      await mkdir(work, { recursive: true });
+      const tars = await withToken(token, () => fetchPins([pinSha], work, consumer));
+      const unpacked = join(root, 'unpacked');
+      await mkdir(unpacked, { recursive: true });
+      await withToken(token, () => extractPin(tars.get(pinSha), unpacked));
+      // The SHA check of web-pins.sh may fail on the name's prefix; only the child process matters here.
+      await withToken(token, () => resolvePin(PIN_NAMES.manifest)).catch(() => {});
+
+      const lines = (await readFile(logFile, 'utf8')).trim().split('\n');
+      for (const line of lines) {
+        const [name, flag, ...args] = line.split(' ');
+        // `git http-backend` is the fixture origin server of this test (startOrigin), not a pin-path child.
+        const fixtureServer = name === 'git' && args[0] === 'http-backend';
+        if (flag === '1' && !fixtureServer) assert.ok(name === 'git' && args.includes('fetch'), `token reached a child: ${line}`);
+      }
+      assert.ok(lines.some((l) => l.startsWith('git 1 ') && l.includes(' fetch ')), `the fetch did not see the token:\n${lines.join('\n')}`);
+      for (const want of ['git 0 init', 'git 0 -C', 'bash 0 -c', 'tar 0 -xf', 'bash 0 .github/scripts/web-pins.sh sha']) {
+        assert.ok(lines.some((l) => l.startsWith(want)), `no child line starting with '${want}':\n${lines.join('\n')}`);
+      }
+      assert.ok(lines.some((l) => l.startsWith('git 0 ') && l.includes(' remote get-url origin')), lines.join('\n'));
+    } finally {
+      server.close();
+    }
+  } finally {
+    process.env.PATH = savedPath;
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test('pin fetch error: the token value never appears in the message, and a missing token is named', () => {

@@ -323,13 +323,19 @@ export const RECIPES = [
   },
 ];
 
+// git without the pin token by default. The pin fetch passes its own env (pinFetchEnv) in opts, which overrides this.
 async function git(args, opts = {}) {
-  return execFileP('git', args, { maxBuffer: 64 * 1024 * 1024, timeout: 600000, ...opts });
+  return execFileP('git', args, { maxBuffer: 64 * 1024 * 1024, timeout: 600000, env: withoutPinToken(process.env), ...opts });
 }
 
-// Resolves a pin name to its full SHA with web-pins.sh and checks the expected prefix.
+// Unpacks a pin tarball (from fetchPins) into dir. Runs without the pin token.
+export async function extractPin(tarPath, dir) {
+  await execFileP('tar', ['-xf', tarPath, '-C', dir], { timeout: 600000, env: withoutPinToken(process.env) });
+}
+
+// Resolves a pin name to its full SHA with web-pins.sh and checks the expected prefix. Runs without the pin token.
 export async function resolvePin(name, repoRoot = REPO_ROOT) {
-  const { stdout } = await execFileP('bash', ['.github/scripts/web-pins.sh', 'sha', name], { cwd: repoRoot, timeout: 60000 });
+  const { stdout } = await execFileP('bash', ['.github/scripts/web-pins.sh', 'sha', name], { cwd: repoRoot, timeout: 60000, env: withoutPinToken(process.env) });
   const sha = stdout.trim();
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`pin ${name}: not a full SHA: '${sha}'`);
   if (!sha.startsWith(PIN_PREFIX[name])) throw new Error(`pin ${name}: ${sha} does not start with ${PIN_PREFIX[name]}`);
@@ -607,7 +613,7 @@ export async function runRecipe(recipe, { S, root, tars, pinRepo }) {
   };
   let compared = [];
   try {
-    if (recipe.pin) await execFileP('tar', ['-xf', tars.get(recipe.pinSha), '-C', websrc], { timeout: 600000 });
+    if (recipe.pin) await extractPin(tars.get(recipe.pinSha), websrc);
     if (layout) await linkAssets(S, root);
     else await runStepsLinks(S, refscript);
     for (const [from, to] of recipe.copies) await cp(join(root, from), join(refscript, to));
