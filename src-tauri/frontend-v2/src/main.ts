@@ -29,7 +29,6 @@ import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts
 import type { LoadOutcome } from './controller/saveLoad.ts';
 import { createSaveKeys } from './controller/saveKeys.ts';
 import { createTauriSaveSlotsService } from './controller/saveSlots.ts';
-import { showHintMessage } from './controller/hintToast.ts';
 import { hideSaveLoadDialog } from './ui/saveLoadDialog';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
