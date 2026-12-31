@@ -425,6 +425,14 @@ function expand(s, ctx) {
   return s.replaceAll('{ref}', ctx.ref).replaceAll('{out}', ctx.out).replaceAll('{refscript}', ctx.refscript);
 }
 
+// Environment for the generator child processes (recipe steps, including the browser ones). The pin token
+// is removed: it is needed only by the git fetch of the pins (pinFetchEnv), never by a generator.
+export function generatorEnv(base, nodePath, extraEnv = {}) {
+  const env = { ...base, NODE_PATH: nodePath, ...extraEnv };
+  delete env[PIN_TOKEN_ENV];
+  return env;
+}
+
 async function runStep(argv, cwd, ctx, stdoutTo, extraEnv = {}) {
   const [cmd0, ...args0] = argv.map((a) => expand(a, ctx));
   const cmd = cmd0 === 'node' ? process.execPath : cmd0;
@@ -434,7 +442,7 @@ async function runStep(argv, cwd, ctx, stdoutTo, extraEnv = {}) {
       timeout: 900000,
       maxBuffer: 512 * 1024 * 1024,
       encoding: 'buffer',
-      env: { ...process.env, NODE_PATH: ctx.nodePath, ...extraEnv },
+      env: generatorEnv(process.env, ctx.nodePath, extraEnv),
     });
     if (stdoutTo) await writeFile(expand(stdoutTo, ctx), stdout);
   } catch (err) {

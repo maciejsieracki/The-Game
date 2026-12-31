@@ -19,6 +19,7 @@ import {
   RECIPES,
   exclusionProblems,
   fetchPins,
+  generatorEnv,
   pinFetchEnv,
   pinFetchError,
   runRecipe,
@@ -354,6 +355,22 @@ test('pin fetch env: with a token the header is appended as basic auth, after en
   assert.equal(fresh.GIT_CONFIG_KEY_0, 'http.extraheader');
 });
 
+test('generator env: the pin token is not passed to a generator child process; other variables are', () => {
+  const env = generatorEnv({ PATH: process.env.PATH, FIXTURES_PIN_TOKEN: 'tok-gen-9b1' }, '/np', { X_EXTRA: '1' });
+  assert.equal(env.FIXTURES_PIN_TOKEN, undefined);
+  assert.ok(!Object.values(env).includes('tok-gen-9b1'));
+  assert.equal(env.NODE_PATH, '/np');
+  assert.equal(env.X_EXTRA, '1');
+  assert.equal(env.PATH, process.env.PATH);
+  // A real child process sees no token in its environment.
+  const seenByChild = execFileSync(
+    process.execPath,
+    ['-e', 'process.stdout.write(String(process.env.FIXTURES_PIN_TOKEN))'],
+    { env: generatorEnv({ ...process.env, FIXTURES_PIN_TOKEN: 'tok-gen-9b1' }, '/np') },
+  ).toString();
+  assert.equal(seenByChild, 'undefined');
+});
+
 test('pin fetch error: the token value never appears in the message, and a missing token is named', () => {
   const withTok = pinFetchError('abc', { stderr: 'fatal: refused tok-secret-42\nmore' }, 'tok-secret-42');
   assert.ok(!withTok.message.includes('tok-secret-42'), withTok.message);
@@ -364,6 +381,28 @@ test('pin fetch error: the token value never appears in the message, and a missi
   assert.ok(!noTok.message.includes('\n'));
 });
 
+// Runs fn and returns its result with everything it wrote to this process's stdout and stderr.
+async function captureOutput(fn) {
+  const chunks = [];
+  const origOut = process.stdout.write;
+  const origErr = process.stderr.write;
+  process.stdout.write = (c, ...a) => {
+    chunks.push(String(c));
+    return origOut.call(process.stdout, c, ...a);
+  };
+  process.stderr.write = (c, ...a) => {
+    chunks.push(String(c));
+    return origErr.call(process.stderr, c, ...a);
+  };
+  try {
+    const result = await fn();
+    return { result, text: chunks.join('') };
+  } finally {
+    process.stdout.write = origOut;
+    process.stderr.write = origErr;
+  }
+}
+
 test('public origin, no token: the pin is fetched as before and no authorization header is sent', async () => {
   const root = await mkdtemp(join(tmpdir(), 'pin-public-'));
   try {
@@ -373,10 +412,13 @@ test('public origin, no token: the pin is fetched as before and no authorization
       const consumer = await consumerFor(root, url);
       const work = join(root, 'work');
       await mkdir(work, { recursive: true });
-      const tars = await withToken(undefined, () => fetchPins([pinSha], work, consumer));
+      const { result: tars, text } = await captureOutput(() =>
+        withToken(undefined, () => fetchPins([pinSha], work, consumer)),
+      );
       await access(tars.get(pinSha));
       assert.ok(seen.length > 0);
       assert.ok(seen.every((h) => h === ''), JSON.stringify(seen));
+      assert.ok(!text.includes('x-access-token') && !text.includes('AUTHORIZATION'), text);
     } finally {
       server.close();
     }
@@ -395,9 +437,16 @@ test('private origin with a token: the token is sent and the pin is fetched', as
       const consumer = await consumerFor(root, url);
       const work = join(root, 'work');
       await mkdir(work, { recursive: true });
-      const tars = await withToken(token, () => fetchPins([pinSha], work, consumer));
+      const { result: tars, text } = await captureOutput(() =>
+        withToken(token, () => fetchPins([pinSha], work, consumer)),
+      );
       await access(tars.get(pinSha));
       assert.ok(seen.includes(basicFor(token)), 'the token header was not sent');
+      // The success path does not print the token: not to stdout or stderr, not in the returned paths,
+      // and not in the produced tarball.
+      assert.ok(!text.includes(token), text);
+      for (const p of tars.values()) assert.ok(!p.includes(token), p);
+      assert.ok(!(await readFile(tars.get(pinSha))).includes(token), 'token in the tarball');
       // The token is not written to any git config file (the pin repository or the consumer).
       for (const cfg of [join(work, 'pins', '.git', 'config'), join(consumer, '.git', 'config')]) {
         assert.ok(!(await readFile(cfg, 'utf8')).includes(token), cfg);

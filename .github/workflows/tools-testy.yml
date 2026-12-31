@@ -245,7 +245,8 @@ jobs:
           test -e /opt/node22/lib/node_modules/playwright/package.json || { echo "::error::/opt link to playwright missing"; exit 1; }
 
       # FIXTURES_PIN_TOKEN lets the pin fetch read a private origin (tools/fixtures-repro.mjs, fetchPins).
-      # The token is passed in the environment of the git process only; the checkout keeps persist-credentials: false.
+      # The token is used only by the git fetch of the pins (pinFetchEnv: GIT_CONFIG header, not argv or a config file);
+      # the generator child processes do not receive it (generatorEnv); the checkout keeps persist-credentials: false.
       - name: Reproduce every fixture generator
         env:
           FIXTURES_REPRO_CACHE: ${{ runner.temp }}/fixtures-repro-ref-cache
