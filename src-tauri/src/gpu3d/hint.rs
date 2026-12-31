@@ -98,6 +98,11 @@ impl Hint {
 
     /// The status of an accepted order whose march did not move
     /// (`executeMarchSegmentForUnit`, `main.ts:31512-31523`).
+    ///
+    /// The fog prefix of the web (`main.ts:31469-31470`) is not handled on
+    /// purpose: the engine never sets a fog stop (`fog_limited` stays `None`,
+    /// `apply_fog_to_path_plan` is the identity), so that status never comes.
+    /// See `tabela-podpowiedzi.md`, the table of the stops.
     #[must_use]
     pub fn of_march_stop(status: &str) -> Option<Self> {
         let detail = status.strip_prefix(STOPPED_PREFIX)?;

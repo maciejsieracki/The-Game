@@ -37,6 +37,7 @@ Wspólne dla wszystkich ZROBIONE: kontener `#civ-hint-toast` z tymi samymi styla
 | `:32547`, `:32555`, `:32561` | „miasto wrogie. Ustaw …”, „jednostka cywilna …”, „kilka jednostek w zasięgu …” | handler wysyła do `dispatchMapEnemyCityClick` tylko `hint_city_not_visible` i akcje wojskowe (`:32588-32598`, `:32649-32663`); przy tych trzech maszeruje pod miasto albo otwiera okno obcego miasta |
 | `:31216` | „Najpierw załóż pierwsze miasto …” | tryb zakładania kończy handler wcześniej (`:32445`) |
 | `:31491` | „Marsz przerwany: brak punktów ruchu”, 3000 | `planMarchTo` woła odcinek tylko przy ruchu > 0 |
+| `:31469-31470` (gałąź `stopReason === 'fog'`) | prefiks „Marsz wstrzymany: ” + detail („granica mgły — czeka na odkrycie”), 3500 | BRAK ŹRÓDŁA w porcie, status NIEOSIĄGALNY: port nie ustawia `fog_limited` (zawsze `None`, `pathfinding.rs` `apply_fog_to_path_plan` = tożsamość, C-RUCH-Q1=B), więc `execute_march` nie zwraca `Fog` i silnik nie tworzy statusu z tym prefiksem. `hint.rs` `of_march_stop` celowo go nie obsługuje (komentarz w kodzie). Gdyby silnik kiedyś ustawił `fog_limited`, trzeba dopisać klucz i test. |
 
 ## Komunikaty poza zakresem tematu
 
@@ -45,7 +46,7 @@ Wspólne dla wszystkich ZROBIONE: kontener `#civ-hint-toast` z tymi samymi styla
 | `:32468-32472`, `:16601-16603`, `:32503` | tryb budowy („Nie można tu zbudować …”, „Wymaga technologii”, „Poza terytorium …”, „Wybierz «Załóż miasto» …”) | okno 3D nie ma trybu budowy (D2-9) |
 | `:6703`, `:6723` | tryb okolicy (przypisanie pola) | brak w porcie (D2-76) |
 | `:16519` | „Miasto … założone!” | komunikat po przyjętym kliknięciu, nie po odrzuconym |
-| `:31469-31470` | „Marsz wstrzymany/przerwany: …” po animacji ruchu | po przyjętym ruchu, nie po odrzuconym kliknięciu |
+| `:31469-31470` (gałąź „przerwany”, bez fog) | „Marsz przerwany: …” po przyjętym ruchu, 3500 | obsłużone jako wiersz 10 (status po `MoveUnit` bez ruchu) |
 
 ## Różnice warstwy (nie tekstu)
 
