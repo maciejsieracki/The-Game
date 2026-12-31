@@ -83,3 +83,5 @@ Stopka commita: `Co-Authored-By: Claude <noreply@anthropic.com>`, bez nazwy mode
 
 ## DOPISEK, RUNDA 5/10
 Integracja: scal bazę integracyjną orkiestratora przez `git merge --no-ff 514eb8103d020e6b5bac143608721b7ab6eb3d87` (rust-port-wip/claude-orch-partia2-wip; bez rebase). Konflikt w src-tauri/frontend-v2/src/main.ts: zachowaj OBIE strony (klawisze zapisu z D2-69 i dźwięki bitwy z D2-81). Sprawdź po scaleniu, że M i Ctrl+S / Ctrl+L działają (testy obu tematów), uruchom pełne bramki. Zmian poza rozwiązaniem konfliktu i koniecznym dopasowaniem nie rób. Baza zakresu dla KOD-EN i przeglądu: 514eb8103d020e6b5bac143608721b7ab6eb3d87.
+
+Dopisek orkiestratora do rundy 5 (2026-12-31): czerwień rust-testy-po-lint (6 naruszeń „Slow engine targets” w .github/workflows/rust-engine.yml) pochodzi z bazy 514eb8103; naprawia ją dział D5. Ta jedna znana czerwień nie jest wadą tematu i nie blokuje; Final Control opisuje ją w raporcie. Bramki po scaleniu puszcza orkiestrator.
