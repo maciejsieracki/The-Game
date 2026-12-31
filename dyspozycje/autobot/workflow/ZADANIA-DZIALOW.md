@@ -278,7 +278,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 7. TERENY-8 — [OPUS/low] 8 terenów w PlayableTerrain + forest, migracja „Forest” (Q54 / MAPGEN-E1).  ▶ W TOKU runda 3 (FC r2 PASS-WITH-NOTES; dostosowanie do wycinki lasu D6-21 i kolejki D6-29a po dołączeniu wip) R-CLAUDE-D4-TERENY-8-20261223
 8. RZEKI-ZLOZA-PLONY — [OPUS/low] wpływ rzek/złóż na plony i ruch jak web (MAPGEN-D2-B). Bez zapisu gliny/koni w stanie i bez ery złóż: to poz. 21 i 22.
 9. WIOSKI-ZDEJMOWANIE — [OPUS/low] zdejmowanie wiosek przy generacji/starcie jak web. Bez marszu AI do wiosek: to poz. 23.
-10. CIV-PM-COUNT — [OPUS/low] civTypesCount/cityStatesCount przekazane do generatora jak web. + „Trudność miast-państw: Wyłączone” ma blokować powstanie PM jak web (uwaga STAN-MAPGEN; main.ts:44436-44438).  ▶ W TOKU 2026-12-30 R-CLAUDE-D4-CIV-PM-COUNT-20261230
+10. CIV-PM-COUNT — [OPUS/low] civTypesCount/cityStatesCount przekazane do generatora jak web. + „Trudność miast-państw: Wyłączone” ma blokować powstanie PM jak web (uwaga STAN-MAPGEN; main.ts:44436-44438).  ✅
 11. START-HEX — findBestPlayerStartHex wiernie + test seedów.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES na wip 2bd7c4077, -fc rust-port-wip/claude-d4-start-hex-fc@9731ca97e
 12. SEED-0 — seed 0 = losowy jak web, deterministyczność pozostałych.  ✅ ZROBIONE przed działem D4, potwierdzone przez FC poz. 1 2026-12-23: na wip e1a488996
 13. PRZELACZENIE-SESJI — [OPUS/low] sesja używa wyłącznie wiernego generatora (usunięcie starej ścieżki), sejw round-trip.
