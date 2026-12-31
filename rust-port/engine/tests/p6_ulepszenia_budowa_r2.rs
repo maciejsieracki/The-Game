@@ -41,7 +41,7 @@
 //! | Runda 3, zarzut 2: komunikat "ten las jest juz w wycince" (`playable.rs:3101-3103`) jest NIEOSIAGALNY przez komendy. Dowod: `build_improvement` (`playable.rs:3023-3026`) kieruje kazde powtorzenie z wpisem tury do cofniecia (`pending_improvements.has`), wiec `commit` nie widzi wpisu tego samego heksu i klucza. Bez wpisu `clearing_hex_keys` (z `hex_clearing`, `playable.rs` `improvement_turn_keys`) odrzuca heks w kwalifikatorze (`qualifies`, galaz `WYRAB`) wczesniej, z komunikatem "nie mozna tu postawic". Zapisany stan wycinki zachowuje wiec te odmowe; test `k4_zapisany_stan_wycinki_blokuje_druga_wycinke_na_heksie` asercje na osiagalny komunikat. Galaz do decyzji (usunac jako martwa albo zostawic jako obrone) | `main.ts:16651-16685` | `k4_zapisany_stan_wycinki_blokuje_druga_wycinke_na_heksie`; powtorzenie w tej turze: `build_improvement` przechodzi w cofniecie (`k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu`) |
 //! | Runda 3: komunikat "ulepszenie niedostepne na tym terenie" (`playable.rs`, galaz `compute` = None w `commit`) jest NIEOSIAGALNY przy spojnym stanie: `commit` dostaje ten sam `existing` co kwalifikator (`placed_improvements` buduje sie z `map.improvements`, `render_frame.rs:1504-1513`), a `create_build_request` -> `qualifies` konczy sie tym samym `compute...is_some()` (`improvement_build.rs`, koniec `qualifies`). Kwalifikator skraca przez `pending_undo` tylko dla heksu z wpisem tury, a wtedy `build_improvement` kieruje do cofniecia. Tresc galezi do decyzji (raport); sama funkcja pokryta testami `k1_impact_*` | `main.ts:16790-16797` (web: `prev.includes`) | `k1_impact_*` (funkcja) |
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use civ_engine::domain::improvement_build::{
     compute_improvement_build_impact, get_improvement_meta,
@@ -49,6 +49,7 @@ use civ_engine::domain::improvement_build::{
 use civ_engine::domain::improvements::TerrainType;
 use civ_engine::domain::playable::{PlayableCity, PlayableTerrain};
 use civ_engine::domain::start_position::Overlay;
+use civ_engine::domain::turn_economy_loop::run_session_economy_tick;
 use civ_engine::{CityId, PlayableGame, PlayerId, PositionDto, StartGameParams};
 use serde_json::Value;
 
@@ -139,6 +140,31 @@ fn snapshot(game: &PlayableGame) -> Snap {
             .count(),
         wood,
     }
+}
+
+/// Wood that the city economy alone adds to the human cities in the next turn (web `tickEmpireResourcePipeline` credits
+/// `city.surowce`, `turn-economy.ts:1764-1800`, called inside `advanceCityEconomy`, `turn-economy.ts:2353`, call at `:2619`).
+/// It is measured on the state before the turn, the same state the Economy phase reads (wiring check, not a pin vector).
+fn economy_wood_credit(game: &PlayableGame) -> f64 {
+    let state = game.state();
+    let human_city_ids: BTreeSet<String> = state
+        .cities
+        .iter()
+        .filter(|c| c.owner_id.get() == HUMAN_OWNER)
+        .map(|c| c.id.get().to_string())
+        .collect();
+    let wood = |stock: Option<&BTreeMap<String, f64>>| {
+        stock.and_then(|s| s.get("drewno")).copied().unwrap_or(0.0)
+    };
+    run_session_economy_tick(state)
+        .cities
+        .iter()
+        .filter(|city| human_city_ids.contains(&city.id))
+        .map(|city| {
+            let id: u64 = city.id.parse().expect("numeric city id");
+            wood(city.surowce.as_ref()) - wood(state.economy.city_stock.get(&id))
+        })
+        .sum()
 }
 
 fn capital(game: &PlayableGame) -> (i32, i32) {
@@ -476,11 +502,12 @@ fn k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu() {
     // Ponowny start i koniec tury: plon drewna z danych (`praca_per_tura`), las znika.
     game.build_improvement("wyrab", q, r)
         .expect("ponowny start");
+    let credit = economy_wood_credit(&game);
     game.advance_turn().expect("koniec tury: plon wycinki");
     let finished = snapshot(&game);
     assert!(
-        (finished.wood - before.wood - 50.0).abs() < 1e-9,
-        "plon wycinki: oczekiwano 50 drewna, jest {}",
+        (finished.wood - before.wood - 50.0 - credit).abs() < 1e-9,
+        "clearing yield: expected 50 wood and economy credit {credit}, got {}",
         finished.wood - before.wood
     );
     assert_eq!(
@@ -502,11 +529,11 @@ fn k3_zakonczona_wycinka_nie_plynie_ponownie() {
     game.build_improvement("wyrab", q, r).expect("start");
     game.advance_turn().expect("koniec tury");
     let after_first = snapshot(&game);
+    let credit = economy_wood_credit(&game);
     game.advance_turn().expect("kolejna tura");
-    assert_eq!(
-        snapshot(&game).wood,
-        after_first.wood,
-        "zakonczona wycinka nie moze dawac drewna w kolejnych turach"
+    assert!(
+        (snapshot(&game).wood - after_first.wood - credit).abs() < 1e-9,
+        "a finished clearing must not yield wood in later turns (except the city economy credit)"
     );
 }
 
@@ -579,6 +606,7 @@ fn k4_zapis_w_srodku_wycinki_daje_ten_sam_dalszy_przebieg() {
         snapshot(&game),
         "odczyt zmienil stan wycinki"
     );
+    let credit = economy_wood_credit(&game);
     game.advance_turn().expect("tura oryginalu");
     loaded.advance_turn().expect("tura wczytanego zapisu");
     assert_eq!(
@@ -587,7 +615,7 @@ fn k4_zapis_w_srodku_wycinki_daje_ten_sam_dalszy_przebieg() {
         "wczytany zapis w srodku wycinki prowadzi inaczej niz oryginal"
     );
     assert!(
-        (snapshot(&loaded).wood - snapshot(&base).wood - 50.0).abs() < 1e-9,
+        (snapshot(&loaded).wood - snapshot(&base).wood - 50.0 - credit).abs() < 1e-9,
         "wczytana wycinka nie dala plonu"
     );
 }
@@ -703,15 +731,18 @@ fn k7_wycinka_zgodna_z_wektorami_weba() {
     game.build_improvement("wyrab", q, r)
         .expect("start wycinki");
     let mut expected_wood = before.wood;
+    let mut credit_total = 0.0;
     for grant in &grants {
+        let credit = economy_wood_credit(&game);
         game.advance_turn().expect("tura");
-        expected_wood += grant;
+        expected_wood += grant + credit;
+        credit_total += credit;
         assert!(
             (snapshot(&game).wood - expected_wood).abs() < 1e-9,
             "plon tury nie zgadza sie z webem (oczekiwano {expected_wood})"
         );
     }
-    assert!((snapshot(&game).wood - before.wood - web_total).abs() < 1e-9);
+    assert!((snapshot(&game).wood - before.wood - web_total - credit_total).abs() < 1e-9);
     assert_eq!(snapshot(&game).forest, before.forest - 1, "las po wycince");
 }
 

@@ -362,8 +362,37 @@ fn zapis_sprzed_etapu_2_jest_wyjsciem_generatora_startu() {
     let to = civ_engine::domain::PositionDto::new(from.x() + 1, from.y());
     started.select_unit(HUMAN_UNIT).expect("wybor jednostki");
     started.move_unit(HUMAN_UNIT, to).expect("ruch jednostki");
+    // R-CLAUDE-D6-TURA-EKONOMIA-20261231 (stage B1): the Economy phase banks the city economy (web `advanceCityEconomy`,
+    // `main.ts:38356`, human banking `main.ts:38897-38905`) and writes the city stock (`turn-economy.ts:1764-1800`). The expected
+    // values come from the same tick run on the state before the turn (wiring check, not a pin vector; K2 is pending).
+    let (treasury_expected, stock_expected) = economy_tick_expectation(started.state());
     started.advance_turn().expect("tura 1");
     let mut generated = serde_json::to_value(started.state()).expect("json");
+    let economy_after = generated["economy"].clone();
+    assert_eq!(
+        economy_after
+            .get("treasury")
+            .and_then(serde_json::Value::as_f64)
+            .unwrap_or(0.0),
+        treasury_expected,
+        "treasury written by the Economy-phase bank"
+    );
+    assert_eq!(
+        economy_after
+            .get("cityStock")
+            .cloned()
+            .unwrap_or_else(|| serde_json::json!({})),
+        serde_json::to_value(&stock_expected).expect("json"),
+        "city stock written back by the Economy phase"
+    );
+    generated["economy"]
+        .as_object_mut()
+        .expect("economy object")
+        .remove("cityStock");
+    generated["economy"]
+        .as_object_mut()
+        .expect("economy object")
+        .remove("treasury");
     // R-CLAUDE-D6-BADANIA-GRACZA: the turn adds the research entry (web researchStep sets badana). The old save has
     // no such key, so the entry is checked on its own and removed before the comparison with the pre-change save.
     let research = generated["economy"]
@@ -386,4 +415,26 @@ fn zapis_sprzed_etapu_2_jest_wyjsciem_generatora_startu() {
         generated, old,
         "fixture = wyjscie generatora startu sprzed zmiany"
     );
+}
+
+/// Human treasury after the turn and the city stock written by the Economy phase, from the tick run on the state
+/// before the turn (`run_session_economy_tick`, banking of `apply_treasury`).
+fn economy_tick_expectation(
+    state: &PlayableState,
+) -> (f64, BTreeMap<String, BTreeMap<String, f64>>) {
+    let tick = civ_engine::domain::turn_economy_loop::run_session_economy_tick(state);
+    let treasury = tick
+        .outcome
+        .banks
+        .iter()
+        .find(|bank| bank.is_human && bank.owner_id == 1)
+        .map_or(state.economy.treasury, |bank| {
+            bank.apply_treasury(state.economy.treasury)
+        });
+    let stock = tick
+        .cities
+        .iter()
+        .filter_map(|city| city.surowce.clone().map(|s| (city.id.clone(), s)))
+        .collect();
+    (treasury, stock)
 }

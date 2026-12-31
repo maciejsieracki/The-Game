@@ -2938,6 +2938,10 @@ impl PlayableGame {
             }
             // R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K3): tick wycinek na fazie Economy (web `main.ts:38710`).
             if entry.phase() == TurnPhase::Economy {
+                // R-CLAUDE-D6-TURA-EKONOMIA-20261231 (stage B1): the city economy tick runs before the hex clearings
+                // (web `main.ts:38356` before `:38710`) and its banking writes the treasuries and city stock. This step
+                // cannot fail; an error in the clearing step below restores the economy (snapshot `economy_before`).
+                self.run_city_economy_phase();
                 // Blad wejscia capu magazynu (etykieta trudnosci) zanim cokolwiek zmieni wycinki: cofa to samo co blad fazy
                 // dyplomacji (kolejka, wojna, ekonomia), tura nie jest zaliczona.
                 if let Err(error) = self.tick_hex_clearing() {
@@ -4137,6 +4141,36 @@ impl PlayableGame {
         ImprovementTurnKeys {
             clearing_hex_keys: self.hex_clearing.iter().map(|(k, _)| k.clone()).collect(),
             pending_undo_keys: self.pending_improvements.undo_key_set(),
+        }
+    }
+
+    /// R-CLAUDE-D6-TURA-EKONOMIA-20261231 (stage B1): web `advanceCityEconomy` (`main.ts:38356`) and its banking
+    /// (human `main.ts:38897-38905`, AI `main.ts:38958-38978`, `OwnerBank::apply_treasury`) in the Economy phase. Writes:
+    /// - the human treasury (`economy.treasury`) and AI treasuries that have an entry (`ai_treasury_by_owner`); web
+    ///   reads a missing AI entry as 0 (`main.ts:38958`), the port skips it to keep the "absent producer" convention
+    ///   (gap L12 in the report);
+    /// - the city stock after the tick, including the resource upkeep deduction (`economy.city_stock`).
+    ///
+    /// Not written yet (stage B2, gaps in report R-CLAUDE-D6-TURA-EKONOMIA-20261231 round 2): population, fractional
+    /// growth and hunger accumulators, food (the EmpireFood block is not wired), the food buffer, administrators,
+    /// the deficit flag, and science (science belongs to `ai_turn_research` / `player_research`, so it must not be
+    /// added a second time here).
+    fn run_city_economy_phase(&mut self) {
+        let tick = crate::domain::turn_economy_loop::run_session_economy_tick(&self.state);
+        for bank in &tick.outcome.banks {
+            let Ok(owner) = u64::try_from(bank.owner_id) else {
+                continue;
+            };
+            if bank.is_human && owner == HUMAN_PLAYER_ID.get() {
+                self.state.economy.treasury = bank.apply_treasury(self.state.economy.treasury);
+            } else if let Some(treasury) = self.state.economy.ai_treasury_by_owner.get_mut(&owner) {
+                *treasury = bank.apply_treasury(*treasury);
+            }
+        }
+        for city in &tick.cities {
+            if let (Ok(id), Some(stock)) = (city.id.parse::<u64>(), &city.surowce) {
+                self.state.economy.city_stock.insert(id, stock.clone());
+            }
         }
     }
 
@@ -5347,6 +5381,23 @@ mod clearing_city_tests {
         founded.is_capital = false;
         founded.position = PositionDto::new(target.0 as u16, target.1 as u16);
         game.state.cities.push(founded);
+        // Web `tickEmpireResourcePipeline` credits the logistic resources (wood included) of every city into
+        // `city.surowce` on each `advanceCityEconomy` (`turn-economy.ts:1764-1800`, called from `:2619` inside
+        // `advanceCityEconomy`, `:2353`). The Economy-phase tick adds that credit on top of the clearing yield, so the
+        // expectation is the clearing yield plus the tick credit, both measured on the pre-turn state.
+        let wood_in_stock = |stock: Option<&BTreeMap<String, f64>>| {
+            stock.and_then(|s| s.get("drewno")).copied().unwrap_or(0.0)
+        };
+        let tick_wood_credit: f64 =
+            crate::domain::turn_economy_loop::run_session_economy_tick(&game.state)
+                .cities
+                .iter()
+                .map(|city| {
+                    let id: u64 = city.id.parse().expect("numeric city id");
+                    wood_in_stock(city.surowce.as_ref())
+                        - wood_in_stock(game.state.economy.city_stock.get(&id))
+                })
+                .sum();
 
         game.advance_turn().expect("koniec tury");
 
@@ -5368,8 +5419,8 @@ mod clearing_city_tests {
             .filter_map(|stock| stock.get("drewno"))
             .sum();
         assert!(
-            (wood_after - wood_before - one_turn_wood).abs() < 1e-9,
-            "w tej turze wplynal tylko plon jednej tury tick-u Economy (bez drugiego plonu)"
+            (wood_after - wood_before - one_turn_wood - tick_wood_credit).abs() < 1e-9,
+            "this turn adds one clearing yield and the Economy tick credit, and no second clearing yield"
         );
     }
     /// Web `tickHexClearing` (`game/improvement-tech.ts:176`) dla stanu z `turnsLeft: 3` (przypadek syntetyczny

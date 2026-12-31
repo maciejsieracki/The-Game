@@ -1200,7 +1200,8 @@ fn state_owner_civ(state: &PlayableState, owner: PlayerId) -> Option<String> {
 
 /// A session city as a freshly founded web `City` (`cities.ts` `foundCity` / `foundCityAt`): the state keeps only
 /// id, owner, position and population, so every other field has its founding value (rations, work splits,
-/// worked-tile focus `zrownowazone` in auto mode, no manual tiles, no stock).
+/// worked-tile focus `zrownowazone` in auto mode, no manual tiles). The stock (`surowce`) is attached by the caller
+/// from `economy.city_stock`.
 fn state_city(c: &PlayableCity) -> City {
     City {
         id: c.id.get().to_string(),
@@ -1221,9 +1222,9 @@ fn session_trade_route_cash() -> (f64, f64) {
 
 /// Science per turn of every city of `owner`, keyed by city id (web `tick.nauka` of each of its cities).
 ///
-/// Inputs the session state does not have are the web values of a new session: empire default Handel split
-/// (player `freshOwnerDefaultPodzialHandlu`, AI `aiSeedPodzialHandlu`, `main.ts:6212-6236`), no order multipliers (first turn of an order), no manual
-/// Work tax, no trade routes, no administrator, no access to Gold.
+/// Inputs the session state does not have are explicit gaps (report R-CLAUDE-D6-TURA-EKONOMIA-20261231, round 2,
+/// gaps L1-L11): no order multipliers, no manual Work tax, no trade routes, no administrator, no access to Gold.
+/// The empire default Handel and Praca splits are seeded from the city defaults (`init_owner_default_podzial_*`).
 #[must_use]
 pub fn city_science_by_city(state: &PlayableState, owner: PlayerId) -> BTreeMap<u64, f64> {
     let mut out = BTreeMap::new();
@@ -1405,11 +1406,13 @@ pub struct SessionEconomyTick {
 /// Builds the economy tick context from the session state (`GameEconomyContext`, stage A of
 /// R-CLAUDE-D6-TURA-EKONOMIA-20261231) and runs one tick over the cities of the state.
 ///
-/// Sources read from the state: map and terrain, cities (population, culture, position), buildings per city,
-/// placed world wonders, civilizations, humans, researched techs, era (`owner_epoch`), trade-based and native gold
-/// access and the active resource labels (`StateSources`), the culture border radius. Inputs the state does not
-/// have yet take the web values of a new session: no order multipliers, no manual Work tax, no trade routes,
-/// no econ units, no forts territory nodes, no owner-level hex ownership, no explored-tech set.
+/// Sources read from the state: map and terrain, cities (population, culture, position, stock from
+/// `economy.city_stock`), buildings per city, placed world wonders, civilizations, humans, researched techs, era
+/// (`owner_epoch`), trade-based and native gold access and the active resource labels (`StateSources`), the culture
+/// border radius. Inputs the state does not have are explicit gaps (report R-CLAUDE-D6-TURA-EKONOMIA-20261231,
+/// round 2, gaps L1-L11): no order multipliers, no manual Work tax, no trade routes, no econ units, no forts
+/// territory nodes, no owner-level hex ownership, no explored-tech set. No value is taken from a web new-game default
+/// for these inputs; they are left empty on purpose.
 #[must_use]
 pub fn run_session_economy_tick(state: &PlayableState) -> SessionEconomyTick {
     let data = yield_data();
@@ -1429,6 +1432,14 @@ pub fn run_session_economy_tick(state: &PlayableState) -> SessionEconomyTick {
         terrain_yields: &data.terrain,
     };
     let mut cities: Vec<City> = state.cities.iter().map(state_city).collect();
+    // Web `city.surowce`: the session keeps the stock per city id in `economy.city_stock` (stage B1 writes it back).
+    for (city, session_city) in cities.iter_mut().zip(&state.cities) {
+        city.surowce = state
+            .economy
+            .city_stock
+            .get(&session_city.id.get())
+            .cloned();
+    }
 
     let owners: BTreeSet<PlayerId> = state
         .players
