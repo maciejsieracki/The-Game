@@ -297,9 +297,26 @@ fn assert_besieged(client: &Client, hexes: &[(i32, i32)]) {
     }
 }
 
+/// The frame shows every city of the engine, and the four cities of the start are still there. Since D6-104 the AI
+/// cities put their Work into the imperial pool at the end of turn (web `main.ts:39747`), so the AI can found more
+/// cities (`foundCityAt`, `main.ts:42551`) during these turns.
+fn assert_frame_has_engine_cities(client: &Client) {
+    let frame = client.last_frame().expect("ramka");
+    let shown: BTreeSet<u64> = frame.cities.iter().map(|c| c.id.get()).collect();
+    let engine: BTreeSet<u64> = engine_state(client)
+        .cities
+        .iter()
+        .map(|c| c.id.get())
+        .collect();
+    assert_eq!(shown, engine);
+    for id in [CITY, SECOND_CITY, 10, 11] {
+        assert!(shown.contains(&id), "start city {id}");
+    }
+}
+
 fn assert_no_siege(client: &Client) {
     let frame = client.last_frame().expect("ramka");
-    assert_eq!(frame.cities.len(), 4);
+    assert_frame_has_engine_cities(client);
     assert!(frame.cities.iter().all(|c| !c.besieged));
     assert!(frame.sieges.is_empty());
     assert!(client.scene().expect("scena").sieges().markers.is_empty());
@@ -621,13 +638,19 @@ fn bunt_z_petli_porzadku_silnika_rysuje_i_gasi_duszka() {
         let t = view.turn(engine_state(&client));
         let r = t.report(CITY);
         assert!(!r.revolt_warning, "garnizon konczy ostrzezenie");
-        let expected = if r.bunt {
+        if r.bunt {
             revolts += 1;
-            only_city()
         } else {
             calm += 1;
-            BTreeSet::new()
-        };
+        }
+        // The other cities grow or starve since D6-104 (web `main.ts:39930`), so the order loop may report a revolt or
+        // a warning in them too; the picture must show exactly the cities the loop reports.
+        let expected: BTreeSet<String> = t
+            .reports
+            .iter()
+            .filter(|other| other.bunt || other.revolt_warning)
+            .map(|other| other.city_id.clone())
+            .collect();
         assert_eq!(t.dto_revolt, expected);
         assert_eq!(t.sprites, expected, "duszek jest tylko w turze buntu");
     }
@@ -640,7 +663,16 @@ fn bunt_z_petli_porzadku_silnika_rysuje_i_gasi_duszka() {
         command(&mut client, EngineCommand::AdvanceTurn);
         let t = view.turn(engine_state(&client));
         assert!(!t.report(CITY).bunt && !t.report(CITY).revolt_warning);
-        assert!(t.dto_revolt.is_empty() && t.sprites.is_empty());
+        // City 20 is calm; another city may report a revolt or a warning (growth, web `main.ts:39930`).
+        let expected: BTreeSet<String> = t
+            .reports
+            .iter()
+            .filter(|other| other.bunt || other.revolt_warning)
+            .map(|other| other.city_id.clone())
+            .collect();
+        assert!(!expected.contains(&CITY.to_string()));
+        assert_eq!(t.dto_revolt, expected);
+        assert_eq!(t.sprites, expected);
     }
 }
 
@@ -660,7 +692,7 @@ fn bunt_luka_zywej_sesji() {
             "petla porzadku silnika widzi bunt"
         );
         let frame = client.last_frame().expect("ramka");
-        assert_eq!(frame.cities.len(), 4);
+        assert_frame_has_engine_cities(&client);
         assert!(
             frame.cities.iter().all(|c| !c.revolt),
             "zywa sesja niesie juz bunt: zastap ten test pelna droga przez most"
