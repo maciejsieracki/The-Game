@@ -2,6 +2,7 @@ import { buildScene } from './render/scene';
 import * as THREE from 'three';
 // Shared with the battle scenes (battle_entry.ts).
 import { checkDrawOrder } from './__web_compare_draw_order';
+import { runSessionMove } from './__web_compare_session_move';
 // Map objects of main.ts (R-CLAUDE-R3D-WEB-COMPARE-SCENY-2): the same pin
 // modules main.ts imports (main.ts:718-722, :729-731, :857-858, :885-902,
 // :1420, :1470); main.ts itself is not bundled (DOM / game state), its
@@ -1059,6 +1060,7 @@ function checkRevealData(res: any, want: any): object {
       units.setPathRoute(route);
     });
   }
+  if (sc.sessionMove) w.__INFO = await runSessionMove(res, map, sc.sessionMove, wireOwners);
   const sieges = sc.siege ? addSieges(res, map, sc.siege) : null;
   if (sc.build) addBuildMarks(res.scene, map, sc.build);
   if (sc.ranges) {

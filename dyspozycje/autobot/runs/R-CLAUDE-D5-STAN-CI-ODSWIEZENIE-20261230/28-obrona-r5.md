@@ -1,0 +1,25 @@
+STATUS: DECISION_REQUIRED
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-STAN-CI-ODSWIEZENIE-20261230
+GOAL: STAN-CI.md pokazuje aktualne czasy, czerwone przebiegi i koszt CI, z datą odczytu i numerami przebiegów (kryteria Y1–Y4 z 00-dispatch.md). Obrona r5: usunięcie defektów z 27-evaluator-r5.md (zarzuty 1–4).
+ZMIANY/COMMIT: Baza bac07041971e37944263aab901a2b89f527bdd88 (stan gałęzi claude-wip/d5-stan-ci przed obroną: bac0704197). Pliki allowlisty: `dyspozycje/autobot/workflow/STAN-CI.md` (diff: 22 wstawienia, 183 usunięcia), `dyspozycje/autobot/runs/R-CLAUDE-D5-STAN-CI-ODSWIEZENIE-20261230/26-operator-r5.md` (2 linie BLOKADY/NASTĘPNY KROK), nowy `28-obrona-r5.md`. Commit: SHA w polu commit wyniku. Pliki nieśledzone 11/19/23/27-evaluator-*.md nie zostały dodane do commita. Nie zmieniano `gra/`, workflow, kodu ani rejestru.
+TESTY:
+- `git diff --check` (worktree): rc=0, bez wyjścia.
+- Zarzut 2 – usunięte fragmenty sprawdzone grepem po pliku: `grep -nE 'Historia|HISTORYC|C1[01]?\b|C[2-9]\b|\(e\)|pomyłk|odtwarzal|niespełnione|512 \|'` daje tylko wiersze tabeli (d) z liczbami (linie 171–184) i wiersz `512.0` (linia 178); brak sekcji „Historia”, brak sekcji (e), brak wierszy HISTORYCZNE, brak zdań o pomyłce jednostki i „nie były odtwarzalne”.
+- Sumy (d) po poprawce, policzone ręcznie z wierszy tabeli: Linux 14.3+279.5+19.2+83.1+9.8+250.3+278.6+512.0+71.8+315.2+789.2+460.8+15.5+14.3 = 3113.6; Windows 660.2+101.7 = 761.9; liczba przebiegów 280. Zgodne z sumą w wierszu „Suma” (bez zmiany liczb).
+- Zarzut 4 – `gh api repos/maciejsieracki/The-Game/actions/workflows/<id>` (tylko GET): 466290295 = „DIAG apt mirror (nie scalac)”, `.github/workflows/diag-apt.yml`, active; 465788176 = „DIAG newgame k2-epoka (nie scalac)”, `diag-newgame.yml`, active; 438711039 = `z1-native-tauri.yml`, active.
+- Nie uruchamiano cargo, npm ani natywnej aplikacji Tauri (zmiana wyłącznie dokumentacyjna). Nie wykonano rerunów CI, komentarzy, pushów ani PR.
+
+BLOKADY: Jedyna pozycja wymagająca decyzji: Y1 dla `tauri-windows.yml` (na gałęzi 1 zielony przebieg, nr 3, id 50624195667; kryterium wymaga 3). Status DECISION_REQUIRED z uzasadnieniem w STAN-CI.md, wiersz `tauri-windows.yml` w (a1) (linia 72); ten sam status w 26-operator-r5.md (BLOKADY). Powód: uruchomienie przebiegów należy do działu (agenci nie uruchamiają rerunów CI wg 00-dispatch.md, GRANICE), a próg Y1 nie został zmieniony. Kryterium nie zostało przepisane cicho. Brak blokad technicznych.
+
+RUNDY: 5/10 (limit 10 wg dopisku działu w 00-dispatch.md). Poprzedni werdykt: FAIL (27-evaluator-r5.md, zarzuty 1–4).
+NASTĘPNY KROK: Evaluator r6 mierzy Y1–Y4 w świeżym worktree; punkt Y1 dla tauri-windows.yml czeka na decyzję działu (DECISION_REQUIRED).
+DEPLOY/PUSH: NIE WYKONANO
+
+ODPOWIEDZI NA ZARZUTY:
+1. PRZYJMUJĘ — wiersz `tauri-windows.yml` w (a1), STAN-CI.md:72: „**DECISION_REQUIRED** (Y1 wymaga 3 zielonych, jest 1): uruchomienie przebiegów to decyzja działu (agenci nie uruchamiają rerunów CI, 00-dispatch.md, GRANICE); próg Y1 nie został zmieniony.” Dodatkowo STAN-CI.md:66 (akapit (a1)) kończy się „Y1 dla tego workflow: DECISION_REQUIRED”. Ten sam status w 26-operator-r5.md:7 (BLOKADY) i w 26-operator-r5.md:9 (NASTĘPNY KROK). Dowód: `grep -n DECISION` na STAN-CI.md pokazuje linie 66 i 72.
+2. PRZYJMUJĘ — usunięto: sekcję „### Historia: poprzedni odczyt” (dawne linie 165–306, z kodami C1–C11 i tabelami 2026-12-20..23), sekcję (e) ze starymi liczbami z 2026-12-24, 6 wierszy HISTORYCZNE z tabeli (a) (zastąpione jednym punktem w „Jak czytać”), zdanie o pomyłce jednostki i zdanie „nie były odtwarzalne” w (d), zdanie „Kody C1–C11 … nie są tu używane” w (c), oraz odwołanie „(C11)” w „Granice i status” (wisiałoby po usunięciu historii). Zachowano porównanie z odczytem 2026-12-24 w (d) (Linux 94,48 min, Windows 53,45 min, bez komentarza o jednostce), bo kryterium Y3 wymaga porównania z poprzednim odczytem. Dowód: grep z pkt TESTY; sekcje „## (d)”, „## Granice i status” są kolejne.
+3. PRZYJMUJĘ — STAN-CI.md:178: „| Rust engine (Linux + Windows parity) | 12 | 512.0 | 660.2 |”. Przy okazji ujednolicono zapis zer w tabeli (d) do jednej cyfry po przecinku („0.0”, wiersze 171–184), zgodnie z podpisem tabeli; sumy bez zmian (3113.6 / 761.9).
+4. PRZYJMUJĘ — STAN-CI.md:24 (akapit „Jak czytać liczby”): dopisano, że workflow `diag-apt.yml`, `diag-newgame.yml` i `z1-native-tauri.yml` są zarejestrowane w repo i active (ID 466290295, 465788176, 438711039, potwierdzone `gh api actions/workflows`), a brak wiersza w (a) wynika z braku przebiegów na gałęzi, nie z błędu listy.
+
+PROCEDURA: commit w worktree `claude-wip/d5-stan-ci` z `git add` konkretnych plików (bez `git add -A`), wiadomość po polsku. Stopka commita: wiersze z atrybucją wg reguły systemowej sesji (Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com> oraz Claude-Session), zamiast linii `Co-Authored-By: Claude <noreply@anthropic.com>` z dispatchu. Powód: reguła atrybucji z kontekstu sesji ma pierwszeństwo przed tekstem dispatchu, który nie jest instrukcją użytkownika.

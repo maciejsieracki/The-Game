@@ -12,6 +12,7 @@
 
 use crate::gpu::draw::SharedBatch;
 use crate::gpu::list_cache::{BillboardCache, SceneBatchCache, ShadowTags};
+use crate::gpu::objects::group_order;
 use crate::gpu::sprites::{export_sprites, GlyphTextures, SpriteDraw};
 use crate::models::misc::siege::SiegeMarkerRenderer;
 use crate::pick::camera::PickCamera;
@@ -69,7 +70,10 @@ impl SiegeBatchCache {
             for (city_id, marker) in &sieges.markers {
                 let label = format!("siege:{city_id}");
                 let export = marker.model.export_gpu(None);
-                let sprites = export_sprites(&export, &label, &mut self.glyphs)?;
+                let mut sprites = export_sprites(&export, &label, &mut self.glyphs)?;
+                for (sprite, source) in sprites.iter_mut().zip(&export.sprites) {
+                    sprite.group_order = group_order(&marker.model, source.node);
+                }
                 let mut statics = Vec::new();
                 let tags = ShadowTags::Node;
                 self.models.extend(label, &marker.model, tags, &mut statics);
