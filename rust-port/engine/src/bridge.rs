@@ -302,6 +302,10 @@ pub enum EngineCommand {
         /// `civAvailabilityBatch`: booleans in the order of the queries. Independent of the single pair.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         civ_availability_batch: Option<Vec<CivAvailabilityQueryInput>>,
+        /// D4 wizard limits (additive): input with the world type, land share and chosen counts.
+        /// Without the field the answer is as before (menus as in web). Requires `map_size_menu_label`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        new_game_limits: Option<NewGameLimitsInput>,
     },
 }
 
@@ -644,6 +648,46 @@ pub struct NewGameQueriesDto {
     pub default_miasta_panstwa_from_map_label: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub civ_types: Option<CivTypesMenuQueriesDto>,
+    /// D4 wizard limits: present only when the query carried `newGameLimits`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limits: Option<NewGameLimitsDto>,
+}
+
+/// Input of the wizard limits (D4, additive). `world_type_menu_label` = world-type label from the menu,
+/// `land_fraction_percent` = land share in percent (rule 5 rounds down to the measured value).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NewGameLimitsInput {
+    pub world_type_menu_label: String,
+    pub land_fraction_percent: i64,
+    /// Chosen civilization count. Without it `city_states_max` is `None` (no city-state limit);
+    /// the front always sends it, so this path is not reached by the current wizard.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub civ_types_count: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub city_states_count: Option<i64>,
+}
+
+/// Result of the wizard limits (D4): `measured = false` = not measured (Pangea, Ziemia, sizes from
+/// Standardowy upwards); then all limits are `None` and the menus are as in web.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NewGameLimitsDto {
+    pub measured: bool,
+    /// Land share after rule 5 (in percent, measured value 20..80).
+    pub land_fraction_percent: i64,
+    /// Largest allowed civilization count (`None` = no limit).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub civ_types_max: Option<i64>,
+    /// Largest allowed city-state count for the chosen civ count (`None` = no limit).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub city_states_max: Option<i64>,
+    /// Civilization count lowered to the limit (only when `civ_types_count` was given).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub civ_types_effective: Option<i64>,
+    /// City-state count lowered to the limit (only when `city_states_count` was given).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub city_states_effective: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -659,11 +703,20 @@ impl NewGameQueriesDto {
     fn for_map_size_menu_label(
         map_size_menu_label: String,
         start_epoch_id: Option<String>,
+        limits_input: Option<&NewGameLimitsInput>,
     ) -> Result<Self, BridgeError> {
-        use civ_engine::domain::mapgen::params;
+        use civ_engine::domain::{mapgen::params, new_game_limits};
 
-        let menu = params::miasta_panstwa_menu_for_map_label(&map_size_menu_label);
-        let civ_types = if let Some(start_epoch_id) = start_epoch_id {
+        // D4 wizard limits: the engine computes the rule (new_game_limits); without input the menus are as before.
+        let world = limits_input
+            .map(|input| params::typ_swiata_from_menu_label(&input.world_type_menu_label));
+        let land_percent = limits_input.map_or(0, |input| input.land_fraction_percent);
+        let civ_max = world
+            .and_then(|w| new_game_limits::civ_types_max(&map_size_menu_label, w, land_percent));
+        let measured = world
+            .is_some_and(|w| new_game_limits::measured_scope(&map_size_menu_label, w).is_some());
+
+        let civ_types_block = if let Some(start_epoch_id) = start_epoch_id.clone() {
             use civ_engine::data::civilizations::{CivsFile, CIVS_JSON};
             use civ_engine::domain::unit_epoch::{parse_game_epoch_id, CivEntryRow};
 
@@ -697,44 +750,102 @@ impl NewGameQueriesDto {
                     epoki_startowe: Some(legacy_epochs.as_slice()),
                 })
                 .collect();
-            let civ_menu = params::civ_types_menu_for_map_label(
+            let civ_menu = params::civ_types_menu_for_map_label_capped(
                 &map_size_menu_label,
                 Some(&start_epoch_id),
                 Some(&civ_roster),
+                civ_max,
             );
-            Some(CivTypesMenuQueriesDto {
-                start_epoch_id: start_epoch_id.clone(),
-                civ_types_menu_for_map_label: NewGameMenuBundleDto {
-                    opts: civ_menu.opts,
-                    descs: civ_menu.descs,
-                    domyslny: civ_menu.domyslny,
-                },
-                default_civ_types_from_map_label: params::default_civ_types_from_map_label(
+            let kept_civ = parse_menu_values(&civ_menu.opts);
+            let default_civ = params::value_under_cap(
+                params::default_civ_types_from_map_label(
                     &map_size_menu_label,
                     Some(&start_epoch_id),
                     Some(&civ_roster),
                 ),
-                max_civ_types_for_start_epoch: params::max_civ_types_for_start_epoch(
-                    &start_epoch_id,
-                    &civ_roster,
-                ),
-            })
+                &kept_civ,
+                civ_max,
+            );
+            Some((
+                CivTypesMenuQueriesDto {
+                    start_epoch_id: start_epoch_id.clone(),
+                    civ_types_menu_for_map_label: NewGameMenuBundleDto {
+                        opts: civ_menu.opts,
+                        descs: civ_menu.descs,
+                        domyslny: civ_menu.domyslny,
+                    },
+                    default_civ_types_from_map_label: default_civ,
+                    max_civ_types_for_start_epoch: params::max_civ_types_for_start_epoch(
+                        &start_epoch_id,
+                        &civ_roster,
+                    ),
+                },
+                kept_civ,
+            ))
         } else {
             None
         };
+        let kept_civ = match &civ_types_block {
+            Some((_, kept)) => kept.clone(),
+            None => parse_menu_values(
+                &params::civ_types_menu_for_map_label_capped(
+                    &map_size_menu_label,
+                    None,
+                    None,
+                    civ_max,
+                )
+                .opts,
+            ),
+        };
+        let civ_types = civ_types_block.map(|(block, _)| block);
+
+        // Civ count lowered to the limit -> city-state limit for that count (rule 2).
+        let civ_effective = limits_input
+            .and_then(|input| input.civ_types_count)
+            .map(|count| params::value_under_cap(count, &kept_civ, civ_max));
+        let city_states_max = match (world, civ_effective) {
+            (Some(w), Some(count)) => {
+                new_game_limits::city_states_max(&map_size_menu_label, w, land_percent, count)
+            }
+            _ => None,
+        };
+        let cs_menu =
+            params::miasta_panstwa_menu_for_map_label_capped(&map_size_menu_label, city_states_max);
+        let kept_cs = parse_menu_values(&cs_menu.opts);
+        let city_states_effective = limits_input
+            .and_then(|input| input.city_states_count)
+            .map(|count| params::value_under_cap(count, &kept_cs, city_states_max));
+        let default_miasta = params::value_under_cap(
+            params::default_miasta_panstwa_from_map_label(&map_size_menu_label),
+            &kept_cs,
+            city_states_max,
+        );
+
+        let limits = limits_input.map(|input| NewGameLimitsDto {
+            measured,
+            land_fraction_percent: new_game_limits::snap_land_percent(input.land_fraction_percent),
+            civ_types_max: civ_max,
+            city_states_max,
+            civ_types_effective: civ_effective,
+            city_states_effective,
+        });
         Ok(Self {
             map_size_menu_label: map_size_menu_label.clone(),
             miasta_panstwa_menu_for_map_label: NewGameMenuBundleDto {
-                opts: menu.opts,
-                descs: menu.descs,
-                domyslny: menu.domyslny,
+                opts: cs_menu.opts,
+                descs: cs_menu.descs,
+                domyslny: cs_menu.domyslny,
             },
-            default_miasta_panstwa_from_map_label: params::default_miasta_panstwa_from_map_label(
-                &map_size_menu_label,
-            ),
+            default_miasta_panstwa_from_map_label: default_miasta,
             civ_types,
+            limits,
         })
     }
+}
+
+/// Numeric values of the menu options (the options are text in the DTO); an invalid option is left out.
+fn parse_menu_values(opts: &[String]) -> Vec<i64> {
+    opts.iter().filter_map(|o| o.parse::<i64>().ok()).collect()
 }
 
 impl NewGameCatalogDto {
@@ -1874,6 +1985,7 @@ where
             civ_start_epochs,
             civ_selected_epoch_id,
             civ_availability_batch,
+            new_game_limits,
         } = command
         {
             if start_epoch_id.is_some() && map_size_menu_label.is_none() {
@@ -1891,11 +2003,17 @@ where
                     "get_new_game_catalog: civ_start_epochs and civ_selected_epoch_id must be supplied together",
                 ));
             }
+            if new_game_limits.is_some() && map_size_menu_label.is_none() {
+                return Err(BridgeError::engine_rejected(
+                    "get_new_game_catalog: new_game_limits requires map_size_menu_label",
+                ));
+            }
             let mut catalog = self.adapter.new_game_catalog()?;
             if let Some(map_size_menu_label) = map_size_menu_label {
                 catalog.new_game_queries = Some(NewGameQueriesDto::for_map_size_menu_label(
                     map_size_menu_label.clone(),
                     start_epoch_id,
+                    new_game_limits.as_ref(),
                 )?);
             }
             if let (Some(world_type_menu_label), Some(world_density_labels)) =
@@ -2888,6 +3006,7 @@ mod new_game_catalog_bridge_tests {
                     civ_start_epochs: None,
                     civ_selected_epoch_id: None,
                     civ_availability_batch: None,
+                    new_game_limits: None,
                 },
             ))
             .expect("embedded Rust wizard catalog is complete");
@@ -2957,6 +3076,7 @@ mod new_game_catalog_bridge_tests {
                     civ_start_epochs: None,
                     civ_selected_epoch_id: None,
                     civ_availability_batch: None,
+                    new_game_limits: None,
                 },
             ))
             .expect("embedded Rust wizard catalog is complete");
