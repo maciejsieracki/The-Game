@@ -80,3 +80,6 @@ Moduł battleAudio.ts i testy są gotowe (48705cc80b po poprawce stopki: patrz g
 4. Zaktualizuj tabelę dźwięków (kolumna „port po”). Uruchom WSZYSTKIE bramki z dispatchu (cargo także), check-new-code-en: tools/i18n/check-new-code-en.mjs istnieje w katalogu głównym worktree.
 Jeżeli czegoś nie da się zrobić w allowliście, opisz konkretny plik i linię.
 Stopka commita: `Co-Authored-By: Claude <noreply@anthropic.com>`, bez nazwy modelu (decyzja działu, obowiązuje w tym repo).
+
+## DOPISEK, RUNDA 5/10
+Integracja: scal bazę integracyjną orkiestratora przez `git merge --no-ff 514eb8103d020e6b5bac143608721b7ab6eb3d87` (rust-port-wip/claude-orch-partia2-wip; bez rebase). Konflikt w src-tauri/frontend-v2/src/main.ts: zachowaj OBIE strony (klawisze zapisu z D2-69 i dźwięki bitwy z D2-81). Sprawdź po scaleniu, że M i Ctrl+S / Ctrl+L działają (testy obu tematów), uruchom pełne bramki. Zmian poza rozwiązaniem konfliktu i koniecznym dopasowaniem nie rób. Baza zakresu dla KOD-EN i przeglądu: 514eb8103d020e6b5bac143608721b7ab6eb3d87.
