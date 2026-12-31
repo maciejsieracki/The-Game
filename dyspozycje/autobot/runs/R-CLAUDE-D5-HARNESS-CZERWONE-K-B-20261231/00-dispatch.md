@@ -26,3 +26,10 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 
 ## Dopisek D5 (po r1), runda 2
 Decyzja orkiestratora (zasada 13): różnice tekstu/zachowania portu wobec web poprawiać 1:1 jak w webie przy pinie (07d2fbd72 / pin harnessu 9b019a7d8), bez pytania. Allowlista rozszerzona o src-tauri/frontend-v2/src/ui/cityPanel/** i locales/** (teksty PL 1:1 jak web; klucze EN dopisać). Napraw k06b, k07b, k08c-praca, k08d-handel, k08d-wealth, k08e, k09a; dopisz mutacje dla k06a-wiring i k08c-owned oraz domknij k07a. Oczekiwań harnessów nie zmieniać. Czego nie da się bez zmiany silnika/mostu: opisać.
+
+## Dopisek r3 (rozstrzygnięcie techniczne D5, po DECISION_REQUIRED z r2)
+Zatwierdzone wcześniej odstępstwa i18n portu od weba (nazwy z kodu, odmiana liczebników, numer B2-Q12, rejestr odstępstw i ich testy) ZOSTAJĄ. Zasada „1:1 jak web” dotyczy różnic, które nie są zarejestrowanym odstępstwem.
+- Commit a9437b6658 cofnąć w części łamiącej te polityki (nowy commit, bez przepisywania historii); poprawki portu niełamiące polityk zostają.
+- Harnessy porównują z pinem po zastosowaniu jawnej tabeli odstępstw (wzór: tools/dom-harness/k08d-subs.mjs). Każdy wpis tabeli wskazuje istniejące odstępstwo (rejestr/test, plik:linia). Bez wpisów „bo się różni”; nie wolno maskować różnic spoza rejestru.
+- K: tools/*.test.mjs 0 fail, wszystkie wpięte harnessy K-series EXIT 0, mutacja tekstu objętego tabelą i spoza tabeli czerwieni.
+- Niedomknięte mutacje k08c-literals: domknąć albo nazwać każdy przeżywający mutant z powodem.
