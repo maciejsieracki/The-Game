@@ -22,9 +22,10 @@ name: Rust engine (Linux + Windows parity)
 permissions:
   contents: read
 
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: rust-engine-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 # Windows parity is intentionally a separate, owner-authorized job.  The Linux
 # job keeps its bounded contract; the Windows job is the native parity gate.

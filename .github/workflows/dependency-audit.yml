@@ -28,9 +28,10 @@ name: Dependency audit (report only)
 permissions:
   contents: read
 
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: dependency-audit-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:
   audit:

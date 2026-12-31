@@ -224,7 +224,7 @@ impl Box3 {
     #[must_use]
     pub fn of_geometry(g: &geom::Mesh) -> Self {
         let mut b = Self::empty();
-        for v in g.positions.chunks_exact(3) {
+        for v in g.positions.as_chunks::<3>().0 {
             b.expand_by_point(Vec3::new(f64::from(v[0]), f64::from(v[1]), f64::from(v[2])));
         }
         b
@@ -309,7 +309,7 @@ impl ImprovementExt for Scene {
         let mut b = Box3::empty();
         for (id, world) in self.subtree(ROOT) {
             if let Some(g) = self.geometry(id) {
-                for v in g.positions.chunks_exact(3) {
+                for v in g.positions.as_chunks::<3>().0 {
                     b.expand_by_point(
                         Vec3::new(f64::from(v[0]), f64::from(v[1]), f64::from(v[2]))
                             .apply_mat4(&world),

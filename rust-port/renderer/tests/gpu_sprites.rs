@@ -177,7 +177,7 @@ fn sprite_faces_the_camera() {
         let b = s.batch(&cam, WIDTH, HEIGHT);
         let w = cam.matrices(f64::from(WIDTH), f64::from(HEIGHT)).world.e;
         let fwd = [w[8], w[9], w[10]];
-        for v in b.positions.chunks_exact(3) {
+        for v in b.positions.as_chunks::<3>().0 {
             let d = f64::from(v[0]) * fwd[0] + f64::from(v[1]) * fwd[1] + f64::from(v[2]) * fwd[2];
             assert!(d.abs() < 1e-5, "offset along the view axis: {d}");
         }
@@ -258,7 +258,7 @@ fn label_frame(ctx: &GpuContext, cam: &PickCamera) -> (RgbaImage, SpriteDraw) {
 #[test]
 fn siege_glyph_is_as_bold_as_in_the_browser() {
     let glyph = glyph_texture(&SIEGE_GLYPH).expect("glyph canvas");
-    let ink: f64 = (glyph.rgba.chunks_exact(4))
+    let ink: f64 = (glyph.rgba.as_chunks::<4>().0.iter())
         .map(|p| f64::from(p[3]) / 255.0)
         .sum();
     report(&format!("siege glyph: {ink:.2} px of ink"));
@@ -268,7 +268,13 @@ fn siege_glyph_is_as_bold_as_in_the_browser() {
 #[test]
 fn text_label_pixels_inside_sprite_rect() {
     let glyph = glyph_texture(&REVOLT_GLYPH).expect("glyph canvas");
-    let inked = glyph.rgba.chunks_exact(4).filter(|p| p[3] > 0).count();
+    let inked = glyph
+        .rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .filter(|p| p[3] > 0)
+        .count();
     report(&format!("revolt glyph: {inked} inked texels"));
     assert!(inked > 100, "revolt glyph canvas is empty");
 
@@ -609,7 +615,9 @@ fn route_turn_label_canvas_and_sprites() {
     );
     let light = t
         .rgba
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .filter(|p| p[0] > 200 && p[1] > 190 && p[2] > 140 && p[3] > 200)
         .count();
     assert!(light > 20, "text pixels: {light}");

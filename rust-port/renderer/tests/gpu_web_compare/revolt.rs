@@ -249,7 +249,7 @@ fn glyph_box(flame: &SpriteDraw, quad: [f64; 4]) -> [f64; 4] {
     let tex = flame.texture.as_ref().expect("glyph texture");
     let w = usize::try_from(tex.width).unwrap();
     let mut b = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
-    for (i, px) in tex.rgba.chunks_exact(4).enumerate() {
+    for (i, px) in tex.rgba.as_chunks::<4>().0.iter().enumerate() {
         if px[3] >= 128 {
             let at = |v: usize| f64::from(u32::try_from(v).unwrap());
             let (x, y) = (at(i % w), at(i / w));

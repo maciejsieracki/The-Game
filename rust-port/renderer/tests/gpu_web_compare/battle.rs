@@ -1457,7 +1457,9 @@ fn world_vertices(
     let list = |geo: &civ_renderer::scene::Geo, m: &Mat4| {
         geo.mesh()
             .positions
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .map(|v| {
                 let p = Vec3::new(f64::from(v[0]), f64::from(v[1]), f64::from(v[2]));
                 let p = p.apply_matrix4(m);
