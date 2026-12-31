@@ -721,7 +721,10 @@ impl World {
             }
             return Ok(ghost || route);
         }
-        let hex = if scene.selected_unit().is_some() && self.move_anim.is_none() {
+        // Under the city panel the route preview goes (`!isWorldMapUnitMode()`,
+        // `main.ts:32288-32292`).
+        let selected = scene.selected_unit().is_some() && !rig.city_panel_open();
+        let hex = if selected && self.move_anim.is_none() {
             map_target(scene, &camera, &rig.client_rect(), cx, cy)?
         } else {
             None
@@ -926,10 +929,11 @@ fn map_input(
         return;
     }
     let badge = match input {
-        // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle
-        // or the choice "city or unit?" (`main.ts:6742`, `:6748`).
+        // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle,
+        // the choice "city or unit?" or the city panel (`main.ts:6734`,
+        // `:6742`, `:6748`).
         WindowInput::MouseMove { .. } | WindowInput::CursorLeft
-            if world.battle.is_open() || world.city_pick.is_open() =>
+            if world.battle.is_open() || world.city_pick.is_open() || rig.city_panel_open() =>
         {
             hover_badge(world.scene.as_mut(), rig, None)
         }
@@ -1014,13 +1018,16 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
 }
 
 /// The events of a test world for `main`; its choice "city or unit?" shares
-/// `gate` from now on.
+/// `gate` from now on. The view of the camera for the minimap is left out: it
+/// follows any camera move and `minimap_view_tests` checks it.
 #[cfg(test)]
 pub(crate) fn test_to_main(world: &mut World, gate: &CityPickGate) -> Vec<MainEvent> {
     world.city_pick = gate.clone();
     let sent = std::cell::RefCell::new(Vec::new());
     send_to_main(world, &|event| {
-        sent.borrow_mut().push(event);
+        if !matches!(event, MainEvent::Minimap(_)) {
+            sent.borrow_mut().push(event);
+        }
         true
     });
     sent.into_inner()
@@ -1325,10 +1332,19 @@ pub(super) fn handle_cmd(
         siege.session_changed(*generation, &mut world.battle);
     }
     let covered = world.battle.is_open() || world.city_pick.is_open();
+    set_camera_gate(world, rig);
     route_cmd(state, rig, cmd, covered);
     if let Some(input) = input {
         map_input(world, engine, rig, state, &input, report);
     }
+}
+
+/// What the camera of the map may do besides its own inputs
+/// ([`CameraRig::set_gate`]).
+fn set_camera_gate(world: &World, rig: &CameraRig) {
+    let placing = |scene: &SessionScene| scene.build_view().mode().places();
+    let placing = world.scene.as_ref().is_some_and(placing);
+    rig.set_gate(world.city_pick.is_open(), placing);
 }
 
 /// Sends the waiting events to `main`; `to_main` gives `false` when the event
@@ -1441,6 +1457,7 @@ pub(super) fn tick_frame(
     shown: bool,
     report: &mut impl FnMut(String),
 ) {
+    set_camera_gate(world, rig);
     tick_camera(state, rig, dt, world.battle.world_camera_update_allowed());
     tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
     if let Some(siege) = world.siege.as_mut() {
@@ -1474,6 +1491,10 @@ pub(super) fn tick_frame(
     world
         .arrival
         .release(glide, loading, now, &mut world.to_main);
+    // Web `renderLoop`: the frame of the minimap follows the camera (`main.ts:44324`).
+    world
+        .to_main
+        .extend(rig.take_minimap_view().map(MainEvent::Minimap));
 }
 
 /// Puts the open GPU into the stats.

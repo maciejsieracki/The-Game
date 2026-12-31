@@ -107,3 +107,5 @@ mod p6_k5loop_siege_atk_b;
 mod p6_k5loop_siege_def;
 #[path = "../p6_k5loop_tags_rest.rs"]
 mod p6_k5loop_tags_rest;
+#[path = "../p6_k5loop_wiring_a.rs"]
+mod p6_k5loop_wiring_a;
