@@ -1,0 +1,12 @@
+import { bundle } from '/tmp/claude-0/s/978716030049/scratchpad/wt-panel-miasta/src-tauri/frontend-v2/tools/dom-harness/build.mjs';
+import { rmSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+const D = '/tmp/claude-0/s/978716030049/scratchpad/live-d5';
+const FE = '/tmp/claude-0/s/978716030049/scratchpad/wt-panel-miasta/src-tauri/frontend-v2';
+rmSync(`${D}/dist`, { recursive: true, force: true }); mkdirSync(`${D}/dist`, { recursive: true });
+await bundle([`${D}/mock.mjs`, `${D}/main-entry.mjs`], `${D}/dist`, { language: null, alias: [{ from: `${FE}/src/ui/newGameFlow`, to: `${D}/stub-newgame.mjs` }] });
+const { readdirSync } = await import('node:fs');
+const entry = readdirSync(`${D}/dist`).find((f) => /^main-entry\.js$/.test(f));
+const mockF = readdirSync(`${D}/dist`).find((f) => /^mock\.js$/.test(f));
+const html = readFileSync(`${FE}/index.html`, 'utf8').replace('<script type="module" src="/src/main.ts"></script>', `<script type="module" src="./${mockF}"></script><script type="module" src="./${entry}"></script>`);
+writeFileSync(`${D}/dist/index.html`, html);
+console.log('built');

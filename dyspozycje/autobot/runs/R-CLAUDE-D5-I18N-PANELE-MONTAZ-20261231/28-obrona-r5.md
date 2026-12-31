@@ -33,7 +33,7 @@ TESTY:
 - Sprawdzenia tej odpowiedzi: `git diff --check` czysty (rc=0); wszystkie cytowania plik:linia zweryfikowane grepem w worktree na d1bcaa530d.
 
 BLOKADY (poprawiona lista rundy 5, zastępuje pkt 1–4 z `26-operator-r5.md`):
-- B1 (OTWARTA, R-PROC-AUTOBOT §9): brak wizualnej weryfikacji w przeglądarce zmiany `Prod.` → `Production` dla `k01a-fundament-prod` (`locales/en/ui-city.ftl:11`) i `k07b-p2-prod` (`locales/en/ui-city2.ftl:559`). Do wykonania w kolejnej rundzie albo jawnie przyjęte przez właściciela jako ryzyko.
+- B1 (OTWARTA, R-PROC-AUTOBOT §9): brak wizualnej weryfikacji w przeglądarce zmiany `Prod.` → `Production` dla `k01a-fundament-prod` (`locales/en/ui-city.ftl:11`) i `k07b-p2-prod` (`locales/en/ui-city2.ftl:559`). Do wykonania w kolejnej rundzie (§9 pkt 6 jest bezwarunkowy; brak wariantu „przyjęte jako ryzyko”).
 - B2 (OTWARTA, decyzja właściciela): EN `Output:` dla `k01b-r-prod` (`locales/en/ui-city.ftl:62`, użycie `k01b-r.ts:301`) ma dowód tylko z przeglądu. Brak w teście (`main.cityPanel.test.mjs:784-785`), w zrzucie 23 (0 trafień) i w fixture (0 trafień `conv`). Właściciel akceptuje wartość albo wskazuje inną; dowód testowy wymaga fixture z budynkiem-konwerterem (kolejna runda).
 - B3 (OTWARTA, decyzja właściciela): nazwy z danych silnika zostają po polsku w EN: Rzym (`rust-port/engine/data/city-names-pools.json:120`, `civs.json:181`), Wojownik (`rust-port/engine/data/units.json:3`), Zwiadowca (`rust-port/engine/data/units.json:299`), stolarnia (`rust-port/engine/data/buildings.json:3`). Poza allowlistą tematu; właściciel decyduje, czy tłumaczyć dane silnika.
 - B4 (OTWARTA, decyzja właściciela): pomiar obejmuje jeden stan miasta (`CITY_WITH_UNITS`, `main.cityPanel.test.mjs:782-783`), bez budynków-konwerterów i kolejki produkcji. Właściciel: kolejna runda z fixture albo jawna akceptacja zakresu.
@@ -42,6 +42,6 @@ BLOKADY (poprawiona lista rundy 5, zastępuje pkt 1–4 z `26-operator-r5.md`):
 
 RUNDY: 5/10 (ta odpowiedź obrony to runda 5, limit nie osiągnięty).
 
-NASTĘPNY KROK: Evaluator i Final Control sprawdzają tę odpowiedź i B1–B6. Decyzje właściciela: B2, B3, B4. B1 wymaga weryfikacji przeglądarkowej albo akceptacji ryzyka przez właściciela. Orkiestrator nie integruje przed decyzją właściciela i Final Control.
+NASTĘPNY KROK: Evaluator i Final Control sprawdzają tę odpowiedź i B1–B6. Decyzje właściciela: B2, B3, B4. B1 wymaga weryfikacji przeglądarkowej (bez wariantu akceptacji ryzyka). Orkiestrator nie integruje przed decyzją właściciela i Final Control.
 
 DEPLOY/PUSH: NIE WYKONANO
