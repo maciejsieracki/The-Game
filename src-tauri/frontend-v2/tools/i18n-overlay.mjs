@@ -21,6 +21,10 @@
  *   <comment =NAME>t('key')                             -> NAME; `const NAME = '<PL text of key>';` in the file
  *   t('key', { n: String(expr), nNum: expr }) where key has a "plural" entry in i18n-web-divergence.json
  *                                                       -> webValue with `${expr}` (nNum only selects the form, see PLURAL_ENTRIES)
+ *   import { currentLocale } from '../i18n'; // i18n-overlay (or '../i18n/locale'; or the mark `// i18n-locale` alone)
+ *                                                       -> line removed; then, in that file only (R-CLAUDE-D5-I18N-FORMAT-I-SORTOWANIE-20261231):
+ *   x.toLocaleString(currentLocale(), …) / x.toLocaleLowerCase(currentLocale()) -> x.toLocaleString('pl-PL', …) / …('pl-PL')
+ *   x.localeCompare(y, currentLocale())                 -> x.localeCompare(y, 'pl')
  * In a file that aliases the import (`t as tx`) the calls are `tx(…)`.
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -28,9 +32,18 @@ import { FluentResource } from '@fluent/bundle';
 import ts from 'typescript';
 
 export const OVERLAY_MARK = '// i18n-overlay';
+/**
+ * R-CLAUDE-D5-I18N-FORMAT-I-SORTOWANIE-20261231 (dopisek po r2): narrower mark for a file whose only conversion is the locale.
+ * It does NOT contain OVERLAY_MARK, so the visible-text gate (which scans only OVERLAY_MARK files) leaves the file alone.
+ * The overlay reverses only the `currentLocale()` calls in such a file (see LOCALE_IMPORT); no `t()` is expanded.
+ */
+export const LOCALE_MARK = '// i18n-locale';
 const QUOTED_MARK = /\/\*q(['"])\*\/`/g;
 // The only lines the overlay may remove or rewrite (a looser rule would let any code hide behind the mark).
 const T_IMPORT = /^import \{ t(?: as (tx|i18nT))? \} from '(?:\.\.\/)+i18n'; \/\/ i18n-overlay$/;
+const LOCALE_IMPORT = /^import \{ currentLocale \} from '(?:\.\.\/)+i18n(?:\/locale)?'; \/\/ i18n-(?:overlay|locale)$/;
+// Locale literal the web pin used for each formatting method (the only pairs the overlay reverses).
+const PIN_LOCALE_ARG = new Map([['toLocaleString', [0, 'pl-PL']], ['toLocaleLowerCase', [0, 'pl-PL']], ['localeCompare', [1, 'pl']]]);
 const VALUES_IMPORT = /^import \{ (valueLabel) \} from '(?:\.\/|(?:\.\.\/)+(?:ui\/)?)i18nValues'; \/\/ i18n-overlay$/;
 const COUNT_IMPORT = /^(import \{ [\w, ]+ \} from '(?:\.\/|(?:\.\.\/)+(?:ui\/)?)formatPl)I18n'; \/\/ i18n-overlay$/;
 
@@ -196,20 +209,30 @@ const polishByDir = new Map();
  * `localesDir` (URL of a `locales/` directory) is optional; the tests use it to change one line of a `.ftl` copy.
  */
 export function pinnedBytes(buf, localesDir) {
-  if (!buf.includes(OVERLAY_MARK)) return buf;
+  if (!isMarked(buf)) return buf;
   const key = localesDir === undefined ? '' : String(localesDir);
   if (!polishByDir.has(key)) polishByDir.set(key, webPolishMessages(localesDir));
   return Buffer.from(reverseI18n(buf.toString('utf8'), polishByDir.get(key)), 'utf8');
+}
+
+/** A file the overlay expands: the overlay mark, or the narrower locale mark (locale calls only). */
+function isMarked(text) {
+  return text.includes(OVERLAY_MARK) || text.includes(LOCALE_MARK);
 }
 
 /** Removes or rewrites the import lines of the overlay; returns the text and the names of the calls to expand. */
 function reverseImports(source) {
   let translator = null;
   let valueCall = null;
+  let localeCall = false;
   const lines = source.split('\n').flatMap((line) => {
     const tr = T_IMPORT.exec(line);
     if (tr && !translator) {
       translator = tr[1] ?? 't';
+      return [];
+    }
+    if (LOCALE_IMPORT.test(line) && !localeCall) {
+      localeCall = true;
       return [];
     }
     const value = VALUES_IMPORT.exec(line);
@@ -219,7 +242,28 @@ function reverseImports(source) {
     }
     return [line.replace(COUNT_IMPORT, "$1';")];
   });
-  return { text: lines.join('\n'), translator, valueCall };
+  return { text: lines.join('\n'), translator, valueCall, localeCall };
+}
+
+/** `x.toLocaleString(currentLocale(), …)` etc. -> the literal the web pin has at that call (see PIN_LOCALE_ARG). */
+function reverseLocaleCalls(source) {
+  let text = source;
+  const sf = ts.createSourceFile('overlay.ts', text, ts.ScriptTarget.Latest, true);
+  const edits = [];
+  const visit = (node) => {
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && PIN_LOCALE_ARG.has(node.expression.name.text)) {
+      const [index, literal] = PIN_LOCALE_ARG.get(node.expression.name.text);
+      const arg = node.arguments[index];
+      if (arg && ts.isCallExpression(arg) && ts.isIdentifier(arg.expression) && arg.expression.text === 'currentLocale' && arg.arguments.length === 0) {
+        edits.push([arg.getStart(sf), arg.end, `'${literal}'`]);
+        return;
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  for (const [start, end, replacement] of edits.reverse()) text = text.slice(0, start) + replacement + text.slice(end);
+  return text;
 }
 
 /** Replaces the outermost calls of `names` (nested ones are handled in the next pass). */
@@ -261,8 +305,9 @@ function reverseCalls(source, translator, valueCall, messages) {
 
 /** Returns the source as it was before the conversion; unchanged when the file has no overlay mark. */
 export function reverseI18n(source, messages) {
-  if (!source.includes(OVERLAY_MARK)) return source;
-  let { text, translator, valueCall } = reverseImports(source);
+  if (!isMarked(source)) return source;
+  let { text, translator, valueCall, localeCall } = reverseImports(source);
+  if (localeCall) text = reverseLocaleCalls(text);
   if (translator) {
     const fn = translator;
     // Module-level objects: the text is read when it is drawn, so it follows the language.

@@ -48,6 +48,32 @@ export interface NewGameCatalogQueriesDto {
   miastaPanstwaMenuForMapLabel: NewGameMenuBundleDto;
   defaultMiastaPanstwaFromMapLabel: number;
   civTypes?: CivTypesMenuQueriesDto;
+  /** D4 wizard limits; present only when the request carried `newGameLimits`. */
+  limits?: NewGameLimitsDto;
+}
+
+/** Wizard limits request (D4, additive). Sent only together with `mapSizeMenuLabel`. */
+export interface NewGameLimitsRequestDto {
+  worldTypeMenuLabel: string;
+  landFractionPercent: number;
+  /** Chosen civilization count; the answer then carries `civTypesEffective`. */
+  civTypesCount?: number;
+  /** Chosen city-state count; the answer then carries `cityStatesEffective`. */
+  cityStatesCount?: number;
+}
+
+/**
+ * Answer of the Rust wizard-limits rule. The rule itself is computed by the engine; the frontend only
+ * checks the shape and applies `civTypesEffective` / `cityStatesEffective`. Optional fields are absent
+ * when the engine has no limit for them.
+ */
+export interface NewGameLimitsDto {
+  measured: boolean;
+  landFractionPercent: number;
+  civTypesMax?: number;
+  cityStatesMax?: number;
+  civTypesEffective?: number;
+  cityStatesEffective?: number;
 }
 
 /** Exact Rust civ-roster query results for one map label and start epoch. */
@@ -123,6 +149,7 @@ type GetNewGameCatalogCommand = {
   civ_start_epochs?: readonly string[];
   civ_selected_epoch_id?: string;
   civ_availability_batch?: readonly CivAvailabilityQueryDto[];
+  new_game_limits?: NewGameLimitsRequestDto;
 };
 interface GetNewGameCatalogRequest {
   contractVersion: number;
@@ -282,6 +309,49 @@ function worldGenerationPresetFromUnknown(value: unknown): WorldGenerationPreset
   };
 }
 
+/**
+ * Shape check of the engine's wizard-limits answer. `request` undefined = the answer must not carry limits.
+ * Effective values are required exactly when the matching count was requested.
+ */
+function limitsFromUnknown(value: unknown, request: NewGameLimitsRequestDto | undefined): NewGameLimitsDto | undefined {
+  if (request === undefined) {
+    if (value !== undefined) throw new Error('get_new_game_catalog: unexpected wizard limits result');
+    return undefined;
+  }
+  if (!isRecord(value)) throw new Error('get_new_game_catalog: missing wizard limits result');
+  if (typeof value.measured !== 'boolean') throw new Error('get_new_game_catalog: invalid wizard limits measured flag');
+  if (!nonNegativeSafeInteger(value.landFractionPercent)) {
+    throw new Error('get_new_game_catalog: invalid wizard limits land fraction');
+  }
+  for (const key of ['civTypesMax', 'cityStatesMax'] as const) {
+    if (value[key] !== undefined && !nonNegativeSafeInteger(value[key])) {
+      throw new Error(`get_new_game_catalog: invalid wizard limits ${key}`);
+    }
+  }
+  const effectiveFields = [
+    ['civTypesEffective', request.civTypesCount],
+    ['cityStatesEffective', request.cityStatesCount],
+  ] as const;
+  for (const [key, requested] of effectiveFields) {
+    const present = value[key] !== undefined;
+    if (present !== (requested !== undefined)) {
+      throw new Error(`get_new_game_catalog: wizard limits ${key} presence does not match the request`);
+    }
+    if (present && !nonNegativeSafeInteger(value[key])) {
+      throw new Error(`get_new_game_catalog: invalid wizard limits ${key}`);
+    }
+  }
+  const limits: NewGameLimitsDto = {
+    measured: value.measured,
+    landFractionPercent: value.landFractionPercent as number,
+  };
+  if (value.civTypesMax !== undefined) limits.civTypesMax = value.civTypesMax as number;
+  if (value.cityStatesMax !== undefined) limits.cityStatesMax = value.cityStatesMax as number;
+  if (value.civTypesEffective !== undefined) limits.civTypesEffective = value.civTypesEffective as number;
+  if (value.cityStatesEffective !== undefined) limits.cityStatesEffective = value.cityStatesEffective as number;
+  return limits;
+}
+
 function catalogFromResponse(
   response: unknown,
   requestId: string,
@@ -295,6 +365,7 @@ function catalogFromResponse(
     civStartEpochs?: readonly string[];
     civSelectedEpochId?: string;
     civAvailabilityBatch?: readonly CivAvailabilityQueryDto[];
+    newGameLimits?: NewGameLimitsRequestDto;
   } = {},
 ): NewGameCatalogDto {
   if (!isRecord(response)) throw new Error('get_new_game_catalog: invalid response envelope');
@@ -363,6 +434,11 @@ function catalogFromResponse(
       if (!nonNegativeSafeInteger(civTypes.maxCivTypesForStartEpoch)) {
         throw new Error('get_new_game_catalog: invalid max civ-types count');
       }
+    }
+    if (extraQueries.newGameLimits === undefined) {
+      if (newGameQueries.limits !== undefined) throw new Error('get_new_game_catalog: unexpected wizard limits result');
+    } else {
+      limitsFromUnknown(newGameQueries.limits, extraQueries.newGameLimits);
     }
   }
 
@@ -465,6 +541,9 @@ function catalogFromResponse(
         maxCivTypesForStartEpoch: civTypes.maxCivTypesForStartEpoch as number,
       };
     }
+    if (extraQueries.newGameLimits !== undefined) {
+      dto.newGameQueries.limits = limitsFromUnknown(query.limits, extraQueries.newGameLimits);
+    }
   }
   if (expectedWorldTypeMenuLabel !== undefined && expectedWorldDensityLabels !== undefined) {
     const query = worldQueries as Record<string, unknown>;
@@ -521,6 +600,7 @@ export function createNewGameCatalogReader(
     civStartEpochs?: readonly string[];
     civSelectedEpochId?: string;
     civAvailabilityBatch?: readonly CivAvailabilityQueryDto[];
+    newGameLimits?: NewGameLimitsRequestDto;
   } = {},
 ): NewGameCatalogReader {
   if (startEpochId !== undefined && mapSizeMenuLabel === undefined) {
@@ -544,6 +624,18 @@ export function createNewGameCatalogReader(
   }
   if (extraQueries.civMatrixCivKey !== undefined && typeof extraQueries.civMatrixCivKey !== 'string') {
     throw new Error('get_new_game_catalog: invalid civilisation matrix key');
+  }
+  if (extraQueries.newGameLimits !== undefined) {
+    const limitsInput = extraQueries.newGameLimits;
+    if (mapSizeMenuLabel === undefined) {
+      throw new Error('get_new_game_catalog: new-game limits require map-size label');
+    }
+    if (typeof limitsInput.worldTypeMenuLabel !== 'string'
+      || !nonNegativeSafeInteger(limitsInput.landFractionPercent)
+      || (limitsInput.civTypesCount !== undefined && !nonNegativeSafeInteger(limitsInput.civTypesCount))
+      || (limitsInput.cityStatesCount !== undefined && !nonNegativeSafeInteger(limitsInput.cityStatesCount))) {
+      throw new Error('get_new_game_catalog: invalid new-game limits input');
+    }
   }
   if (extraQueries.civAvailabilityBatch !== undefined
     && !extraQueries.civAvailabilityBatch.every((query) => isRecord(query)
@@ -578,6 +670,7 @@ export function createNewGameCatalogReader(
               selectedEpochId: query.selectedEpochId,
             })),
           }),
+          ...(extraQueries.newGameLimits === undefined ? {} : { new_game_limits: { ...extraQueries.newGameLimits } }),
         },
       };
 

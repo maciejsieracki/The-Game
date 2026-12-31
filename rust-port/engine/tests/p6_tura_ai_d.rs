@@ -21,8 +21,8 @@ use civ_engine::domain::ai_turn_purchase::{
     PurchaseDecline, PurchaseOutcome,
 };
 use civ_engine::domain::ai_turn_research::{
-    bank_ai_science, difficulty_science_bonus, run_ai_research_selection, run_owner_research,
-    EmpireResearchGate, OwnerResearchContext, OwnerResearchState,
+    bank_ai_science, city_economy_science, difficulty_science_bonus, run_ai_research_selection,
+    run_owner_research, EmpireResearchGate, OwnerResearchContext, OwnerResearchState,
 };
 use civ_engine::domain::building_costs::p6_7b::unit_stock_cost;
 use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
@@ -299,13 +299,19 @@ fn ai_phase_without_cities_does_not_bank_science() {
 }
 
 #[test]
-fn easy_ai_has_no_difficulty_bonus_so_pool_stays_empty() {
-    // Web `difficultyScienceBonusForOwner`: easy level bonus is 0 and the port has no city science income.
+fn easy_ai_has_no_difficulty_bonus_so_pool_holds_city_science_only() {
+    // Web `difficultyScienceBonusForOwner`: easy level bonus is 0; the city Science is still banked
+    // (`main.ts:38983`: `aiEcon.nauka + difficultyScienceBonusForOwner(oid)`).
     let mut state = base_state();
     state.params.difficulty = "Łatwy".to_owned();
     add_city(&mut state, 21, OWNER, 3, 3);
+    let science = city_economy_science(&state, ai());
+    assert!(science > 0.0);
     let _ = run_ai_phase_session(&mut state);
-    assert!(state.economy.ai_science_pool_by_owner.is_empty());
+    assert_eq!(
+        state.economy.ai_science_pool_by_owner.get(&OWNER),
+        Some(&science)
+    );
     assert!(state.stores.researched_techs_by_owner.is_empty());
     assert!(state
         .stores
@@ -329,25 +335,25 @@ fn city_state_owner_gets_no_difficulty_science_bonus() {
             plan.simplified_diplomacy_owners.push(ai());
         }
         state.start_plan = Some(plan);
+        // The city Science is banked (web `main.ts:38983`), the difficulty bonus is not.
+        let science = city_economy_science(&state, ai());
+        assert!(science > 0.0);
         let _ = run_ai_research_selection(&mut state, &[ai()]);
-        assert!(
-            state.economy.ai_science_pool_by_owner.is_empty(),
-            "city-state owner banked science (type copy: {copy})"
+        assert_eq!(
+            state.economy.ai_science_pool_by_owner.get(&OWNER),
+            Some(&science),
+            "city-state owner banked a difficulty bonus (type copy: {copy})"
         );
     }
     // Control: the same state without the city-state registration does bank the hard-level bonus.
     let mut state = base_state();
     state.params.difficulty = "Trudny".to_owned();
     add_city(&mut state, 21, OWNER, 3, 3);
+    let science = city_economy_science(&state, ai());
     let _ = run_ai_research_selection(&mut state, &[ai()]);
-    let pool = state.economy.ai_science_pool_by_owner.get(&OWNER).copied();
-    let done = state
-        .stores
-        .researched_techs_by_owner
-        .get(&OWNER)
-        .map(|d| d.len());
-    assert!(
-        pool.is_some() || done.is_some_and(|n| n > 0),
+    assert_eq!(
+        state.economy.ai_science_pool_by_owner.get(&OWNER),
+        Some(&(science + difficulty_science_bonus(3))),
         "control owner got no bonus"
     );
 }

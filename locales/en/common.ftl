@@ -78,3 +78,5 @@ language-label = Language
 language-name-pl = Polski
 language-name-en = English
 language-save-error = Could not save the language choice: { $message }
+window-title-map3d = Civ The Game - 3D map
+window-title-battle-panels = Civ The Game - battle panels
