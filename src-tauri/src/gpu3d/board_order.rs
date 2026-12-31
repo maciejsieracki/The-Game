@@ -51,25 +51,57 @@ pub fn stacking_order(board_up: bool, map3d_visible: bool) -> &'static [&'static
     }
 }
 
-/// Records the board of `main` (`up`) and puts the windows in their order.
-pub fn set_board_up<R: Runtime>(app: &AppHandle<R>, up: bool) {
-    BOARD_UP.store(up, Ordering::SeqCst);
-    front(app);
+/// An event that moves the windows; each one is applied by [`apply`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Event {
+    /// `main` shows (`true`) or takes down (`false`) its loading board.
+    Board(bool),
+    /// The first frame of the session is on screen.
+    FirstFrame,
+    /// The 3D view is shown.
+    View3d,
+    /// The 2D view: the 3D window is hidden or has stopped (failure).
+    View2d,
+    /// A focus request for the 3D window.
+    Raise3d,
 }
 
-/// Forgets the board (2D view or failure): `main` is the only window in use
-/// then, so its focus is set by the caller.
-pub fn clear() {
-    BOARD_UP.store(false, Ordering::SeqCst);
+/// The board state after an event and the labels to show and focus, in
+/// order: the last one is on top and gets the focus.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Plan {
+    pub board_up: bool,
+    pub order: &'static [&'static str],
 }
 
-/// Raises the windows in [`stacking_order`] for the current board state.
-pub fn front<R: Runtime>(app: &AppHandle<R>) {
+/// The windows after `event`, given the board state before it and whether the
+/// 3D window is visible. Pure: [`apply`] is the only place that touches windows.
+#[must_use]
+pub fn plan(event: Event, board_up: bool, map3d_visible: bool) -> Plan {
+    let board_up = match event {
+        Event::Board(up) => up,
+        Event::FirstFrame | Event::View2d => false,
+        Event::View3d | Event::Raise3d => board_up,
+    };
+    let order = match event {
+        // `main` is the only window in use in the 2D view.
+        Event::View2d => &[UI_WINDOW_LABEL],
+        _ => stacking_order(board_up, map3d_visible),
+    };
+    Plan { board_up, order }
+}
+
+/// Applies `event` to the windows: stores the board state and shows and
+/// focuses the labels of [`plan`]. The 3D window is read as it is now, so the
+/// caller makes its own window call (show or hide) before.
+pub fn apply<R: Runtime>(app: &AppHandle<R>, event: Event) {
     let map3d_visible = app
         .get_webview_window(WINDOW_LABEL)
         .and_then(|window| window.is_visible().ok())
         .unwrap_or(false);
-    for label in stacking_order(BOARD_UP.load(Ordering::SeqCst), map3d_visible) {
+    let plan = plan(event, BOARD_UP.load(Ordering::SeqCst), map3d_visible);
+    BOARD_UP.store(plan.board_up, Ordering::SeqCst);
+    for label in plan.order {
         super::show_and_focus(app, label);
     }
 }
@@ -93,6 +125,104 @@ mod tests {
     fn a_hidden_3d_window_leaves_main_alone() {
         assert_eq!(stacking_order(true, false), [UI_WINDOW_LABEL]);
         assert_eq!(stacking_order(false, false), [UI_WINDOW_LABEL]);
+    }
+
+    #[test]
+    fn a_board_going_up_puts_main_last_over_the_3d_window() {
+        let plan = plan(Event::Board(true), false, true);
+        assert_eq!(
+            plan,
+            Plan {
+                board_up: true,
+                order: &[WINDOW_LABEL, UI_WINDOW_LABEL],
+            }
+        );
+    }
+
+    #[test]
+    fn a_board_going_down_puts_the_3d_window_last() {
+        let plan = plan(Event::Board(false), true, true);
+        assert_eq!(
+            plan,
+            Plan {
+                board_up: false,
+                order: &[UI_WINDOW_LABEL, WINDOW_LABEL],
+            }
+        );
+    }
+
+    #[test]
+    fn showing_the_3d_view_or_a_focus_request_keeps_main_on_top_with_the_board() {
+        for event in [Event::View3d, Event::Raise3d] {
+            assert_eq!(
+                plan(event, true, true),
+                Plan {
+                    board_up: true,
+                    order: &[WINDOW_LABEL, UI_WINDOW_LABEL],
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn showing_the_3d_view_without_the_board_puts_it_on_top() {
+        assert_eq!(
+            plan(Event::View3d, false, true),
+            Plan {
+                board_up: false,
+                order: &[UI_WINDOW_LABEL, WINDOW_LABEL],
+            }
+        );
+    }
+
+    #[test]
+    fn the_first_frame_takes_the_board_down_and_the_3d_window_gets_the_focus() {
+        assert_eq!(
+            plan(Event::FirstFrame, true, true),
+            Plan {
+                board_up: false,
+                order: &[UI_WINDOW_LABEL, WINDOW_LABEL],
+            }
+        );
+        // No visible 3D window: `main` keeps the focus.
+        assert_eq!(
+            plan(Event::FirstFrame, true, false),
+            Plan {
+                board_up: false,
+                order: &[UI_WINDOW_LABEL],
+            }
+        );
+    }
+
+    #[test]
+    fn the_2d_view_drops_the_board_and_focuses_only_main() {
+        for map3d_visible in [true, false] {
+            assert_eq!(
+                plan(Event::View2d, true, map3d_visible),
+                Plan {
+                    board_up: false,
+                    order: &[UI_WINDOW_LABEL],
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn the_session_keeps_main_on_top_until_the_first_frame() {
+        let mut board_up = false;
+        let steps = [
+            (Event::Board(true), &[WINDOW_LABEL, UI_WINDOW_LABEL][..]),
+            (Event::View3d, &[WINDOW_LABEL, UI_WINDOW_LABEL][..]),
+            (Event::Raise3d, &[WINDOW_LABEL, UI_WINDOW_LABEL][..]),
+            (Event::FirstFrame, &[UI_WINDOW_LABEL, WINDOW_LABEL][..]),
+            (Event::Raise3d, &[UI_WINDOW_LABEL, WINDOW_LABEL][..]),
+        ];
+        for (event, order) in steps {
+            let plan = plan(event, board_up, true);
+            assert_eq!(plan.order, order, "{event:?}");
+            board_up = plan.board_up;
+        }
+        assert!(!board_up);
     }
 
     #[test]

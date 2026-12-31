@@ -373,7 +373,9 @@ fn notify_first_frame<R: Runtime>(app: &AppHandle<R>) {
     // The board is gone with the first frame: the 3D window comes back on top
     // with the focus (window calls belong to the main thread).
     let front_app = app.clone();
-    let posted = app.run_on_main_thread(move || board_order::set_board_up(&front_app, false));
+    let posted = app.run_on_main_thread(move || {
+        board_order::apply(&front_app, board_order::Event::FirstFrame);
+    });
     if let Err(e) = posted {
         log::warn!("gpu3d: first frame order: {e}");
     }
@@ -566,7 +568,7 @@ fn create_autopilot_session(app: &tauri::App) -> Result<u64, String> {
 /// ([`board_order`]).
 fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
     if label == WINDOW_LABEL {
-        board_order::front(app);
+        board_order::apply(app, board_order::Event::Raise3d);
     } else {
         show_and_focus(app, label);
     }
@@ -608,7 +610,7 @@ pub fn accept_input<R: Runtime>(
     if let Some(board_order::FromMain::BoardUp { up }) =
         board_order::FromMain::from_payload(sender, &input)
     {
-        board_order::set_board_up(app, up);
+        board_order::apply(app, board_order::Event::Board(up));
         return Ok(());
     }
     if let Some(from_main) = city_pick::FromMain::from_payload(sender, &input) {
@@ -723,16 +725,15 @@ pub fn apply_view<R: Runtime>(app: &AppHandle<R>, view: MapView) -> Result<(), S
         MapView::ThreeD => window.show().and_then(|()| window.unminimize()).map(|()| {
             // The order of the windows follows the loading board of `main`
             // (`board_order`): `main` stays on top until the first frame.
-            board_order::front(app);
+            board_order::apply(app, board_order::Event::View3d);
             // Lazy surface: the show request is handled by the event loop
             // later, so try after it (and again on window events).
             let app = app.clone();
             let _ = window.run_on_main_thread(move || attempt_surface(&app));
         }),
-        MapView::TwoD => {
-            board_order::clear();
-            window.hide().map(|()| show_and_focus(app, UI_WINDOW_LABEL))
-        }
+        MapView::TwoD => window
+            .hide()
+            .map(|()| board_order::apply(app, board_order::Event::View2d)),
     }
     .map_err(|e| format!("{WINDOW_LABEL}: {e}"))
     .inspect(|()| panel_window::sync_soon(app))
@@ -759,8 +760,7 @@ fn switch_to_2d<R: Runtime>(window: &WebviewWindow<R>, failure: Option<&str>) {
     }
     let app = window.app_handle();
     // Without the 3D window `main` keeps the focus, whatever the board did.
-    board_order::clear();
-    show_and_focus(app, UI_WINDOW_LABEL);
+    board_order::apply(app, board_order::Event::View2d);
     panel_window::sync_soon(app);
     if let Ok(dir) = settings::config_dir_of(app) {
         if let Err(e) = store_2d(&dir, failure) {
@@ -1118,6 +1118,35 @@ mod tests {
         let closed = "api.prevent_close();\n            switch_to_2d(window, None);";
         assert!(code.contains(closed));
         assert!(!code.contains("write_map_view(&"));
+    }
+
+    /// The window events call [`board_order::apply`] (the order itself is
+    /// tested in `board_order`). The callers need a running app, so the calls
+    /// are counted in the source: each event site and no old direct call.
+    #[test]
+    fn window_events_go_through_the_board_order() {
+        let source = include_str!("mod.rs").replace("\r\n", "\n");
+        let code = source
+            .split("#[cfg(test)]\nmod tests")
+            .next()
+            .expect("code");
+        let count = |call: &str| code.matches(call).count();
+        let expected = [
+            ("board_order::apply(app, board_order::Event::View3d);", 1),
+            ("board_order::apply(app, board_order::Event::View2d)", 2),
+            ("board_order::apply(app, board_order::Event::Raise3d);", 1),
+            ("board_order::apply(app, board_order::Event::Board(up));", 1),
+            (
+                "board_order::apply(&front_app, board_order::Event::FirstFrame);",
+                1,
+            ),
+            ("board_order::front(", 0),
+            ("board_order::clear(", 0),
+            ("board_order::set_board_up(", 0),
+        ];
+        for (call, times) in expected {
+            assert_eq!(count(call), times, "{call}");
+        }
     }
 
     /// `main` must not offer a 3D view without a render thread.
