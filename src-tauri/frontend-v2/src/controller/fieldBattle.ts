@@ -83,7 +83,7 @@ export interface FieldBattleDeps {
   refresh(): Promise<void>;
   /** The window opens: the choices and lists of the map close. */
   closeChoices(): void;
-  /** The window is on the screen: with the 3D map in use it comes in front of the map. */
+  /** The window, or the result that the next battle waits for, is on the screen: it comes in front of the 3D map. */
   opened(): void;
   /** The player goes on with the map. */
   focusMap(): void;
@@ -105,6 +105,7 @@ export interface FieldBattle {
 /** `terrain_label` (`ai_turn_attack.rs`) → key of the terrain name; a label without a key is shown as it is. */
 const TERRAIN_KEY: Readonly<Record<string, string>> = {
   Równina: 'terrain-rownina', Wzgórza: 'terrain-wzgorza', Morze: 'terrain-morze', // i18n-allow: engine values
+  Las: 'k07a-fundament-las', // i18n-allow: engine value; `locales/` has no `terrain-` key for it
 };
 
 /** Web `HEX_NEIGHBORS` (`units/setup.ts:595`). */
@@ -260,6 +261,8 @@ export function createFieldBattle(deps: FieldBattleDeps): FieldBattle {
   let openKey: string | null = null;
   let battle: Battle | null = null;
   let summary: { generation: number; draw(): void } | null = null;
+  /** The battle that waits for the end of `summary`. */
+  let waitingKey: string | null = null;
   /** From a button to the state after it: an older state may still be on its way and must not open the window again. */
   let deciding = false;
   /** Grows with `drop`: the answer to an order of a dropped game shows nothing. */
@@ -292,7 +295,8 @@ export function createFieldBattle(deps: FieldBattleDeps): FieldBattle {
   const showSummary = (current: Battle, outcome: FieldBattleOutcomeDto, after: Shown): void => {
     const show = (): void => showPostBattleSummary(summaryOf(current, outcome, after.frame), () => {
       summary = null;
-      deps.focusMap();
+      apply();
+      if (openKey === null) deps.focusMap(); // otherwise the next battle opens here
     });
     summary = { generation: after.generation, draw: show };
     show();
@@ -352,6 +356,15 @@ export function createFieldBattle(deps: FieldBattleDeps): FieldBattle {
     const key = latest && keyOf(latest);
     if (key === openKey) return;
     hide();
+    if (summary) {
+      // The result covers the page and both windows take Enter and Escape, so the next battle waits for its end (the web
+      // blocks the map until then, `isPostBattleSummaryOpen()`, `:6743`). The 3D map, where the order came from, may
+      // cover the result: bring it to the front, once per battle.
+      if (key !== null && key !== waitingKey) deps.opened();
+      waitingKey = key;
+      return;
+    }
+    waitingKey = null;
     if (!latest || key === null) return;
     openKey = key;
     void open(latest, key).catch((error: unknown) => { console.error('[FieldBattle]', error); });

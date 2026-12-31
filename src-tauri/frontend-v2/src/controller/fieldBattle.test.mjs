@@ -283,6 +283,54 @@ test('Enter sends the same command as Auto', async () => {
   assert.equal(summary(), null);
 });
 
+test('a battle opened under the result waits for its end; one key serves one window', async () => {
+  const closings = [() => summary().click(), () => press('Enter'), () => press('Escape')];
+  const answers = [['Enter', FIXTURE.resolve], ['Escape', FIXTURE.cancel]];
+  for (const close of closings) {
+    for (const [key, command] of answers) {
+      await openBattle();
+      button('auto').click();
+      await until('summary', summary);
+      rust.log = [];
+      rust.turn += 1; // another battle than the resolved one
+      marched();
+      await wait(40);
+      marched(); // the same state again
+      await wait(40);
+      assert.equal(overlay(), null, 'no window under the result');
+      assert.ok(summary());
+      assert.deepEqual(rust.log, [FIXTURE.shown], 'the result comes in front of the 3D map, once');
+      close();
+      assert.equal(summary(), null);
+      await until('the window of the next battle', overlay);
+      await wait(10);
+      assert.deepEqual(rust.log, [FIXTURE.shown, FIXTURE.shown], 'no order, and the map does not take the focus');
+      press(key);
+      await until('the answer', () => orders().length > 0);
+      await wait(20);
+      assert.deepEqual(orders(), [command]);
+      summary()?.click();
+    }
+  }
+});
+
+test('a battle that is over before the result closes does not open', async () => {
+  await openBattle();
+  button('auto').click();
+  await until('summary', summary);
+  rust.turn += 1;
+  marched();
+  await wait(40);
+  rust.phase = 'none';
+  emit('map3d://state-changed', { sessionGeneration: rust.generation });
+  await wait(40);
+  rust.log = [];
+  press('Enter');
+  await wait(40);
+  assert.equal(overlay(), null);
+  assert.deepEqual(rust.log, ['focus']);
+});
+
 test('a state read before the answer does not open the window again', async () => {
   await openBattle();
   const release = hold('get_state');
@@ -397,6 +445,26 @@ test('the open window follows a change of the language', async () => {
   assert.equal(button('deploy').disabled, true);
   await choose('pl');
   assert.equal(text('.pb-ttl'), `Atakujesz: ${WINDOW.terrain}`);
+  // Every other label of `terrain_label` (`ai_turn_attack.rs`); the battle of the fixture is on a plain.
+  const en = translator('en');
+  const { terrain } = WINDOW;
+  try {
+    for (const [name, key] of [['Las', 'k07a-fundament-las'], ['Wzgórza', 'terrain-wzgorza'], ['Morze', 'terrain-morze']]) {
+      WINDOW.terrain = name;
+      marched();
+      await until(name, () => text('.pb-ttl') === `Atakujesz: ${name}`);
+      await choose('en');
+      assert.notEqual(en(key), name);
+      assert.ok(text('.pb-ttl').endsWith(`: ${en(key)}`), text('.pb-ttl'));
+      assert.ok(text('.pb-meta').includes(`Terrain: ${en(key)}`), text('.pb-meta'));
+      await choose('pl');
+    }
+  } finally {
+    WINDOW.terrain = terrain;
+  }
+  marched();
+  await until('the battle of the fixture', () => text('.pb-ttl') === `Atakujesz: ${terrain}`);
+  await wait(10);
   button('auto').click();
   await until('summary', summary);
   assert.deepEqual(orders(), [FIXTURE.resolve], 'the buttons of the redrawn window work');
