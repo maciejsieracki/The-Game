@@ -61,6 +61,9 @@ mod resize_leak_tests;
 pub mod runtime;
 pub mod scene;
 pub mod siege_end;
+#[cfg(test)]
+mod siege_label_tests;
+pub mod siege_labels;
 pub mod siege_lead;
 #[cfg(test)]
 mod siege_tests;
@@ -379,6 +382,7 @@ fn create_and_spawn<R: Runtime>(
         }
     };
     let app = window.app_handle().clone();
+    siege_labels::set_language(stored_language(&app).as_deref());
     let (renew_app, failed_app) = (app.clone(), app.clone());
     let label = if window.label() == WINDOW_LABEL {
         WINDOW_LABEL
@@ -444,7 +448,9 @@ pub fn guarded_commands<R: Runtime>(
         // The command is not `async`: the choice is stored when it returns.
         let known = next(invoke);
         if let Some(app) = app {
-            panel_window::set_language(&app, stored_language(&app));
+            let stored = stored_language(&app);
+            siege_labels::set_language(stored.as_deref());
+            panel_window::set_language(&app, stored);
         }
         known
     })

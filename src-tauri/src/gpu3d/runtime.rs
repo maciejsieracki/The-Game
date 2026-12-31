@@ -35,6 +35,7 @@ use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
 use super::recovery::{self, Attempts, Clock, DeviceWatch, Gpu, Recovered};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use super::siege_end::SiegeEndDesk;
+use super::siege_labels;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
 use super::state_event::{MainEvent, UnitArrived};
 use super::window_keys::BattleSignal;
@@ -650,11 +651,7 @@ impl World {
         // the cached draw list for the frame only, then taken out (the cached objects stay as built).
         let drawn = match (self.scene.as_mut(), camera) {
             (Some(scene), Some(camera)) => {
-                let mut extra = scene.label_batches(&camera, size.0, size.1)?;
-                extra.extend(scene.city_alert_batches(&camera, size.0, size.1)?);
-                // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
-                extra.extend(scene.route_label_batches(&camera, size.0, size.1)?);
-                extra.extend(scene.build_mode_batches());
+                let extra = frame_billboards(scene, rig, &camera, size)?;
                 let effects = scene.frame_effects()?;
                 let clear = self.draw.clear;
                 let cache = &mut self.gpu_cache;
@@ -857,6 +854,27 @@ pub(super) fn publish_guards(world: &World, rig: &CameraRig, stats: &mut LoopSta
 /// Sets the frame hover of `scene` to `hex` when it differs from the
 /// current one and rebuilds `objects` and the cached draw list `draw`;
 /// `true` when anything changed.
+/// The quads of one frame of `camera` at `size` pixels, the ones
+/// [`World::render`] draws over the cached list: city badges, revolt and siege
+/// icons, turn numbers of the route, the build mode and the siege labels.
+pub(super) fn frame_billboards(
+    scene: &mut SessionScene,
+    rig: &CameraRig,
+    camera: &civ_renderer::pick::camera::PickCamera,
+    size: (u32, u32),
+) -> Result<Vec<SharedBatch>, String> {
+    let mut extra = scene.label_batches(camera, size.0, size.1)?;
+    extra.extend(scene.city_alert_batches(camera, size.0, size.1)?);
+    // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
+    extra.extend(scene.route_label_batches(camera, size.0, size.1)?);
+    extra.extend(scene.build_mode_batches());
+    // Over everything: the web element is above the canvas (`main.ts:17583`).
+    let css = rig.client_rect();
+    let css = (css.width, css.height);
+    extra.extend(scene.siege_label_batches(camera, css, size, siege_labels::language())?);
+    Ok(extra)
+}
+
 fn set_hover(
     scene: &mut SessionScene,
     objects: &mut Vec<SharedBatch>,

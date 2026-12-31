@@ -65,6 +65,7 @@ use civ_renderer::view::{FogSets, MapUiState};
 
 use super::build_ghost::BuildView;
 use super::map_ui::{BuildMode, MapUi};
+use super::siege_labels::{SiegeLabels, Viewport};
 use crate::bridge::{CivEngineAdapter, EngineBridge};
 
 #[cfg(test)]
@@ -156,6 +157,7 @@ struct LabelCache {
     glyphs: GlyphTextures,
     route: BillboardCache,
     route_textures: HashMap<String, BatchTexture>,
+    sieges: SiegeLabels,
 }
 
 /// Selection, its hex and its planned march (destination, attack target).
@@ -866,6 +868,37 @@ impl SessionScene {
         let sprites = route_label_sprites_with(route, &mut labels.route_textures)
             .map_err(|e| format!("route turn label: {e:?}"))?;
         Ok(labels.route.batches(&sprites, camera, width, height))
+    }
+
+    /// The siege labels of the web over the besieged cities of the last frame
+    /// ([`super::siege_labels`]): screen-space quads for `camera` on a window of
+    /// `css` CSS pixels drawn at `target` pixels, in `language`. Empty without
+    /// a siege.
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn siege_label_batches(
+        &self,
+        camera: &PickCamera,
+        css: (f64, f64),
+        target: (u32, u32),
+        language: &'static str,
+    ) -> Result<Vec<SharedBatch>, String> {
+        let units = self.scene()?.units();
+        let Some(frame) = self.client.last_frame() else {
+            return Ok(Vec::new());
+        };
+        let view = Viewport {
+            camera,
+            css,
+            target,
+        };
+        let mut labels = self
+            .labels
+            .lock()
+            .map_err(|_| "label cache lock poisoned".to_owned())?;
+        Ok(labels.sieges.batches(frame, units, &view, language))
     }
 
     /// How many times the terrain pick index was built (cache diagnostics).
