@@ -12,9 +12,15 @@
 // head that is reachable from neither base, nor a --base-candidate branch tip, nor
 // the fallback base. A line brought in by a merge or by a
 // candidate branch belongs to the branch it was written on, and was linted when
-// that branch was pushed, so it is not counted for the merging author. Known gap:
-// lines a person writes by hand while resolving a merge conflict belong to a
-// merge commit, which is not checked.
+// that branch was pushed, so it is not counted for the merging author. The one
+// exception is a line that a merge commit adds and that no parent of that merge has
+// (a line written by hand while resolving a conflict): blame gives the merge, and the
+// line counts as the merger's own. A line that some parent already has in the same
+// file was brought in by the merge and is not counted.
+//
+// A zero base whose --base-candidate patterns match no ref in this clone is NOT
+// CHECKED (exit 3) with the fetch that creates the ref. Without the ref the base is
+// the default branch, and the whole of its history would be linted.
 //
 // The fallback base (the default branch) is excluded too: after a rebase onto a
 // newer default branch, the commits that came in with it are reachable from it.
@@ -99,9 +105,10 @@
 // line that is already on wip is not reported, and a line the other branch wrote is.
 // Commits deeper than the head are not checked; the notes say how many. When the wip
 // side cannot be determined, the other side is reported as not checked (exit 3).
-// Without the flag a merge head is linted exactly as on the base revision 0e5c01ce7:
-// its first-parent path only, and the other side is not checked. CI runs without the
-// flag because the other side's lines were linted when their own branch was pushed.
+// Without the flag a merge head is linted on its first-parent path only, and the other
+// side is not checked; the lines written by hand in the head merge are counted either
+// way (see "Which lines count"). CI runs without the flag because the other side's
+// lines were linted when their own branch was pushed.
 //
 // Exit codes: 0 = no hits, or hits in warn mode;
 //             1 = hits in error mode (the default);
@@ -718,6 +725,26 @@ function parentsOf(repo, sha) {
   return listed.stdout.trim().split(' ').slice(1);
 }
 
+// The trimmed lines of a file in each parent of a merge commit, as one set. A line of the merge that
+// some parent has was brought in by the merge; a line that no parent has was written by hand in the
+// merge. The sets are cached per merge and file in `cache`.
+function mergeParentLines(repo, mergeSha, file, cache) {
+  const key = `${mergeSha}\u0000${file}`;
+  if (!cache.has(key)) {
+    const lines = new Set();
+    for (const parent of parentsOf(repo, mergeSha)) {
+      const shown = git(repo, ['show', `${parent}:${file}`]);
+      if (shown.status === 0) {
+        for (const row of shown.stdout.split('\n')) {
+          lines.add(row.trim());
+        }
+      }
+    }
+    cache.set(key, lines);
+  }
+  return cache.get(key);
+}
+
 function isAncestor(repo, ancestor, descendant) {
   return git(repo, ['merge-base', '--is-ancestor', ancestor, descendant]).status === 0;
 }
@@ -1091,15 +1118,23 @@ function lintOneRange({
   // NOT CHECKED (exit 3) with the fetch command. Its own range is not linted in the meantime, so the
   // default branch never becomes the base of the whole history.
   const noWipRef = checkMergedSide && ownTip === null && headParents.length > 1 && wipTips.length === 0;
+  // A zero base with candidate patterns that match no ref in this clone: the wip line that head sits
+  // on is unknown, and the closest base is the default branch, so the whole of its history would be
+  // linted. That is NOT CHECKED (exit 3) with the fetch that creates the ref. A merge head under
+  // --check-merged-side keeps its own message (noWipRef).
+  const unresolvedWip = zeroBase && !noWipRef && baseCandidates.length > 0
+    && listCandidateRefs(repo, baseCandidates).length === 0;
+  const notChecked = noWipRef || unresolvedWip;
   const pickRefs = [...wipTips, ...fallbackExcluded];
   // With the merge pass (--check-merged-side) a merge head is counted by that pass, not as a
   // merge left unlinted here. Without it the head is one more merge not linted, as on base.
   const headIsMerge = checkMergedSide && ownTip === null && headParents.length > 1 ? 1 : 0;
-  const commits = noWipRef ? [] : ownCommits(repo, ownFrom, baseSha, excludedAll).filter((sha) => !skipOwn.has(sha));
-  const mergesListed = noWipRef ? [] : ownCommits(repo, ownFrom, baseSha, excludedAll, { merges: true });
+  const commits = notChecked ? [] : ownCommits(repo, ownFrom, baseSha, excludedAll).filter((sha) => !skipOwn.has(sha));
+  const mergesListed = notChecked ? [] : ownCommits(repo, ownFrom, baseSha, excludedAll, { merges: true });
   // Head adds nothing to the base (for example, head is the tip of a candidate branch): say so with
   // the SHA, so an empty count is not read as "checked and clean". Notes above already cover the rest.
-  if (commits.length === 0 && baseSha !== headSha && !notes.some((note) => note.startsWith('HEAD ') || note.includes('is ahead of head'))) {
+  if (commits.length === 0 && baseSha !== headSha && !unresolvedWip
+    && !notes.some((note) => note.startsWith('HEAD ') || note.includes('is ahead of head'))) {
     notes.push(
       `no own commits in ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)}: no own lines to check against base ${baseSha.slice(0, 12)}`,
     );
@@ -1110,8 +1145,8 @@ function lintOneRange({
   const mergesSkipped = mergesListed.length - (headCountedByMergePass ? 1 : 0);
   if (mergesSkipped > 0) {
     notes.push(
-      `${mergesSkipped} merge commit(s) on the first-parent path are not linted: ` +
-        'lines a merge brings in belong to the merged branch; lines written by hand in a merge are not checked',
+      `${mergesSkipped} merge commit(s) on the first-parent path: lines a merge brings in from a parent ` +
+        'belong to that parent and are not counted; only lines that no parent has (written by hand in the merge) are counted',
     );
   }
   const exceptions = loadExceptionList(repo, headSha);
@@ -1136,6 +1171,15 @@ function lintOneRange({
     warnings: [],
     unchecked: [],
   };
+  if (unresolvedWip) {
+    // Polish text with \u escapes (see POLISH_LETTERS): the fetch that creates the wip ref.
+    result.unchecked.push(
+      `brak refu wip pasuj\u0105cego do ${baseCandidates.join(', ')} w tym klonie, wi\u0119c nie wiadomo, ` +
+        'na kt\u00F3rej linii historii le\u017Cy HEAD; linie nie zosta\u0142y sprawdzone ' +
+        '(bez tego refu baza zerowa pad\u0142aby na ca\u0142\u0105 histori\u0119 domy\u015Blnej ga\u0142\u0119zi); ' +
+        'gotowe polecenie: git fetch --no-tags origin <ga\u0142\u0105\u017A wip>:refs/remotes/origin/<ga\u0142\u0105\u017A wip>',
+    );
+  }
   if (commits.length === 0) {
     return {
       result, commits, scanned: new Set(), refs: pickRefs, candidateRefs: wipTips, headParents,
@@ -1243,6 +1287,10 @@ function lintOneRange({
     // line at head is an own commit. A line that came in with a merged branch or
     // with a candidate branch is counted in mergedInSkipped, never as a finding.
     const ownSet = new Set(commits);
+    // A line that blame gives to a merge of the range is the merger's own only when no parent of that
+    // merge has it (a line written by hand while resolving a conflict); see mergeParentLines.
+    const mergeSet = new Set(mergesListed);
+    const parentLinesCache = new Map();
     const owners = new Map();
     for (const entry of candidates) {
       if (!owners.has(entry.file)) {
@@ -1252,7 +1300,9 @@ function lintOneRange({
       if (commit === undefined) {
         throw new LintError(`nie mo\u017Cna przypisa\u0107 linii ${entry.line} pliku ${entry.file} do commitu na czubku`);
       }
-      if (!ownSet.has(commit)) {
+      const handWritten = mergeSet.has(commit)
+        && !mergeParentLines(repo, commit, entry.file, parentLinesCache).has(entry.text.trim());
+      if (!ownSet.has(commit) && !handWritten) {
         result.mergedInSkipped += 1;
         continue;
       }
@@ -1319,12 +1369,12 @@ export function lintRange(opts = {}) {
   result.notes.push(
     `merge head ${result.head.slice(0, 12)}: the other side ${side.other.slice(0, 12)} is checked against the wip side ` +
       `${side.wip.slice(0, 12)}: ${sideResult.ownCommits} own commit(s) not on wip; ` +
-      'lines written by hand to resolve a conflict in the head merge are not checked',
+      'lines written by hand in the head merge are counted by the head pass',
   );
   if (sideResult.mergesSkipped > 0) {
     result.notes.push(
-      `${sideResult.mergesSkipped} merge commit(s) deeper than the head on the other side are not linted: ` +
-        'lines a merge brings in belong to the merged branch',
+      `${sideResult.mergesSkipped} merge commit(s) deeper than the head on the other side: lines a merge brings in ` +
+        'from a parent belong to that parent and are not counted; lines that no parent has are counted',
     );
   }
   return result;

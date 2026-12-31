@@ -99,6 +99,8 @@ pub struct SpriteDraw {
     pub depth_write: bool,
     /// `sprite.renderOrder`.
     pub render_order: i32,
+    /// `renderOrder` of the parent group ([`MeshBatch::group_order`]).
+    pub group_order: i32,
     /// `material.map` (`None` = white).
     pub texture: Option<BatchTexture>,
 }
@@ -121,6 +123,7 @@ impl SpriteDraw {
             depth_test: true,
             depth_write: true,
             render_order: 0,
+            group_order: 0,
             texture,
         }
     }
@@ -158,6 +161,7 @@ impl SpriteDraw {
             depth_test: m.depth_test,
             depth_write: m.depth_write,
             render_order: node.render_order,
+            group_order: 0,
             texture: Some(canvas_texture(texture)),
         }
     }
@@ -198,6 +202,7 @@ impl SpriteDraw {
             depth_test: m.depth_test,
             depth_write: m.depth_write,
             render_order: s.render_order,
+            group_order: 0,
             texture,
         })
     }
@@ -293,6 +298,7 @@ impl SpriteDraw {
                 polygon_offset: None,
             },
             render_order: self.render_order,
+            group_order: self.group_order,
             sort_center: None,
             sort_point: Some([origin.x, origin.y, origin.z]),
         }
