@@ -109,7 +109,8 @@ pub const PAGE_PATH: &str = "map3d/index.html";
 /// Event telling the `main` window that the shown map view changed outside
 /// its own switch (the player closed the 3D window); payload `"2d"`/`"3d"`.
 pub const VIEW_CHANGED_EVENT: &str = "map-view://changed";
-/// The first frame of a session is on screen in the 3D window (payload: none).
+/// The first frame of a session is on screen in the 3D window
+/// (payload `{ sessionGeneration }`).
 /// `main` hides its loading board then (`frontend-v2/src/main.ts`).
 pub const FIRST_FRAME_EVENT: &str = "map3d://first-frame";
 

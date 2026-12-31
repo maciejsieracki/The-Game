@@ -16,7 +16,10 @@ export const TAURI_SET_MAP_VIEW = 'set_map_view' as const;
 export const TAURI_FOCUS_MAP3D = 'focus_map3d' as const;
 /** Emitted to `main` when the player closes the 3D window (payload `'2d'`). */
 export const EVENT_MAP_VIEW_CHANGED = 'map-view://changed' as const;
-/** Emitted to `main` when the first frame of a session is on screen in the 3D window (no payload). */
+/**
+ * Emitted to `main` when the first frame of a session is on screen in the 3D window
+ * (payload `{ sessionGeneration }`).
+ */
 export const EVENT_MAP3D_FIRST_FRAME = 'map3d://first-frame' as const;
 
 /** Response of the three commands (`MapViewStatus`, camelCase). */
