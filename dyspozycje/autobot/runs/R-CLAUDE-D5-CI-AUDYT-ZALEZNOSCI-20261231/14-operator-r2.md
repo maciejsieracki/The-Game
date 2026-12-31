@@ -9,8 +9,8 @@ ZMIANY/COMMIT: poprawka K2 w `.github/workflows/dependency-audit.yml` (jedyny zm
 
 ## Naprawy ustaleń Final Control r1
 
-1. PRZYJMUJĘ, NAPRAWIONO. `.github/workflows/dependency-audit.yml`, krok cargo (linie 72-75): wywołanie `cargo audit --json --file "$lock" > "$out" 2> "$out.err" || rc=$?` poprzedzone `rc=0`. Kod 1 przy znalezionych podatnościach nie przerywa już skryptu pod `bash -e`. Komentarz w kodzie (po angielsku) opisuje regułę. TOOL ERROR nadal wynika wyłącznie z braku poprawnego JSON (`.vulnerabilities.count`).
-2. PRZYJMUJĘ, NAPRAWIONO. Ten sam wzorzec w kroku npm (linie 109-111): `rc=0` i `(cd "$dir" && npm audit --package-lock-only --json) > "$out" 2> "$out.err" || rc=$?`. TOOL ERROR wyłącznie przy braku `.metadata.vulnerabilities.total`.
+1. PRZYJMUJĘ, NAPRAWIONO. `.github/workflows/dependency-audit.yml`, krok cargo (linie 74-75; poprawka numerów wg Evaluatora r2 pkt 4, poprzednio podano 72-75): `rc=0` w linii 74, wywołanie `cargo audit --json --file "$lock" > "$out" 2> "$out.err" || rc=$?` w linii 75. Kod 1 przy znalezionych podatnościach nie przerywa już skryptu pod `bash -e`. Komentarz w kodzie (po angielsku) opisuje regułę. TOOL ERROR nadal wynika wyłącznie z braku poprawnego JSON (`.vulnerabilities.count`).
+2. PRZYJMUJĘ, NAPRAWIONO. Ten sam wzorzec w kroku npm (linie 109-110): `rc=0` w linii 109 i `(cd "$dir" && npm audit --package-lock-only --json) > "$out" 2> "$out.err" || rc=$?` w linii 110. TOOL ERROR wyłącznie przy braku `.metadata.vulnerabilities.total`.
 3. PRZYJMUJĘ, WYKONANO. Symulacja bloków `run:` (wyciągniętych z YAML, uruchamianych `bash --noprofile --norc -eo pipefail`, jak domyślna powłoka GitHub Actions) z fałszywym `cargo audit` i `npm audit` w PATH, w katalogu testowym poza repo (`/tmp/claude-0/s/978716030049/scratchpad/sim-audit`; 1 lockfile cargo i 1 npm, nie 8+1, bo mechanika pętli jest identyczna dla każdego locka):
    - Znaleziska (cargo exit 1 z poprawnym JSON, npm exit 1 z poprawnym JSON): blk cargo rc=0, blk npm rc=0; podsumowanie zawiera wiersze `reported` (cargo: 3 podatności, 2 ostrzeżenia; npm: 1/1/1/0). Brak `::error` oraz brak `TOOL ERROR`.
    - Awaria narzędzia (cargo exit 2 bez JSON, npm exit 1 bez JSON): blk cargo rc=1, blk npm rc=1; wiersze `TOOL ERROR (exit N)` i `::error` widoczne.
@@ -29,7 +29,7 @@ ZMIANY/COMMIT: poprawka K2 w `.github/workflows/dependency-audit.yml` (jedyny zm
   - `actionlint -no-color .github/workflows/dependency-audit.yml`: rc 0.
   - shellcheck `-s bash` na blokach run obu kroków audytu: rc 0 (oba).
   - `node --test tools/*.test.mjs tools/i18n/*.test.mjs`: tests 715, pass 715, fail 0, rc 0.
-  - `node tools/i18n/check-new-code-en.mjs --base b373280944977615510d181ab7dfb3dac7bdc8d9`: `0 hit(s); 0 warning(s); 121 in-scope added line(s)`, rc 0.
+  - `node tools/i18n/check-new-code-en.mjs --base b373280944977615510d181ab7dfb3dac7bdc8d9`: `0 hit(s); 0 warning(s); 124 in-scope added line(s) in 1 file(s) checked`, rc 0 (ponowny pomiar Obrony r2 na HEAD 5c97a2390c; poprzednio zapisane 121 było nieaktualne, patrz 16-obrona-r2.md pkt 5).
   - `node tools/cargo-locked-check.mjs`: workflow=14, komend-cargo=58, Cargo.lock=8, naruszeń=0, rc 0.
   - `git diff --check` (working tree): rc 0.
 - Cargo nie był uruchamiany w tej rundzie (brak kompilacji; zmiana tylko w YAML), więc nie tworzono ani nie usuwano `.target`.
