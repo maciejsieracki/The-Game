@@ -200,7 +200,7 @@ fn wektory_pinu_eliminacji_zgodne_z_webem_krok_po_kroku() {
                         .map_or(0, Vec::len)
                 })
                 .sum();
-            let wynik = eliminate_owner(&mut state, &mut elim, owner);
+            let wynik = eliminate_owner(&mut state, &mut elim, owner).expect("eliminacja");
             kroki += 1;
             usuniete_umowy += przed_umowy - state.war.diplomacy.deals.len();
             usuniete_wojny += przed_wojny
@@ -348,10 +348,10 @@ fn wlasciciel_zero_i_powtorka_sa_no_op() {
     state.units.push(unit(1, 0));
     state.units.push(unit(2, 1));
     let mut elim = vec![1];
-    let r0 = eliminate_owner(&mut state, &mut elim, 0);
+    let r0 = eliminate_owner(&mut state, &mut elim, 0).expect("eliminacja");
     assert!(r0.pominieta);
     assert_eq!(state.units.len(), 2);
-    let r1 = eliminate_owner(&mut state, &mut elim, 1);
+    let r1 = eliminate_owner(&mut state, &mut elim, 1).expect("eliminacja");
     assert!(r1.pominieta);
     assert_eq!(r1.usuniete_jednostki, 0);
     assert_eq!(state.units.len(), 2);
@@ -364,7 +364,7 @@ fn ujemny_wlasciciel_nie_usuwa_nikogo_ale_trafia_do_zbioru() {
     let mut state = PlayableState::empty();
     state.units.push(unit(1, 2));
     let mut elim = Vec::new();
-    let r = eliminate_owner(&mut state, &mut elim, -5);
+    let r = eliminate_owner(&mut state, &mut elim, -5).expect("eliminacja");
     assert!(!r.pominieta);
     assert_eq!(r.usuniete_jednostki, 0);
     assert_eq!(elim, vec![-5]);

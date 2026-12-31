@@ -49,8 +49,8 @@ function argsFor(entry, n) {
   return args;
 }
 
-test('all 54 entries: module output = webValue render, for every number (Fluent render independent of the module)', () => {
-  assert.equal(entries.length, 54, 'number of plural entries (50 from the list: 52 minus two gainslots restored to base, W2, plus 2 bonus keys, objection 1 of defence r5, plus the building counter and the trade label)');
+test('all 56 entries: module output = webValue render, for every number (Fluent render independent of the module)', () => {
+  assert.equal(entries.length, 56, 'number of plural entries (+ hex-liczba and cac-garrison-units-count, R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225) (50 from the list: 52 minus two gainslots restored to base, W2, plus 2 bonus keys, objection 1 of defence r5, plus the building counter and the trade label)');
   for (const entry of entries) {
     const webSource = `k = ${entry.webValue}`;
     for (const n of NUMBERS) {

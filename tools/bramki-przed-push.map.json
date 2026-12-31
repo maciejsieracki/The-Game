@@ -148,6 +148,21 @@
       "kodNieSprawdzono": 3,
       "polecenia": [["node", "tools/web-compare-lokalnie.mjs"]]
     },
+    "gpu3d-filtr-testy": {
+      "opis": "Testy lokalnej bramki gpu3d (tools/gpu3d-filtr.test.mjs): regula wyboru modulow, argumenty cargo, klasyfikacja wyniku (zielona, czerwona, NIE SPRAWDZONO), wiazanie z mapa",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/gpu3d-filtr.test.mjs"]]
+    },
+    "gpu3d-lokalnie": {
+      "opis": "Testy gpu3d lokalnie (tools/gpu3d-filtr.mjs): cargo test --features gpu3d, szeregowo, REQUIRE_GPU=1 (jak tauri-gpu3d.yml); wybiera filtr modulu zmienionego pliku, a dla wspolnego modulu albo wejscia spoza modulu caly zestaw. Brak adaptera (Mesa lavapipe), SKIPPED albo 0 uruchomionych testow = NIE SPRAWDZONO (kod 3), nigdy zielone. Dlugi (kompilacja z cecha gpu3d, zimno kilka minut; caly zestaw ok. 20 min): tylko z --pelne. Nota o zakresie: regula wyboru (naglowek tools/gpu3d-filtr.mjs, pkt 5) daje w tym repo caly zestaw dla 26 z 29 modulow gpu3d, bo modul uzywany przez inne moduly zawsze idzie w caly zestaw; zawezenie wymaga domkniecia zaleznosci przez cechy i inferencje typow, wiec nie jest zrobione; ryzyko resztkowe opisane w naglowku skryptu. Cel cargo: CARGO_TARGET_DIR ustawiony przez bramke (albo --cel-cargo <katalog> przy bramki-przed-push.mjs); bez niego katalog tymczasowy w /tmp",
+      "szybka": false,
+      "katalog": ".",
+      "cargo": true,
+      "narzedzia": ["cargo", "node"],
+      "kodNieSprawdzono": 3,
+      "polecenia": [["node", "tools/gpu3d-filtr.mjs", "--baza", "{BAZA}"]]
+    },
     "bridge-contract-engine": {
       "opis": "Test kontraktu mostu: rust-port/engine/tests/bridge_contract.rs (include_str! na src-tauri/src/lib.rs)",
       "szybka": true,
@@ -310,7 +325,7 @@
       ]
     },
     "renderer-testy": {
-      "opis": "Testy renderera (rust-renderer.yml; dlugie)",
+      "opis": "Testy renderera bez cechy gpu (lokalnie; dlugie). W CI osobnego kroku CPU nie ma od R-CLAUDE-D5-CI-RENDERER-TESTY-DWA-RAZY-20261230: te testy biegna w kroku Tests (feature gpu) w rust-renderer.yml, job linux (--all-targets --features gpu)",
       "szybka": false,
       "katalog": "rust-port/renderer",
       "cargo": true,
@@ -499,6 +514,16 @@
       "opis": "pin weba builda web_compare (build-web.sh) i lista pinow (web-pins.tsv): jeden pin, przypisany do web-compare; pobranie pinu w rust-renderer.yml (straznik tools/web-compare-pin*.mjs)",
       "wzorce": ["rust-port/renderer/tools/web_compare/build-web.sh", ".github/scripts/web-pins.tsv", ".github/workflows/rust-renderer.yml", "tools/web-compare-pin*.mjs"],
       "bramki": ["web-compare-pin-testy"]
+    },
+    {
+      "opis": "testy gpu3d lokalnie (tauri-gpu3d.yml): zmiana src-tauri, locales, sciezek workflow albo skryptu czasu wybiera bramke gpu3d-lokalnie; zmiana path-deps src-tauri (rust-port/*) idzie przez graf crate (wpis crate src-tauri). Workflow sam nie ma lokalnych bramek, zob. workflowy",
+      "wzorce": ["src-tauri/**", "locales/**", ".github/workflows/tauri-gpu3d.yml", ".github/scripts/apt-install.sh", "tools/gpu3d-czasy.mjs"],
+      "bramki": ["gpu3d-lokalnie"]
+    },
+    {
+      "opis": "regula wyboru testow gpu3d i ich testy (tools/gpu3d-filtr*.mjs)",
+      "wzorce": ["tools/gpu3d-filtr*.mjs"],
+      "bramki": ["gpu3d-filtr-testy"]
     }
   ],
   "pozaCrate": ["src-tauri/frontend-v2/**"],
@@ -526,7 +551,7 @@
       "powod": "Spike poza workflow z zakresu galezi; brak bramki lokalnej."
     },
     "src-tauri": {
-      "bramki": ["src-tauri-clippy"]
+      "bramki": ["src-tauri-clippy", "gpu3d-lokalnie"]
     }
   },
   "workflowy": {
@@ -548,7 +573,7 @@
       "rozbieznosci": [
         {
           "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode error",
-          "powod": "Flagi trybu, bazy zerowej, fallbacku (origin/main) i kandydatow galezi wip sa takie same jak w CI dla nowej galezi (test B7); baza zerowa wybiera fallback albo kandydata z najmniejsza liczba commitow od merge-base do HEAD, tak jak CI. Flaga --own-branch nie zmienia wyniku: CI podaje ja z GitHub, lokalnie nie jest potrzebna. Roznica: CI przy pushu sprawdza tylko nowe commity (od poprzedniego tipu), a przy PR zakres od bazy PR; lokalnie sledzony ref wlasnej galezi (jej poprzedni tip, gdy pasuje do kandydata rust-port-wip/civ3-*) jest kandydatem bazy zerowej i jest wykluczany z liczenia, wiec liczone sa tylko nowe commity, jak w CI; dla galezi bez takiego refu liczone sa wszystkie jej wlasne commity, takze juz wypchniete, i lokalny wynik moze wiec czerwienic za stare linie, ktorych kolejny push w CI nie sprawdzi. Druga roznica to flaga: lokalna bramka podaje --check-merged-side (przy scaleniu HEAD sprawdza takze linie drugiej strony wzgledem wip, a strona nieustalona = NIE SPRAWDZONO); CI jej nie podaje, bo linie drugiej strony sprawdzil juz push tej galezi, a bez flagi wynik dla scalen jest jak na bazie 0e5c01ce7 (test B7). Wyjatek od kryterium L4 (przyjety decyzja techniczna dzialu D5, 2026-12-25): zwykly HEAD (nie scalenie) z galezia o nazwie kandydata daje inny wynik niz baza 0e5c01ce7 tylko wtedy, gdy wypchniety tip tej galezi jest baza zerowa; baza 0e5c01ce7 pomijala ten kandydat i liczyla ponownie juz wypchnieta linie (scenariusz N1: tools/w.mjs:1, rc 1 na bazie, rc 0 teraz; test N1). Bez wykluczenia tipu wlasnej galezi zwykly HEAD liczy ponownie linie legacy.mjs:2 (test regresji 'zero base is the default branch')."
+          "powod": "Flagi trybu, bazy zerowej, fallbacku (origin/main) i kandydatow galezi wip sa takie same jak w CI dla nowej galezi (test B7); baza zerowa wybiera fallback albo kandydata z najmniejsza liczba commitow od merge-base do HEAD, tak jak CI. Flaga --own-branch lokalnie nie jest podawana i nie jest brana z biezacej galezi (CI podaje ja z GitHub, OWN_BRANCH). Kandydat o nazwie wip lezacy na HEAD jest lokalnie baza zerowa (0 commitow do HEAD, nota 'no own lines', 0 linii), a nie jest pomijany, wiec wynik na tipie wip z HEAD na galezi o tej nazwie nie liczy calej historii od main (test 'H3 local branch named like the wip branch'). CI z --own-branch przy pushu wlasnej galezi nadal pomija kandydata na HEAD i liczy jej commity od main (test 'H3 push of the wip branch itself'). Roznica: CI przy pushu sprawdza tylko nowe commity (od poprzedniego tipu), a przy PR zakres od bazy PR; lokalnie sledzony ref wlasnej galezi (jej poprzedni tip, gdy pasuje do kandydata rust-port-wip/civ3-*) jest kandydatem bazy zerowej i jest wykluczany z liczenia, wiec liczone sa tylko nowe commity, jak w CI; dla galezi bez takiego refu liczone sa wszystkie jej wlasne commity, takze juz wypchniete, i lokalny wynik moze wiec czerwienic za stare linie, ktorych kolejny push w CI nie sprawdzi. Druga roznica to flaga: lokalna bramka podaje --check-merged-side (przy scaleniu HEAD sprawdza takze linie drugiej strony wzgledem wip, a strona nieustalona = NIE SPRAWDZONO); CI jej nie podaje, bo linie drugiej strony sprawdzil juz push tej galezi, a bez flagi wynik dla scalen jest jak na bazie 0e5c01ce7 (test B7). Wyjatek od kryterium L4 (przyjety decyzja techniczna dzialu D5, 2026-12-25): zwykly HEAD (nie scalenie) z galezia o nazwie kandydata daje inny wynik niz baza 0e5c01ce7 tylko wtedy, gdy wypchniety tip tej galezi jest baza zerowa; baza 0e5c01ce7 pomijala ten kandydat i liczyla ponownie juz wypchnieta linie (scenariusz N1: tools/w.mjs:1, rc 1 na bazie, rc 0 teraz; test N1). Bez wykluczenia tipu wlasnej galezi zwykly HEAD liczy ponownie linie legacy.mjs:2 (test regresji 'zero base is the default branch')."
         }
       ]
     },
@@ -605,7 +630,7 @@
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --all-targets --features gpu",
-          "powod": "Testy gpu na Mesa lavapipe, szeregowo, z guardem SKIPPED w CI (job linux i msrv na Rust 1.88); lokalnie brak gwarancji adaptera, SKIPPED przeszedlby jako zielone. Robi CI."
+          "powod": "Testy gpu na Mesa lavapipe, szeregowo, z guardem SKIPPED w CI (job linux na Rust 1.100.1; job msrv na 1.88 tylko kompiluje cele testowe, bez uruchamiania, R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230); lokalnie brak gwarancji adaptera, SKIPPED przeszedlby jako zielone. Robi CI."
         },
         {
           "wzorzec": "web-compare-podsumowanie.mjs --baseline",
@@ -614,9 +639,13 @@
       ],
       "tylkoCI": "Pelny zestaw web_compare (wszystkie sceny, high wg listy, check-reference.sh; tools/web_compare/build-web.sh) robi CI. Lokalnie tylko wybrane sceny: bramka web-compare-lokalnie (--pelne, tools/web-compare-lokalnie.mjs)."
     },
+    "tools-testy.yml": {
+      "lokalne": [],
+      "tylkoCI": "Runs every tools/**/*.test.mjs file (pattern search, one node process per file, zero-test and skipped counts checked). Local runs: node --test <file> for each file; the gates of the single files stay in their entries above."
+    },
     "tauri-gpu3d.yml": {
       "lokalne": [],
-      "tylkoCI": "Testy gpu3d i e2e Tauri wymagaja GPU i uruchomienia powloki; robi to CI."
+      "tylkoCI": "Pelny zestaw testow gpu3d na Mesa lavapipe (REQUIRE_GPU=1, szeregowo) i pomiar czasu w CI robi CI. Lokalnie testy gpu3d dla zmienionych modulow uruchamia bramka gpu3d-lokalnie (regula w regulach mapy, tylko z --pelne); bez adaptera daje NIE SPRAWDZONO."
     },
     "tauri-windows.yml": {
       "lokalne": [],

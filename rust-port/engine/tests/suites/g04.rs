@@ -7,10 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_8i_pick.rs"]
-mod p6_8i_pick;
-#[path = "../p6_8i_relief.rs"]
-mod p6_8i_relief;
 #[path = "../p6_8j_guards.rs"]
 mod p6_8j_guards;
 #[path = "../p6_8j_order.rs"]
@@ -89,10 +85,14 @@ mod p6_d4_golden_maps_168x120;
 mod p6_d4_land_modes;
 #[path = "../p6_d4_player_cluster.rs"]
 mod p6_d4_player_cluster;
+#[path = "../p6_d4_rival_distance.rs"]
+mod p6_d4_rival_distance;
 #[path = "../p6_d4_start_city_names.rs"]
 mod p6_d4_start_city_names;
 #[path = "../p6_d4_start_hex.rs"]
 mod p6_d4_start_hex;
+#[path = "../p6_d4_start_variants.rs"]
+mod p6_d4_start_variants;
 #[path = "../p6_dyplo_multiwar2_balance.rs"]
 mod p6_dyplo_multiwar2_balance;
 #[path = "../p6_dyplo_multiwar2_eraign.rs"]
@@ -107,3 +107,5 @@ mod p6_dyplo_multiwar2_tick;
 mod p6_dyplo_multiwar_gates;
 #[path = "../p6_dyplo_multiwar_interciv.rs"]
 mod p6_dyplo_multiwar_interciv;
+#[path = "../p6_dyplo_multiwar_peace.rs"]
+mod p6_dyplo_multiwar_peace;

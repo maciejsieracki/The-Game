@@ -193,6 +193,7 @@ fn batch(
         colors: vec![color],
         material: m,
         render_order: 0,
+        group_order: 0,
         sort_center: None,
         sort_point: None,
     }
@@ -370,7 +371,7 @@ fn test_texture(srgb: bool) -> BatchTexture {
     BatchTexture {
         width: 8,
         height: 8,
-        rgba,
+        rgba: rgba.into(),
         srgb,
         flip_y: true,
         mipmaps: true,
@@ -527,6 +528,38 @@ fn polygon_offset_resolves_coplanar_quads() {
     ));
     assert!(g1 > 1000 && r1 == 0, "(-2,-2) must win every pixel");
     assert!(r2 > 1000 && g2 == 0, "(+2,+2) must lose every pixel");
+}
+
+/// A material without a depth test writes no depth either, whatever its
+/// `depthWrite` (WebGL with `DEPTH_TEST` disabled): the badge of a city
+/// (`cityMapStatChip.ts:1111-1116`) does not hide the ring of the unit drawn
+/// after it, although the ring lies farther away.
+#[test]
+fn no_depth_test_writes_no_depth() {
+    let Some(ctx) = context_or_skip("no depth test") else {
+        return;
+    };
+    let n = highlight_normal();
+    let run = |depth_test: bool| {
+        let near = BatchMaterial {
+            transparent: true,
+            depth_test,
+            ..material(Shading::Unlit)
+        };
+        let mut badge = batch("badge", plane(n, 6.0, 1, false), [1.0, 0.0, 0.0], near);
+        #[allow(clippy::cast_possible_truncation)]
+        let toward = scale(norm(eye()), 3.0).map(|c| c as f32);
+        badge.matrices[0][12..15].copy_from_slice(&toward);
+        let far = BatchMaterial {
+            transparent: true,
+            ..material(Shading::Unlit)
+        };
+        let mut ring = batch("ring", plane(n, 6.0, 1, false), [0.0, 1.0, 0.0], far);
+        ring.group_order = 55;
+        pixel(&render(&ctx, &[badge, ring]), WIDTH / 2, HEIGHT / 2)
+    };
+    assert_eq!(run(true), [255, 0, 0], "with the test the near one hides");
+    assert_eq!(run(false), [0, 255, 0], "without it the later one is drawn");
 }
 
 #[test]

@@ -366,7 +366,7 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
     kind: 'technology',
     id: technologyIdFromName(tech['Technologia']),
     title: tech['Technologia'],
-    subtitle: tech['Epoka'] ? `${tx('tar-epoka')} ${valueLabel(tech['Epoka'])}` : undefined,
+    subtitle: tech['Epoka'] ? `${tx('tar-epoka-podtytul')} ${valueLabel(tech['Epoka'])}` : undefined,
     medallion: { kind: 'icon', svg: iconSvg },
     // P-KARTA-PRZEBUDOWA-UKLAD-TECH-Q1 (00-dispatch.md GOAL): sections[0]=Wymagania,
     // sections[1]=Charakterystyka — `renderer.ts::renderEntityCard` wstawia Rys historyczny

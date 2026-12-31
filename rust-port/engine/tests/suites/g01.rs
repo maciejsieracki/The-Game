@@ -51,6 +51,8 @@ mod data_terrain_map;
 mod data_units_combat;
 #[path = "../derived_values.rs"]
 mod derived_values;
+#[path = "../diplo_list_kontakty_nowa_gra.rs"]
+mod diplo_list_kontakty_nowa_gra;
 #[path = "../diplo_list_view.rs"]
 mod diplo_list_view;
 #[path = "../diplo_list_web_vectors.rs"]
