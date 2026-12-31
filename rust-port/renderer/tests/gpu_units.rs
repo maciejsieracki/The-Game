@@ -950,7 +950,7 @@ fn unit_batches_lod_cuts_a_merged_mesh_to_its_visible_parts() {
     let cart = vm::UnitViewDto {
         id: vm::UnitId::try_new(1).expect("id"),
         owner_id: vm::OwnerRef::Player(vm::PlayerId::try_new(1).expect("player")),
-        type_id: "Rydwan (woły)".to_owned(),
+        type_id: "Rydwan (woły)".to_owned(), // i18n-allow: unit type id of units.json
         category: "rydwan".to_owned(),
         hex: vm::HexCoord::new(hex.q, hex.r),
         ruch_max: 2.0,
