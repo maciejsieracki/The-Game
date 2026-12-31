@@ -174,6 +174,13 @@ impl RevoltRenderer {
     /// group's transform and `visible` (the web parent), with the revolt
     /// sprite as its only possible child. `input.unit_count_on_hex` adds no
     /// node for any value (module docs: no pin reader).
+    ///
+    /// The material carries the effective GPU state of the web: three only
+    /// disables the depth test of a `depthTest: false` material and leaves
+    /// `depthWrite: true` on it, but WebGL writes no depth while `DEPTH_TEST`
+    /// is off. The port's pipeline would write (compare `Always`), and the
+    /// transparent quad would hide what is drawn after the sprite (territory
+    /// border bands, `renderOrder` 6).
     #[must_use]
     pub fn city_overlay_scene(&self, input: &RevoltCityInput, parent: &RenderedCity) -> Scene {
         let mut scene = Scene::new();
@@ -190,7 +197,9 @@ impl RevoltRenderer {
             .sprite(&input.city_id)
             .filter(|s| s.parent_visual_key == parent.visual_key)
         {
-            let mat = scene.add_material(s.material);
+            let mut material = s.material;
+            material.depth_write &= material.depth_test;
+            let mat = scene.add_material(material);
             let id = scene.sprite(ROOT, mat);
             let n = scene.node(id);
             n.position = s.position;
