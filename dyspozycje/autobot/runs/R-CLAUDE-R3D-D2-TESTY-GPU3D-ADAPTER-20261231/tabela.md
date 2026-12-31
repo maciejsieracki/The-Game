@@ -96,7 +96,9 @@ Uwaga: `recovery.rs` i `resize_leak_tests.rs` mają własne pomocniki (`open_hea
 1. Usunięty warunek paniki w `no_adapter_line` (`if false && require`): `require_gpu_turns_a_missing_adapter_into_a_failure` pada. Plik przywrócony z kopii.
 2. Jedno wywołanie `no_adapter` w `present.rs:826` zamienione z powrotem na `eprintln!("SKIPPED …")`: `skips_go_through_the_one_helper` pada z lokalizacją `present.rs:826`. Plik przywrócony z kopii.
 
-## Wynik rundy 3
+## Wynik rundy 3 (stan historyczny: po scaleniu i poprawce LOD, przed commitem 2b0ce64852)
+
+Liczby poniżej są aktualne dla stanu rundy 3 i nie odpowiadają już HEAD; aktualny pomiar jest w sekcji „Stan na HEAD ab44fbcf3c” na końcu pliku.
 
 - Wymuszony brak adaptera, `REQUIRE_GPU=1` (`r3-forced-require.log`): 292 zdanych, 45 niezdanych, 14 ignorowanych (351). Niezdane = 34 grupa A + LOD (runda 3) + 10 grupa B. Zero linii `SKIPPED` na stderr; pięć testów siege przechodzi cicho przez nazwany wyjątek `UNMIGRATED_SITE` (grupa BRAK).
 - Normalnie, bez `REQUIRE_GPU` (podział na dwa wywołania, bo jedno przekroczyło limit 900 s): `r3-normal-a.log` 284 zdanych, 0 niezdanych, 10 ignorowanych; `r3-normal-b.log` (filtr `gpu3d::siege_tests`) 53 zdanych, 0 niezdanych, 4 ignorowane. Razem 337 zdanych, 14 ignorowanych.
@@ -105,3 +107,21 @@ Uwaga: `recovery.rs` i `resize_leak_tests.rs` mają własne pomocniki (`open_hea
 - `git diff --check` rc 0; `tools/i18n/check-new-code-en.mjs --base 3b3a0c000… --head HEAD`: 0 trafień.
 - `tools/bramki-przed-push.mjs --base 3b3a0c000…`: szybkie bramki zielone, exit 0; dlugie gpu3d-lokalnie i src-tauri-clippy zastąpione powyższymi przebiegami, `--pelne` nie uruchamiano (ten tryb uruchamia cargo bez blokady).
 - Testy node frontend-v2 (lista z `frontend-v2-testy-node`, `r3-frontend-node.log`): rc 0, check-frontend-ci-paths ok.
+
+## Stan na HEAD ab44fbcf3c (runda 5; korekta ustalenia 1 z Final Control rundy 4)
+
+Pomiar wykonany przez Final Control rundy 4 na `ab44fbcf3c7edb3186ce72f06c168ecbd4454568` (= HEAD gałęzi `claude-wip/d2-adapter-r3`, drzewo src-tauri czyste); zapis: `runs/…/25-final-control-r4.md`. Różnica względem rundy 3 wynika z commita `2b0ce64852`, który dodał jeden test strażnika (`stray_request_next_to_a_call_is_caught_by_the_count`, zdany) i przeniósł strażnika `every_adapter_request_is_a_skip_site_or_fails_loudly` do funkcji `adapter_site_offenders`. Zmiana nie dotyka ścieżek runtime, więc liczby niezdanych testów nie zmieniły się.
+
+- Wymuszony brak adaptera, `REQUIRE_GPU=1` (`WGPU_BACKEND=vulkan VK_ICD_FILENAMES=/nonexistent/icd.json`, `cargo test --features gpu3d --lib gpu3d::`): 293 zdanych, 45 niezdanych, 14 ignorowanych (352 uruchomione). Wszystkie 45 niezdanych to panika `GPU adapter required [...]`; zero linii `SKIPPED` na stderr. Poprzednio (runda 3) podano 292/45/14 (351).
+- Wymuszony brak adaptera, bez `REQUIRE_GPU`: 338 zdanych, 0 niezdanych, 14 ignorowanych; 45 linii `SKIPPED [...]: no GPU adapter (...)` na stderr. Poprzednio podano 337 zdanych.
+- Normalnie (`cargo test --features gpu3d --lib gpu3d::`): 338 zdanych, 0 niezdanych, 14 ignorowanych.
+- Strażnicy `test_gpu` (7 testów, wszystkie zielone w obu trybach, `cargo test --features gpu3d --lib gpu3d::test_gpu`: 7 passed):
+  1. `require_gpu_turns_a_missing_adapter_into_a_failure`
+  2. `without_require_gpu_a_missing_adapter_is_a_skip_line`
+  3. `unmigrated_site_occurs_once` (nazwany wyjątek `UNMIGRATED_SITE`, `siege_tests.rs:521`)
+  4. `skips_go_through_the_one_helper`
+  5. `loud_sites_occur_once` (dodany w `c2df01029c`)
+  6. `every_adapter_request_is_a_skip_site_or_fails_loudly`
+  7. `stray_request_next_to_a_call_is_caught_by_the_count` (dodany w `2b0ce64852`)
+
+Poprzednia lista w sekcji „Wynik rundy 3” wymieniała 5 strażników; brakujące to pozycje 5 i 7.
