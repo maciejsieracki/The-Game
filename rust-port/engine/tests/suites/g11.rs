@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_tura_ai_c.rs"]
+mod p6_tura_ai_c;
 #[path = "../p6_tura_ai_d.rs"]
 mod p6_tura_ai_d;
 #[path = "../p6_tura_ai_db.rs"]
@@ -107,5 +109,3 @@ mod p6_zapis_migracje_generals_vectors;
 mod p6_zapis_migracje_planned_dedupe;
 #[path = "../p6_zapis_migracje_stack_vectors.rs"]
 mod p6_zapis_migracje_stack_vectors;
-#[path = "../p6_zapis_replay_migrate.rs"]
-mod p6_zapis_replay_migrate;

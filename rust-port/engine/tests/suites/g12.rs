@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_zapis_replay_migrate.rs"]
+mod p6_zapis_replay_migrate;
 #[path = "../p6_zdobycie_miasta_a.rs"]
 mod p6_zdobycie_miasta_a;
 #[path = "../p6_zdobycie_miasta_a_bridge.rs"]

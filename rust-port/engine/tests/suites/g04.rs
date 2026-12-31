@@ -89,6 +89,8 @@ mod p6_d4_rival_distance;
 mod p6_d4_start_city_names;
 #[path = "../p6_d4_start_hex.rs"]
 mod p6_d4_start_hex;
+#[path = "../p6_d4_start_variants.rs"]
+mod p6_d4_start_variants;
 #[path = "../p6_dyplo_multiwar2_balance.rs"]
 mod p6_dyplo_multiwar2_balance;
 #[path = "../p6_dyplo_multiwar2_eraign.rs"]
@@ -107,5 +109,3 @@ mod p6_dyplo_multiwar_interciv;
 mod p6_dyplo_multiwar_peace;
 #[path = "../p6_dyplomacja_multiwar3_d.rs"]
 mod p6_dyplomacja_multiwar3_d;
-#[path = "../p6_dyplomacja_multiwar3_e.rs"]
-mod p6_dyplomacja_multiwar3_e;

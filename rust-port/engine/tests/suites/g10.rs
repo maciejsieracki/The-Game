@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_siege_capital_plunder.rs"]
+mod p6_siege_capital_plunder;
 #[path = "../p6_siege_capture_events.rs"]
 mod p6_siege_capture_events;
 #[path = "../p6_siege_city_fortification.rs"]
@@ -107,5 +109,3 @@ mod p6_trade_pin;
 mod p6_tura_ai_a;
 #[path = "../p6_tura_ai_b.rs"]
 mod p6_tura_ai_b;
-#[path = "../p6_tura_ai_c.rs"]
-mod p6_tura_ai_c;
