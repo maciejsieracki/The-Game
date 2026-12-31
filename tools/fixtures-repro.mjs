@@ -48,15 +48,34 @@ const PIN_PREFIX = {
 };
 
 // Browser recipes (round 4) run the generator with the NODE_PATH of the CI job: one directory holding
-// playwright, three and esbuild (textmix builds its require() path from NODE_PATH, so it must be one path).
+// playwright (textmix builds its require() path from NODE_PATH, so it must be one path). The browser
+// generators import no other package by its bare name: labels takes three from THREE_DIR of the ref.
 export const BROWSER_NODE_PATH = process.env.FIXTURES_BROWSER_NODE_PATH ?? '/opt/node22/lib/node_modules';
 
-// versions.txt is written by the browser generators. Two fields are masked (node and chromium, plus the
-// userAgent line that repeats the chromium version); the masked values must be inside the pin range:
-// node 22.x and Chromium 141.x (chromium-1194). playwright, font-render-hinting and the other lines are compared.
+// versions.txt is written by the browser generators. The node and chromium values are masked and must be
+// inside the pin range: node 22.x and Chromium 141.x (chromium-1194). In the userAgent line only the Chrome
+// version token is masked and checked against the same range; the rest of the string is compared.
+// playwright, font-render-hinting and the other lines are compared byte for byte.
 const VERSION_FIELDS = {
-  'versions.txt': { keys: ['node', 'chromium', 'userAgent'], range: { node: /^v22\./, chromium: /^141\./ } },
+  'versions.txt': {
+    keys: ['node', 'chromium'],
+    range: { node: /^v22\./, chromium: /^141\./ },
+    ua: { key: 'userAgent', token: /Chrome\/(\S+)/, range: /^141\./ },
+  },
 };
+
+// upper.tsv (text recipe): 28 code points that the JS toUpperCase of the pinned Node 22.x (ICU 78.3,
+// Unicode 17.0) maps to upper case but the committed table does not list. Measured with node v22.24.0; the
+// round 4 operator measured the same 28 with v22.22.0 (ICU 78.3 in both), so the difference is the Unicode
+// data of the committed table, not the node patch version. They are excluded by number; exclusionProblems()
+// requires the excluded set to equal exactly the set of lines that differ, so any other difference, or a
+// stale entry, is red.
+const UPPER_EXCLUDED = [
+  'a7cf', 'a7d3', 'a7d5',
+  '16ebb', '16ebc', '16ebd', '16ebe', '16ebf', '16ec0', '16ec1', '16ec2', '16ec3', '16ec4', '16ec5',
+  '16ec6', '16ec7', '16ec8', '16ec9', '16eca', '16ecb', '16ecc', '16ecd', '16ece', '16ecf', '16ed0',
+  '16ed1', '16ed2', '16ed3',
+];
 
 const ESB = '{ref}/node_modules/.bin/esbuild';
 const BUNDLE = ['--bundle', '--platform=node', '--format=esm', '--log-level=warning'];
@@ -259,6 +278,7 @@ export const RECIPES = [
     versionFields: VERSION_FIELDS,
     // upper.tsv header: "...; node v22.22.0" (the generator writes process.version into the text).
     textMasks: { 'upper.tsv': { pattern: /; node (v\S+)/, range: /^v22\./ } },
+    textExclusions: { 'upper.tsv': { keys: UPPER_EXCLUDED } },
   },
   {
     id: 'textmix', dir: 'textmix', pin: null, klass: 'BROWSER', layout: 'fixtures',
@@ -396,14 +416,60 @@ async function linkAssets(S, root) {
   });
 }
 
-// Masks the value of each listed key ("key value" lines of versions.txt).
-function maskVersionLines(text, keys) {
+// Masks the value of each listed key ("key value" lines of versions.txt); in the ua line only the Chrome
+// version token is replaced.
+export function maskVersionLines(text, spec) {
   return text
     .split('\n')
     .map((line) => {
       const sp = line.indexOf(' ');
-      return sp > 0 && keys.includes(line.slice(0, sp)) ? `${line.slice(0, sp)} <VERSION>` : line;
+      if (sp <= 0) return line;
+      const key = line.slice(0, sp);
+      if (spec.keys.includes(key)) return `${key} <VERSION>`;
+      if (spec.ua && key === spec.ua.key) return line.replace(spec.ua.token, (m, v) => m.replace(v, '<VERSION>'));
+      return line;
     })
+    .join('\n');
+}
+
+// Table lines of a text output keyed by their first column (the code point); '#' header lines are not keys.
+function keyedLines(text) {
+  const map = new Map();
+  for (const line of text.split('\n')) {
+    if (line && !line.startsWith('#')) map.set(line.split('\t')[0], line);
+  }
+  return map;
+}
+
+// The excluded keys must be exactly the keys whose lines differ (generated against committed, both ways).
+export function exclusionProblems(id, name, generated, committed, excluded) {
+  const ga = keyedLines(generated);
+  const cb = keyedLines(committed);
+  const differing = [...new Set([...ga.keys(), ...cb.keys()])].filter((k) => ga.get(k) !== cb.get(k));
+  const set = new Set(excluded);
+  const unexpected = differing.filter((k) => !set.has(k));
+  const stale = excluded.filter((k) => !differing.includes(k));
+  // A listed code point must be an addition: present in the generated table, absent from the committed one.
+  const notAddition = excluded.filter((k) => differing.includes(k) && !(ga.has(k) && !cb.has(k)));
+  const problems = [];
+  if (unexpected.length) {
+    problems.push(`${id}: ${name} differs at ${unexpected.length} code point(s) not on the exclusion list (first: ${unexpected.slice(0, 5).join(', ')})`);
+  }
+  if (stale.length) {
+    problems.push(`${id}: ${name} exclusion list holds ${stale.length} code point(s) that no longer differ (first: ${stale.slice(0, 5).join(', ')}); remove them`);
+  }
+  if (notAddition.length) {
+    problems.push(`${id}: ${name} exclusion list holds ${notAddition.length} code point(s) that are not an addition of the generator (first: ${notAddition.slice(0, 5).join(', ')})`);
+  }
+  return problems;
+}
+
+// The text without the lines of the excluded keys (header lines are kept).
+export function withoutKeys(text, excluded) {
+  const set = new Set(excluded);
+  return text
+    .split('\n')
+    .filter((line) => !(line && !line.startsWith('#') && set.has(line.split('\t')[0])))
     .join('\n');
 }
 
@@ -419,13 +485,20 @@ function maskManifest(text, files) {
 }
 
 // Values of the masked fields must be inside the pin range (for example node 22.x, chromium 141.x).
-function versionProblems(id, name, text, range = {}) {
+export function versionProblems(id, name, text, spec = {}) {
   const problems = [];
+  const range = spec.range ?? {};
   for (const line of text.split('\n')) {
     const sp = line.indexOf(' ');
     if (sp <= 0) continue;
     const key = line.slice(0, sp);
     const value = line.slice(sp + 1);
+    if (spec.ua && key === spec.ua.key) {
+      const m = value.match(spec.ua.token);
+      if (!m) problems.push(`${id}: ${name} ${key} has no Chrome version token`);
+      else if (!spec.ua.range.test(m[1])) problems.push(`${id}: ${name} ${key} Chrome version '${m[1]}' is outside the pin (${spec.ua.range})`);
+      continue;
+    }
     if (range[key] && !range[key].test(value)) {
       problems.push(`${id}: ${name} ${key} '${value}' is outside the pin (${range[key]})`);
     }
@@ -480,16 +553,16 @@ export async function runRecipe(recipe, { S, root, tars, pinRepo }) {
       problems.push(`${recipe.id}: output set differs (generated ${generated.join(', ') || 'none'}; expected ${expected.join(', ')})`);
     }
     const vf = recipe.versionFields ?? {};
-    const maskedNames = [...Object.keys(vf), ...Object.keys(recipe.textMasks ?? {})];
+    const maskedNames = [...Object.keys(vf), ...Object.keys(recipe.textMasks ?? {}), ...Object.keys(recipe.textExclusions ?? {})];
     for (const name of expected) {
       if (!generated.includes(name)) continue;
       let a = await readFile(join(out, name));
       let b = await readFile(join(root, recipe.dir, name));
       if (vf[name]) {
         // Masked version fields; the masked values are checked against the pin range first.
-        problems.push(...versionProblems(recipe.id, name, a.toString('latin1'), vf[name].range));
-        a = Buffer.from(maskVersionLines(a.toString('latin1'), vf[name].keys), 'latin1');
-        b = Buffer.from(maskVersionLines(b.toString('latin1'), vf[name].keys), 'latin1');
+        problems.push(...versionProblems(recipe.id, name, a.toString('latin1'), vf[name]));
+        a = Buffer.from(maskVersionLines(a.toString('latin1'), vf[name]), 'latin1');
+        b = Buffer.from(maskVersionLines(b.toString('latin1'), vf[name]), 'latin1');
       } else if (name === 'MANIFEST.sha256' && maskedNames.length > 0) {
         // The manifest holds the sha256 of the masked files: their lines are masked as well.
         a = Buffer.from(maskManifest(a.toString('latin1'), maskedNames), 'latin1');
@@ -508,6 +581,15 @@ export async function runRecipe(recipe, { S, root, tars, pinRepo }) {
         // Only the node version string is masked (the same rule as the CI generators' JSON_VERSIONS).
         a = Buffer.from(a.toString('latin1').replace(/"node":"[^"]*"/g, '"node":"<VERSION>"'), 'latin1');
         b = Buffer.from(b.toString('latin1').replace(/"node":"[^"]*"/g, '"node":"<VERSION>"'), 'latin1');
+      }
+      if (recipe.textExclusions?.[name]) {
+        // Listed code points (ICU data, see UPPER_EXCLUDED) are left out of both sides; any other difference is red.
+        const keys = recipe.textExclusions[name].keys;
+        const sa = a.toString('latin1');
+        const sb = b.toString('latin1');
+        problems.push(...exclusionProblems(recipe.id, name, sa, sb, keys));
+        a = Buffer.from(withoutKeys(sa, keys), 'latin1');
+        b = Buffer.from(withoutKeys(sb, keys), 'latin1');
       }
       if (!a.equals(b)) problems.push(`${recipe.dir}/${name}: differs from the generator output at byte ${firstDiff(a, b)}`);
       else compared.push(name);

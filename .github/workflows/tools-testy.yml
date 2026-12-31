@@ -148,8 +148,12 @@ jobs:
   # Red when a pin, a dependency, a browser build or a generator is missing or a committed byte differs
   # (exit 2 = not checked, never green, only for a recipe's pin or dependency). BROWSER generators with no
   # recipe are listed as OPEN and do not change the exit code (round 4).
-  # Measured round 3 (local, cold npm cache): 138 s wall for the whole guard; with the cache about 2 min.
-  # 10 min is the limit for this job; it is a separate job so the tools-testy job stays at 20-45 s.
+  # Measured round 3 (local, cold npm cache): 138 s wall for the whole guard, without the browser steps; with the cache about 2 min.
+  # Estimate for round 4, NOT measured (no GitHub runner here; the first CI run measures it): checkout and setup-node
+  # 0.5 min, cache restore 0.5 min, npm install of playwright 0.5 min, apt-get update up to 2 min (timeout), playwright
+  # system dependencies 1-2 min, Chromium download 1-2 min, the guard with cache about 2 min, five browser recipes
+  # 2-4 min in total. Sum about 9-12 min against the timeout-minutes limit of 15 min.
+  # This job is separate so the tools-testy job stays at 20-45 s.
   fixtures-generatory:
     name: Fixture generators (byte for byte, CI + LOCAL + REPIN)
     runs-on: ubuntu-latest
@@ -174,7 +178,7 @@ jobs:
       # Round 4 (R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231): the five BROWSER recipes (labels, raster, text,
       # textmix, image) run the generators with this Chromium. The other seven BROWSER generators are OPEN
       # (listed by the guard, not errors). A recipe that does not reproduce its committed bytes is red.
-      - name: Instalacja Playwright 1.56.1 i Chromium 141 (poza repo)
+      - name: Install Playwright 1.56.1 and Chromium 141 (outside the repository)
         working-directory: ${{ runner.temp }}
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
@@ -183,7 +187,9 @@ jobs:
           mkdir -p pw-tool
           cd pw-tool
           npm init -y >/dev/null
-          npm install --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" "three@0.169.0" "esbuild@0.24.0"
+          # Only playwright is installed here: the browser generators import no other package by its bare name
+          # (labels takes three from the ref cache through THREE_DIR; the other recipes build nothing with esbuild).
+          npm install --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
           sudo timeout --kill-after=10 120 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update || echo "::warning::apt-get update did not finish in 120 s, the package lists may be stale"
           bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$PWD/node_modules/playwright/cli.js"
           node "$PWD/node_modules/playwright/cli.js" install chromium
@@ -191,7 +197,7 @@ jobs:
 
       # The BROWSER generators read /opt paths written into their code (createRequire, NODE_PATH, PLAYWRIGHT_BROWSERS_PATH).
       # The scripts are not changed: the job links those paths to the install above (sudo, this CI job only).
-      - name: Dowiazania /opt dla generatorow przegladarkowych (tylko job CI)
+      - name: Symlinks to /opt for the browser generators (this CI job only)
         env:
           PW_TOOL: ${{ runner.temp }}/pw-tool
           PW_BROWSERS: ${{ runner.temp }}/pw-browsers

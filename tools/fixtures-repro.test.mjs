@@ -12,13 +12,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { checkRecipeCoverage, openBrowserEntries } from './fixtures-generatory.mjs';
-import { RECIPES, runRecipe } from './fixtures-repro.mjs';
+import { RECIPES, exclusionProblems, runRecipe, withoutKeys } from './fixtures-repro.mjs';
 
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 // The substituted generator: same output conventions as the browser generators (OUT = its own directory,
 // ref/ subdirectory, versions.txt with node, playwright, chromium and userAgent, MANIFEST.sha256).
-// FAKE_MODE selects a fault: ok, chromium140 (out of pin), extra (one more output), fail (exit 1).
+// FAKE_MODE selects a fault: ok, chromium140 (out of pin), ua140 (Chrome token of the userAgent out of pin),
+// uaOther (a userAgent part outside the version token changes), extra (one more output), fail (exit 1).
 const FAKE_GEN = `import { mkdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const OUT = new URL('./', import.meta.url).pathname;
@@ -32,7 +33,9 @@ writeFileSync(OUT + 'ref/a.rgba', ref);
 if (mode === 'extra') writeFileSync(OUT + 'ref/extra.rgba', Buffer.from([9]));
 const scenes = 'scene\\tA\\n';
 writeFileSync(OUT + 'scenes.tsv', scenes);
-const versions = 'node ' + process.version + '\\nplaywright 1.56.1\\nchromium ' + chromium + '\\nuserAgent UA/' + chromium + '\\n';
+const uaChrome = mode === 'ua140' ? '140.0.1.0' : chromium;
+const uaOs = mode === 'uaOther' ? 'Linux aarch64' : 'Linux x86_64';
+const versions = 'node ' + process.version + '\\nplaywright 1.56.1\\nchromium ' + chromium + '\\nuserAgent Mozilla/5.0 (X11; ' + uaOs + ') AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/' + uaChrome + ' Safari/537.36\\n';
 writeFileSync(OUT + 'versions.txt', versions);
 const upper = '# code point<TAB>result; node ' + (mode === 'node20' ? 'v20.1.0' : process.version) + '\\n61\\t41\\n';
 writeFileSync(OUT + 'upper.tsv', upper);
@@ -44,7 +47,13 @@ const FAKE_RECIPE = {
   copies: [['fake/gen.mjs', 'gen.mjs']],
   steps: [{ run: ['node', '{refscript}/gen.mjs'] }],
   outputs: ['scenes.tsv', 'upper.tsv', 'versions.txt', 'MANIFEST.sha256', 'ref/'],
-  versionFields: { 'versions.txt': { keys: ['node', 'chromium', 'userAgent'], range: { node: /^v22\./, chromium: /^141\./ } } },
+  versionFields: {
+    'versions.txt': {
+      keys: ['node', 'chromium'],
+      range: { node: /^v22\./, chromium: /^141\./ },
+      ua: { key: 'userAgent', token: /Chrome\/(\S+)/, range: /^141\./ },
+    },
+  },
   textMasks: { 'upper.tsv': { pattern: /; node (v\S+)/, range: /^v22\./ } },
 };
 
@@ -53,7 +62,7 @@ const FAKE_RECIPE = {
 async function writeCommitted(dir, { pw = '1.56.1', ref = Buffer.from([1, 2, 3, 4]), refSha } = {}) {
   await mkdir(join(dir, 'ref'), { recursive: true });
   const scenes = 'scene\tA\n';
-  const versions = `node v22.0.0\nplaywright ${pw}\nchromium 141.0.1.1\nuserAgent UA/old\n`;
+  const versions = `node v22.0.0\nplaywright ${pw}\nchromium 141.0.1.1\nuserAgent Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.1.1 Safari/537.36\n`;
   await writeFile(join(dir, 'gen.mjs'), FAKE_GEN);
   await writeFile(join(dir, 'ref', 'a.rgba'), ref);
   await writeFile(join(dir, 'scenes.tsv'), scenes);
@@ -156,4 +165,51 @@ test('mutation: a wrong sha of a ref file in the committed MANIFEST is red (only
   const r = await runFake({ refSha: '0'.repeat(64) });
   assert.equal(r.ok, false);
   assert.ok(r.problems.some((p) => p.startsWith('fake/MANIFEST.sha256: differs')), r.problems.join('\n'));
+});
+
+test('userAgent: the Chrome version token outside the pin is red (the rest of the line is not masked)', async () => {
+  const r = await runFake({}, 'ua140');
+  assert.equal(r.ok, false);
+  assert.ok(r.problems.some((p) => p.includes("userAgent Chrome version '140.0.1.0' is outside the pin")), r.problems.join('\n'));
+});
+
+test('userAgent: a change outside the Chrome version token is compared and red', async () => {
+  const r = await runFake({}, 'uaOther');
+  assert.equal(r.ok, false);
+  assert.ok(r.problems.some((p) => p.startsWith('fake/versions.txt: differs')), r.problems.join('\n'));
+});
+
+test('text exclusion: a listed code point that the generator adds is not a difference', () => {
+  const gen = '# h\n61\t41\na7cf\ta7ce\n';
+  const committed = '# h\n61\t41\n';
+  assert.deepEqual(exclusionProblems('text', 'upper.tsv', gen, committed, ['a7cf']), []);
+  assert.equal(withoutKeys(gen, ['a7cf']), withoutKeys(committed, ['a7cf']));
+});
+
+test('text exclusion: a difference that is not on the list is red and named', () => {
+  const gen = '# h\n61\t41\na7cf\ta7ce\n';
+  const committed = '# h\n61\t41\n';
+  const p = exclusionProblems('text', 'upper.tsv', gen, committed, []);
+  assert.ok(p.some((x) => x.includes('not on the exclusion list') && x.includes('a7cf')), p.join('\n'));
+});
+
+test('text exclusion: a listed code point that no longer differs is red (stale list)', () => {
+  const same = '# h\n61\t41\n';
+  const p = exclusionProblems('text', 'upper.tsv', same, same, ['a7cf']);
+  assert.ok(p.some((x) => x.includes('no longer differ') && x.includes('a7cf')), p.join('\n'));
+});
+
+test('text exclusion: a listed code point whose committed line differs (not an addition) is red', () => {
+  const gen = '# h\n16ebb\t16ebb\n';
+  const committed = '# h\n16ebb\t16eb0\n';
+  const p = exclusionProblems('text', 'upper.tsv', gen, committed, ['16ebb']);
+  assert.ok(p.some((x) => x.includes('not an addition') && x.includes('16ebb')), p.join('\n'));
+});
+
+test('text exclusion: the recipe lists the 28 code points measured with the pinned Node 22.x ICU', () => {
+  const text = RECIPES.find((r) => r.id === 'text');
+  const keys = text.textExclusions['upper.tsv'].keys;
+  assert.equal(keys.length, 28);
+  assert.equal(new Set(keys).size, 28);
+  assert.ok(keys.includes('a7cf') && keys.includes('16ebb') && keys.includes('16ed3'));
 });
