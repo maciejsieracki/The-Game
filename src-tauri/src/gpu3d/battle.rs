@@ -91,8 +91,8 @@ pub struct ActiveBattle {
     pub bars_visible: bool,
     /// [`BattleOverlay::pixel_ratio`], once it is known.
     pixel_ratio: Option<f64>,
-    /// Scene calls of the playback whose sounds were already sent ([`super::battle_audio::take_new`]).
-    audio_seen: usize,
+    /// What of the playback was already heard ([`super::battle_audio::take_new`]).
+    audio_heard: super::battle_audio::Heard,
 }
 
 impl ActiveBattle {
@@ -182,7 +182,7 @@ impl BattleOverlay {
             engine_now,
             bars_visible: true,
             pixel_ratio: None,
-            audio_seen: 0,
+            audio_heard: super::battle_audio::Heard::default(),
         });
         Ok(())
     }
@@ -347,14 +347,15 @@ impl BattleOverlay {
             .map_err(|e| format!("battle playback: {e:?}"))
     }
 
-    /// The sounds of the shown battle that the playback has made since the last call, in order
+    /// The sounds of the shown battle that are due since the last call, in order
     /// ([`super::battle_audio`]). A closed battle has none.
     pub fn take_audio(&mut self) -> Vec<super::battle_audio::BattleAudioEvent> {
         let Some(a) = self.active.as_mut() else {
             return Vec::new();
         };
         let speed = a.clock.speed_mul();
-        super::battle_audio::take_new(a.playback.calls(), &mut a.audio_seen, speed)
+        let now = a.v_now();
+        super::battle_audio::take_new(a.playback.calls(), &mut a.audio_heard, now, speed)
     }
 
     /// `_setSpeedIdx` of the shown battle; the playback frame follows
@@ -660,6 +661,57 @@ pub(super) mod tests {
         );
         assert!(o.take_audio().is_empty());
         o.sync(None).expect("close");
+        assert!(o.take_audio().is_empty());
+    }
+
+    /// The clash of a melee blow is heard when the blow connects (`BLOW_HIT_T` into the lunge,
+    /// `battleScene.ts:9122`), not when the lunge starts.
+    #[test]
+    fn melee_clash_is_heard_when_the_blow_connects() {
+        use super::super::battle_audio::{BattleAudioEvent, Sound, SoundPlay};
+        use vm::battle::{BattleActionDto, BattleActionKindDto};
+        let mut view = setup(vm::BattleSide::Atk);
+        let unit = |id: u32, side: &str, col: i32| {
+            serde_json::from_value(serde_json::json!({
+                "id": id, "side": side, "category": "warrior", "modelName": "warrior",
+                "ownerColor": 0, "col": col, "row": 5, "facing": 0, "onWallWalkway": false,
+                "hp": 10.0, "maxHp": 10.0, "morale": 10.0, "moraleMax": 10.0,
+                "ammoLeft": null, "ammoMax": null
+            }))
+            .expect("unit dto")
+        };
+        view.setup.units = vec![unit(1, "atk", 5), unit(2, "def", 6)];
+        let (attacker, target) = (view.setup.units[0].id, view.setup.units[1].id);
+        let mut o = BattleOverlay::new();
+        o.sync(Some(&view)).expect("open");
+        o.tick(1000.0).expect("tick");
+        o.push_actions(&[BattleActionDto {
+            t0: 0.0,
+            action: BattleActionKindDto::Melee {
+                attacker,
+                target,
+                hit_at: 160.0,
+            },
+        }])
+        .expect("push");
+        // Frames of 16 ms: the lunge starts at `vNow` 16, the blow connects at 150.
+        let mut wall = 1000.0;
+        while o.active().expect("a").clock.v_now() < 144.0 {
+            wall += 16.0;
+            o.tick(wall).expect("tick");
+            assert!(o.take_audio().is_empty(), "the blow is still in the air");
+        }
+        assert_eq!(o.active().expect("a").playback.lunges_in_flight(), 1);
+        o.tick(wall + 16.0).expect("tick");
+        let speed = o.active().expect("a").clock.speed_mul();
+        assert_eq!(
+            o.take_audio(),
+            [BattleAudioEvent::Sound(SoundPlay {
+                sound: Sound::Melee,
+                speed_mul: speed,
+            })]
+        );
+        o.tick(wall + 32.0).expect("tick");
         assert!(o.take_audio().is_empty());
     }
 

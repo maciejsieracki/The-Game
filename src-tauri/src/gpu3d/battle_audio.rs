@@ -8,7 +8,12 @@
 //! (`frontend-v2/src/controller/battleAudio.ts`).
 //!
 //! The mapping, by call (web line in brackets):
-//! - [`SceneCall::LungeStart`]: melee clash `_sfxMelee` (`:8812`, a blow that is not ranged).
+//! - [`SceneCall::LungeStart`]: melee clash `_sfxMelee` (`:8812`, a blow that is not ranged), not
+//!   at the start of the lunge but when the blow connects, `BLOW_HIT_T` later (`:9122-9124`); a
+//!   blow that is still in the air when the battle ends makes no sound (`:9118`). The counter of
+//!   the same frame (`:9141`) is cut by the 40 ms cap of `_sfxMelee` (`:11046`), so one call per
+//!   lunge is heard (at speed 16 and more the web may draw a second chance for it; the playback
+//!   has no call for a counter).
 //! - [`SceneCall::UnitProjectile`], [`SceneCall::TowerProjectile`]: `_sfxShot` at the launch
 //!   (`:9220`, `:4260`).
 //! - [`SceneCall::KillUnit`] with `removed: true`: `_sfxDeath` in `_startFade` (`:9933`). A call
@@ -21,6 +26,7 @@
 //!
 //! A launch of a boulder ([`SceneCall::BoulderLaunch`]) has no sound in the web.
 
+use civ_renderer::battle::dynamics::BLOW_HIT_T;
 use civ_renderer::battle::playback::SceneCall;
 use serde::Serialize;
 
@@ -73,14 +79,42 @@ pub const fn sound_of(call: &SceneCall) -> Option<Sound> {
     }
 }
 
-/// The sounds of the calls after `*seen`, in order; `*seen` then counts all the calls as heard.
+/// What was already heard of the calls of one battle.
+#[derive(Debug, Default)]
+pub struct Heard {
+    /// Calls already looked at.
+    seen: usize,
+    /// `vNow` at which each melee blow still in the air connects.
+    blows: Vec<f64>,
+}
+
+/// The sounds due at `v_now`: first the melee blows that have connected, then those of the calls
+/// that are new since the last look, in order; `heard` then counts all the calls as heard.
 #[must_use]
-pub fn take_new(calls: &[SceneCall], seen: &mut usize, speed_mul: f64) -> Vec<BattleAudioEvent> {
-    let fresh = calls.get(*seen..).unwrap_or(&[]);
-    *seen = calls.len();
-    fresh
-        .iter()
-        .filter_map(sound_of)
+pub fn take_new(
+    calls: &[SceneCall],
+    heard: &mut Heard,
+    v_now: f64,
+    speed_mul: f64,
+) -> Vec<BattleAudioEvent> {
+    let fresh = calls.get(heard.seen..).unwrap_or(&[]);
+    heard.seen = calls.len();
+    let mut sounds = Vec::new();
+    for call in fresh {
+        match *call {
+            SceneCall::LungeStart { t0, .. } => heard.blows.push(t0 + BLOW_HIT_T),
+            SceneCall::Finished { t0 } => {
+                // `if (this.finished ...) return` of `stepAnim` (`:9118`).
+                heard.blows.retain(|due| *due <= t0);
+                sounds.extend(sound_of(call));
+            }
+            _ => sounds.extend(sound_of(call)),
+        }
+    }
+    let in_air = heard.blows.len();
+    heard.blows.retain(|due| *due > v_now);
+    std::iter::repeat_n(Sound::Melee, in_air - heard.blows.len())
+        .chain(sounds)
         .map(|sound| BattleAudioEvent::Sound(SoundPlay { sound, speed_mul }))
         .collect()
 }
@@ -145,8 +179,8 @@ mod tests {
     #[test]
     fn new_calls_are_heard_once_and_in_order() {
         let calls = vec![SceneCall::Ui { t0: 0.0 }, fin()];
-        let mut seen = 0;
-        let first = take_new(&calls, &mut seen, 4.0);
+        let mut heard = Heard::default();
+        let first = take_new(&calls, &mut heard, 0.0, 4.0);
         assert_eq!(
             first,
             [BattleAudioEvent::Sound(SoundPlay {
@@ -154,8 +188,32 @@ mod tests {
                 speed_mul: 4.0,
             })]
         );
-        assert_eq!(seen, 2);
-        assert!(take_new(&calls, &mut seen, 4.0).is_empty());
+        assert_eq!(heard.seen, 2);
+        assert!(take_new(&calls, &mut heard, 0.0, 4.0).is_empty());
+    }
+
+    #[test]
+    fn a_blow_cut_off_by_the_end_of_the_battle_is_silent() {
+        let id = UnitId::try_new(7).expect("unit id");
+        let blow = |t0| SceneCall::LungeStart {
+            attacker: id,
+            target: id,
+            t0,
+        };
+        // The first blow connects before the end, the second would connect after it.
+        let calls = [blow(0.0), blow(100.0), SceneCall::Finished { t0: 200.0 }];
+        let mut heard = Heard::default();
+        let play = |sound| {
+            BattleAudioEvent::Sound(SoundPlay {
+                sound,
+                speed_mul: 1.0,
+            })
+        };
+        assert_eq!(
+            take_new(&calls, &mut heard, 1000.0, 1.0),
+            [play(Sound::Melee), play(Sound::Victory)]
+        );
+        assert!(take_new(&calls, &mut heard, 2000.0, 1.0).is_empty());
     }
 
     #[test]
