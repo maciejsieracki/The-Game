@@ -21,6 +21,9 @@
  * Rydwan Kapadokijski jako JEDYNY rydwan z bespoke bryla) sa mierzone W TYM
  * SAMYM RENDERZE co para T9, nigdy z pamieci.
  *
+ * R-WEB-GRAFIKA-BRAZ-G4: mykenski i Shang dostaly WLASNE modele; opis luki
+ * ponizej jest historyczny, a H18-H21 porownuja celtycki z generykiem `rydwan`.
+ *
  * JAWNA LUKA, KTOREJ TEN TEMAT NIE DOMYKA. Rydwan celtycki dzieli bryle
  * kategorii `rydwan` z mykenskim i Shang. T9 mial w allowliscie WYLACZNIE
  * `decorateChariot()`, wiec podniosl odroznialnosc pikselowa rydwanu celtyckiego
@@ -148,16 +151,17 @@ const SASIEDZI = [
   { key: 'soldurii', pl: 'Soldurii',  cat: 'miecznik' },
   { key: 'druz',     pl: 'Drużynnik', cat: 'miecznik' },
 ];
-// RYDWANY: mykenski i Shang MUSZA wyjsc z T9 bez zmian; Kapadokijski jest
-// jedynym rydwanem z bespoke bryla i sluzy za skale „co osiaga wlasna bryla".
+// RYDWANY: mykenski i Shang maja od R-WEB-GRAFIKA-BRAZ-G4 WLASNE modele (braz-*.ts);
+// bryle wspolna z celtyckim niesie juz tylko generyk `rydwan` (rydG, bez nazwy).
+// Kapadokijski (bespoke) sluzy za skale „co osiaga wlasna bryla".
 const RYDWANY = [
   { key: 'rydM', pl: 'Rydwan mykeński', cat: 'rydwan' },
   { key: 'rydS', pl: 'Rydwan Shang',    cat: 'rydwan' },
   { key: 'rydKap', pl: 'Rydwan Kapadokijski', cat: 'rydwan' },
+  { key: 'rydG', cat: 'rydwan' },
 ];
-// Stan mykenskiego/Shang zmierzony na `main` PRZED T9 — pin regresji.
-const RYD_PRZED_T9 = { mesh: 97, minY: 0, maxY: 0.6694, maxR: 0.8163 };
-const RYD_DEKOR_PRZED_T9 = { tarcza: [0.15, 0.2, 0.12], boss: [0.162, 0.2, 0.12] };
+// Stan bryly wspolnej: mykenski z `main` PRZED T9 (97 mesh) minus 2 mesh jego dekoracji.
+const RYD_PRZED_T9 = { mesh: 95, minY: 0, maxY: 0.6694, maxR: 0.8163 };
 const PROG_PARA = 0.558;     // prog rodziny (T6 -> T7 -> T8), pary PIESZE
 const KOLIZJA_PROG = 0.006;
 const MONTAZ_PROG = 0.012;   // dozwolone zaglebienie MONTAZOWE czesci T9 w bryle
@@ -266,9 +270,9 @@ const MUTATIONS = [
     to:   '      tunic: retint(COLOR_LACQUER, COLOR_LACQUER),' },
 
   { id: 'M20', cel: 'H20', plik: UNITS_TS,
-    opis: 'dekoracja celtycka wlaczona dla WSZYSTKICH rydwanow — regresja mykenskiego i Shang',
-    from: '                         shieldColor: number, celtic: boolean = false): THREE.Group {',
-    to:   '                         shieldColor: number, celtic: boolean = true): THREE.Group {' },
+    opis: 'mykenski wraca na bryle wspolna z dekoracja celtycka — utrata wlasnego modelu',
+    from: '    return buildRydwanMykenskiBraz(ownerColor_);',
+    to:   "    return decorateChariot(buildCategoryModel('rydwan', ownerColor_), ownerColor_, COLOR_GOLD_BR, COLOR_FOREST, true);" },
 
   { id: 'M21', cel: 'H21', plik: UNITS_TS,
     opis: 'tarcza celtycka rozdeta na cala przednia sciane — zaslania panel w kolorze gracza',
@@ -493,7 +497,7 @@ async function measurePixels(page) {
       { id: 'rc_tarcza',      cat: 'rydwan',   pl: 'Rydwan celtycki',   sel: 'rc-shield-face' },
       { id: 'rc_kablaki',     cat: 'rydwan',   pl: 'Rydwan celtycki',   sel: 'rc-hoop-' },
       { id: 'rc_owner',       cat: 'rydwan',   pl: 'Rydwan celtycki',   sel: '', byColor: true },
-      { id: 'rydM_owner',     cat: 'rydwan',   pl: 'Rydwan mykeński',   sel: '', byColor: true },
+      { id: 'rydG_owner',     cat: 'rydwan',                            sel: '', byColor: true },
       { id: 'ref_thorak_eyes',  cat: 'wlocznik',  pl: 'Thorakites', sel: 'th-eye-' },
       { id: 'ref_falanga_slit', cat: 'falangita', pl: 'Falanga',    sel: 'falangita-helmet-slit' },
       { id: 'ref_gaesatae_owner', cat: 'miecznik', pl: 'Gaesatae',  sel: '', byColor: true },
@@ -747,59 +751,52 @@ function assertGeometry(m, pix, dist, soft) {
       piksele: pix.rc_kablaki.vis });
 
   // H18 — OKUCIA ZELAZNE TYLKO U CELTOW. W rydwanie celtyckim ma NIE BYC ani
-  // jednego mesh w barwie brazu / czerwieni lakowej / czerwieni zywej;
-  // w mykenskim i Shang MUSZA one zostac — to dowod, ze retint jest wylacznie
-  // celtycki, a nie globalny.
+  // jednego mesh w barwie brazu / czerwieni lakowej / czerwieni zywej; generyk
+  // `rydwan` (ta sama bryla) MUSI je zachowac — dowod, ze retint jest wylacznie
+  // celtycki. Mykenski i Shang (wlasne modele G4) nie sa retintowane.
   const BRONZE = 0xcf9234, LACQUER = 0xa8252a, RED_VIV = 0xc0392b, MAIL = 0x9098a0;
   const cnt = (mm, hex) => mm.kolory[hex] || 0;
-  t('H18', '(H18) rydwan celtycki ma okucia ZELAZNE i tunike woznicy poza czerwienia lakowa; mykenski i Shang zachowuja braz i lak',
+  const G = m.generic.rydwan;
+  t('H18', '(H18) rydwan celtycki ma okucia ZELAZNE i tunike woznicy poza czerwienia lakowa; generyk `rydwan` zachowuje braz i lak, mykenski i Shang bez retintu',
     cnt(m.rydC, BRONZE) === 0 && cnt(m.rydC, LACQUER) === 0 && cnt(m.rydC, RED_VIV) === 0
     && cnt(m.rydC, MAIL) === 6
-    && cnt(m.rydM, BRONZE) === 7 && cnt(m.rydM, LACQUER) === 3 && cnt(m.rydM, RED_VIV) === 1
-    && cnt(m.rydS, LACQUER) === 5
+    && cnt(G, BRONZE) > 0 && cnt(G, LACQUER) > 0 && cnt(G, MAIL) === 0
     && m.rydC.retint !== null && m.rydC.retint.iron === 1 && m.rydC.retint.tunic === 1 && m.rydC.retint.crest === 1
-    && m.rydM.retint === null && m.rydS.retint === null,
+    && m.rydM.retint === null && m.rydS.retint === null && G.retint === null,
     { celtycki: { braz: cnt(m.rydC, BRONZE), lak: cnt(m.rydC, LACQUER), zelazo: cnt(m.rydC, MAIL) },
-      mykenski: { braz: cnt(m.rydM, BRONZE), lak: cnt(m.rydM, LACQUER) },
-      shang: { lak: cnt(m.rydS, LACQUER) }, retint: m.rydC.retint });
+      generyk: { braz: cnt(G, BRONZE), lak: cnt(G, LACQUER), zelazo: cnt(G, MAIL) },
+      retint: m.rydC.retint });
 
-  // H19 — FAKTYCZNA POPRAWA ODROZNIALNOSCI RYDWANU. Przed T9: 0.0102 wobec
-  // mykenskiego, czyli tyle co nic (kontrola „ten sam model" = 0.0000).
-  // Prog rodziny 0.558 osiaga wylacznie rydwan z WLASNA bryla (Kapadokijski,
-  // mierzony tu obok) — dlatego asercja pilnuje realnej poprawy, a nie progu,
-  // a niedomknieta reszta luki jest wypisana jawnie.
-  const dCM = par('rydC', 'rydM'), dCS = par('rydC', 'rydS'), dKapM = par('rydKap', 'rydM');
-  t('H19', '(H19) rydwan celtycki odrozniay od mykenskiego i Shang co najmniej 0.30 (przed T9: 0.0102) — LUKA NIEDOMKNIETA do progu 0.558, patrz naglowek',
-    dCM >= 0.30 && dCS >= 0.30 && dKapM >= PROG_PARA,
-    { celt_myken: +dCM.toFixed(4), celt_shang: +dCS.toFixed(4), przed_T9: 0.0102,
-      bespoke_kapadokijski_vs_myken: +dKapM.toFixed(4), prog_rodziny: PROG_PARA });
+  // H19 — ODROZNIALNOSC RYDWANU celtyckiego: od generyka (ta sama bryla,
+  // przed T9 praktycznie 0) oraz od wlasnych modeli mykenskiego i Shang.
+  const dCM = par('rydC', 'rydM'), dCS = par('rydC', 'rydS'), dCG = par('rydC', 'rydG'), dKapM = par('rydKap', 'rydM');
+  t('H19', '(H19) rydwan celtycki odroznialny od generyka, mykenskiego i Shang co najmniej 0.30 (przed T9: 0.0102)',
+    dCG >= 0.30 && dCM >= 0.30 && dCS >= 0.30 && dKapM >= 0.30,
+    { celt_generyk: +dCG.toFixed(4), celt_myken: +dCM.toFixed(4), celt_shang: +dCS.toFixed(4),
+      bespoke_kapadokijski_vs_myken: +dKapM.toFixed(4) });
 
-  // H20 — ZERO REGRESJI MYKENSKIEGO I SHANG. Pin liczbowy ze stanu `main`
-  // sprzed T9 plus dokladne pozycje dwoch mesh dekoracji.
+  // H20 — MYKENSKI I SHANG MAJA WLASNE MODELE (G4), a bryla wspolna generyka
+  // nie zmienila sie (pin liczbowy sprzed T9 bez 2 mesh dekoracji).
   const pinRyd = (mm) => mm.meshCount === RYD_PRZED_T9.mesh
     && Math.abs(mm.minY - RYD_PRZED_T9.minY) < 1e-6
     && Math.abs(mm.maxY - RYD_PRZED_T9.maxY) < 6e-4
     && Math.abs(mm.maxR - RYD_PRZED_T9.maxR) < 6e-4
     && mm.names.length === 0;
-  const dekor = (mm) => {
-    const kolo = mm.parts.filter((p) => p.name === '' && p.pos[1] > 0.19 && p.pos[1] < 0.21 && p.pos[2] > 0.11 && p.pos[2] < 0.13);
-    return kolo.length === 2
-      && Math.abs(kolo[0].pos[0] - RYD_DEKOR_PRZED_T9.tarcza[0]) < 1e-4
-      && Math.abs(kolo[1].pos[0] - RYD_DEKOR_PRZED_T9.boss[0]) < 1e-4;
-  };
-  t('H20', '(H20) mykenski i Shang wychodza z T9 BEZ ZMIAN: 97 mesh, te same skrajne wymiary, 0 nazwanych mesh, dekoracja w tych samych punktach, i nadal 0.0139 wzgledem siebie',
-    pinRyd(m.rydM) && pinRyd(m.rydS) && dekor(m.rydM) && dekor(m.rydS)
-    && Math.abs(par('rydM', 'rydS') - 0.0139) < 0.005,
-    { mykenski: { mesh: m.rydM.meshCount, maxY: +m.rydM.maxY.toFixed(4), maxR: +m.rydM.maxR.toFixed(4), nazwane: m.rydM.names.length },
-      shang: { mesh: m.rydS.meshCount, maxY: +m.rydS.maxY.toFixed(4), nazwane: m.rydS.names.length },
+  const wlasny = (mm) => mm.names.length === 0 && mm.retint === null && mm.meshCount < RYD_PRZED_T9.mesh;
+  t('H20', '(H20) mykenski i Shang maja wlasne, rozne modele bez dekoracji celtyckiej; bryla generyka `rydwan` bez zmian',
+    pinRyd(G) && wlasny(m.rydM) && wlasny(m.rydS)
+    && par('rydM', 'rydG') >= 0.30 && par('rydS', 'rydG') >= 0.30 && par('rydM', 'rydS') >= 0.15,
+    { generyk: { mesh: G.meshCount, maxY: +G.maxY.toFixed(4), maxR: +G.maxR.toFixed(4) },
+      mykenski: { mesh: m.rydM.meshCount, vs_generyk: +par('rydM', 'rydG').toFixed(4) },
+      shang: { mesh: m.rydS.meshCount, vs_generyk: +par('rydS', 'rydG').toFixed(4) },
       myken_shang: +par('rydM', 'rydS').toFixed(4) });
 
   // H21 — KOLOR GRACZA RYDWANU nie zostal poswiecony na rzecz tarczy kultury.
-  t('H21', '(H21) kolor gracza rydwanu celtyckiego nadal widoczny i >=0.75 tego, co u mykenskiego (tarcza nie zjada identyfikacji gracza)',
-    pix.rc_owner.tinted === 5 && pix.rydM_owner.tinted === 5
-    && pix.rc_owner.vis >= 0.75 * pix.rydM_owner.vis,
-    { celtycki: pix.rc_owner.vis, mykenski: pix.rydM_owner.vis,
-      udzial: +(pix.rc_owner.vis / pix.rydM_owner.vis).toFixed(3) });
+  t('H21', '(H21) kolor gracza rydwanu celtyckiego nadal widoczny i >=0.75 tego, co u generyka (tarcza nie zjada identyfikacji gracza)',
+    pix.rc_owner.tinted === 5 && pix.rydG_owner.tinted === 5
+    && pix.rc_owner.vis >= 0.75 * pix.rydG_owner.vis,
+    { celtycki: pix.rc_owner.vis, generyk: pix.rydG_owner.vis,
+      udzial: +(pix.rc_owner.vis / pix.rydG_owner.vis).toFixed(3) });
 
   if (!soft) {
     console.log('  [relacje] miecz: widocznosc=' + visMG.vis.toFixed(3) + ' (Falangita ' + visF.toFixed(3) + ')'

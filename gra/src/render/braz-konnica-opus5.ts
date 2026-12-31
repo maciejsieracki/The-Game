@@ -17,6 +17,9 @@
  * USTAWIENIE 3/4 (KN_YAW): cała bryła siedzi na wewnętrznej grupie obróconej
  * o 1,02 rad wokół Y (jak w poprzedniej wersji) — koń bokiem-skosem czyta
  * się jako koń, „na wprost" pod kątem 52° jako plama.
+ * WYJĄTEK — WIDOK BITWY: tam koń ma iść na wroga. `finish` scala bryłę
+ * i grupa obrotu znika, więc kąt jest zapisany w `userData['yaw34']` żetonu,
+ * a units.ts `buildUnitModel(..., 'bitwa')` cofa go na dzieciach żetonu.
  *
  * KOLOR GRACZA: (1) czaprak z płachtami na bokach konia, (2) opaska na
  * czapce jeźdźca.
@@ -345,7 +348,9 @@ export function buildKonnicaBrazOpus5(ownerColor_: number): THREE.Group {
   const { bits } = horse(m, o);
   tack(m, o);
   rider(m, o, bits);
-  return m.finish('konnica');
+  const g = m.finish('konnica');
+  g.userData['yaw34'] = KN_YAW;   // widok bitwy cofa ten obrót (units.ts buildUnitModel)
+  return g;
 }
 
 /** Zwolnienie singletonów modułu (konwencja disposeUnitGeometries z units.ts). */

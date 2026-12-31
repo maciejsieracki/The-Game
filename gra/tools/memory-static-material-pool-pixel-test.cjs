@@ -90,11 +90,21 @@ const b64 = (u: Uint8Array) => { let s = ''; const C = 0x8000; for (let i = 0; i
     scene.add(grp);
     models.push({ grp, geos, mats, isCity });
   });
+  // Wartownik kontroli czulosci: dwie wspolplaszczyznowe plytki (zielona, czerwona) i czerwona o wczesniejszym
+  // material.id obok. Zmiana material.id na wspolny odwraca kolejnosc rysowania, wiec kontrola nie zalezy od tego,
+  // czy w modelach gry zostaly jeszcze jakies wspolplaszczyznowe sciany. Lezy za pierwszym rzedem modeli.
+  const wartownik = new THREE.Group();
+  const plytka = new THREE.PlaneGeometry(0.6, 0.6).rotateX(-Math.PI / 2);
+  const barwy = [0xff0000, 0x00ff00, 0xff0000].map((color) => new THREE.MeshBasicMaterial({ color }));
+  barwy.forEach((mat, k) => { const mesh = new THREE.Mesh(plytka, mat); mesh.position.x = k ? 0 : -1; wartownik.add(mesh); });
+  wartownik.position.set(0, 0, -ROWS * CELL / 2 - 1);
+  scene.add(wartownik);
   scene.updateMatrixWorld(true);
   out.models = models.length;
   out.matsBefore = uniqMats();
   for (const m of models) GPOOL.poolOwned(m.grp, m.geos);
   if (mode === 'shared') for (const m of models) MPOOL.poolOwned(m.grp, m.mats);
+  if (mode === 'shared') MPOOL.poolOwned(wartownik, barwy);
   out.matsAfter = uniqMats();
   out.poolStats = MPOOL.stats();
   const gl = renderer.getContext();
@@ -134,7 +144,7 @@ const b64 = (u: Uint8Array) => { let s = ''; const C = 0x8000; for (let i = 0; i
   let d = 0; for (let i = 0; i < base.length; i += 4) if (base[i] !== undim[i] || base[i + 1] !== undim[i + 1] || base[i + 2] !== undim[i + 2] || base[i + 3] !== undim[i + 3]) d++;
   out.undimVsBase = d;
   out.infoMaterials = (renderer.info.programs || []).length;
-  try { for (const m of models) { MPOOL.release(m.mats); GPOOL.release(m.geos); } out.releaseOk = true; } catch (e) { out.releaseOk = String(e); }
+  try { for (const m of models) { MPOOL.release(m.mats); GPOOL.release(m.geos); } MPOOL.release(barwy); out.releaseOk = true; } catch (e) { out.releaseOk = String(e); }
   out.poolAfterRelease = MPOOL.stats();
   return out;
 };

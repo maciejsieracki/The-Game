@@ -1,0 +1,527 @@
+[
+ {
+  "name": "Wojownik",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Procarz",
+  "cat": "procarz",
+  "typ": "Slinger",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Oszczepnik",
+  "cat": "oszczepnik",
+  "typ": "Distance",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Łucznik",
+  "cat": "lucznik",
+  "typ": "Distance",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Zwiadowca",
+  "cat": "zwiadowca",
+  "typ": "Civilian",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Włócznik",
+  "cat": "wlocznik",
+  "typ": "Spearman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Wojownik z mieczem i tarczą",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Rydwan (woły)",
+  "cat": "rydwan",
+  "typ": "Mount",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Konnica",
+  "cat": "konnica",
+  "typ": "Mount",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Galera",
+  "cat": "galera",
+  "typ": "Naval",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Falanga",
+  "cat": "falanga",
+  "typ": "Falangite",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Hieros Lochos (Święty Zastęp)",
+  "cat": "super",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Hastati",
+  "cat": "legionista",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Triari",
+  "cat": "super",
+  "typ": "Spearman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Jeździec chiński",
+  "cat": "konnica",
+  "typ": "Mount",
+  "yawPrzed": 3.142,
+  "yawPo": 0
+ },
+ {
+  "name": "Hu Ben Wei (Gwardia Tygrysa)",
+  "cat": "super",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Impi",
+  "cat": "wlocznik",
+  "typ": "Spearman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Oszczepnik Zulu (Izijula)",
+  "cat": "oszczepnik",
+  "typ": "Distance",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "uThulwana (Białe Tarcze)",
+  "cat": "super",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Wojownik z maczugą (Chaska)",
+  "cat": "maczuga",
+  "typ": "Offensive",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Wojownik z toporem",
+  "cat": "topor",
+  "typ": "Offensive",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Procarz (Huaracoc)",
+  "cat": "procarz",
+  "typ": "Slinger",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Oszczepnik (Estólica)",
+  "cat": "oszczepnik",
+  "typ": "Distance",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Królewska Gwardia",
+  "cat": "super",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Rydwan konny",
+  "cat": "rydwan",
+  "typ": "Mount",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Łucznik egipski",
+  "cat": "lucznik",
+  "typ": "Distance",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Rydwan egipski",
+  "cat": "rydwan",
+  "typ": "Mount",
+  "yawPrzed": 3.142,
+  "yawPo": 0
+ },
+ {
+  "name": "Wojownik z khopesh",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Medżaj (Gwardia Faraona)",
+  "cat": "super",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Łucznik nubijski",
+  "cat": "lucznik",
+  "typ": "Distance",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Łucznik sumeryjski",
+  "cat": "lucznik",
+  "typ": "Distance",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Rydwan sumeryjski",
+  "cat": "rydwan",
+  "typ": "Mount",
+  "yawPrzed": 3.142,
+  "yawPo": 0
+ },
+ {
+  "name": "Włócznik sumeryjski",
+  "cat": "wlocznik",
+  "typ": "Spearman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Gwardia Królewska Sumeru",
+  "cat": "super",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Wojownik mykeński",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Rydwan mykeński",
+  "cat": "rydwan",
+  "typ": "Mount",
+  "yawPrzed": 3.142,
+  "yawPo": 0
+ },
+ {
+  "name": "Wojownik Sherden",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Halabardnik Shang",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Rydwan Shang",
+  "cat": "rydwan",
+  "typ": "Mount",
+  "yawPrzed": 3.142,
+  "yawPo": 0
+ },
+ {
+  "name": "Łucznik akadyjski",
+  "cat": "lucznik",
+  "typ": "Distance",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Gaesatae",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Soldurii",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Rydwan celtycki",
+  "cat": "rydwan",
+  "typ": "Mount",
+  "yawPrzed": 3.142,
+  "yawPo": 0
+ },
+ {
+  "name": "Wojownik germański",
+  "cat": "super",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Berserker germański",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Taran",
+  "cat": "obleznicza",
+  "typ": "Siege",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Taran okuty",
+  "cat": "obleznicza",
+  "typ": "Siege",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Katapulta",
+  "cat": "obleznicza",
+  "typ": "Siege",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Wieża oblężnicza",
+  "cat": "obleznicza",
+  "typ": "Siege",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Wojownik tyrreński",
+  "cat": "topor",
+  "typ": "Offensive",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Wojownik szekelesz",
+  "cat": "wlocznik",
+  "typ": "Spearman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Konnica lancowa asyryjska",
+  "cat": "konnica",
+  "typ": "Mount",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Konnica łucznicza asyryjska",
+  "cat": "konnica",
+  "typ": "Mount",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Łucznik asyryjski",
+  "cat": "lucznik",
+  "typ": "Distance",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Drużynnik",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Jeździec z oszczepami",
+  "cat": "konnica",
+  "typ": "Mount",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Strażnik bram Harappy",
+  "cat": "wlocznik",
+  "typ": "Spearman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Piechota induska",
+  "cat": "wlocznik",
+  "typ": "Spearman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Garnizon Harappy",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Rydwan Kapadokijski",
+  "cat": "rydwan",
+  "typ": "Mount",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Piechota hetycka",
+  "cat": "wlocznik",
+  "typ": "Spearman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Gwardia hetycka",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Gwardia Ishtar",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Wojownik babiloński",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Piechota neobabilońska",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Tyrski miecznik",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Wojownik fenicki",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Gwardia Tyreńska",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Thorakites",
+  "cat": "wlocznik",
+  "typ": "Spearman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Evocati",
+  "cat": "super",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "iButho z iklwa",
+  "cat": "wlocznik",
+  "typ": "Spearman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Gwardzista z champi",
+  "cat": "maczuga",
+  "typ": "Offensive",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Wojownik z żelaznym khopesh",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Mur tarcz (Sargonid)",
+  "cat": "wlocznik",
+  "typ": "Spearman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ },
+ {
+  "name": "Miecznik galijski",
+  "cat": "miecznik",
+  "typ": "Swordsman",
+  "yawPrzed": 0,
+  "yawPo": 0
+ }
+]
