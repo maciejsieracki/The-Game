@@ -211,3 +211,28 @@ test('real repo: the repin harnesses of the four-harness CI loop are run by CI a
     assert.ok(!Object.prototype.hasOwnProperty.call(inputs.exceptions, f), `${f} must not keep an exception`);
   }
 });
+
+test('a loop that only echoes the harness path through the loop variable is not coverage', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '', 'run-b.mjs': '' },
+    workflows: ['run: |\n  for h in run-a run-b; do echo "tools/dom-harness/$h.mjs"; done'],
+  }));
+  assert.deepEqual(result.uncovered, ['run-a.mjs', 'run-b.mjs']);
+});
+
+test('a loop-variable path after a trailing YAML comment on the node line is still coverage', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '' },
+    workflows: ['run: |\n  for h in run-a; do\n    node "tools/dom-harness/$h.mjs" --x # runs the harness\n  done'],
+  }));
+  assert.deepEqual(result.uncovered, []);
+});
+
+test('a file name only in a trailing YAML comment is not coverage', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '' },
+    workflows: ['run: npm run other # tools/dom-harness/run-a.mjs'],
+    scripts: { other: 'echo nothing' },
+  }));
+  assert.deepEqual(result.uncovered, ['run-a.mjs']);
+});

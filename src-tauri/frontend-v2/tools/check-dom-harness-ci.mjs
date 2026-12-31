@@ -90,15 +90,21 @@ export function checkDomHarnessCi({ harnessFiles, readHarness, scripts, workflow
 
   // CI roots: npm scripts invoked by a workflow, and direct dom-harness references in a workflow.
   for (const wf of workflowTexts) {
-    // YAML comment lines are not commands: a loop quoted in a comment is not coverage.
-    const code = wf.split('\n').filter((line) => !/^\s*#/.test(line)).join('\n');
+    // YAML comments are not commands: whole comment lines and trailing ` # ...` comments are removed, so a loop or
+    // a file name quoted in a comment is not coverage. (A ` #` inside a quoted string only hides code: never adds coverage.)
+    const code = wf
+      .split('\n')
+      .filter((line) => !/^\s*#/.test(line))
+      .map((line) => line.replace(/\s#.*$/, ''))
+      .join('\n');
     for (const m of code.matchAll(NPM_RUN_RE)) {
       if (Object.prototype.hasOwnProperty.call(scripts, m[1])) reachFromCommand(scripts[m[1]]);
     }
     for (const m of code.matchAll(DIRECT_RE)) reach(m[1]);
     for (const m of code.matchAll(FOR_LOOP_RE)) {
       const [, variable, words, body] = m;
-      const runsByVariable = new RegExp(`dom-harness/\\$\\{?${variable}\\}?\\.mjs`);
+      // The harness must be started by `node` through the loop variable; a mere mention (echo, a log line) is not a run.
+      const runsByVariable = new RegExp(`\\bnode\\b[^\\n;|&]*dom-harness/\\$\\{?${variable}\\}?\\.mjs`);
       if (!runsByVariable.test(body)) continue;
       for (const word of words.trim().split(/\s+/)) {
         if (WORD_RE.test(word)) reach(`${word}.mjs`);
