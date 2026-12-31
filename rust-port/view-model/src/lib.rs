@@ -35,6 +35,7 @@ pub mod ids;
 pub mod map;
 pub mod overlays;
 pub mod owners;
+pub mod power_ranking;
 pub mod root;
 pub mod territory_ranges_view;
 pub mod tile_yield;
@@ -71,6 +72,10 @@ pub use overlays::{
 pub use owners::{
     CityBadgeDto, CityViewDto, MapOutlineKind, OwnerViewDto, ProductionKind, RelationToViewer,
     ViewerDto, WallKind,
+};
+pub use power_ranking::{
+    validate_power_ranking, AbsoluteRankDto, PowerComponentDto, PowerRankingDto,
+    PowerRankingInvalid, PowerRankingRowDto, KNOWN_POWER_RANKING_GAPS,
 };
 pub use root::{RenderLayersDto, RenderViewDto, CONTRACT_VERSION};
 pub use territory_ranges_view::{

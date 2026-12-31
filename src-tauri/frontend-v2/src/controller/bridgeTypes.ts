@@ -127,6 +127,12 @@ export type EngineCommand =
    * Luki w `gaps`, nie zera.
    */
   | { kind: 'get_diplo_list' }
+  /**
+   * `GetPowerRanking` (R-CLAUDE-R3D-D3-RANKING-MOCY-DTO-20261231): player power components and the country ranking for
+   * the power overlay (web `buildPowerOverlayData`, `main.ts` around line 19154). No parameters. Answer: `State` (state
+   * unchanged) + `powerRanking`. Gaps are listed in `gaps`, never zeros.
+   */
+  | { kind: 'get_power_ranking' }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -430,6 +436,8 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_diplo_list`.
    */
   diploList?: DiploListBridgeDto;
+  /** `GetPowerRanking` → `power_ranking: Option<PowerRankingDto>` (`skip_serializing_if`, so optional). */
+  powerRanking?: PowerRankingBridgeDto;
   /**
       * R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: Rust `BridgeResponse.field_battle: Option<FieldBattleOutcome>`
       * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Only the `resolve_field_battle` answer.
@@ -588,6 +596,54 @@ export interface DiploListBridgeDto {
  */
 export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' }> {
   return { kind: 'get_diplo_list' };
+}
+
+// ─── GetPowerRanking answer (view-model/src/power_ranking.rs) ────────────────
+
+/** Player power component (`PowerComponentDto`, camelCase). `military` is OMITTED when `false`. The front gives the label. */
+export interface PowerComponentBridgeDto {
+  key: string;
+  rawCount: number;
+  weight: number;
+  points: number;
+  military?: true;
+}
+
+/** Power ranking row (`PowerRankingRowDto`). `name` and `isPlayer` are OMITTED when absent. Integer values. */
+export interface PowerRankingRowBridgeDto {
+  ownerId: number;
+  name?: string;
+  power: number;
+  powerMilitary: number;
+  powerEconomic: number;
+  rank: number;
+  isPlayer?: true;
+}
+
+/** Absolute position among all living civilizations (`AbsoluteRankDto`). */
+export interface AbsoluteRankBridgeDto {
+  rank: number;
+  total: number;
+}
+
+/**
+ * `PowerRankingDto` from the bridge: player components, ranking (descending by `power`, from 1), absolute position
+ * (omitted when the player is not in the ranking), and gap names in report-table order.
+ */
+export interface PowerRankingBridgeDto {
+  viewerOwnerId: number;
+  power: number;
+  components: PowerComponentBridgeDto[];
+  ranking: PowerRankingRowBridgeDto[];
+  absoluteRank?: AbsoluteRankBridgeDto;
+  gaps: string[];
+}
+
+/**
+ * `GetPowerRanking` (R-CLAUDE-R3D-D3-RANKING-MOCY-DTO-20261231). No parameters: the overlay applies to the active seat.
+ */
+export function getPowerRanking(): Extract<EngineCommand, { kind: 'get_power_ranking' }> {
+  return { kind: 'get_power_ranking' };
 }
 
 /**

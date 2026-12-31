@@ -12,8 +12,8 @@ pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattl
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
-    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, TurnEventsDto,
-    UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
+    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, PowerRankingDto,
+    TurnEventsDto, UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -211,6 +211,11 @@ pub enum EngineCommand {
     /// oraz pole `diploList`; bez `StateChanged`. Fotel: `fog_session().active_seat` (jak `GetCityPanel`). Luki w `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetDiploList,
+    /// R-CLAUDE-R3D-D3-RANKING-MOCY-DTO-20261231: player power components and the country ranking for the power
+    /// overlay (web `buildPowerOverlayData`, `gra/src/main.ts` around line 19154 @ pin `07d2fbd72`). Answer: `State`
+    /// (state unchanged) plus the `powerRanking` field; no `StateChanged`. Seat: `fog_session().active_seat`. Gaps in
+    /// `gaps`. Additive: `CONTRACT_VERSION` stays 1.
+    GetPowerRanking,
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -1005,6 +1010,10 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `turnEvents`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplo_list: Option<DiploListDto>,
+    /// R-CLAUDE-R3D-D3-RANKING-MOCY-DTO-20261231: answer of [`EngineCommand::GetPowerRanking`] next to `result`
+    /// (`State`); a sibling field like `diploList`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub power_ranking: Option<PowerRankingDto>,
     /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: the `ResolveFieldBattle` result next to `result` (`State`); absent for
     /// the other commands, so their JSON is unchanged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1300,6 +1309,14 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-R3D-D3-RANKING-MOCY-DTO-20261231: [`EngineCommand::GetPowerRanking`]: the unchanged state and the
+    /// power overlay. Adapters without a game session reject it.
+    fn power_ranking(&mut self) -> Result<(EngineState, PowerRankingDto), BridgeError> {
+        Err(BridgeError::engine_rejected(
+            "get_power_ranking: this adapter does not provide a game session",
+        ))
+    }
+
     /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: [`EngineCommand::GetUnitCard`]: the unchanged state and the
     /// unit card. Adapters without a game session reject it.
     fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
@@ -1480,6 +1497,20 @@ fn diplo_list_for_state(
         .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e}")))?;
     civ_view_model::validate_diplo_list(&dto)
         .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e:?}")))?;
+    Ok(dto)
+}
+
+/// R-CLAUDE-R3D-D3-RANKING-MOCY-DTO-20261231: answer of [`EngineCommand::GetPowerRanking`] for the ACTIVE seat (web
+/// `buildPowerOverlayData`, `main.ts` around line 19154). Built by the engine (`civ_engine::domain::power_ranking_view`),
+/// checked by `validate_power_ranking` before it leaves. A failing power input is a named internal error, not zero.
+fn power_ranking_for_state(
+    state: &EngineState,
+    viewer: civ_engine::domain::PlayerId,
+) -> Result<PowerRankingDto, BridgeError> {
+    let dto = civ_engine::domain::power_ranking_view::power_ranking_dto(state, viewer)
+        .map_err(|e| BridgeError::internal(format!("get_power_ranking: {e}")))?;
+    civ_view_model::validate_power_ranking(&dto)
+        .map_err(|e| BridgeError::internal(format!("get_power_ranking: {e:?}")))?;
     Ok(dto)
 }
 
@@ -1799,6 +1830,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    power_ranking: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1828,6 +1860,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    power_ranking: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1857,6 +1890,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    power_ranking: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1881,6 +1915,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    power_ranking: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1905,6 +1940,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    power_ranking: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1929,6 +1965,7 @@ where
                     city_panel: Some(city_panel),
                     turn_events: None,
                     diplo_list: None,
+                    power_ranking: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1953,6 +1990,7 @@ where
                     city_panel: None,
                     turn_events: Some(turn_events),
                     diplo_list: None,
+                    power_ranking: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1977,6 +2015,32 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: Some(diplo_list),
+                    power_ranking: None,
+                    field_battle: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if matches!(command, EngineCommand::GetPowerRanking) {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, power_ranking) = self.adapter.power_ranking()?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    human_research: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
+                    power_ranking: Some(power_ranking),
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -2001,6 +2065,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    power_ranking: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -2025,6 +2090,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    power_ranking: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -2154,6 +2220,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    power_ranking: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -2178,6 +2245,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    power_ranking: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -2213,6 +2281,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    power_ranking: None,
                     field_battle: None,
                 },
                 events,
@@ -2256,6 +2325,7 @@ where
             city_panel: None,
             turn_events: None,
             diplo_list: None,
+            power_ranking: None,
             field_battle,
         };
         let events = if matches!(command, EngineCommand::GetState) {
@@ -2483,6 +2553,9 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetDiploList => {
                 self.diplo_list()?;
             }
+            EngineCommand::GetPowerRanking => {
+                self.power_ranking()?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -2564,6 +2637,12 @@ impl EnginePort for CivEngineAdapter {
     fn diplo_list(&mut self) -> Result<(EngineState, DiploListDto), BridgeError> {
         let viewer = self.game.fog_session().active_seat;
         let dto = diplo_list_for_state(self.game.state(), viewer)?;
+        Ok((self.game.state().clone(), dto))
+    }
+
+    fn power_ranking(&mut self) -> Result<(EngineState, PowerRankingDto), BridgeError> {
+        let viewer = self.game.fog_session().active_seat;
+        let dto = power_ranking_for_state(self.game.state(), viewer)?;
         Ok((self.game.state().clone(), dto))
     }
 
@@ -2882,6 +2961,9 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetDiploList => {
                 return self.diplo_list().map(|(state, _)| state);
             }
+            EngineCommand::GetPowerRanking => {
+                return self.power_ranking().map(|(state, _)| state);
+            }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
             }
@@ -2962,6 +3044,16 @@ impl EnginePort for MockEngineAdapter {
         })?;
         let viewer = game.fog_session().active_seat;
         let dto = diplo_list_for_state(game.state(), viewer)?;
+        Ok((self.state.clone(), dto))
+    }
+
+    fn power_ranking(&mut self) -> Result<(EngineState, PowerRankingDto), BridgeError> {
+        self.calls.push(EngineCommand::GetPowerRanking);
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_power_ranking: mock adapter has no game session")
+        })?;
+        let viewer = game.fog_session().active_seat;
+        let dto = power_ranking_for_state(game.state(), viewer)?;
         Ok((self.state.clone(), dto))
     }
 
@@ -4041,6 +4133,41 @@ mod city_panel_bridge_tests {
     /// are at war with each other; seat 1 is at war with owner 3. Seat 1 sees both war partners of owner 3; seat 2 is itself a contact
     /// (not listed to itself) and sees only its own war with owner 3, because owner 1 is neither seat 2 nor a contact.
     /// So the war partners of owner 3 differ per seat: `[1, 2]` for seat 1 and `[2]` for seat 2.
+    /// R-CLAUDE-R3D-D3-RANKING-MOCY-DTO-20261231: `GetPowerRanking` is read-only: no event, the state is unchanged,
+    /// the answer carries the overlay for the active seat and the six named gaps.
+    #[test]
+    fn power_ranking_is_answered_read_only_for_the_active_seat() {
+        let game =
+            civ_engine::PlayableGame::new(civ_engine::StartGameParams::default()).expect("start");
+        let state = game.state().clone();
+        let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(
+            state.clone(),
+        )));
+        let dispatch = bridge
+            .handle(BridgeRequest::new("pr-1", EngineCommand::GetPowerRanking))
+            .expect("power ranking is answered");
+        assert!(dispatch.events.is_empty(), "read-only query emits no event");
+        let BridgeResult::State { state: answered } = &dispatch.response.result else {
+            panic!("GetPowerRanking answers with the State result");
+        };
+        assert_eq!(answered, &state, "the state is unchanged");
+        let ranking = dispatch
+            .response
+            .power_ranking
+            .expect("powerRanking answer");
+        assert_eq!(
+            ranking.viewer_owner_id,
+            game.fog_session().active_seat.get(),
+            "the active seat of the game"
+        );
+        assert_eq!(
+            ranking.gaps.len(),
+            civ_view_model::KNOWN_POWER_RANKING_GAPS.len()
+        );
+        assert!(dispatch.response.diplo_list.is_none());
+        assert!(dispatch.response.turn_events.is_none());
+    }
+
     #[test]
     fn diplo_list_follows_the_active_seat() {
         let mut state = civ_engine::PlayableGame::new(civ_engine::StartGameParams::default())
