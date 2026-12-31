@@ -1,0 +1,24 @@
+# Tabela: przeciąganie i dwuklik okna map3d vs web (pin 07d2fbd72)
+
+Legenda: ZROBIONE = port robi to samo co web; RÓŻNICA = port inaczej; BRAK W PORCIE = web ma skutek, port nie ma źródła; NIE DOTYCZY = skutek web leży poza oknem 3D.
+Kod produkcyjny nie był zmieniany: port spełnia cel już przed tym tematem. Dodano testy, które to dowodzą.
+
+| # | Zachowanie | Web (pin 07d2fbd72) | Port przed (baza fde9d47a6f) | Port po (ten temat) | Status |
+|---|---|---|---|---|---|
+| 1 | Próg przeciągania 6 px w CSS, porównanie ostre `<`, przeciąganie startuje od punktu progu | `gra/src/render/camera.ts:25` (`DRAG_THRESHOLD_PX = 6`), `camera.ts:175-206` (mousemove, dragArmed) | `rust-port/renderer/src/camera.rs:36` (ta sama stała), `:304-318` (mouse_move, drag_armed); `src-tauri/src/gpu3d/camera.rs` `CameraRig::apply` przez `to_camera_inputs` z dzieleniem przez skalę | bez zmian w kodzie; test `drag_dead_zone_is_six_css_pixels_at_scale_1_5` (DPI 1,5: 8,9 px fiz. = 5,93 CSS stoi, 9,0 px = 6,0 CSS wchodzi w przeciąganie) | ZROBIONE (dowód dodany) |
+| 2 | Przeciąganie tylko lewym przyciskiem; puszczenie dowolnego przycisku kończy | `camera.ts:165` (`button !== 0`), `camera.ts:208` (`_onMouseUp` bez sprawdzania przycisku) | `camera.rs` `mouse_down` (`button != 0` → return), `mouse_up` bez przycisku; `input.js` pointerup → `mouseRelease` z przyciskiem | bez zmian; test `other_buttons_and_release_outside_follow_the_web_controller` (prawy przycisk nie panuje, ruch bez wciśnięcia nie panuje) | ZROBIONE (dowód dodany) |
+| 3 | Opuszczenie okna (`mouseleave`) nie kończy przeciągania; kończy dopiero mouseup | `camera.ts:213` (`_onDocMouseLeave` tylko zeruje pozycję kursora dla edge-pan) | `camera.rs` `mouse_leave` (tylko `mouse_client = None`), `CursorLeft` → `MouseLeave` | bez zmian; ten sam test co wiersz 2 (po CursorLeft ruch dalej panuje, po MouseUp nie) | ZROBIONE (dowód dodany) |
+| 4 | Utrata fokusu (`blur`) zeruje tylko pozycję kursora; nie kończy przeciągania ani nie zwalnia klawiszy | `camera.ts:212` (`_onWindowBlur`) | `camera.rs` `blur()` (tylko `mouse_client`); test `blur_forgets_the_cursor_and_keeps_the_keys` już istniał | bez zmian | ZROBIONE (istniejący test) |
+| 5 | Klik po przeciągnięciu nie jest kliknięciem; krótki ruch jest kliknięciem | `main.ts:32352-32365` (mouseup, `moveDist >= DRAG_THRESHOLD`) | `src-tauri/src/gpu3d/map_click.rs` (`only_a_left_click_below_the_drag_threshold_selects`, dodane w D2-34) | bez zmian w tym temacie | ZROBIONE w D2-34, poza zakresem |
+| 6 | Dwuklik nie przesuwa kamery | `main.ts:32721` nie woła kamery; `camera.ts` nie słucha `dblclick` (brak wystąpienia w `gra/src/render/camera.ts` i `gra/src/input/**`) | `input.js` nie słucha `dblclick`; kamera nie reaguje na zdarzenia klików bez ruchu | bez zmian; test w Rust `double_click_in_place_does_not_move_the_camera` (dwa wciśnięcia w miejscu z drgnięciem 2,2 px fiz. = 1,5 px CSS) | ZROBIONE (dowód dodany) |
+| 7 | Dwuklik w webie wysyła dwa pary mousedown/mouseup (zdarzenie `dblclick` idzie osobno) | przeglądarka: pointerdown, mousedown, pointerup, mouseup, dwa razy; `dblclick` na końcu | `input.js:102-110` (pointerdown → mouseDown, pointerup → mouseRelease; mousedown/mouseup → null, gdy nie są przytrzymane inne przyciski); brak nasłuchu `dblclick` | bez zmian; test JS `a double click sends two press/release pairs and no dblclick input` (`map3dInput.test.mjs`) | ZROBIONE (dowód dodany) |
+| 8 | Dwuklik w webie otwiera panel „Pole mapy” (`showHexContextPanel`) tylko w trybie jednostek mapy świata; panel leży w oknie main | `main.ts:32721-32733` (`isWorldMapUnitMode()`, `showHexContextPanel`), `main.ts:13685` | okno 3D nie ma trybu jednostek ani panelu; `gpu3d/camera.rs` gate: „the 3D window has no unit mode yet” | nie dodawano kodu | NIE DOTYCZY oknu 3D (panel i tryb są w main; brak celu w oknie 3D, nie buduję) |
+| 9 | Przeciąganie poza oknem (puszczenie przycisku poza webview) | web: `window.mouseup` (`camera.ts:228`) | port: `pointerup` na `document` (`input.js:190`); dostarczenie zdarzeń poza oknem zależy od WebView2/WebKit | nie zmieniano | NIE_ZMIERZONO (wymaga natywnego okna, zakaz w tym temacie) |
+
+## Testy dodane w tym temacie
+
+- `src-tauri/src/gpu3d/camera.rs`: `drag_dead_zone_is_six_css_pixels_at_scale_1_5`, `double_click_in_place_does_not_move_the_camera`, `other_buttons_and_release_outside_follow_the_web_controller`.
+- `src-tauri/frontend-v2/src/map3d/map3dInput.test.mjs`: `a double click sends two press/release pairs and no dblclick input`.
+
+Mutacja: próg `DRAG_THRESHOLD_PX` w `rust-port/renderer/src/camera.rs` zmieniony z 6.0 na 4.0 → `drag_dead_zone_is_six_css_pixels_at_scale_1_5` CZERWONY (`assertion failed: !rig.apply(MouseMove 309)`). Plik przywrócony z kopii, `git status` czysty w tym pliku.
+Pozostałe nowe testy nie były mutowane (zachowanie już zgodne z webem; czerwienieją przy zmianie, np. przy dodaniu przeciągnięcia prawym przyciskiem).
