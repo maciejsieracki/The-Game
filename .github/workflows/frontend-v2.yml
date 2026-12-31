@@ -304,11 +304,14 @@ jobs:
           done
           exit "$repin_rc"
 
-      # PNG evidence of the repin step (R-CLAUDE-D5-HARNESS-REPIN-CI-20261230): web and port PNG written by --png-dir, uploaded
-      # on every run (pass or fail) so the cause of the PNG difference on the runner can be read from the artifact. Retention 7 days.
+      # PNG evidence of the repin step (R-CLAUDE-D5-CI-REPIN-PNG-ARTEFAKT-20261231): --png-dir writes a web/port pair only
+      # when the two PNG differ (tools/dom-harness/png-evidence.mjs), with a bound of 40 pairs and 16 MiB per harness. A run
+      # without differences leaves the directory absent, so the upload finds no files and creates no artifact. Uploaded on
+      # every run (pass or fail) so a difference on the runner can be read from the artifact. Retention 7 days.
+      # upload-artifact v6 runs on Node 24 (v4 and v5 run on Node 20).
       - name: Upload the PNG evidence of the repin harnesses
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: repin-pix-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/repin-pix/
