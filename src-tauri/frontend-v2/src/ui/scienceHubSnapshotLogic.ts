@@ -2,6 +2,7 @@
  * scienceHubSnapshotLogic.ts — czysta logika listy „Możesz wybrać" (hub badań).
  * Bez DOM/SVG; testowalna z Node (science-hub-test.cjs).
  */
+import { currentLocale } from '../i18n/locale'; // i18n-locale
 
 export interface HubTechNode {
   id: string;
@@ -135,7 +136,7 @@ export function buildHubTechEntries(input: {
 
   entries.sort((a, b) => {
     if (a.locked !== b.locked) return a.locked ? 1 : -1;
-    return a.name.localeCompare(b.name, 'pl');
+    return a.name.localeCompare(b.name, currentLocale());
   });
 
   return entries;

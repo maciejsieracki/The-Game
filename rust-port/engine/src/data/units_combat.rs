@@ -345,7 +345,7 @@ pub fn parse_terrain_combat() -> Result<Vec<TerrainCombatRecord>, serde_json::Er
 }
 
 // ---------------------------------------------------------------------------
-// counters.json  (tablica 17 regul przewag)
+// counters.json  (table of 18 counter rules, pin 07d2fbd72)
 // ---------------------------------------------------------------------------
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -13,7 +13,7 @@
 //! | remove from plan            | `dequeuePlayerResearchSlug` main.ts:8642                    | `dequeueResearchTarget` playerState.ts:640                | removing the target promotes the queue head to the target; removing a queue item keeps the FIFO order          |
 //! | reorder plan                | `reorderPlayerResearchQueue` main.ts:8660; the rebuild is main.ts:8674 (`dequeueResearchTarget` for every plan item) and main.ts:8675 (`enqueueResearchTarget` in the new order) | `clearResearchQueue` playerState.ts:656 is NOT called by the web | plan = target + queue, rebuilt in the new order, so the first item becomes the target. The port clears the target and the queue, then enqueues in the new order; the vectors (K3) check that both give the same state |
 //! | start of a new game         | `doStartGame` main.ts:44904 (`grantTechEpokWczesniejszych` at main.ts:44933), resets at main.ts:44935-44936 | `grantTechEpokWczesniejszych` research.ts:596 (`braz` grants `Kamień`, `zelazo` grants `Kamień` and `Brąz`, exact label match) | researched set filled once; `playerResearchTargetId`, queue and `badana` start empty                        |
-//! | end of turn (human step)    | `runWorldEndTurn` main.ts:38130; the human step is main.ts:39013 (`researchStep(player, ...)`); called from `endActiveHumanTurn` main.ts:43587 (call at :43733) | `researchStep` playerState.ts:375 (doc comment from :359) | pool += city income (0 until D6-17); tech completed: cost subtracted, tech added to the set, next target from the queue |
+//! | end of turn (human step)    | `runWorldEndTurn` main.ts:38130; the human step is main.ts:39013 (`researchStep(player, ...)`); called from `endActiveHumanTurn` main.ts:43587 (call at :43733) | `researchStep` playerState.ts:375 (doc comment from :359) | pool += city Science; tech completed: cost subtracted, tech added to the set, next target from the queue |
 //! | save                        | `main.ts` :37214-37228 (`graczeSave`, no `playerResearchTargetId`) | n/a                                                | `pool`, `badana`, `queue` and researched set are saved; the explicit target is not (web behaviour)            |
 //! | load                        | `restoreGameFromSave` main.ts:46225; fields main.ts:46417-46421 | n/a                                                    | `badana` and queue come back. The target is NOT reset by the web load: the primary seat keeps the live `player` object (main.ts:46415), so in the same page session the target survives. A page reload starts with an empty target. The port builds a new state on load, so its target is empty: it matches the page reload, not the same-session case |
 //!
@@ -24,7 +24,7 @@
 //!
 //! Scope and gaps of this module (see the run report for the full list): the era and money multiplier changes
 //! made by `researchStep` are not stored (D6-36 `AWANS-EPOKI`: web playerState.ts:444-445, main.ts:39016 and
-//! :39023-39057); the human income from cities is 0 (D6-17: shared source `ai_turn_research::city_economy_science`,
+//! :39023-39057); the human income is the city Science (`ai_turn_research::city_economy_science`,
 //! web `aiEcon.nauka`, main.ts:38956 and :38983); the
 //! web credits science to every human seat (main.ts:38896-38900) but runs the research commands and the research
 //! step for the primary seat only (main.ts:8580 and main.ts:39013). This module keeps the state per seat in the map
@@ -368,7 +368,7 @@ thread_local! {
 }
 
 /// End-of-turn research of the human seat (web `researchStep` on `player`, `main.ts` ~:39013).
-/// Income is the shared city source (`city_economy_science`, 0 until D6-17); no difficulty bonus, as in the web.
+/// Income is the shared city source (`city_economy_science`); no difficulty bonus, as in the web.
 /// Atomic: on `Err` the state is unchanged. Returns the completions of this turn.
 pub fn run_turn_step(state: &mut PlayableState) -> Result<Vec<ResearchCompletion>, PlayableError> {
     #[cfg(test)]
