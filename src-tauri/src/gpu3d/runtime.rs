@@ -2620,9 +2620,36 @@ mod tests {
         (engine, generation)
     }
 
+    /// Batches of the deposit overlays (`hex.nakladka`: clay, horses) in `batches`:
+    /// at most one (merged) batch per overlay hex of the frame.
+    fn overlay_deposit_batches(scene: &SessionScene, batches: &[SharedBatch]) -> usize {
+        use civ_view_model::Nakladka;
+        let width = scene.map_size().0 as usize;
+        let frame = scene.last_frame().expect("frame");
+        let overlays: std::collections::HashSet<String> = frame
+            .hex_state
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| !matches!(d.nakladka, Nakladka::Brak | Nakladka::Las))
+            .map(|(i, _)| format!("deposit:{},{}", i % width, i / width))
+            .collect();
+        let mut seen = std::collections::HashSet::new();
+        let mut count = 0;
+        for b in batches {
+            let hex = b.label.split('#').next().unwrap_or_default();
+            if overlays.contains(hex) {
+                assert!(seen.insert(hex.to_owned()), "{hex}: more than one batch");
+                count += 1;
+            }
+        }
+        count
+    }
+
     /// R-CLAUDE-R3D-WYDAJNOSC-DUZA-MAPA-20261222: the window draw list of a
     /// 168x120 session after `FoundFirstCity` (regression bound on batches /
-    /// draw calls: 538 at the time of the change), and the cached GPU path
+    /// draw calls: 538 at the time of the change; the deposit overlays added by
+    /// R-CLAUDE-D4-ZLOZA-NAKLADKA-STAN-20261231 are counted apart, one batch
+    /// per hex), and the cached GPU path
     /// gives the frame of the uncached one while re-uploading only the
     /// per-frame billboards.
     #[test]
@@ -2638,9 +2665,12 @@ mod tests {
         let mut draw = WorldDrawList::build(&scene, &objects).expect("draw");
         let total = draw.batches.len();
         let (batches, draws, _) = perf_counts(&draw.batches);
+        let overlays = overlay_deposit_batches(&scene, &draw.batches);
+        eprintln!("168x120 draw list: {batches} batches, of them {overlays} deposit overlays");
+        assert!(overlays > 0, "the start area has deposit overlays");
         assert!(
-            (400..=600).contains(&batches) && draws <= batches,
-            "168x120 draw list: {batches} batches, {draws} draw calls"
+            (400..=600).contains(&(batches - overlays)) && draws <= batches,
+            "168x120 draw list: {batches} batches ({overlays} deposit overlays), {draws} draw calls"
         );
         assert!(draw.batches[draw.frame_slot..]
             .iter()
