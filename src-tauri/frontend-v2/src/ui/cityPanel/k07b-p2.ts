@@ -25,6 +25,7 @@ import { okStat, ringsTiles, findBuildingDef } from './k05a-fundament';
 import { dep, valueProxy } from './k07b-deps';
 import type { BrandIconSize } from '../icons/brandAssets';
 import { t } from '../../i18n'; // i18n-overlay
+import { currentLocale } from '../../i18n'; // i18n-overlay
 
 // ─── K07B-Z5: typy pinu (alias any; zgodność z viewmodel/types.ts — NIE_ZMIERZONO) ───────────────────────────────
 type CityK07 = any;
@@ -458,7 +459,7 @@ export function appendBudowaListaBar(
     const buildableIds = new Set(
       buildableProduction(city, data, techs, prodCtx).map(it => it.id),
     );
-    const allBuildings = [...data.buildings].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'));
+    const allBuildings = [...data.buildings].sort((a, b) => a.nazwa.localeCompare(b.nazwa, currentLocale()));
     for (const b of allBuildings) {
       if (lista.includes(b.id)) continue;
       const epochLocked = (b.epokaWejscia ?? 1) > epoch;

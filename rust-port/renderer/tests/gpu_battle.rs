@@ -182,7 +182,9 @@ fn field_and_deployment_render_where_projected() {
     assert!(!near(centre, bg, 2), "centre is background: {centre:?}");
     let covered = field_img
         .data
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .filter(|p| !near([p[0], p[1], p[2], p[3]], bg, 2))
         .count();
     let total = usize::try_from(WIDTH * HEIGHT).expect("px");
@@ -373,7 +375,9 @@ fn battle_camera_frame_renders_units_where_projected() {
         .expect("write png");
     let covered = field_img
         .data
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .filter(|p| !near([p[0], p[1], p[2], p[3]], bg, 2))
         .count();
     let total = usize::try_from(WIDTH * HEIGHT).expect("px");

@@ -1,0 +1,27 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-HARNESS-K-CI-B-20261231
+GOAL: Harnessy run-k06a…run-k09b i run-tile-yield biegną w CI, a ich wyjątki są usunięte. Czerwone zostają w wyjątkach z powodem i linią błędu. Runda 2: ocena commita b3a1166dbeb292f29d7e412b260a565a6ea4cebd (naprawa zarzutu 1 r1, nagłówek pinu run-k08c-podzial-pin).
+ZMIANY/COMMIT: oceniany commit b3a1166dbe (gałąź claude-wip/d5-harness-kb), baza ab1d44961d. Diff względem bazy (7 plików, 204+/27-): .github/workflows/frontend-v2.yml, src-tauri/frontend-v2/tools/dom-harness-ci-exceptions.json, src-tauri/frontend-v2/tools/dom-harness/run-k08c-podzial-pin.mjs, tools/bramki-przed-push.map.json, katalog runu (00-dispatch.md z dopiskiem, 10-operator-r1.md, 12-obrona-r1.md). Wszystko mieści się w allowliście dispatchu z dopiskiem działu (dopisek dopuszcza WYŁĄCZNIE linię nagłówkową run-k08c-podzial-pin.mjs). Zakres r2 (b3a1166dbe vs f862c46564): tylko linia 3 run-k08c-podzial-pin.mjs, edb8fb56 → 9b019a7d8, przepisana po angielsku. Kod, zakresy, kotwice, oczekiwania i progi bez zmian. Nie ma zmian w gra/ ani w package.json. Evaluator niczego nie commitował ani nie zmieniał w worktree tematu; własny worktree (detach b3a1166) usunięty.
+TESTY (wykonane samodzielnie w świeżym worktree b3a1166, Node 22.24.0, node_modules podlinkowane z worktree tematu, bez cargo i bez aplikacji Tauri):
+  - git diff --check ab1d44961d HEAD: rc=0.
+  - node tools/check-dom-harness-ci.mjs: ok, harness files reached from CI 27, run-*.mjs poza CI z wpisem 44, rc=0. node --test tools/check-dom-harness-ci.test.mjs: pass 15, fail 0.
+  - actionlint .github/workflows/frontend-v2.yml: rc=0.
+  - node tools/i18n/check-new-code-en.mjs --base ab1d44961d (z korzenia): 0 trafień, 0 ostrzeżeń, 35 linii dodanych w 2 plikach, mode=error, rc=0.
+  - node --test tools/*.test.mjs tools/i18n/*.test.mjs (src-tauri/frontend-v2): tests 207, pass 202, fail 0, skipped 5.
+  - node --test tools/bramki-przed-push.test.mjs: pass 66, fail 0.
+  - Zielone harnessy (K2), rc i czas wall/user: run-k08a-units rc=0 (48 wektorów, 0 różnic) 0,24/0,13 s; run-k08c-wiring --pin-dir 9b019a7d8 rc=0 (28/28) 0,85/0,63 s; run-k08c-podzial-pin --pin-dir 9b019a7d8 rc=0 (20/20) 0,87/0,74 s; run-k08d-wiring rc=0 (35/35) 0,10/0,07 s; run-k08e-wiring rc=0 (50/50) 0,10/0,05 s; run-k09a-deps rc=0 (5/5) 0,12/0,06 s; run-k09a-wiring rc=0 (10/10) 1,09/0,84 s; run-k09b-wiring rc=0 (36/36) 2,02/1,98 s. Wszystkie wpisy zgodne z krokiem CI (kolejność i flagi --pin-dir identyczne jak w .github/workflows/frontend-v2.yml).
+  - run-k08c-podzial-pin --pin-dir edb8fb56: rc=2 (BLAD-HARNESU, zakres 5212-5288 nie pasuje). Potwierdza, że nagłówek 9b019a7d8 jest poprawny, a harness przechodzi tylko przy tym pinie.
+  - run-tile-yield.mjs (PLAYWRIGHT_DIR=/opt/node-tools/node_modules/playwright, system Chrome): rc=0, "OK: panel rows 6, icons 13 x 16px, errors 0", 1,1 s real. Kod chromium-path.mjs honoruje PLAYWRIGHT_BROWSERS_PATH, więc krok CI jest spójny z ustawieniem w workflow.
+  - Czerwone harnessy z wyjątków (15), ponowny pomiar kodu wyjścia i linii błędu: run-k06a-units rc=2 (esbuild .svg?raw), run-k06a-wiring rc=2 (.svg?raw), run-k06b-units rc=2, run-k07a-units rc=1, run-k07b-units rc=2 (esbuild "}"), run-k08b-rail rc=1, run-k08b-title-pin rc=2 (zakres 922-929), run-k08b-title rc=1 (pin.anchor.1 cityPanel.ts:11849), run-k08c-owned-purchase-pin rc=2, run-k08c-praca-pin rc=2, run-k08d-handel-pin rc=2, run-k08d-religia-pin rc=2, run-k08d-wealth-pin rc=2, run-k08e-pin rc=2 (esbuild), run-k09a-pin rc=2 (esbuild). Zgodne z powodami w dom-harness-ci-exceptions.json.
+  - Przegląd treści: wpisy wyjątków dla 9 usuniętych harnessów zniknęły; 15 pozostałych ma powód z kodem i linią błędu; bramka frontend-v2-harnesy-kb i 9 rozbieżności w tools/bramki-przed-push.map.json pokrywają 8 poleceń node kroku B i run-tile-yield.
+ZNALEZISKA (dla orkiestratora; żadne nie jest wadą w zakresie tematu, defenseNeeded=false):
+  1. Trailer commita (nit, udokumentowany przez Operatora w 14-operator-r2.md): b3a1166 ma Co-Authored-By: Claude Haiku 5.5, zgodnie z instrukcją atrybucji sesji. Dispatch podaje Co-Authored-By: Claude <noreply@anthropic.com>. Wybór Operatora zgodny z instrukcją sesji; orkiestrator potwierdza, czy zostawić (commit i tak nie jest pushowany).
+  2. Nagłówek run-k08c-podzial-pin.mjs (linia 3) przepisany po angielsku wg check-new-code-en; reszta pliku (linie 4+) pozostaje po polsku. Zgodne z dopiskiem działu ("przepisać tę linię po angielsku"); nie wymaga zmiany.
+  3. Pin "6d510c66" w nagłówkach harnessów czerwonych (k06b, k08b-title-pin, k08c-owned-purchase, k08c-praca, k08d-*) nie jest pełnym SHA; poza allowlistą i poza zakresem r2, udokumentowany w 10-operator-r1.md, NOTES 3. Nie blokuje tematu.
+BLOKADY (zgodne z raportami Operatora, nieusunięte w r2):
+  - Brak realnego runu CI: czas joba na runnerze (limit kroku 3 min, zmierzone ok. 7 s) i działanie kroku "Harness tile-yield (Chromium)" nie są zweryfikowane do pierwszego runu CI.
+  - 15 harnessów czerwonych poza CI; naprawa wymaga zmian poza allowlistą lub zmiany oczekiwań.
+RUNDY: 2/10 (limit wg dopisku właściciela). Ostatni werdykt Evaluatora r1: PASS-WITH-NOTES, zarzut 1 zamknięty przez r2.
+NASTĘPNY KROK: Final Control na commicie b3a1166dbe i raportach 10/12/14/15. Integracja po wpisie 124 (HARNESS-K-CI-A), bez push i PR przed READY_FOR_DEPLOY i osobną autoryzacją.
+DEPLOY/PUSH: NIE WYKONANO

@@ -1,0 +1,30 @@
+# 11-evaluator-r1 — R-CLAUDE-D5-CI-PO-PARTII-2-20261231
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-CI-PO-PARTII-2-20261231
+GOAL: Poz. 157: odczyt (gh api, tylko odczyt) wszystkich przebiegów CI na rust-port-wip/civ3-claude-20261220 po scaleniu partii 2 (od 0777f75b8) i 3, w tym Windows. Czerwone -> przyczyna z linią logu; poprawka w zakresie D5 albo przekazanie autorowi.
+ZMIANY/COMMIT: oceniany commit 7151b10e63 (gałąź claude-wip/d5-ci-p2) dodaje tylko 2 pliki w katalogu runu: 00-dispatch.md (A) i 10-operator-r1.md (A), 107 insercji. Zakres = allowlista (katalog runu). Brak zmian w tools/, .github/workflows/, gra/. Zgodność z allowlistą: OK. Brak zmian w kodzie, więc brak poprawek do oceny.
+TESTY:
+- K1 (gh api, odczyt): wszystkie 16 przebiegów z tabeli operatora zgadza się co do workflow/job/SHA/wyniku/run id (np. 52967370443 Tools tests 99b3709d2 failure; 52966689200 Rust engine 0777f75b8 success; 52966689318 Tauri Windows cargo check success; 52973964601 i 52972334794 cancelled). Czasy z tabeli (10 min 24 s, 5 min 12 s, 1 h 7 min) zgodne z createdAt/updatedAt. Rust engine: 4/4 jobów success (Guard, Native Windows parity, civ-i18n, Public parity), potwierdzone przez gh api jobs.
+- K2: pobrany log jobu Tools tests 163994790083 (run 52967370443): wynik "== wynik: 65 ok, 17 FAIL, 0 SKIP" zgodny z raportem. Cytowane linie FAIL (dowiazanie twarde..., prawdziwy cargo build nie zablokowal .cargo-lock w 30 s, nieczytelne exe: podglad ostrzega (UWAGA), dowiazanie: held-cccc..., linia 78 "kill: (20239) - No such process") obecne w logu (ev-r1-tools-fail.log, linie 357-409). Właściciel D5: zgodnie z zakresem.
+- K3: poprawka istnieje: 9b2d4a3763 (claude-d5-clean-ci-fc; zmiana tylko tools/clean-test-binaries.test.sh, 20+/10-, plus f5abe78f6c w .github/workflows/tools-testy.yml). Oceniany commit jej nie zawiera i nie została tu powtórnie wykonana. Poprawka NIE jest w 7151b10e63, ale JEST już w origin/rust-port-wip/civ3-claude-20261220 (merge 3b3a0c000a, run 52974349865 z 13:36:47 UTC). Patrz finding 1.
+- Lokalna weryfikacja w świeżym worktree @7151b10e63 (usunięty po teście): skrypt tools/clean-test-binaries.test.sh (identyczny z 99b3709d2) na GNU coreutils 9.4 daje "85 ok, 0 FAIL, 0 SKIP"; wersja z 9b2d4a3763 też "85 ok, 0 FAIL, 0 SKIP". To nie odtwarza środowiska CI (Ubuntu 26.04, uutils), więc nie potwierdza mechanizmu awarii na uutils. Kopia /bin/sleep lokalnie żyje pod nazwą held-..., więc sama hipoteza uutils nie jest tu potwierdzona.
+- Wynik CI 65 ok + 17 FAIL = 82 sprawdzeń; lokalnie ten sam skrypt = 85 sprawdzeń. Rozbieżności raport operatora nie wyjaśnia (patrz finding 4).
+- K4: brak poprawek i brak rerunów w ocenianym commicie: OK. Brak .target (cargo nie uruchamiano), worktree oceny usunięty.
+BLOKADY: brak blokad technicznych dla Evaluatora. Blokada operatora nr 1 jest nieaktualna (patrz finding 1).
+RUNDY: 1/10 (runda 1). Limit nie przekroczony.
+NASTĘPNY KROK: Obrona (lub orkiestrator) koryguje raport operatora wg findings 1-4; następnie Final Control. Dla samego CI: zanim zamknięty zostanie K1, potrzebny jest zakończony zielony przebieg Tools tests na obecnym HEAD wip (aktualnie 29083403e, run 52975469849 pending); obecne przebiegi dla 3b3a0c000/ff0eead97/a8df7c34d są cancelled. Bez rerunów przez agentów.
+DEPLOY/PUSH: NIE WYKONANO
+
+## Findings (zakres tematu, plik:linia w 10-operator-r1.md)
+
+1. (ważne, nieaktualny stan) Sekcja BLOKADY pkt 1 i NASTĘPNY KROK (10-operator-r1.md, sekcje "BLOKADY" i "NASTĘPNY KROK") twierdzą, że integracja claude-d5-clean-ci-fc do wip jest jeszcze do zrobienia. Stan faktyczny: 9b2d4a3763 jest przodkiem origin/rust-port-wip/civ3-claude-20261220 przez merge 3b3a0c000a ("Merge rust-port-wip/claude-d5-clean-ci-fc", utworzony ok. 13:36:47 UTC, czyli w oknie odczytu operatora). Oczekiwana poprawka: zaktualizować BLOKADY i NASTĘPNY KROK (integracja wykonana w 3b3a0c000a; oczekiwany jest zielony Tools tests na HEAD wip), dopisać do K1 przebiegi dla 3b3a0c000a (Tools tests 52974349865 cancelled; Cargo guard 52974349867, Frontend v2 52974349930, Code language 52974349877, actionlint 52974349870 queued w chwili odczytu) oraz późniejsze HEAD ff0eead97 (52975280538 cancelled), a8df7c34d (52975178715 cancelled), 29083403e (52975469849 pending).
+2. (ważne) K1 jest niekompletne jako "stan na teraz": tabela kończy się na 424b8e198/513720dfc, bez przebiegów 3b3a0c000 i kolejnych HEAD. Oczekiwana poprawka: dopisać je z oznaczeniem snapshotu czasowego (lub zaznaczyć, że tabela jest migawką z 13:37–13:50 UTC).
+3. (nit, mechanizm niepotwierdzony) Sekcja K2 podaje mechanizm "na Ubuntu 26.04 /bin/sleep to applet multicall (uutils)" jako fakt. W logu CI nie ma żadnej linii o "unknown applet"/uutils (grep: 0 trafień na "applet"); log pokazuje tylko "kill: No such process". Lokalnie GNU coreutils 9.4 nie wykazuje tego zachowania. Oczekiwana poprawka: oznaczyć mechanizm jako hipotezę (najbardziej prawdopodobna przyczyna), a nie stwierdzony fakt; przyczyna "held-cccc nie żyje" jest potwierdzona logiem, mechanizm nie.
+4. (nit, niewyjaśniona rozbieżność) Wynik CI "65 ok, 17 FAIL, 0 SKIP" (82 sprawdzenia) nie zgadza się z lokalnym przebiegiem tego samego skryptu (85 ok). Oczekiwana poprawka: dopisać do raportu, że liczba sprawdzeń różni się od lokalnej i dlaczego (lub że przyczyna nie została ustalona); nie blokuje K2, bo linie FAIL i owner są zgodne z logiem.
+5. (nit, brak metryki z dispatchu) Dispatch wymaga podawania czasu CPU (user) obok czasu ściennego; raport pisze "Czasu CPU (user) z CI nie odczytano". Oczekiwana poprawka: dopisać, że czas CPU nie był dostępny w logach CI (lub go pominąć z uzasadnieniem); brak zmian kodu, więc porównanie PRZED/PO nie dotyczy tego tematu.
+
+## Werdykt
+
+PASS-WITH-NOTES: zakres (allowlista), K2 (linie logu i właściciel D5) i K4 (brak poprawek i rerunów) są spełnione i zweryfikowane. Defekt w zakresie tematu to nieaktualne BLOKADY/NASTĘPNY KROK (finding 1) i niepełne K1 (finding 2), więc defenseNeeded=true. Findings 3-5 to uwagi jakościowe.

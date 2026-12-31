@@ -412,7 +412,9 @@ fn every_wonder_is_visible_and_deterministic() {
 fn albedos(b: &MeshBatch) -> Vec<[f64; 3]> {
     let mut verts: Vec<[u32; 3]> = b
         .vertex_colors
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .map(|c| [c[0].to_bits(), c[1].to_bits(), c[2].to_bits()])
         .collect();
     verts.sort_unstable();

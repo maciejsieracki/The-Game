@@ -8,7 +8,7 @@
  * `gra/src/main.ts` @07d2fbd72.
  */
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
-import { getLanguage, t, tryT } from '../i18n';
+import { currentLocale, t, tryT } from '../i18n';
 import { createArmyListHud, setArmyListSelectedId } from '../ui/armyListHud';
 import type { ArmyListEntry, ArmyListHudApi } from '../ui/armyListHud';
 import { formatArmiaLabel } from '../ui/formatPlI18n';
@@ -156,7 +156,7 @@ export function armyEntries(rendered: RenderSessionSnapshot): ArmyListEntry[] {
       inGarnizon: lead.inGarnizon,
       status: lead.inGarnizon ? 'garrison' : null,
     };
-  }).sort((a, b) => a.name.localeCompare(b.name, getLanguage()));
+  }).sort((a, b) => a.name.localeCompare(b.name, currentLocale()));
 }
 
 /** Part of `PlayableState` (`playable.rs:681`) read here; empty siege fields are left out by Rust. */
