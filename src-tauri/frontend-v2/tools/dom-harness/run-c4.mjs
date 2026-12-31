@@ -170,7 +170,7 @@ try {
       structuralDefenseLine: BU.buildingStructuralDefenseBonusLine(id),
       workCost: PR.buildingWorkCost(baseWork, undefined, st.buildCostPace, st.ownerId, st.difficulty),
       stockCost, upkeepGold: EU.buildingUpkeep(def, 1), upkeepResources, resourceLabels,
-      // R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231 (runda 4): Szczęście z silnika (`buildingHappinessAtLevel`), null = bez Szczęścia.
+      // R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231 (round 4): happiness from the engine (`buildingHappinessAtLevel`), null = no happiness.
       zadowolenieAtDisplayLevel: EC.buildingGivesHappiness(def) ? EC.buildingHappinessAtLevel(def, st.displayLevel) : null,
       zadowolenieScale: EC.buildingGivesHappiness(def) ? Array.from({ length: Math.max(0, def.maksPoziom) }, (_, i) => EC.buildingHappinessAtLevel(def, i + 1)) : [],
     };

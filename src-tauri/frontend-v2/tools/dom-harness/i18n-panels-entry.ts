@@ -35,8 +35,8 @@ import { setK05aFromDto, stockResourceLabel as k05aStockResourceLabel } from '..
 import { renderMassRecruitmentSection } from '../../src/ui/empireDetailPanel.ts';
 import { buildingAdapter } from '../../src/ui/entityCards/buildingAdapter.ts';
 import { installBuildingCardRulesProvider } from '../../src/controller/entityCardRules.ts';
-/** Lokalny obiekt testowy odpowiedzi silnika dla sceny harnessu (R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231, runda 4:
- * MOCK_BUILDING_CARD_RULES usunięto z src/, a scena ma własne pola). Pola zgodne z BuildingCardRulesDto. */
+/** Local test object for the engine response in the harness scene (R-CLAUDE-R3D-D3-KARTA-BUDYNKU-DTO-20261231, round 4:
+ * MOCK_BUILDING_CARD_RULES was removed from src/, and the scene has its own fields). Fields match BuildingCardRulesDto. */
 const HARNESS_BUILDING_CARD_RULES = {
   zadowolenieAtDisplayLevel: null, zadowolenieScale: [], gaps: [], yieldAtDisplayLevel: {}, yieldScale: {},
   mnoznikRole: null, cumulativeMnoznik: 0, structuralDefenseLine: null, workCost: 0, stockCost: {},

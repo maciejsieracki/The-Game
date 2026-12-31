@@ -161,13 +161,13 @@ function formatYieldDetailValue(baza: number, przyrost: number, level: number, e
 /** Card value shown when the engine gave no rules for the state (no cache entry). It is not a number. */
 const UNKNOWN_VALUE = '—';
 
-/** Wiersz Szczęścia z wartości silnika (`zadowolenieAtDisplayLevel`); web 07d2fbd72 `formatHappinessDetailValue`
- * podaje `+eff pkt/turę` (ryczałt i rozbicie na zadowolenie nie są w DTO, więc wiersz niesie samą wartość). */
+/** Happiness row from the engine value (`zadowolenieAtDisplayLevel`); web 07d2fbd72 `formatHappinessDetailValue`
+ * renders `+eff` with a per-turn unit (the flat bonus and the happiness breakdown are not in the DTO, so the row carries only the value). */
 function formatHappinessDetailValue(effect: number): string {
   return `${effect >= 0 ? '+' : ''}${effect} ${tx('bar-pkt-ture')}`;
 }
 
-/** Skala Szczęścia wg silnika; `null` gdy wartość nie zmienia się między poziomami (web `formatHappinessScaleRow`). */
+/** Happiness scale from the engine; `null` when the value does not change between levels (web `formatHappinessScaleRow`). */
 function formatHappinessScaleRow(scale: readonly number[]): string | null {
   if (scale.length === 0 || scale.every((v) => v === scale[0])) return null;
   return scale.map((v, i) => `L${i + 1}: ${v >= 0 ? '+' : ''}${v}`).join(' · ');
@@ -285,9 +285,9 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
   } else {
     for (const y of YIELD_BRAND) {
       if (y.key === 'zadowolenie') {
-        // Szczęście z silnika (`zadowolenieAtDisplayLevel`, ryczałt dajeSzczescie + baza/przyrost), nie z reguły
-        // plonu: web 07d2fbd72 `formatHappinessDetailValue` / `formatHappinessScaleRow`. `null` = budynek bez
-        // Szczęścia → brak wiersza (web: `if (!buildingGivesHappiness) continue`).
+        // Happiness from the engine (`zadowolenieAtDisplayLevel`, flat dajeSzczescie + base/increment), not from the rule
+        // yield: web 07d2fbd72 `formatHappinessDetailValue` / `formatHappinessScaleRow`. `null` = building without
+        // Happiness → no row (web: `if (!buildingGivesHappiness) continue`).
         const happiness = rules.zadowolenieAtDisplayLevel;
         if (happiness === null) continue;
         yieldRows.push({ label: y.label, value: formatHappinessDetailValue(happiness) });
