@@ -851,9 +851,6 @@ pub(super) fn publish_guards(world: &World, rig: &CameraRig, stats: &mut LoopSta
     stats.city_panel_open = rig.city_panel_open();
 }
 
-/// Sets the frame hover of `scene` to `hex` when it differs from the
-/// current one and rebuilds `objects` and the cached draw list `draw`;
-/// `true` when anything changed.
 /// The quads of one frame of `camera` at `size` pixels, the ones
 /// [`World::render`] draws over the cached list: city badges, revolt and siege
 /// icons, turn numbers of the route, the build mode and the siege labels.
@@ -875,6 +872,9 @@ pub(super) fn frame_billboards(
     Ok(extra)
 }
 
+/// Sets the frame hover of `scene` to `hex` when it differs from the
+/// current one and rebuilds `objects` and the cached draw list `draw`;
+/// `true` when anything changed.
 fn set_hover(
     scene: &mut SessionScene,
     objects: &mut Vec<SharedBatch>,

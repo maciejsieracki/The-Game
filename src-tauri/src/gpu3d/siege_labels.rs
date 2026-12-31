@@ -78,7 +78,9 @@ struct Painted {
 #[derive(Default)]
 pub struct SiegeLabels {
     quads: BillboardCache,
-    /// By language, city name and device scale.
+    /// Batch labels of the last frame.
+    shown: Vec<String>,
+    /// By language, city name and device scale; only what the last frame drew.
     painted: HashMap<(&'static str, String, u64), Painted>,
 }
 
@@ -110,6 +112,9 @@ impl SiegeLabels {
         let matrices = view.camera.matrices(f64::from(width), f64::from(height));
         let projection = ProjectionCamera::from_matrices(&matrices);
         let scale = f64::from(width) / css_w;
+        // The scale changes with nearly every window width when the pixel ratio
+        // differs from the DPI: a canvas this frame does not take is dropped.
+        let mut last = std::mem::take(&mut self.painted);
         let mut sprites = Vec::new();
         for siege in &frame.sieges {
             let Some(city) = frame.cities.iter().find(|c| c.id == siege.city_id) else {
@@ -124,7 +129,10 @@ impl SiegeLabels {
             let painted = self
                 .painted
                 .entry((language, city.name.clone(), scale.to_bits()))
-                .or_insert_with(|| paint(&city.name, scale, language));
+                .or_insert_with_key(|key| {
+                    let kept = last.remove(key);
+                    kept.unwrap_or_else(|| paint(&city.name, scale, language))
+                });
             let layout = &painted.layout;
             let (bx, by, _, _) = anchored_rect(
                 AnchorTransform::CenterBottom,
@@ -144,6 +152,12 @@ impl SiegeLabels {
             sprite.render_order = i32::try_from(sprites.len()).unwrap_or(i32::MAX);
             sprites.push(sprite);
         }
+        // A quad holds its canvas too: when a label is gone, free the quads.
+        let shown: Vec<String> = sprites.iter().map(|s| s.label.clone()).collect();
+        if self.shown.iter().any(|label| !shown.contains(label)) {
+            self.quads = BillboardCache::default();
+        }
+        self.shown = shown;
         self.quads.batches(&sprites, view.camera, width, height)
     }
 }

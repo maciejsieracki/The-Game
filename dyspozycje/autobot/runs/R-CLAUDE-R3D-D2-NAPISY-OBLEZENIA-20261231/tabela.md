@@ -8,14 +8,14 @@
 | 4 | rzut na ekran, zaokrąglenie do px CSS | main.ts:17616-17626 | funkcja `siege_label_position` bez wołającego | wołana przez listę okna | ZROBIONE |
 | 5 | znika tylko za daleką płaszczyzną (`z > 1`) | main.ts:17618-17621 | brak | `None` z `siege_label_position` | ZROBIONE |
 | 6 | `translate(-50%,-100%)`: dolna krawędź w punkcie, środek w poziomie | main.ts:17583 | brak | `anchored_rect(CenterBottom)` | ZROBIONE |
-| 7 | ikona U+2694, 18 px | main.ts:17574 | brak | `layout_r5_titled` | ZROBIONE |
+| 7 | ikona U+2694, 18 px | main.ts:17574 | brak | `layout_r5_titled`; czcionka renderera rysuje znak wyraźnie cieńszy i nieco węższy niż w webie (`porownanie-web-port.png`, x3) | RÓŻNICA (czcionka renderera) |
 | 8 | tytuł „OBŁĘŻENIE”, bold 11px/1.3 Arial, #ffe8e8 | main.ts:17574, 17585 | brak | jak web; klucz `siege-label-title` (PL = web, EN „UNDER SIEGE”) | ZROBIONE |
 | 9 | nazwa miasta w `<small>`, bez wersalików | main.ts:17574 | brak | jak web | ZROBIONE |
 | 10 | licznik „poddanie za N tur” / „poddanie: —”, #ffd9a0 | main.ts:17575-17578; game/siege-surrender-forecast.ts | brak | brak | BRAK (czeka na D3-64: silnik nie podaje prognozy) |
 | 11 | podpowiedź po najechaniu na licznik (`title`) | main.ts:17579, 17606 | brak | brak | BRAK (D3-64) |
 | 12 | odświeżanie licznika co klatkę | main.ts:17598-17608 | brak | brak | BRAK (D3-64) |
 | 13 | padding 4px 10px, promień 8, ramka 2px #ff5252, tło rgba(140,20,20,0.88), cień 0 0 12px rgba(255,60,60,0.65), `nowrap` | main.ts:17584-17587 | brak | `R5_BOX`, `R5_BORDER` (istniejące) | ZROBIONE |
-| 14 | stały rozmiar w px CSS niezależnie od oddalenia | element HTML, main.ts:17582-17589 | brak | quad w pikselach celu przeliczony z px CSS; test `near` = `far` | ZROBIONE |
+| 14 | stały rozmiar w px CSS niezależnie od oddalenia | element HTML, main.ts:17582-17589 | brak | quad w pikselach celu przeliczony z px CSS; test `window_redraw_places_the_label_by_css_pixels_at_any_pixel_ratio` (przerysowanie okna: DPI 1 i 2, `pixelRatio` 0.75 i 2, ramka w polu weba razy cel/CSS) | ZROBIONE |
 | 15 | ostrość niezależna od `pixelRatio` kanwy | element HTML | brak | rysowany w celu renderu: przy `pixelRatio` < DPI okna obraz jest rozciągany jak kanwa | RÓŻNICA (mniej ostry przy oddaleniu; NIE_ZMIERZONO natywnie) |
 | 16 | nad kanwą 3D (nad plakietkami miast i znacznikami) | main.ts:17583; ui/worldOverlayLayer.ts:8 | brak | `group_order = i32::MAX`, bez testu głębi | ZROBIONE |
 | 17 | pod panelami interfejsu | ui/worldOverlayLayer.ts:1-8 | brak | panele to webview nad oknem 3D | ZROBIONE (natywnie NIE_ZMIERZONO) |
@@ -27,6 +27,8 @@
 
 ## Uwagi
 
+- Różnica w znaku mieczy (wiersz 7): czcionka renderera daje U+2694 cieńszy i nieco węższy niż w Chromium. Rozmiar
+  (18 px), kolor i położenie są te same.
 - Kryterium 3 dispatchu („nie zdradza miast ukrytych we mgle (jak web)”): przesłanka jest sprzeczna z webem. Web nie
   sprawdza mgły (`refreshSiegeHtmlLabels`), co potwierdza zrzut `web-mgla.png` (miasto „Daleko” na nieodkrytym heksie).
   Port robi jak web (stała dyspozycja właściciela 2026-12-24). Znacznik 3D oblężenia w porcie i w webie też nie zna mgły.
