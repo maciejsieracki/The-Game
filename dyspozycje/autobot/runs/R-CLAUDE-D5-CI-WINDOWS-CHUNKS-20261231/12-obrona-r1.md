@@ -15,7 +15,7 @@ ZMIANY/COMMIT: allowlista = katalog runu. Zmienione pliki: `10-operator-r1.md` (
    - `.github/workflows/rust-engine.yml` na 2a64399bc3, linia 176: `defaults.run.working-directory: rust-port/engine` (w jobie Windows).
    - Krok 11, log 14:20:09Z: `cargo clippy --locked --all-targets -- -D warnings`; krok 12, log 14:21:54Z: `cargo clippy --locked --test suite_slow --test p6_d4_relief_seeds -- -D warnings`. Oba w rust-port/engine (workflow linie 246 i 251).
    - W logu kompilowane są `civ-view-model` i `civ-engine` (ścieżki `D:\a\The-Game\The-Game\rust-port\engine`); `grep -c` na `renderer` w logu = 0.
-   Poprawka: `10-operator-r1.md`, sekcja K3 (akapit „Poprawka rundy 1”), sekcja BLOKADY (wpis „Zamknięte (zarzut 2)”), sekcja NASTĘPNY KROK. Wcześniejsze zdanie, że job Windows potwierdza zmianę `[lints]` w renderer, WYCOFANE. Zmiana `[lints]` dotyczy tylko konfiguracji lintów, nie zmienia kodu wykonawczego. Otwarte: brak Windows clippy/compile dla rust-port/renderer w CI; nie jest to blokada tematu. Nie sprawdzono, czy Tauri „cargo check on Windows” obejmuje renderer.
+   Poprawka: `10-operator-r1.md`, sekcja K3 (akapit „Poprawka rundy 1”), sekcja BLOKADY (wpis „Zamknięte (zarzut 2)”), sekcja NASTĘPNY KROK. Wcześniejsze zdanie, że job Windows potwierdza zmianę `[lints]` w renderer, WYCOFANE. Zmiana `[lints]` dotyczy tylko konfiguracji lintów, nie zmienia kodu wykonawczego. Otwarte: brak Windows clippy dla rust-port/renderer oraz brak potwierdzenia kompilacji testów renderer; nie jest to blokada tematu. Sprawdzono w r3: Tauri „cargo check on Windows” (52967503995) kompiluje civ-renderer (lib, gpu3d; log „Checking civ-renderer”); clippy i testy renderer nie są objęte.
 
 3. PRZYJMUJĘ. `gh run view 53033756645 --json status,conclusion,createdAt,updatedAt,startedAt` (odczyt ok. 20:35Z 2026-12-31): status completed, conclusion success, createdAt 20:31:03Z, updatedAt 20:34:36Z. Poprawka: `10-operator-r1.md`, sekcja K1 (akapit „Na tip wip 11e9d4f7a3”), z czasem odczytu i adnotacją, że wcześniejszy „in_progress” był stanem sprzed odczytu. Sekcja BLOKADY zaktualizowana.
 
@@ -23,7 +23,7 @@ ZMIANY/COMMIT: allowlista = katalog runu. Zmienione pliki: `10-operator-r1.md` (
 Bez zmian merytorycznych wobec r1: integracja 2a64399bc3; Windows: 52967504020 / 163995112162 success; 52967503995 / 163995112039 success. Tip wip 11e9d4f7a3 ma przebieg Tools 53033756645 completed/success.
 
 ## K2: czerwone
-Bez zmian: czerwony tylko „Tools tests” 52967504022 (nie Windows), właściciel Tools/CI. Żaden job Windows nie jest czerwony.
+Bez zmian: czerwony tylko „Tools tests” 52967504022 (nie Windows), właściciel nieustalony. Żaden job Windows nie jest czerwony.
 
 ## K3: cfg(windows) dotknięte przez D5-59
 Bez zmian co do cfg(windows): D5-59 nie zmienia żadnego bloku `#[cfg(windows)]` ani `[target.'cfg(windows)'.dependencies]`. Doprecyzowane: Windows job nie obejmuje rust-port/renderer (patrz zarzut 2).
@@ -35,8 +35,8 @@ Bez zmian co do cfg(windows): D5-59 nie zmienia żadnego bloku `#[cfg(windows)]`
 
 ## BLOKADY
 - Brak blokad dostępu do danych CI.
-- Otwarte (nie blokuje tematu): czerwony Tools tests 52967504022 (właściciel Tools/CI).
-- Otwarte (nie blokuje tematu): brak Windows clippy/compile dla rust-port/renderer w CI; ewentualna osobna pozycja, nie zakres tego tematu.
+- Otwarte (nie blokuje tematu): czerwony Tools tests 52967504022 (właściciel nieustalony).
+- Otwarte (nie blokuje tematu): brak Windows clippy dla rust-port/renderer oraz brak potwierdzenia kompilacji testów renderer; ewentualna osobna pozycja, nie zakres tego tematu.
 
 ## RUNDY
 1/10. Obrona r1 zakończona naprawami trzech zarzutów; bez FAIL.

@@ -11,7 +11,7 @@ ZMIANY/COMMIT: allowlista = katalog runu. Zmienione pliki: `10-operator-r1.md` (
 
 1. Zarzut 1 (60 → 59 plików): NAPRAWIONE, potwierdzone. `10-operator-r1.md` linia 13 mówi „59 plików”. `git show --stat 0be343067c` = „59 files changed, 297 insertions(+), 173 deletions(-)”; `git diff --name-only 0be343067c^ 0be343067c` = 59 ścieżek. Poprawka była już w commicie c70c6e5593 (obrona r1); w tej rundzie zweryfikowana.
 
-2. Zarzut 2 (zakres Clippy w jobie Windows 163995112162): NAPRAWIONE w tekście. Kroki 11–12 to `cargo clippy` w `rust-port/engine` (defaults working-directory: `.github/workflows/rust-engine.yml`, linia 176; komenda `cargo clippy` w linii 246, Clippy slow w linii 251; nazwy kroków w liniach 244 i 249). Zero trafień „renderer” w segmencie clippy. Wniosek o renderer wycofany w K3 (zdanie „WYCOFANE”), BLOKADACH (wpis zamknięty, otwarty tylko brak Windows clippy/compile dla renderer) i NASTĘPNYM KROKU. Otwarte: brak Windows clippy dla rust-port/renderer (48 plików zmienionych w zbiorze wip-vs-integracja) i brak Windows kompilacji renderer tests (30 plików).
+2. Zarzut 2 (zakres Clippy w jobie Windows 163995112162): NAPRAWIONE w tekście. Kroki 11–12 to `cargo clippy` w `rust-port/engine` (defaults working-directory: `.github/workflows/rust-engine.yml`, linia 176; komenda `cargo clippy` w linii 246, Clippy slow w linii 251; nazwy kroków w liniach 244 i 249). Zero trafień „renderer” w segmencie clippy. Wniosek o renderer wycofany w K3 (zdanie „WYCOFANE”), BLOKADACH (wpis zamknięty, otwarte tylko brak Windows clippy dla renderer i brak potwierdzenia kompilacji testów renderer) i NASTĘPNYM KROKU. Otwarte: brak Windows clippy dla rust-port/renderer (48 plików zmienionych w zbiorze wip-vs-integracja) i brak Windows kompilacji renderer tests (30 plików).
 
 3. Zarzut 3 (przebieg 53033756645): NAPRAWIONE w tekście. Run to „Tools tests (node --test, every tools/**/*.test.mjs)”, NIE Windows. Odczyt w rundzie 2 (ok. 20:42Z): completed/success, createdAt 20:31:03Z, updatedAt 20:34:36Z. Dopisana adnotacja o wcześniejszym `in_progress` (stan sprzed odczytu). Wyraźnie: nie jest dowodem Windows w K1.
 
@@ -49,7 +49,7 @@ ZMIANY/COMMIT: allowlista = katalog runu. Zmienione pliki: `10-operator-r1.md` (
 - rust-port/renderer/Cargo.toml: D5-59 usuwa `[lints.clippy]` i `[lints.rust]` (hunk `@@ -18,21 +18,6 @@`). Brak cfg(windows).
 - Pliki Rust z D5-59 z trafieniem „windows” (SSIM, `order.windows(2)`, nazwy testów), zero `cfg(windows)`.
 - Wniosek: D5-59 nie zmienia żadnego bloku `cfg(windows)`. Zmiana `[lints]` w renderer i src-tauri nie jest warunkowa platformowo.
-- Job Windows „Native Windows parity” kompiluje i clippy-uje `rust-port/engine` (civ-engine, civ-view-model), NIE renderer. Czy Tauri „cargo check on Windows” obejmuje renderer, NIE zweryfikowano.
+- Job Windows „Native Windows parity” kompiluje i clippy-uje `rust-port/engine` (civ-engine, civ-view-model), NIE renderer. Tauri „cargo check on Windows” (job 52967503995) obejmuje renderer: TAK dla kompilacji lib w konfiguracji gpu3d (log: „Checking civ-renderer”, linie 1135 i 1209; linia 1209 w kroku `cargo check --all-targets --features gpu3d`); NIE dla clippy; testy renderer niezweryfikowane.
 
 ## TESTY
 
@@ -61,7 +61,7 @@ ZMIANY/COMMIT: allowlista = katalog runu. Zmienione pliki: `10-operator-r1.md` (
 
 - Brak blokad dostępu do danych CI.
 - Otwarte (nie blokuje tematu): czerwony Tools tests 52967504022 na 2a64399bc3 (właściciel nieustalony).
-- Otwarte (nie blokuje tematu): brak Windows clippy/compile dla rust-port/renderer w CI.
+- Otwarte (nie blokuje tematu): brak Windows clippy dla rust-port/renderer oraz brak potwierdzenia kompilacji testów renderer (rust-port/renderer/tests/*). Kompilację civ-renderer (lib, feature gpu przez gpu3d) potwierdza job 52967503995, log „Checking civ-renderer”.
 - DO DECYZJI CZŁOWIEKA (nie blokuje tematu): przebieg Windows na 97862d34ee (pozycja 5).
 
 ## RUNDY
