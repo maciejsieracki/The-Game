@@ -46,7 +46,7 @@ Linia D1 (`claude-d1-scena-zloza-ulepszenia-fc`):
 
 Zakres czysty e1ca975238..76a9f610dd (ostatni zielony przebieg ze sceną nieobecną → pierwszy czerwony):
 - 11 commitów (wliczając scalenia). Jedyny przebieg CI w tym zakresie: 52797676411 na 76a9f610dd (failure). Pozostałe 10 commitów nie ma przebiegu.
-- 13 zmienionych plików, w tym 7 związanych ze sceną (+765/−35): `.github/workflows/rust-renderer.yml`, `rust-port/renderer/tests/gpu_web_compare.rs`, `tests/gpu_web_compare/catalog.rs`, `tests/gpu_web_compare/models.rs`, `tools/web_compare/README.md`, `tools/web_compare/entry.ts`, `tools/web_compare/run.sh`.
+- 13 zmienionych plików (+1191/−44 łącznie; 5 plików runu D1 i `ZADANIA-DZIALOW.md` nie są związane ze sceną), w tym 7 związanych ze sceną. Liczby rozdzielone: 6 plików renderera +765/−35 (`gpu_web_compare.rs` +65/−14, `catalog.rs` +472/−0, `models.rs` +8/−8, `README.md` +195/−9, `entry.ts` +20/−3, `run.sh` +5/−1) oraz workflow `rust-renderer.yml` +7/−3; razem 7 plików +772/−38. Lista: `.github/workflows/rust-renderer.yml`, `rust-port/renderer/tests/gpu_web_compare.rs`, `tests/gpu_web_compare/catalog.rs`, `tests/gpu_web_compare/models.rs`, `tools/web_compare/README.md`, `tools/web_compare/entry.ts`, `tools/web_compare/run.sh`.
 - Winny commit w tym zakresie jest NIEUSTALONY: brak CI na 10 z 11 commitów i brak lokalnego odtworzenia.
 
 Zakres szerszy 2fd3147c23..76a9f610dd (rozszerzony, bez wykluczenia gałęzi wip):
@@ -68,7 +68,7 @@ Deklaracja commita 2fd3147c23 („brak każdego z nich czerwieni bramkę w mediu
 
 ## K3. Stan na aktualnym wip i wniosek dla D1
 
-- origin/rust-port-wip/civ3-claude-20261220 wskazuje 6910d8b446; zawiera 2fd3147c23 (potwierdzone przez Evaluatora). Ostatni przebieg tej gałęzi w API to 62a2ddbdfd (2026-12-30 23:38, FAIL). Dla 6910d8b446 API nie zwróciło przebiegu.
+- (Stan z pomiaru R1; aktualny stan wip: WNIOSEK.md, pkt K3.) origin/rust-port-wip/civ3-claude-20261220 wskazywał wtedy 6910d8b446; zawiera 2fd3147c23 (potwierdzone przez Evaluatora). Ostatni przebieg tej gałęzi w API to 62a2ddbdfd (2026-12-30 23:38, FAIL). Dla 6910d8b446 API nie zwróciło przebiegu.
 - Hipoteza mechanizmu (NIEPOTWIERDZONA): różnica dotyczy ROI złoża soli na hexie 16,7 (20x22 px, 440 px). Zmiana web-side w entry.ts (`syncImprovementDecorForHex`) i nowe obiekty sceny mogą zmieniać referencję medium (SwiftShader) inaczej niż high (llvmpipe, MSAA). Różnica między medium (0.8906) a high (0.9508) na tym samym ROI jest zgodna z tą hipotezą, ale nie dowodzi jej.
 - Reguła anty-samooszukiwania: zbieżność w czasie i ancestry nie są dowodem przyczyny. Dowodem przyczyny byłoby lokalne odtworzenie: zmiana wyniku przy cofnięciu tylko zmian z zakresu e1ca975238..76a9f610dd (np. wyłączenie wpisu map_flat z listy lub revert entry.ts w odtworzeniu) albo porównanie referencji medium i high dla hexa 16,7.
 
