@@ -61,3 +61,6 @@ Po D1-26 (claude-d1-okno-lista-fc@918de8e55, info D1 dot. D2-49): lista okna trz
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-ladowanie-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/10
+Zarzuty rundy 1: nakładka w webview map3d leży pod powierzchnią wgpu, więc gracz może jej nie widzieć, a kryterium 2 (test przez prawdziwą pętlę) nie jest spełnione. Napraw oba: rozwiązanie ma być widoczne (np. okno 3D nie pokazuje klatek, zanim sesja nie narysuje pierwszej, albo ładowanie w oknie, które gracz widzi), z testem przez prawdziwą pętlę, czerwieniejącym po usunięciu wywołania. Allowlista rozszerzona o src-tauri/src/lib.rs (gdy potrzebne; wtedy też bridge_contract). Tryb wczytania: źródło trybu w main/src-tauri wolno dodać, rust-port nadal NIE. Stan błędu należy do poz. 18/86: nie rób, zapisz w tabeli. Czego nie da się udowodnić bez natywnego okna, oznacz NIE_ZMIERZONO, nie DECISION_REQUIRED.
