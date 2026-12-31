@@ -109,7 +109,8 @@ fn hex_without_features_gets_full_data() {
 #[test]
 fn river_hex_yield_carries_the_river_row_and_the_food_labor_tax_total() {
     // x0 plains (base 2/2/1 food/labor/tax) with a river. Web `fullTileYield` passes `maRzeke`, so the total gets the
-    // `Rzeka` modifier (food +3, labor +2, tax +3 in terrain-yields.json), and `yieldParts` adds the `rzeka` row.
+    // `Rzeka` modifier (food +3, labor +2, tax +3 in terrain-yields.json). The `rzeka` row is the web `RIVER_BONUS`
+    // (`hexContextTooltip.ts:110`: food +3, labor +2, tax +2), so its tax (2) differs from the total's river tax (3).
     // Clay (`glina`) from the same modifier is not asserted: `HexYieldDeltaDto` carries only food, labor and tax.
     let mut state = state_with("kamien", &[(0, PlayableTerrain::Plains, None)]);
     state.map.features.hexes = vec![feature(0, true, None)];
@@ -125,7 +126,7 @@ fn river_hex_yield_carries_the_river_row_and_the_food_labor_tax_total() {
     let river = &dto.tile_yield.parts[1];
     assert_eq!(river.delta.food, 3.0);
     assert_eq!(river.delta.labor, 2.0);
-    assert_eq!(river.delta.tax, 3.0);
+    assert_eq!(river.delta.tax, 2.0);
     // `GetTileYield` (`tile_yield_view`) builds its BuildHex without the river: its total stays at the bare plains.
     let bare = tile_yield_view(&state, PositionDto::new(0, 0), None).expect("yield");
     assert_eq!(bare.total.food, 2.0);
@@ -169,6 +170,21 @@ fn forest_river_and_improvement_come_from_the_hex_data() {
         "forest overlay of x2 (web hex.nakladka === Las)"
     );
     assert!(forest.river, "river of x2 (web hex.rzeka.obecna)");
+    // Web `FOREST_BONUS` (`hexContextTooltip.ts:111`): the `las` row is food -1, labor +3, tax -1 (the data file says
+    // tax +2, which the web row does not show).
+    let kinds: Vec<_> = forest.tile_yield.parts.iter().map(|p| p.kind).collect();
+    assert_eq!(
+        kinds,
+        vec![
+            vm::HexYieldPartKind::Terrain,
+            vm::HexYieldPartKind::Forest,
+            vm::HexYieldPartKind::River,
+        ]
+    );
+    let las = &forest.tile_yield.parts[1];
+    assert_eq!(las.delta.food, -1.0);
+    assert_eq!(las.delta.labor, 3.0);
+    assert_eq!(las.delta.tax, -1.0);
     let farm = hex_tooltip_view(&state, PositionDto::new(4, 0)).expect("tooltip");
     assert_eq!(farm.built_improvement_keys, vec!["farma".to_owned()]);
     assert!(!farm.forest);

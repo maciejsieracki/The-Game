@@ -263,30 +263,29 @@ const fn delta_of(y: &TileYield) -> vm::HexYieldDeltaDto {
     }
 }
 
-/// Web `terrainBaseYield` / the `Las (nakladka)` and `Rzeka` modifier rows as signed deltas (see
-/// `tile_yield_view::modifier_delta`, the same read from the data file).
-fn modifier_delta(data: &TerrainYieldsFile, name: &str) -> vm::HexYieldDeltaDto {
-    data.terrain_modifiers
-        .iter()
-        .find(|m| m.modyfikator == name)
-        .map_or(
-            vm::HexYieldDeltaDto {
-                food: 0.0,
-                labor: 0.0,
-                tax: 0.0,
-            },
-            |m| vm::HexYieldDeltaDto {
-                food: m.zywnosc as f64,
-                labor: m.praca as f64,
-                tax: m.podatek as f64,
-            },
-        )
-}
+/// Row of the river in the tooltip breakdown: web `RIVER_BONUS` (`ui/hexContextTooltip.ts:110`, `yieldParts` at
+/// `:278-288`). The web tooltip shows these constants, not the `Rzeka` modifier of `terrain-yields.json` (tax +3
+/// there), so the row shows tax +2 as the web row does. The total still comes from the data file (`hex_tile_yield`),
+/// as on the web, so the rows and the total do not add up on the tax line.
+const RIVER_ROW_DELTA: vm::HexYieldDeltaDto = vm::HexYieldDeltaDto {
+    food: 3.0,
+    labor: 2.0,
+    tax: 2.0,
+};
 
-/// Yield panel of the tooltip, built from this module's full `BuildHex` (river and deposit included). Same breakdown
-/// and order as `tile_yield_view` (web `fullTileYield` / `yieldParts`: terrain, forest, river, improvements), but the
-/// `BuildHex` carries `river_present` and `zloze`, which `tile_yield_view` does not set. The web yield functions take
-/// `zloze` and ignore it, so only the river changes the numbers.
+/// Row of the forest in the tooltip breakdown: web `FOREST_BONUS` (`ui/hexContextTooltip.ts:111`, `yieldParts`
+/// `:278-288`). The data file has tax +2 for the `Las (nakladka)` modifier; the web row shows tax -1.
+const FOREST_ROW_DELTA: vm::HexYieldDeltaDto = vm::HexYieldDeltaDto {
+    food: -1.0,
+    labor: 3.0,
+    tax: -1.0,
+};
+
+/// Yield panel of the tooltip, built from this module's full `BuildHex` (river and deposit included). Same order as
+/// `tile_yield_view` (web `fullTileYield` / `yieldParts`: terrain, forest, river, improvements), but the forest and
+/// river rows carry the web tooltip constants (`FOREST_ROW_DELTA`, `RIVER_ROW_DELTA`), not the data-file modifiers that
+/// `tile_yield_view` reads. The `BuildHex` carries `river_present` and `zloze`, which `tile_yield_view` does not set.
+/// The web yield functions take `zloze` and ignore it, so only the river changes the numbers.
 fn full_tile_yield(
     q: i32,
     r: i32,
@@ -317,14 +316,14 @@ fn full_tile_yield(
         parts.push(vm::HexYieldPartDto {
             kind: vm::HexYieldPartKind::Forest,
             key: None,
-            delta: modifier_delta(data, "Las (nakładka)"),
+            delta: FOREST_ROW_DELTA,
         });
     }
     if hex.river_present {
         parts.push(vm::HexYieldPartDto {
             kind: vm::HexYieldPartKind::River,
             key: None,
-            delta: modifier_delta(data, "Rzeka"),
+            delta: RIVER_ROW_DELTA,
         });
     }
     let keys = improvement_keys_for_hex(&HexLike {
