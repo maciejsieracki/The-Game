@@ -115,11 +115,14 @@ descendants() {
     descendants "$c"
   done
 }
-# 0, gdy pod cargo (CARGO_PID) zyje proces build-script-build.
+# 0, gdy pod cargo (CARGO_PID) zyje proces build-script-build. Nazwa zalezy od toolchainu:
+# cargo bywa z myslnikami (build-script-build), bywa z podkreslnikami (build_script_build).
+# Oba warianty sa dopasowywane. 2>/dev/null przed "<" (bez tego bash wypisuje
+# "No such file" przy procesie, ktory zdazyl zniknac).
 build_script_alive() {
   local p
   for p in $(descendants "$CARGO_PID"); do
-    if tr '\0' ' ' <"/proc/$p/cmdline" 2>/dev/null | grep -q 'build-script-build'; then
+    if 2>/dev/null tr '\0' ' ' <"/proc/$p/cmdline" | grep -Eq 'build[-_]script[-_]build'; then
       return 0
     fi
   done
