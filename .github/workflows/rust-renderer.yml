@@ -279,7 +279,7 @@ jobs:
       # 0.62 / 0.9872 (medium: 0.17 / 0.9913 and 0.13 / 0.9927);
       # worst ROI SSIM 0.9704 unit@12,5 (medium 0.9674 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today all 66 scenes of `run.sh --list-scenes`. clouds_low and
+      # high, today all 68 scenes of `run.sh --list-scenes`. clouds_low and
       # clouds_medium set their own lower quality, so web and Rust draw them
       # without MSAA: their reference is llvmpipe with 0 samples
       # (reference.mjs). `animals` joined

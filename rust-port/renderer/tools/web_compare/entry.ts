@@ -797,8 +797,9 @@ function checkTerrain(scene: THREE.Scene, want: number): void {
 }
 // `revealData` of the scenes reveal_land / reveal_rivers: the terrain instances
 // with a non-zero matrix by hex (terrainPickMeshes), the ocean plane and frame
-// bars, the background, the scene fog and the drawn indices of every river
-// ribbon, read from the web scene after setFog. Any difference is an error.
+// bars, the background, the scene fog and the drawn index array of every river
+// ribbon (element by element), read from the web scene after setFog. Any
+// difference is an error.
 function checkRevealData(res: any, want: any): object {
   const drawn: string[] = [];
   const m = new THREE.Matrix4();
@@ -818,7 +819,8 @@ function checkRevealData(res: any, want: any): object {
   const rivers = meshes.filter((o: any) => [50, 55, 58].includes(o.renderOrder) && o.material.fog === false);
   const used = new Set<number>();
   const wrong: string[] = [];
-  for (const [x, y, z, n] of want.rivers as number[][]) {
+  let indices = 0;
+  for (const [x, y, z, rust] of want.rivers as [number, number, number, number[]][]) {
     const k = rivers.findIndex((o: any, i: number) => {
       if (used.has(i)) return false;
       o.geometry.computeBoundingSphere();
@@ -832,8 +834,13 @@ function checkRevealData(res: any, want: any): object {
     used.add(k);
     const o = rivers[k] as any;
     const g = o.geometry as THREE.BufferGeometry;
-    const got = o.visible ? (g.index ? g.index.count : g.getAttribute('position').count) : 0;
-    if (got !== n) wrong.push(`ribbon at ${x},${z}: web ${got} indices, Rust ${n}`);
+    // A hidden mesh draws nothing; a non-indexed one draws 0..n-1.
+    const got: number[] = !o.visible ? [] : g.index ? Array.from(g.index.array)
+      : Array.from({ length: g.getAttribute('position').count }, (_, i) => i);
+    indices += got.length;
+    const at = got.findIndex((v, i) => v !== rust[i]);
+    if (got.length !== rust.length) wrong.push(`ribbon at ${x},${z}: web ${got.length} indices, Rust ${rust.length}`);
+    else if (at >= 0) wrong.push(`ribbon at ${x},${z}: index ${at} is web ${got[at]}, Rust ${rust[at]}`);
   }
   if (used.size !== rivers.length) wrong.push(`${rivers.length} web ribbons, ${used.size} matched`);
   const same = (name: string, web: unknown, rust: unknown) => {
@@ -848,7 +855,7 @@ function checkRevealData(res: any, want: any): object {
   for (const k of new Set([...w.keys(), ...r.keys()])) {
     if (w.get(k) !== r.get(k)) wrong.push(`terrain ${k}: web ${w.get(k) ?? 0}, Rust ${r.get(k) ?? 0}`);
   }
-  const info = { terrain: drawn.length, rivers: rivers.length, wrong: wrong.length };
+  const info = { terrain: drawn.length, rivers: rivers.length, indices, wrong: wrong.length };
   if (wrong.length) throw new Error(`web_compare reveal data ${JSON.stringify(info)}: ${wrong.slice(0, 6).join('; ')}`);
   return info;
 }

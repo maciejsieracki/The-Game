@@ -18,8 +18,9 @@
 //! ROIs: `ocean@q,r` (sea hex), `river@q,r` / `mouth@q,r` (ribbons, also the
 //! ones both renderers must leave undrawn) and `edge_*` (fog boundaries).
 //! `scene.json` `revealData` lists what the Rust scene draws (terrain instances
-//! per hex, backdrop, background, scene fog, index count per ribbon); `entry.ts`
-//! reads the same from the web scene after `setFog` and both must be equal.
+//! per hex, backdrop, background, scene fog, the drawn index array of every
+//! ribbon); `entry.ts` reads the same from the web scene after `setFog` and both
+//! must be equal, the indices element by element.
 //!
 //! Negative tests: `WEB_COMPARE_REVEAL=off` (the Rust frame without the reveal:
 //! `reveal_land` with the raw `explored`, `reveal_rivers` without the keys),
@@ -197,18 +198,19 @@ fn drawn_terrain(scene: &MapScene) -> Vec<String> {
     out
 }
 
-/// `[x, y, z, indices]` per ribbon of the map (`0`: not drawn).
+/// `[x, y, z, indices]` per ribbon of the map, `indices` the drawn index array
+/// (empty: not drawn).
 fn ribbon_data(ribbons: &RiverRibbons, drawn: &[MeshBatch]) -> Vec<serde_json::Value> {
     let full = river_batches(ribbons, &RiverFog::off());
     assert_eq!(full.len(), ribbons.entries.len(), "fog off: all ribbons");
     full.iter()
         .map(|f| {
-            let n = drawn
+            let indices: &[u32] = drawn
                 .iter()
                 .find(|d| d.label == f.label)
-                .map_or(0, |d| d.indices.len());
+                .map_or(&[], |d| &d.indices);
             let c = f.sort_center.expect("ribbon centre");
-            serde_json::json!([c[0], c[1], c[2], n])
+            serde_json::json!([c[0], c[1], c[2], indices])
         })
         .collect()
 }
@@ -371,10 +373,10 @@ pub fn run(ctx: &mut GpuContext, scene_name: &str) {
         .count();
     let mut batches = terrain_batches;
     batches.extend(sky_decor_batches(MAP_W, MAP_H, false));
-    let ribbon_counts = if std::env::var_os("WEB_COMPARE_NO_RIVERS").is_none() {
-        let counts = ribbon_data(&ribbons, &drawn_rivers);
+    let ribbon_indices = if std::env::var_os("WEB_COMPARE_NO_RIVERS").is_none() {
+        let data = ribbon_data(&ribbons, &drawn_rivers);
         batches.extend(drawn_rivers);
-        counts
+        data
     } else {
         ribbon_data(&ribbons, &[])
     };
@@ -425,7 +427,7 @@ pub fn run(ctx: &mut GpuContext, scene_name: &str) {
             "backdrop": backdrop,
             "background": rgb(clear),
             "sceneFog": effects.fog.is_some(),
-            "rivers": ribbon_counts,
+            "rivers": ribbon_indices,
         },
         "roi": rois,
         "camera": cam_json,
@@ -454,7 +456,9 @@ pub fn run(ctx: &mut GpuContext, scene_name: &str) {
 }
 
 /// The reference frame must hold revealed and unknown hexes at once and show
-/// what the pin shows (independent of the web run, also in CI without it).
+/// what the pin shows. These assertions do not read the web scene; they run in
+/// the Rust step of `run.sh` (`WEB_COMPARE_SCENE=reveal_*`), before the web
+/// render. A plain `cargo test` draws the default scene and skips them.
 fn check_reference(
     full: &fixture::FullMap,
     s: &Setup,
@@ -488,7 +492,7 @@ fn check_reference(
         ribbons,
         &map_scene_river_batches(ribbons, scene, hexes, true),
     );
-    let indices = |r: &serde_json::Value| r[3].as_u64().expect("index count");
+    let indices = |r: &serde_json::Value| r[3].as_array().expect("index array").len();
     assert!(drawn.iter().any(|r| indices(r) > 0), "a ribbon is drawn");
     if s.land {
         assert!(drawn.iter().all(|r| indices(r) > 0), "every ribbon whole");

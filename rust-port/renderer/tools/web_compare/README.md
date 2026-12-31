@@ -178,14 +178,15 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 66 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 68 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
 `worker_fields`, `token_signs`, `general_ring*`, `move_range`, `relief_objects`, `galley`,
 `herd_oasis`, `roads`, `trade_routes`,
 `siege`, `build_highlight`, `terraces`, `unit_plates`, `owner_colors`, `battle_*`,
-`map_flat`, `map_flattened`, `map_hills`, `map_mountains`, `map_forest`.
+`map_flat`, `map_flattened`, `map_hills`, `map_mountains`, `map_forest`,
+`reveal_land`, `reveal_rivers`.
 
 The `shadow:*` ROIs of the city and unit scenes are not in this table, see
 "Shadow ROIs".
@@ -428,7 +429,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 66 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 68 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -1346,7 +1347,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 66 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 68 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
@@ -2171,3 +2172,46 @@ keeps it on in a negative test):
 `brickRed` (city with `mury`: the stone wall in 0x8b3a2a, `siegeWall.ts:1218-1224`) is in
 `SiegeWallOpts`; `battle_siege` compares its colours with the web `buildSiegeWall`. The
 window does not get it yet: `BattleFortDto` has no field for it.
+
+## Fog reveal scenes (R-CLAUDE-R3D-D1-MGLA-ODSLONIETY-LAD-20261230)
+
+The two `setFog` options of the web `refreshFog` (`main.ts:13489-13494`, pin
+`07d2fbd72`), drawn by `tests/gpu_web_compare/reveal.rs` through the path of
+the window (`RenderLayersDto` → `FrameInputs` → `MapScene::apply`). Both frames
+hold revealed and unknown hexes at once.
+
+- `reveal_land` (`landReveal`, the dev key `M`): every non-sea hex is explored,
+  sea hexes stay unknown, the ocean plane, the frame bars, `palette.deepOcean`
+  and the scene fog are on and every ribbon is whole;
+- `reveal_rivers` (`riverRevealKeys`, the start circle): the ribbons show over
+  unknown hexes of the circle and stay hidden outside it, the backdrop is hidden.
+
+18 ROI per scene: `ocean@q,r` (3 sea hexes), `edge_visible_explored`,
+`edge_explored_unknown`, `river@q,r` and `mouth@q,r` (also the ones both
+renderers must leave undrawn). Measured 2026-12-31:
+
+| scene | medium: MAE / BAD% / SSIM, worst ROI SSIM | high: MAE / BAD% / SSIM, worst ROI SSIM |
+|---|---|---|
+| reveal_land | 0.12 / 0.12 / 0.9934, 0.9751 `river@8,9` | 0.30 / 0.02 / 0.9928, 0.9752 `river@8,9` |
+| reveal_rivers | 0.06 / 0.04 / 0.9981, 0.9810 `river@8,9` | 0.10 / 0.00 / 0.9980, 0.9635 `river@8,6` |
+
+**Data comparison** (`checkRevealData` of `entry.ts`): `scene.json` `revealData`
+of the Rust frame against the web scene after `setFog`, all exact: the drawn
+terrain instances per hex, the number of backdrop meshes, the background colour,
+the presence of the scene fog and the drawn index array of every river ribbon,
+element by element (an index count alone would accept other segments of the same
+length).
+
+Negatives (`WEB_COMPARE_REVEAL`, `WEB_COMPARE_NO_RIVERS`; the data comparison
+is off in them, `WEB_COMPARE_REVEAL_DATA=1` keeps it on), medium:
+
+| negative | scenes | ROI | with `WEB_COMPARE_REVEAL_DATA=1` |
+|---|---|---|---|
+| `WEB_COMPARE_REVEAL=off` (the Rust frame without the reveal) | both | FAIL: 13 of 18 (land), 2 of 18 (rivers) | FAIL: 219 and 1 differences |
+| `WEB_COMPARE_REVEAL=no-ocean` (no ocean plane and bars, `FOG_HIDDEN_COLOR`, no scene fog) | `reveal_land` | FAIL: 4 of 18 | FAIL: 3 differences |
+| `WEB_COMPARE_REVEAL=no-plane` (only the ocean plane dropped) | `reveal_land` | **PASS** | FAIL: `backdrop meshes: web 5, Rust 4` |
+| `WEB_COMPARE_NO_RIVERS=1` (no ribbon) | both | FAIL: 13 of 18 (land), 6 of 18 (rivers) | FAIL: 8 and 1 differences |
+
+`no-plane` passes the ROIs: the ocean plane and `palette.deepOcean` behind it
+have nearly one colour (`ocean@*` MAE 6.0-6.7, limit 8). Only the data
+comparison sees it; it is on in every normal run.
