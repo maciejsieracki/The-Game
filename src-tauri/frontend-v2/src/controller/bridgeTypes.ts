@@ -116,6 +116,12 @@ export type EngineCommand =
    * Luki w `gaps`, nie zera.
    */
   | { kind: 'get_diplo_list' }
+  /**
+   * `GetArmyList` (R-CLAUDE-R3D-D3-LISTA-ARMII-DTO-20261231): army list of the active seat (web
+   * `buildPlayerArmyListEntries`, `main.ts:8218`). No parameters. Answer: `State` (state unchanged) + `armyList`.
+   * Gaps are listed in `gaps`, never zeroed.
+   */
+  | { kind: 'get_army_list' }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -419,6 +425,11 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_diplo_list`.
    */
   diploList?: DiploListBridgeDto;
+  /**
+   * R-CLAUDE-R3D-D3-LISTA-ARMII-DTO-20261231: Rust `BridgeResponse.army_list: Option<ArmyListDto>` (camelCase)
+   * → `?:`. Only the `get_army_list` answer.
+   */
+  armyList?: ArmyListBridgeDto;
 }
 
 // ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────
@@ -523,6 +534,41 @@ export interface DiploListBridgeDto {
  */
 export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' }> {
   return { kind: 'get_diplo_list' };
+}
+
+// ─── GetArmyList answer (view-model/src/army_list.rs) ────────────────────────
+
+/**
+ * Army list entry (`ArmyListEntryDto`, camelCase, `deny_unknown_fields`). The answer has no HP, garrison, fortify,
+ * sentry, auto-explore or general fields (they are gaps in `gaps`), so they are not declared here.
+ */
+export interface ArmyListEntryBridgeDto {
+  /** Id of the stack representative (first unit of the stack in engine order). */
+  id: number;
+  /** Unit types in the stack, each once, in order of first appearance. */
+  unitTypeIds: string[];
+  /** Number of units in the stack (>= 1). */
+  unitCount: number;
+  hexX: number;
+  hexY: number;
+  /** Smallest movement left in the stack (web `planningStackRuchLeft`). */
+  ruchLeft: number;
+  /** Largest maximum movement in the stack (web `Math.max` over `ruch`). */
+  ruchMax: number;
+}
+
+/** `ArmyListDto` from the bridge: armies of the active seat and gap names in report-table order. */
+export interface ArmyListBridgeDto {
+  viewerOwnerId: number;
+  entries: ArmyListEntryBridgeDto[];
+  gaps: string[];
+}
+
+/**
+ * `GetArmyList` (R-CLAUDE-R3D-D3-LISTA-ARMII-DTO-20261231). No parameters: the list is for the active seat.
+ */
+export function getArmyList(): Extract<EngineCommand, { kind: 'get_army_list' }> {
+  return { kind: 'get_army_list' };
 }
 
 /**

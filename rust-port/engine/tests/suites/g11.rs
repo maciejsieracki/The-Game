@@ -6,6 +6,8 @@
 // hold a module named like the file; both lints are about this layout, not the tests.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../army_list_view.rs"]
+mod army_list_view;
 #[path = "../barbarian_session_map_projection.rs"]
 mod barbarian_session_map_projection;
 #[path = "../counter_multipliers.rs"]

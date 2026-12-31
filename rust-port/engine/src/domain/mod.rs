@@ -209,6 +209,7 @@ mod state;
 pub mod terrain;
 pub mod territory;
 
+pub mod army_list_view;
 pub mod diplo_list_view;
 pub mod trade;
 pub mod trade_flow_apply;
