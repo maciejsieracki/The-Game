@@ -1147,8 +1147,9 @@ pub fn tick_battle(
 ) {
     // The web playback runs in `requestAnimationFrame` (`battleScene.ts:9247`,
     // `:9293`), which stands still in a hidden window: a minimised window
-    // advances no battle time. The first frame back counts at most 100 ms
-    // (`BattleClock`, `_scaledWallDelta`).
+    // advances no time of this plain battle clock. The siege battle is held
+    // back the same way in `tick_frame`. The first frame back counts at most
+    // 100 ms (`BattleClock`, `_scaledWallDelta`).
     if !state.drawable() {
         return;
     }
@@ -1458,7 +1459,10 @@ pub(super) fn tick_frame(
     tick_camera(state, rig, dt, world.battle.world_camera_update_allowed());
     tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
     if let Some(siege) = world.siege.as_mut() {
-        siege.frame(state, &mut world.battle, dt * 1000.0, report);
+        // The siege battle plays on the window frames like the plain battle
+        // (`tick_battle`): a window without an area advances no battle time.
+        let wall_ms = if state.drawable() { dt * 1000.0 } else { 0.0 };
+        siege.frame(state, &mut world.battle, wall_ms, report);
         let saved = siege.take_saved().map(MainEvent::state_changed);
         world.to_main.extend(saved);
         let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
