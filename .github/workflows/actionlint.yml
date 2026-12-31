@@ -77,9 +77,10 @@ jobs:
       - name: Lint wszystkich workflow
         run: actionlint -no-color
 
-      # K3: lista skryptów z git ls-files w skrypcie (nie ręczna lista), więc
-      # nowy śledzony skrypt .sh w .github/ albo tools/ jest sprawdzany sam.
-      - name: Shellcheck wszystkich śledzonych skryptów .github i tools
+      # K3: the script list comes from git ls-files inside the script (not a
+      # hand-kept list), so a new tracked .sh under .github/ or tools/ is
+      # checked automatically.
+      - name: Shellcheck all tracked scripts under .github and tools
         run: bash .github/scripts/shellcheck-sledzone.sh
 
       # apt-install.sh is used by several workflows; the test runs on stubs

@@ -8,6 +8,8 @@
 # local gate "shellcheck-sledzone" in tools/bramki-przed-push.map.json.
 set -euo pipefail
 
+# Only git-tracked files are listed. A script that is not yet tracked (no
+# `git add`) is skipped silently; CI checks out a tracked PR, so this is fine there.
 mapfile -t skrypty < <(git ls-files -- '.github/*.sh' 'tools/*.sh')
 if [ "${#skrypty[@]}" -eq 0 ]; then
   echo "shellcheck-sledzone: no tracked .sh under .github/ or tools/" >&2
