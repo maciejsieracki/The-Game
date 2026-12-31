@@ -75,6 +75,41 @@ test('mutation: a new git fetch in a job without the token is red', () => {
   assert.ok(violations.some((v) => v.startsWith('tools-testy.yml#tools-testy: runs git against origin but is not listed')), violations.join('\n'));
 });
 
+test('mutation: every network git form in a job without the token is red', () => {
+  const forms = [
+    'git fetch --depth=1 origin main',
+    'git -c protocol.version=2 fetch origin main',
+    'git -C "$GITHUB_WORKSPACE" -c core.quotepath=off fetch origin main',
+    'git --git-dir=.git fetch origin main',
+    'git ls-remote origin main',
+    'git submodule update --init',
+    'git remote update',
+    'git lfs pull',
+    'git lfs fetch origin main',
+  ];
+  for (const form of forms) {
+    const workflows = readWorkflows();
+    const mutated = withFile(workflows, 'tools-testy.yml', (text) =>
+      `${text}      - name: Network\n        run: ${form}\n`);
+    const violations = findViolations(mutated);
+    assert.ok(violations.some((v) => v.startsWith('tools-testy.yml#tools-testy: runs git against origin but is not listed')), `${form}\n${violations.join('\n')}`);
+  }
+});
+
+test('local git commands are not network steps', () => {
+  const forms = [
+    'git -C "$GITHUB_WORKSPACE" archive abc gra/src | tar -x',
+    'git show HEAD:file',
+    'git status --porcelain',
+    'git config --global core.autocrlf false',
+  ];
+  for (const form of forms) {
+    const mutated = withFile(readWorkflows(), 'tools-testy.yml', (text) =>
+      `${text}      - name: Local\n        run: ${form}\n`);
+    assert.deepEqual(findViolations(mutated), [], form);
+  }
+});
+
 test('a git command in a comment is not a network step', () => {
   const workflows = readWorkflows();
   const mutated = withFile(workflows, 'tools-testy.yml', (text) =>

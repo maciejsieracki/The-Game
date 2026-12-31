@@ -41,8 +41,14 @@ export const TOKEN_EXCEPTIONS = [
 
 const CHECKOUT_USES = /^\s*(?:-\s+)?uses:\s*actions\/checkout@/;
 const PERSIST_FALSE = /^\s*persist-credentials:\s*false\s*$/;
-// A git command that talks to origin, or the pin fetch script that runs one.
-const NETWORK_GIT = /\bgit\s+(?:-C\s+\S+\s+)?(?:fetch|ls-remote|pull|push|clone)\b|\bweb-pins\.sh"?\s+fetch\b/;
+// A git command that talks to a remote, or the pin fetch script that runs one. Global options
+// (`-C <path>`, `-c <key>=<value>`, `--git-dir=<path>`, ...) may come before the subcommand.
+// `submodule update` and `remote update` fetch from remotes; `lfs pull` and `lfs fetch` download objects.
+const NETWORK_GIT = new RegExp(
+  String.raw`\bgit\s+(?:(?:-[Cc]\s+\S+|--[\w-]+(?:=\S+)?)\s+)*` +
+    String.raw`(?:fetch|ls-remote|pull|push|clone|remote\s+update|submodule\s+update|lfs\s+(?:pull|fetch))\b` +
+    String.raw`|\bweb-pins\.sh"?\s+fetch\b`,
+);
 
 const isComment = (line) => line.trim().startsWith('#');
 
