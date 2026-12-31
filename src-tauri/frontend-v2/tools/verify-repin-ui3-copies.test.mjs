@@ -100,7 +100,7 @@ test('kopia bez zmian przechodzi bramkę (kontrola poprawności kopii)', opts, (
     const r = runVerifier(ctx);
     assert.equal(r.code, 0, r.out);
     // The number of exclusions is not pinned here (it changes with every new panel); the gate is niezgodnych=0 below.
-    assert.match(r.out, /overlayDomPorts plików=17 web_sprawdzone=17 wyłączeń=\d+/); // i18n-allow: regex matches the verifier output, which is in Polish by design
+    assert.match(r.out, /overlayDomPorts plików=18 web_sprawdzone=18 wyłączeń=\d+/); // i18n-allow: regex matches the verifier output, which is in Polish by design
     assert.match(r.out, /niezgodnych=0/);
   } finally {
     rmSync(ctx.dir, { recursive: true, force: true });

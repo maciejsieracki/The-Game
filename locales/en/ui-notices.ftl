@@ -11,8 +11,10 @@ ccn-back-to-map = Back to map
 ccn-close = Close
 
 # src/ui/cityAttackChoice.ts
-cac-garrison-count = Garrison: {""}
-cac-garrison-units = {""} unit(s)
+cac-garrison-units-count = Garrison: { $count } { $countNum ->
+    [one] unit
+   *[other] units
+  }
 cac-garrison = Garrison
 cac-garrison-empty = Empty garrison
 cac-kicker = Attack on a city

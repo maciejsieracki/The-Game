@@ -7,6 +7,12 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_repin_b3_wealth.rs"]
+mod p6_repin_b3_wealth;
+#[path = "../p6_repin_b_ration_era.rs"]
+mod p6_repin_b_ration_era;
+#[path = "../p6_repin_b_recompute_era.rs"]
+mod p6_repin_b_recompute_era;
 #[path = "../p6_repin_budynki_b_obrona_web.rs"]
 mod p6_repin_budynki_b_obrona_web;
 #[path = "../p6_repin_c_construction.rs"]
@@ -101,9 +107,3 @@ mod p6_repin_wojna_a_formation;
 mod p6_repin_wojna_a_leadership;
 #[path = "../p6_repin_wojna_a_promotion.rs"]
 mod p6_repin_wojna_a_promotion;
-#[path = "../p6_repin_wojna_b_ai_general.rs"]
-mod p6_repin_wojna_b_ai_general;
-#[path = "../p6_repin_wojna_b_army_consolidation.rs"]
-mod p6_repin_wojna_b_army_consolidation;
-#[path = "../p6_repin_wojna_c_move_range.rs"]
-mod p6_repin_wojna_c_move_range;

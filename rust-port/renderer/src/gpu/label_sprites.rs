@@ -48,7 +48,7 @@ fn plain_canvas_texture(ctx: &Canvas2dLite) -> BatchTexture {
     BatchTexture {
         width: ctx.width(),
         height: ctx.height(),
-        rgba: ctx.to_rgba8_straight(),
+        rgba: ctx.to_rgba8_straight().into(),
         srgb: false,
         flip_y: true,
         mipmaps: true,
@@ -182,6 +182,8 @@ pub fn unit_label_sprites(
         let token = Mat4 {
             e: t.model.local_matrix(crate::scene::ROOT).e,
         };
+        // The sprites are children of the token group itself.
+        let group_order = t.model.nodes[crate::scene::ROOT].render_order;
         if let Some(n) = t.overlays.stack_badge {
             let mut s = SpriteDraw::new(
                 format!("{STACK_LABEL}{}", t.id),
@@ -190,6 +192,7 @@ pub fn unit_label_sprites(
             );
             s.depth_test = false;
             s.render_order = STACK_BADGE_RENDER_ORDER;
+            s.group_order = group_order;
             out.push(s);
         }
         let mut icon =
@@ -203,6 +206,7 @@ pub fn unit_label_sprites(
                 s.opacity = i.opacity as f32;
                 s.depth_test = false;
                 s.render_order = i.render_order;
+                s.group_order = group_order;
                 out.push(s);
                 Ok(())
             };

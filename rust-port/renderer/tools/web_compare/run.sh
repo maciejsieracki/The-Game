@@ -39,6 +39,14 @@
 #      In relief_objects, galley, herd_oasis, roads, terraces and unit_plates the value is the label of
 #      a ROI (`city@12,13`, `hull@8,14`, `pig@5,5`, `link@18,10>19,10`): that
 #      object alone is left out.
+#      So it is in map_flat, map_flattened, map_hills, map_mountains and
+#      map_forest (`fort@14,7`, `zloze_sol@16,7`, without the `#<i>` of a deposit ROI);
+#      So it is in fog_sight, stack_moved, unit_embarked and city_entered
+#      (`forest@14,7`, `badge@16,6`, `stack@12,7`); WEB_COMPARE_MOVE=undimmed|
+#      fogless|no-boat|behind|flat-order|mover|forest-kept|no-cast breaks one rule of
+#      the Rust frame there (README, "After a march, under the fog").
+#      WEB_COMPARE_SWAP_LABEL=<label>=<key> draws another improvement or
+#      `zloze` key there.
 #      WEB_COMPARE_KEEP_DECOR=<label> (relief_objects: the `relief@`, `shore@`
 #      or `forest@` of one hex stays under the city / wonder in the Rust frame;
 #      terraces: `terraces@q,r`, the hill solid stays under these terraces).
@@ -52,9 +60,12 @@
 #      (`crown`, `trunk`, `hill`, `shrub`, `water`, `rock`, `grass`, `pebble`,
 #      `bush`, `tile`, `ground`, `margin`, `frame`, `wall`, `gate`, `tower`,
 #      `house`, `gable`, `flat-roof`, `zone-light`, `zone-tiles`, `zone-enemy`,
-#      `zone-enemy-grey`, `zone-line`) and
+#      `zone-enemy-grey`, `zone-line`), in battle_units* also a part of one unit
+#      (`unit@<id>`, `frame@`, `hp@`, `morale@`, `ammo@`, `flag@`), and
 #      WEB_COMPARE_BATTLE=palette|no-shadow|no-fog|first-fog|no-fill|no-tone|
-#      background|aliased gives the Rust frame that wrong setting; with
+#      background|aliased gives the Rust frame that wrong setting, or
+#      wrong-side|wrong-hp|wrong-morale|wrong-ammo|wrong-owner|wrong-facing|
+#      flat-bars|other-moment (battle_units*) wrong units; with
 #      WEB_COMPARE_BATTLE_DATA=1 the comparison of settings and objects in the
 #      page stays on and has to fail (README, "Battle board").
 #      WEB_COMPARE_SHADOW=off|shift:<dx>,<dz>|units (negative tests of the
@@ -104,7 +115,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {
