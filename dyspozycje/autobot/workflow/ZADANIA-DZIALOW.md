@@ -85,6 +85,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 76. OBOZY-BARBARZYNCOW-OKNO — [OPUS/low] okno map3d rysuje obozy barbarzyńców jak web (syncCampMeshes) i zdejmuje je po zniszczeniu; dziś port ich nie rysuje, bo ramka nie ma pola (rust-port/renderer/src/view/frame.rs:114), choć model i scena camps już są; web gra/src/main.ts:3401-3427, 13488. Parytet z webem, pin 07d2fbd72.  ⛔ BLOK czeka na pole DTO od D3 (2026-12-25)
 77. KLATKA-KLUCZE-GPU — [OPUS/low] klucze pamięci GPU i mapy cieni (gpu/draw.rs mesh_key, gpu/effects.rs shadow_scene_key) nie czytają treści wszystkich partii w każdej klatce, tylko tożsamość współdzielonej partii; po poz. 26, przed poz. 50; web odświeża bufor tylko po zmianie, a mapę cieni tylko na żądanie: gra/src/render/scene.ts:1653-1655. Parytet z webem, pin 07d2fbd72.  ⏸ w kolejce, po poz. 26 (2026-12-25)
 78. I18N-TEKSTY-3D-D1 — [HAIKU/medium] 87 kandydatów na polskie teksty na stałe w plikach działu; czy gracz EN je widzi, nie jest rozstrzygnięte: sprawdzić przy zmianie, widoczne przenieść na klucze (PL dosłownie z weba). Lista: rust-port-wip/claude-d5-widocznosc-fc:dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-TEKSTY-3D-WIDOCZNOSC-20261230/CZESC-D1.md (od D5 poz. 88, decyzja orkiestratora 2026-12-30).
+79. SCENA-BITWA-UCIECZKA — [SONNET/high] scena web_compare oddziału, który załamał morale: odwrócenie ku własnej krawędzi, krok ucieczki i zniknięcie, z ROI (brak takiej klatki w tests/gpu_web_compare/battle.rs:142-279); web gra/src/battle/battleScene.ts:9799, :9845. (dopisane 2026-12-31)
+80. SCENA-BITWA-WSPINACZKA — [SONNET/high] scena web_compare wejścia piechoty z wieży oblężniczej na mur; akcja ClimbWall jest w renderer/src/battle/playback.rs:1219, żadna scena battle_* jej nie pokazuje; web gra/src/battle/battleScene.ts:8022, :8056. (dopisane 2026-12-31)
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
@@ -182,6 +184,11 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 91. BITWA-ESC-INNE-NAKLADKI — [OPUS/low] po poz. 52 węzeł B: w bitwie bez panelu miasta Escape wciśnięty w oknie 3D zamyka inną otwartą nakładkę w main (np. listę armii) jak web (pin 07d2fbd72, gra/src/ui/escapeOverlayStack.ts:59-66); dziś zatrzymuje go strażnik bitwy w gpu3d/window_keys.rs, a wynik pilnuje siege_tests.rs (z D2-65). ✅ -fc 2bc8bf483e
 92. BITWA-PIXELRATIO — [OPUS/low] po poz. 35+56 na wip: przy otwartej bitwie rozdzielczość okna 3D wynika ze skali ekranu (rig.scale()), a nie z frame_pixel_ratio liczonego z oddalenia mapy (gpu3d/runtime.rs:1372-1376), jak web (pin 07d2fbd72, gra/src/battle/battleScene.ts:3414 devicePixelRatio); test wartości przy oddalonej mapie, przed bitwą, w bitwie i po niej. ✅ -fc d41fbb2289
 93. LOD-OKNO-BRYLY — [3D, SONNET/high] okno map3d od poziomu oddalenia 2 chowa bryły gór i wzgórz oraz dekor brzegu jak web 1:1 (pin 07d2fbd72, gra/src/render/scene.ts:3375 i :3391, progi zoomLod.ts:36-48); dziś src-tauri/src/gpu3d/scene.rs:1359-1370 (world_batches) rysuje je na każdym poziomie; renderer offscreen ma to z D1-60 (retain_terrain_at_zoom, styled_decor w gpu/session_map.rs) (od orkiestratora). ✅ -fc 747b807dd0
+94. NAPISY-OBLEZENIA-MAPA — [SONNET/high] nad obleganym miastem brak napisu „OBLĘŻENIE”, nazwy i licznika poddania (siege_label_position, renderer/src/labels/anchor.rs:140, bez wołającego w src-tauri); licznik po D3-64; web gra/src/main.ts:17565-17625. (dopisane 2026-12-31)
+95. DYMEK-BUDOWY-PRZY-KURSORZE — [SONNET/high] w trybie budowy brak dymka „Kliknij hex / Niedozwolone” z powodem przy heksie (są tylko style, renderer/src/labels/style.rs:45); web gra/src/main.ts:15771-15798. (dopisane 2026-12-31)
+96. DZWIEK-MARSZU — [SONNET/high] ruch jednostek w oknie 3D bez dźwięku marszu i akcentu (brak startMarch/playMarchAccent w src-tauri); web gra/src/main.ts:31422, :42545, :43354, :43712. (dopisane 2026-12-31)
+97. CUD-NA-HEKSIE-KLIK — [SONNET/high] po D6-49: wybór cudu w trybie budowy i klik heksu w oknie 3D (podgląd, odmowa, komenda); src-tauri/src/gpu3d/map_click.rs nie obsługuje cudów; web gra/src/main.ts:5193. (dopisane 2026-12-31)
+98. DIAGNOSTYKA-KOPIA-RAPORTU — [SONNET/high] po poz. 84: Ctrl+Shift+D kopiuje raport diagnostyczny z podpowiedzią o wyniku, z obu okien; web gra/src/main.ts:32141. (dopisane 2026-12-31)
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
@@ -312,6 +319,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 40. KRAG-STARTU-SILNIK — [HAIKU/high] silnik sam odrzuca pierwsze miasto poza kręgiem startu i koniec tury przed założeniem miasta, jak web game/first-player-city.ts:45 (validateFirstPlayerCityPlacement) i main.ts:37972; dziś pilnuje tego tylko okno (map_click.rs, mapWindowKeys.ts:114). Po poz. 7 i razem z zasadami poz. 27.
 41. PRZYSPIESZENIE-RZEK — [OPUS/low] szybsze uzupełnianie rzek bez zmiany mapy (kandydat z poz. 15, zgoda techniczna orkiestratora 2026-12-25): kopiec i współrzędne w A* (web map/gen-helpers.ts:8324 aStarRiverToTarget; port rivers_c/trib_trace.rs:88) oraz zapamiętany wynik dojścia do morza (port rivers_d.rs:181). Warunki: mapy bit w bit jak web na wszystkich seedach złotych, na wolnej Malenki/kontynenty/60%/seed 2 bit w bit jak przed zmianą (web nie kończy jej w 30 min); test kolejności remisów A* i unieważniania zapamiętanego wyniku; pomiar CPU przed i po w raporcie. Po poz. 7 i 28.
 42. I18N-TEKSTY-3D-D4 — [HAIKU/medium] 29 kandydatów na polskie teksty na stałe w plikach działu; czy gracz EN je widzi, nie jest rozstrzygnięte: sprawdzić przy zmianie, widoczne przenieść na klucze (PL dosłownie z weba). Lista: rust-port-wip/claude-d5-widocznosc-fc:dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-TEKSTY-3D-WIDOCZNOSC-20261230/CZESC-D4.md (od D5 poz. 88, decyzja orkiestratora 2026-12-30).
+43. AI-TECHY-EPOKI-STARTU — [HAIKU/medium] przy starcie w późniejszej epoce technologie wcześniejszych epok dostaje tylko człowiek (engine/src/domain/playable.rs:2110-2117); web daje je każdemu AI (gra/src/main.ts:2582-2594), także rywalom i miastom powstającym po pierwszym mieście. (dopisane 2026-12-31)
+44. USTAWIENIA-KREATORA-DO-SESJI — [HAIKU/medium] autoBuildEnabled, dealsEndTurnGate, playerEpochWarEnabled i fogRevealKeyFEnabled z kreatora nie trafiają do sesji (frontend-v2/src/main.ts:97 createParams); przenieść do parametrów, stanu i sejwu; web gra/src/main.ts:44906-44913. (dopisane 2026-12-31)
 
 ## D5 CI-NARZEDZIA-I18N
 
@@ -433,6 +442,22 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 114. RAPORTY-AGENTOW-SCIEZKA — [HAIKU/medium] Evaluator i Final Control zapisują raporty w głównym drzewie zamiast w worktree tematu: poprawić prompt skryptu Workflow działu i sprawdzić na jednym przebiegu.
 115. CI-CZASY-RAPORT — [HAIKU/medium] tygodniowy odczyt czasów jobów CI (najdłuższe, czekanie w kolejce 31.12) z propozycją, co zrównoleglić; bez zmian workflow. ✅ RAPORT GOTOWY 2026-12-31: -fc rust-port-wip/claude-d5-ci-czasy-fc (decyzje o koszcie minut dla właściciela)
 116. KOD-EN-IGNOROWANE-TESTY — [HAIKU/medium] tools/ignorowane-testy.mjs i jego test mają 42 prawdziwe ostrzeżenia KOD-EN (polskie identyfikatory i komunikaty; ustalenie poz. 110): przepisać na angielski. Po scaleniu poz. 84. ✅ GOTOWE DO INTEGRACJI 2026-12-31: -fc rust-port-wip/claude-d5-ignor-en-fc (po 105)
+117. CI-PERSIST-CREDENTIALS — [HAIKU/medium] tylko actionlint.yml i tools-testy.yml mają persist-credentials: false; dodać w pozostałych, gdzie żaden krok nie potrzebuje tokenu, plus strażnik. (dopisane 2026-12-31)
+118. CI-AKCJE-SHA — [HAIKU/medium] akcje przypięte ruchomymi tagami (np. tauri-windows.yml); przypiąć do SHA i sprawdzać testem, po poz. 91 i 104. (dopisane 2026-12-31)
+119. CI-AUDYT-ZALEZNOSCI — [HAIKU/medium] brak cargo audit i npm audit w CI (frontend-v2.yml:206 ma --no-audit); job tylko raportujący. (dopisane 2026-12-31)
+120. CI-TEST-CZYSZCZENIA-BINAREK — [HAIKU/medium] tools/clean-test-binaries.test.sh nie biegnie w żadnym workflow (tools-testy.yml bierze tylko *.test.mjs). (dopisane 2026-12-31)
+121. CI-SHELLCHECK-SKRYPTY — [HAIKU/medium] actionlint.yml:82 sprawdza tylko 3 skrypty; poza kontrolą web-pins.sh, web-pins.test.sh, fmt-check-batches.sh, tools/*.sh. (dopisane 2026-12-31)
+122. CI-INSTALATOR-WYZWALACZ — [HAIKU/medium] tauri-windows.yml:3-11 buduje tylko na autobot/real24-staging i przy src-tauri/**; przygotować rozszerzenie z kosztem minut — włączenie dopiero po decyzji właściciela o koszcie. (dopisane 2026-12-31)
+123. CI-INSTALATOR-GPU3D — [HAIKU/medium] instalator powstaje bez cechy gpu3d (src-tauri/Cargo.toml default = []), więc nie ma okna 3D, choć 3D jest domyślne (D2 poz. 7); sprawdzić najpierw, czy trwający temat 3D-domyślne tego nie zmienia. (dopisane 2026-12-31)
+124. HARNESS-K-CI-A — [HAIKU/medium] harnessy run-k01a…k05b poza CI (tools/dom-harness-ci-exceptions.json); wpiąć i usunąć wyjątki. (dopisane 2026-12-31)
+125. HARNESS-K-CI-B — [HAIKU/medium] run-k06a…k09b i run-tile-yield poza CI (ten sam plik wyjątków). (dopisane 2026-12-31)
+126. HARNESS-P5-CI — [HAIKU/medium] run-level1a, run-level2, run-c4, run-cycles, run-hud-empire, run-cityux poza CI (ten sam plik). (dopisane 2026-12-31)
+127. HARNESS-REPIN-CI-RESZTA — [HAIKU/medium] run-repin-ui2a/2b/2d/2e/2e-cycles/2g/3a/3e poza CI (ten sam plik). (dopisane 2026-12-31)
+128. STRAZNIK-HARNESS-PETLA — [HAIKU/medium] ui2c/3b/3c/3d biegną pętlą w frontend-v2.yml, a są na liście wyjątków: check-dom-harness-ci.mjs nie widzi takiego wywołania. (dopisane 2026-12-31)
+129. CI-BRAMKI-REPIN-WERYFIKACJE — [HAIKU/medium] verify-repin-render3-scope.mjs i selftest-verify-repin-ui3d.mjs nie są w npm run check ani w workflow. (dopisane 2026-12-31)
+130. HARNESS-MUTACJE-CI — [HAIKU/medium] z mutacji dom-harness w CI biegnie tylko i18n-panels; dodać ręczny job dla pozostałych *:mutate (cykliczny tylko po decyzji o koszcie). (dopisane 2026-12-31)
+131. I18N-FORMAT-I-SORTOWANIE — [HAIKU/medium] przy EN liczby, daty i sortowanie zostają polskie: 'pl-PL'/'pl' na stałe w ui/endScreen1E.ts:107, saveLoadDialog.ts:136, diploListHud.ts:66, scienceHubSnapshotLogic.ts:138, cityPanel/k06a-fundament.ts:309, k07b-p2.ts:461. (dopisane 2026-12-31)
+132. I18N-RAPORT-CZASOW — [HAIKU/medium] frontend-v2/src/ui/perfReport.ts:82-122 i :276-279 ma polskie napisy na stałe; przenieść na klucze Fluent. (dopisane 2026-12-31)
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
