@@ -622,6 +622,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 111. WIOSKI-NAGRODY (od orkiestratora): port nie wykonuje nagród z wiosek (brak checkVillageRewardAt i pick/gold/spawn/exclude; playable.rs NOT_IMPLEMENTED); 1:1 jak web (villageRewards.ts, main.ts 31794-31972); wektory testowe D5 po ich FC
 38-B=✅ claude-d6-marsz-bitwa-fc@52bbb3d945 (razem z 38A) — okno bitwy w polu, FC PASS
 112. MARSZ-ATAK-NA-HEKS: marsz z atakiem z sąsiedniego heksu przesuwa atakującego na heks wroga; sprawdzić wobec web i poprawić 1:1
+113. ZAJECIE-MIASTA-LUKI-2: luki z tabeli K1 poz. 53 (wiersze 21-28): foundedByOwner, wonderGateOk w kolejce przy zdobyciu, naukaPool i Spichlerz w łupie stolicy, komunikat o zjednoczeniu miast-państw
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
