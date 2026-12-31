@@ -124,6 +124,11 @@ export function ftlValue(key, lang, root = LOCALES) {
 
 const varsOf = (text) => [...text.matchAll(/\{ \$(\w+) \}/g)].map((m) => m[1]).sort().join(',');
 
+/** Folds Polish diacritics to base letters, for comparing the "diacritics" kind of divergence entries. */
+function foldPl(text) {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/Ł/g, 'L').replace(/ł/g, 'l'); // i18n-allow: fold table for the Polish letters L-stroke and l-stroke
+}
+
 /** K4: each declared divergence is pinned on both sides (locale value and web value) and is still in the locale. */
 export function divergenceViolations(root = LOCALES, div = DIVERGENCE) {
   const out = [];
@@ -140,6 +145,10 @@ export function divergenceViolations(root = LOCALES, div = DIVERGENCE) {
       // R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224: kind "nazwa-z-kodu" — webValue is the web text with the code name that the value removes.
       if (!/decyzja właściciela/.test(d.reason)) out.push(`K4 ${where}: rodzaj nazwa-z-kodu bez odesłania do decyzji właściciela`);
       if (codeNamesIn(d.webValue).length === 0) out.push(`K4 ${where}: webValue nie zawiera nazwy z kodu, którą wartość usuwa`);
+    } else if (d.kind === 'diakrytyki') {
+      // R-CLAUDE-D5-I18N-RESZTKI-PO-46-20261225, T4: the web text may differ from the value only by diacritics.
+      if (!/decyzja właściciela/.test(d.reason)) out.push(`K4 ${where}: diacritics kind without a reference to an owner decision`); // i18n-allow: matches the owner-decision phrase in the reason field of the data
+      if (foldPl(d.value) !== foldPl(d.webValue)) out.push(`K4 ${where}: webValue differs from value by more than diacritics`);
     } else if (!leakIn(d.webValue)) out.push(`K4 ${where}: webValue nie zawiera numeru zgłoszenia ani skrótu P-A, który ma zniknąć`);
     if (varsOf(d.webValue) !== varsOf(d.value)) out.push(`K4 ${where}: zmienne webValue [${varsOf(d.webValue)}] a value [${varsOf(d.value)}]`);
   }

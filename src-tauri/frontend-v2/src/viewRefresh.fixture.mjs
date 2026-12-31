@@ -152,9 +152,12 @@ export async function bootMain({
     },
   };
 
-  // Dwa wejścia, żeby wynik zachował układ `src/` (`main.js` w katalogu głównym).
+  // Two entries, so the output keeps the `src/` layout (`main.js` at the root of the bundle directory).
+  // urlAsHash: the hero images (about 2.7 MB each as base64) become short sha256 data URLs. With base64, parse5 builds
+  // each `src` attribute one code point at a time on every boot, which dominated the heap of this test file.
   await bundle([join(root, 'src/main.ts'), join(root, 'src/i18n/index.ts')], out, {
     language: null,
+    urlAsHash: true,
     alias: realWizard ? [] : [{ from: join(root, 'src/ui/newGameFlow'), to: importFails ? brokenStub : stub }],
   });
   await import(pathToFileURL(join(out, 'main.js')).href);

@@ -107,3 +107,5 @@ mod p6_m16_doc;
 mod p6_m16_gallery;
 #[path = "../p6_m16_qualifier.rs"]
 mod p6_m16_qualifier;
+#[path = "../p6_m16_rules.rs"]
+mod p6_m16_rules;

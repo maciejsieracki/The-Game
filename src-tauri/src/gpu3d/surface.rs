@@ -57,6 +57,11 @@ impl SurfacePhase {
         !matches!(self, Self::Failed(_))
     }
 
+    /// The render thread gave up: no 3D view in this session.
+    pub fn fail(&mut self, reason: String) {
+        *self = Self::Failed(reason);
+    }
+
     /// Records the result of `create_surface` and returns the next step.
     /// Calls in a terminal phase change nothing and return `Retry`/`Created`
     /// matching that phase, so a late trigger never restarts the thread.
@@ -116,6 +121,17 @@ mod tests {
         assert!(phase.is_available(), "adapter found = 3D offered");
         assert!(phase.wants_attempt(true));
         assert!(!phase.wants_attempt(false), "hidden window is never tried");
+    }
+
+    #[test]
+    fn a_failed_thread_ends_the_3d_view_of_the_session() {
+        let mut phase = SurfacePhase::Ready;
+        phase.fail("device lost".into());
+        assert!(!phase.is_available() && !phase.wants_attempt(true));
+        assert_eq!(
+            phase.record(Ok(())),
+            AttemptOutcome::GiveUp("device lost".into())
+        );
     }
 
     #[test]

@@ -180,7 +180,7 @@ export function showCityAttackChoice(ctx: MapSiegeContext, actions: CityAttackCh
   const unit = ctx.atakujacy;
   const hasGarrison = ctx.garnizonUnit !== null || (city.garnizon ?? 0) > 0;
   const garrisonTag = city.garnizon !== undefined && city.garnizon > 0
-    ? tagHtml('tb-army', t('cac-garrison-count') + String(city.garnizon) + t('cac-garrison-units'))
+    ? tagHtml('tb-army', t('cac-garrison-units-count', { count: String(city.garnizon), countNum: city.garnizon }))
     : hasGarrison
       ? tagHtml('tb-army', t('cac-garrison'))
       : tagHtml('chip-garrison', t('cac-garrison-empty'));

@@ -19,8 +19,6 @@ import { tierLabel } from '../ui/diplomacyPanel';
 import type { DiploCivListLinesDto } from '../viewmodel/types';
 import type { DiploListBridgeDto, DiploListEntryBridgeDto, DiploTreatyKindBridge } from './bridgeTypes.ts';
 
-/** Luka: kontakty dyplomatyczne (web `getDiplomaticContacts`, `main.ts:22523`). Port czyta tylko odkryte kontakty. Web trzyma zbiór per człowiek (`main.ts:10024`, `main.ts:10058`); port ma jeden zbiór dla każdego fotela (luka latentna, zob. `diplo_list_view.rs`). */
-export const GAP_KONTAKTY = 'kontaktyDyplomatyczne';
 /** Luka: respekt w obie strony (web `respekt` / `theirRespekt`, `main.ts:8319-8360`); port trzyma jedną wartość pary. */
 export const GAP_RESPEKT_KIERUNKOWY = 'respektKierunkowy';
 /** Luka: etykieta kultury (web `civCultureLabelForKey`, `main.ts:8330`). */
@@ -50,7 +48,6 @@ export const GAP_FLAGA_MIASTA_STARTOWA = 'flagaMiastaPanstwaStartowa';
  * tę listę z plikiem Rust (odczyt źródła), więc rozjazd wykrywa się sam.
  */
 export const KNOWN_DIPLO_LIST_GAPS: readonly string[] = [
-  GAP_KONTAKTY,
   GAP_RESPEKT_KIERUNKOWY,
   GAP_ETYKIETA_KULTURY,
   GAP_ETYKIETA_EPOKI,
