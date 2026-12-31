@@ -303,9 +303,6 @@
   "🗺 Generowanie heksów mapy…",
   "🤖 Inicjalizacja frakcji AI…"
  ],
- "src/ui/perfReport.ts": [
-  "civ-perf-raport-{}.txt"
- ],
  "src/ui/resourceColors.ts": [
   "kultura",
   "nauka",

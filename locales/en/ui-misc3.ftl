@@ -170,3 +170,5 @@ prr-download = Download again
 prr-file-size-default = map
 prr-file-shape-default = world
 prr-file-unknown = unknown
+prr-file-prefix = civ-perf-report-
+prr-date-locale = en-US

@@ -81,7 +81,7 @@ export function buildPerfReportText(opts: PerfReportPersistOptions): string {
   const lines: string[] = [];
 
   lines.push(t('prr-title'));
-  lines.push(`${t('prr-date', { value: new Date().toLocaleString('pl-PL') })}`);
+  lines.push(`${t('prr-date', { value: new Date().toLocaleString(t('prr-date-locale')) })}`);
 
   const metaParts: string[] = [];
   if (opts.rozmiarLabel) metaParts.push(`${t('prr-meta-size', { label: opts.rozmiarLabel })}`);
@@ -293,7 +293,7 @@ export function showPerfReportModal(text?: string): void {
   backdrop.querySelector('[data-action="close"]')?.addEventListener('click', closePerfReportModal);
   backdrop.querySelector('[data-action="download"]')?.addEventListener('click', () => {
     const fn = localStorage.getItem(PERF_REPORT_FILENAME_KEY)
-      ?? `civ-perf-raport-${formatTimestamp()}.txt`;
+      ?? `${t('prr-file-prefix')}${formatTimestamp()}.txt`;
     downloadTextFile(body, fn);
   });
   backdrop.addEventListener('click', (ev) => {
