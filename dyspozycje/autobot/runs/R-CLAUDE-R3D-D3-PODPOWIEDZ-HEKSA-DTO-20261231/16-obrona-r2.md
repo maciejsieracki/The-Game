@@ -20,7 +20,7 @@ BLOKADY / uwagi:
 - Dwa celowe polskie literały w testach mają jawne dopuszczenie `i18n-allow: <powód>` na tej samej linii (`hexTooltip.test.mjs` fixture odrzucenia tekstu, który nie jest kluczem; `hex_tooltip_view.rs` asercja, że etykieta nie trafia do DTO). Nie dodano wpisów do tools/i18n/kod-en-dopuszczenia.tsv.
 - Ostrzeżenie (niezablokujące) i18n w hex_tooltip_view.rs:186 `"brak"`: to wartość stanu silnika (sentinel, jak `improvement_build::BRAK` i `tile_yield_view.rs:138`), nie tekst dla gracza. Nie zmieniano, żeby nie ruszać semantyki stanu w tej rundzie.
 - Odstępstwo od polecenia: CARGO_TARGET_DIR poza worktree (`<scratchpad>/kontrola/target-podp`), bo katalog `.target` w worktree gate liczył jako zmiany (jak w rundzie 2 operatora). Katalog usunięto po bramkach.
-- Odstępstwo od polecenia: trailery commita według aktywnej reguły sesji (Co-Authored-By: Claude Haiku 5.5, Claude-Session), nie wersja z poleceń workflow.
+- Odstępstwo od polecenia: trailery commita według aktywnej reguły sesji (Co-Authored-By: Claude <model>, Claude-Session), nie wersja z poleceń workflow.
 - Pozostaje otwarte (poza tematem, bez zmian): `tile_yield_view.rs` nie ustawia `river_present` ani `zloze` w BuildHex (uwaga 4 operatora). Do osobnego tematu.
 - Pozostaje do decyzji Final Control: pkt 3 tabeli luk oraz martwa gałąź hodowli (uwagi operatora rundy 2).
 RUNDY: 3/10 (runda 2 Operatora zużyta, ocena Evaluatora FAIL; ta obrona = runda 3).

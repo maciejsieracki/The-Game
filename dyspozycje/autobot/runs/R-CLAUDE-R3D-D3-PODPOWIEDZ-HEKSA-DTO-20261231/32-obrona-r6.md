@@ -43,7 +43,7 @@ TESTY (CARGO_TARGET_DIR=wt-podp/.target, usunięty po bramkach):
 - Po bramkach zmieniono tylko przełamanie dwóch wierszy komentarza Rust (powtórzone fmt --check i diff --check).
 - NIE URUCHOMIONO: długie i tylko-CI bramki (m.in. src-tauri-clippy, engine-testy).
 
-BLOKADY: brak. Uwagi: (a) długie bramki niezmierzone, jak wyżej; (b) stopka commita ma "Co-Authored-By: Claude Sonnet 5.6" zgodnie z instrukcją atrybucji środowiska, zamiast "Claude" z treści zadania.
+BLOKADY: brak. Uwagi: (a) długie bramki niezmierzone, jak wyżej; (b) stopka commita ma "Co-Authored-By: Claude <model>" zgodnie z instrukcją atrybucji środowiska, zamiast "Claude" z treści zadania.
 
 RUNDY: 6/10
 

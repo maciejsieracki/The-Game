@@ -43,7 +43,7 @@ TESTY (po poprawce; CARGO_TARGET_DIR=wt-podp/.target, usunięty po bramkach):
 - node tools/bramki-przed-push.mjs --base 89691554c8: rc 0, szybkie bramki zielone (w tym bridge-contract-engine i frontend-v2-szybkie).
 - NIE URUCHOMIONO: długie bramki (--pelne), w tym src-tauri-clippy i engine-testy. Osobne cargo test --lib, bridge_contract i src-tauri oraz mutacji nie powtarzano (zmiana wyłącznie w komentarzu; wyniki rundy 5 w 29-final-control-r5.md).
 
-BLOKADY: brak. Uwagi: (a) długie bramki niezmierzone, jak wyżej; (b) stopka commita ma "Co-Authored-By: Claude Sonnet 5.6" zgodnie z instrukcją atrybucji środowiska, zamiast "Claude" z treści zadania.
+BLOKADY: brak. Uwagi: (a) długie bramki niezmierzone, jak wyżej; (b) stopka commita ma "Co-Authored-By: Claude <model>" zgodnie z instrukcją atrybucji środowiska, zamiast "Claude" z treści zadania.
 
 RUNDY: 6/10
 
