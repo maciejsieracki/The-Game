@@ -72,6 +72,8 @@ mod p6_m12_tables;
 mod p6_m16_qualifier;
 #[path = "../p6_power_battle_acc.rs"]
 mod p6_power_battle_acc;
+#[path = "../p6_produkcja_kolejka.rs"]
+mod p6_produkcja_kolejka;
 #[path = "../p6_repin_ai_drogi_qualifier.rs"]
 mod p6_repin_ai_drogi_qualifier;
 #[path = "../p6_repin_b_recompute_era.rs"]

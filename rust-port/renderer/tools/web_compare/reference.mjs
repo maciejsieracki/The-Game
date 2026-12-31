@@ -16,6 +16,17 @@
 const SCENE_QUALITY = new Map([
   ['clouds_low', 'low'],
   ['clouds_medium', 'medium'],
+  // The battle (R-CLAUDE-R3D-D1-SCENA-BITWA-TEREN-20261224) reads no quality
+  // setting: its renderer is `antialias: true` always (battleScene.ts:3413), as
+  // the map is only at `high`.
+  ['battle_field', 'high'],
+  ['battle_desert', 'high'],
+  ['battle_siege', 'high'],
+  ['battle_field_near', 'high'],
+  ['battle_units', 'high'],
+  ['battle_units_siege', 'high'],
+  ['battle_units_move', 'high'],
+  ['battle_units_attack', 'high'],
 ]);
 
 // Render quality `scene` must be drawn at in a run of `quality`.

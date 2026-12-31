@@ -20,6 +20,8 @@ mod p6_8g_okolica;
 mod p6_8h2_capital_labels;
 #[path = "../p6_adv_q4_preview.rs"]
 mod p6_adv_q4_preview;
+#[path = "../p6_badania_gracza_replay.rs"]
+mod p6_badania_gracza_replay;
 #[path = "../p6_brake_inputs_vectors.rs"]
 mod p6_brake_inputs_vectors;
 #[path = "../p6_dyplo_multiwar2_tick.rs"]
@@ -74,6 +76,8 @@ mod p6_repin_b3_wealth;
 mod p6_repin_d2_tail;
 #[path = "../p6_repin_ekonomia_ceramika_data.rs"]
 mod p6_repin_ekonomia_ceramika_data;
+#[path = "../p6_repin_jednostki.rs"]
+mod p6_repin_jednostki;
 #[path = "../p6_repin_rozejm_wektory_web.rs"]
 mod p6_repin_rozejm_wektory_web;
 #[path = "../p6_repin_unit_replace_data.rs"]

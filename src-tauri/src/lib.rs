@@ -13,6 +13,7 @@ pub mod bridge;
 #[cfg(feature = "gpu3d")]
 pub mod gpu3d;
 pub mod render_payload;
+mod save_slots;
 pub mod settings;
 
 use std::sync::{Arc, Mutex};
@@ -418,8 +419,11 @@ fn focus_map3d<R: Runtime>(app: AppHandle<R>) -> Result<MapViewStatus, settings:
     Ok(status)
 }
 
-/// Pointer/wheel/key input of the 3D window. Tauri sets `webview` to the
-/// real sender, so only the `map3d` window steers the camera.
+/// Input of the 3D window. Tauri sets `webview` to the real sender: `map3d`
+/// sends its pointer, wheel and keys; `main` sends camera focus requests, the
+/// keys of the cameras and of a battle, Escape, the interface state of the map
+/// and the answers about its own dialogs; the rest is refused
+/// (`gpu3d::accept_input`).
 #[tauri::command]
 fn gpu3d_input<R: Runtime>(
     app: AppHandle<R>,
@@ -437,10 +441,21 @@ fn gpu3d_input<R: Runtime>(
     }
 }
 
+#[cfg(feature = "gpu3d")]
+use gpu3d::guarded_commands;
+
+/// Without the 3D window there is no window to keep out of the commands.
+#[cfg(not(feature = "gpu3d"))]
+fn guarded_commands<R: Runtime>(
+    handler: impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static,
+) -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
+    handler
+}
+
 fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .manage(EngineStateHandle::default())
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(guarded_commands(tauri::generate_handler![
             engine_command,
             render_session,
             settings::get_language_setting,
@@ -448,8 +463,14 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             get_map_view,
             set_map_view,
             focus_map3d,
-            gpu3d_input
-        ])
+            gpu3d_input,
+            save_slots::list_saves,
+            save_slots::write_save,
+            save_slots::read_save,
+            save_slots::delete_save,
+            save_slots::allocate_save_slot,
+            save_slots::set_last_played
+        ]))
 }
 
 /// Build and run the desktop shell.  The frontend must invoke `engine_command`.

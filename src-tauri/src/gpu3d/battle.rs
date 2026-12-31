@@ -17,13 +17,25 @@
 //! [`build_battle_scene_with_units_fort`]) and marks it open in
 //! [`OpenBattleScenes`]; `None` closes it. While open the window draws the
 //! battle (static field + deployment, [`civ_renderer::gpu::battle`]) instead
-//! of the world, and [`world_input_allowed`] keeps mouse camera moves out
-//! (held keys are remembered and UI focus requests pass, as in the web).
+//! of the world, and [`world_input_allowed`] keeps presses and the wheel out
+//! of the map. A drag begun on the map goes on until its release
+//! (`camera.ts:227-228`), held keys are remembered and UI focus requests
+//! pass, as in the web.
 //!
 //! Camera (R-CLAUDE-R3D-BITWA-D): the battle's own `BattleCamera`
 //! (`field.camera`, `_applyCamera` of the constructor) with the aspect of the
 //! target, plus the battle shadows / fog of `civ_renderer::gpu::battle`.
 //! The keyboard and the mouse move it ([`super::battle_camera`]).
+//!
+//! Bars over the units (R-CLAUDE-R3D-D2-BITWA-PASKI-DO-KAMERY-20261224): both
+//! branches of the web frame loop end with `ru.hpBarGroup.lookAt(camera)` for
+//! every unit that is not dead and `renderer.render` (`:9257-9261`,
+//! `:9288-9291`), after the camera and the units have moved.
+//! [`BattleOverlay::render_texture`] does the same right before it draws, so no
+//! drawn frame can have older bars, and a frame that is not drawn costs nothing.
+//! The fast-forward branch of the web (`_ffActive`, `:9267-9273`) turns no
+//! bars: its frames do not exist here, `SkipSiegeBattle` answers with the end of
+//! the battle, and the first frame after it is an ordinary one in the web too.
 //!
 //! Playback (R-CLAUDE-R3D-BITWA-D): every shown battle owns a
 //! [`BattlePlayback`] and the web virtual clock [`BattleClock`]
@@ -43,11 +55,13 @@
 
 use civ_client::{playback_opts_of, SiegeBattlePayload, SIEGE_BATTLE_START_SPEED_MUL};
 use civ_renderer::battle::clock::{BattleClock, BATTLE_FRAME_MAX_WALL_DELTA_MS};
+use civ_renderer::battle::dynamics::billboard_all;
 use civ_renderer::battle::field::BattleCamera;
 use civ_renderer::battle::open::{BattleSceneId, OpenBattleScenes};
 use civ_renderer::battle::playback::{BattlePlayback, PlaybackError, PlaybackOpts};
 use civ_renderer::battle::units::{build_battle_scene_with_units_fort, BattleScene3};
 use civ_renderer::battle::view::Canvas;
+use civ_renderer::geom::Vec3;
 use civ_renderer::gpu::{render_battle_field_texture, wgpu, GpuContext};
 use civ_renderer::view::battle_view_inputs;
 use civ_view_model::battle::{BattleActionDto, BattleFrameDto};
@@ -75,6 +89,8 @@ pub struct ActiveBattle {
     pub engine_now: Option<f64>,
     /// `barsVisible` (`battleScene.ts:2584`).
     pub bars_visible: bool,
+    /// [`BattleOverlay::pixel_ratio`], once it is known.
+    pixel_ratio: Option<f64>,
 }
 
 impl ActiveBattle {
@@ -163,6 +179,7 @@ impl BattleOverlay {
             camera_control,
             engine_now,
             bars_visible: true,
+            pixel_ratio: None,
         });
         Ok(())
     }
@@ -336,6 +353,18 @@ impl BattleOverlay {
         }
     }
 
+    /// Pixel ratio of the shown battle (`None` = no battle): that of the
+    /// screen, `device_pixel_ratio`, without the limit and the zoom of the map.
+    /// The first call of a battle fixes it, like the constructor of the web
+    /// (`this.renderer.setPixelRatio(window.devicePixelRatio)`,
+    /// `battleScene.ts:3414`): a later resize calls only `setSize`
+    /// (`_syncRendererSize`, `:9296-9307`), so a window on another screen
+    /// keeps the ratio until the next battle.
+    pub fn pixel_ratio(&mut self, device_pixel_ratio: f64) -> Option<f64> {
+        let a = self.active.as_mut()?;
+        Some(*a.pixel_ratio.get_or_insert(device_pixel_ratio))
+    }
+
     /// `isBattleSceneOpen()`.
     #[must_use]
     pub fn is_open(&self) -> bool {
@@ -352,6 +381,12 @@ impl BattleOverlay {
     #[must_use]
     pub const fn active(&self) -> Option<&ActiveBattle> {
         self.active.as_ref()
+    }
+
+    /// Tests only (cards on every kind of tile).
+    #[cfg(test)]
+    pub fn test_active_mut(&mut self) -> &mut ActiveBattle {
+        self.active.as_mut().expect("battle")
     }
 
     /// The camera the shown battle is drawn with (`None` = no battle).
@@ -382,11 +417,31 @@ impl BattleOverlay {
             .is_some_and(|a| a.camera_control.frame(canvas, &mut a.scene.field.camera))
     }
 
+    /// The shown battle as the next picture draws it: the bars of the units
+    /// still on the field face the camera as it stands now (`if (!ru.dead) ru.hpBarGroup.lookAt(this.camera.position)`,
+    /// `battleScene.ts:9288-9290`; also with the bars hidden, in a pause and
+    /// after the end). The web marks a unit `dead` only together with `removed`
+    /// (`_startFade` -> `_removeUnitFromScene`, `:9910-9938`).
+    pub(super) fn drawn(&mut self) -> Option<&ActiveBattle> {
+        let a = self.active.as_mut()?;
+        let BattleScene3 {
+            atk, def, field, ..
+        } = &mut a.scene;
+        let eye = field.camera.position;
+        let units: Vec<_> = atk.iter().chain(&*def).map(|u| (u, !u.removed)).collect();
+        billboard_all(
+            &mut field.field.scene,
+            &units,
+            Vec3::new(eye.x, eye.y, eye.z),
+        );
+        Some(a)
+    }
+
     /// Tests only (pixel test of `battle_camera.rs`): the picture of
     /// [`Self::render_texture`] as RGBA bytes. The window never reads it back.
     #[cfg(test)]
     pub fn render(
-        &self,
+        &mut self,
         ctx: &GpuContext,
         width: u32,
         height: u32,
@@ -395,19 +450,19 @@ impl BattleOverlay {
             .map(|texture| super::present::read_back(ctx, &texture?))
     }
 
-    /// Renders the shown battle into a texture that stays on the GPU
-    /// (`None` = no battle).
+    /// Turns the bars to the camera and renders the shown battle into a
+    /// texture that stays on the GPU (`None` = no battle).
     ///
     /// # Errors
     ///
     /// The GPU error text.
     pub fn render_texture(
-        &self,
+        &mut self,
         ctx: &GpuContext,
         width: u32,
         height: u32,
     ) -> Option<Result<wgpu::Texture, String>> {
-        let a = self.active.as_ref()?;
+        let a = self.drawn()?;
         Some(
             render_battle_field_texture(ctx, width, height, &a.scene.field, &a.scene.field.camera)
                 .map_err(|e| format!("render_battle_field_texture {width}x{height}: {e}")),
@@ -427,13 +482,18 @@ pub fn wall_delta(clock: &BattleClock, wall_ms: f64) -> f64 {
 }
 
 /// Whether `input` may reach the world-map camera rig. With a battle open
-/// (`main.ts:6742` / `:44285`) only the window size, keys, button releases
-/// and UI focus requests pass; the battle stops only `camCtrl.update()`:
+/// (`main.ts:6742` / `:44285`) only the window size, keys, cursor moves, button
+/// releases and UI focus requests pass; the battle stops only
+/// `camCtrl.update()`:
 /// - the `window` `keydown` / `keyup` listeners of the web camera keep the
 ///   set of held keys all the time (`camera.ts:222-223`, `:230-231`), and the
 ///   battle's own key listeners never stop the event
 ///   (`battleScene.ts:10814-10834`). A key only marks itself held here, the
 ///   map moves in `tick_camera`, which is off while the battle is open;
+/// - `mousemove` and `mouseup` are on the `window` too (`camera.ts:227-228`): a
+///   drag begun on the map goes on until its release, `mousemove` moves the
+///   camera itself (`:181-204`). A press goes to the canvas of the battle, so
+///   no drag of the map begins there;
 /// - `camCtrl.focusAt` works (Esc in a battle closes the city panel and
 ///   restores its camera, `main.ts:43908-43929`, `:6600-6603`).
 #[must_use]
@@ -444,6 +504,7 @@ pub fn world_input_allowed(input: &WindowInput, battle_open: bool) -> bool {
             input,
             WindowInput::Resize { .. }
                 | WindowInput::ScaleFactor { .. }
+                | WindowInput::MouseMove { .. }
                 | WindowInput::MouseUp
                 | WindowInput::KeyDown { .. }
                 | WindowInput::KeyUp { .. }
@@ -588,6 +649,12 @@ pub(super) mod tests {
         // Web `_onKeyDown` (`camera.ts:222`) has no battle gate.
         assert!(world_input_allowed(&down, true));
         assert!(!world_input_allowed(&wheel, true));
+        // A drag begun on the map goes on (`camera.ts:227-228`), none begins.
+        let (x, y) = (0.0, 0.0);
+        assert!(world_input_allowed(&WindowInput::MouseMove { x, y }, true));
+        assert!(world_input_allowed(&WindowInput::MouseUp, true));
+        let press = WindowInput::MouseDown { button: 0, x, y };
+        assert!(!world_input_allowed(&press, true));
         assert!(world_input_allowed(&up, true));
         assert!(world_input_allowed(
             &WindowInput::Resize {

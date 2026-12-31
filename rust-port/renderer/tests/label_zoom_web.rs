@@ -433,7 +433,9 @@ fn other_label_sprites_have_the_web_world_size() {
 #[cfg(feature = "gpu")]
 #[test]
 fn unit_label_sprites_are_drawn_with_the_web_values() {
-    use civ_renderer::gpu::{unit_label_sprites, SpriteDraw, UnitLabelTextures};
+    use civ_renderer::gpu::{
+        unit_batches, unit_label_sprites, unit_plate_batches, SpriteDraw, UnitLabelTextures,
+    };
     use civ_renderer::map_units::MapUnitRenderer;
 
     let unit = |id: u64, q: i32, r: i32| -> vm::UnitViewDto {
@@ -499,6 +501,19 @@ fn unit_label_sprites_are_drawn_with_the_web_values() {
     check(&sprites[2], "1", 1.0, [0.30, 0.78, 0.10], 0.58, 0.46, 15);
     check(&sprites[3], "2", 1.0, [0.0, 0.78, 0.10], 0.85, 0.30, 15);
     check(&sprites[4], "3", 1.22, [0.0, 0.78, 0.10], 0.85, 0.46, 15);
+    // On a city hex the token group has `renderOrder` 55 (`units.ts:5999-6002`):
+    // the `groupOrder` of its own children, not of the groups in it (the plate).
+    let orders: Vec<i32> = sprites.iter().map(|s| s.group_order).collect();
+    assert_eq!(orders, [0, 0, 0, 0, 55]);
+    for b in unit_batches(&r).iter().filter(|b| b.material.transparent) {
+        let want = if b.label.starts_with("unit:3#") {
+            55
+        } else {
+            0
+        };
+        assert_eq!(b.group_order, want, "ring {}", b.label);
+    }
+    assert!(unit_plate_batches(&r).iter().all(|b| b.group_order == 0));
 
     // Solid canvas colours of the web code: coin gold and bar
     // (units.ts:6438, :6452), stack disc (:6475).

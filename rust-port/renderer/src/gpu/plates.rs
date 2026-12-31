@@ -15,7 +15,9 @@
 //!   black diffuse, the colour (and the map) through `emissive` /
 //!   `emissiveMap`, `transparent`, `depthTest: false`, `depthWrite: false`,
 //!   `toneMapped: false`, `DoubleSide` — i.e. the output is the emissive
-//!   colour × texel, alpha = texel alpha: an unlit draw;
+//!   colour × texel plus the specular light of a black dielectric (`F0` 0.04,
+//!   `roughness` 1), alpha = texel alpha: [`Shading::EmissiveMap`]. The sun
+//!   lifts the dark parts by about 13 levels (sRGB), the bright ones by a few;
 //! - HP colour bands (`hpBandFor`, `:456-460`): `frac ≤ 0.30` red
 //!   `0xd44b3c`, `≤ 0.60` amber `0xd9a133`, else green `0x50b070`
 //!   (`unitVitalsPalette.ts`); missing data = full bar (`barFraction`,
@@ -33,9 +35,8 @@
 //! painted by the CPU port ([`plate_texture`]); a node whose texture cannot
 //! be resolved (the owner medallion, which needs the portrait / sigil image
 //! assets) is left out rather than drawn as a white quad. The medallion, the
-//! upgrade badges and the stars are drawn by [`super::token_signs`]. The two
-//! former keep the specular light of their black `MeshStandardMaterial`
-//! ([`Shading::EmissiveMap`]); the plate itself is drawn unlit without it.
+//! upgrade badges and the stars are drawn by [`super::token_signs`], the two
+//! former with the same material as the plate.
 
 use std::collections::HashMap;
 
@@ -43,7 +44,7 @@ use super::draw::{
     geometry_bounds_center, world_sort_point, BatchMaterial, BatchTexture, BatchTopology, FaceSide,
     MeshBatch, Shading,
 };
-use crate::map_units::MapUnitRenderer;
+use crate::map_units::{MapToken, MapUnitRenderer};
 use crate::pick::three::{Mat4, Quat, Vec3};
 use crate::units::overlay::stat_plate::{
     build_stat_plate, render_plate_background, render_power_digit, render_power_frame,
@@ -88,7 +89,7 @@ pub(super) fn overlay_texture(t: &OverlayTexture) -> BatchTexture {
     BatchTexture {
         width: t.width,
         height: t.height,
-        rgba: t.rgba.clone(),
+        rgba: t.rgba.clone().into(),
         srgb: t.srgb,
         flip_y: t.flip_y,
         mipmaps: t.min_filter == TextureFilter::LinearMipmapLinear && t.generate_mipmaps,
@@ -151,10 +152,8 @@ pub fn overlay_batches(
                 roughness: material.roughness.unwrap_or(1.0) as f32,
             };
             (shading, f32s(material.color), mesh.normals.clone())
-        } else if matches!(
-            material.emissive_map,
-            Some(TextureRef::OwnerEmblem(_) | TextureRef::UpgradeBadge(..))
-        ) {
+        } else if material.kind == MaterialKind::Standard {
+            // `makeFlatMaterial`: every part of the plate, the badge row.
             (Shading::EmissiveMap, f32s(emissive), mesh.normals.clone())
         } else {
             (Shading::Unlit, f32s(emissive), Vec::new())
@@ -186,6 +185,8 @@ pub fn overlay_batches(
                 polygon_offset: None,
             },
             render_order: n.render_order,
+            // Plate, badge row and stars are groups with `renderOrder` 0.
+            group_order: 0,
             sort_center,
             sort_point: Some(world_sort_point(&worlds[i].e, sort_center)),
         });
@@ -213,12 +214,18 @@ pub fn unit_plate_batches(units: &MapUnitRenderer) -> Vec<MeshBatch> {
     units
         .tokens()
         .filter(|t| t.visible())
-        .flat_map(|t| {
-            let tree = build_stat_plate(t.overlays.plate_owner.as_ref(), &t.overlays.plate_vitals);
-            let world = Mat4 {
-                e: t.model.local_matrix(crate::scene::ROOT).e,
-            };
-            overlay_batches(&tree, &world, &format!("plate:{}", t.id), &mut textures)
-        })
+        .flat_map(|t| token_plate_batches(t, &mut textures))
         .collect()
+}
+
+/// The stat plate of one token under its `matrixWorld`.
+pub(super) fn token_plate_batches(
+    t: &MapToken,
+    textures: &mut dyn FnMut(&TextureRef) -> Option<BatchTexture>,
+) -> Vec<MeshBatch> {
+    let tree = build_stat_plate(t.overlays.plate_owner.as_ref(), &t.overlays.plate_vitals);
+    let world = Mat4 {
+        e: t.model.local_matrix(crate::scene::ROOT).e,
+    };
+    overlay_batches(&tree, &world, &format!("plate:{}", t.id), textures)
 }

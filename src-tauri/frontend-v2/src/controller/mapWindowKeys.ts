@@ -11,8 +11,10 @@
  */
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
 import { isCityUnitPickOpen } from '../ui/cityUnitPick';
+import { isEscapeOverlayStackActive } from '../ui/escapeOverlayStack';
 import type { EngineCommand } from './bridgeTypes.ts';
 import { isTextInput } from './cameraFocus.ts';
+import { markReplayed } from './cameraKeys.ts';
 import { foundFirstCityAvailability } from './foundFirstCity.ts';
 import type { FirstCityState } from './foundFirstCity.ts';
 import type { Transport } from './transport.ts';
@@ -25,6 +27,8 @@ interface MapKey {
   key: string;
   code: string;
   repeat: boolean;
+  /** Escape under a battle: only for an overlay of this window, never for the map. */
+  overlayOnly?: boolean;
 }
 
 /** Keys the web listener handles before N; they matter where the layout puts another letter on the N key. */
@@ -54,8 +58,10 @@ export function attachGameKeys(actions: GameKeyActions): void {
 
 /** Call once per window. `canUse` = a game is on and the 3D map is the view in use. */
 export function listenMapKeys(transport: Pick<Transport, 'listen'>, canUse: () => boolean): void {
-  transport.listen<MapKey>(EVENT_MAP_KEY, ({ key, code, repeat }) => {
-    if (!canUse()) return;
+  transport.listen<MapKey>(EVENT_MAP_KEY, ({ key, code, repeat, overlayOnly }) => {
+    // The stack of the web closes its top overlay and stops the key (`escapeOverlayStack.ts:59-66`); with no overlay
+    // the listener of the game does nothing under a battle (`dismissPlayerUnitSelectionIfAny`, `main.ts:7138`).
+    if (!canUse() || (overlayOnly && !isEscapeOverlayStackActive())) return;
     const init = { key, code, repeat, cancelable: true };
     const choosing = isCityUnitPickOpen();
     if (key.startsWith('Arrow')) {
@@ -69,7 +75,7 @@ export function listenMapKeys(transport: Pick<Transport, 'listen'>, canUse: () =
     if (key === 'Enter' && !tile) return; // it belongs to no other control: the click on the map took the focus away
     // In the web the click on the map has taken the focus from a text field or a button.
     if (!tile && focused instanceof HTMLElement) focused.blur();
-    const free = (tile ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { ...init, bubbles: true }));
+    const free = (tile ?? document.body).dispatchEvent(markReplayed(new KeyboardEvent('keydown', { ...init, bubbles: true })));
     // The browser presses the focused button only for its own keys, not for a replayed event. Now, not on release as
     // for Space of its own: by then the keyboard may be in the other window.
     if (free && (key === ' ' || key === 'Enter')) tile?.click();

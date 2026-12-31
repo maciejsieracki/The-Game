@@ -19,6 +19,13 @@ export const EVENT_STATE_CHANGED = 'engine_state_changed' as const;
 /** Komendy Tauri ustawienia języka (`src-tauri/src/settings.rs`; R-CLAUDE-I18N-JEZYK-A-20261221). */
 export const TAURI_GET_LANGUAGE_SETTING = 'get_language_setting' as const;
 export const TAURI_SET_LANGUAGE_SETTING = 'set_language_setting' as const;
+// Save slots (`src-tauri/src/save_slots.rs`, R-CLAUDE-R3D-D3-SLOTY-ZAPISU-KOMENDY-20261224).
+export const TAURI_LIST_SAVES = 'list_saves' as const;
+export const TAURI_WRITE_SAVE = 'write_save' as const;
+export const TAURI_READ_SAVE = 'read_save' as const;
+export const TAURI_DELETE_SAVE = 'delete_save' as const;
+export const TAURI_ALLOCATE_SAVE_SLOT = 'allocate_save_slot' as const;
+export const TAURI_SET_LAST_PLAYED = 'set_last_played' as const;
 
 // ─── 1. Warianty istniejące w silniku ────────────────────────────────────────
 // R-RUSTPORT-P4-411-TS-TYPES-Q1 (#411): pełny `EngineCommand` (19 wariantów `bridge.rs`, w tym
@@ -151,11 +158,16 @@ export interface BridgeResponse<S = unknown> {
 /** `BridgeErrorCode` (bridge.rs:122-129). */
 export type BridgeErrorCode = 'invalid_request' | 'unsupported_version' | 'engine_rejected' | 'event_emission' | 'internal';
 
+/** D6-52: machine code of a `declare_war` refusal (web: peace / no contact). */
+export type BridgeRefusal = 'peace_locked' | 'no_contact' | 'already_at_war';
+
 export interface BridgeError {
   code: BridgeErrorCode;
   message: string;
   /** D-1I6-ERR: typowany błąd komendy bitwy (tylko `code = engine_rejected`); klucz pomijany poza nim. */
   siegeBattle?: SiegeBattleErrorDto;
+  /** A `declare_war` refusal with a machine code (only `code = engine_rejected`); the key is omitted otherwise. */
+  refusal?: BridgeRefusal;
 }
 
 /** Zdarzenie `BridgeEvent::StateChanged` (bridge.rs:100-110). */

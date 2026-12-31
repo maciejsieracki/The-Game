@@ -32,10 +32,14 @@ mod p6_8a_pending_improvements;
 mod p6_8g_hook;
 #[path = "../p6_adv_city_econ_pipeline.rs"]
 mod p6_adv_city_econ_pipeline;
+#[path = "../p6_badania_gracza.rs"]
+mod p6_badania_gracza;
 #[path = "../p6_city_towers.rs"]
 mod p6_city_towers;
 #[path = "../p6_cred_wojna_vectors_r2.rs"]
 mod p6_cred_wojna_vectors_r2;
+#[path = "../p6_d4_cluster_center_branches.rs"]
+mod p6_d4_cluster_center_branches;
 #[path = "../p6_d4_golden_maps.rs"]
 mod p6_d4_golden_maps;
 #[path = "../p6_m02_tables.rs"]

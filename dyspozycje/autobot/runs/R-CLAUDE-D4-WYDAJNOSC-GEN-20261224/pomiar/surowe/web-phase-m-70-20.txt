@@ -1,0 +1,15 @@
+wall_s=117.413
+user_s=112.78
+sys_s=0.42
+rand_calls=152569
+full=d35139a099faec4e
+phase prep cpu=0.008 wall=0.009
+phase terrain cpu=0.061 wall=0.064
+phase landSea cpu=0.569 wall=0.577
+phase relief cpu=0.541 wall=0.558
+phase coast cpu=0.094 wall=0.098
+phase riversMain cpu=78.742 wall=82.140
+phase riversFill cpu=32.181 wall=33.362
+phase forest cpu=0.026 wall=0.026
+phase deposits cpu=0.111 wall=0.115
+phase starts cpu=0.450 wall=0.463

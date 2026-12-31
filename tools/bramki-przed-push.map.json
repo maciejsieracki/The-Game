@@ -8,6 +8,18 @@
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/bramki-przed-push.test.mjs"]]
     },
+    "web-pins-testy": {
+      "opis": "Testy listy pinow weba (web-pins.sh na plytkim klonie) i straznika pinow CI (check-web-pins-ci.mjs, jego probe)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["bash", ".github/scripts/web-pins.test.sh"], ["node", "--test", "tools/check-web-pins-ci.test.mjs"]]
+    },
+    "web-compare-pin-testy": {
+      "opis": "Pin weba w build-web.sh (web_compare) musi byc jednym pinem z web-pins.tsv przypisanym do web-compare; krok pobrania pinu i brak nadpisania PIN w rust-renderer.yml (tools/web-compare-pin.test.mjs)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/web-compare-pin.test.mjs"]]
+    },
     "git-diff-check": {
       "opis": "Biale znaki i konflikty w zmianach wzgledem bazy (git diff --check)",
       "szybka": true,
@@ -15,10 +27,11 @@
       "polecenia": [["git", "diff", "--check", "{BAZA}"]]
     },
     "i18n-kod-en": {
-      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb warn; sprawdza zacommitowane linie do HEAD)",
+      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; linie wlasnych commitow do HEAD; przy scaleniu HEAD takze linie drugiej strony wzgledem wip; brak obiektu, historii albo strony wip = NIE SPRAWDZONO, nigdy czerwona)",
       "szybka": true,
       "katalog": ".",
-      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "warn", "--base", "{BAZA}"]]
+      "kodNieSprawdzono": 3,
+      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*", "--push", "--check-merged-side"]]
     },
     "i18n-kod-en-testy": {
       "opis": "Testy skryptu sprawdzajacego nowy kod po angielsku",
@@ -68,6 +81,14 @@
         ["node", "tools/cargo-lock-wersje.mjs"]
       ]
     },
+    "tauri-windows-check-straznik": {
+      "opis": "Kroki cargo check na Windows: --all-targets dla cech domyslnych i gpu3d, wejscie include_str! w paths (tauri-windows-check.yml, straznik)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [
+        ["node", "--test", "tools/tauri-windows-check.test.mjs"]
+      ]
+    },
     "rust-lint-coverage": {
       "opis": "Pokrycie fmt i clippy dla sledzonych Cargo.toml (rust-lint.yml, straznik)",
       "szybka": true,
@@ -77,6 +98,71 @@
         ["node", "tools/rust-lint-coverage.mjs"]
       ]
     },
+    "rust-testy-po-lint": {
+      "opis": "Kroki testow Rust po fmt/clippy: warunek success() || failure() i outcome instalacji Rust, zeby czerwony lint nie ukrywal wynikow testow (rust-renderer.yml, rust-engine.yml; straznik tools/rust-testy-po-lint.mjs)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [
+        ["node", "--test", "tools/rust-testy-po-lint.test.mjs"],
+        ["node", "tools/rust-testy-po-lint.mjs"]
+      ]
+    },
+    "web-compare-high-straznik": {
+      "opis": "Pokrycie kroku high web_compare (rust-renderer.yml): kazda scena SCENES z tests/gpu_web_compare.rs jest na jawnej liscie kroku high albo w high-exceptions.txt z powodem; straznik tools/check-web-compare-high.mjs czyta tylko pliki (bez GPU, przegladarki i cargo)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "tools/check-web-compare-high.mjs"]]
+    },
+    "web-compare-high-testy": {
+      "opis": "Testy straznika listy kroku high web_compare (tools/check-web-compare-high.test.mjs)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/check-web-compare-high.test.mjs"]]
+    },
+    "web-compare-podsumowanie-skrypt": {
+      "opis": "Podsumowanie web_compare na biezacym drzewie (tools/web-compare-podsumowanie.mjs, jak krok Step Summary w rust-renderer.yml): czyta tylko pliki; bez wynikow brak danych i ostrzezenia, kod wyjscia 0",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "tools/web-compare-podsumowanie.mjs"]]
+    },
+    "web-compare-podsumowanie-testy": {
+      "opis": "Testy podsumowania web_compare dla kroku Step Summary (tools/web-compare-podsumowanie.test.mjs): kompletny zielony zestaw, scena czerwona, brak sceny i katalogu, uszkodzony JSON, scena bez ROI, limit 1 MiB",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/web-compare-podsumowanie.test.mjs"]]
+    },
+    "web-compare-lokalnie-testy": {
+      "opis": "Testy lokalnego web_compare (tools/web-compare-lokalnie.test.mjs): klasyfikacja przebiegu (zielona, czerwona, nie sprawdzono przy braku adaptera GPU, przegladarki albo klatki referencyjnej), preflight, wersja Chromium wzgledem pinu, bledy uzycia",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/web-compare-lokalnie.test.mjs"]]
+    },
+    "web-compare-lokalnie": {
+      "opis": "Lokalny web_compare wybranych scen (domyslnie terrain i cities, medium i high; tools/web-compare-lokalnie.mjs wola run.sh tak jak CI). Zmiana zestawu: WEB_COMPARE_SCENES=\"terrain cities\" (\"all\" = wszystkie sceny run.sh) i WEB_COMPARE_JAKOSCI=\"medium high\" (wskazowka tez w wyjsciu i w --plan). Brak Chromium, Mesa lavapipe, libEGL (high), adaptera GPU albo pinu daje NIE SPRAWDZONO z poleceniem, nigdy zielone. Chromium lokalny moze byc inny niz pin CI: wynik orientacyjny, nie zastepuje CI. Dlugi (kompilacja renderera z cecha gpu, ok. 45 s zimno): tylko z --pelne",
+      "szybka": false,
+      "katalog": ".",
+      "cargo": true,
+      "narzedzia": ["cargo", "npm"],
+      "podpowiedziNarzedzi": {"cargo": "zainstaluj Rust przez rustup (https://rustup.rs)", "npm": "sudo apt-get install -y npm"},
+      "wymagaObiektowGit": ["07d2fbd72f758705f8e1d59cc4968027ffbafe75"],
+      "kodNieSprawdzono": 3,
+      "polecenia": [["node", "tools/web-compare-lokalnie.mjs"]]
+    },
+    "gpu3d-filtr-testy": {
+      "opis": "Testy lokalnej bramki gpu3d (tools/gpu3d-filtr.test.mjs): regula wyboru modulow, argumenty cargo, klasyfikacja wyniku (zielona, czerwona, NIE SPRAWDZONO), wiazanie z mapa",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/gpu3d-filtr.test.mjs"]]
+    },
+    "gpu3d-lokalnie": {
+      "opis": "Testy gpu3d lokalnie (tools/gpu3d-filtr.mjs): cargo test --features gpu3d, szeregowo, REQUIRE_GPU=1 (jak tauri-gpu3d.yml); wybiera filtr modulu zmienionego pliku, a dla wspolnego modulu albo wejscia spoza modulu caly zestaw. Brak adaptera (Mesa lavapipe), SKIPPED albo 0 uruchomionych testow = NIE SPRAWDZONO (kod 3), nigdy zielone. Dlugi (kompilacja z cecha gpu3d, zimno kilka minut; caly zestaw ok. 20 min): tylko z --pelne. Nota o zakresie: regula wyboru (naglowek tools/gpu3d-filtr.mjs, pkt 5) daje w tym repo caly zestaw dla 26 z 29 modulow gpu3d, bo modul uzywany przez inne moduly zawsze idzie w caly zestaw; zawezenie wymaga domkniecia zaleznosci przez cechy i inferencje typow, wiec nie jest zrobione; ryzyko resztkowe opisane w naglowku skryptu. Cel cargo: CARGO_TARGET_DIR ustawiony przez bramke (albo --cel-cargo <katalog> przy bramki-przed-push.mjs); bez niego katalog tymczasowy w /tmp",
+      "szybka": false,
+      "katalog": ".",
+      "cargo": true,
+      "narzedzia": ["cargo", "node"],
+      "kodNieSprawdzono": 3,
+      "polecenia": [["node", "tools/gpu3d-filtr.mjs", "--baza", "{BAZA}"]]
+    },
     "bridge-contract-engine": {
       "opis": "Test kontraktu mostu: rust-port/engine/tests/bridge_contract.rs (include_str! na src-tauri/src/lib.rs)",
       "szybka": true,
@@ -84,13 +170,63 @@
       "cargo": true,
       "polecenia": [["cargo", "test", "--locked", "--test", "bridge_contract"]]
     },
-    "frontend-v2-typecheck": {
-      "opis": "Typecheck frontendu v2 (wymaga node_modules: npm ci w src-tauri/frontend-v2)",
+    "bridge-contract-listy-komend": {
+      "opis": "Szybka lista komend mostu: EXPECTED_TAURI_HANDLERS w tests/bridge_contract.cjs vs generate_handler! w src-tauri/src/lib.rs i asercja handlers w rust-port/engine/tests/bridge_contract.rs; konczy sie przed cargo, probe powloki NIE uruchomiony (wypisuje to jawnie); pelny przebieg to bridge-contract-cjs",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "tests/bridge_contract.cjs", "--handlers-only"]]
+    },
+    "frontend-v2-szybkie": {
+      "opis": "Lokalnie to, co frontend-v2.yml robi bez przegladarki, w kolejnosci z dispatchu (typecheck pierwszy, ok. 3 s; CI ma inna kolejnosc: check, harness:i18n, typecheck:harness, mutacje, typecheck; wynik i zestaw polecen ten sam): typecheck, typecheck:harness, check, harness:i18n i mutacje harness:i18n (dowod czerwieni). Pomiar 3 x: ok. 113 s real w sumie polecen (mutacje ok. 90 s); w biegu bramki 99-102 s. Wymaga node_modules i obiektow pinow weba",
       "szybka": true,
       "katalog": "src-tauri/frontend-v2",
       "narzedzia": ["npm"],
       "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
-      "polecenia": [["npm", "run", "typecheck"]]
+      "wymagaObiektowGit": ["86d510c667268880414d693532ca012c9310589e", "9b019a7d89090c7491a4c2ad75278a7a60d42a90", "dde5e90348c6d85d5530888bac4f68c939689c6c", "edb8fb56115e9dec0a58614dfb23ca6173d60c9a", "07d2fbd72f758705f8e1d59cc4968027ffbafe75"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujace piny: git fetch --no-tags --depth=1 origin <sha>, lista: .github/scripts/web-pins.tsv",
+      "polecenia": [
+        ["npm", "run", "typecheck"],
+        ["npm", "run", "typecheck:harness"],
+        ["npm", "run", "check"],
+        ["npm", "run", "harness:i18n"],
+        ["npm", "run", "harness:i18n:mutate"]
+      ]
+    },
+    "frontend-v2-newgame-rust-path": {
+      "opis": "Harness Start Rust kreatora nowej gry (jsdom, bez przegladarki), ten sam krok co frontend-v2.yml: gra/src i gra/data z pinu edb8fb56 przez git archive (tylko odczyt obiektow Git) do katalogu tymczasowego, potem harness z --pin-dir. Pomiar: git archive ok. 0,4 s (65 MB), harness ok. 1,5 s; szybka, bo nie uruchamia niczego w gra/ (bez build i dev).",
+      "szybka": true,
+      "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["npm", "git"],
+      "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
+      "wymagaObiektowGit": ["edb8fb56115e9dec0a58614dfb23ca6173d60c9a"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin edb8fb56115e9dec0a58614dfb23ca6173d60c9a",
+      "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; npm run harness:newgame-rust-path -- --pin-dir \"$pin_dir\""]]
+    },
+    "frontend-v2-testy-node": {
+      "opis": "Wszystkie testy node frontendu v2 (*.test.mjs w src/ i tools/), ta sama lista plikow co krok CI w frontend-v2.yml, z jedna roznica: lokalna lista pomija tools/check-frontend-ci-paths.test.mjs (ta jest w frontend-ci-sciezki-testy); krok CI jej nie wyklucza. Pomiar 3 x: ok. 128 s real, 218-231 s CPU; dluga, uruchamiana tylko z --pelne. Od D5-98 te same testy biegna z sonda odczytow (NODE_OPTIONS=--import, jak krok CI), a potem check-frontend-ci-paths.mjs --dynamic; jedno uruchomienie testow, pusty log = czerwono. Sonda pinow (WEB_PINS_PROBE, drugi wpis NODE_OPTIONS w kroku CI) jest poza ta bramka",
+      "szybka": false,
+      "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["node"],
+      "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
+      "wymagaObiektowGit": ["86d510c667268880414d693532ca012c9310589e", "9b019a7d89090c7491a4c2ad75278a7a60d42a90", "dde5e90348c6d85d5530888bac4f68c939689c6c", "edb8fb56115e9dec0a58614dfb23ca6173d60c9a", "07d2fbd72f758705f8e1d59cc4968027ffbafe75"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujace piny: git fetch --no-tags --depth=1 origin <sha>",
+      "polecenia": [["bash", "-c", "set -uo pipefail; files=$(find src tools -name '*.test.mjs' | sort | grep -v '^tools/check-frontend-ci-paths[.]test[.]mjs$' || true); if [ -z \"$files\" ]; then echo 'brak plikow *.test.mjs w src/ i tools/' >&2; exit 1; fi; mapfile -t f <<< \"$files\"; echo \"Testy: ${#f[@]} plikow\"; log=$(mktemp); trap 'rm -f \"$log\"' EXIT; test_rc=0; NODE_OPTIONS=\"--import=\\\"$(pwd)/tools/check-frontend-ci-paths.probe.mjs\\\"\" CI_PATHS_PROBE_LOG=\"$log\" node --test \"${f[@]}\" || test_rc=$?; echo \"Sonda odczytow: $(wc -l < \"$log\") wpisow\"; guard_rc=0; node tools/check-frontend-ci-paths.mjs --dynamic \"$log\" || guard_rc=$?; if [ \"$test_rc\" -ne 0 ]; then exit \"$test_rc\"; fi; exit \"$guard_rc\""]]
+    },
+    "frontend-ci-sciezki-testy": {
+      "opis": "Strażnik paths frontend-v2.yml: zgodność paths push i pull_request, testy strażnika i jego probe (bez npm ci)",
+      "szybka": true,
+      "katalog": "src-tauri/frontend-v2",
+      "polecenia": [["node", "--test", "tools/check-frontend-ci-paths.test.mjs"]]
+    },
+    "testdata-gen-testy": {
+      "opis": "Generatory danych testow gpu3d (testdata-gen.test.mjs): rejestr plikow katalogu i bajt w bajt wyjscie kazdego gen-*.cjs bez zewnetrznych zaleznosci; generatory z three i Chromium tylko z CIV_TESTDATA_EXTERNAL=1 (krok CI po instalacji Playwright, tam three@0.169.0)",
+      "szybka": true,
+      "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["node"],
+      "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
+      "wymagaObiektowGit": ["07d2fbd72f758705f8e1d59cc4968027ffbafe75"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin 07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+      "polecenia": [["node", "--test", "tools/testdata-gen.test.mjs"]]
     },
     "bridge-contract-cjs": {
       "opis": "Kontrakt mostu w JS: tests/bridge_contract.cjs (kompiluje probe powloki Tauri, ok. 20 min)",
@@ -119,6 +255,20 @@
         ["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"],
         ["cargo", "test", "--locked", "--test", "suite_slow", "--test", "p6_d4_relief_seeds", "--no-fail-fast"]
       ]
+    },
+    "view-model-testy": {
+      "opis": "Testy view-modelu: cargo test --locked --all-targets --no-fail-fast (rust-lint.yml, job view-model-tests; pomiar 10,7 s real na zimnym targecie, 160 testow)",
+      "szybka": true,
+      "katalog": "rust-port/view-model",
+      "cargo": true,
+      "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
+    },
+    "client-testy": {
+      "opis": "Testy klienta (w tym bridge.rs przez #[path] w szesciu binarkach): cargo test --locked --all-targets --no-fail-fast (rust-lint.yml, job client-tests; dlugie: pomiar 11 min 20 s real, 293 testy)",
+      "szybka": false,
+      "katalog": "rust-port/client",
+      "cargo": true,
+      "polecenia": [["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]]
     },
     "view-model-clippy": {
       "opis": "fmt i clippy -D warnings view-model (rust-lint.yml)",
@@ -179,7 +329,7 @@
       ]
     },
     "renderer-testy": {
-      "opis": "Testy renderera (rust-renderer.yml; dlugie)",
+      "opis": "Testy renderera bez cechy gpu (lokalnie; dlugie). W CI osobnego kroku CPU nie ma od R-CLAUDE-D5-CI-RENDERER-TESTY-DWA-RAZY-20261230: te testy biegna w kroku Tests (feature gpu) w rust-renderer.yml, job linux (--all-targets --features gpu)",
       "szybka": false,
       "katalog": "rust-port/renderer",
       "cargo": true,
@@ -242,9 +392,34 @@
       "bramki": ["cargo-lock-wersje"]
     },
     {
+      "opis": "straznik krokow cargo check na Windows (tauri-windows-check.yml)",
+      "wzorce": [".github/workflows/tauri-windows-check.yml", "tools/tauri-windows-check*.mjs"],
+      "bramki": ["tauri-windows-check-straznik"]
+    },
+    {
       "opis": "straznik pokrycia fmt/clippy (rust-lint.yml)",
       "wzorce": ["**/Cargo.toml", "tools/rust-lint-coverage*.mjs", ".github/workflows/**"],
       "bramki": ["rust-lint-coverage"]
+    },
+    {
+      "opis": "kroki testow po czerwonym lincie (rust-renderer.yml, rust-engine.yml, straznik tools/rust-testy-po-lint*.mjs)",
+      "wzorce": ["tools/rust-testy-po-lint*.mjs", ".github/workflows/**"],
+      "bramki": ["rust-testy-po-lint"]
+    },
+    {
+      "opis": "lista kroku high web_compare (rust-renderer.yml; plik wyjatkow obok run.sh; straznik tools/check-web-compare-high*.mjs)",
+      "wzorce": ["rust-port/renderer/tests/gpu_web_compare.rs", "rust-port/renderer/tools/web_compare/run.sh", "rust-port/renderer/tools/web_compare/high-exceptions.txt", ".github/workflows/rust-renderer.yml", "tools/check-web-compare-high*.mjs"],
+      "bramki": ["web-compare-high-straznik", "web-compare-high-testy"]
+    },
+    {
+      "opis": "podsumowanie web_compare (krok Step Summary w rust-renderer.yml; skrypt tools/web-compare-podsumowanie.mjs czyta SCENES i liste kroku high)",
+      "wzorce": ["rust-port/renderer/tests/gpu_web_compare.rs", ".github/workflows/rust-renderer.yml", "tools/web-compare-podsumowanie*.mjs", "tools/check-web-compare-high*.mjs"],
+      "bramki": ["web-compare-podsumowanie-testy", "web-compare-podsumowanie-skrypt"]
+    },
+    {
+      "opis": "web_compare lokalnie: skrypt tools/web-compare-lokalnie.mjs i jego testy, pliki katalogu web_compare (bez podkatalogow), test gpu_web_compare.rs i krok web_compare w rust-renderer.yml",
+      "wzorce": ["tools/web-compare-lokalnie*.mjs", "rust-port/renderer/tools/web_compare/*", "rust-port/renderer/tests/gpu_web_compare.rs", ".github/workflows/rust-renderer.yml"],
+      "bramki": ["web-compare-lokalnie-testy", "web-compare-lokalnie"]
     },
     {
       "opis": "kontrakt mostu: src-tauri/src/lib.rs jest czytany przez bridge_contract.rs (include_str!)",
@@ -252,9 +427,14 @@
       "bramki": ["bridge-contract-engine"]
     },
     {
+      "opis": "lista komend mostu: szybka zgodnosc EXPECTED_TAURI_HANDLERS z generate_handler! i z bridge_contract.rs (rozjazd listy czerwieni przed pushem, bez kompilacji probe)",
+      "wzorce": ["src-tauri/src/lib.rs", "tests/bridge_contract.cjs", "rust-port/engine/tests/bridge_contract.rs"],
+      "bramki": ["bridge-contract-listy-komend"]
+    },
+    {
       "opis": "frontend v2 (bridge-contract.yml, frontend-v2.yml)",
       "wzorce": ["src-tauri/frontend-v2/**"],
-      "bramki": ["frontend-v2-typecheck"]
+      "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node"]
     },
     {
       "opis": "kontrakt mostu w JS (bridge-contract.yml)",
@@ -275,15 +455,44 @@
       "bramki": ["bridge-contract-cjs"]
     },
     {
-      "opis": "frontend-v2.yml: dane testow i ui-params czytane przez harness i typecheck frontendu v2",
+      "opis": "frontend-v2.yml: kazda sciezka z paths workflow (src-tauri/frontend-v2 oraz pliki spoza niego czytane przez kroki node: gra/data, gpu3d, locales, rust-port/engine/data, dyspozycje, .github/workflows) oraz sam workflow; bramka strazaca paths to frontend-ci-sciezki-testy",
       "wzorce": [
-        "src-tauri/src/gpu3d/testdata/ui-focus.json",
-        "src-tauri/src/gpu3d/testdata/main-keys.json",
-        "src-tauri/src/gpu3d/testdata/map3d-input.json",
-        "rust-port/engine/data/ui-params.json",
-        "rust-port/engine/data/terrain-improvements.json"
+        "src-tauri/frontend-v2/**",
+        "gra/**",
+        "src-tauri/src/gpu3d/**",
+        "src-tauri/src/lib.rs",
+        "locales/**",
+        "rust-port/engine/data/**",
+        "rust-port/view-model/src/diplo_list.rs",
+        "rust-port/view-model/src/turn_events.rs",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json",
+        ".github/workflows/**",
+        ".github/scripts/apt-install.sh",
+        ".github/scripts/playwright-deps.sh",
+        ".github/scripts/web-pins.sh",
+        ".github/scripts/web-pins.tsv",
+        ".github/scripts/web-pins.test.sh",
+        "tools/check-web-pins-ci.mjs",
+        "tools/check-web-pins-ci.probe.mjs",
+        "tools/check-web-pins-ci.test.mjs"
       ],
-      "bramki": ["frontend-v2-typecheck"]
+      "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy"]
+    },
+    {
+      "opis": "strażnik paths frontend-v2.yml (check-frontend-ci-paths, jego probe i testy w src-tauri/frontend-v2/tools)",
+      "wzorce": ["src-tauri/frontend-v2/tools/check-frontend-ci-paths*"],
+      "bramki": ["frontend-ci-sciezki-testy"]
+    },
+    {
+      "opis": "generatory danych testow gpu3d i ich wejscia (testdata-gen.test.mjs; frontend-v2.yml, krok generatorow)",
+      "wzorce": ["src-tauri/src/gpu3d/testdata/**", "src-tauri/frontend-v2/tools/testdata-gen*", "src-tauri/frontend-v2/public/map3d/**", "src-tauri/frontend-v2/src/controller/cameraKeys.ts"],
+      "bramki": ["testdata-gen-testy"]
     },
     {
       "opis": "rust-engine.yml: zmiana i18n uruchamia job silnika (testy i clippy) obok joba civ-i18n",
@@ -293,12 +502,32 @@
     {
       "opis": "locales/ jest wbudowane w i18n i w frontend (locales/** w workflow)",
       "wzorce": ["locales/**"],
-      "bramki": ["i18n-testy", "frontend-v2-typecheck"]
+      "bramki": ["i18n-testy", "frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node"]
     },
     {
       "opis": "testy skryptu bramek i jego mapy",
-      "wzorce": ["tools/bramki-przed-push*"],
+      "wzorce": ["tools/bramki-przed-push*", ".github/scripts/web-pins.tsv"],
       "bramki": ["bramki-testy"]
+    },
+    {
+      "opis": "lista pinow weba CI i straznik pinow (web-pins.tsv, web-pins.sh, check-web-pins-ci)",
+      "wzorce": [".github/scripts/web-pins*", "tools/check-web-pins-ci*"],
+      "bramki": ["web-pins-testy"]
+    },
+    {
+      "opis": "pin weba builda web_compare (build-web.sh) i lista pinow (web-pins.tsv): jeden pin, przypisany do web-compare; pobranie pinu w rust-renderer.yml (straznik tools/web-compare-pin*.mjs)",
+      "wzorce": ["rust-port/renderer/tools/web_compare/build-web.sh", ".github/scripts/web-pins.tsv", ".github/workflows/rust-renderer.yml", "tools/web-compare-pin*.mjs"],
+      "bramki": ["web-compare-pin-testy"]
+    },
+    {
+      "opis": "testy gpu3d lokalnie (tauri-gpu3d.yml): zmiana src-tauri, locales, sciezek workflow albo skryptu czasu wybiera bramke gpu3d-lokalnie; zmiana path-deps src-tauri (rust-port/*) idzie przez graf crate (wpis crate src-tauri). Workflow sam nie ma lokalnych bramek, zob. workflowy",
+      "wzorce": ["src-tauri/**", "locales/**", ".github/workflows/tauri-gpu3d.yml", ".github/scripts/apt-install.sh", "tools/gpu3d-czasy.mjs"],
+      "bramki": ["gpu3d-lokalnie"]
+    },
+    {
+      "opis": "regula wyboru testow gpu3d i ich testy (tools/gpu3d-filtr*.mjs)",
+      "wzorce": ["tools/gpu3d-filtr*.mjs"],
+      "bramki": ["gpu3d-filtr-testy"]
     }
   ],
   "pozaCrate": ["src-tauri/frontend-v2/**"],
@@ -307,10 +536,10 @@
       "bramki": ["bridge-contract-engine", "engine-clippy", "engine-testy"]
     },
     "rust-port/view-model": {
-      "bramki": ["view-model-clippy"]
+      "bramki": ["view-model-clippy", "view-model-testy"]
     },
     "rust-port/client": {
-      "bramki": ["client-clippy"]
+      "bramki": ["client-clippy", "client-testy"]
     },
     "rust-port/i18n": {
       "bramki": ["i18n-clippy", "i18n-testy"]
@@ -326,7 +555,7 @@
       "powod": "Spike poza workflow z zakresu galezi; brak bramki lokalnej."
     },
     "src-tauri": {
-      "bramki": ["src-tauri-clippy"]
+      "bramki": ["src-tauri-clippy", "gpu3d-lokalnie"]
     }
   },
   "workflowy": {
@@ -347,27 +576,28 @@
       "lokalne": ["i18n-kod-en", "i18n-kod-en-testy", "bramki-testy"],
       "rozbieznosci": [
         {
-          "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode warn",
-          "powod": "CI podaje baze PR/push, fallback, domyslna galaz i kandydatow galezi (zmienne GitHub); lokalnie ta sama bramka z --base <merge-base>."
+          "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode error",
+          "powod": "Flagi trybu, bazy zerowej, fallbacku (origin/main) i kandydatow galezi wip sa takie same jak w CI dla nowej galezi (test B7); baza zerowa wybiera fallback albo kandydata z najmniejsza liczba commitow od merge-base do HEAD, tak jak CI. Flaga --own-branch lokalnie nie jest podawana i nie jest brana z biezacej galezi (CI podaje ja z GitHub, OWN_BRANCH). Kandydat o nazwie wip lezacy na HEAD jest lokalnie baza zerowa (0 commitow do HEAD, nota 'no own lines', 0 linii), a nie jest pomijany, wiec wynik na tipie wip z HEAD na galezi o tej nazwie nie liczy calej historii od main (test 'H3 local branch named like the wip branch'). CI z --own-branch przy pushu wlasnej galezi nadal pomija kandydata na HEAD i liczy jej commity od main (test 'H3 push of the wip branch itself'). Roznica: CI przy pushu sprawdza tylko nowe commity (od poprzedniego tipu), a przy PR zakres od bazy PR; lokalnie sledzony ref wlasnej galezi (jej poprzedni tip, gdy pasuje do kandydata rust-port-wip/civ3-*) jest kandydatem bazy zerowej i jest wykluczany z liczenia, wiec liczone sa tylko nowe commity, jak w CI; dla galezi bez takiego refu liczone sa wszystkie jej wlasne commity, takze juz wypchniete, i lokalny wynik moze wiec czerwienic za stare linie, ktorych kolejny push w CI nie sprawdzi. Druga roznica to flaga: lokalna bramka podaje --check-merged-side (przy scaleniu HEAD sprawdza takze linie drugiej strony wzgledem wip, a strona nieustalona = NIE SPRAWDZONO); CI jej nie podaje, bo linie drugiej strony sprawdzil juz push tej galezi, a bez flagi wynik dla scalen jest jak na bazie 0e5c01ce7 (test B7). Wyjatek od kryterium L4 (przyjety decyzja techniczna dzialu D5, 2026-12-25): zwykly HEAD (nie scalenie) z galezia o nazwie kandydata daje inny wynik niz baza 0e5c01ce7 tylko wtedy, gdy wypchniety tip tej galezi jest baza zerowa; baza 0e5c01ce7 pomijala ten kandydat i liczyla ponownie juz wypchnieta linie (scenariusz N1: tools/w.mjs:1, rc 1 na bazie, rc 0 teraz; test N1). Bez wykluczenia tipu wlasnej galezi zwykly HEAD liczy ponownie linie legacy.mjs:2 (test regresji 'zero base is the default branch')."
         }
       ]
     },
     "frontend-v2.yml": {
-      "lokalne": ["frontend-v2-typecheck"],
+      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "testdata-gen-testy", "apt-install-test", "web-pins-testy"],
       "rozbieznosci": [
+        {"wzorzec": "node tools/check-web-pins-ci.mjs --job frontend-v2", "powod": "Straznik pinow weba: czyta log probe'a git z krokow node (CI_WEB_PINS_PROBE_LOG, tools/check-web-pins-ci.probe.mjs); log powstaje tylko w CI, lokalnie tej kontroli nie ma. Lista i straznik sa sprawdzane lokalnie przez bramke web-pins-testy."},
         {
           "wzorzec": "node --test \"${files[@]}\"",
-          "powod": "Testy *.test.mjs frontendu v2 w src/ i tools/ uruchamia tylko CI (wymagaja npm ci); lokalnie jest typecheck (frontend-v2-typecheck)."
+          "powod": "Ta sama lista plikow (find src tools, *.test.mjs) jest w bramce frontend-v2-testy-node, bez tools/check-frontend-ci-paths.test.mjs (ten plik ma frontend-ci-sciezki-testy, zeby nie biegl dwa razy). Argv bramki to bash -c, wiec tekst polecenia rozni sie od kroku CI. Bramka dluga: NIE URUCHOMIONO bez --pelne."
+        },
+        {
+          "wzorzec": "node tools/check-frontend-ci-paths.mjs --dynamic",
+          "powod": "Kontrola odczytow z logu probe'a wszystkich krokow node (CI_PATHS_PROBE_LOG): log powstaje tylko w CI; lokalnie tej kontroli nie ma (bramka frontend-ci-sciezki-testy sprawdza zgodnosc push/pull_request i testy strażnika)."
         }
       ],
-      "tylkoCI": "Harness mapa-duza i newgame wymaga Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH) oraz npm ci; lokalnie nie ma gwarancji srodowiska.",
-      "wyjatki": {
-        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; harness i typecheck uruchamia CI.",
-        "sciezki": [".github/workflows/frontend-v2.yml"]
-      }
+      "tylkoCI": "Harness mapa-duza i harness:newgame wymagaja Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH, instalacja w CI); lokalnie nie ma gwarancji srodowiska. Harness Start Rust kreatora (harness:newgame-rust-path) jest lokalna bramka frontend-v2-newgame-rust-path."
     },
     "rust-engine.yml": {
-      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy"],
+      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy", "rust-testy-po-lint"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --test parity_suite",
@@ -392,26 +622,34 @@
       ],
       "tylkoCI": "Job Windows (parity natywna) wymaga runnera Windows.",
       "wyjatki": {
-        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; joby silnika i i18n uruchamia CI.",
-        "sciezki": [".github/workflows/rust-engine.yml"]
+        "powod": "Lista pinow weba i skrypt web-pins.sh: rust-engine tylko pobiera pin przez skrypt; testy skryptu i straznik pinow uruchamia job frontend-v2 (ten sam zestaw sciezek), lokalnie bramka web-pins-testy.",
+        "sciezki": [".github/scripts/web-pins.sh", ".github/scripts/web-pins.tsv"]
       }
     },
     "rust-lint.yml": {
-      "lokalne": ["view-model-clippy", "client-clippy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
+      "lokalne": ["view-model-clippy", "view-model-testy", "client-clippy", "client-testy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
     },
     "rust-renderer.yml": {
-      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test"],
+      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test", "rust-testy-po-lint", "web-compare-high-straznik", "web-compare-podsumowanie-testy", "web-compare-podsumowanie-skrypt", "web-compare-pin-testy", "web-pins-testy"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --all-targets --features gpu",
-          "powod": "Testy gpu na Mesa lavapipe, szeregowo, z guardem SKIPPED w CI (job linux i msrv na Rust 1.88); lokalnie brak gwarancji adaptera, SKIPPED przeszedlby jako zielone. Robi CI."
+          "powod": "Testy gpu na Mesa lavapipe, szeregowo, z guardem SKIPPED w CI (job linux na Rust 1.100.1; job msrv na 1.88 tylko kompiluje cele testowe, bez uruchamiania, R-CLAUDE-D5-CI-MSRV-RENDERER-NO-RUN-20261230); lokalnie brak gwarancji adaptera, SKIPPED przeszedlby jako zielone. Robi CI."
+        },
+        {
+          "wzorzec": "web-compare-podsumowanie.mjs --baseline",
+          "powod": "The Step Summary step of CI passes the trend baseline directory (artifact of the last green wip run; without one the summary says 'No baseline' with the reason). The local gate web-compare-podsumowanie-skrypt runs the script without a baseline; the trend is covered by the samples of web-compare-podsumowanie-testy."
         }
       ],
-      "tylkoCI": "Krok web_compare (tools/web_compare/build-web.sh, check-reference.sh) wymaga zbudowanej strony web."
+      "tylkoCI": "Pelny zestaw web_compare (wszystkie sceny, high wg listy, check-reference.sh; tools/web_compare/build-web.sh) robi CI. Lokalnie tylko wybrane sceny: bramka web-compare-lokalnie (--pelne, tools/web-compare-lokalnie.mjs)."
+    },
+    "tools-testy.yml": {
+      "lokalne": [],
+      "tylkoCI": "Runs every tools/**/*.test.mjs file (pattern search, one node process per file, zero-test and skipped counts checked). Local runs: node --test <file> for each file; the gates of the single files stay in their entries above."
     },
     "tauri-gpu3d.yml": {
       "lokalne": [],
-      "tylkoCI": "Testy gpu3d i e2e Tauri wymagaja GPU i uruchomienia powloki; robi to CI."
+      "tylkoCI": "Pelny zestaw testow gpu3d na Mesa lavapipe (REQUIRE_GPU=1, szeregowo) i pomiar czasu w CI robi CI. Lokalnie testy gpu3d dla zmienionych modulow uruchamia bramka gpu3d-lokalnie (regula w regulach mapy, tylko z --pelne); bez adaptera daje NIE SPRAWDZONO."
     },
     "tauri-windows.yml": {
       "lokalne": [],
@@ -425,7 +663,7 @@
           "powod": "cargo check na toolchainie 1.88 (tylko CI): lokalnie zwykle nie ma tej wersji Rust (patrz tylkoCI i wyjatki)."
         }
       ],
-      "tylkoCI": "cargo check --locked na Rust 1.88 dla wszystkich crate'ow; wymaga osobnego toolchaina, robi CI.",
+      "tylkoCI": "cargo check --locked --all-targets na Rust 1.88 dla wszystkich crate'ow (biblioteka i wszystkie cele testow silnika); wymaga osobnego toolchaina, robi CI.",
       "wyjatki": {
         "powod": "Kod i dane kompilowane na Rust 1.88 tylko w CI; lokalnie brak bramki na tej wersji.",
         "sciezki": [
@@ -440,7 +678,7 @@
       }
     },
     "tauri-windows-check.yml": {
-      "lokalne": ["cargo-lock-wersje"],
+      "lokalne": ["cargo-lock-wersje", "tauri-windows-check-straznik"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo check --locked",
@@ -451,11 +689,11 @@
       "wyjatki": {
         "powod": "Kod i dane kompilowane tylko przez cargo check na Windows (CI); lokalnie brak bramki, sprawdza to CI.",
         "sciezki": [
-          ".github/workflows/tauri-windows-check.yml",
           "src-tauri/src/**",
           "src-tauri/build.rs",
           "src-tauri/tauri.conf.json",
           "src-tauri/capabilities/**",
+          "src-tauri/frontend-v2/public/map3d/input.js",
           "rust-port/client/src/**",
           "rust-port/engine/src/**",
           "rust-port/engine/data/**",

@@ -48,6 +48,8 @@ mod p6_7b_nfd;
 mod p6_8d_gold_deficit;
 #[path = "../p6_adv_city_econ_heal.rs"]
 mod p6_adv_city_econ_heal;
+#[path = "../p6_d4_gen_progress.rs"]
+mod p6_d4_gen_progress;
 #[path = "../p6_dyplo_multiwar2_eraign.rs"]
 mod p6_dyplo_multiwar2_eraign;
 #[path = "../p6_js_max0.rs"]

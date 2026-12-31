@@ -94,6 +94,8 @@ mod p6_siege_transfer_effects;
 mod p6_siege_wonder_wrappers;
 #[path = "../p6_wire_war_declare_peace.rs"]
 mod p6_wire_war_declare_peace;
+#[path = "../p6_wojna_gracza.rs"]
+mod p6_wojna_gracza;
 #[path = "../p6_zapis_migracje_stack_vectors.rs"]
 mod p6_zapis_migracje_stack_vectors;
 #[path = "../playable_mapgen_d1b.rs"]

@@ -14,6 +14,8 @@ mod barbarians;
 mod data_civilizations;
 #[path = "../data_economy_society.rs"]
 mod data_economy_society;
+#[path = "../diplo_list_kontakty_nowa_gra.rs"]
+mod diplo_list_kontakty_nowa_gra;
 #[path = "../p4_1i1b_battle_instant.rs"]
 mod p4_1i1b_battle_instant;
 #[path = "../p4_1i2_frame.rs"]
@@ -36,6 +38,8 @@ mod p6_8i_relief;
 mod p6_brake_inputs;
 #[path = "../p6_cred_wojna.rs"]
 mod p6_cred_wojna;
+#[path = "../p6_d4_rival_distance.rs"]
+mod p6_d4_rival_distance;
 #[path = "../p6_dyplo_multiwar2_peace_helpers.rs"]
 mod p6_dyplo_multiwar2_peace_helpers;
 #[path = "../p6_k5_auto_vectors.rs"]

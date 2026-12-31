@@ -25,7 +25,9 @@ use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
 use serde::Deserialize;
 
-use super::scene::SessionScene;
+use super::map_ui::MapUi;
+use super::minimap_view::{compute_viewport, MinimapView};
+use super::siege_lead::BattleKey;
 
 /// Former app event of the input (KAMERA-C); now only the name used in
 /// payload error messages (input goes through the command `gpu3d_input`).
@@ -47,6 +49,16 @@ pub enum WindowInput {
     /// [`super::map_click`]). The camera gets the [`Self::MouseUp`] that
     /// follows it ([`Self::expand`]).
     MouseRelease { button: i32, x: f64, y: f64 },
+    /// Button pressed while another one is held. The page gives one
+    /// `pointerdown` for the first button and one `pointerup` for the last, but
+    /// `mousedown` and `mouseup` for each. The map of the web listens to the
+    /// mouse events (`camera.ts:226-228`), a battle to the pointer events
+    /// (`battleScene.ts:3527-3529`): this and [`Self::ButtonUp`] are for the
+    /// map only.
+    ButtonDown { button: i32, x: f64, y: f64 },
+    /// Button released while another one stays held. Like any `mouseup` it ends
+    /// a drag of the map, also under a battle ([`Self::ends_map_drag`]).
+    ButtonUp { button: i32, x: f64, y: f64 },
     /// Wheel turned. As in the web the map uses only the sign of `delta_y`, a
     /// battle its value.
     #[serde(rename_all = "camelCase")]
@@ -92,6 +104,8 @@ pub enum WindowInput {
     /// The city panel closes: jump back to the remembered camera and forget
     /// it (`main.ts:6600-6603`); nothing remembered = no-op.
     RestoreFocus,
+    /// `main` changed the interface state of the map; not for the camera.
+    MapUi(MapUi),
 }
 
 /// The fields of a `keydown` / `keyup` that the web cameras read.
@@ -102,6 +116,18 @@ pub struct KeyEvent<'a> {
     pub key: &'a str,
     /// `KeyboardEvent.code`; empty = the event has none.
     pub code: &'a str,
+}
+
+impl KeyEvent<'_> {
+    /// Whether this is a press that goes to the previous or the next city while
+    /// the city panel is open: left, right, comma and period, the last two also
+    /// by `code` (`cityUxFrame.ts:134`, `:140`). The one list of these keys.
+    #[must_use]
+    pub fn switches_city(&self) -> bool {
+        self.down
+            && (matches!(self.key, "ArrowLeft" | "ArrowRight" | "," | ".")
+                || matches!(self.code, "Comma" | "Period"))
+    }
 }
 
 impl WindowInput {
@@ -120,6 +146,15 @@ impl WindowInput {
         Some(KeyEvent { down, key, code })
     }
 
+    /// Whether this release ends a drag of the map wherever it falls. The
+    /// `mouseup` listener of the web camera is on the `window`
+    /// (`camera.ts:228`), so what covers the map does not stop it. The last
+    /// button has its [`Self::MouseUp`] for this.
+    #[must_use]
+    pub const fn ends_map_drag(&self) -> bool {
+        matches!(self, Self::ButtonUp { .. })
+    }
+
     /// The inputs the loop gets for one input of the page: a release goes
     /// first to the map (canvas `mouseup`), then to the camera (window
     /// `mouseup`), like the event bubbles in the web.
@@ -130,7 +165,7 @@ impl WindowInput {
 
     /// Whether this is a camera focus request of the HTML UI. The panels
     /// live in the `main` window, so [`super::parse_input`] takes these from
-    /// it (and the pan keys, [`Self::is_pan_key`]).
+    /// it (and some keys, [`Self::is_main_key`]).
     #[must_use]
     pub const fn is_focus_request(&self) -> bool {
         matches!(
@@ -139,14 +174,23 @@ impl WindowInput {
         )
     }
 
-    /// Whether this is a press or release of one of the [`PAN_KEYS`], given
-    /// as `KeyboardEvent.key`. The web camera listens on the whole page
-    /// (`camera.ts:230-231`), so [`super::parse_input`] takes these also from
-    /// the `main` window.
+    /// Whether this is a key which `main` may send: a press or release of a
+    /// pan key of the map (by `KeyboardEvent.key`, [`PAN_KEYS`]) or of a battle
+    /// (by `.code`, [`PAN_CODES`]), a press of a zoom key ([`ZOOM_KEYS`]) or of
+    /// V, H, P ([`BattleKey`]). The web cameras and the battle listen on the
+    /// whole page (`camera.ts:230-231`, `battleScene.ts:3502-3512`), so
+    /// [`super::parse_input`] takes these also from the `main` window.
     #[must_use]
-    pub fn is_pan_key(&self) -> bool {
-        matches!(self, Self::KeyDown { key } | Self::KeyUp { key }
-            if PAN_KEYS.iter().any(|k| k.eq_ignore_ascii_case(key)))
+    pub fn is_main_key(&self) -> bool {
+        if matches!(self, Self::BattleKey { .. }) {
+            return BattleKey::of(self).next().is_some();
+        }
+        self.key_event()
+            .is_some_and(|KeyEvent { down, key, code }| {
+                PAN_KEYS.iter().any(|k| k.eq_ignore_ascii_case(key))
+                    || PAN_CODES.contains(&code)
+                    || (down && ZOOM_KEYS.contains(&key))
+            })
     }
 
     /// Whether this is a press of Escape. `main` sends it when none of its
@@ -195,13 +239,15 @@ pub fn client_rect(width: u32, height: u32, scale: f64) -> ClientRect {
 pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
     let s = sanitize_scale(scale);
     match input {
-        WindowInput::MouseDown { button, x, y } => vec![CameraInput::MouseDown {
-            button: *button,
-            x: x / s,
-            y: y / s,
-        }],
+        WindowInput::MouseDown { button, x, y } | WindowInput::ButtonDown { button, x, y } => {
+            vec![CameraInput::MouseDown {
+                button: *button,
+                x: x / s,
+                y: y / s,
+            }]
+        }
         WindowInput::MouseMove { x, y } => vec![CameraInput::MouseMove { x: x / s, y: y / s }],
-        WindowInput::MouseUp => vec![CameraInput::MouseUp],
+        WindowInput::MouseUp | WindowInput::ButtonUp { .. } => vec![CameraInput::MouseUp],
         WindowInput::Wheel { x, y, delta_y } => vec![CameraInput::Wheel {
             x: x / s,
             y: y / s,
@@ -224,7 +270,8 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
         | WindowInput::ScaleFactor { .. }
         | WindowInput::FocusHex { .. }
         | WindowInput::SaveFocus
-        | WindowInput::RestoreFocus => Vec::new(),
+        | WindowInput::RestoreFocus
+        | WindowInput::MapUi(_) => Vec::new(),
         WindowInput::CursorLeft => vec![CameraInput::MouseLeave],
         WindowInput::Resize { width, height } => {
             vec![CameraInput::Resize(client_rect(*width, *height, s))]
@@ -244,6 +291,13 @@ const PAN_KEYS: [&str; 8] = [
     "arrowright",
 ];
 
+/// Keys a battle pans with (`battleScene.ts:10814-10825`), by `code`; its
+/// arrows are in [`PAN_KEYS`] (`key` = `code`).
+const PAN_CODES: [&str; 4] = ["KeyW", "KeyA", "KeyS", "KeyD"];
+
+/// Keys a battle zooms with (`battleScene.ts:10802-10811`), by `key`.
+const ZOOM_KEYS: [&str; 6] = ["+", "=", "Add", "-", "_", "Subtract"];
+
 /// Releases of every pan key, sent when the `main` or the 3D window takes the
 /// focus. In the web the map and the panels are one page, so the `keyup` always
 /// ends the pan (`camera.ts:231`); here it can fall between the two webviews.
@@ -257,34 +311,6 @@ pub fn release_pan_keys() -> impl Iterator<Item = WindowInput> {
 /// Camera distance of the new-game focus on the start hex
 /// (`main.ts:16422`, `camCtrl.focusAt(focusPos.x, focusPos.z, 22)`).
 pub const START_FOCUS_DIST: f64 = 22.0;
-
-/// Where the selected unit stands in the shown frame: compared before and
-/// after a state refresh it tells a march order of the player
-/// ([`CameraRig::focus_march_start`]).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct MarchPoint {
-    generation: u64,
-    turn: u32,
-    unit: u64,
-    hex: (i32, i32),
-}
-
-impl MarchPoint {
-    /// The selected unit of the last frame of `scene`; `None` without a
-    /// selection or while a battle is shown.
-    #[must_use]
-    pub fn of(scene: &SessionScene) -> Option<Self> {
-        let unit = scene.selected_unit()?;
-        let frame = scene.last_frame().filter(|f| f.battle.is_none())?;
-        let hex = frame.units.iter().find(|u| u.id.get() == unit)?.hex;
-        Some(Self {
-            generation: scene.generation(),
-            turn: frame.turn,
-            unit,
-            hex: (hex.q, hex.r),
-        })
-    }
-}
 
 /// `cameraControllerOpts` of the web map (`main.ts:2201-2217` @07d2fbd72).
 struct MapGate {
@@ -311,6 +337,8 @@ impl InputGate for MapGate {
 #[derive(Clone, Debug)]
 pub struct CameraRig {
     controller: Option<CameraController>,
+    /// The last view told to the minimap of `main`.
+    minimap_view: Option<MinimapView>,
     map_size: Option<(u32, u32)>,
     session: Option<u64>,
     size: (u32, u32),
@@ -330,6 +358,7 @@ impl CameraRig {
     pub const fn new(width: u32, height: u32) -> Self {
         Self {
             controller: None,
+            minimap_view: None,
             map_size: None,
             session: None,
             size: (width, height),
@@ -404,11 +433,7 @@ impl CameraRig {
                 return false;
             }
             WindowInput::RestoreFocus => return self.restore_focus(),
-            WindowInput::KeyDown { key } | WindowInput::CodeDown { key, .. }
-                if self.city_panel_takes(key) =>
-            {
-                return false
-            }
+            _ if self.city_panel_takes(input) => return false,
             _ => {}
         }
         let typed = self.typed_by(input);
@@ -466,12 +491,15 @@ impl CameraRig {
         self.saved_focus.is_some()
     }
 
-    /// Whether the open city panel keeps this `keydown` from the camera: the
-    /// web panel switches cities with the left/right arrows and stops the
-    /// event before the camera listener (`cityUxFrame.ts:131-146`, capture +
-    /// `stopImmediatePropagation`). WASD and up/down still pan.
-    fn city_panel_takes(&self, key: &str) -> bool {
-        self.city_panel_open() && matches!(key, "ArrowLeft" | "ArrowRight")
+    /// Whether the open city panel keeps this input from the camera of the map
+    /// and from an open battle: the `keydown` of a key that switches cities
+    /// ([`KeyEvent::switches_city`]). The web panel stops the event before the
+    /// listeners of both (`cityUxFrame.ts:131-146`, capture +
+    /// `stopImmediatePropagation`). It has no `keyup` listener, so a release
+    /// always counts. WASD and up/down still pan.
+    #[must_use]
+    pub fn city_panel_takes(&self, input: &WindowInput) -> bool {
+        self.city_panel_open() && input.key_event().is_some_and(|e| e.switches_city())
     }
 
     /// Web `focusAt(axialToWorld(q, r), dist)`: instant jump of the target to
@@ -516,26 +544,15 @@ impl CameraRig {
         self.controller.as_ref().map(CameraController::focus_state)
     }
 
-    /// The camera of a march order: web `executeMarchSegmentForUnit` calls
-    /// `focusCameraOnUnit(u)` right before `startAnimatedMove`
-    /// (`main.ts:31541-31542`, `:7108-7112` @07d2fbd72), so the camera jumps
-    /// once to the hex the unit leaves, distance kept, and does not follow
-    /// the glide. The engine moves the unit at once, so the order shows as
-    /// the same selected unit on another hex in the same turn. An end of turn
-    /// (planned marches, scouts: `applyMarchSegmentInstant`, no camera), a
-    /// new session, another selection or a battle moves nothing. Returns
-    /// `true` when the camera moved.
-    pub fn focus_march_start(
-        &mut self,
-        before: Option<MarchPoint>,
-        after: Option<MarchPoint>,
-    ) -> bool {
-        let (Some(from), Some(to)) = (before, after) else {
-            return false;
+    /// The view for the minimap of `main` when it has changed since the last
+    /// call: other hexes in view or another game (`None` before a map is
+    /// bound, and for a camera that stands still).
+    pub fn take_minimap_view(&mut self) -> Option<MinimapView> {
+        let view = MinimapView {
+            session_generation: self.session?,
+            viewport: compute_viewport(self.map_size?, self.focus_state()?, &self.client_rect()),
         };
-        let same_unit_and_turn =
-            (from.generation, from.turn, from.unit) == (to.generation, to.turn, to.unit);
-        same_unit_and_turn && from.hex != to.hex && self.focus_hex(from.hex.0, from.hex.1, None)
+        (self.minimap_view.replace(view) != Some(view)).then_some(view)
     }
 
     /// The controller (tests, diagnostics).
@@ -678,8 +695,8 @@ mod tests {
         let new = read(r#"{"kind":"codeDown","key":"z","code":"KeyW"}"#);
         let event = new.key_event().expect("key");
         assert_eq!((event.down, event.key, event.code), (true, "z", "KeyW"));
-        // `main` sends the pan keys without a `code`; the list stays closed.
-        assert!(!read(r#"{"kind":"codeDown","key":"w","code":"KeyW"}"#).is_pan_key());
+        // `main` sends both fields too (`main_window_input_is_a_closed_list`).
+        assert!(old.is_main_key() && new.is_main_key());
         assert_eq!(read(r#"{"kind":"mouseUp"}"#).key_event(), None);
     }
 
@@ -783,37 +800,6 @@ mod tests {
             CameraRig::new(1280, 800).tap_map(40, 30).view_proj(),
             "the view moved away from the start camera"
         );
-    }
-
-    /// Only a move of the same selected unit in the same turn and session is
-    /// a march order (`main.ts:31541`); end-of-turn moves are instant and
-    /// leave the camera alone (`applyMarchSegmentInstant`, `:31573-31678`).
-    #[test]
-    fn only_a_march_of_the_same_unit_and_turn_focuses() {
-        let point = |generation, turn, unit, hex| MarchPoint {
-            generation,
-            turn,
-            unit,
-            hex,
-        };
-        let from = point(1, 5, 7, (10, 12));
-        let mut rig = rig();
-        let start = rig.focus_state();
-        for (before, after) in [
-            (Some(from), Some(from)),
-            (Some(from), Some(point(1, 6, 7, (11, 12)))),
-            (Some(from), Some(point(2, 5, 7, (11, 12)))),
-            (Some(from), Some(point(1, 5, 8, (11, 12)))),
-            (Some(from), None),
-            (None, Some(from)),
-        ] {
-            assert!(!rig.focus_march_start(before, after), "{after:?}");
-            assert_eq!(rig.focus_state(), start);
-        }
-        assert!(rig.focus_march_start(Some(from), Some(point(1, 5, 7, (11, 12)))));
-        let mut wanted = self::rig();
-        wanted.focus_hex(10, 12, None);
-        assert_eq!(rig.focus_state(), wanted.focus_state());
     }
 
     #[test]

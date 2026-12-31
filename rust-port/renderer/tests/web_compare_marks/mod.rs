@@ -247,8 +247,8 @@ fn siege_marks(
                 format!("camp:{},{}", camps[k].0, camps[k].1)
             };
             match out.last_mut() {
-                Some((n, v)) if *n == name => v.push(b.clone()),
-                _ => out.push((name, vec![b.clone()])),
+                Some((n, v)) if *n == name => v.push(MeshBatch::clone(b)),
+                _ => out.push((name, vec![MeshBatch::clone(b)])),
             }
         }
     }
@@ -649,9 +649,7 @@ pub fn build_scene(
     }
     if negative("WEB_COMPARE_WRONG_COLOR") {
         for b in build.iter_mut().chain(&mut found).chain(&mut mine) {
-            for c in &mut b.colors {
-                *c = ORANGE;
-            }
+            b.colors.fill(ORANGE);
         }
         ghosts_drawn = ghosts(full, true);
     }

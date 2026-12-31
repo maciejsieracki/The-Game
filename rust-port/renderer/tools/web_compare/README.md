@@ -37,7 +37,7 @@ Rust pixel not, inside a light web blob — see "Cloud mask and SSIM windows").
 
 | quality | web frame | samples |
 |---|---|---|
-| medium | Chromium on SwiftShader (ANGLE `swiftshader`) | 0 |
+| medium, low | Chromium on SwiftShader (ANGLE `swiftshader`) | 0 |
 | high | Chromium on Mesa llvmpipe (ANGLE `gl-egl`) | 4 |
 | high, scene with its own lower quality (`clouds_low`, `clouds_medium`) | Chromium on Mesa llvmpipe (ANGLE `gl-egl`) | 0 |
 
@@ -47,8 +47,8 @@ and these two scenes set `low` / `medium` in `scene.json` (`opts`). They are
 listed by name in `reference.mjs` (`SCENE_QUALITY`). A scene drawn at another
 `renderQuality` than the list says, or with another sample count, is a FAIL in
 both directions; another scene cannot leave MSAA through its `scene.json`.
-Measured in high 2026-12-23, masked MAE / BAD% / SSIM: `clouds_low` 0.12 /
-0.13 / 0.9978, `clouds_medium` 0.14 / 0.11 / 0.9980, worst ROI SSIM 0.9963 and
+Measured in high 2026-12-24, masked MAE / BAD% / SSIM: `clouds_low` 0.05 /
+0.04 / 0.9991, `clouds_medium` 0.07 / 0.01 / 0.9993, worst ROI SSIM 0.9963 and
 0.9975 (cloud@2#0); both negatives of each scene fail.
 
 One definition: `reference.mjs`. After the frame, `entry.ts` reads the WebGL
@@ -94,7 +94,8 @@ exceptions listed there.
 Every value is MAE / BAD% / SSIM; all rows were measured again in one run per
 quality with the 47 scenes then in the list; the worst ROI is the one with the
 lowest SSIM. The high rows were measured again on 2026-12-24 with the 51 scenes then in the list,
-after the fix of "Shadows on merged decor"; it left every medium frame unchanged. Older tables
+after the fix of "Shadows on merged decor"; it left every medium frame unchanged. The rows of the
+scenes changed by "Terraces and stat plates" were measured again the same day. Older tables
 of this file (2026-12-22) described earlier renderer states and were removed;
 they are in the git history. Two web runs of the same page give identical
 PNGs in both qualities.
@@ -103,87 +104,89 @@ Medium (Rust lavapipe vs Chromium SwiftShader):
 
 | scene | FULL | MASKED | worst ROI | result |
 |---|---|---|---|---|
-| terrain | 0.28 / 0.18 / 0.9942 | 0.28 / 0.18 / 0.9942 | — | PASS |
+| terrain | 0.21 / 0.08 / 0.9954 | 0.21 / 0.08 / 0.9955 | — | PASS |
 | rivers | 0.13 / 0.16 / 0.9898 | 0.13 / 0.16 / 0.9898 | river@16,5 0.38 / 0.55 / 0.9778 | PASS |
-| fog | 0.26 / 0.14 / 0.9954 | 0.26 / 0.14 / 0.9954 | — | PASS |
+| fog | 0.18 / 0.05 / 0.9966 | 0.18 / 0.05 / 0.9966 | — | PASS |
 | cities | 0.17 / 0.17 / 0.9913 | 0.17 / 0.17 / 0.9913 | city@12,5 0.67 / 0.27 / 0.9910 | PASS |
-| units | 0.14 / 0.15 / 0.9927 | 0.14 / 0.15 / 0.9927 | unit@15,7 0.78 / 0.53 / 0.9673 | PASS |
-| large | 0.80 / 0.98 / 0.9815 | 0.80 / 0.97 / 0.9815 | — | PASS |
+| units | 0.13 / 0.15 / 0.9927 | 0.13 / 0.15 / 0.9927 | unit@15,7 0.69 / 0.53 / 0.9674 | PASS |
+| large | 0.42 / 0.46 / 0.9914 | 0.42 / 0.46 / 0.9914 | — | PASS |
 | improvements | 0.10 / 0.12 / 0.9937 | 0.10 / 0.12 / 0.9937 | improvement@10,8 0.31 / 0.41 / 0.9829 | PASS |
 | resources | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | resource@10,8 0.09 / 0.13 / 0.9928 | PASS |
 | villages | 0.13 / 0.16 / 0.9912 | 0.13 / 0.16 / 0.9912 | village@12,5 0.24 / 0.37 / 0.9870 | PASS |
 | coast | 0.11 / 0.13 / 0.9933 | 0.11 / 0.13 / 0.9933 | waterPool@22,4 0.45 / 0.74 / 0.9815 | PASS |
-| clouds | 0.28 / 0.18 / 0.9942 | 0.28 / 0.18 / 0.9942 | cloud@2#0 0.43 / 0.14 / 0.9786 | PASS |
+| clouds | 0.21 / 0.08 / 0.9954 | 0.21 / 0.08 / 0.9955 | cloud@2#0 0.43 / 0.14 / 0.9786 | PASS |
 | selection | 0.12 / 0.12 / 0.9928 | 0.12 / 0.12 / 0.9928 | route 0.31 / 0.18 / 0.9908 | PASS |
 | borders | 0.11 / 0.10 / 0.9937 | 0.11 / 0.10 / 0.9937 | border0@11,8>11,9 0.97 / 0.31 / 0.9028 | PASS |
 | metals | 0.10 / 0.12 / 0.9937 | 0.10 / 0.12 / 0.9937 | metal@12,5 0.11 / 0.13 / 0.9871 | PASS |
 | animals | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | animal@10,8 0.17 / 0.00 / 0.9992 | PASS |
 | camps | 0.09 / 0.10 / 0.9934 | 0.09 / 0.10 / 0.9934 | camp@12,5 0.15 / 0.14 / 0.9949 | PASS |
-| hills | 0.16 / 0.12 / 0.9929 | 0.16 / 0.12 / 0.9929 | hill@15,8 0.52 / 0.45 / 0.9720 | PASS |
+| hills | 0.16 / 0.12 / 0.9930 | 0.16 / 0.12 / 0.9930 | hill@15,8 0.52 / 0.45 / 0.9720 | PASS |
 | wonders | 0.11 / 0.15 / 0.9913 | 0.11 / 0.15 / 0.9913 | wonder@10,10 0.26 / 0.51 / 0.9841 | PASS |
 | wonders_b | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | wonder@10,10 0.37 / 0.72 / 0.9759 | PASS |
 | wonders_c | 0.12 / 0.15 / 0.9910 | 0.12 / 0.15 / 0.9910 | wonder@12,10 0.41 / 0.08 / 0.9775 | PASS |
 | wonders_d | 0.11 / 0.15 / 0.9912 | 0.11 / 0.15 / 0.9912 | wonder@12,5 0.13 / 0.22 / 0.9684 | PASS |
 | cities-size | 0.22 / 0.11 / 0.9934 | 0.22 / 0.11 / 0.9934 | city@12,5 0.46 / 0.48 / 0.9758 | PASS |
-| units_era | 0.14 / 0.15 / 0.9926 | 0.14 / 0.15 / 0.9926 | unit@15,7 0.89 / 0.75 / 0.9637 | PASS |
-| units_era_b | 0.14 / 0.15 / 0.9927 | 0.14 / 0.15 / 0.9927 | unit@15,7 0.80 / 0.54 / 0.9697 | PASS |
-| units_era_c | 0.14 / 0.15 / 0.9928 | 0.14 / 0.15 / 0.9928 | unit@15,7 0.80 / 0.59 / 0.9714 | PASS |
-| fog_edge | 0.30 / 0.44 / 0.9917 | 0.30 / 0.44 / 0.9917 | edge_visible_explored 0.35 / 0.39 / 0.9753 | PASS |
-| clouds_low | 0.21 / 0.20 / 0.9954 | 0.21 / 0.20 / 0.9954 | cloud@2#0 0.44 / 0.15 / 0.9783 | PASS |
-| clouds_medium | 0.28 / 0.18 / 0.9942 | 0.28 / 0.18 / 0.9942 | cloud@2#0 0.43 / 0.14 / 0.9786 | PASS |
+| units_era | 0.13 / 0.15 / 0.9926 | 0.13 / 0.15 / 0.9926 | unit@15,7 0.81 / 0.75 / 0.9638 | PASS |
+| units_era_b | 0.13 / 0.15 / 0.9927 | 0.13 / 0.15 / 0.9927 | unit@15,7 0.71 / 0.54 / 0.9699 | PASS |
+| units_era_c | 0.13 / 0.15 / 0.9929 | 0.13 / 0.15 / 0.9929 | unit@15,7 0.71 / 0.59 / 0.9715 | PASS |
+| fog_edge | 0.07 / 0.07 / 0.9961 | 0.07 / 0.07 / 0.9961 | edge_visible_explored 0.35 / 0.39 / 0.9753 | PASS |
+| clouds_low | 0.13 / 0.10 / 0.9966 | 0.13 / 0.10 / 0.9966 | cloud@2#0 0.44 / 0.15 / 0.9783 | PASS |
+| clouds_medium | 0.21 / 0.08 / 0.9954 | 0.21 / 0.08 / 0.9955 | cloud@2#0 0.43 / 0.14 / 0.9786 | PASS |
 | shore | 0.11 / 0.08 / 0.9961 | 0.10 / 0.08 / 0.9960 | shore@12,14 0.21 / 0.29 / 0.9890 | PASS |
 | fog_objects | 0.11 / 0.10 / 0.9935 | 0.11 / 0.10 / 0.9935 | fog_object@7,4 0.48 / 0.60 / 0.9796 | PASS |
 | borders_multi | 0.16 / 0.13 / 0.9923 | 0.16 / 0.13 / 0.9923 | contact1-2@11,8>12,8 0.26 / 0.11 / 0.9733 | PASS |
-| unit_moved | 0.26 / 0.21 / 0.9928 | 0.26 / 0.21 / 0.9929 | unit_figure 2.00 / 2.36 / 0.9597 | PASS |
-| unit_march | 0.15 / 0.16 / 0.9905 | 0.15 / 0.16 / 0.9905 | left_hex@10,12 0.22 / 0.26 / 0.9772 | PASS |
+| unit_moved | 0.25 / 0.21 / 0.9928 | 0.25 / 0.21 / 0.9930 | unit_figure 1.45 / 2.36 / 0.9625 | PASS |
+| unit_march | 0.14 / 0.16 / 0.9906 | 0.14 / 0.16 / 0.9906 | left_hex@10,12 0.22 / 0.26 / 0.9772 | PASS |
 | small_objects | 0.18 / 0.29 / 0.9871 | 0.18 / 0.29 / 0.9871 | miedz@9,10#3 0.05 / 0.00 / 0.9932 | PASS |
 
 High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 
 | scene | FULL | MASKED | worst ROI | result |
 |---|---|---|---|---|
-| terrain | 0.78 / 0.11 / 0.9863 | 0.78 / 0.11 / 0.9863 | — | PASS |
+| terrain | 0.71 / 0.01 / 0.9876 | 0.71 / 0.01 / 0.9876 | — | PASS |
 | rivers | 0.45 / 0.04 / 0.9908 | 0.45 / 0.04 / 0.9908 | river@16,5 1.12 / 0.06 / 0.9802 | PASS |
-| fog | 0.64 / 0.11 / 0.9898 | 0.64 / 0.11 / 0.9898 | — | PASS |
+| fog | 0.57 / 0.01 / 0.9911 | 0.57 / 0.01 / 0.9911 | — | PASS |
 | cities | 0.64 / 0.03 / 0.9880 | 0.64 / 0.03 / 0.9880 | city@10,8 1.41 / 0.02 / 0.9821 | PASS |
-| units | 0.63 / 0.02 / 0.9871 | 0.63 / 0.02 / 0.9871 | unit@12,5 1.60 / 0.00 / 0.9692 | PASS |
-| large | 2.25 / 0.62 / 0.9634 | 2.24 / 0.62 / 0.9634 | — | PASS |
+| units | 0.62 / 0.02 / 0.9872 | 0.62 / 0.02 / 0.9872 | unit@12,5 1.48 / 0.00 / 0.9704 | PASS |
+| large | 1.93 / 0.25 / 0.9740 | 1.93 / 0.25 / 0.9740 | — | PASS |
 | improvements | 0.58 / 0.02 / 0.9879 | 0.58 / 0.02 / 0.9879 | improvement@10,8 1.66 / 0.14 / 0.9523 | PASS |
 | resources | 0.57 / 0.02 / 0.9882 | 0.57 / 0.02 / 0.9882 | resource@12,5 0.39 / 0.00 / 0.9676 | PASS |
 | villages | 0.59 / 0.02 / 0.9878 | 0.59 / 0.02 / 0.9878 | village@13,10 0.91 / 0.00 / 0.9748 | PASS |
 | coast | 0.64 / 0.02 / 0.9885 | 0.64 / 0.02 / 0.9885 | waterPool@22,2 0.96 / 0.00 / 0.9640 | PASS |
-| clouds | 0.78 / 0.11 / 0.9863 | 0.78 / 0.11 / 0.9863 | cloud@174#0 0.81 / 0.00 / 0.9800 | PASS |
+| clouds | 0.71 / 0.01 / 0.9876 | 0.71 / 0.01 / 0.9876 | cloud@174#0 0.81 / 0.00 / 0.9800 | PASS |
 | selection | 0.61 / 0.03 / 0.9882 | 0.61 / 0.03 / 0.9882 | route 1.07 / 0.02 / 0.9821 | PASS |
 | borders | 0.58 / 0.03 / 0.9881 | 0.58 / 0.03 / 0.9881 | border1@13,5>13,6 2.28 / 0.35 / 0.9309 | PASS |
 | metals | 0.58 / 0.02 / 0.9879 | 0.58 / 0.02 / 0.9879 | metal@12,5 0.70 / 0.00 / 0.9796 | PASS |
 | animals | 0.57 / 0.02 / 0.9883 | 0.57 / 0.02 / 0.9883 | animal@10,8 0.66 / 0.00 / 0.9523 | PASS |
 | camps | 0.57 / 0.02 / 0.9882 | 0.57 / 0.02 / 0.9882 | camp@12,5 1.35 / 0.05 / 0.9772 | PASS |
-| hills | 0.69 / 0.02 / 0.9880 | 0.69 / 0.02 / 0.9880 | hill@17,8 1.70 / 0.20 / 0.9697 | PASS |
+| hills | 0.67 / 0.02 / 0.9883 | 0.67 / 0.02 / 0.9883 | hill@17,8 1.70 / 0.20 / 0.9697 | PASS |
 | wonders | 0.45 / 0.02 / 0.9898 | 0.45 / 0.02 / 0.9898 | wonder@15,7 1.26 / 0.00 / 0.9845 | PASS |
 | wonders_b | 0.46 / 0.02 / 0.9898 | 0.46 / 0.02 / 0.9898 | wonder@15,7 1.12 / 0.05 / 0.9814 | PASS |
 | wonders_c | 0.46 / 0.02 / 0.9897 | 0.46 / 0.02 / 0.9897 | wonder@15,7 2.50 / 0.00 / 0.9576 | PASS |
 | wonders_d | 0.46 / 0.02 / 0.9895 | 0.46 / 0.02 / 0.9895 | wonder@10,10 1.16 / 0.04 / 0.9554 | PASS |
 | cities-size | 0.71 / 0.02 / 0.9882 | 0.71 / 0.02 / 0.9882 | city@15,7 2.10 / 0.15 / 0.9577 | PASS |
-| units_era | 0.63 / 0.03 / 0.9871 | 0.63 / 0.03 / 0.9871 | unit@12,5 1.63 / 0.12 / 0.9690 | PASS |
-| units_era_b | 0.62 / 0.03 / 0.9873 | 0.62 / 0.03 / 0.9873 | unit@15,7 1.36 / 0.03 / 0.9719 | PASS |
-| units_era_c | 0.62 / 0.02 / 0.9874 | 0.62 / 0.02 / 0.9874 | unit@15,7 1.39 / 0.05 / 0.9702 | PASS |
-| fog_edge | 0.54 / 0.39 / 0.9886 | 0.54 / 0.39 / 0.9886 | edge_visible_explored 0.49 / 0.22 / 0.9932 | PASS |
-| clouds_low | 0.12 / 0.13 / 0.9978 | 0.12 / 0.13 / 0.9978 | cloud@2#0 0.21 / 0.10 / 0.9963 | PASS |
-| clouds_medium | 0.14 / 0.11 / 0.9980 | 0.14 / 0.11 / 0.9980 | cloud@2#0 0.15 / 0.00 / 0.9975 | PASS |
+| units_era | 0.62 / 0.03 / 0.9872 | 0.62 / 0.03 / 0.9872 | unit@15,7 1.34 / 0.00 / 0.9702 | PASS |
+| units_era_b | 0.62 / 0.02 / 0.9874 | 0.62 / 0.02 / 0.9874 | unit@15,7 1.29 / 0.00 / 0.9722 | PASS |
+| units_era_c | 0.62 / 0.02 / 0.9874 | 0.62 / 0.02 / 0.9874 | unit@15,7 1.33 / 0.03 / 0.9705 | PASS |
+| fog_edge | 0.31 / 0.03 / 0.9929 | 0.31 / 0.03 / 0.9929 | edge_visible_explored 0.49 / 0.22 / 0.9932 | PASS |
+| clouds_low | 0.05 / 0.04 / 0.9991 | 0.05 / 0.04 / 0.9991 | cloud@2#0 0.21 / 0.10 / 0.9963 | PASS |
+| clouds_medium | 0.07 / 0.01 / 0.9993 | 0.07 / 0.01 / 0.9993 | cloud@2#0 0.15 / 0.00 / 0.9975 | PASS |
 | shore | 0.50 / 0.01 / 0.9914 | 0.50 / 0.01 / 0.9914 | shore@15,14 0.96 / 0.00 / 0.9857 | PASS |
 | fog_objects | 0.32 / 0.04 / 0.9921 | 0.32 / 0.04 / 0.9921 | fog_object@7,4 1.39 / 0.12 / 0.9567 | PASS |
 | borders_multi | 0.77 / 0.03 / 0.9864 | 0.77 / 0.03 / 0.9864 | contact0-1@12,6>12,7 1.19 / 0.00 / 0.9695 | PASS |
-| unit_moved | 0.58 / 0.05 / 0.9886 | 0.58 / 0.05 / 0.9886 | unit_figure 3.08 / 0.41 / 0.9418 | PASS |
-| unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
+| unit_moved | 0.57 / 0.05 / 0.9887 | 0.57 / 0.05 / 0.9887 | unit_figure 2.62 / 0.41 / 0.9438 | PASS |
+| unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 54 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 87 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
 `worker_fields`, `token_signs`, `general_ring*`, `move_range`, `relief_objects`, `galley`,
 `herd_oasis`, `roads`, `trade_routes`,
-`siege`, `build_highlight`.
+`siege`, `build_highlight`, `terraces`, `unit_plates`, `owner_colors`, `battle_*`,
+`map_flat`, `map_flattened`, `map_hills`, `map_mountains`, `map_forest`,
+`fog_sight`, `stack_moved`, `unit_embarked`, `city_entered`, `unit_set_*`.
 
 The `shadow:*` ROIs of the city and unit scenes are not in this table, see
 "Shadow ROIs".
@@ -223,8 +226,8 @@ Margin = 0.90 − SSIM of the failing ROI:
 Not every single object is caught by these scenes either (each map object left
 out alone, experiment 2026-12-23; clay, copper, sheep and ore are caught by
 `small_objects` since R-CLAUDE-R3D-D1-CLAY-ROI-20261223, see "Small objects
-scene"; the sheep and the farm of `hills` are still not caught in either
-quality). In high these pass: `resources` ore (SSIM 0.9386) and clay (0.9195),
+scene"; the sheep and the farm on a hill since "Deposits and improvements": the
+farm of `hills` in `hills` itself, the sheep in `map_hills`). In high these passed: `resources` ore (SSIM 0.9386) and clay (0.9195),
 `metals` copper (0.9006), `animals` sheep (0.9881, the same
 value as with the sheep), `hills` sheep (0.9656) and farm (0.9400). The same
 six pass against SwiftShader in high (0.9214, 0.9206, 0.9014, 0.9848, 0.9615,
@@ -264,9 +267,9 @@ High, MAE / BAD% / SSIM (2026-12-23, llvmpipe reference):
 | | FULL | MASKED |
 |---|---|---|
 | `terrain`, Rust without MSAA | 1.52 / 0.68 / 0.9611 | 1.51 / 0.68 / 0.9614 |
-| `terrain`, Rust MSAA 4× | 0.78 / 0.11 / 0.9863 | 0.78 / 0.11 / 0.9863 |
+| `terrain`, Rust MSAA 4× | 0.71 / 0.01 / 0.9876 | 0.71 / 0.01 / 0.9876 |
 | `units`, Rust without MSAA | 1.22 / 0.42 / 0.9676 | 1.22 / 0.42 / 0.9676 |
-| `units`, Rust MSAA 4× | 0.63 / 0.02 / 0.9871 | 0.63 / 0.02 / 0.9871 |
+| `units`, Rust MSAA 4× | 0.62 / 0.02 / 0.9872 | 0.62 / 0.02 / 0.9872 |
 
 Scenes are combined with the quality mode: `WEB_COMPARE_QUALITY` /
 `WEB_COMPARE_MSAA` apply to every scene of `WEB_COMPARE_SCENES`. The sub-pixel
@@ -327,8 +330,8 @@ The scene list is now the one-line `const SCENES` of
 
 Web side (`entry.ts`, `scene.json` `mapObjects: true`): the `main.ts`
 functions `rebuildResourceOverlays` (`:3233-3264`, `compactDepositAtEdge`
-`:3058-3094`), `spawnImprovementMesh` (`:17043-17102`, flat land: no
-terraces / decor hide) and `syncVillageMeshes` (`:3360-3399`) re-implemented
+`:3058-3094`), `spawnImprovementMesh` (`:17043-17102`; terraces with
+their hill and `hideDecorAtHex`, no other decor hide) and `syncVillageMeshes` (`:3360-3399`) re-implemented
 1:1 over the pin modules they call (`main.ts` itself is not bundled);
 `showResourceDepositOverlay = true`, `overlayDepositEra = 1`, lama visible
 (as the Rust `ExternalInputs` of the test). `scene.json` `selection` →
@@ -350,7 +353,7 @@ with the pin tables (`gra/data/map-gen-params.json:116-121`,
 | `metals` | `HexExt.zloze` zloto / miedz / cyna / zelazo on 4 flat hexes, `scene.json` `depositEra: 2` (`map.json` `zloze`) | one per shown deposit; hidden iron (min era 3): hex prism box `hidden_metal@q,r` | gold left out (copper alone is caught in medium, ROI SSIM 0.8611, not in high, 0.9006; `small_objects` catches it in both) |
 | `animals` | `hex.nakladka` zloze_bydla / zloze_owiec / zloze_lamy on 3 flat hexes (`bydlo` / `owce` meshes, suppressed overlays, llama overlay) | one per hex | cattle left out |
 | `camps` | `scene.json` `camps` (2 flat hexes) → `buildObozBarbarzyncow()` as `syncCampMeshes` (`main.ts:3401-3427`) | one per camp | first camp left out |
-| `hills` | `hex.ulepszenia` kopalnia_miedzi / kamieniolom / owce / farma on 4 `Wzgorza` hexes without terraces (relief kept for the first three) | one per hex | copper mine left out |
+| `hills` | `hex.ulepszenia` kopalnia_miedzi / kamieniolom / owce / farma on 4 `Wzgorza` hexes without terraces (relief kept for the first three, the solid under the farm hidden) | one per hex | copper mine left out |
 
 Camps: the renderer has no DTO path for barbarian camps
 (`improvements::sync` module docs, NIE_ZMIERZONO), so the test builds the
@@ -426,7 +429,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 54 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 87 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -476,10 +479,10 @@ Object ROIs, 2026-12-23 (MAE / BAD% / SSIM):
 | city@10,8 | 0.67 / 0.25 / 0.9917 | 1.41 / 0.02 / 0.9821 |
 | city@12,5 | 0.67 / 0.27 / 0.9910 | 1.80 / 0.20 / 0.9858 |
 | city@13,10 | 0.81 / 0.06 / 0.9936 | 1.20 / 0.02 / 0.9925 |
-| unit@10,8 | 0.30 / 0.22 / 0.9872 | 1.12 / 0.00 / 0.9752 |
-| unit@12,5 | 0.21 / 0.23 / 0.9945 | 1.60 / 0.00 / 0.9692 |
-| unit@13,10 | 0.81 / 0.81 / 0.9713 | 1.02 / 0.28 / 0.9858 |
-| unit@15,7 | 0.78 / 0.53 / 0.9673 | 1.26 / 0.02 / 0.9751 |
+| unit@10,8 | 0.25 / 0.22 / 0.9873 | 1.04 / 0.00 / 0.9758 |
+| unit@12,5 | 0.16 / 0.23 / 0.9945 | 1.48 / 0.00 / 0.9704 |
+| unit@13,10 | 0.72 / 0.78 / 0.9720 | 0.95 / 0.28 / 0.9867 |
+| unit@15,7 | 0.69 / 0.53 / 0.9674 | 1.18 / 0.02 / 0.9748 |
 
 ## Fonts (R-CLAUDE-R3D-FONTY-PARYTET-20261222)
 
@@ -663,16 +666,17 @@ Mesa llvmpipe with MSAA 4×, see "Reference rasteriser"):
 
 | scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result | negative (failing ROI) |
 |---|---|---|---|---|---|
-| `units_era` | medium | 0.14 / 0.15 / 0.9926 | unit@15,7 0.89 / 0.75 / 0.9637 | PASS | unit@10,8 SSIM 0.6785 → FAIL (rc 1) |
-| `units_era` | high | 0.63 / 0.03 / 0.9871 | unit@12,5 1.63 / 0.12 / 0.9690 | PASS | unit@10,8 SSIM 0.7011 → FAIL (rc 1) |
-| `units_era_b` | medium | 0.14 / 0.15 / 0.9927 | unit@15,7 0.80 / 0.54 / 0.9697 | PASS | unit@10,8 SSIM 0.6761 → FAIL (rc 1) |
-| `units_era_b` | high | 0.62 / 0.03 / 0.9873 | unit@15,7 1.36 / 0.03 / 0.9719 | PASS | unit@10,8 SSIM 0.7005 → FAIL (rc 1) |
-| `units_era_c` | medium | 0.14 / 0.15 / 0.9928 | unit@15,7 0.80 / 0.59 / 0.9714 | PASS | unit@10,8 SSIM 0.6681 → FAIL (rc 1) |
-| `units_era_c` | high | 0.62 / 0.02 / 0.9874 | unit@15,7 1.39 / 0.05 / 0.9702 | PASS | unit@10,8 SSIM 0.6918 → FAIL (rc 1) |
+| `units_era` | medium | 0.13 / 0.15 / 0.9926 | unit@15,7 0.81 / 0.75 / 0.9638 | PASS | unit@10,8 SSIM 0.6785 → FAIL (rc 1) |
+| `units_era` | high | 0.62 / 0.03 / 0.9872 | unit@15,7 1.34 / 0.00 / 0.9702 | PASS | unit@10,8 SSIM 0.7011 → FAIL (rc 1) |
+| `units_era_b` | medium | 0.13 / 0.15 / 0.9927 | unit@15,7 0.71 / 0.54 / 0.9699 | PASS | unit@10,8 SSIM 0.6761 → FAIL (rc 1) |
+| `units_era_b` | high | 0.62 / 0.02 / 0.9874 | unit@15,7 1.29 / 0.00 / 0.9722 | PASS | unit@10,8 SSIM 0.7005 → FAIL (rc 1) |
+| `units_era_c` | medium | 0.13 / 0.15 / 0.9929 | unit@15,7 0.71 / 0.59 / 0.9715 | PASS | unit@10,8 SSIM 0.6681 → FAIL (rc 1) |
+| `units_era_c` | high | 0.62 / 0.02 / 0.9874 | unit@15,7 1.33 / 0.03 / 0.9705 | PASS | unit@10,8 SSIM 0.6918 → FAIL (rc 1) |
 
 The units are small at this zoom (~15 px): the ROI catches a missing unit,
 not reliably a swapped variant of similar size; the variant itself is
-pinned by the K1 table test.
+pinned by the K1 table test, and all units are judged closer in
+"Every unit".
 
 ## City size scene (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223)
 
@@ -886,11 +890,11 @@ rasteriser difference described under "Health bars of the unit plates".
 |---|---|---|---|---|
 | `labels_min_city` | medium | 1.14 / 0.00 / 0.9954 | badge:7 (whole frame) | PASS |
 | `labels_min_city` | high | 1.22 / 0.00 / 0.9946 | badge:7 (whole frame) | PASS |
-| `labels_min_unit` | medium | 0.31 / 0.02 / 0.9945 | plate:101 2.36 / 0.00 / 0.9978 | PASS |
-| `labels_min_unit` | high | 0.40 / 0.00 / 0.9962 | plate:101 2.50 / 0.00 / 0.9976 | PASS |
+| `labels_min_unit` | medium | 0.08 / 0.02 / 0.9947 | plate:101 0.24 / 0.00 / 0.9999 | PASS |
+| `labels_min_unit` | high | 0.14 / 0.00 / 0.9964 | plate:101 0.09 / 0.00 / 0.9998 | PASS |
 | `labels_max` | medium, before | 0.08 / 0.13 / 0.9981 | plate:103 31.94 / 54.69 / 0.2906 | FAIL (6 of 7 ROI) |
-| `labels_max` | medium | 0.01 / 0.01 / 0.9997 | plate:101 0.58 / 1.17 / 0.9643 | PASS |
-| `labels_max` | high | 0.02 / 0.00 / 0.9997 | plate:101 1.24 / 0.00 / 0.9401 | PASS |
+| `labels_max` | medium | 0.01 / 0.01 / 0.9997 | plate:101 0.56 / 1.17 / 0.9645 | PASS |
+| `labels_max` | high | 0.02 / 0.00 / 0.9997 | plate:101 1.23 / 0.00 / 0.9417 | PASS |
 
 High = the llvmpipe reference; all six scenes read back llvmpipe with 4 samples,
 also in the 4K and 8K windows (`web-gl.json`).
@@ -951,8 +955,8 @@ the ROI of the icons; `labels_max` measures them.
 
 | scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result |
 |---|---|---|---|---|
-| `labels_min_icons` | medium | 1.32 / 1.40 / 0.9793 | stack:101 3.34 / 2.44 / 0.9349 | PASS |
-| `labels_min_icons` | high | 1.39 / 1.38 / 0.9796 | stack:101 3.31 / 2.44 / 0.9327 | PASS |
+| `labels_min_icons` | medium | 1.13 / 1.37 / 0.9796 | stack:101 3.34 / 2.44 / 0.9349 | PASS |
+| `labels_min_icons` | high | 1.18 / 1.34 / 0.9798 | stack:101 3.31 / 2.44 / 0.9327 | PASS |
 | `labels_min_fields` | medium | 0.52 / 0.21 / 0.9881 | worker:10,8 1.18 / 1.26 / 0.9856 | PASS |
 | `labels_min_fields` | high | 0.60 / 0.22 / 0.9910 | worker:10,8 1.46 / 1.26 / 0.9821 | PASS |
 | `labels_max_icons` | medium | 0.01 / 0.00 / 0.9998 | worker:9,5 0.47 / 1.13 / 0.9599 | PASS |
@@ -1013,12 +1017,12 @@ Metrics MAE / BAD% / SSIM (masked), thresholds unchanged:
 
 | scene | quality | frame | worst ROI | result |
 |---|---|---|---|---|
-| `token_signs` | medium | 0.39 / 0.15 / 0.9924 | stars:302 0.20 / 0.22 / 0.9682 | PASS |
-| `token_signs` | high | 0.78 / 0.10 / 0.9885 | stars:301 2.47 / 0.47 / 0.9614 | PASS |
-| `general_ring` | medium | 0.20 / 0.21 / 0.9918 | general:311#7 0.46 / 0.63 / 0.9682 | PASS |
-| `general_ring` | high | 0.73 / 0.08 / 0.9865 | commander:311 3.28 / 1.32 / 0.9204 | PASS |
-| `general_ring_far` | medium | 0.20 / 0.23 / 0.9926 | owner:313 1.25 / 1.07 / 0.9679 | PASS |
-| `general_ring_far` | high | 0.72 / 0.10 / 0.9871 | commander:311 4.07 / 0.24 / 0.9431 | PASS |
+| `token_signs` | medium | 0.31 / 0.15 / 0.9925 | stars:302 0.20 / 0.22 / 0.9682 | PASS |
+| `token_signs` | high | 0.70 / 0.12 / 0.9886 | stars:301 2.47 / 0.47 / 0.9614 | PASS |
+| `general_ring` | medium | 0.19 / 0.21 / 0.9919 | general:311#7 0.46 / 0.63 / 0.9682 | PASS |
+| `general_ring` | high | 0.72 / 0.08 / 0.9866 | commander:311 3.28 / 1.32 / 0.9204 | PASS |
+| `general_ring_far` | medium | 0.15 / 0.14 / 0.9935 | owner:313 1.21 / 1.07 / 0.9681 | PASS |
+| `general_ring_far` | high | 0.67 / 0.02 / 0.9879 | commander:311 3.72 / 0.24 / 0.9430 | PASS |
 
 Negatives: `WEB_COMPARE_DROP_LABEL=<prefix>` (one kind of sign missing; an empty
 prefix drops all = the frame before this topic), `WEB_COMPARE_DROP_OBJECT=1`
@@ -1081,8 +1085,8 @@ comparison of the set, the boxes and the hidden parts (`checkSigns`) and
 
 Medallions and badges are drawn with `Shading::EmissiveMap`: the web material is
 a black `MeshStandardMaterial` with the canvas in `emissiveMap`, so the lights
-add a faint specular tone to the dark tile. The plate itself (bars, frame) is
-still drawn without it.
+add a faint specular tone to the dark tile. The plate itself has the same material,
+see "Terraces and stat plates".
 
 ## Shore scene (R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223)
 
@@ -1175,9 +1179,8 @@ high frames of the scenes with a dune in view by at most 0.02 MAE. Repeated for 
 "receive only" and "neither" are equal in every scene. "Both" is equal in 3 scenes
 (`rivers`, `labels_max`, `labels_max_icons`); in the others the web has more
 triangles, all of them hill bumps (`solid:wzgorze*`): 324 on the base map (3
-bumps), 57 484 in `large`. The port leaves the bump out on hexes with terraces and
-`map.json` does not pass the terraces to the web, so the inputs differ there, not
-the flags.
+bumps), 57 484 in `large`. That was the input of the test, not the flags: `map.json` did
+not pass the terraces to the web. Fixed, see "Terraces and stat plates".
 
 **Sieges were outside that audit** (`siege` is a later scene, see "Siege and build
 marks"; the barbarian camps of `camps` are another model). The siege
@@ -1196,7 +1199,7 @@ these does:
 
 | prefix | source | why no shadow |
 |---|---|---|
-| `plate:` | `gpu/plates.rs` | unlit |
+| `plate:` | `gpu/plates.rs` | lit (specular only) but transparent; no flag in `unitStatPlate.ts` |
 | `mine` | `gpu/territory.rs` | unlit, transparent |
 | `highlight`, `selection`, `route` | `map_units/overlays.rs` | unlit, transparent |
 | `territory` | `gpu/territory.rs` | unlit, transparent |
@@ -1345,7 +1348,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 54 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 87 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
@@ -1403,13 +1406,13 @@ now pinned by `tests/overlay_styles_web.rs`.
 Negative (`WEB_COMPARE_DROP_OBJECT=1`, Rust frame only): culture group left
 out / whole okolica overlay left out / first worker icon left out.
 
-Measured 2026-12-23 (masked frame MAE / SSIM, worst ROI SSIM):
+Measured 2026-12-24 (masked frame MAE / SSIM, worst ROI SSIM):
 
 | scene | medium | high (llvmpipe, MSAA 4×) | negative medium / high |
 |---|---|---|---|
 | `culture_religion_range` | 0.16 / 0.9928, 0.9792 | 0.64 / 0.9862, 0.9708 | FAIL 7/14 ROI (culture) both |
-| `city_okolica` | 0.29 / 0.9899, 0.9740 | 0.75 / 0.9847, 0.9645 | FAIL 15/19 ROI medium, 14/19 high |
-| `worker_fields` | 0.14 / 0.9908, 0.9873 | 0.56 / 0.9876, 0.9918 | FAIL 1/4 ROI (worker@10,8, SSIM 0.764 / 0.762) |
+| `city_okolica` | 0.21 / 0.9915, 0.9740 | 0.66 / 0.9862, 0.9645 | FAIL 15/19 ROI medium, 14/19 high |
+| `worker_fields` | 0.13 / 0.9913, 0.9873 | 0.54 / 0.9880, 0.9918 | FAIL 1/4 ROI (worker@10,8, SSIM 0.764 / 0.762) |
 
 The 4 (medium) / 5 (high) okolica ROIs that pass in the negative are outer range hexes
 (tint alpha 0.12, no label); the missing overlay is caught by the other 15 / 14.
@@ -1431,7 +1434,7 @@ box around the whole sea arc would be mostly empty sea.
 
 | run | medium: masked MAE / SSIM, worst ROI | high: masked MAE / SSIM, worst ROI |
 |---|---|---|
-| full | 0.23 / 0.9906, route_lad#2 0.9363, PASS | 0.64 / 0.9880, route_lad#6 0.9467, PASS |
+| full | 0.12 / 0.9928, route_lad#2 0.9363, PASS | 0.53 / 0.9900, route_lad#6 0.9467, PASS |
 | `WEB_COMPARE_DROP_INDEX=0` (no land route) | FAIL 7/7 ROI of the route, SSIM 0.4739-0.7479 | FAIL 7/7, 0.4378-0.7783 |
 | `WEB_COMPARE_DROP_INDEX=1` (no sea route) | FAIL 6/7 ROI of the route, SSIM 0.6789-0.8097 | FAIL 6/7, 0.6810-0.8325 |
 
@@ -1490,6 +1493,70 @@ Every negative is rc 1 in both qualities. What two ROIs do not prove:
   rows 8, 9, 12 and 13). The ROI only checks that the port hides it too: with the
   depth test of the torus switched off it fails (SSIM 0.7508 medium, 0.7188 high).
   The attack target is thus proven by pixels on flat land only.
+
+## Owners of the unit tokens (R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR-20261224)
+
+Web (pin `07d2fbd72`, `main.ts:10336-10386`, `render/units.ts:6008-6043`,
+`:6095-6263`): the model tint, the ring, the frame of the power box and the
+medallion follow the owner of the unit (`setOwnerColorFn`, `setOwnerEmblemResolver`),
+and an enemy or a barbarian gets a second, red ring (`setRingStanceResolver`,
+`WAR_RING_COLOR` `0xff4444`). Alliance, peace, no contact and a city-state look the
+same: no second ring.
+
+Scene `owner_colors`: one unit per kind of owner. The Rust side fills `owners[]` of a
+render frame and goes through `FrameInputs::from_dto` and `MapScene::apply`, as the
+map window does; no resolver is set in the test. The civ colours come from the engine
+(`engine_inputs`), on the web side from `civs.json` with `civColorForOwner`. Every
+colour differs from the fallback palette of the unit renderer for the same owner id
+(asserted). The window is 1280 x 800: in 640 x 400 the rings are 2 px wide and one row
+more or less in medium moved a ROI over the thresholds. ROI per unit: `model`, `frame`
+(right edge of the power box), `emblem` and the middles of the two front ring edges.
+The digits of the power box are in no ROI (font of the web, see "Fonts").
+
+Masked frame: 0.25 / 0.15 / 0.9932 medium, 0.43 / 0.05 / 0.9929 high. Worst ROI: medium
+ring@0#right 0.9063 (one row of the hex edge next to the ring, not the ring), then
+model@-1 0.9560; high model@0 0.9628. Draw order: 69 web objects, 144 overlapping
+pairs, 0 wrong, `webOnly` 0. Values are MAE / BAD% / SSIM; "fallback colours" is
+`WEB_COMPARE_WRONG_COLOR=1`, "relation swapped" `WEB_COMPARE_WRONG_RELATION=1` (war and
+no war swapped; the viewer and the barbarians keep their ring, so theirs must pass):
+
+| ROI | medium | high | fallback colours, medium | fallback colours, high | relation swapped, medium | relation swapped, high |
+|---|---|---|---|---|---|---|
+| ring@0#left (own) | 0.07 / 0.00 / 1.0000 | 0.71 / 0.00 / 0.9902 | 6.55 / 10.56 / 0.5972 FAIL | 6.76 / 10.24 / 0.5996 FAIL | 0.07 / 0.00 / 1.0000 pass | 0.71 / 0.00 / 0.9902 pass |
+| ring@0#right (own) | 0.93 / 1.76 / 0.9063 | 0.66 / 0.00 / 0.9902 | 6.33 / 10.56 / 0.5598 FAIL | 5.83 / 8.80 / 0.6285 FAIL | 0.93 / 1.76 / 0.9063 pass | 0.66 / 0.00 / 0.9902 pass |
+| ring@1#left (war) | 0.31 / 0.48 / 0.9945 | 2.06 / 0.00 / 0.9816 | 2.52 / 0.48 / 0.7475 FAIL | 4.05 / 0.00 / 0.7553 FAIL | 4.53 / 12.00 / 0.9470 pass | 5.85 / 11.84 / 0.9360 pass |
+| ring@1#right (war) | 0.11 / 0.16 / 0.9957 | 0.98 / 0.00 / 0.9883 | 2.72 / 0.16 / 0.6967 FAIL | 3.26 / 0.00 / 0.7234 FAIL | 5.10 / 13.76 / 0.8354 FAIL | 5.58 / 11.68 / 0.8360 FAIL |
+| ring@2#left (alliance) | 0.03 / 0.00 / 1.0000 | 0.88 / 0.00 / 0.9824 | 2.66 / 9.28 / 0.8832 FAIL | 3.03 / 9.28 / 0.8712 FAIL | 4.09 / 10.88 / 0.9423 pass | 4.83 / 8.80 / 0.9252 pass |
+| ring@2#right (alliance) | 0.13 / 0.16 / 1.0000 | 0.56 / 0.00 / 0.9877 | 4.21 / 14.56 / 0.8766 FAIL | 4.20 / 12.00 / 0.8643 FAIL | 6.28 / 16.64 / 0.7954 FAIL | 6.67 / 15.84 / 0.7841 FAIL |
+| ring@3#left (peace) | 0.06 / 0.00 / 1.0000 | 0.83 / 0.00 / 0.9842 | 8.33 / 17.60 / 0.9669 FAIL | 8.68 / 16.48 / 0.9544 FAIL | 8.89 / 0.00 / 0.8117 FAIL | 9.71 / 0.00 / 0.7838 FAIL |
+| ring@3#right (peace) | 0.06 / 0.00 / 1.0000 | 0.95 / 0.00 / 0.9827 | 8.33 / 17.60 / 0.9607 FAIL | 8.74 / 16.96 / 0.9442 FAIL | 7.15 / 0.00 / 0.7796 FAIL | 8.05 / 0.00 / 0.7727 FAIL |
+| ring@4#left (city-state) | 0.09 / 0.00 / 0.9999 | 0.29 / 0.00 / 0.9962 | 5.43 / 13.92 / 0.6615 FAIL | 5.60 / 11.36 / 0.6714 FAIL | 5.90 / 15.84 / 0.8776 FAIL | 6.11 / 13.60 / 0.8823 FAIL |
+| ring@4#right (city-state) | 0.08 / 0.00 / 1.0000 | 0.18 / 0.00 / 0.9957 | 3.88 / 9.92 / 0.7041 FAIL | 3.88 / 9.76 / 0.7230 FAIL | 4.12 / 11.04 / 0.8909 FAIL | 4.19 / 11.04 / 0.8970 FAIL |
+| ring@5#left (no contact) | 0.05 / 0.00 / 0.9999 | 0.81 / 0.00 / 0.9833 | 7.36 / 14.24 / 0.2298 FAIL | 7.90 / 12.32 / 0.2687 FAIL | 5.11 / 16.16 / 0.9981 FAIL | 5.95 / 13.76 / 0.9815 FAIL |
+| ring@5#right (no contact) | 0.08 / 0.00 / 0.9968 | 0.52 / 0.00 / 0.9828 | 7.23 / 13.92 / 0.2595 FAIL | 7.35 / 13.60 / 0.3064 FAIL | 4.95 / 15.52 / 0.9944 FAIL | 5.38 / 12.00 / 0.9812 pass |
+| ring@-1#left (barbarians) | 0.11 / 0.16 / 0.9991 | 1.74 / 0.00 / 0.9786 | 11.63 / 17.44 / 0.2976 FAIL | 12.77 / 16.96 / 0.2911 FAIL | 0.11 / 0.16 / 0.9991 pass | 1.74 / 0.00 / 0.9786 pass |
+| ring@-1#right (barbarians) | 0.10 / 0.00 / 0.9986 | 1.22 / 0.00 / 0.9880 | 11.41 / 16.96 / 0.3044 FAIL | 12.20 / 16.32 / 0.3021 FAIL | 0.10 / 0.00 / 0.9986 pass | 1.22 / 0.00 / 0.9880 pass |
+
+Every negative is rc 1 in both qualities, with the whole frame still within the
+thresholds: with the fallback colours both ring ROIs of all seven owners fail, with the
+relation swapped at least one ring ROI of each of the five owners it changes. The war
+ring is a transparent object, so `WEB_COMPARE_WRONG_RELATION` sets `webOnlyAllowed` in
+this scene. `WEB_COMPARE_WRONG_SIGNS=1` (medallion of the next owner): the medallions of
+all six players fail (SSIM 0.3828-0.8369 medium, 0.3832-0.8349 high);
+`WEB_COMPARE_DROP_OBJECT=1`: model, frame and medallion of the first unit fail.
+
+Why ring@0#right is so close to the threshold in medium (measured,
+R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR-20261224 round 2): of its 625 pixels 11 differ by more
+than 8 levels, all on the edge between the dark field of the unit and the light field
+next to it, (118, 165, 62) in the web and (53, 115, 28) in Rust; no pixel of the ring
+does. The edge of the field runs under the place of the war ring, so no box can
+hold both rings without it. Tried: one 8 x 8 window on the outer rim of the owner ring
+has no edge in it (worst SSIM 0.97 in high), but with the relation swapped the peace and
+no contact owners then pass; a quarter of the way to the war ring the swap is caught for
+all five owners, but one row of the edge is inside and ring@0#right drops to 0.4200. The
+25 x 25 box stays: it catches both, and one row of the edge costs it less. Other
+positions and camera distances only move the same effect to another ring. If a new
+version of Mesa or SwiftShader makes this ROI fail, look at that edge first.
 
 ## Siege and build marks (R-CLAUDE-R3D-D1-SCENY-NAKLADKI-20261224)
 
@@ -1557,7 +1624,7 @@ without it), medium / high; the other columns are MAE / BAD% / SSIM.
 
 (Of the 14 border edges the one with the narrowest SSIM in the high positive frame is
 shown, in medium that is `mine-border#6`, 0.9629; every one of the 14 fails without the border.) Frames (masked): `siege`
-0.29 / 0.11 / 0.9885 medium, 0.50 / 0.05 / 0.9906 high; `build_highlight` 0.21 /
+0.27 / 0.11 / 0.9885 medium, 0.49 / 0.05 / 0.9906 high; `build_highlight` 0.21 /
 0.14 / 0.9905 and 0.70 / 0.20 / 0.9840. Draw order: 47 and 344 overlapping pairs, 0
 wrong, `webOnly` 0, both qualities.
 
@@ -1614,9 +1681,7 @@ Four scenes, code in `tests/gpu_web_compare/models.rs`. Web first (pin `07d2fbd7
 The web side calls the functions of the pin; `hideDecorAtHex` is the one
 `buildScene` returns (`scene.json` `decorHides`). The road mask of the Rust side is
 computed in the scene (in the game the engine sends it in the DTO). The herd
-and road groups go through the existing `mapObjects` path of `entry.ts`. These
-scenes have no terraces: the port leaves the solid out of a terraced hill and
-`map.json` does not tell the web about terraces (see "Shadow ROIs").
+and road groups go through the existing `mapObjects` path of `entry.ts`.
 
 ROIs come from projected geometry: `relief@`, `shore@` and `forest@` are the boxes of
 what is hidden, `hull@` a ship without its plate, `link@a>b` the middle half of the
@@ -1650,16 +1715,16 @@ one.
 | forest@14,13 | 1824 / 2790 | 0.04 / 0.06 / 0.9982 | 0.28 / 0.00 / 0.9925 | 17.50 / 24.47 / 0.5964 | 18.77 / 23.28 / 0.5955 |
 | forest@15,13 | 1846 / 2457 | 0.23 / 0.16 / 0.9898 | 0.86 / 0.00 / 0.9800 | 10.52 / 18.48 / 0.6333 | 12.50 / 16.61 / 0.6129 |
 
-`galley` (0.14 / 0.14 / 0.9935, 0.45 / 0.03 / 0.9926):
+`galley` (0.13 / 0.14 / 0.9935, 0.43 / 0.03 / 0.9927):
 
 | ROI | web px | medium | high | negative, medium | negative, high |
 |---|---|---|---|---|---|
-| unit@8,14 | 2596 / 2942 | 0.49 / 0.34 / 0.9863 | 0.88 / 0.01 / 0.9896 | 9.54 / 14.66 / 0.7859 | 9.67 / 13.75 / 0.7842 |
-| unit@7,12 | 1806 / 2283 | 0.42 / 0.44 / 0.9904 | 1.08 / 0.27 / 0.9829 | 8.17 / 15.24 / 0.7368 | 8.23 / 14.24 / 0.7504 |
-| unit@10,14 | 3641 / 4207 | 0.51 / 0.40 / 0.9810 | 1.17 / 0.05 / 0.9890 | 11.09 / 14.06 / 0.8376 | 11.09 / 13.65 / 0.8385 |
-| hull@8,14 | 1421 / 1535 | 2.24 / 1.48 / 0.9384 | 1.36 / 0.00 / 0.9894 | 26.37 / 32.35 / 0.3817 | 23.77 / 31.76 / 0.4513 |
+| unit@8,14 | 2596 / 2942 | 0.44 / 0.34 / 0.9861 | 0.78 / 0.00 / 0.9899 | 9.54 / 14.66 / 0.7859 | 9.67 / 13.75 / 0.7842 |
+| unit@7,12 | 1806 / 2283 | 0.29 / 0.44 / 0.9918 | 0.95 / 0.28 / 0.9844 | 8.17 / 15.24 / 0.7368 | 8.23 / 14.24 / 0.7504 |
+| unit@10,14 | 3641 / 4207 | 0.46 / 0.40 / 0.9810 | 1.08 / 0.05 / 0.9891 | 11.09 / 14.06 / 0.8376 | 11.09 / 13.65 / 0.8385 |
+| hull@8,14 | 1421 / 1535 | 2.04 / 1.48 / 0.9372 | 0.94 / 0.00 / 0.9906 | 26.37 / 32.35 / 0.3817 | 23.77 / 31.76 / 0.4513 |
 | hull@7,12 | 788 / 922 | 0.40 / 0.40 / 0.9905 | 1.50 / 0.00 / 0.9783 | 18.78 / 27.94 / 0.5204 | 18.61 / 27.86 / 0.5410 |
-| hull@10,14 | 1736 / 1889 | 1.24 / 0.83 / 0.9709 | 1.73 / 0.09 / 0.9849 | 26.88 / 29.74 / 0.5146 | 26.07 / 30.24 / 0.5413 |
+| hull@10,14 | 1736 / 1889 | 1.12 / 0.83 / 0.9704 | 1.50 / 0.11 / 0.9858 | 26.88 / 29.74 / 0.5146 | 26.07 / 30.24 / 0.5413 |
 
 `herd_oasis` (0.12 / 0.16 / 0.9896, 0.44 / 0.39 / 0.9849):
 
@@ -1699,7 +1764,7 @@ one.
 | link@18,13>19,13 | 1826 / 2589 | 0.10 / 0.10 / 0.9945 | 0.79 / 0.00 / 0.9838 | 43.19 / 62.86 / 0.1218 | 45.10 / 62.86 / 0.2096 |
 | link@18,13>18,12 | 1661 / 2378 | 0.13 / 0.17 / 0.9933 | 1.00 / 0.00 / 0.9797 | 24.09 / 36.09 / 0.5638 | 26.75 / 36.87 / 0.5574 |
 
-Narrowest margins (SSIM − 0.90): complete frame 0.0384 (hull@8,14, medium), 0.0543
+Narrowest margins (SSIM − 0.90): complete frame 0.0372 (hull@8,14, medium), 0.0543
 (cow@5,4, high); negatives 0.0615 below the threshold (unit@10,14, high).
 
 Draw order: 10 overlapping pairs in `relief_objects` and 44 in `galley`, 0 wrong,
@@ -1720,3 +1785,812 @@ What the frames do not prove:
   guards it.
 - Galleys are drawn from one side only; the whole model is compared by
   `tests/unit_core_web_parity.rs`.
+
+## Terraces and stat plates (R-CLAUDE-R3D-D1-WZGORZE-TABLICZKA-20261224)
+
+**Terraces.** Web first (pin `07d2fbd72`): `buildScene` puts no hill solid on a
+`Wzgorza` hex whose `improvementKeysForHex` has `tarasy` (`scene.ts:2469-2470`). Terraces
+built later hide the solid (`hideDecorAtHex`, `main.ts:16883-16886`). In both cases
+`spawnImprovementMesh` draws the terraces with a hill of their own, variant W0 or W3
+(`main.ts:17085-17090`). The port does the same (`terrain/mod.rs`, `view/decor_hide.rs`,
+`improvements/sync/build.rs`). The input of this test was wrong: `map.json` had a field
+`terasy` the web does not know and no layer `tarasy`, so the web drew the solid on the
+terraced hills of the fixture: 3,2, 5,3 and 2,7 on the base map (5,3 is the hill at the left edge
+of `general_ring_far`), 567 hexes in `large`. Now those hexes carry the layer on both sides,
+and the scenes that draw the map objects draw their terraces.
+
+`scene.json` `terrainTriangles` guards the input in every scene: the page counts the
+triangles of the scene graph `buildScene` returns and fails when Rust (terrain, sky,
+rivers, desert, forests) has another number.
+
+| scene | web before | web now | Rust, before and now |
+|---|---|---|---|
+| `terrain`, `general_ring_far` and the other scenes of the base map | 22 822 | 22 498 | 22 498 |
+| `large` | 1 056 826 | 999 342 | 999 342 |
+
+**Stat plates.** Every part (ground, bars, divider, power frame, digits) is
+`makeFlatMaterial` (`unitStatPlate.ts:379-393`): a black `MeshStandardMaterial` with the
+colour in `emissive`. The lights add the specular tone of a black dielectric; the port
+drew the parts unlit. Now `Shading::EmissiveMap`, as the medallion and the badges. sRGB
+at one pixel of each part in `unit_plates`, medium:
+
+| part | web | port before | port now |
+|---|---|---|---|
+| ground, empty bar | 18,22,18 | 7,11,9 | 18,22,19 |
+| ground of the power box | 17,27,30 | 5,15,22 | 17,27,31 |
+| movement bar | 98,169,233 | 96,168,232 | 98,169,233 |
+| HP bar, red | 213,77,63 | 212,75,60 | 213,77,63 |
+| gold divider | 213,176,92 | 212,175,90 | 213,176,92 |
+
+The value without a texture (0 → 13 levels) is checked against the formula of three by
+`every_part_carries_the_light_of_the_scene` (`tests/gpu_sprites.rs`), the bar colours to 1
+level by `hp_bar_colour_and_length_on_gpu`; both fail with unlit plates.
+
+| scene | in the frame | ROI |
+|---|---|---|
+| `terraces` | hills 15,9 and 17,9 with terraces in the map, 16,8 with terraces built after the scene (`scene.json` `terracesBuilt`), bare 16,9 and 15,8 | `terraces@` box of the drawn terraces, `hill@` of the solid |
+| `unit_plates` | four plates from `vitalsByRepId`: every HP colour, movement 0 / 1 / 2 of 2, power of 1, 2 and 4 digits, four owners | exact boxes without terrain: `plate@`, `trough@` (half with an empty bar), `power@` (frame and ground left of a single digit) |
+
+MAE / BAD% / SSIM; negatives: the ROI of the object:
+
+| ROI | medium | high | solid kept, medium / high | object missing, medium / high |
+|---|---|---|---|---|
+| terraces@15,9 | 0.12 / 0.15 / 0.9957 | 0.93 / 0.03 / 0.9835 | 12.80 / 13.13 / 0.6728; 12.39 / 12.60 / 0.6926 | 36.62 / 53.73 / 0.4836; 37.02 / 53.87 / 0.4929 |
+| terraces@17,9 | 0.13 / 0.18 / 0.9941 | 1.08 / 0.01 / 0.9797 | passes; passes | 38.88 / 52.25 / 0.5148; 39.58 / 52.23 / 0.5223 |
+| terraces@16,8 | 0.14 / 0.23 / 0.9952 | 1.15 / 0.08 / 0.9797 | 9.10 / 7.18 / 0.6801; 9.29 / 7.05 / 0.7009 | 34.27 / 51.94 / 0.5095; 34.88 / 51.96 / 0.5242 |
+| hill@16,9 | 0.09 / 0.06 / 0.9951 | 0.66 / 0.00 / 0.9840 | — | 44.52 / 58.66 / 0.5111; 44.80 / 58.46 / 0.5220 |
+| hill@15,8 | 0.11 / 0.13 / 0.9960 | 0.76 / 0.00 / 0.9889 | — | 21.53 / 36.99 / 0.6271; 21.63 / 34.65 / 0.6420 |
+
+| ROI | medium | high | unlit plates, medium / high |
+|---|---|---|---|
+| plate@13,10 | 0.43 / 0.00 / 0.9992 | 0.22 / 0.00 / 0.9999 | passes; passes |
+| plate@14,10 | 0.51 / 0.00 / 0.9995 | 0.35 / 0.12 / 0.9993 | passes; passes |
+| plate@12,11 | 0.32 / 0.00 / 1.0000 | 0.19 / 0.11 / 0.9997 | passes; passes |
+| plate@13,11 | 0.39 / 0.00 / 0.9999 | 0.32 / 0.04 / 0.9996 | passes; passes |
+| trough@13,10 | 0.88 / 0.00 / 0.9983 | 0.36 / 0.00 / 0.9999 | passes; 8.24 / 0.00 / 0.9610 |
+| trough@13,11 | 0.38 / 0.00 / 0.9998 | 0.38 / 0.00 / 0.9998 | 8.69 / 0.00 / 0.9396; 8.77 / 0.00 / 0.9428 |
+| power@12,11 | 0.01 / 0.00 / 1.0000 | 0.01 / 0.00 / 1.0000 | 9.05 / 0.00 / 0.9813; 9.05 / 0.00 / 0.9813 |
+| power@13,11 | 0.29 / 0.00 / 0.9997 | 0.17 / 0.00 / 0.9999 | 9.32 / 0.00 / 0.9605; 9.51 / 0.00 / 0.9586 |
+
+`WEB_COMPARE_KEEP_DECOR=terraces@q,r` (the solid stays under the terraces),
+`WEB_COMPARE_DROP_LABEL=<label>` (object missing) and `WEB_COMPARE_UNLIT_PLATES=1`
+change the Rust frame only. The whole frame passes in every one.
+
+What the frames do not catch:
+
+- the solid under the terraces of 17,9: the W0 hill is larger and covers it completely, in
+  the web too. The triangle count catches it when it comes from the map;
+- unlit plates in the `plate@` ROIs (MAE 4.8-7.5: bright bars hide it); `trough@` and
+  `power@` fail;
+- the power digits: `"Segoe UI"` is another font on each machine (see "Fonts"), here
+  Inter in the web and Liberation Sans in the port, so no ROI contains them.
+
+Other frames: 25 of the 54 older scenes changed in each quality (the web frame where a terraced hill is
+in view, the Rust frame where a plate or terraces are), the other 29 are identical byte for byte.
+The frame MAE fell in every one but `herd_oasis` (0.4385 → 0.4392 in high: terraces at
+the top edge, rows 0-3, on both sides) and `labels_max` (0.0095 in medium, equal to 4 decimals; the
+plates are 3 px wide). ROIs whose SSIM fell lost at most 0.0017 (plate:104 of `labels_max` in
+high, its MAE rose by 0.02 in medium and 0.01 in high); the MAE of the others fell.
+
+## Deposits and improvements (R-CLAUDE-R3D-D1-SCENY-ZLOZA-ULEPSZENIA-20261224)
+
+Five scenes (`tests/gpu_web_compare/catalog.rs`) with every deposit and improvement
+the map can show that no other scene judges, 91 objects, one ROI per improvement
+layer and one per lump (8 px or more) of a deposit marker; a marker whose lumps are all smaller
+(salt and clay on a hill or a mountain) has one ROI around it:
+
+- `map_flat`: flat land and forest, two hexes with several layers;
+- `map_flattened`: improvements that hide the hill or mountain solid
+  (`syncImprovementDecorForHex`, `main.ts:16877-16946`), a dirt and cobbled road over them, and
+  water;
+- `map_hills`, `map_mountains`: improvements that keep the relief
+  (`preservesHillRelief`) and deposits behind it; three hexes of `map_mountains` are desert;
+- `map_forest`: deposits and improvements on a hex that keeps its forest. On a new map a forest
+  does not block a deposit: `applyDepositToHex` (`map/gen-helpers.ts:12329-12338`) leaves
+  `Nakladka.Las` and writes `hex.zloze`, also for clay and horses.
+
+`depositEra` is 3, so iron is shown. The terrain of the patch is set by the scene, with bare
+meadow around it. On a mountain or a wooded hill a mine or a deposit stands behind the top (or the
+trees) of its own hex; on some shapes of the solid no pixel of it is left, in the web too, so the
+scenes put them on hexes that show them.
+
+Which scene judges which key (pin `07d2fbd72`):
+
+| key | ground | scene |
+|---|---|---|
+| `zloze_konia`, `zloze_gliny` | flat | `resources`, `small_objects`, `map_flat`; clay on a hill, a mountain, desert: `map_hills`, `map_mountains` |
+| `zloze` glina (clay under a forest) | flat, hill | `map_forest` |
+| `zloze_rudy` | flat (old saves) | `small_objects`, `map_flat` |
+| `zloze_owiec`, `zloze_bydla` (drawn as the layers `owce`, `bydlo`) | flat (old saves) | `small_objects`; `herd_oasis` |
+| `zloze` owce, bydlo (drawn as deposit markers, `styleResources.ts:500`, `:503`) | flat (no rule of the pin makes them, only a loaded map) | `map_forest` |
+| `zloze_lamy` | hill, mountain | `map_hills`, `map_mountains` |
+| `zloze` miedz, zelazo, zloto, cyna | hill, mountain | `map_hills`; `map_mountains` without copper (generated on hills only) |
+| `zloze` miedz, zloto, cyna under a forest | hill (no forest on a mountain, `gen-helpers.ts:1555-1559`; iron is generated on mountains only) | `map_forest` |
+| `zloze` sol | flat; hill; mountain, desert; under a forest, flat and hill | `map_flat`; `map_hills`; `map_mountains`; `map_forest` |
+| `zloze` konie (horses under a forest) | flat | `map_flat` |
+| `farma`, `irygacja`, both, `bydlo`, `pastwisko` | flat | `map_flat` |
+| `farma`, `bydlo` on a forest (the clump is hidden) | flat (old saves) | `map_forest` |
+| `farma` | hill (old saves) | `hills`, `map_flattened` |
+| `owce`; `lama`, `kamieniolom`, four mines | hill; hill, mountain | `map_hills`, `map_mountains` |
+| `kopalnia_miedzi`, `lama` on a forest (hill and clump kept) | hill | `map_forest` |
+| `stadnina`, `glinianka`, `warzelnia_soli`, `fort`, `posterunek`, `droga` | flat, hill, mountain, shallow water (salt works) | `map_flat`, `map_flattened` |
+| `glinianka` on a forest | flat (clump kept), hill (hill and clump hidden) | `map_forest` |
+| `stadnina`, `warzelnia_soli`, `posterunek`, `droga` on a forest | flat | `map_forest` |
+| `droga`, `fort` | desert | `map_mountains` |
+| `droga` network, `droga_brukowana` | flat; hill, mountain | `roads`; `map_flattened` |
+| `tartak` with `oboz_lowiecki`, `wyrab` | forest, flat and on a hill | `map_flat`, `map_hills` |
+| `lodzie_rybackie` | shallow, deep water | `map_flattened` |
+| `tarasy` | hill | `terraces` |
+
+Without a ROI of their own, because the web takes the path of a judged variant with the same model:
+
+- the other keys on desert, and clay and salt on polar land: every flat land has the height
+  `FLAT_LAND_SURFACE_Y` (`render/mapRenderStyle.ts:192-197`), and `reliefSurfaceSampler` and
+  `syncImprovementDecorForHex` ask only about hills and mountains;
+- `kopalnia_cyny`, `kopalnia_zlota` and `kamieniolom` on a wooded hill: `preservesHillReliefKey`
+  keeps hill and clump, as for `kopalnia_miedzi` there;
+- `warzelnia_soli`, `fort`, `posterunek` and both roads on a wooded hill:
+  `hideDecorAtHex` leaves the bare hex, as for `glinianka` there;
+- `fort` and `droga_brukowana` on a flat forest: nothing is hidden, as for `posterunek` and `droga`.
+
+Never on the map: coal (`map/deposit-era.ts:21`), `pole_irygowane` (only
+`buildImprovementStack` makes it, `render/improvements.ts:559`, which `main.ts` imports and never
+calls), the old key `kopalnia` (no model; a loaded save is migrated,
+`game/terrain-improvements.ts:40-50`). The owner colour is always `0xffd54a`
+(`main.ts:3173`), so there is no variant per owner.
+
+`WEB_COMPARE_DROP_LABEL=<label>` leaves one object out of the Rust frame. All 91 fail in both
+qualities. Columns: MAE / BAD% / SSIM of the ROI with the lowest SSIM; margin = 0.90 - SSIM
+of the failing ROI. The narrowest is `wyrab`, a few planks between trees.
+
+| scene | object | medium | high | missing, medium | missing, high | margin medium / high |
+|---|---|---|---|---|---|---|
+| map_flat | stadnina@15,5 | 0.50 / 1.04 / 0.9777 | 1.58 / 0.46 / 0.9436 | 4.48 / 10.65 / 0.6200 | 4.80 / 7.52 / 0.6884 | 0.2800 / 0.2116 |
+| map_flat | glinianka@16,5 | 0.31 / 0.40 / 0.9858 | 1.40 / 0.27 / 0.9389 | 10.33 / 18.82 / 0.5941 | 10.41 / 18.01 / 0.6391 | 0.3059 / 0.2609 |
+| map_flat | warzelnia_soli@17,5 | 0.14 / 0.00 / 0.9941 | 1.34 / 0.44 / 0.9742 | 8.34 / 11.79 / 0.4313 | 8.95 / 10.23 / 0.4583 | 0.4687 / 0.4417 |
+| map_flat | irygacja@15,6 | 0.22 / 0.46 / 0.9929 | 2.00 / 0.08 / 0.9695 | 10.24 / 17.28 / 0.4812 | 11.18 / 15.90 / 0.4890 | 0.4188 / 0.4110 |
+| map_flat | farma@16,6 | 0.76 / 1.48 / 0.9613 | 2.43 / 0.16 / 0.9627 | 8.00 / 13.28 / 0.7681 | 8.43 / 11.56 / 0.8259 | 0.1319 / 0.0741 |
+| map_flat | pastwisko@17,6 | 0.79 / 0.45 / 0.9805 | 2.02 / 0.27 / 0.9411 | 10.74 / 16.04 / 0.4508 | 11.15 / 15.59 / 0.5279 | 0.4492 / 0.3721 |
+| map_flat | fort@14,7 | 0.17 / 0.17 / 0.9944 | 2.16 / 0.45 / 0.9483 | 17.67 / 25.28 / 0.5213 | 19.01 / 25.57 / 0.5225 | 0.3787 / 0.3775 |
+| map_flat | posterunek@15,7 | 0.39 / 0.76 / 0.9460 | 1.35 / 0.00 / 0.9402 | 6.93 / 13.26 / 0.5420 | 7.65 / 12.50 / 0.6188 | 0.3580 / 0.2812 |
+| map_flat | wyrab@13,8 | 0.14 / 0.10 / 0.9801 | 0.68 / 0.00 / 0.9830 | 1.93 / 4.00 / 0.8776 | 2.64 / 3.85 / 0.8806 | 0.0224 / 0.0194 |
+| map_flat | droga@15,8 | 0.08 / 0.14 / 0.9934 | 0.71 / 0.00 / 0.9827 | 29.23 / 32.41 / 0.2466 | 30.36 / 33.19 / 0.2746 | 0.6534 / 0.6254 |
+| map_flat | tartak@16,8 | 0.16 / 0.00 / 0.9921 | 0.96 / 0.07 / 0.9821 | 6.25 / 11.40 / 0.6501 | 6.42 / 10.89 / 0.6254 | 0.2499 / 0.2746 |
+| map_flat | irygacja@16,6 | 0.65 / 1.23 / 0.9357 | 2.37 / 0.15 / 0.9475 | 6.04 / 11.60 / 0.7012 | 6.22 / 8.29 / 0.7817 | 0.1988 / 0.1183 |
+| map_flat | farma@15,8 | 0.21 / 0.31 / 0.9873 | 1.46 / 0.10 / 0.9785 | 12.53 / 18.83 / 0.6189 | 13.23 / 19.08 / 0.6275 | 0.2811 / 0.2725 |
+| map_flat | oboz_lowiecki@16,8 | 1.12 / 2.04 / 0.9209 | 1.21 / 0.07 / 0.9671 | 6.64 / 11.51 / 0.6191 | 6.27 / 9.28 / 0.7301 | 0.2809 / 0.1699 |
+| map_flat | bydlo@15,8 | 0.05 / 0.11 / 0.9995 | 0.75 / 0.11 / 0.9853 | 5.85 / 5.96 / 0.5794 | 6.39 / 6.16 / 0.5804 | 0.3206 / 0.3196 |
+| map_flat | fort@15,8 | 0.32 / 0.21 / 0.9741 | 1.54 / 0.17 / 0.9612 | 17.27 / 27.13 / 0.5802 | 18.95 / 27.21 / 0.5958 | 0.3198 / 0.3042 |
+| map_flat | zloze_gliny@18,5 | 0.27 / 0.00 / 0.9723 | 0.83 / 0.14 / 0.9712 | 4.80 / 8.33 / 0.6468 | 5.11 / 8.33 / 0.6869 | 0.2532 / 0.2131 |
+| map_flat | zloze_rudy@14,6 | 0.74 / 1.77 / 0.9285 | 1.41 / 0.00 / 0.9150 | 4.83 / 9.60 / 0.3476 | 4.13 / 5.56 / 0.4678 | 0.5524 / 0.4322 |
+| map_flat | zloze_sol@16,7 | 1.13 / 1.32 / 0.9392 | 1.62 / 0.22 / 0.9634 | 12.03 / 9.11 / 0.2813 | 10.59 / 9.09 / 0.2989 | 0.6187 / 0.6011 |
+| map_flat | zloze_konia@17,7 | 0.81 / 1.27 / 0.9641 | 1.26 / 0.06 / 0.9699 | 8.59 / 15.59 / 0.5053 | 9.36 / 14.71 / 0.5389 | 0.3947 / 0.3611 |
+| map_flat | zloze_konie@14,8 | 0.13 / 0.13 / 0.9941 | 0.94 / 0.22 / 0.9619 | 4.20 / 10.38 / 0.7259 | 4.97 / 9.99 / 0.7251 | 0.1741 / 0.1749 |
+| map_flattened | fort@15,5 | 0.17 / 0.25 / 0.9962 | 1.40 / 0.00 / 0.9768 | 7.95 / 9.40 / 0.6173 | 8.44 / 7.52 / 0.6197 | 0.2827 / 0.2803 |
+| map_flattened | glinianka@16,5 | 0.09 / 0.13 / 0.9958 | 1.64 / 0.00 / 0.9444 | 9.50 / 16.02 / 0.7749 | 10.10 / 15.36 / 0.8207 | 0.1251 / 0.0793 |
+| map_flattened | droga@17,5 | 0.16 / 0.00 / 0.9984 | 0.73 / 0.00 / 0.9877 | 11.40 / 21.46 / 0.5319 | 12.31 / 21.83 / 0.5274 | 0.3681 / 0.3726 |
+| map_flattened | warzelnia_soli@18,5 | 0.19 / 0.21 / 0.9943 | 1.44 / 0.21 / 0.9749 | 6.79 / 10.83 / 0.4789 | 7.45 / 9.79 / 0.4836 | 0.4211 / 0.4164 |
+| map_flattened | glinianka@14,6 | 0.17 / 0.23 / 0.9899 | 1.40 / 0.23 / 0.9587 | 10.19 / 21.49 / 0.5210 | 10.46 / 20.93 / 0.5480 | 0.3790 / 0.3520 |
+| map_flattened | fort@15,6 | 0.15 / 0.28 / 0.9942 | 1.71 / 0.07 / 0.9761 | 13.03 / 22.09 / 0.5194 | 14.12 / 21.75 / 0.4910 | 0.3806 / 0.4090 |
+| map_flattened | droga_brukowana@16,6 | 0.16 / 0.06 / 0.9944 | 0.70 / 0.00 / 0.9919 | 13.75 / 11.15 / 0.6302 | 14.94 / 11.93 / 0.6270 | 0.2698 / 0.2730 |
+| map_flattened | warzelnia_soli@17,6 | 0.24 / 0.18 / 0.9953 | 1.53 / 0.28 / 0.9832 | 8.37 / 10.92 / 0.4893 | 9.09 / 10.67 / 0.5165 | 0.4107 / 0.3835 |
+| map_flattened | farma@14,7 | 0.10 / 0.13 / 0.9962 | 1.69 / 0.13 / 0.9713 | 10.75 / 17.17 / 0.4930 | 11.07 / 17.61 / 0.4919 | 0.4070 / 0.4081 |
+| map_flattened | droga@15,7 | 0.14 / 0.18 / 0.9918 | 0.62 / 0.00 / 0.9884 | 25.46 / 32.89 / 0.5165 | 26.23 / 32.91 / 0.4954 | 0.3835 / 0.4046 |
+| map_flattened | droga_brukowana@16,7 | 0.52 / 0.60 / 0.9731 | 0.42 / 0.00 / 0.9947 | 25.98 / 32.55 / 0.5814 | 27.53 / 33.17 / 0.5676 | 0.3186 / 0.3324 |
+| map_flattened | warzelnia_soli@17,7 | 0.45 / 0.42 / 0.9791 | 2.50 / 0.84 / 0.9676 | 10.28 / 13.14 / 0.5606 | 11.77 / 14.27 / 0.6118 | 0.3394 / 0.2882 |
+| map_flattened | posterunek@13,8 | 0.12 / 0.07 / 0.9949 | 1.03 / 0.07 / 0.9664 | 9.68 / 15.68 / 0.5771 | 10.31 / 14.58 / 0.6252 | 0.3229 / 0.2748 |
+| map_flattened | lodzie_rybackie@14,8 | 0.29 / 0.24 / 0.9904 | 2.17 / 0.30 / 0.9752 | 9.18 / 9.88 / 0.6932 | 10.06 / 11.10 / 0.6742 | 0.2068 / 0.2258 |
+| map_flattened | lodzie_rybackie@15,8 | 0.76 / 1.80 / 0.9879 | 0.97 / 0.19 / 0.9695 | 2.73 / 4.36 / 0.6876 | 4.01 / 2.63 / 0.7273 | 0.2124 / 0.1727 |
+| map_flattened | posterunek@16,8 | 0.29 / 0.34 / 0.9827 | 0.81 / 0.17 / 0.9734 | 7.02 / 10.87 / 0.5621 | 7.13 / 10.95 / 0.5854 | 0.3379 / 0.3146 |
+| map_hills | kamieniolom@15,5 | 0.22 / 0.11 / 0.9978 | 1.75 / 0.11 / 0.9701 | 11.67 / 18.91 / 0.4864 | 12.20 / 18.13 / 0.4918 | 0.4136 / 0.4082 |
+| map_hills | kopalnia_zelaza@16,5 | 0.12 / 0.14 / 0.9980 | 1.80 / 0.14 / 0.9798 | 9.35 / 12.68 / 0.6263 | 10.00 / 12.25 / 0.6262 | 0.2737 / 0.2738 |
+| map_hills | kopalnia_miedzi@17,5 | 0.26 / 0.14 / 0.9958 | 1.35 / 0.14 / 0.9839 | 8.94 / 12.48 / 0.6817 | 9.07 / 11.39 / 0.6766 | 0.2183 / 0.2234 |
+| map_hills | kopalnia_cyny@18,5 | 0.49 / 0.62 / 0.9884 | 3.37 / 0.00 / 0.9553 | 7.37 / 12.35 / 0.6690 | 8.86 / 12.22 / 0.7002 | 0.2310 / 0.1998 |
+| map_hills | kopalnia_zlota@15,6 | 0.13 / 0.00 / 0.9956 | 3.05 / 0.12 / 0.9551 | 9.69 / 13.71 / 0.5324 | 11.17 / 14.86 / 0.5278 | 0.3676 / 0.3722 |
+| map_hills | wyrab@14,7 | 0.05 / 0.00 / 0.9992 | 0.74 / 0.00 / 0.9546 | 3.52 / 7.51 / 0.7035 | 3.68 / 7.37 / 0.7607 | 0.1965 / 0.1393 |
+| map_hills | tartak@14,8 | 0.18 / 0.32 / 0.9868 | 0.94 / 0.00 / 0.9793 | 5.22 / 11.89 / 0.7051 | 5.98 / 12.21 / 0.6988 | 0.1949 / 0.2012 |
+| map_hills | owce@15,8 | 0.06 / 0.16 / 0.9918 | 0.87 / 0.32 / 0.9584 | 3.46 / 4.98 / 0.5658 | 4.01 / 4.33 / 0.6040 | 0.3342 / 0.2960 |
+| map_hills | lama@16,8 | 0.06 / 0.00 / 0.9991 | 1.56 / 0.56 / 0.9655 | 5.89 / 6.39 / 0.4867 | 5.28 / 5.83 / 0.5261 | 0.4133 / 0.3739 |
+| map_hills | oboz_lowiecki@14,8 | 0.11 / 0.19 / 0.9963 | 1.38 / 0.00 / 0.9729 | 3.35 / 6.02 / 0.8265 | 4.41 / 5.70 / 0.8080 | 0.0735 / 0.0920 |
+| map_hills | zloze_cyna@18,5 | 0.23 / 0.35 / 0.9952 | 2.53 / 0.00 / 0.9589 | 3.36 / 6.35 / 0.7225 | 4.97 / 5.06 / 0.7588 | 0.1775 / 0.1412 |
+| map_hills | zloze_zloto@14,6 | 0.18 / 0.20 / 0.9934 | 1.03 / 0.12 / 0.9867 | 3.82 / 4.93 / 0.7499 | 4.05 / 5.13 / 0.7379 | 0.1501 / 0.1621 |
+| map_hills | zloze_sol@16,6 | 0.19 / 0.18 / 0.9903 | 1.36 / 0.06 / 0.9826 | 3.93 / 3.22 / 0.7460 | 4.93 / 3.63 / 0.7507 | 0.1540 / 0.1493 |
+| map_hills | zloze_cyna@17,6 | 0.06 / 0.04 / 0.9986 | 1.12 / 0.00 / 0.9740 | 3.38 / 5.40 / 0.7184 | 3.95 / 4.81 / 0.7341 | 0.1816 / 0.1659 |
+| map_hills | zloze_zelazo@15,7 | 0.27 / 0.22 / 0.9791 | 1.73 / 0.00 / 0.9149 | 5.53 / 10.82 / 0.6388 | 6.38 / 8.41 / 0.7373 | 0.2612 / 0.1627 |
+| map_hills | zloze_lamy@16,7 | 0.40 / 0.31 / 0.9752 | 1.57 / 0.00 / 0.9678 | 7.75 / 9.72 / 0.4249 | 7.45 / 10.03 / 0.5091 | 0.4751 / 0.3909 |
+| map_hills | zloze_gliny@17,7 | 0.25 / 0.35 / 0.9816 | 0.68 / 0.00 / 0.9793 | 3.46 / 7.05 / 0.6910 | 3.93 / 6.70 / 0.7319 | 0.2090 / 0.1681 |
+| map_hills | zloze_miedz@13,8 | 0.18 / 0.00 / 0.9875 | 1.09 / 0.00 / 0.9759 | 4.84 / 9.52 / 0.4618 | 4.65 / 9.52 / 0.5314 | 0.4382 / 0.3686 |
+| map_mountains | droga@15,5 | 0.02 / 0.00 / 0.9988 | 0.77 / 0.00 / 0.9751 | 4.42 / 9.36 / 0.6464 | 5.67 / 6.67 / 0.6615 | 0.2536 / 0.2385 |
+| map_mountains | kamieniolom@16,6 | 0.23 / 0.38 / 0.9890 | 1.09 / 0.00 / 0.9872 | 9.02 / 10.70 / 0.6754 | 9.15 / 10.42 / 0.6788 | 0.2246 / 0.2212 |
+| map_mountains | lama@17,6 | 0.38 / 0.58 / 0.9948 | 3.14 / 0.29 / 0.9680 | 2.06 / 2.92 / 0.8581 | 4.66 / 3.80 / 0.8572 | 0.0419 / 0.0428 |
+| map_mountains | kopalnia_miedzi@14,7 | 0.29 / 0.42 / 0.9933 | 1.75 / 0.00 / 0.9821 | 7.59 / 11.88 / 0.7660 | 8.25 / 11.15 / 0.7562 | 0.1340 / 0.1438 |
+| map_mountains | kopalnia_cyny@17,7 | 0.40 / 0.46 / 0.9850 | 2.39 / 0.09 / 0.9663 | 8.90 / 13.79 / 0.7542 | 9.90 / 12.68 / 0.7537 | 0.1458 / 0.1463 |
+| map_mountains | kopalnia_zelaza@14,8 | 0.39 / 0.51 / 0.9639 | 1.19 / 0.00 / 0.9774 | 9.71 / 13.64 / 0.4984 | 10.65 / 11.53 / 0.5651 | 0.4016 / 0.3349 |
+| map_mountains | kopalnia_zlota@16,8 | 0.19 / 0.23 / 0.9969 | 1.87 / 0.00 / 0.9649 | 9.96 / 15.91 / 0.5638 | 10.55 / 14.75 / 0.5688 | 0.3362 / 0.3312 |
+| map_mountains | fort@15,5 | 0.17 / 0.08 / 0.9945 | 1.00 / 0.08 / 0.9872 | 3.06 / 6.37 / 0.8057 | 3.46 / 5.15 / 0.8424 | 0.0943 / 0.0576 |
+| map_mountains | zloze_gliny@17,5 | 0.97 / 1.52 / 0.9731 | 1.40 / 1.24 / 0.9724 | 4.35 / 7.36 / 0.5461 | 6.64 / 10.74 / 0.5801 | 0.3539 / 0.3199 |
+| map_mountains | zloze_sol@18,5 | 0.24 / 0.19 / 0.9992 | 0.87 / 0.00 / 0.9660 | 2.63 / 2.22 / 0.6438 | 3.05 / 2.22 / 0.6933 | 0.2562 / 0.2067 |
+| map_mountains | zloze_sol@14,6 | 0.44 / 0.87 / 0.9878 | 2.61 / 0.00 / 0.9660 | 9.57 / 10.22 / 0.3015 | 10.03 / 10.28 / 0.2906 | 0.5985 / 0.6094 |
+| map_mountains | zloze_zloto@15,6 | 0.33 / 0.22 / 0.9783 | 0.90 / 0.00 / 0.9565 | 4.38 / 6.72 / 0.7718 | 5.10 / 6.72 / 0.7722 | 0.1282 / 0.1278 |
+| map_mountains | zloze_cyna@15,7 | 0.23 / 0.17 / 0.9837 | 0.91 / 0.04 / 0.9835 | 2.98 / 3.27 / 0.8601 | 3.89 / 2.98 / 0.8695 | 0.0399 / 0.0305 |
+| map_mountains | zloze_zelazo@16,7 | 0.34 / 0.38 / 0.9879 | 0.93 / 0.00 / 0.9620 | 5.12 / 9.09 / 0.7666 | 5.15 / 7.58 / 0.8135 | 0.1334 / 0.0865 |
+| map_mountains | zloze_cyna@17,7 | 0.41 / 0.38 / 0.9829 | 2.47 / 0.13 / 0.9647 | 3.89 / 10.28 / 0.5361 | 4.80 / 8.10 / 0.5793 | 0.3639 / 0.3207 |
+| map_mountains | zloze_lamy@13,8 | 0.04 / 0.00 / 0.9980 | 1.31 / 0.13 / 0.9542 | 7.42 / 10.98 / 0.3779 | 8.79 / 11.24 / 0.3837 | 0.5221 / 0.5163 |
+| map_mountains | zloze_gliny@15,8 | 0.27 / 0.00 / 0.9924 | 1.62 / 0.00 / 0.9745 | 5.35 / 9.09 / 0.6778 | 6.94 / 8.26 / 0.7121 | 0.2222 / 0.1879 |
+| map_forest | glinianka@15,5 | 0.18 / 0.13 / 0.9915 | 1.80 / 0.00 / 0.9617 | 8.62 / 14.65 / 0.7345 | 9.86 / 14.65 / 0.7050 | 0.1655 / 0.1950 |
+| map_forest | lama@17,5 | 0.04 / 0.00 / 0.9998 | 0.91 / 0.00 / 0.9662 | 2.44 / 2.94 / 0.5689 | 2.76 / 3.27 / 0.5857 | 0.3311 / 0.3143 |
+| map_forest | farma@18,5 | 0.29 / 0.09 / 0.9787 | 1.50 / 0.09 / 0.9628 | 9.78 / 14.61 / 0.4464 | 10.22 / 14.88 / 0.4425 | 0.4536 / 0.4575 |
+| map_forest | kopalnia_miedzi@15,6 | 0.23 / 0.25 / 0.9914 | 2.19 / 0.00 / 0.9756 | 8.83 / 10.34 / 0.6810 | 10.21 / 10.10 / 0.6798 | 0.2190 / 0.2202 |
+| map_forest | glinianka@15,7 | 0.27 / 0.38 / 0.9712 | 1.22 / 0.00 / 0.9749 | 12.20 / 25.00 / 0.3842 | 13.09 / 24.14 / 0.4124 | 0.5158 / 0.4876 |
+| map_forest | stadnina@13,8 | 0.78 / 1.33 / 0.9687 | 1.65 / 0.73 / 0.9497 | 4.11 / 9.37 / 0.6718 | 4.62 / 5.98 / 0.7514 | 0.2282 / 0.1486 |
+| map_forest | droga@14,8 | 0.03 / 0.07 / 0.9958 | 0.97 / 0.00 / 0.9752 | 20.11 / 21.39 / 0.2877 | 22.04 / 21.86 / 0.2637 | 0.6123 / 0.6363 |
+| map_forest | bydlo@18,5 | 0.62 / 0.19 / 0.9566 | 1.56 / 0.56 / 0.9303 | 4.78 / 5.19 / 0.3333 | 5.09 / 5.19 / 0.3800 | 0.5667 / 0.5200 |
+| map_forest | warzelnia_soli@14,8 | 0.16 / 0.13 / 0.9964 | 2.03 / 0.50 / 0.9726 | 7.68 / 10.20 / 0.5419 | 9.57 / 10.67 / 0.5198 | 0.3581 / 0.3802 |
+| map_forest | posterunek@14,8 | 0.16 / 0.37 / 0.9948 | 0.96 / 0.19 / 0.9855 | 4.74 / 7.64 / 0.7534 | 5.73 / 8.20 / 0.7543 | 0.1466 / 0.1457 |
+| map_forest | zloze_sol@16,5 | 0.61 / 1.37 / 0.9749 | 1.48 / 0.26 / 0.9226 | 2.91 / 4.31 / 0.6614 | 4.60 / 5.52 / 0.7201 | 0.2386 / 0.1799 |
+| map_forest | zloze_cyna@14,6 | 0.17 / 0.39 / 0.9946 | 0.84 / 0.00 / 0.9730 | 3.96 / 7.70 / 0.7094 | 4.13 / 6.43 / 0.7353 | 0.1906 / 0.1647 |
+| map_forest | zloze_zloto@16,6 | 0.23 / 0.40 / 0.9959 | 1.48 / 0.00 / 0.9739 | 4.78 / 6.72 / 0.5964 | 6.07 / 6.92 / 0.5589 | 0.3036 / 0.3411 |
+| map_forest | zloze_owce@17,6 | 0.21 / 0.12 / 0.9812 | 1.77 / 0.25 / 0.9503 | 13.47 / 13.86 / 0.4025 | 14.48 / 13.51 / 0.3798 | 0.4975 / 0.5202 |
+| map_forest | zloze_glina@14,7 | 0.16 / 0.19 / 0.9840 | 0.92 / 0.00 / 0.9735 | 8.09 / 13.04 / 0.5888 | 8.12 / 12.32 / 0.6294 | 0.3112 / 0.2706 |
+| map_forest | zloze_miedz@16,7 | 0.23 / 0.24 / 0.9976 | 0.71 / 0.00 / 0.9815 | 2.96 / 5.71 / 0.6607 | 3.47 / 5.24 / 0.7081 | 0.2393 / 0.1919 |
+| map_forest | zloze_bydlo@17,7 | 0.27 / 0.19 / 0.9761 | 1.54 / 0.56 / 0.9705 | 13.85 / 14.21 / 0.5031 | 15.86 / 14.86 / 0.5244 | 0.3969 / 0.3756 |
+| map_forest | zloze_glina@15,8 | 0.16 / 0.23 / 0.9914 | 1.13 / 0.00 / 0.9727 | 4.57 / 8.84 / 0.5597 | 5.42 / 8.16 / 0.5759 | 0.3403 / 0.3241 |
+| map_forest | zloze_sol@16,8 | 0.00 / 0.00 / 1.0000 | 1.67 / 0.00 / 0.9767 | 5.04 / 4.97 / 0.7411 | 6.36 / 5.21 / 0.7400 | 0.1589 / 0.1600 |
+
+`WEB_COMPARE_SWAP_LABEL=<label>=<key>` draws another key: 89 of 94 swaps fail in both
+qualities (the four mines, four metals, `owce` / `lama` / `bydlo`, the llama, horse, sheep and cattle
+deposits as sheep or cattle, `fort` / `posterunek`). The five that pass are the copper mine drawn as
+the iron mine and back, on a hill, a mountain and a wooded hill: the web builds both with
+`buildKopalnia` (`render/robloxImprovements.ts:400`, `:418`), so there is nothing to see. The data
+test `mine_keys_keep_their_layer_and_only_copper_and_iron_share_a_model` checks the layer of each
+mine key.
+
+**The farm and the sheep of `hills`.** The page did not call `hideDecorAtHex` for improvements,
+only for terraces, and the Rust side of the test followed it, so the farm stood inside the solid of its
+hill (54 px of it left in medium; without it SSIM 0.9366 / 0.9400). The game hides that solid, and so
+does the port (`view/decor_hide.rs`). Now `entry.ts` runs the whole `syncImprovementDecorForHex`
+and the test takes the hidden set of the port; without the farm the ROI has 0.6765 / 0.6623. The
+sheep of that scene stand under a cloud (6 px differ in medium, 15 in high); `map_hills`
+owce@15,8 catches them.
+
+Not drawn by the port at all: the `wyrab` marker of a clearing in progress
+(`spawnClearingMesh`, `main.ts:16958-16973`). The frame DTO has no field for it. The model itself is
+judged here as an improvement layer, which builds the same group.
+
+## Battle board (R-CLAUDE-R3D-D1-SCENA-BITWA-TEREN-20261224)
+
+The empty tactical battle (units: next section). `battle_entry.ts` runs the real
+`BattleScene` of the pin: `new BattleScene(opts)` with two empty armies, with its HTML
+interface in the page. No code of the class is copied or replaced; the page only stands in
+for the browser:
+
+- `requestAnimationFrame` queues the callbacks, so `_startLoop` (`battleScene.ts:9245`)
+  runs exactly the frames asked for, with time 0; the picture is its last frame;
+- the camera moves by real `wheel` / `keydown` events (`script` of `scene.json`), the Rust
+  side sends the same to `BattleView`, frame by frame;
+- `import.meta.glob` (icons of the interface, Vite only) is an empty table in `battle.js`,
+  the second bundle of `build-web.sh`.
+
+The Rust side is the path of the window: `civ-engine` makes the terrain (request `battle`
+of `engine_inputs`), then `battle_view_inputs`, `build_battle_scene_with_units_fort` and
+`render_battle_field`. Both sides get only the same `BattleOpts`. Before the picture the
+page compares, and fails on any difference:
+
+| data | what |
+|---|---|
+| tiles | all 10 608 kinds, web generator against `civ-engine` |
+| settings | background, fog, tone mapping, shadow map, antialiasing, the four lights, the sun shadow camera |
+| objects | every drawn mesh in traverse order: vertices, instances, shadow flags, `renderOrder`, material, colour, opacity, `depthWrite`, hash of the matrices and instance colours (10 621 - 14 135 per scene) |
+| camera | 8 points, at most 0.1 px, at the start and after the script (measured: 0) |
+| draw order | `checkDrawOrder` (`draw_order.ts`, shared with `entry.ts`) |
+
+| scene | board | camera |
+|---|---|---|
+| `battle_field` | meadow, forest, river (`laka` + `las` + `rzeka`), 1920 × 1200 | the start camera of the web |
+| `battle_desert` | `pustynia`, 1280 × 800 | wheel −1800 |
+| `battle_siege` | `rownina`, Roman stone wall, gate, towers, city, deploy zone, 1280 × 800 | wheel −1300, `A` for 8 frames, `W` for 4 |
+| `battle_field_near` | as `battle_field`, 1280 × 800 | wheel −2100 |
+
+**Antialiasing.** The battle has its own renderer, `antialias: true` (`:3413`), and reads
+no quality setting. The port drew it with the MSAA of the map quality, i.e. without any
+below `high`. Now `render_battle_field_texture` takes `GpuContext::antialiased`: the Rust
+frames of medium and high are the same bytes, and the reference has 4 samples in both
+(`reference.mjs`). MAE / BAD% / SSIM of the frame, `WEB_COMPARE_BATTLE=aliased` = before:
+
+| scene | before, medium | now, medium | before, high | now, high |
+|---|---|---|---|---|
+| `battle_field` | 0.64 / 0.12 / 0.9470 | 0.40 / 0.00 / 0.9715 | 0.46 / 0.11 / 0.9604 | 0.18 / 0.00 / 0.9895 |
+| `battle_desert` | 0.95 / 0.20 / 0.9205 | 0.47 / 0.01 / 0.9732 | 0.75 / 0.29 / 0.9156 | 0.21 / 0.01 / 0.9824 |
+| `battle_siege` | 1.30 / 0.34 / 0.9451 | 0.79 / 0.03 / 0.9753 | 0.95 / 0.31 / 0.9486 | 0.32 / 0.02 / 0.9852 |
+| `battle_field_near` | 0.70 / 0.14 / 0.9497 | 0.30 / 0.01 / 0.9901 | 0.61 / 0.14 / 0.9428 | 0.17 / 0.01 / 0.9913 |
+
+("before, high" is the picture without MSAA against the high reference; the port had MSAA
+at `high` already.)
+
+Worst ROI:
+
+| scene | medium, frame | worst ROI | high, frame | worst ROI |
+|---|---|---|---|---|
+| `battle_field` | 0.40 / 0.00 / 0.9715 | tile-river 1.04 / 0.00 / 0.9135 | 0.18 / 0.00 / 0.9895 | frame 0.54 / 0.00 / 0.9535 |
+| `battle_desert` | 0.47 / 0.01 / 0.9732 | shadow:rock 1.36 / 0.13 / 0.9752 | 0.21 / 0.01 / 0.9824 | grass 0.50 / 0.00 / 0.9772 |
+| `battle_siege` | 0.79 / 0.03 / 0.9753 | grass 1.42 / 0.00 / 0.9332 | 0.32 / 0.02 / 0.9852 | shadow:tower 1.25 / 1.25 / 0.9578 |
+| `battle_field_near` | 0.30 / 0.01 / 0.9901 | shadow:crown 2.82 / 1.88 / 0.9704 | 0.17 / 0.01 / 0.9913 | shadow:crown 2.45 / 2.19 / 0.9744 |
+
+ROIs: per kind of element the object nearest to the middle of the frame, by geometry only;
+objects smaller than 8 px (shadows: 24 px) are left to a closer scene. `shadow:*` is measured
+on the shadow layer, in medium too: the battle always has shadows.
+
+The camera of `battle_siege` looks at the wall from the field: with the wall in the middle of
+the frame a tower hides the portcullis (without the gate 77 pixels change there, 3175 here).
+The ROI that depends most on this camera is `shadow:tower` in medium: SSIM 0.8667-0.9408 over
+the 19 cameras tried, 9 of them below 0.90; this one has 0.9408 (high 0.9578). The shadow has the
+same outline on both sides. What differs is the gap between the tiles (0.5 % of a tile, about
+0.2 px): the rasterisers sample it differently and the shadow layer amplifies it, so one light
+line in a black 8 × 8 window takes the SSIM of that window to about 0.
+
+Negative tests (Rust frame only), the lowest SSIM or highest MAE of the ROI that fails,
+medium / high:
+
+| left out (`WEB_COMPARE_DROP_LABEL`) | scene | fails by |
+|---|---|---|
+| `tile-plains`, `tile-rock` | `battle_desert` | 81.40 / 81.55 MAE, 26.73 / 26.87 MAE |
+| `tile-forest` | `battle_field_near` | 11.00 / 10.87 MAE |
+| `water` | `battle_field` | tile-river 9.28 / 8.82 MAE |
+| `crown`, `trunk` | `battle_field_near` | 54.52 / 54.53 MAE, SSIM 0.8737 / 0.8723 |
+| `hill`, `shrub` | `battle_desert` | SSIM 0.6267 / 0.6279, 0.6792 / 0.6793 |
+| `rock`, `pebble`, `bush` | `battle_desert` | SSIM 0.3602 / 0.3585, 0.0497 / 0.0500, 0.0273 / 0.0274 |
+| `grass` | `battle_desert`, `battle_field_near` | SSIM 0.7913 / 0.7913, 0.7779 / 0.7836 |
+| `margin`, `frame`, `ground` | `battle_field` | 65.95 / 66.10 MAE, 18.37 / 18.26 MAE, SSIM 0.5394 / 0.5394 |
+| `wall`, `gate`, `tower` | `battle_siege` | SSIM 0.6245 / 0.6300, 0.3937 / 0.3950, 0.6542 / 0.6570 |
+| `house`, `gable`, `flat-roof` | `battle_siege` | SSIM 0.8164 / 0.8196, 0.1012 / 0.1065, −0.0241 / −0.0277 |
+| `zone-light`, `zone-tiles` | `battle_siege` | zone-player 9.93 / 9.82 MAE, 11.80 / 11.68 MAE |
+| `zone-enemy`, `zone-enemy-grey`, `zone-line` | `battle_siege` | 19.72 / 19.91, 9.24 / 9.06, 14.14 / 14.70 MAE |
+
+| `WEB_COMPARE_BATTLE` | `battle_field` | `battle_desert` | `battle_siege` | `battle_field_near` |
+|---|---|---|---|---|
+| `palette` | fails | fails | fails | fails |
+| `no-shadow` | passes (no shadow ROI) | fails | fails | fails |
+| `no-fog` | fails | passes | passes | passes |
+| `first-fog` (0.012) | fails | passes | fails | passes |
+| `no-tone` | fails | fails | fails | fails |
+| `background` | fails | passes | passes | passes |
+| `no-fill` | passes | passes | passes | passes |
+| `aliased` | fails | fails in medium | fails | passes |
+
+What the picture does not catch, the data comparison does (`WEB_COMPARE_BATTLE_DATA=1`
+keeps it on in a negative test):
+
+- the fill light (0x8090c0 × 0.30): without it the Rust frame changes by a mean of
+  0.19-0.81 levels, far below the thresholds. `settings` fails, and
+  `battle_lights_match_the_web_battle_scene` (`tests/gpu_battle_lights.rs`) checks what the
+  shader gets;
+- the fog in the close scenes: with the camera 8-21 units away the density 0.005 mixes in
+  about 1 % or less in the middle of the frame; `settings` fails;
+- the floor under water (`tile-river` and `tile-ford` fail in medium only) and under the
+  trees at the start camera: `objects` fails;
+- a trunk is almost hidden by its crown (ROI SSIM 0.87).
+
+`brickRed` (city with `mury`: the stone wall in 0x8b3a2a, `siegeWall.ts:1218-1224`) is in
+`SiegeWallOpts`; `battle_siege` compares its colours with the web `buildSiegeWall`. The
+window does not get it yet: `BattleFortDto` has no field for it.
+
+## Battle units (R-CLAUDE-R3D-D1-SCENA-BITWA-JEDNOSTKI-20261225)
+
+The board above with two armies. `battle.rs` names only the type, owner colour, HP, morale
+and ammunition of each unit (`armies`); everything else each side finds by itself:
+
+- web: `new BattleScene(opts)` places and builds the units (`_placeUnits`,
+  `battleScene.ts:5276`, `_placeSiegeDefenders`, `:4442`); morale and ammunition are set on
+  the unit and drawn by `_updateMoraleBar` / `_updateAmmoBar`; a unit with `place` is put
+  there by `_moveDeployUnit`; a step is `_doMove`, a blow `_doMeleeAttack`;
+- Rust: `civ-engine` places the units and gives their turns (`engine_inputs`),
+  `build_battle_scene_with_units_fort` draws them, `BattlePlayback` plays the steps and
+  blows and `billboard_all` turns the bars, all as in the window
+  (`src-tauri/src/gpu3d/battle.rs`: `show`, `play`, `drawn`).
+
+**One moment.** The orders start at whole frames of 16 ms and both sides stop at `now` of
+the scene: the page feeds the class loop frame by frame through its own clock, Rust calls
+`play_until` for the same frames. No random number touches the picture: the battle does not
+start by itself, and the hit roll (`Math.random`, `:8960`) falls 150 ms into a blow, after
+`now`. The other calls are sound.
+
+| scene | shows |
+|---|---|
+| `battle_units` | 12 units of 12 types, both sides, bars from full to 5 %, a shooter without ammunition, a commander (the web draws no mark on it) |
+| `battle_units_siege` | the wall of `battle_siege`: defenders on the walk and behind it, ram, archer and swordsman in front |
+| `battle_units_move` | hills, 592 ms: steps 32-160 ms old, onto a hill, from hill to hill and on the flat, one unit turned to the side |
+| `battle_units_attack` | 864 ms, the player defends: blows 48, 112 and 144 ms old, going out and coming back |
+
+Before the picture the page compares every unit: cell, position, turn, scale, matrices of
+the model and the bars, width, place, visibility and colour of the three bars, and the side
+colour, at most 1e-6 (measured: 7e-18); and, as on the empty board, every drawn object, now
+also with the hash of its vertices, metalness, roughness, emissive colour, side and flags.
+11 041 - 12 614 objects are equal.
+
+MAE / BAD% / SSIM:
+
+| scene | medium, frame | worst unit ROI | high, frame | worst unit ROI |
+|---|---|---|---|---|
+| `battle_units` | 0.34 / 0.11 / 0.9924 | bars@16 4.63 / 9.97 / 0.9477 | 0.21 / 0.10 / 0.9936 | bars@16 4.58 / 9.76 / 0.9480 |
+| `battle_units_siege` | 0.28 / 0.06 / 0.9942 | bars@13 4.37 / 8.47 / 0.9584 | 0.13 / 0.05 / 0.9960 | bars@13 4.22 / 8.12 / 0.9599 |
+| `battle_units_move` | 0.26 / 0.06 / 0.9941 | bars@22 3.68 / 5.28 / 0.9240 | 0.14 / 0.06 / 0.9957 | bars@23 4.12 / 9.46 / 0.9331 |
+| `battle_units_attack` | 0.27 / 0.04 / 0.9935 | bars@22 3.77 / 4.69 / 0.9327 | 0.12 / 0.04 / 0.9957 | bars@21 3.00 / 5.86 / 0.9668 |
+
+ROIs: `unit@<id>` (model), `bars@<id>` (frame and three bars) and `flag@<id>` of every unit
+whose part is whole in the frame. A bar is about 2.5 px high, so the differences there are
+its slanted edges; they are the narrowest margin (BAD% 9.97 of 12).
+
+Negative tests (Rust frame only), ROIs that fail and the lowest SSIM among them, medium /
+high the same number of ROIs:
+
+| test | `battle_units` | `_siege` | `_move` | `_attack` |
+|---|---|---|---|---|
+| `WEB_COMPARE_DROP_LABEL=unit@<id>` | 21: 0.62, 16: 0.40 | 11: 0.44, 25: 0.53 | | |
+| `=hp@22`, `=flag@25`, `=frame@11` | 0.84, 0.63, 0.82 | | | |
+| `WEB_COMPARE_BATTLE=wrong-side` | 25 (flag MAE 30-39) | 11 | 14 | 14 |
+| `=wrong-facing` | 26, 0.21 | 12, 0.28 | 16, 0.38 | 15, 0.30 |
+| `=flat-bars` (not turned to the camera) | 32 | 14 | 17 | 15 |
+| `=other-moment` (48 ms earlier) | | | 16, -0.10 | 12, below 0 |
+| `=wrong-hp` (0.4 of the bar) | 11, 0.83 | 4, 0.86 | | |
+| `=wrong-morale` (0.4 of the bar) | 11, 0.80 | | | |
+| `=wrong-ammo` (the rest for the fill) | 6, 0.83 | | | |
+| `=wrong-owner` | 1, 0.89 | | | |
+
+What the picture does not catch well, the data comparison does (`WEB_COMPARE_BATTLE_DATA=1`:
+all of them fail there):
+
+- the owner colour of the models: it is a small part of a figure and only one ROI fails, by
+  a hair (0.8882 of 0.90); `objects` fails;
+- a small error of a bar: 0.4 of the ammunition bar fails by a hair too, less passes;
+  `units` compares the width to 1e-6.
+
+Not here: death, damage, projectiles, engines, orders and selection have their own topics.
+The web takes a dead unit away at once (`_startFade` -> `_removeUnitFromScene`, `:9910`);
+nothing fills `fadingUnits`, so `_tickFades` never dims anything.
+
+## After a march, under the fog (R-CLAUDE-R3D-D1-SCENY-MGLA-RUCH-20261225)
+
+`fog_sight`, `stack_moved`, `unit_embarked` and `city_entered` show the frame of the
+game after a march order. `scene.json` `sessionMove` holds only the state before the
+order (units, cities, wonders, order); each side computes the rest with its own rules:
+sight and fog, stack representatives and their vitals, the path, embarking, the reach.
+The page (`session_move.ts`) compares its results with those of the port
+(`engine_inputs`, `session_move`) and fails on any difference. The Rust frame goes through
+`FrameInputs` / `MapScene`: the frame before the order, the glide of the whole stack, the
+frame after it, then the batches of the window. The window itself does not draw the
+medallions, the `×N` badges and the band of a general yet (ZADANIA-DZIALOW, D1-27); here
+they come from the same `gpu` functions. Sizes: 1280 × 800, `fog_sight` 1920 × 1200.
+
+What the web draws on a hex, by fog state (pin `07d2fbd72`, `gra/src`):
+
+| object | visible | explored | unknown | source |
+|---|---|---|---|---|
+| forest, jungle | 1 | 0.175 | no | `render/scene.ts:3307-3329`, `render/fogDim.ts:16-26` |
+| own city, outline, badge | 1 | 1 | 1 | `render/cities.ts:740-748` |
+| foreign city, outline, badge | 1 | no | no | `render/cities.ts:749-762`, `main.ts:13082-13086` |
+| wonder, own or foreign | 1 | no | no | `render/wonderRenderer.ts:114-123` |
+| own unit, own garrison | 1 | 1 | 1 | `game/visibility.ts:327-336` |
+| foreign unit | 1 | no | no | `game/visibility.ts:334` |
+| foreign garrison | no | no | no | `game/visibility.ts:333` |
+| plate, medallion, `×N` | as the token | | | children of the token, `render/units.ts:6228-6307` |
+| shadow of a forest or jungle (high) | yes | yes | no | `castShadow` `render/scene.ts:1884`, `:1896`; the clump keeps its matrix, `:3315-3329` |
+| shadow of an own city (high) | yes | yes | yes | `render/cities.ts:740-748` |
+| shadow of a foreign city or a wonder (high) | yes | no | no | an invisible group casts nothing; `castShadow` `render/wonderModels.ts:38`, `:49`, `:59` |
+| shadow of a unit | no | no | no | `castShadow` never set in `render/units.ts` |
+
+**Explored without ground.** `setFog` repaints only the hexes that enter or leave
+`visible` (`scene.ts:3561-3572`). A hex known from the march alone
+(`computeVisibleAlongPath`) never does, so on both sides it stays black, like an unknown
+one, while its forest is drawn dimmed. In `fog_sight` those are 8,4 (jungle) and 7,8
+(hidden unit); the explored hexes 5,8, 6,5, 6,7 and 7,4 were visible before the order and
+have their dimmed ground.
+
+An object that is drawn at all is never dimmed, except forests, terrain and the map
+objects of `fog_objects`. An own city or unit always sees its hex, so its last two
+columns cannot come up in a game: `tests/fog_object_states.rs` checks every cell of the
+table as data, `fog_sight` has a ROI for each cell the rules can produce.
+
+After a move (`main.ts:44084-44194`, `render/units.ts`):
+
+| | what stays | where |
+|---|---|---|
+| stack | one token: the strongest fighting unit, whichever got the order; `×N` and the plate of the whole stack hang on it, the others are hidden | `game/stack-leader.ts:26-41`, `units.ts:6266-6307` |
+| general | the band of seven hexes follows to the new hex | `units.ts:6915-6932` |
+| forest | none under a displayed unit, back again on the hex it left | `main.ts:14554-14562`, `scene.ts:3164-3170` |
+| on water | the token is built again: figure × 0.78, raised by 0.10, in a boat | `units.ts:5709-5757`, `:6120-6151` |
+| in a city | token × 1.22, raised by 0.28 and 0.38 in front of the centre | `units.ts:5982-6002` |
+
+**Group order.** `_applyCityTokenStyle` sets `renderOrder = 55` on the token *group*. three
+passes it to the children as `groupOrder`, which its render lists compare before
+`renderOrder` (`WebGLRenderer.projectObject`); groups inside the token (plate, badge row,
+stars) start again at 0. The siege marker (80) and its camps (85) are the only other groups
+with an order (`siegeMarker.ts:107`, `:208`). So the rings and the `×N` badge of a unit in a city are drawn over
+everything transparent: its own plate, the badge and the outline of the city, the reach
+discs. The port knew only `renderOrder`; before the fix the web drew 25 overlapping pairs of
+`city_entered` in another order and the ring was missing over the badge of the city. Now
+`MeshBatch::group_order` holds it.
+
+**Depth without a depth test.** The badge of a city has `depthTest: false` and the default
+`depthWrite: true`. WebGL writes no depth while `DEPTH_TEST` is disabled, wgpu does, so the
+badge still hid the ring after the fix of the order. The mesh pipeline now writes depth only
+with a depth test. ROI `ring_on_badge@11,7` measures both (SSIM before / after: medium
+0.8755 / 0.9933, high 0.9383 / 0.9978; in high the order is caught by `drawOrder`, the depth
+by `no_depth_test_writes_no_depth` of `tests/gpu_materials.rs`).
+
+ROIs: `<object>@q,r[:<fog state>][:hidden]`; `:hidden` = the web draws nothing there. The
+box comes from the same state with the fog off. In high also `shadow:<forest|city|wonder>@q,r`
+on every hex with ground, with `:hidden` for an object the fog hides. A hex without ground
+has no shadow ROI: nothing there receives a shadow, so it could not fail;
+`shadow_casters_in_every_fog_state` of `tests/fog_object_states.rs` checks the casters of
+every cell of the table instead. No ROI on the digits of the power box ("Fonts").
+
+MASKED, MAE / BAD% / SSIM (2026-12-25):
+
+| scene | ROIs medium / high | medium | worst ROI | high | worst ROI |
+|---|---|---|---|---|---|
+| fog_sight | 41 / 50 | 0.12 / 0.07 / 0.9943 | unit@11,6:visible 0.98 / 0.35 / 0.9619 | 0.16 / 0.02 / 0.9960 | unit@12,7:visible 1.58 / 0.00 / 0.9703 |
+| stack_moved | 17 / 19 | 0.28 / 0.25 / 0.9852 | plate@12,7 1.30 / 2.32 / 0.9185 | 0.30 / 0.11 / 0.9882 | stack@12,7 4.15 / 2.92 / 0.9449 |
+| unit_embarked | 8 / 8 | 0.35 / 0.18 / 0.9926 | stack@13,7 3.79 / 3.48 / 0.9542 | 0.28 / 0.07 / 0.9937 | stack@13,7 4.43 / 3.53 / 0.9459 |
+| city_entered | 19 / 21 | 0.57 / 0.28 / 0.9863 | stack@11,7 4.39 / 3.81 / 0.9325 | 0.46 / 0.15 / 0.9871 | stack@11,7 4.97 / 3.69 / 0.9295 |
+
+Negatives: `WEB_COMPARE_DROP_LABEL=<object>@q,r` leaves out one object,
+`WEB_COMPARE_MOVE=<mode>` breaks a rule (list in `tests/gpu_web_compare/session_move.rs`).
+
+| what | fails by (SSIM medium / high) |
+|---|---|
+| `undimmed` | `forest@6,5` 0.7445 / 0.7530, `forest@7,4` and `forest@8,4` (jungle) 0.7190 / 0.7201 and 0.7329 / 0.7277 |
+| `fogless` | every `:hidden` ROI (18 / 20), 0.03-0.62; in high `shadow:wonder@5,8` 0.1496, `shadow:city@6,7` 0.5332 |
+| `no-cast` (high only) | every other `shadow:` ROI of `fog_sight`: forests 0.7862 (`14,7`, a faint shadow in the web too) and 0.6260, jungles 0.5428 and 0.5571, `wonder@13,5` 0.2641, cities 0.3944 and 0.4268 |
+| any object left out | its own ROI, at most 0.8889 (`city@11,7`, behind the unit); an outline (one pixel wide) by `drawOrder` only (`webOnly` 2) |
+| `no-boat` | `unit@13,7` 0.4210 / 0.4381 |
+| `×N` left out | `stack@…` 0.37-0.46 |
+| `mover` | `unit@12,7` 0.5848 / 0.6015 |
+| `forest-kept` | `unit@12,7` 0.7824 / 0.7587 |
+| `behind` | `unit@11,7` 0.4352 / 0.4501, `city@11,7` 0.3091 / 0.3176 |
+| `flat-order` | `drawOrder`: 25 wrong pairs in both |
+
+Not covered: the web repaints the badge of a foreign city a move has just revealed only at
+the next `syncStatChips` (`syncUnitsRender` runs before `applyFogVisibility`,
+`main.ts:13502-13503`, `cities.ts:643-656`), so it lacks its badge until the next sync; the
+port draws the badge at once. The scenes have no such city.
+
+## Every unit (R-CLAUDE-R3D-D1-SCENA-JEDNOSTKI-KOMPLET-20261230)
+
+`unit_set_a` to `unit_set_e` (`tests/gpu_web_compare/unit_sets.rs`) show the map token of all 75
+rows of `units.json` and of the civilians `Osadnik` and `Robotnik`, one per hex, on bare meadow
+(the galley on shallow water), 14-16 per scene, owners 0 / 1 / 2 in turn. Both sides go through
+the unit renderer of the map (`UnitRenderer.sync`, `MapUnitRenderer::sync`). The older unit scenes
+showed 13 of them.
+
+**The web model.** `buildUnitModel(cat, ownerColor, typeId)` gives every one of the 77 its own
+model; no unit falls back to a model shared by its category, and `applyCultureOverrides` adds
+nothing to a unit of the game. The nearest to "the same model in another culture" are the chariots of
+`decorateChariot`: the Mycenaean and the Shang one share all geometry and differ by materials.
+
+**Data test.** `tests/unit_catalog.rs` compares each token of the port with the model the web
+`sync` builds at the pin, for two owners: per mesh the vertices, triangles, hash of the vertex data
+and of the world matrix (bit for bit) and the material. The list of units comes from
+`rust-port/engine/data/units.json`: a new row fails until the reference is generated again
+(`tests/fixtures/unit_catalog/README.md`) and the unit has a place in `UNIT_SETS`. The builders
+that set a position on their own group (`buildWlocznikBrazOpus5`, `buildMiecznikBrazOpus5`) lose it
+on both sides: `sync` writes the position of the token there.
+
+**ROIs.** 160, on the model alone:
+
+- `<unit>`: the box of the model below its stat plate, whole 8 x 8 SSIM windows. The bars of the
+  plate are left out: in the third row their edges lie on pixel centres, and SwiftShader and
+  lavapipe round them apart (with them the ROI of six correct units had SSIM 0.836-0.900);
+- `<unit>#owner`: the window (16 x 16 to 8 x 8 px) with the most pixels that follow the owner
+  colour, found by drawing the tokens in black and in white;
+- `<unit>#<other unit>`: the window where the Mycenaean, Shang and Egyptian chariots differ most
+  from each other.
+
+| scene | medium, frame | worst ROI | high, frame | worst ROI |
+|---|---|---|---|---|
+| `unit_set_a` | 0.38 / 0.30 / 0.9835 | Wojownik z mieczem i tarczą 0.95 / 1.35 / 0.9254 | 0.57 / 0.07 / 0.9885 | Wojownik#owner 4.60 / 0.00 / 0.9315 |
+| `unit_set_b` | 0.38 / 0.30 / 0.9839 | Hastati#owner 0.85 / 1.56 / 0.9623 | 0.57 / 0.07 / 0.9887 | Piechota induska#owner 4.72 / 2.34 / 0.9432 |
+| `unit_set_c` | 0.38 / 0.29 / 0.9836 | Triari#owner 0.68 / 0.78 / 0.9337 | 0.56 / 0.07 / 0.9887 | Hu Ben Wei (Gwardia Tygrysa)#owner 3.78 / 1.56 / 0.9350 |
+| `unit_set_d` | 0.38 / 0.29 / 0.9830 | Oszczepnik#owner 4.60 / 0.00 / 0.9410 | 0.54 / 0.07 / 0.9883 | Łucznik nubijski 2.28 / 0.08 / 0.9249 |
+| `unit_set_e` | 0.21 / 0.20 / 0.9893 | Rydwan sumeryjski#owner 0.58 / 0.39 / 0.9413 | 0.60 / 0.06 / 0.9889 | Konnica#owner 4.04 / 0.00 / 0.9449 |
+
+**Negative tests** (Rust frame only; ring and plate stay): `WEB_COMPARE_DROP_LABEL=<unit>`,
+`WEB_COMPARE_SWAP_LABEL=<unit>=<other unit>`, `WEB_COMPARE_OWNER_LABEL=<unit>=<owner id>`; the last
+two take several units separated with `;`, which is how the table was measured (the ROIs of two
+units never overlap). A swap is with every other unit of the same `categoryOf` category (Falanga
+with Hastati, the scout with Wojownik, the two civilians with each other; the galley has no
+other ship), an owner is each of the seven other colours of `OWNER_COLORS`.
+
+| negative | cases | caught, medium | caught, high |
+|---|---|---|---|
+| model missing | 77 | 77 | 77 |
+| model of another unit of the category | 677 | 677 | 677 |
+| colours of another owner | 539 | 538 | 503 |
+
+The swaps closest to passing are the chariots of the third ROI: the Shang one drawn as the
+Mycenaean one has MAE 9.34 in medium and 13.43 in high there (limit 8), while its other ROIs pass.
+The 37 owner colours that pass are on units with few owner pixels; 21 of them are orange or pink.
+For every unit at least 3 of the 7 wrong colours fail in each quality, and
+`a_wrong_unit_owner_or_culture_is_a_difference` of the data test catches all of them.
+
+## City walls (R-CLAUDE-R3D-D1-SCENA-MIASTA-MURY-20261230)
+
+Which model a city gets (`render/cities.ts:232-250` at pin `07d2fbd72`; `wallKind` from the built
+buildings, `main.ts:2961-2965`, `game/city-fortification.ts:29-35`; era `main.ts:2949`; level
+`main.ts:2956-2959`). Rust: `build_settlement_model_for_style` / `city_variant`
+(`models::cities::renderer`), the same rule.
+
+| era | civilisation | `wallKind` | web model | scene with it |
+|---|---|---|---|---|
+| 1 | any | `none` | `buildMiastoKamien(level)` | `cities`, `cities-size` |
+| 1 | any | `stone`, `palisada` | `buildMiastoKamien(level, {mur})`: one Biskupin wall for both | `walls_stone_age` |
+| 2, 3+ | not Rome (Greece and every other) | `none` | `buildMiastoBrazGrecja` | `cities-size` |
+| 2, 3+ | not Rome | `stone` | Cyclopean wall | `walls_greek` |
+| 2, 3+ | not Rome | `palisada` | Biskupin wall (`buildPalisadaWal`) | `walls_greek` |
+| 2, 3+ | Rome | `none` | `buildMiastoBrazRzym` | `cities-size` |
+| 2, 3+ | Rome | `stone` | agger (`walAgger`) | `walls_rome` |
+| 2, 3+ | Rome | `palisada` | Biskupin wall | `walls_rome` |
+
+`tests/city_walls_web_parity.rs` compares 540 port models with the web ones bit for bit (every
+combination of era, civilisation, two owner colours, wall and level 1..10; fixture
+`tests/fixtures/city_walls`).
+
+The three scenes hold six cities each (two wall kinds in the three size phases), owners with civ
+colours, no stat badges. The Rust frame goes through `view::CityInputs` from `owners[]` / `cities[]`
+DTOs. ROIs: `city@q,r`, `wall@q,r#0..2` (left, front and right sector of the wall), `owner@q,r#<i>`
+(one SSIM window around the parts in the owner colour); at high also `shadow:city@q,r`.
+
+| scene | FULL | MASKED | worst ROI | result |
+|---|---|---|---|---|
+| walls_stone_age, medium | 0.17 / 0.08 / 0.9865 | 0.17 / 0.08 / 0.9865 | wall@11,6#0 0.37 / 0.41 / 0.9720 | PASS |
+| walls_greek, medium | 0.17 / 0.10 / 0.9870 | 0.17 / 0.10 / 0.9870 | owner@9,8#0 0.62 / 0.56 / 0.9262 | PASS |
+| walls_rome, medium | 0.17 / 0.07 / 0.9866 | 0.17 / 0.07 / 0.9866 | owner@11,6#0 0.65 / 0.00 / 0.9479 | PASS |
+| walls_stone_age, high | 0.53 / 0.01 / 0.9862 | 0.53 / 0.01 / 0.9862 | wall@10,8#1 1.27 / 0.00 / 0.9597 | PASS |
+| walls_greek, high | 0.51 / 0.01 / 0.9873 | 0.51 / 0.01 / 0.9873 | owner@10,6#0 5.54 / 0.00 / 0.9475 | PASS |
+| walls_rome, high | 0.46 / 0.00 / 0.9873 | 0.46 / 0.00 / 0.9873 | owner@10,6#0 3.68 / 0.00 / 0.9386 | PASS |
+
+Negative tests (`WEB_COMPARE_WALLS`, Rust frame only), failing ROIs of all / cities hit of 6:
+
+| value | scene | medium | high |
+|---|---|---|---|
+| `missing` | walls_stone_age | 27/30, 6 | 32/36, 6 |
+| `missing` | walls_greek | 26/30, 6 | 32/36, 6 |
+| `missing` | walls_rome | 25/30, 6 | 32/36, 6 |
+| `stone_for_palisade` | walls_stone_age | 0/30 (one model, as the web) | 0/36 |
+| `stone_for_palisade` | walls_greek | 14/30, the 3 palisade cities | 17/36, 3 |
+| `stone_for_palisade` | walls_rome | 13/30, 3 | 16/36, 3 |
+| `era` | walls_stone_age | 30/30, 6 | 36/36, 6 |
+| `era` | walls_greek | 30/30, 6 | 35/36, 6 |
+| `era` | walls_rome | 30/30, 6 | 36/36, 6 |
+| `colour` | walls_stone_age | 5/30, 4 | 5/36, 4 |
+| `colour` | walls_greek | 6/30, 6 | 6/36, 6 |
+| `colour` | walls_rome | 6/30, 6 | 5/36, 5 |
+
+Limit: the owner colour covers a few pixels of a model (flag, roof ridge). Some single cities stay
+inside the thresholds with the complementary colour (two in `walls_stone_age`, one in `walls_rome`
+high); the scene fails through the others, and the data test compares the colour of every model.
+
+## Wonder ruins (R-CLAUDE-R3D-D1-SCENA-CUDA-RUINA-20261230)
+
+The ruin of every one of the 19 wonders. The web changes colours only: `grey`
+(`render/wonderModels.ts:17-26` at pin `07d2fbd72`) mixes every channel of the 20 materials and of
+the owner banner with the mean (`0.45 * c + 0.55 * mean`); geometry and shadow flags stay.
+`ruin` = `wonderIsRuin` (`main.ts:4199-4203`): the era of the owner is past the `absolut` (6) of
+the wonder. `tech.json` stops at era 3, so neither the web nor the port can reach a ruin in a game
+today; the scenes set the era.
+
+`wonder_ruins` (7 wonders), `wonder_ruins_b` (6) and `wonder_ruins_c` (6)
+(`tests/gpu_web_compare/ruins.rs`, lists in `tests/wonder_ruin_sets/`), meadow, camera at
+`ruins::ZOOM` 0.35 of `object_camera`. The Rust frame takes the path of the game window: the engine
+(`engine_inputs`, `wonders`, `wonder_views_with_era`) gives `wonders[]` with every owner in era 3,
+then in era 7; `view::WonderInputs` → `WonderRenderer::sync` → `gpu::WonderBatchCache`, which must
+rebuild. The web computes the same from the same request (`entry.ts`, `sc.ruins`) on one
+`WonderRenderer`. Data parity (geometry, world matrices, shadow flags, materials, placement, scene
+order; bit for bit): `ruins_are_bit_identical_to_web` in `tests/wonders_web_parity.rs` with
+`tests/fixtures/wonder_ruins/`. No difference of the port was found; no renderer change.
+
+ROIs: `ruin:<id>` (the model), `banner:<id>` (the owner banner) and `accent:<id>` on a coloured
+material of the body, for every wonder but `hamonga` (`ACCENTS` in `ruins.rs`: the largest mesh of
+the material, for some only a part of its box). The grey of the ruin hardly changes grey stone, so
+`ruin:` stays inside the thresholds when the body keeps its colours: `accent:` is the ROI that
+judges the body. `hamonga` is `stone` only (no 8x8 window of it goes past MAE 4.1 in such a case,
+threshold 8): its body is held by the data test `ruins_are_bit_identical_to_web` alone, its banner
+by `banner:hamonga`.
+Negative tests (`all` or a wonder id): `WEB_COMPARE_DROP_LABEL=<id>` (no ruin),
+`WEB_COMPARE_KEEP_INTACT=<id>` (the standing wonder), `WEB_COMPARE_KEEP_BODY=<id>` (the body of
+the standing wonder under the grey banner) and `WEB_COMPARE_SWAP_LABEL=<id>=<other>` or
+`all=next` (the ruin of another model). With `all`, in both qualities:
+
+- no ruin, other model: red ROIs for each of the 19 wonders;
+- standing wonder: red for each of the 19 (`accent:` of 18, `banner:` of 16);
+- grey banner only: red `accent:` for each of the 18 (also `banner:wyrocznia`, `banner:petra`);
+  `hamonga` stays green.
+
+No `ruin:` ROI turns red for the standing wonder or for the grey banner only. The narrowest
+`accent:` ROIs of the standing wonder, MAE medium / high (threshold 8): `yerkapi` 8.67 / 8.65,
+`koloseum` 8.81 / 9.91, `ziggurat` 9.25 / 9.02, `dur_sharrukin` 9.50 / 9.20. The grey changes
+their `earth` / `mud` / `sand` by little, hence the small margin (the frames are deterministic).
+
+Measured 2026-12-30 (SwiftShader / llvmpipe references):
+
+| scene | medium: MASKED MAE / BAD% / SSIM | high: MASKED MAE / BAD% / SSIM |
+|---|---|---|
+| `wonder_ruins` | 0.13 / 0.02 / 0.9864 | 0.23 / 0.00 / 0.9909 |
+| `wonder_ruins_b` | 0.15 / 0.01 / 0.9847 | 0.18 / 0.00 / 0.9928 |
+| `wonder_ruins_c` | 0.15 / 0.02 / 0.9849 | 0.20 / 0.00 / 0.9924 |
+
+## Quality low (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230)
+
+The game bundles one map quality into `renderQuality` and `mapDetailQuality`
+(`bundledMapQualityPreset`, `newGameMapDefaults.ts:175-179`).
+`WEB_COMPARE_QUALITY=low` draws both sides at low + low. Against medium, on the
+24 x 16 scene map (web pin `07d2fbd72`):
+
+| web | medium | low | visible here |
+|---|---|---|---|
+| `shadowsEnabled` (`mapRenderStyle.ts:129-160`) | off | off | no difference |
+| `antialias` (`scene.ts:1625`) | off | off | no difference |
+| `pixelRatioMax` (`scene.ts:1630`, `:3243`) | 2 | 1 | only on a screen with a device ratio above 1; the pages here run at 1 |
+| `shadowMapSize` | 1024 | 512 | unused without shadows |
+| `fogFarMul` (`scene.ts:1665`) | 0.9 | 0.72 | unused, the roblox fog replaces it (`scene.ts:3074`) |
+| `robloxLite` (`mapRenderStyle.ts:119-126`) | off (on above 3000 hexes) | on | yes |
+| - coast (`scene.ts:2532-2754`) | 0.038 strips with water edges | 0.028 strips, no water edges, thinner sand | yes |
+| - clouds (`robloxCity.ts:278`) | 36 | 14 | yes |
+| - trees, peaks, hills | instanced, not read | same | no difference |
+| `setImprovementDetailQuality` (`scene.ts:1608`) | stored | stored | no difference, no builder reads it |
+
+The CI step "Web compare at quality low" runs `terrain large rivers fog
+fog_edge fog_objects cities units improvements resources villages coast shore
+clouds map_forest relief_objects` with the same thresholds. The close-up scenes
+hardly show the difference (a low web frame against a medium Rust frame passes
+`rivers`, `cities`, `units`), so the proof that both sides are low is data:
+`scene.json` `lowQuality` and `checkLowQuality` of `entry.ts` compare the
+preset the web resolves and the scene graph it built (shadow lights,
+antialiasing, cloud puffs, lite / full coast geometries) with what the Rust
+frame drew. The web page log prints it (`lowQuality` of `web camera`).
+`quality_low_of_the_scene_map_is_low` checks the port side without an adapter.
+
+Negative tests (`WEB_COMPARE_LOW`, Rust frame only, each FAILs at the web
+render): `medium` (the frame of the medium run), `full-coast`, `full-clouds`,
+`shadows`, `msaa`.
+
+## Revolt sprite of a city: `revolt`, `revolt_far` (R-CLAUDE-R3D-D1-SCENA-MIASTO-BUNT-20261230)
+
+Five cities (three revolting, two calm; one on a hill) under the close `cities` camera and under
+the game camera (`CameraController`, distance 24). Whether a city revolts is judged by the engine
+(`update_revolt_grace`, `engine_inputs` kind `revolt`), and the web gets the same ids through
+`getRevolt`. Stat badges, hex outlines and territory border bands of the cities are drawn on both
+sides, so the flame is partly covered: by its own badge (`renderOrder` 12) and by the bands
+(`renderOrder` 6, drawn over the flame, as the web writes no depth with the depth test off).
+Code and ROIs: `tests/gpu_web_compare/revolt.rs`. The data test `tests/cities_revolt_web.rs`
+compares size, position, scale, material and draw order with `sprite_vectors.json`, written by
+running the web (`tests/fixtures/cities_revolt/gen_sprite.mjs <work-dir> [--check]`).
+
+Two ROIs per city on the pixels of the glyph: above the badge (`revolt@q,r` / `calm@q,r`) and
+under it (`cover@q,r`).
+
+Measured with the port difference fixed in this topic (masked MAE / SSIM; worst ROI SSIM):
+
+| scene | medium | high |
+|---|---|---|
+| `revolt` | 0.27 / 0.9915; 0.9866 | 0.59 / 0.9908; 0.9913 |
+| `revolt_far` | 0.21 / 0.9944; 0.9879 | 0.55 / 0.9913; 0.9873 |
+
+Before the fix the port wrote the depth of the flame quad and cut a rectangle out of the bands
+behind it (`cities.ts:821-825`, `depthTest: false`): that is negative `depth-write`.
+
+**Negative tests** (Rust frame only), `WEB_COMPARE_REVOLT=<mode>`; failing ROIs, medium and high
+alike:
+
+| negative | `revolt` | `revolt_far` |
+|---|---|---|
+| `none` (no flame) | 3 of 3 revolting cities | 3 of 3 |
+| `WEB_COMPARE_DROP_OBJECT=1` (first flame) | 1 | 1 |
+| `wrong-city` (flames over the calm cities) | 5 | 5 |
+| `shift` (0.2 world units lower) | 3 | 3 |
+| `scale` (0.75) | 3 | 3 |
+| `on-top` (drawn over the badge) | 5 | 5 |
+| `depth-write` | 3 | 2 |
+
+A depth tested flame is not a negative: nothing in these scenes stands in front of a glyph, so it
+changes no pixel (the tallest of 16 wonder models measured ends 1.25 world units above the ground);
+the data test holds `depthTest: false`.

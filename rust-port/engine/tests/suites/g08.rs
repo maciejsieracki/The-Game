@@ -38,10 +38,14 @@ mod p6_8j_society;
 mod p6_ai_peace_city_offer;
 #[path = "../p6_aipeace_balans.rs"]
 mod p6_aipeace_balans;
+#[path = "../p6_badania_gracza_bridge.rs"]
+mod p6_badania_gracza_bridge;
 #[path = "../p6_battle_setup.rs"]
 mod p6_battle_setup;
 #[path = "../p6_d4_genopts_session.rs"]
 mod p6_d4_genopts_session;
+#[path = "../p6_d4_player_cluster.rs"]
+mod p6_d4_player_cluster;
 #[path = "../p6_empirefood_unit.rs"]
 mod p6_empirefood_unit;
 #[path = "../p6_js_math_equiv.rs"]

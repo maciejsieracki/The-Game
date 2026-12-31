@@ -706,13 +706,34 @@ pub fn run_ai_phase_session(state: &mut PlayableState) -> AiPhaseReport {
     run_phase_with(state, true)
 }
 
+/// AI research selection of the end of the turn (web `runWorldEndTurn`, `main.ts:38990`, `runAiResearchForOwner`).
+/// The web runs it before the human research step (`main.ts:39013`) and before the AI phase, so `advance_turn`
+/// calls this function first, then the human step, then [`run_ai_phase_after_research`] with the returned count.
+pub fn run_ai_phase_research(state: &mut PlayableState) -> usize {
+    let owners = ai_owner_list(state);
+    crate::domain::ai_turn_research::run_ai_research_selection(state, &owners)
+}
+
+/// The AI phase of `advance_turn` after the AI research selection: recruitment, decisions and execution.
+/// `researched` is the count returned by [`run_ai_phase_research`]. Equal to [`run_ai_phase_session`] when called
+/// in that order with nothing in between.
+pub fn run_ai_phase_after_research(state: &mut PlayableState, researched: usize) -> AiPhaseReport {
+    run_phase_body(state, true, researched)
+}
+
 /// `session = false`: the harness (no `canAfford`, no B1 options); `session = true`: the game phase with the
 /// per-owner profile, power rank / power map and march guard (R-CLAUDE-TURA-AI-D-B, web `main.ts:40941-41054`).
 fn run_phase_with(state: &mut PlayableState, session: bool) -> AiPhaseReport {
-    let mut phase = AiPhaseReport::default();
+    let researched = run_ai_phase_research(state);
+    run_phase_body(state, session, researched)
+}
+
+fn run_phase_body(state: &mut PlayableState, session: bool, researched: usize) -> AiPhaseReport {
+    let mut phase = AiPhaseReport {
+        researched,
+        ..AiPhaseReport::default()
+    };
     let owners = ai_owner_list(state);
-    // Web `main.ts:38990`: badania AI (wybor techu) PRZED petla decyzji.
-    phase.researched = crate::domain::ai_turn_research::run_ai_research_selection(state, &owners);
     // Web ECONOMY phase (`main.ts:39800`): units paid in earlier turns leave the recruitment queue.
     phase.recruited = complete_ai_recruitment(state, &owners);
     // The power map is computed once per phase, after research and recruitment (deviation 1 of `ai_turn_profile`).

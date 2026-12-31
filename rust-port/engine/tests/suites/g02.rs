@@ -56,6 +56,8 @@ mod p6_m14_range;
 mod p6_m16_doc;
 #[path = "../p6_power_improvements.rs"]
 mod p6_power_improvements;
+#[path = "../p6_produkcja_kolejka_vectors.rs"]
+mod p6_produkcja_kolejka_vectors;
 #[path = "../p6_r7k7c_d3.rs"]
 mod p6_r7k7c_d3;
 #[path = "../p6_repin_a_costmult.rs"]

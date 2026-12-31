@@ -40,6 +40,8 @@ mod p6_cred_wojna_forced;
 mod p6_cred_wojna_vectors;
 #[path = "../p6_d4_civ_capacity.rs"]
 mod p6_d4_civ_capacity;
+#[path = "../p6_d4_start_variants.rs"]
+mod p6_d4_start_variants;
 #[path = "../p6_dyplo_multiwar2_balance.rs"]
 mod p6_dyplo_multiwar2_balance;
 #[path = "../p6_heal_maxhp_wire.rs"]

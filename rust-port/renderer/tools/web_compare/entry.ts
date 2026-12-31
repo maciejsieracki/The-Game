@@ -1,5 +1,8 @@
 import { buildScene } from './render/scene';
 import * as THREE from 'three';
+// Shared with the battle scenes (battle_entry.ts).
+import { checkDrawOrder } from './__web_compare_draw_order';
+import { runSessionMove } from './__web_compare_session_move';
 // Map objects of main.ts (R-CLAUDE-R3D-WEB-COMPARE-SCENY-2): the same pin
 // modules main.ts imports (main.ts:718-722, :729-731, :857-858, :885-902,
 // :1420, :1470); main.ts itself is not bundled (DOM / game state), its
@@ -9,17 +12,25 @@ import { collapseToMergedMesh, countMeshesInGroup } from './render/mergeDecor';
 import { visibleZloze } from './map/deposit-era';
 import { computeRoadMask } from './map/road-network';
 import { hexHasRoad } from './map/road-movement';
+import { buildWzgorze, rotacjaDlaHeksa } from './render/teren-gory-wzgorza';
+import { buildTarasy, tarasyWariantDlaHeksa } from './render/tarasy-model';
 import { buildWioska, buildObozBarbarzyncow, WIOSKA_OBOZ_LAYOUT } from './render/wioska-oboz';
 import { buildImprovementSectored, SECTOR_R_ELEVATED, type SectorReliefOpts } from './render/improvements';
 import { foodLayerFromAnimalDeposit, hexSuppressesDepositOverlay, improvementKeysForHex } from './game/terrain-improvements';
-import { GAME_MAP_RENDER_STYLE, reliefSurfaceSampler } from './render/mapRenderStyle';
+import {
+  GAME_MAP_RENDER_STYLE, getCoastSharedGeometries, normalizeMapRenderOptions, reliefSurfaceSampler,
+  resolveRenderPreset,
+} from './render/mapRenderStyle';
 import { HEX_R, axialToWorld, worldToAxial } from './render/hexutil';
 import { isWaterTerrain } from './units/setup';
 import { preservesHillRelief } from './game/relief-preserving-improvements';
+import { ULEPSZENIA_ZYWNOSCIOWE } from './game/auto-improvements';
+import { isImprovementBlockedOnForest } from './map/improvement-build';
 import { Nakladka, TerenBazowy } from './types/hex';
 import { CameraController } from './render/camera';
 import { CityRenderer } from './render/cities';
 import { WonderRenderer } from './render/wonderRenderer';
+import { getWonderAbsolutEpoka, getWonderById } from './game/wonders-data';
 import { UnitRenderer } from './render/units';
 import { syncWorkerFieldOverlay } from './render/workerFieldOverlay';
 import { buildCityOkolicaOverlayGroup } from './render/cityOkolicaOverlay';
@@ -38,6 +49,7 @@ import { applyFogDimToObject3D, fogBrightnessForHex } from './render/fogDim';
 import { collectTerritoryHexKeysByOwner } from './map/range-hexes';
 import type { TerritoryNode } from './map/territory';
 import { civColorForOwner, relationBorderColor } from './game/civ-visual';
+import { isBarbarian } from './game/barbarians';
 import civsJson from '../data/civs.json';
 import { applyFogToPathPlan, executeMarchStep, planPathTurns } from './game/planned-march';
 import {
@@ -72,15 +84,28 @@ import civDefaultSvg from './ui/icons/brand/civilizations/civ-default.svg';
 import portraitGrecyKamien from './assets/portrety/portrait-grecy-kamien.jpg';
 import portraitGrecyBraz from './assets/portrety/portrait-grecy-braz.jpg';
 import portraitGrecyZelazo from './assets/portrety/portrait-grecy-zelazo.jpg';
+// Civs of `owner_colors` (R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR), all of era 1; the
+// city-state shows its sigil.
+import portraitRzymianieKamien from './assets/portrety/portrait-rzymianie-kamien.jpg';
+import portraitEgiptKamien from './assets/portrety/portrait-egipt-kamien.jpg';
+import portraitSumerKamien from './assets/portrety/portrait-sumer-kamien.jpg';
+import portraitZulusiKamien from './assets/portrety/portrait-zulusi-kamien.jpg';
+import civCeltowieSvg from './ui/icons/brand/civilizations/civ-celtowie.svg';
 
-// civIconSvg subset of the scene: the civs of `scene.json` (all 'grecy')
+// civIconSvg subset of the scenes: the civs of `scene.json` ('grecy', and the
+// city-state 'celtowie' of `owner_colors`)
 // and the civ-default fallback.
 const CIV_SVG_BY_REL: Record<string, string> = {
   'civilizations/civ-grecy.svg': civGrecySvg,
   'civilizations/civ-default.svg': civDefaultSvg,
+  'civilizations/civ-celtowie.svg': civCeltowieSvg,
 };
 const PORTRAITS: Record<string, Partial<Record<string, string>>> = {
   grecy: { kamien: portraitGrecyKamien, braz: portraitGrecyBraz, zelazo: portraitGrecyZelazo },
+  rzymianie: { kamien: portraitRzymianieKamien },
+  egipt: { kamien: portraitEgiptKamien },
+  sumer: { kamien: portraitSumerKamien },
+  zulusi: { kamien: portraitZulusiKamien },
 };
 // Token signs (R-CLAUDE-R3D-D1-ZETON-ZNACZKI): main.ts:10356-10372. The files
 // `brandIconSvg(id, 40)` resolves to (brandAssets.ts:73-84).
@@ -131,13 +156,14 @@ function leaderPortraitUrl(civId: string | null | undefined, era: number): strin
 // Snapshot of one frame: `placedImprovements` = `hex.ulepszenia` (as the
 // Rust DTO), `showResourceDepositOverlay = true`, `overlayDepositEra = 1`,
 // `isLamaDepositVisibleForCiv` = true (Rust `ExternalInputs` of the test),
-// no fog. Hills with terraces are not used by the scenes; `hills`
-// (R-CLAUDE-R3D-SCENY-3) uses hills without terraces, `depositEra` from scene.json.
+// no fog. `depositEra` from scene.json (R-CLAUDE-R3D-SCENY-3). `hideDecorAtHex` =
+// the one of `buildScene`, called by syncImprovementDecorForHex.
 // ---------------------------------------------------------------------------
 // Returns the added groups with their hex keys (`resourceOverlays`,
 // `improvementMeshes`, `villageMeshes`), the input of the fog sync below.
 type HexGroup = { group: THREE.Object3D; hexKey: string };
-function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, depositEra: number = 1): HexGroup[] {
+function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, depositEra: number,
+  hideDecorAtHex: (hexKey: string) => void): HexGroup[] {
   const added: HexGroup[] = [];
   const keyOf = (q: number, r: number) => `${q},${r}`;
   const placed = (k: string): string[] | undefined => map.hexes[k]?.ulepszenia ?? undefined;
@@ -221,6 +247,22 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
     if (foodOnForest) return false;
     return preservesHillRelief(layers);
   }
+  // main.ts:16877-16946
+  function syncImprovementDecorForHex(hexKey: string, layers: readonly string[]): void {
+    if (layers.length === 0) return;
+    const hex = map.hexes[hexKey];
+    if (!hex) return;
+    const elevated = hex.terenBazowy === TerenBazowy.Wzgorza || hex.terenBazowy === TerenBazowy.Gory;
+    const forest = hex.nakladka === Nakladka.Las;
+    if (layers.includes('tarasy') || (forest && layers.some(k => k === 'farma' || k === 'bydlo'))) {
+      hideDecorAtHex(hexKey);
+      return;
+    }
+    if (elevated && keepsReliefUnderImprovement(hexKey, layers)) return;
+    const forestKept = forest && layers.every(k => ULEPSZENIA_ZYWNOSCIOWE.has(k as any)
+      && !isImprovementBlockedOnForest(k, hex.nakladka));
+    if (elevated && !forestKept) hideDecorAtHex(hexKey);
+  }
   function improvementReliefOpts(q: number, r: number, layers: readonly string[]): SectorReliefOpts {
     const hexKey = keyOf(q, r);
     if (!keepsReliefUnderImprovement(hexKey, layers)) return {};
@@ -246,9 +288,17 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
     const hexKey = keyOf(q, r);
     const layers = mergedImprovementLayers(hexKey);
     if (layers.length === 0) continue;
-    if (layers.includes('tarasy')) throw new Error('web_compare: tarasy layers are not part of the scenes');
-    const g = layers.length === 0 ? new THREE.Group()
-      : buildImprovementSectored(layers as any, 0xffd54a, undefined, HEX_R, improvementReliefOpts(q, r, layers), computeRoadMask(q, r, hexHasRoadAt));
+    const hasTarasy = layers.includes('tarasy');
+    syncImprovementDecorForHex(hexKey, layers);
+    const sectoredLayers = hasTarasy ? layers.filter(l => l !== 'tarasy') : layers;
+    const g = sectoredLayers.length === 0 ? new THREE.Group()
+      : buildImprovementSectored(sectoredLayers as any, 0xffd54a, undefined, HEX_R, improvementReliefOpts(q, r, layers), computeRoadMask(q, r, hexHasRoadAt));
+    if (hasTarasy && hex.terenBazowy === TerenBazowy.Wzgorza) {
+      const tv = tarasyWariantDlaHeksa(q, r, map.seed);
+      const rotY = rotacjaDlaHeksa(q, r, map.seed);
+      const hill = buildWzgorze(tv); hill.rotation.y = rotY; g.add(hill);
+      const ter = buildTarasy(tv); ter.rotation.y = rotY; g.add(ter);
+    }
     collapseToMergedMesh(g);
     const wp = axialToWorld(q, r, HEX_R);
     g.position.set(wp.x, improvementMeshPlacement(q, r, layers), wp.z);
@@ -646,7 +696,7 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
 // signs drawn by Rust and the parts hidden by `SmallPartLod`; any difference
 // fails the scene.
 // ---------------------------------------------------------------------------
-function wireSigns(units: UnitRenderer, signs: any): void {
+function wireTokenAssets(): void {
   setUnitOwnerEmblemAssets({
     leaderPortraitUrl: (civId, era) => leaderPortraitUrl(civId, era),
     civSigilSvg: (civId) => civIconSvg(civId, 40),
@@ -656,7 +706,38 @@ function wireSigns(units: UnitRenderer, signs: any): void {
     barracksSvg: () => normalizeSvg(bldKoszarySvg, 40),
     forgeSvg: () => normalizeSvg(bldKuzniaSvg, 40),
   });
+}
+function wireSigns(units: UnitRenderer, signs: any): void {
+  wireTokenAssets();
   units.setOwnerEmblemResolver((o: number) => signs.emblems[String(o)]);
+}
+// `owner_colors` (R-CLAUDE-R3D-D1-JEDNOSTKI-KOLOR): wireUnitRendererRingStance
+// (main.ts:10336-10386) over the owners of `scene.json` `unitOwners` (civ,
+// relation, city-state flag); era 1, `isMe` = `me`, barbarians = owner -1 with
+// the 'grecy' fallback of `civTypeForOwner` and the forced 'wojna' of
+// `getDiploRelation`.
+function wireOwners(units: UnitRenderer, u: any): void {
+  wireTokenAssets();
+  const ownerOf = (o: number) => u.owners.find((x: any) => x.ownerId === o);
+  const isMe = (o: number) => o === u.me;
+  const civTypeForOwner = (o: number): string => ownerOf(o).civ;
+  const civColorFn = (o: number) => civColorForOwner(civsJson as any, o, civTypeForOwner);
+  units.setRingStanceResolver((o: number) => {
+    if (isMe(o)) return 'own';
+    if (isBarbarian(o)) return 'hostile';
+    if (ownerOf(o).relation === 'wojna') return 'hostile';
+    return 'neutral';
+  });
+  units.setOwnerColorFn(civColorFn);
+  units.setOwnerEmblemResolver((o: number) => ({
+    civId: isBarbarian(o) ? null : civTypeForOwner(o),
+    era: 1,
+    isCityState: ownerOf(o).cityState,
+    isBarbarian: isBarbarian(o),
+    ringHex: isBarbarian(o) || ownerOf(o).cityState
+      ? null
+      : '#' + civColorFn(o).toString(16).padStart(6, '0'),
+  }));
 }
 function checkSigns(units: any, res: any, signs: any, canvas: HTMLCanvasElement): object {
   // main.ts:44291-44293 (frame loop).
@@ -705,86 +786,57 @@ function checkSigns(units: any, res: any, signs: any, canvas: HTMLCanvasElement)
   if (bad.length) throw new Error(`web_compare signs: ${bad.join('; ')}`);
   return { signs: found.size, signBoxMaxDelta: maxDelta, hiddenParts: hidden };
 }
-// Draw order (R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223): the order in which
-// three.js really drew the frame, read from its sorted render lists
-// (`renderer.renderLists`), against `drawOrder` of scene.json (the order of the
-// Rust renderer): river meshes (opaque list) and all transparent objects. An
-// object is identified by renderOrder + world sort point. The order is compared
-// for every pair whose screen boxes overlap; a wrong pair is an error.
-// A web object without a Rust counterpart (`webOnly`) is an error too: its pairs
-// cannot be compared, and the ROIs do not see it when the object is drawn but its
-// sort point or renderOrder is wrong. Only the negative tests that change the
-// Rust objects on purpose are exempt (`webOnlyAllowed` of scene.json, the name of
-// the variable), so that they fail by their ROIs. `rustOnly` is only counted: the
-// web list is frustum culled.
-const SORT_POINT_TOL = 1e-3;
-function checkDrawOrder(res: any, want: [number, number, number, number, string][], webOnlyAllowed?: string): object {
-  const cam = res.camera as THREE.PerspectiveCamera;
-  const list = res.renderer.renderLists.get(res.scene, 0);
-  const webRiver = (o: any) => o.isMesh && [50, 55, 58].includes(o.renderOrder) && o.material.fog === false;
-  const items: { ro: number; z: number; at: THREE.Vector3; box: number[]; river: boolean }[] = [];
-  for (const [entries, transparent] of [[list.opaque, false], [list.transparent, true]] as [any[], boolean][]) {
-    for (const { object: o, z } of entries) {
-      if (!transparent && !webRiver(o)) continue;
-      const g = o.geometry as THREE.BufferGeometry;
-      if (!g.boundingBox) g.computeBoundingBox();
-      if (!g.boundingSphere) g.computeBoundingSphere();
-      const n = o.isInstancedMesh ? o.count : 1;
-      for (let k = 0; k < n; k++) {
-        const m = new THREE.Matrix4();
-        if (o.isInstancedMesh) o.getMatrixAt(k, m);
-        m.premultiply(o.matrixWorld);
-        const at = o.isSprite ? new THREE.Vector3().setFromMatrixPosition(m) : g.boundingSphere!.center.clone().applyMatrix4(m);
-        const pts: THREE.Vector3[] = [];
-        if (o.isSprite) {
-          const mv = at.clone().applyMatrix4(cam.matrixWorldInverse);
-          const e = m.elements;
-          const sx = Math.hypot(e[0], e[1], e[2]) / 2, sy = Math.hypot(e[4], e[5], e[6]) / 2;
-          for (const i of [-1, 1]) for (const j of [-1, 1]) {
-            pts.push(new THREE.Vector3(mv.x + i * sx, mv.y + j * sy, mv.z).applyMatrix4(cam.projectionMatrix));
-          }
-        } else {
-          const { min, max } = g.boundingBox!;
-          for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
-            pts.push(new THREE.Vector3(x, y, z).applyMatrix4(m).project(cam));
-          }
-        }
-        const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
-        items.push({ ro: o.renderOrder, z, at, river: !transparent,
-          box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
-      }
-    }
-  }
-  const used = new Set<number>();
-  let ambiguous = 0;
-  const pos = items.map((it) => {
-    const hits = want.map((_, k) => k).filter((k) => !used.has(k) && want[k][0] === it.ro &&
-      Math.hypot(want[k][1] - it.at.x, want[k][2] - it.at.y, want[k][3] - it.at.z) <= SORT_POINT_TOL);
-    if (hits.length === 0) return -1;
-    if (hits.length > 1) ambiguous++;
-    used.add(hits[0]);
-    return hits[0];
+// The triangles of the scene graph `buildScene` returns against those of the Rust
+// terrain, sky, rivers, desert and forests (`terrainTriangles` of scene.json,
+// R-CLAUDE-R3D-D1-WZGORZE-TABLICZKA-20261224): a hill, coast piece or cloud that one
+// side alone builds fails every scene, in the frame or not.
+function checkTerrain(scene: THREE.Scene, want: number): void {
+  let got = 0;
+  scene.traverse((o: any) => {
+    if (!o.isMesh) return;
+    const g = o.geometry as THREE.BufferGeometry;
+    got += (g.index ? g.index.count : g.getAttribute('position').count) / 3 * (o.isInstancedMesh ? o.count : 1);
   });
+  (window as any).__TERRAIN = { web: got, rust: want };
+  if (got !== want) throw new Error(`web_compare terrain: ${got} triangles in the web scene, ${want} in Rust`);
+}
+// Quality low (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230, `scene.json`
+// `lowQuality` of tests/gpu_web_compare.rs): both sides must really be low.
+// Checked on the web: the preset `buildScene` resolves for these options
+// (`resolveRenderPreset`, mapRenderStyle.ts:114-160) against the preset of the
+// port, then the scene graph it built (shadows, antialiasing, clouds of
+// `addRobloxSkyDecor`, lite coast geometries of `getCoastSharedGeometries`)
+// against what the Rust frame drew. A frame drawn at low without this data
+// fails, so a medium frame can not pass as low.
+function checkLowQuality(res: any, map: any, opts: any, want: any): void {
+  if (!want) throw new Error('web_compare low quality: no `lowQuality` in scene.json for a low frame');
   const bad: string[] = [];
-  let overlaps = 0, riverOverlaps = 0;
-  for (let i = 0; i < items.length; i++) {
-    for (let j = i + 1; j < items.length; j++) {
-      const a = items[i].box, b = items[j].box;
-      if (pos[i] < 0 || pos[j] < 0 || a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1]) continue;
-      overlaps++;
-      if (items[i].river !== items[j].river) riverOverlaps++;
-      if (pos[i] > pos[j]) bad.push(`${want[pos[i]][4]} (z ${items[i].z}) before ${want[pos[j]][4]} (z ${items[j].z})`);
-    }
-  }
-  const missing = items.filter((_, i) => pos[i] < 0)
-    .map((it) => `${it.river ? 'river' : 'transparent'} renderOrder ${it.ro} at ${it.at.toArray().map((v) => v.toFixed(4))}`);
-  const info = { web: items.length, rust: want.length, webOnly: missing.length, webOnlyAllowed,
-    rustOnly: want.length - used.size, ambiguous, overlaps, riverOverlaps, wrong: bad.length };
-  const errors: string[] = [];
-  if (bad.length) errors.push(`web draws ${bad.slice(0, 5).join('; ')}`);
-  if (missing.length && !webOnlyAllowed) errors.push(`no Rust object for ${missing.slice(0, 5).join('; ')}`);
-  if (errors.length) throw new Error(`web_compare draw order ${JSON.stringify(info)}: ${errors.join(' | ')}`);
-  return info;
+  const differs = (name: string, web: unknown, rust: unknown) => {
+    if (web !== rust) bad.push(`${name}: web ${web}, Rust ${rust}`);
+  };
+  differs('mapDetailQuality', opts.mapDetailQuality, 'low');
+  const preset: any = resolveRenderPreset(normalizeMapRenderOptions(opts), Object.keys(map.hexes).length);
+  for (const key of Object.keys(want.preset)) differs(`preset.${key}`, preset[key], want.preset[key]);
+  let shadowLights = 0;
+  let puffs = 0;
+  let coastLite = 0;
+  let coastFull = 0;
+  const lite = new Set<unknown>(Object.values(getCoastSharedGeometries(true)));
+  const full = new Set<unknown>(Object.values(getCoastSharedGeometries(false)));
+  res.scene.traverse((o: any) => {
+    if (o.isDirectionalLight && o.castShadow) shadowLights++;
+    if (!o.isMesh) return;
+    if (o.geometry.type === 'IcosahedronGeometry' && o.material.transparent && o.material.opacity === 0.9) puffs++;
+    if (lite.has(o.geometry)) coastLite += o.count;
+    if (full.has(o.geometry)) coastFull += o.count;
+  });
+  differs('shadows', res.renderer.shadowMap.enabled || shadowLights > 0, want.drawn.shadows);
+  differs('antialias', res.renderer.getContext().getContextAttributes().antialias, want.drawn.antialias);
+  differs('clouds', puffs / 5, want.drawn.clouds);
+  differs('lite coast instances', coastLite, want.drawn.coastLite);
+  differs('full coast instances', coastFull, want.drawn.coastFull);
+  (window as any).__LOW = { preset, shadowLights, clouds: puffs / 5, coastLite, coastFull };
+  if (bad.length) throw new Error(`web_compare low quality: ${bad.join('; ')}`);
 }
 // Extra scene input (`scene.json` of tests/gpu_web_compare.rs,
 // R-CLAUDE-R3D-WEB-COMPARE-SCENY): fog sets for `setFog`, cities for
@@ -802,6 +854,10 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
   // renderQuality + mapDetailQuality (robloxLite → 14 / 36 clouds).
   const opts = sc.opts ? { ...(w.__OPTS ?? {}), ...sc.opts } : w.__OPTS;
   const res = await buildScene(map, canvas, opts);
+  if (opts?.renderQuality === 'low') checkLowQuality(res, map, opts, sc.lowQuality);
+  if (sc.terrainTriangles !== undefined) checkTerrain(res.scene, sc.terrainTriangles);
+  // `terraces`: terraces built after the scene (syncHexUlepszenieFields).
+  for (const hexKey of sc.terracesBuilt ?? []) map.hexes[hexKey].ulepszenia = ['tarasy'];
   if (sc.camera) {
     // Close-up of the cities / units scenes (R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK
     // r2): the initial buildScene pose (scene.ts:3088-3090) with camDist
@@ -828,7 +884,17 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
       // `cities-size` (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223): era per owner,
       // as `_cityRenderOpts.getEra` (main.ts:2949); absent = default 1.
       ...(sc.cityEra ? { getEra: (o: number) => sc.cityEra[String(o)] ?? 1 } : {}),
+      // `walls_*` (R-CLAUDE-R3D-D1-SCENA-MIASTA-MURY-20261230): civ, colour
+      // and wall of `_cityRenderOpts` (main.ts:2955-2978).
+      ...(sc.cityCiv ? { getCiv: (o: number) => sc.cityCiv[String(o)] } : {}),
+      ...(sc.cityColors ? { ownerColorFn: (o: number) => sc.cityColors[String(o)] } : {}),
+      ...(sc.cityWalls ? { getWallKind: (id: string) => sc.cityWalls[id] ?? 'none' } : {}),
+      ...(sc.hideStatChips ? { hideStatChips: true } : {}),
       getMapOutlineKind: (o: number) => (o === 0 ? 'player' : o === 1 ? 'war' : null),
+      // `revolt` / `revolt_far` (R-CLAUDE-R3D-D1-SCENA-MIASTO-BUNT-20261230): civ per
+      // owner and `getRevolt` (main.ts:2967-2970) with the ids the engine judged.
+      ...(sc.cityCiv ? { getCiv: (o: number) => sc.cityCiv[String(o)] } : {}),
+      ...(sc.revolt ? { getRevolt: (id: string) => sc.revolt.includes(id) } : {}),
     } as any;
     cities.sync(sc.cities, cityOpts);
     if (zoomed) {
@@ -848,6 +914,7 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     units.setCityHexKeys(new Set<string>());
     const st = sc.stack;
     if (sc.signs) wireSigns(units, sc.signs);
+    if (sc.unitOwners) wireOwners(units, sc.unitOwners);
     units.sync(sc.units, st && {
       visibleIds: new Set<string>(st.visibleIds),
       badgeByRepId: new Map<string, number>(st.badgeByRepId),
@@ -856,8 +923,8 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
       ...(st.vitalsByRepId ? { vitalsByRepId: new Map(st.vitalsByRepId) } : {}),
     } as any);
     if (st) tagUnitSprites(units);
-    if (sc.signs) {
-      signInfo = checkSigns(units, res, sc.signs, canvas);
+    if (sc.signs || sc.unitOwners) {
+      if (sc.signs) signInfo = checkSigns(units, res, sc.signs, canvas);
       // Portraits and SVG icons repaint the canvases on `Image.onload`.
       await new Promise((r) => setTimeout(r, 1500));
     }
@@ -923,7 +990,7 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     // Improvements, deposits, villages (R-CLAUDE-R3D-WEB-COMPARE-SCENY-2).
     // `depositEra` = overlayDepositEra (R-CLAUDE-R3D-SCENY-3, `metals`).
     const units = new UnitRenderer(res.scene, map);
-    fogged.push(...addMapObjects(res.scene, map, units, sc.depositEra ?? 1));
+    fogged.push(...addMapObjects(res.scene, map, units, sc.depositEra ?? 1, res.hideDecorAtHex));
   }
   if (sc.camps) {
     // syncCampMeshes (main.ts:3401-3427) over `barbCamps` = sc.camps
@@ -949,6 +1016,27 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     // sc.wonders (R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223); default
     // ownerColorFn (OWNER_COLORS), as the Rust scene.
     new WonderRenderer(res.scene, map).sync(sc.wonders);
+  }
+  if (sc.ruins) {
+    // `wonder_ruins*` (R-CLAUDE-R3D-D1-SCENA-CUDA-RUINA-20261230):
+    // syncWonderRender (main.ts:4315-4318) once per era table of sc.ruins, so
+    // the standing wonders turn into ruins on the same renderer, as in the
+    // game. `ruin` = wonderIsRuin (main.ts:4199-4203), colours = civColorFn.
+    const s = sc.ruins;
+    const civColorFn = (o: number) => civColorForOwner(
+      civsJson as any, o, (id) => s.owners.find((x: any) => x.ownerId === id).civ,
+    );
+    const isRuin = (wonderId: string, era: number) => {
+      const wonder = getWonderById(wonderId);
+      return !!wonder && era > getWonderAbsolutEpoka(wonder);
+    };
+    const wonders = new WonderRenderer(res.scene, map);
+    for (const eras of s.eras) {
+      wonders.sync(
+        s.placed.map((p: any) => ({ ...p, ruin: isRuin(p.wonderId, eras[p.ownerId]) })),
+        { ownerColorFn: civColorFn },
+      );
+    }
   }
   // reapplyCityHexDecorHides / reapplyWonderHexDecorHides (main.ts:16209-16212,
   // :4311-4313): `hideDecorAtHex` of the pin scene on every city and wonder hex
@@ -977,6 +1065,7 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
       units.setPathRoute(route);
     });
   }
+  if (sc.sessionMove) w.__INFO = await runSessionMove(res, map, sc.sessionMove, wireOwners);
   const sieges = sc.siege ? addSieges(res, map, sc.siege) : null;
   if (sc.build) addBuildMarks(res.scene, map, sc.build);
   if (sc.ranges) {
@@ -1046,6 +1135,6 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
   }
   const camInfo = { pos: res.camera.position.toArray() };
   const siegeInfo = sieges ? checkSiegeZoom(res, map, canvas, sieges, sc.siege) : {};
-  w.__CAM = { ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
+  w.__CAM = { terrainTriangles: w.__TERRAIN, lowQuality: w.__LOW, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });

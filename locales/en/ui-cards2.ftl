@@ -1,7 +1,7 @@
 # UI texts moved to Fluent by the i18n codemod (R-CLAUDE-I18N-TEKSTY-UI-B-20261222); English draft.
 
 # src/ui/entityCards/buildingAdapter.ts
-bar-epoka = Era
+bar-epoka = Era:
 bar-praca = Labour
 bar-pieniadz = Money
 bar-zywnosc = Food
@@ -63,16 +63,16 @@ iar-teren = Terrain
 iar-technologia = Technology
 iar-koszt-praca = Cost (Labour)
 iar-warunek = Condition
-iar-cywilizacje = Civilizations
+iar-cywilizacje = Civilisations
 iar-ulepszenie-bazowe = Base improvement
 iar-wymagania = Requirements
 iar-odblokowuje-surowiec = Unlocks resource
 iar-produkcja-surowca = Resource production
 iar-ture = / turn
 iar-zasieg-terytorium = Territory range
-iar-pol = tiles
+iar-pol = hexes
 iar-zasieg-kontroli = Control range
-iar-zasieg-wplywu-na-pola = Influence range on tiles
+iar-zasieg-wplywu-na-pola = Influence range on hexes
 iar-surowce-i-terytorium = Resources and territory
 iar-odblokowuje = Unlocks
 iar-wycinka-lasu = Forest clearing
@@ -80,7 +80,7 @@ iar-tak-usuwa-nakladke-las = Yes — removes the Forest overlay
 iar-wymaga-obozowania = Requires encampment
 iar-tak = Yes
 iar-dodatkowe-informacje = Additional information
-iar-epoka = Era
+iar-epoka = Era:
 
 # src/ui/entityCards/renderer.ts
 rr-render-3d-niedostepny-w = 3D render unavailable in this environment
@@ -113,8 +113,9 @@ tar-dostep-do-surowca = Access to a resource
 tar-zmiany-ekonomiczne = Economic changes
 tar-wymagania = Requirements
 tar-spelnione = met
-tar-koszt-nauki = Research cost
+tar-koszt-nauki = Science cost
 tar-epoka = Era
+tar-epoka-podtytul = Era:
 tar-poziom = Level
 tar-surowiec-wymog-badania = Resource (research requirement)
 tar-charakterystyka = Characteristics
@@ -176,9 +177,9 @@ war-drewno = Wood
 war-kultura = Culture
 war-nauka = Science
 war-wiara = Faith
-war-wylaczny-tylko-wskazane-cywili = Exclusive (listed civilizations only)
-war-wyscig-dowolna-z-cywilizacji = Race (any of the listed civilizations — first come)
-war-cywilizacje = Civilizations
+war-wylaczny-tylko-wskazane-cywili = Exclusive (listed civilisations only)
+war-wyscig-dowolna-z-cywilizacji = Race (any of the listed civilisations — first come)
+war-cywilizacje = Civilisations
 war-dostep = Access
 war-epoka-wejscia = Entry era
 war-wymagany-teren = Required terrain
@@ -193,7 +194,7 @@ war-miasto = City —
 war-teren = Terrain
 war-specjalny = Special
 war-bonusy = Bonuses
-war-epoka = Era
+war-epoka = Era:
 
 # src/ui/unitInfographic.ts
 uic-konnica = Cavalry
@@ -230,11 +231,9 @@ ucss-koszary = Barracks
 ucss-kuznia = Forge
 ucss-1-ture = 1 turn
 ucss-atak-obrona-hp-bojowe = Combat Attack / Defence / HP ×
-ucss-ubytekproc-wartosci-bojowej-be = = −{ $ubytekProc }% combat value (without Armour; parameter
-ucss-mnoznik = , multiplier)
+ucss-ubytekproc-wartosci-bojowej-be = = −{ $ubytekProc }% combat value (without Armour; parameter { $param }, multiplier)
 ucss-procmaxhp-maxhp-na-ture = −{ $procMaxHp }% max HP per turn
-ucss-parametr = (parameter
-ucss-ulamek-maxhp = , fraction of max HP)
+ucss-parametr = (parameter { $param }, fraction of max HP)
 ucss-atrycja-hp-trwa = HP attrition IN PROGRESS:
 ucss-atrycja-hp-za-turdoatrycji = HP attrition in { $turDoAtrycji }:
 ucss-po-karencji-atrycja-hp = HP attrition after the grace period:
@@ -268,7 +267,7 @@ smpl-zapasy = Supplies:
 smpl-zuzycie-ture = Consumption/turn:
 smpl-oblegajacych = Besiegers:
 smpl-atrycja = Attrition:
-smpl-milicja-przy-szturmie = Militia during assault:
+smpl-milicja-przy-szturmie = Militia if stormed:
 smpl-milicja-odnawia-sie-za = Militia replenishes: in
 smpl-ture = turn
 smpl-kapitulacja-za-1-ture = Surrender in 1 turn — storage exhausted!
@@ -279,7 +278,7 @@ smpl-postep = progress
 smpl-potwierdz-dzialanie = Confirm action
 smpl-oblegaj = Besiege
 smpl-zostaw-wojsko-postep-co = Leave troops · progress every N turns
-smpl-szturm = Assault
+smpl-szturm = Storm
 smpl-prebattle-bitwa-z-murem = pre-battle screen · battle with wall
 smpl-odwrot = Retreat
 smpl-koniec-oblezenia-esc = End of siege · Esc
@@ -288,7 +287,7 @@ smpl-ruch-zablokowany-do-decyzji = Movement blocked until a decision · Enter = 
 # src/ui/sidePanelHud.ts
 sphd-produkcja-rzym = Production: Rome
 sphd-kolejka-pusta-wybierz-budynek = Queue empty — choose a building
-sphd-pole-mapy-klikniety-heks = Map tile — clicked hex
+sphd-pole-mapy-klikniety-heks = Clicked map hex
 sphd-jednostka = Unit
 sphd-poprzednia-jednostka = Previous unit
 sphd-nastepna-jednostka = Next unit

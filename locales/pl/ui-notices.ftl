@@ -1,7 +1,7 @@
 # UI texts moved by tools/i18n-codemod.mjs (R-CLAUDE-I18N-TEKSTY-UI-B-20261222); web text verbatim.
 
 # src/ui/cityCaptureNotice.ts
-ccn-show-all-resources = Pokaż wszystkie surowce (
+ccn-show-all-resources = Pokaż wszystkie surowce ({ $n })
 ccn-balance-title = Bilans zdobycia
 ccn-elimination = ELIMINACJA!
 ccn-city-captured = Miasto zdobyte
@@ -11,8 +11,13 @@ ccn-back-to-map = Wróć na mapę
 ccn-close = Zamknij
 
 # src/ui/cityAttackChoice.ts
-cac-garrison-count = Garnizon: {""}
-cac-garrison-units = {""} oddz.
+# Selektor tylko kształtuje wywołanie wspólne z EN (skrót „oddz.” się nie odmienia); patrz i18n-web-divergence.json.
+cac-garrison-units-count = Garnizon: { $count } { $countNum ->
+    [one] oddz.
+    [few] oddz.
+    [many] oddz.
+   *[other] oddz.
+  }
 cac-garrison = Garnizon
 cac-garrison-empty = Pusty garnizon
 cac-kicker = Atak na miasto

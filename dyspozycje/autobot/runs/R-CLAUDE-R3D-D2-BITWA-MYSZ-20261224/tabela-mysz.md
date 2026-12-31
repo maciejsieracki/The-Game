@@ -67,5 +67,5 @@ Pole nie trzyma się kursora idealnie ani w web, ani tutaj: 1,2 to przybliżenie
 | Przeciąganie i klawisze naraz | ruchy się dodają | tak samo | ZROBIONE |
 | Panele bitwy nad polem | zatrzymują kółko i naciśnięcie | okno nie ma paneli (D2-52) | BRAK ŹRÓDŁA |
 | Przeciąganie minimapy bitwy | bs:11835-11880 | okno nie ma minimapy (D2-41) | BRAK ŹRÓDŁA |
-| Gest zaczęty na mapie, bitwa się otwiera | mapa pod bitwą dalej się przesuwa (`render/camera.ts`, nasłuch na window) | przeciąganie mapy się kończy, rt:1196 | RÓŻNICA wymagana przez kryterium 4 |
+| Gest zaczęty na mapie, bitwa się otwiera | mapa pod bitwą dalej się przesuwa do puszczenia przycisku (`render/camera.ts:227-228`, nasłuch na window; `:175-208`) | tak samo od D2-60 (battle.rs `world_input_allowed`; do D2-55 przeciąganie się kończyło) | ZROBIONE (D2-60, `map-drag.json`) |
 | Gest zaczęty w bitwie, bitwa się kończy | mapa nic nie robi | tak samo | ZROBIONE |

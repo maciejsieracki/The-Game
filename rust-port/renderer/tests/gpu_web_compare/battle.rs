@@ -1,0 +1,1195 @@
+//! The battle scenes of `web_compare` (R-CLAUDE-R3D-D1-SCENA-BITWA-TEREN-20261224):
+//! the battle board, empty or (`battle_units*`,
+//! R-CLAUDE-R3D-D1-SCENA-BITWA-JEDNOSTKI-20261225) with units, drawn by the functions the window uses
+//! (`battle_view_inputs` -> `build_battle_scene_with_units_fort` ->
+//! `render_battle_field`, `src-tauri/src/gpu3d/battle.rs:150-151`, `:412`; its
+//! texture variant shares every setting) against the real `BattleScene` of the
+//! pin (`tools/web_compare/battle_entry.ts`).
+//!
+//! The two sides get the same `BattleOpts` and nothing else: the port builds the
+//! terrain with its engine, the web with its own generator, and the page
+//! compares the tiles, the renderer settings and lights, every drawn object (in
+//! order, with its flags, material and matrices), the projected points and the
+//! draw order. The camera is moved by the same wheel / key events on both sides.
+//!
+//! Units: the scene names their types and values; the engine of the port and the
+//! class of the web read the rest from their own `units.json` and place them
+//! themselves. Steps and blows go through [`BattlePlayback`] and the bars through
+//! [`billboard_all`], as in `BattleOverlay` (`src-tauri/src/gpu3d/battle.rs`).
+
+use super::*;
+
+use civ_renderer::battle::dynamics::{billboard_all, BLOW_HIT_T, MOVE_STEP_MS};
+use civ_renderer::battle::field::{
+    cell_to_world, BattleField, FieldGeo, LightKind, BF_COLS, PLAY_COL0, PLAY_COL1, PLAY_MID_COL,
+    PLAY_MID_ROW, PLAY_ROW0, PLAY_ROW1,
+};
+use civ_renderer::battle::playback::{BattlePlayback, PlaybackOpts, PIN_FRAME_MS};
+use civ_renderer::battle::siege_wall::{build_siege_wall_web_id, SiegeWallOpts};
+use civ_renderer::battle::units::{
+    build_battle_scene_with_units_fort, dir_yaw, BattleScene3, PlacedUnit,
+};
+use civ_renderer::battle::view::{BattleView, Canvas};
+use civ_renderer::gpu::{battle_batches, render_battle_field};
+use civ_renderer::scene::{MaterialKind, NodeKind};
+use civ_renderer::view::battle_view_inputs;
+use civ_view_model::battle::{BattleActionDto, BattleActionKindDto};
+use serde_json::{json, Value};
+
+/// One camera step: wheel `deltaY` (0 = none), held key, frames.
+type Step = (f64, Option<&'static str>, u32);
+
+/// One unit of a scene.
+struct Soldier {
+    id: u64,
+    /// `Jednostka` of `units.json`.
+    kind: &'static str,
+    /// `bu.ownerColor`.
+    color: u32,
+    /// Fractions of the full bar.
+    hp: f64,
+    morale: f64,
+    /// Projectiles left; `None` = as at the start of the battle.
+    ammo: Option<u32>,
+    /// `isArmyCommander`.
+    commander: bool,
+    /// `_moveDeployUnit` after the spawn.
+    place: Option<(i32, i32)>,
+}
+
+const fn soldier(id: u64, kind: &'static str, color: u32, hp: f64, morale: f64) -> Soldier {
+    Soldier {
+        id,
+        kind,
+        color,
+        hp,
+        morale,
+        ammo: None,
+        commander: false,
+        place: None,
+    }
+}
+
+impl Soldier {
+    const fn ammo(mut self, left: u32) -> Self {
+        self.ammo = Some(left);
+        self
+    }
+    const fn commander(mut self) -> Self {
+        self.commander = true;
+        self
+    }
+    const fn at(mut self, col: i32, row: i32) -> Self {
+        self.place = Some((col, row));
+        self
+    }
+}
+
+/// What a unit begins to do at a moment of the virtual clock.
+enum Order {
+    /// `_doMove(id, col, row)`: one tile.
+    Move(u64, i32, i32),
+    /// `_doMeleeAttack(attacker, target)`.
+    Melee(u64, u64),
+}
+
+struct Board {
+    name: &'static str,
+    /// Window in CSS px.
+    css: (u32, u32),
+    /// `opts.teren` (the seed) and `opts.worldTerrain` (`baza`, `las`, `rzeka`).
+    teren: &'static str,
+    world: (&'static str, bool, bool),
+    /// `opts.siege`: `defCiv` and `builtBuildingIds`.
+    siege: Option<(&'static str, &'static str)>,
+    deploy: bool,
+    script: &'static [Step],
+    /// `opts.attacker`, `opts.defender` and `opts.deployPlayerSide`.
+    atk: &'static [Soldier],
+    def: &'static [Soldier],
+    player: &'static str,
+    /// Orders with their start (whole frames of 16 ms), and the moment shown.
+    orders: &'static [(f64, Order)],
+    now: f64,
+}
+
+/// Name prefix of the battle scenes (`run.sh` picks the web bundle by it).
+pub const PREFIX: &str = "battle_";
+
+/// The board without units.
+const EMPTY: Board = Board {
+    name: "",
+    css: (1280, 800),
+    teren: "Laka",
+    world: ("laka", false, false),
+    siege: None,
+    deploy: false,
+    script: &[],
+    atk: &[],
+    def: &[],
+    player: "atk",
+    orders: &[],
+    now: 0.0,
+};
+
+/// Owner colours of the units; not the two side colours (`sideColor`).
+const GOLD: u32 = 0x00ff_d54a;
+const GREEN: u32 = 0x0030_9050;
+
+const BOARDS: [Board; 8] = [
+    // The start camera of the web, without any input (13 px per tile).
+    Board {
+        name: "battle_field",
+        css: (1920, 1200),
+        teren: "Laka",
+        world: ("laka", true, true),
+        siege: None,
+        deploy: false,
+        script: &[],
+        ..EMPTY
+    },
+    Board {
+        name: "battle_desert",
+        css: (1280, 800),
+        teren: "Pustynia",
+        world: ("pustynia", false, false),
+        siege: None,
+        deploy: false,
+        script: &[(-1800.0, None, 60)],
+        ..EMPTY
+    },
+    // The phase before the storm: wall, gate, towers, city and deploy zone. `A`
+    // moves the board to the right, so the camera sees the front of the wall:
+    // with the wall in the middle a tower hides the portcullis.
+    Board {
+        name: "battle_siege",
+        css: (1280, 800),
+        teren: "Laka",
+        world: ("rownina", false, false),
+        siege: Some(("rzym", "mury_kamienne")),
+        deploy: true,
+        script: &[
+            (-1300.0, None, 60),
+            (0.0, Some("KeyA"), 8),
+            (0.0, Some("KeyW"), 4),
+        ],
+        ..EMPTY
+    },
+    // The board of `battle_field` close up: grass, pebbles, bushes.
+    Board {
+        name: "battle_field_near",
+        css: (1280, 800),
+        teren: "Laka",
+        world: ("laka", true, true),
+        siege: None,
+        deploy: false,
+        script: &[(-2100.0, None, 70)],
+        ..EMPTY
+    },
+    // Units at rest: both sides, every bar from full to almost empty, a shooter
+    // without ammunition, the commander.
+    Board {
+        name: "battle_units",
+        css: (1920, 1200),
+        world: ("laka", true, true),
+        script: &[(-2050.0, None, 80)],
+        atk: &[
+            soldier(11, "Falanga", GOLD, 1.0, 1.0),
+            soldier(12, "Hastati", GOLD, 0.55, 0.5).ammo(1),
+            soldier(13, "Wojownik z toporem", GOLD, 0.25, 0.8).commander(), // i18n-allow: units.json type
+            soldier(14, "Łucznik", GOLD, 0.8, 0.3).ammo(0), // i18n-allow: units.json type
+            soldier(15, "Rydwan konny", GOLD, 0.65, 1.0),   // i18n-allow: units.json type
+            soldier(16, "Katapulta", GOLD, 0.9, 0.6),       // i18n-allow: units.json type
+        ],
+        def: &[
+            soldier(21, "Włócznik", GREEN, 0.05, 0.05), // i18n-allow: units.json type
+            soldier(22, "Wojownik z maczugą (Chaska)", GREEN, 0.35, 1.0), // i18n-allow: units.json type
+            soldier(23, "Berserker germański", GREEN, 1.0, 0.65), // i18n-allow: units.json type
+            soldier(24, "Procarz", GREEN, 0.5, 0.15),             // i18n-allow: units.json type
+            soldier(25, "Oszczepnik", GREEN, 0.95, 0.9).ammo(1),  // i18n-allow: units.json type
+            soldier(26, "Konnica", GREEN, 0.3, 0.4),              // i18n-allow: units.json type
+        ],
+        ..EMPTY
+    },
+    // The storm: defenders on the wall walk beside the gate and one behind the
+    // wall, attackers in front of it.
+    Board {
+        name: "battle_units_siege",
+        css: (1920, 1200),
+        world: ("rownina", false, false),
+        siege: Some(("rzym", "mury_kamienne")),
+        script: &[
+            (-2050.0, None, 80),
+            (0.0, Some("KeyD"), 62),
+            (0.0, Some("KeyS"), 26),
+        ],
+        atk: &[
+            soldier(11, "Taran", GOLD, 0.6, 1.0).at(38, 82),
+            soldier(12, "Łucznik", GOLD, 0.7, 0.4).ammo(5).at(36, 81), // i18n-allow: units.json type
+            soldier(13, "Hastati", GOLD, 0.2, 0.9).at(35, 79),
+        ],
+        def: &[
+            soldier(21, "Hastati", GREEN, 0.5, 0.5),
+            soldier(22, "Triari", GREEN, 0.5, 0.5),
+            soldier(23, "Wojownik", GREEN, 0.9, 0.2), // i18n-allow: units.json type
+            soldier(24, "Falanga", GREEN, 0.45, 0.8),
+            soldier(25, "Łucznik", GREEN, 1.0, 0.6).ammo(3), // i18n-allow: units.json type
+            soldier(26, "Procarz", GREEN, 0.5, 0.5),         // i18n-allow: units.json type
+            soldier(27, "Oszczepnik", GREEN, 0.5, 0.5),      // i18n-allow: units.json type
+            soldier(28, "Katapulta", GREEN, 0.15, 1.0),      // i18n-allow: units.json type
+            soldier(29, "Konnica", GREEN, 0.75, 0.55).at(43, 81), // i18n-allow: units.json type
+        ],
+        ..EMPTY
+    },
+    // Steps on hilly ground, 32-160 ms into them: up onto a hill, from hill to
+    // hill, on the flat; 14 has turned to the side.
+    Board {
+        name: "battle_units_move",
+        css: (1920, 1200),
+        world: ("wzgorza", false, false),
+        script: &[(-2550.0, None, 80)],
+        atk: &[
+            soldier(11, "Włócznik", GOLD, 1.0, 0.7), // i18n-allow: units.json type
+            soldier(12, "Hastati", GOLD, 0.6, 1.0),
+            soldier(13, "Gaesatae", GOLD, 0.4, 0.3),
+            soldier(14, "Konnica", GOLD, 0.8, 0.9), // i18n-allow: units.json type
+        ],
+        def: &[
+            soldier(21, "Falanga", GREEN, 0.7, 0.6),
+            soldier(22, "Wojownik z mieczem i tarczą", GREEN, 0.3, 1.0), // i18n-allow: units.json type
+            soldier(23, "Łucznik nubijski", GREEN, 0.9, 0.4).ammo(9), // i18n-allow: units.json type
+        ],
+        orders: &[
+            (0.0, Order::Move(21, 35, 76)),
+            (0.0, Order::Move(14, 32, 75)),
+            (240.0, Order::Move(21, 34, 76)),
+            (240.0, Order::Move(14, 33, 75)),
+            (432.0, Order::Move(22, 35, 77)),
+            (480.0, Order::Move(14, 34, 75)),
+            (480.0, Order::Move(11, 32, 76)),
+            (512.0, Order::Move(23, 37, 78)),
+            (560.0, Order::Move(13, 31, 79)),
+        ],
+        now: 592.0,
+        ..EMPTY
+    },
+    // Blows after the walk to the enemy: going out (48 and 112 ms, one of them to
+    // the side) and coming back (144 ms). The player defends here.
+    Board {
+        name: "battle_units_attack",
+        css: (1920, 1200),
+        world: ("rownina", false, false),
+        script: &[(-2550.0, None, 80)],
+        atk: &[
+            soldier(11, "Falanga", GOLD, 0.8, 0.9),
+            soldier(12, "Hastati", GOLD, 0.4, 0.6),
+            soldier(13, "Triari", GOLD, 1.0, 0.2),
+        ],
+        def: &[
+            soldier(21, "Impi", GREEN, 0.6, 1.0),
+            soldier(22, "Wojownik z mieczem i tarczą", GREEN, 0.9, 0.5), // i18n-allow: units.json type
+            soldier(23, "Rydwan egipski", GREEN, 0.5, 0.75).ammo(4), // i18n-allow: units.json type
+        ],
+        player: "def",
+        orders: &[
+            (0.0, Order::Move(11, 32, 76)),
+            (0.0, Order::Move(12, 32, 77)),
+            (0.0, Order::Move(21, 35, 76)),
+            (0.0, Order::Move(22, 35, 77)),
+            (0.0, Order::Move(23, 35, 75)),
+            (240.0, Order::Move(11, 33, 76)),
+            (240.0, Order::Move(12, 33, 77)),
+            (240.0, Order::Move(23, 34, 75)),
+            (480.0, Order::Move(11, 34, 76)),
+            (480.0, Order::Move(12, 34, 77)),
+            (720.0, Order::Melee(22, 12)),
+            (752.0, Order::Melee(11, 21)),
+            (816.0, Order::Melee(23, 11)),
+        ],
+        now: 864.0,
+        ..EMPTY
+    },
+];
+
+/// `WEB_COMPARE_BATTLE=<name>`: a wrong setting of the Rust frame only.
+const NEGATIVE_ENV: &str = "WEB_COMPARE_BATTLE";
+
+/// [`BattleScene3`] of the board, through the DTO of the window.
+fn build(b: &Board) -> (BattleScene3, Value) {
+    let mut world = json!({ "baza": b.world.0 });
+    for (key, on) in [("las", b.world.1), ("rzeka", b.world.2)] {
+        if on {
+            world[key] = true.into();
+        }
+    }
+    let ids = b.siege.map(|(_, id)| [id]);
+    let army = |list: &[Soldier]| -> Value {
+        let unit = |u: &Soldier| {
+            let mut v = json!({ "id": u.id, "type": u.kind, "color": u.color, "hp": u.hp,
+                "morale": u.morale, "commander": u.commander });
+            if let Some(n) = u.ammo {
+                v["ammo"] = n.into();
+            }
+            if let Some((c, r)) = u.place {
+                v["place"] = json!([c, r]);
+            }
+            v
+        };
+        list.iter().map(unit).collect()
+    };
+    let armies = (!b.atk.is_empty()).then(|| json!({ "atk": army(b.atk), "def": army(b.def) }));
+    let mut setup = engine_inputs(&json!({
+        "kind": "battle", "teren": b.teren, "worldTerrain": world, "builtBuildingIds": ids,
+        "armies": armies, "playerSide": b.player, "timeline": steps(b),
+    }));
+    setup["siege"] = b.siege.is_some().into();
+    setup["siegeCiv"] = b.siege.map_or("rzym", |s| s.0).into();
+    setup["playerSide"] = b.player.into();
+    setup["deploy"] = b.deploy.then_some("atk").into();
+    let facings = setup.as_object_mut().expect("setup").remove("facings");
+    if let Some(units) = setup["units"].as_array_mut() {
+        for u in units {
+            let mut all = b.atk.iter().chain(b.def);
+            let s = all.find(|s| u["id"] == s.id).expect("unit of the scene");
+            u["ownerColor"] = s.color.into();
+            u["morale"] = (s.morale * u["moraleMax"].as_f64().expect("morale")).into();
+            if let Some(n) = s.ammo {
+                u["ammoLeft"] = f64::from(n).into();
+            }
+        }
+    } else {
+        setup["units"] = json!([]);
+    }
+    spoil_setup(&mut setup);
+    if negative().as_deref() == Some("palette") {
+        setup["desertPalette"] = (!setup["desertPalette"].as_bool().expect("palette")).into();
+    }
+    let view: vm::BattleViewDto = serde_json::from_value(json!({ "setup": setup })).expect("setup");
+    let inputs = battle_view_inputs(&view).expect("battle inputs");
+    let mut opts = json!({ "teren": b.teren, "worldTerrain": world });
+    if let Some((civ, id)) = b.siege {
+        opts["siege"] = json!({ "defCiv": civ, "builtBuildingIds": [id] });
+    }
+    if b.deploy {
+        opts["deploy"] = true.into();
+    }
+    let mut scene = build_battle_scene_with_units_fort(inputs.opts, &inputs.fort);
+    if let Some(armies) = armies {
+        opts["armies"] = armies;
+        opts["deployPlayerSide"] = b.player.into();
+    }
+    for u in b.atk.iter().chain(b.def) {
+        if let Some((c, r)) = u.place {
+            assert!(scene.move_deploy_unit(&u.id.to_string(), c, r));
+        }
+    }
+    play(b, &mut scene, facings.as_ref());
+    (scene, opts)
+}
+
+/// The orders of the board up to `now` through the playback of the window, frame
+/// by frame; `facings` = the `Dir` the engine gives after each order.
+fn play(b: &Board, scene: &mut BattleScene3, facings: Option<&Value>) {
+    let id = |n: u64| vm::UnitId::try_new(n).expect("unit id");
+    let cell = |s: &BattleScene3, n: u64| {
+        let name = n.to_string();
+        let mut all = s.atk.iter().chain(&s.def);
+        let u = all.find(|u| u.spawn.id == name).expect("unit");
+        (u.col, u.row)
+    };
+    let mut cells = std::collections::HashMap::new();
+    let mut actions = Vec::new();
+    for (k, (at, order)) in b.orders.iter().enumerate() {
+        let dir = facings.and_then(|f| f[k].as_f64()).expect("facing");
+        #[allow(clippy::cast_possible_truncation)]
+        let facing = |unit: u64| BattleActionKindDto::Facing {
+            id: id(unit),
+            dir: dir as i32,
+        };
+        let pair = match *order {
+            Order::Move(unit, c, r) => {
+                let from = cells.insert(unit, (c, r)).unwrap_or(cell(scene, unit));
+                let step = BattleActionKindDto::Move {
+                    id: id(unit),
+                    from_col: from.0,
+                    from_row: from.1,
+                    to_col: c,
+                    to_row: r,
+                    arrive_at: at + MOVE_STEP_MS,
+                };
+                [step, facing(unit)]
+            }
+            Order::Melee(attacker, target) => {
+                let blow = BattleActionKindDto::Melee {
+                    attacker: id(attacker),
+                    target: id(target),
+                    hit_at: at + BLOW_HIT_T,
+                };
+                [facing(attacker), blow]
+            }
+        };
+        actions.extend(pair.map(|action| BattleActionDto { t0: *at, action }));
+    }
+    let mut playback = BattlePlayback::new(scene, PlaybackOpts::default());
+    playback.push_actions(&actions).expect("orders");
+    let mut end = b.now;
+    if negative().as_deref() == Some("other-moment") {
+        end -= 3.0 * PIN_FRAME_MS;
+    }
+    let mut now = 0.0;
+    while now <= end {
+        playback.play_until(scene, now, now).expect("playback");
+        now += PIN_FRAME_MS;
+    }
+}
+
+/// The negative tests of the units: a wrong input of the Rust side.
+fn spoil_setup(setup: &mut Value) {
+    let Some(mode) = negative() else { return };
+    if mode == "wrong-side" {
+        let def = setup["playerSide"] == "atk";
+        setup["playerSide"] = if def { "def" } else { "atk" }.into();
+    }
+    for u in setup["units"].as_array_mut().into_iter().flatten() {
+        let mut turn = |value: &str, max: &str| {
+            if let (Some(v), Some(m)) = (u[value].as_f64(), u[max].as_f64()) {
+                let other = if v / m > 0.5 {
+                    v - 0.4 * m
+                } else {
+                    v + 0.4 * m
+                };
+                u[value] = other.into();
+            }
+        };
+        match mode.as_str() {
+            "wrong-hp" => turn("hp", "maxHp"),
+            "wrong-morale" => turn("morale", "moraleMax"),
+            // The rest of the bar instead of the filled part: 0.4 of a bar passes or
+            // fails by a hair here.
+            "wrong-ammo" => {
+                if let (Some(v), Some(m)) = (u["ammoLeft"].as_f64(), u["ammoMax"].as_f64()) {
+                    u["ammoLeft"] = (m - v).into();
+                }
+            }
+            "wrong-owner" => {
+                u["ownerColor"] = if u["side"] == "atk" { GREEN } else { GOLD }.into();
+            }
+            _ => {}
+        }
+    }
+}
+
+/// The parts of every unit, for the ROIs and `WEB_COMPARE_DROP_LABEL`.
+fn unit_nodes(s: &BattleScene3) -> Vec<(String, usize)> {
+    let mut out = Vec::new();
+    for u in s.atk.iter().chain(&s.def) {
+        let (id, bars) = (&u.spawn.id, &u.bars);
+        let model = s.field.field.scene.subtree(u.group);
+        out.extend(model.into_iter().map(|(n, _)| (format!("unit@{id}"), n)));
+        for (name, nodes) in [
+            ("frame", &[bars.frame][..]),
+            ("hp", &[bars.hp_bg, bars.hp_fg]),
+            ("morale", &[bars.morale_bg, bars.morale_fg]),
+            ("ammo", &[bars.ammo_bg, bars.ammo_fg]),
+            ("flag", &[bars.mast, bars.flag]),
+        ] {
+            out.extend(nodes.iter().map(|&n| (format!("{name}@{id}"), n)));
+        }
+    }
+    out
+}
+
+/// `unitValues` of `battle_entry.ts`.
+fn unit_values(s: &BattleScene3) -> Vec<Value> {
+    let scene = &s.field.field.scene;
+    let world = scene.world_matrices(None);
+    let color = |n: usize| {
+        let c = scene.material_of(n).and_then(|m| m.color).expect("colour");
+        [c.r, c.g, c.b]
+    };
+    let fill = |n: usize| {
+        let node = &scene.nodes[n];
+        let shown = f64::from(u8::from(node.visible));
+        let mut v = vec![node.scale.x, node.position.x, shown];
+        v.extend(color(n));
+        v
+    };
+    let value = |u: &PlacedUnit| {
+        let g = &scene.nodes[u.group];
+        json!({
+            "id": [u.spawn.id.parse::<u64>().expect("id")], "cell": [u.col, u.row],
+            "place": [g.position.x, g.position.y, g.position.z], "yaw": [g.rotation.y],
+            "scale": [g.scale.x, g.scale.y, g.scale.z],
+            "model": world[u.group].e, "bars": world[u.bars.group].e,
+            "hp": fill(u.bars.hp_fg), "morale": fill(u.bars.morale_fg),
+            "ammo": fill(u.bars.ammo_fg), "side": color(u.bars.frame),
+        })
+    };
+    s.atk.iter().chain(&s.def).map(value).collect()
+}
+
+/// The orders of the board as JSON (the engine and the page start them alike).
+fn steps(b: &Board) -> Vec<Value> {
+    let step = |(at, order): &(f64, Order)| match order {
+        Order::Move(id, c, r) => json!({ "at": at, "move": [id, c, r] }),
+        Order::Melee(a, d) => json!({ "at": at, "melee": [a, d] }),
+    };
+    b.orders.iter().map(step).collect()
+}
+
+fn negative() -> Option<String> {
+    std::env::var(NEGATIVE_ENV).ok()
+}
+
+/// What an object is, for the ROIs and `WEB_COMPARE_DROP_LABEL`: every node of
+/// the board with a name.
+fn named_nodes(s: &BattleScene3) -> Vec<(String, usize)> {
+    let f = &s.field.field;
+    let scene = &f.scene;
+    let has = |kinds: &[u8]| s.field.grid.tiles.iter().any(|t| kinds.contains(t));
+    // `FieldScene::instanced` in the order of `_buildBattlefield`.
+    let mut names: Vec<&str> = Vec::new();
+    for (on, group) in [
+        (has(&[1]), &["crown", "trunk"][..]),
+        (has(&[2]), &["hill", "shrub"]),
+        (has(&[3, 4]), &["water"]),
+        (has(&[5]), &["rock"]),
+        (true, &["grass", "pebble", "bush"]),
+        (s.wall.is_some(), &["house", "gable", "flat-roof"]),
+    ] {
+        if on {
+            names.extend(group);
+        }
+    }
+    assert_eq!(names.len(), f.instanced.len(), "instanced meshes");
+    let mut out: Vec<(String, usize)> = names
+        .iter()
+        .zip(&f.instanced)
+        .map(|(n, m)| ((*n).to_owned(), m.node))
+        .collect();
+    let in_group = |root: usize| scene.subtree(root).into_iter().map(|(n, _)| n);
+    if let Some(w) = &s.wall {
+        let gate: Vec<usize> = in_group(w.user_data.gate).collect();
+        for n in in_group(w.group) {
+            let name = if gate.contains(&n) { "gate" } else { "wall" };
+            out.push((name.to_owned(), n));
+        }
+        for t in &w.towers {
+            let root = t.mesh.expect("tower");
+            out.extend(in_group(root).map(|n| (format!("tower@{}", t.row), n)));
+        }
+    }
+    let zone = &f.deploy_zone_meshes;
+    for (k, &n) in zone.iter().enumerate() {
+        let name = match (k, zone.len() - k) {
+            (0, _) => "zone-light",
+            (_, 5) => "zone-enemy",
+            (_, 4) => "zone-enemy-grey",
+            (_, 1..=3) => "zone-line",
+            _ => "zone-tiles",
+        };
+        out.push((name.to_owned(), n));
+    }
+    let tiles = (BF_COLS as usize) * s.field.grid.rows as usize;
+    let floor = &f.ground_pick[..tiles];
+    out.extend(floor.iter().enumerate().map(|(k, &n)| {
+        let (col, row) = (
+            k / s.field.grid.rows as usize,
+            k % s.field.grid.rows as usize,
+        );
+        let inside = (PLAY_COL0..=PLAY_COL1).contains(&(col as i32))
+            && (PLAY_ROW0..=PLAY_ROW1).contains(&(row as i32));
+        let name = match s.field.grid.at(col as i32, row as i32) {
+            _ if !inside => "outer-tile",
+            0 => "tile-plains",
+            1 => "tile-forest",
+            2 => "tile-hill",
+            3 => "tile-river",
+            4 => "tile-ford",
+            5 => "tile-rock",
+            _ => "tile-wall",
+        };
+        (format!("{name}@{col},{row}"), n)
+    }));
+    for &n in &scene.nodes[0].children {
+        let NodeKind::Mesh(m) = &scene.nodes[n].kind else {
+            continue;
+        };
+        match m.geo.body_as::<FieldGeo>() {
+            Some(FieldGeo::Plane { .. }) => out.push(("ground".to_owned(), n)),
+            Some(FieldGeo::FlatPlane { .. }) if scene.nodes[n].render_order == 5 => {
+                out.push(("margin".to_owned(), n));
+            }
+            Some(FieldGeo::FlatPlane { .. }) => out.push(("frame".to_owned(), n)),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// The negative tests of the Rust frame (module docs of the run script).
+fn spoil(s: &mut BattleScene3) -> Option<String> {
+    if let Ok(prefix) = std::env::var("WEB_COMPARE_DROP_LABEL") {
+        let drop: Vec<usize> = named_nodes(s)
+            .into_iter()
+            .chain(unit_nodes(s))
+            .filter(|(name, _)| name.starts_with(&prefix))
+            .map(|(_, n)| n)
+            .collect();
+        assert!(
+            !drop.is_empty(),
+            "WEB_COMPARE_DROP_LABEL {prefix}: no object"
+        );
+        report(&format!(
+            "WEB COMPARE: negative test, {} `{prefix}` left out",
+            drop.len()
+        ));
+        for n in drop {
+            s.field.field.scene.nodes[n].visible = false;
+        }
+        return Some("WEB_COMPARE_DROP_LABEL".to_owned());
+    }
+    let mode = negative()?;
+    report(&format!("WEB COMPARE: negative test, battle {mode}"));
+    let directional = |s: &mut BattleScene3, shadow: bool| {
+        let f = &mut s.field.field;
+        let at = f.lights.iter().position(|l| {
+            matches!(l.kind, LightKind::Directional { .. })
+                && f.scene.nodes[l.node].cast_shadow == shadow
+        });
+        f.lights[at.expect("light")].intensity = 0.0;
+    };
+    match mode.as_str() {
+        "palette" | "aliased" => {}
+        "no-shadow" => s.field.renderer.shadow_map_enabled = false,
+        "no-fog" => s.field.env.fog_density = 0.0,
+        "first-fog" => s.field.env.fog_density = 0.012,
+        "no-fill" => directional(s, false),
+        "no-tone" => s.field.renderer.tone_mapping = 0,
+        "background" => s.field.env.background = s.field.env.background.scale(8.0),
+        // Wrong before the scene was built or posed.
+        "wrong-side" | "wrong-hp" | "wrong-morale" | "wrong-ammo" | "wrong-owner"
+        | "other-moment" | "flat-bars" => {}
+        "wrong-facing" => {
+            for u in s.atk.iter().chain(&s.def) {
+                let node = &mut s.field.field.scene.nodes[u.group];
+                node.rot_y(node.rotation.y + dir_yaw(1));
+            }
+        }
+        other => panic!("{NEGATIVE_ENV}: {other}"),
+    }
+    Some(NEGATIVE_ENV.to_owned())
+}
+
+/// FNV-1a of the bytes of `a`, a value under 1e-12 as 0 (`hash` of
+/// `battle_entry.ts`).
+fn fnv1a(a: &[f32]) -> String {
+    let h = a
+        .iter()
+        .map(|v| if v.abs() < 1e-12 { 0.0 } else { *v })
+        .flat_map(f32::to_le_bytes)
+        .fold(0x811c_9dc5_u32, |h, b| {
+            (h ^ u32::from(b)).wrapping_mul(0x0100_0193)
+        });
+    format!("{h:x}")
+}
+
+/// `objects` of `battle_entry.ts`.
+#[allow(clippy::cast_possible_truncation)]
+fn object_lines(s: &BattleScene3) -> Vec<String> {
+    let f = &s.field.field;
+    let world = f.scene.world_matrices(None);
+    let mut out = Vec::new();
+    let mut stack = vec![0usize];
+    while let Some(n) = stack.pop() {
+        let node = &f.scene.nodes[n];
+        if !node.visible {
+            continue;
+        }
+        stack.extend(node.children.iter().rev());
+        let inst = f.instanced_at(n);
+        let (geo, mat) = match (&node.kind, inst) {
+            (_, Some(i)) => (&i.geo, i.material),
+            (NodeKind::Mesh(m), _) => (&m.geo, m.materials[0]),
+            (NodeKind::Group | NodeKind::Object3D, _) => continue,
+            other => panic!("node {n}: {other:?}"),
+        };
+        let m = &f.scene.materials[mat];
+        let flag = |on: bool, c: char| if on { c } else { '-' };
+        let opacity = if m.transparent { m.opacity } else { 1.0 };
+        let mut parts = vec![
+            inst.map_or("mesh".to_owned(), |i| format!("instanced x{}", i.count)),
+            (geo.mesh().positions.len() / 3).to_string(),
+            format!(
+                "{}{}",
+                flag(node.cast_shadow, 'c'),
+                flag(node.receive_shadow, 'r')
+            ),
+            format!("order {}", node.render_order),
+            fnv1a(&geo.mesh().positions),
+            m.kind.three_type().to_owned(),
+            format!("{:06x}", m.color.expect("colour").to_hex()),
+            format!("opacity {opacity}"),
+            format!("depthWrite {}", m.depth_write),
+        ];
+        if m.kind == MaterialKind::Standard {
+            parts.push(m.metalness.to_string());
+            parts.push(m.roughness.to_string());
+            parts.push(format!("{:06x}", m.emissive.to_hex()));
+        }
+        parts.push(format!("side {}", m.side.three_value()));
+        for (on, name) in [
+            (m.flat_shading, "flat"),
+            (m.vertex_colors, "vertex colours"),
+            (m.map.is_some(), "map"),
+        ] {
+            if on {
+                parts.push(name.to_owned());
+            }
+        }
+        parts.push(fnv1a(&world[n].e.map(|v| v as f32)));
+        if let Some(i) = inst {
+            parts.push(fnv1a(&i.matrices[..i.count * 16]));
+            parts.push(
+                i.colors
+                    .as_ref()
+                    .map_or("-".to_owned(), |c| fnv1a(&c[..i.count * 3])),
+            );
+        }
+        out.push(parts.join(" "));
+    }
+    out
+}
+
+/// `settings` of `battle_entry.ts`, from what the renderer reads: the clear
+/// colour, the effects and the lights of the scene.
+#[allow(clippy::cast_possible_truncation)]
+fn setting_lines(ctx: &GpuContext, field: &BattleField) -> Vec<String> {
+    let f = |v: f64| v.to_string();
+    let list = |v: &[f64]| v.iter().map(|&v| f(v)).collect::<Vec<_>>().join(",");
+    let r = &field.renderer;
+    let mut out = vec![
+        format!("background {:06x}", field.env.background.to_hex()),
+        format!(
+            "fog exp2 {:06x} {}",
+            field.env.fog_color.to_hex(),
+            f(field.env.fog_density)
+        ),
+        format!("tone {} {}", r.tone_mapping, f(r.tone_mapping_exposure)),
+        format!("shadow map {} {}", r.shadow_map_enabled, r.shadow_map_type),
+        format!("antialias {}", ctx.antialiased().msaa_samples > 1),
+    ];
+    for l in &field.field.lights {
+        let node = &field.field.scene.nodes[l.node];
+        let p = node.position;
+        let mut line = format!(
+            "{} {:06x} {} at {}",
+            l.three_type(),
+            l.color.to_hex(),
+            f(l.intensity),
+            list(&[p.x, p.y, p.z])
+        );
+        match &l.kind {
+            LightKind::Ambient => {}
+            LightKind::Hemisphere { ground } => {
+                write!(line, " ground {:06x}", ground.to_hex()).expect("write");
+            }
+            LightKind::Directional {
+                target_position: t,
+                shadow: s,
+                ..
+            } => {
+                write!(line, " to {}", list(&[t.x, t.y, t.z])).expect("write");
+                if node.cast_shadow {
+                    write!(
+                        line,
+                        " shadow {} {} bias {} {}",
+                        list(&[s.map_size.0, s.map_size.1]),
+                        list(&[s.left, s.right, s.top, s.bottom, s.near, s.far]),
+                        f(s.bias),
+                        f(s.normal_bias)
+                    )
+                    .expect("write");
+                }
+            }
+        }
+        out.push(line);
+    }
+    out
+}
+
+/// Eight points of the board: the corners of the play zone, its middle and
+/// points above the ground.
+fn board_points() -> Vec<[f64; 3]> {
+    let at = |c: i32, r: i32, y: f64| {
+        let (x, z) = cell_to_world(f64::from(c), f64::from(r));
+        [x, y, z]
+    };
+    vec![
+        at(PLAY_MID_COL, PLAY_MID_ROW, 0.0),
+        at(PLAY_COL0, PLAY_ROW0, 0.0),
+        at(PLAY_COL1, PLAY_ROW0, 0.0),
+        at(PLAY_COL0, PLAY_ROW1, 0.0),
+        at(PLAY_COL1, PLAY_ROW1, 0.0),
+        at(PLAY_MID_COL + 7, PLAY_MID_ROW, 2.5),
+        at(PLAY_MID_COL - 4, PLAY_MID_ROW - 6, 0.34),
+        at(PLAY_MID_COL + 3, PLAY_MID_ROW + 5, 1.0),
+    ]
+}
+
+/// The pixel of a world point, also behind or outside the frame, as
+/// `Vector3.project` of the page.
+fn pixel(view: &BattleView, canvas: &Canvas, p: [f64; 3]) -> [f64; 2] {
+    let (x, y) = view
+        .world_to_screen(Vec3::new(p[0], p[1], p[2]), canvas)
+        .expect("canvas");
+    [x, y]
+}
+
+/// The drawn vertices of `node` in world space, one list per instance.
+fn world_vertices(
+    s: &BattleScene3,
+    world: &[civ_renderer::geom::Mat4],
+    node: usize,
+) -> Vec<Vec<[f64; 3]>> {
+    let f = &s.field.field;
+    let list = |geo: &civ_renderer::scene::Geo, m: &Mat4| {
+        geo.mesh()
+            .positions
+            .chunks_exact(3)
+            .map(|v| {
+                let p = Vec3::new(f64::from(v[0]), f64::from(v[1]), f64::from(v[2]));
+                let p = p.apply_matrix4(m);
+                [p.x, p.y, p.z]
+            })
+            .collect::<Vec<_>>()
+    };
+    if let Some(i) = f.instanced_at(node) {
+        return (0..i.count)
+            .map(|k| list(&i.geo, &i.matrix_at(k)))
+            .collect();
+    }
+    match &f.scene.nodes[node].kind {
+        NodeKind::Mesh(m) => vec![list(&m.geo, &Mat4 { e: world[node].e })],
+        _ => Vec::new(),
+    }
+}
+
+/// Whole 8 x 8 SSIM windows (at least two) around `[x0, y0, x1, y1]`, inside
+/// the frame.
+fn windows(label: &str, b: [f64; 4], (w, h): (u32, u32)) -> Value {
+    let span = |lo: f64, hi: f64, max: u32| {
+        let max = f64::from(max);
+        let (lo, hi) = (lo.max(0.0), hi.min(max));
+        let len = ((hi - lo + 2.0) / 8.0).ceil().max(2.0) * 8.0;
+        let at = ((lo + hi - len) / 2.0).round().clamp(0.0, max - len);
+        (at, len)
+    };
+    let ((x, bw), (y, bh)) = (span(b[0], b[2], w), span(b[1], b[3], h));
+    json!({ "label": label, "x": x, "y": y, "w": bw, "h": bh })
+}
+
+/// The ROIs of a board: per kind of element the object nearest to the middle
+/// of the frame that lies in it completely; surfaces larger than the frame
+/// (margin, zones, grass field) a fixed box on them; and the ground shadows of
+/// the casters, by geometry only (`shadow:` on the shadow layer).
+fn rois(s: &BattleScene3, view: &BattleView, canvas: &Canvas, css: (u32, u32)) -> Vec<Value> {
+    let world = s.field.field.scene.world_matrices(None);
+    let nodes = named_nodes(s);
+    let (fw, fh) = (f64::from(css.0), f64::from(css.1));
+    let bounds = |pts: &mut dyn Iterator<Item = [f64; 3]>| {
+        pts.map(|p| pixel(view, canvas, p)).fold(
+            [f64::MAX, f64::MAX, f64::MIN, f64::MIN],
+            |b, p| {
+                [
+                    b[0].min(p[0]),
+                    b[1].min(p[1]),
+                    b[2].max(p[0]),
+                    b[3].max(p[1]),
+                ]
+            },
+        )
+    };
+    // Shadow of a point on the plane y = 0.
+    let sun = [20.0, 70.0, -30.0];
+    let cast = |p: [f64; 3]| {
+        let k = p[1].max(0.0) / sun[1];
+        [p[0] - sun[0] * k, 0.0, p[2] - sun[2] * k]
+    };
+    // Candidates of a kind: every instance and mesh; the meshes of one tower and
+    // the three blades of one tuft of grass together.
+    let mut parts: Vec<(&str, Vec<[f64; 3]>)> = Vec::new();
+    for (name, n) in &nodes {
+        for (k, v) in world_vertices(s, &world, *n).into_iter().enumerate() {
+            let joined = name.starts_with("tower@") || (name == "grass" && k % 3 != 0);
+            match parts.last_mut() {
+                Some((last, all)) if joined && *last == name => all.extend(v),
+                _ => parts.push((name, v)),
+            }
+        }
+    }
+    let boxes = |kind: &str, shadow: bool| -> Vec<[f64; 4]> {
+        parts
+            .iter()
+            .filter(|(n, _)| n.split('@').next() == Some(kind))
+            .map(|(_, v)| {
+                let flat = |&p: &[f64; 3]| if shadow { cast(p) } else { p };
+                bounds(&mut v.iter().map(flat))
+            })
+            .collect()
+    };
+    let crowns = boxes("crown", false);
+    let nearest = |kind: &str, shadow: bool| {
+        boxes(kind, shadow)
+            .into_iter()
+            // Smaller than this the picture is the rasteriser's, not the
+            // object's: an instance of 2-3 px has its ROI in a closer scene.
+            .filter(|b| (b[2] - b[0]).max(b[3] - b[1]) >= if shadow { 24.0 } else { 8.0 })
+            .filter(|b| b[0] > 16.0 && b[1] > 16.0 && b[2] < fw - 16.0 && b[3] < fh - 16.0)
+            .min_by(|a, b| {
+                let d = |b: &[f64; 4]| {
+                    if kind != "trunk" {
+                        return (b[0] + b[2] - fw).hypot(b[1] + b[3] - fh);
+                    }
+                    // A trunk shows under its crown only far from the camera
+                    // (flatter view) and in the first row of a forest.
+                    let (x, y) = ((b[0] + b[2]) / 2.0, b[3]);
+                    let hidden = crowns
+                        .iter()
+                        .any(|c| c[0] < x && x < c[2] && c[1] < y && y < c[3]);
+                    b[3] + if hidden { fh } else { 0.0 }
+                };
+                d(a).total_cmp(&d(b))
+            })
+    };
+    let mut out = Vec::new();
+    for name in [
+        "tile-plains",
+        "tile-forest",
+        "tile-rock",
+        "tile-river",
+        "tile-ford",
+        "crown",
+        "trunk",
+        "hill",
+        "shrub",
+        "water",
+        "rock",
+        "grass",
+        "pebble",
+        "bush",
+        "wall",
+        "gate",
+        "tower",
+        "house",
+        "gable",
+        "flat-roof",
+    ] {
+        if let Some(mut b) = nearest(name, false) {
+            if matches!(name, "tile-river" | "tile-ford" | "water") {
+                // One tile of water is a flat colour: with its surroundings.
+                b = [b[0] - 12.0, b[1] - 12.0, b[2] + 12.0, b[3] + 12.0];
+            }
+            if name == "grass" {
+                // Blades of 1-2 px.
+                b = [b[0] - 8.0, b[1] - 8.0, b[2] + 8.0, b[3] + 8.0];
+            }
+            out.push(windows(name, b, css));
+        }
+    }
+    // Every unit in the frame: its model, its three bars and its flag.
+    let units = unit_nodes(s);
+    for u in s.atk.iter().chain(&s.def) {
+        for (label, kinds) in [
+            ("unit", &["unit"][..]),
+            ("bars", &["frame", "hp", "morale", "ammo"]),
+            ("flag", &["flag"]),
+        ] {
+            let part = |name: &str| {
+                let (kind, id) = name.split_once('@').expect("part");
+                id == u.spawn.id && kinds.contains(&kind)
+            };
+            let points = units.iter().filter(|(name, _)| part(name));
+            let points: Vec<[f64; 3]> = points
+                .flat_map(|(_, n)| world_vertices(s, &world, *n))
+                .flatten()
+                .collect();
+            let b = bounds(&mut points.into_iter());
+            if b[0] > 4.0 && b[1] > 4.0 && b[2] < fw - 4.0 && b[3] < fh - 4.0 {
+                out.push(windows(&format!("{label}@{}", u.spawn.id), b, css));
+            }
+        }
+    }
+    // Surfaces larger than the frame: a box around a point of them.
+    let (mid, row) = (f64::from(PLAY_MID_COL), f64::from(PLAY_MID_ROW));
+    let mut spots = vec![
+        ("margin", [f64::from(PLAY_COL0) - 5.0, 0.04, row]),
+        ("frame", [f64::from(PLAY_COL0) - 0.5, 0.04, row]),
+        ("ground", [-12.0, 0.0, row]),
+        ("background", [-70.0, 0.0, row - 90.0]),
+    ];
+    if !s.field.field.deploy_zone_meshes.is_empty() {
+        spots.push(("zone-player", [mid - 3.0, 0.04, row]));
+        spots.push(("zone-line", [mid - 0.5, 0.1, row]));
+        spots.push(("zone-enemy", [mid + 2.0, 0.05, row]));
+    }
+    for (name, p) in spots {
+        let [x, y] = pixel(view, canvas, p);
+        if x > 24.0 && y > 24.0 && x < fw - 24.0 && y < fh - 24.0 {
+            out.push(windows(name, [x - 19.0, y - 19.0, x + 19.0, y + 19.0], css));
+        }
+    }
+    // The scenes of the empty board measure its shadows; units cast none (their
+    // `castShadow` is off in the web too, see the objects).
+    let casters = ["crown", "rock", "bush", "house", "tower"];
+    for name in casters.into_iter().filter(|_| units.is_empty()) {
+        if let Some(b) = nearest(name, true) {
+            let mut r = windows(&format!("shadow:{name}"), b, css);
+            r["layer"] = "shadow".into();
+            r["casts"] = true.into();
+            out.push(r);
+        }
+    }
+    out
+}
+
+/// Draws the board `scene`, writes the frames and the JSON files of `run.sh`.
+pub fn run(ctx: &GpuContext, scene: &str) {
+    let b = BOARDS
+        .iter()
+        .find(|b| b.name == scene)
+        .expect("battle scene");
+    let (mut s, opts) = build(b);
+    let canvas = Canvas::new(f64::from(b.css.0), f64::from(b.css.1), 0.0, 0.0);
+    // The frames of the window (`BattleCameraControl::frame`).
+    let mut view = BattleView::new(s.field.camera, (0.0, 0.0));
+    let at = |view: &BattleView| -> Vec<[f64; 2]> {
+        let points = board_points();
+        points.iter().map(|&p| pixel(view, &canvas, p)).collect()
+    };
+    view.frame(&canvas);
+    view.render();
+    let start = at(&view);
+    let mut script = Vec::new();
+    for &(wheel, key, frames) in b.script {
+        if wheel != 0.0 {
+            view.on_wheel(wheel);
+        }
+        if let Some(k) = key {
+            assert!(view.set_pan_key(k, true, false), "pan key {k}");
+        }
+        for _ in 0..frames {
+            view.frame(&canvas);
+        }
+        if let Some(k) = key {
+            view.set_pan_key(k, false, false);
+        }
+        script.push(json!({ "wheel": wheel, "key": key, "frames": frames }));
+    }
+    // The page draws its picture in one more frame.
+    view.frame(&canvas);
+    view.render();
+    s.field.camera = view.camera;
+    if negative().as_deref() != Some("flat-bars") {
+        // `BattleOverlay::drawn`: every frame before it is drawn.
+        let eye = view.camera.position;
+        let units: Vec<_> = s
+            .atk
+            .iter()
+            .chain(&s.def)
+            .map(|u| (u, !u.removed))
+            .collect();
+        let eye = civ_renderer::geom::Vec3::new(eye.x, eye.y, eye.z);
+        billboard_all(&mut s.field.field.scene, &units, eye);
+    }
+    let points: Vec<Value> = board_points()
+        .iter()
+        .zip(start.iter().zip(at(&view)))
+        .map(|(p, (a, b))| json!({ "at": p, "start": a, "end": b }))
+        .collect();
+    let roi = rois(&s, &view, &canvas, b.css);
+    let mut ctx = ctx.clone();
+    if negative().as_deref() == Some("aliased") {
+        // As an adapter without MSAA: the picture the port drew at map quality
+        // below `high` before it had its own antialiasing.
+        ctx.msaa_max = 1;
+    }
+    let ctx = &ctx;
+    let mut json = json!({
+        "frame": [b.css.0, b.css.1],
+        "battle": { "opts": opts, "tiles": s.field.grid.tiles },
+        "script": script,
+        "points": points,
+        "roi": roi,
+    });
+    if b.siege.is_some() {
+        json["brickWall"] = brick_wall();
+    }
+    if let Some(name) = spoil(&mut s) {
+        // The page compares the data first; a negative test of the picture has to
+        // get past it, a test of the data (`WEB_COMPARE_BATTLE_DATA=1`) not.
+        if std::env::var_os("WEB_COMPARE_BATTLE_DATA").is_none() {
+            json["webOnlyAllowed"] = name.into();
+        }
+    }
+    if !b.atk.is_empty() {
+        json["units"] = unit_values(&s).into();
+    }
+    if !b.orders.is_empty() {
+        json["timeline"] = json!({ "steps": steps(b), "now": b.now });
+    }
+    json["settings"] = setting_lines(ctx, &s.field).into();
+    json["objects"] = object_lines(&s).into();
+    let batches = battle_batches(&s.field.field);
+    json["drawOrder"] = draw_order_json(&batches, &s.field.camera, b.css);
+    let draw = |field: &BattleField| {
+        render_battle_field(ctx, b.css.0, b.css.1, field, &field.camera).expect("render")
+    };
+    let img = draw(&s.field);
+    assert_eq!(img.data, draw(&s.field).data, "deterministic frame");
+    let dir = out_dir();
+    img.save_png(&dir.join("rust.png")).expect("png");
+    // The two ends of the shadow layer of compare.mjs.
+    let mut field = s.field.clone();
+    field.renderer.shadow_map_enabled = false;
+    draw(&field)
+        .save_png(&dir.join("rust_lit.png"))
+        .expect("png");
+    let f = &mut field.field;
+    for l in &mut f.lights {
+        if f.scene.nodes[l.node].cast_shadow {
+            l.intensity = 0.0;
+        }
+    }
+    draw(&field)
+        .save_png(&dir.join("rust_dark.png"))
+        .expect("png");
+    std::fs::write(dir.join("map.json"), "{}").expect("map.json");
+    std::fs::write(dir.join("scene.json"), json.to_string()).expect("scene.json");
+    report(&format!(
+        "WEB COMPARE: scene {scene:?} frame {}x{}, {} batches, camera dist {}, written {}",
+        b.css.0,
+        b.css.1,
+        batches.len(),
+        s.field.camera.dist,
+        dir.display()
+    ));
+}
+
+/// The wall of a city with `mury` (`brickRed`): the colour of every mesh.
+fn brick_wall() -> Value {
+    let opts = SiegeWallOpts::battle(8.0, 1.0);
+    let wall = build_siege_wall_web_id("rzym", &opts.with_brick_red(true));
+    let colors: Vec<String> = wall
+        .scene
+        .meshes()
+        .iter()
+        .filter_map(|&n| wall.scene.material_of(n))
+        .inspect(|m| assert_eq!(m.kind, MaterialKind::Standard))
+        .map(|m| format!("{:06x}", m.color.expect("colour").to_hex()))
+        .collect();
+    json!({
+        "civ": "rzym", "colors": colors,
+        "opts": { "lengthTiles": 8, "tileSize": 1, "height": 2.5, "gateWidthTiles": 2, "kind": "mur" },
+    })
+}

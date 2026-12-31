@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 30] = [
+const COMMAND_KINDS: [&str; 39] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -58,10 +58,19 @@ const COMMAND_KINDS: [&str; 30] = [
     "clear_selection",
     "build_improvement",
     "undo_improvement",
+    "enqueue_city_production",
+    "remove_city_production",
+    "promote_city_production",
+    "set_city_production_paused",
     "get_unit_card",
     "get_city_panel",
     "get_turn_events",
     "get_diplo_list",
+    "set_research_target",
+    "enqueue_research_target",
+    "dequeue_research_target",
+    "reorder_research_plan",
+    "get_human_research",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -94,10 +103,19 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::ClearSelection => 23,
         EngineCommand::BuildImprovement { .. } => 24,
         EngineCommand::UndoImprovement { .. } => 25,
-        EngineCommand::GetUnitCard { .. } => 26,
-        EngineCommand::GetCityPanel { .. } => 27,
-        EngineCommand::GetTurnEvents => 28,
-        EngineCommand::GetDiploList => 29,
+        EngineCommand::EnqueueCityProduction { .. } => 26,
+        EngineCommand::RemoveCityProduction { .. } => 27,
+        EngineCommand::PromoteCityProduction { .. } => 28,
+        EngineCommand::SetCityProductionPaused { .. } => 29,
+        EngineCommand::GetUnitCard { .. } => 30,
+        EngineCommand::GetCityPanel { .. } => 31,
+        EngineCommand::GetTurnEvents => 32,
+        EngineCommand::GetDiploList => 33,
+        EngineCommand::SetResearchTarget { .. } => 34,
+        EngineCommand::EnqueueResearchTarget { .. } => 35,
+        EngineCommand::DequeueResearchTarget { .. } => 36,
+        EngineCommand::ReorderResearchPlan { .. } => 37,
+        EngineCommand::GetHumanResearch => 38,
     }
 }
 
@@ -195,10 +213,41 @@ fn every_command() -> Vec<EngineCommand> {
             q: 2,
             r: 3,
         },
+        EngineCommand::EnqueueCityProduction {
+            city_id: 1,
+            item_kind: civ_engine::domain::city_capture_apply::PlayableProductionKind::Budynek,
+            id: "koszary".to_owned(),
+        },
+        EngineCommand::RemoveCityProduction {
+            city_id: 1,
+            index: 0,
+        },
+        EngineCommand::PromoteCityProduction {
+            city_id: 1,
+            index: 1,
+        },
+        EngineCommand::SetCityProductionPaused {
+            city_id: 1,
+            paused: true,
+        },
         EngineCommand::GetUnitCard { unit_id: 1 },
         EngineCommand::GetCityPanel { city_id: 1 },
         EngineCommand::GetTurnEvents,
         EngineCommand::GetDiploList,
+        EngineCommand::SetResearchTarget {
+            tech_id: "sample_tech".to_owned(),
+        },
+        EngineCommand::EnqueueResearchTarget {
+            tech_id: "sample_tech".to_owned(),
+        },
+        EngineCommand::DequeueResearchTarget {
+            tech_id: "sample_tech".to_owned(),
+        },
+        EngineCommand::ReorderResearchPlan {
+            from_index: 0,
+            to_index: 1,
+        },
+        EngineCommand::GetHumanResearch,
     ]
 }
 
@@ -1694,6 +1743,12 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
             "set_map_view",
             "focus_map3d",
             "gpu3d_input",
+            "save_slots::list_saves",
+            "save_slots::write_save",
+            "save_slots::read_save",
+            "save_slots::delete_save",
+            "save_slots::allocate_save_slot",
+            "save_slots::set_last_played",
         ]
     );
     assert!(TAURI_SHELL.contains("event.channel()"));

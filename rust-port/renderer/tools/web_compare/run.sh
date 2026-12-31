@@ -23,6 +23,11 @@
 #      WEB_COMPARE_DROP_LABEL=<prefix> (negative test of the labels_* scenes:
 #      the labels starting with <prefix>, e.g. `stack:`, left out of the Rust
 #      frame only, so their ROI must fail).
+#      WEB_COMPARE_KEEP_INTACT=<wonderId|all> (wonder_ruins*: the standing
+#      wonder instead of its ruin in the Rust frame), WEB_COMPARE_KEEP_BODY=
+#      <wonderId|all> (there: the body of the standing wonder under the grey
+#      banner; there WEB_COMPARE_DROP_LABEL and _SWAP_LABEL take wonder ids too,
+#      README "Wonder ruins").
 #      WEB_COMPARE_DROP_LABEL also works in token_signs / general_ring*
 #      (`stars:`, `commander:`, `barracks:`, `forge:`, `owner:`, `general:`;
 #      `stars:` has its own ROIs in token_signs only; general_ring* fail
@@ -36,15 +41,43 @@
 #      WEB_COMPARE_EXTRA_HEX=1 (`build_highlight`: a forbidden hex highlighted):
 #      negative tests. WEB_COMPARE_WRONG_OPACITY=1 (`build_highlight`): a
 #      diagnostic, the thresholds do not catch it (README).
-#      In relief_objects, galley, herd_oasis and roads the value is the label of
+#      In relief_objects, galley, herd_oasis, roads, terraces and unit_plates the value is the label of
 #      a ROI (`city@12,13`, `hull@8,14`, `pig@5,5`, `link@18,10>19,10`): that
 #      object alone is left out.
+#      So it is in map_flat, map_flattened, map_hills, map_mountains and
+#      map_forest (`fort@14,7`, `zloze_sol@16,7`, without the `#<i>` of a deposit ROI);
+#      So it is in fog_sight, stack_moved, unit_embarked and city_entered
+#      (`forest@14,7`, `badge@16,6`, `stack@12,7`); WEB_COMPARE_MOVE=undimmed|
+#      fogless|no-boat|behind|flat-order|mover|forest-kept|no-cast breaks one rule of
+#      the Rust frame there (README, "After a march, under the fog").
+#      WEB_COMPARE_SWAP_LABEL=<label>=<key> draws another improvement or
+#      `zloze` key there.
 #      WEB_COMPARE_KEEP_DECOR=<label> (relief_objects: the `relief@`, `shore@`
-#      or `forest@` of one hex stays under the city / wonder in the Rust frame).
+#      or `forest@` of one hex stays under the city / wonder in the Rust frame;
+#      terraces: `terraces@q,r`, the hill solid stays under these terraces).
+#      WEB_COMPARE_WALLS=missing|stone_for_palisade|era|colour (negative tests
+#      of walls_stone_age / walls_greek / walls_rome: no wall, stone instead of
+#      the palisade, the other age, the complementary owner colour in the Rust
+#      frame only; stone_for_palisade draws the same stone age model in
+#      walls_stone_age, as the web).
+#      WEB_COMPARE_UNLIT_PLATES=1 (`unit_plates`: plates without the light of
+#      the scene, their ROI must fail).
 #      WEB_COMPARE_WRONG_SIGNS=1 (negative test of these scenes: wrong levels,
 #      medallions and band in the Rust frame, so their ROI must fail; every
 #      transparent object keeps its place, so the draw order is still checked
 #      in full, see below).
+#      In the battle_* scenes WEB_COMPARE_DROP_LABEL is a kind of element
+#      (`crown`, `trunk`, `hill`, `shrub`, `water`, `rock`, `grass`, `pebble`,
+#      `bush`, `tile`, `ground`, `margin`, `frame`, `wall`, `gate`, `tower`,
+#      `house`, `gable`, `flat-roof`, `zone-light`, `zone-tiles`, `zone-enemy`,
+#      `zone-enemy-grey`, `zone-line`), in battle_units* also a part of one unit
+#      (`unit@<id>`, `frame@`, `hp@`, `morale@`, `ammo@`, `flag@`), and
+#      WEB_COMPARE_BATTLE=palette|no-shadow|no-fog|first-fog|no-fill|no-tone|
+#      background|aliased gives the Rust frame that wrong setting, or
+#      wrong-side|wrong-hp|wrong-morale|wrong-ammo|wrong-owner|wrong-facing|
+#      flat-bars|other-moment (battle_units*) wrong units; with
+#      WEB_COMPARE_BATTLE_DATA=1 the comparison of settings and objects in the
+#      page stays on and has to fail (README, "Battle board").
 #      WEB_COMPARE_SHADOW=off|shift:<dx>,<dz>|units (negative tests of the
 #      `shadow:*` ROIs of the city / unit scenes, high only: the Rust frame
 #      without shadows, with the city shadows moved by world units, or with
@@ -62,20 +95,30 @@
 #      WEB_COMPARE_WRONG_COLOR=1 / _WRONG_RELATION=1 (`borders_multi`: one
 #      state in another civ / relation colour; _WRONG_COLOR also in `move_range`:
 #      colours of discs and target marks swapped, `siege` and
-#      `build_highlight`), _WRONG_FACING=1 (`unit_moved`, `unit_march`: the
-#      unit turned by 90 degrees) and _WRONG_SIGNS=1:
+#      `build_highlight`, and both in `owner_colors`: fallback owner colours /
+#      war and no war swapped, there with `webOnlyAllowed`, a war ring is
+#      gone), _WRONG_FACING=1 (`unit_moved`, `unit_march`: the unit turned by
+#      90 degrees) and _WRONG_SIGNS=1:
 #      negative tests that move no transparent object, so the draw order is
 #      still checked in full.
 #      WEB_COMPARE_RIVER_OVERLAY=1 (diagnostic of `rivers`: units, selection,
 #      highlight, route and borders over the river on both sides; the draw
 #      order is compared where they overlap, `checkDrawOrder` of entry.ts).
+# WEB_COMPARE_QUALITY=high / low: the web page and the Rust frame at that map
+# quality (unset = medium). `low` is the game bundle renderQuality +
+# mapDetailQuality low; `checkLowQuality` of entry.ts fails a scene whose web
+# or Rust frame is not low. WEB_COMPARE_LOW=medium|full-coast|full-clouds|
+# shadows|msaa (negative tests of a low run): the Rust frame of the medium
+# run, with the full-detail coast, with 36 clouds, with the shadows or with the
+# MSAA of high; each must FAIL (README, "Quality low").
 # ROI scenes (`run.sh --list-roi-scenes`: ROI_SCENES below, plus any scene
 # whose scene.json carries a `roi` key) run compare.mjs with --require-roi: a
 # scene.json without `roi` rectangles fails the scene.
 # `run.sh --list-scenes` / `--list-roi-scenes` print the lists and exit (no
 # work dir needed; used by the CI job).
 # Reference rasteriser of the web frame (reference.mjs,
-# R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223): SwiftShader in medium,
+# R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223): SwiftShader in medium
+# and low,
 # Mesa llvmpipe with MSAA 4x at WEB_COMPARE_QUALITY=high (without MSAA for the
 # scenes with their own lower quality, listed in reference.mjs). The renderer string
 # and sample count are read back from WebGL (web-gl.json, metrics.json
@@ -90,7 +133,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {
@@ -144,9 +187,12 @@ for SCENE in $SCENES; do
   # Window size of the web page: `frame` of scene.json (labels_max: 4K),
   # else the default of render-web.mjs.
   read -r -a FRAME <<<"$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).frame?.join(" ") ?? ""' "$DEST/scene.json")"
+  # The battle scenes have their own bundle (battle_entry.ts).
+  PAGE="$BUNDLE"
+  case "$SCENE" in battle_*) PAGE="$WORK/battle.js" ;; esac
   # A label scene fails here when a distance, LOD level or label box differs
   # (`checkLabels` of entry.ts); the other scenes still run.
-  if ! WEB_COMPARE_SCENE_NAME="$SCENE" WEB_COMPARE_SCENE_JSON="$DEST/scene.json" node "$HERE/render-web.mjs" "$BUNDLE" "$DEST/map.json" "$DEST/web.png" "${FRAME[@]}"; then
+  if ! WEB_COMPARE_SCENE_NAME="$SCENE" WEB_COMPARE_SCENE_JSON="$DEST/scene.json" node "$HERE/render-web.mjs" "$PAGE" "$DEST/map.json" "$DEST/web.png" "${FRAME[@]}"; then
     echo "scene $SCENE: web render failed" >&2
     FAILED+=("$SCENE")
     continue

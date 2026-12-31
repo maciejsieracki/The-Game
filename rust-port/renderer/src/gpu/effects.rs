@@ -671,7 +671,10 @@ pub fn receives_fog(b: &MeshBatch) -> bool {
 
 /// Key of the shadow map content: the light and every caster.
 #[must_use]
-pub fn shadow_scene_key(shadow: Option<&ShadowSettings>, batches: &[MeshBatch]) -> u64 {
+pub fn shadow_scene_key(
+    shadow: Option<&ShadowSettings>,
+    batches: &[impl std::borrow::Borrow<MeshBatch>],
+) -> u64 {
     use std::hash::{Hash as _, Hasher as _};
     let mut h = std::collections::hash_map::DefaultHasher::new();
     match shadow {
@@ -685,7 +688,8 @@ pub fn shadow_scene_key(shadow: Option<&ShadowSettings>, batches: &[MeshBatch]) 
                 v.to_bits().hash(&mut h);
             }
             s.map_size.hash(&mut h);
-            for b in batches.iter().filter(|b| casts_shadow(b)) {
+            let batches = batches.iter().map(std::borrow::Borrow::borrow);
+            for b in batches.filter(|b| casts_shadow(b)) {
                 b.label.hash(&mut h);
                 format!("{:?}", b.material.side).hash(&mut h);
                 for v in &b.positions {

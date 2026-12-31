@@ -34,7 +34,9 @@
 //! 2. `syncUnitsRender()` (`:46142`): `unitRenderer.setForceVisibleUnitId`,
 //!    `setCityHexKeys(cities)`, `unitRenderer.sync(src, display, …)`
 //!    (`:14550-14553`, `render/units.ts:6095-6263`) → [`super::sync_units`]
-//!    after `set_city_hex_keys`;
+//!    after `set_city_hex_keys` and the resolvers of
+//!    `wireUnitRendererRingStance` (`:10344-10386`: ring stance, owner colour,
+//!    owner emblem) from `owners[]` ([`UnitOwners`]);
 //! 3. `cityRenderer.sync(cities, _cityRenderOpts())` (`:46143`) with its revolt
 //!    calls (`render/cities.ts:541-599`) → [`CityInputs::sync_with_revolt`];
 //! 4. `refreshTradeRoutesOverlay()` (`:46150`, body `:15379-15397`) → the
@@ -101,10 +103,6 @@
 //! the river consumer only (debt RIVER-SCENE).
 //!
 //! Not carried by `RenderLayersDto` (so not invented here):
-//! - the unit renderer resolvers set once by `wireUnitRendererRingStance`
-//!   (`main.ts:10344-10384`: ring stance, owner colour, owner emblem) are not
-//!   set by [`MapScene`]; they stay the renderer defaults
-//!   (debt, see the T1 report);
 //! - `dimmedUnitIds` is per unit in the DTO (`UnitViewDto::dimmed`).
 //!
 //! Not synced by [`MapScene`] (pin calls of the sequences above whose
@@ -136,7 +134,7 @@ use super::overlays::{
     TerritoryBorderCache,
 };
 use super::terrain::{apply_terrain_fog, okolica_map, overlay_map, terrain_data, TerrainData};
-use super::units::{sync_units, HighlightPriority, UnitOverlayInputs};
+use super::units::{sync_units, HighlightPriority, UnitOverlayInputs, UnitOwners};
 use super::ViewAdapterError;
 use crate::cities::revolt::RevoltRenderer;
 use crate::decor::placement::sync::DecorSync;
@@ -341,6 +339,8 @@ pub struct FrameInputs {
     pub overlays: OverlayLayers,
     /// `units[]` of [`super::sync_units`].
     pub units: Vec<vm::UnitViewDto>,
+    /// `owners[]` as the resolvers of the unit renderer.
+    pub unit_owners: UnitOwners,
     /// `stacks` of [`super::sync_units`].
     pub stacks: vm::StackViewDto,
     /// `setCityHexKeys(new Set(cities.map(c => keyOf(c.q, c.r))))`
@@ -493,6 +493,7 @@ impl FrameInputs {
             wonders,
             overlays,
             units: layers.units.clone(),
+            unit_owners: UnitOwners::from_dto(&layers.owners, &layers.units)?,
             stacks: layers.stacks.clone(),
             city_hexes,
             decor_hidden,
@@ -539,6 +540,18 @@ pub struct MapScene {
     /// Number of [`Self::apply`] calls (cache key of derived data such as
     /// [`Self::terrain_pick_scene`]).
     applied: u64,
+    /// See [`Self::terrain_revision`].
+    terrain_revision: u64,
+}
+
+/// Whether `a` and `b` show every hex of one map alike. The visible hexes and
+/// `prism_hidden` give the state of each hex; the other sets of [`FogSets`]
+/// hold the same states under other keys ([`FogSets::from_dto`]).
+fn same_fog_state(a: &FogSets, b: &FogSets) -> bool {
+    a.fog_on == b.fog_on
+        && a.prism_hidden == b.prism_hidden
+        && a.explored.len() == b.explored.len()
+        && a.visible == b.visible
 }
 
 impl MapScene {
@@ -566,6 +579,7 @@ impl MapScene {
             map_objects_input: None,
             covering_improvement: HashSet::new(),
             applied: 0,
+            terrain_revision: 0,
         }
     }
 
@@ -584,6 +598,7 @@ impl MapScene {
         f.wonders.sync(&mut self.wonders);
         // 2. syncUnitsRender (`:46142`, `:14550-14553`).
         self.units.set_city_hex_keys(f.city_hexes.clone());
+        f.unit_owners.apply(&mut self.units);
         sync_units(&mut self.units, &f.units, &f.stacks, &f.ui)?;
         // 3. cityRenderer.sync + revolt (`:46143`, `render/cities.ts:541-599`).
         f.cities
@@ -598,6 +613,7 @@ impl MapScene {
             .advance(&f.decor_hidden, las.map(|h| h.coord))
         {
             self.terrain.set_decor_hidden(&self.decor_hidden);
+            self.terrain_revision += 1;
         }
         // 5. refreshSiegeMarkers (`:46151`, `:17521-17527`), getTopY =
         //    unitRenderer.topYAt(q, r) (`:17522`).
@@ -608,8 +624,15 @@ impl MapScene {
         self.sieges.sync(&s.ids, &s.positions, &top_y, &s.options);
         // 6. refreshFog (`:46152`, `:13475-13519`).
         self.show_ocean_backdrop = apply_terrain_fog(&mut self.terrain, &f.fog, f.land_reveal);
-        self.last_fog = Some((f.fog.clone(), f.land_reveal));
-        self.last_river_reveal_keys.clone_from(&f.river_reveal_keys);
+        let same_fog = self
+            .last_fog
+            .as_ref()
+            .is_some_and(|(fog, reveal)| *reveal == f.land_reveal && same_fog_state(fog, &f.fog));
+        if !same_fog || self.last_river_reveal_keys != f.river_reveal_keys {
+            self.last_fog = Some((f.fog.clone(), f.land_reveal));
+            self.last_river_reveal_keys.clone_from(&f.river_reveal_keys);
+            self.terrain_revision += 1;
+        }
         if self.map_objects_input.as_ref() != Some(&f.map_objects) {
             self.map_objects_input = Some(f.map_objects.clone());
         }
@@ -720,6 +743,14 @@ impl MapScene {
     #[must_use]
     pub const fn applied_frames(&self) -> u64 {
         self.applied
+    }
+
+    /// Grows with every [`Self::apply`] that changed the fog, the river reveal
+    /// keys or the hidden decor: while it stands, terrain and rivers are drawn
+    /// as before.
+    #[must_use]
+    pub const fn terrain_revision(&self) -> u64 {
+        self.terrain_revision
     }
 
     /// The terrain prisms (`setFog` state).
