@@ -125,3 +125,32 @@ test('--no-run compile steps and comments are not test commands', () => {
   const body = head('        run: cargo test --locked --no-run\n          # cargo test is described here\n');
   assert.deepEqual(findViolations(fixture(body)), []);
 });
+
+// The manual ignored-tests job (tauri-gpu3d.yml, job ignorowane): its quoted workspace path is a test command.
+const IGNOROWANE_UNWRAPPED = '        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom --grupa "$GRUPA"\n';
+const IGNOROWANE_WRAPPED = '        run: ${{ github.workspace }}/.github/scripts/run-logged.sh ignorowane-tests node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom --grupa "$GRUPA"\n';
+const GPU3D_LINE = '          cargo test --locked --features gpu3d -- --test-threads=1 2>&1 \\\n';
+const asJob = (text, job) => text.replace('\n  t:\n', `\n  ${job}:\n`);
+
+test('an unwrapped ignored-tests run with the quoted workspace path is a violation', () => {
+  const v = findViolations(fixture(head(IGNOROWANE_UNWRAPPED) + UPLOAD));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /not wrapped by run-logged\.sh/);
+  assert.match(v[0], /ignorowane-testy\.mjs/);
+});
+
+test('a wrapped ignored-tests run with the failure-only upload as last step passes', () => {
+  assert.deepEqual(findViolations(fixture(head(IGNOROWANE_WRAPPED) + UPLOAD)), []);
+});
+
+test('the ignored-tests list guard (--straznik) is not a test command', () => {
+  const straznik = '        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --straznik\n';
+  assert.deepEqual(findViolations(fixture(head(straznik))), []);
+});
+
+test('the gpu3d test line is exempt only in job gpu3d of tauri-gpu3d.yml', () => {
+  const body = head(`        run: |\n${GPU3D_LINE}`);
+  assert.deepEqual(findViolations(new Map([['tauri-gpu3d.yml', asJob(body, 'gpu3d')]])), []);
+  assert.equal(findViolations(new Map([['tauri-gpu3d.yml', body]])).length, 1);
+  assert.equal(findViolations(new Map([['other.yml', asJob(body, 'gpu3d')]])).length, 1);
+});

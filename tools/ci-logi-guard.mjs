@@ -3,9 +3,10 @@
 // Topic: R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231.
 //
 // Rule 1: a line that runs a test command (cargo test, node --test, node tests/...,
-// bash *.test.sh, npm run harness:*, node tools/dom-harness/*; not cargo test --no-run) goes through .github/scripts/run-logged.sh,
-// so its output is kept in ${RUNNER_TEMP}/test-logs/. Files in EXEMPT_FILES keep their
-// own logs and are not checked.
+// bash *.test.sh, npm run harness:*, node tools/dom-harness/*, node tools/ignorowane-testy.mjs --uruchom;
+// not cargo test --no-run) goes through .github/scripts/run-logged.sh, so its output is kept in
+// ${RUNNER_TEMP}/test-logs/. Lines in EXEMPT_LINES keep their own logs and are not checked;
+// EXEMPT_FILES (whole files) is empty.
 // Rule 2: a job with a wrapped line has, as its LAST step, an upload-artifact step
 // that runs only on failure(), uses the pinned SHA, and uploads
 // ${{ runner.temp }}/test-logs/. The last step matters: a step after it could fail
@@ -24,20 +25,24 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const WRAPPER = '.github/scripts/run-logged.sh';
 export const UPLOAD_SHA = 'actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f';
-// Explicit exceptions (the whole file is exempt; scope decision for the owner, see the D5 report):
-// - rust-renderer.yml:160 runs cargo test unwrapped (tee to $RUNNER_TEMP/gpu-tests.log); that log
-//   is NOT uploaded on failure. rust-renderer.yml:519 upload is if: always() and covers web-compare only.
-// - tools-testy.yml:99 and :167 write their own per-file logs and print failing output themselves.
-// - tauri-gpu3d.yml tees its GPU log to $RUNNER_TEMP and uploads it from a failure()-only step of job gpu3d.
-export const EXEMPT_FILES = new Map([
-  ['rust-renderer.yml', 'exempt: rust-renderer.yml:160 unwrapped cargo test (log not uploaded); :519 upload if: always() is web-compare only'],
-  ['tauri-gpu3d.yml', 'tees its own GPU log to $RUNNER_TEMP; uploaded by a failure()-only step of job gpu3d'],
-  ['tools-testy.yml', 'exempt: :99 and :167 write their own per-file logs and print failing output themselves'],
-]);
+// Explicit exceptions. EXEMPT_FILES (whole files) is empty since round 2: every test command
+// of every workflow goes through run-logged.sh or has a line exemption in EXEMPT_LINES.
+export const EXEMPT_FILES = new Map();
+
+// Line exemptions: a test command that keeps its own log and its own failure()-only upload.
+// Matched by file, job and trimmed line text, so a changed line is a violation until it is reviewed again.
+export const EXEMPT_LINES = [
+  {
+    file: 'tauri-gpu3d.yml',
+    job: 'gpu3d',
+    text: 'cargo test --locked --features gpu3d -- --test-threads=1 2>&1 \\',
+    reason: 'the pipeline tees its GPU log to $RUNNER_TEMP/gpu3d-tests.log; job gpu3d uploads it from the failure()-only step "Test log (only on failure)"',
+  },
+];
 
 const JOB_HEADER = /^  ([A-Za-z0-9_.-]+):\s*$/;
 const STEP_HEADER = /^      - /;
-const TEST_COMMAND = /^(?:run:\s*)?(?:cargo(?:\s+\+\S+)?\s+test\b|node\s+--test\b|node\s+tests\/|bash\s+\S*\.test\.sh\b|npm\s+run\s+harness:|node\s+"?tools\/dom-harness\/)/;
+const TEST_COMMAND = /^(?:run:\s*)?(?:cargo(?:\s+\+\S+)?\s+test\b|node\s+--test\b|node\s+tests\/|bash\s+\S*\.test\.sh\b|npm\s+run\s+harness:|node\s+"?tools\/dom-harness\/|node\s+"?(?:\$GITHUB_WORKSPACE\/)?tools\/ignorowane-testy\.mjs"?\s+--uruchom\b)/;
 const UPLOAD_PATH = /path:\s*\$\{\{\s*runner\.temp\s*\}\}\/test-logs\//;
 
 // The trimmed text of a line that runs a test command (no comments, no --no-run), or null.
@@ -95,6 +100,7 @@ export function findViolations(workflows) {
         if (line.text.includes('run-logged.sh')) wrapped = true;
         const command = testCommand(line.text);
         if (command === null || exempt) continue;
+        if (EXEMPT_LINES.some((e) => e.file === file && e.job === job.id && e.text === command)) continue;
         if (!line.text.includes(WRAPPER.split('/').pop())) {
           violations.push(`${file}:${line.no}: test command in job ${job.id} is not wrapped by run-logged.sh: ${command}`);
         }
