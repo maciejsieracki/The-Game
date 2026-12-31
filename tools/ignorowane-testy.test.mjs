@@ -479,9 +479,9 @@ test('planGroups: every entry of the real list is in exactly one build group', (
   assert.equal(groups.length, 5);
 });
 
-test('groupBudget: the largest group is 9 tests x 900 s plus one 3600 s build', () => {
+test('groupBudget: the largest group is 9 tests x 900 s and 13 tests x 300 s plus one 3600 s build', () => {
   const list = realList();
-  assert.equal(groupBudget(list, 'src-tauri|gpu3d|lib|dev'), 9 * 900 + BUILD_LIMIT_SECONDS);
+  assert.equal(groupBudget(list, 'src-tauri|gpu3d|lib|dev'), 9 * 900 + 13 * 300 + BUILD_LIMIT_SECONDS);
   assert.equal(groupBudget(list, 'rust-port/renderer|-|test:pick_terrain_accel|release'), 900 + BUILD_LIMIT_SECONDS);
 });
 
@@ -500,11 +500,11 @@ test('checkTimeBudgets: the real workflow fits every group in its timeout', () =
 });
 
 test('checkTimeBudgets: a timeout too short for the largest group is red and names it (mutation)', () => {
-  const yml = readFileSync(path.join(REPO, WORKFLOW_FILE), 'utf8').replace('    timeout-minutes: 360\n', '    timeout-minutes: 200\n');
+  const yml = readFileSync(path.join(REPO, WORKFLOW_FILE), 'utf8').replace('    timeout-minutes: 360\n', '    timeout-minutes: 240\n');
   const problems = checkTimeBudgets(realList(), yml);
   assert.equal(problems.length, 1, problems.join('\n'));
   assert.match(problems[0], /src-tauri\|gpu3d\|lib\|dev/);
-  assert.match(problems[0], new RegExp(`${9 * 900 + BUILD_LIMIT_SECONDS + SETUP_RESERVE_SECONDS}`));
+  assert.match(problems[0], new RegExp(`${9 * 900 + 13 * 300 + BUILD_LIMIT_SECONDS + SETUP_RESERVE_SECONDS}`));
 });
 
 test('checkTimeBudgets: a run step that does not select one group is red (mutation)', () => {

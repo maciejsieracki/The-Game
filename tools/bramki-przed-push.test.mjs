@@ -1203,7 +1203,7 @@ test('L1 real: the i18n gate in a clone without origin/main is NOT CHECKED with 
   }
 });
 
-test('D5-94: client-testy runs the two CI steps of client-tests (bridge tests once), and the six #[path] binaries of bridge.rs exist', () => {
+test('D5-94: client-testy runs the two CI steps of client-tests (bridge tests once), and the seven #[path] binaries of bridge.rs exist', () => {
   const gate = map.bramki['client-testy'];
   assert.deepEqual(gate.polecenia, [
     ['cargo', 'test', '--locked', '--all-targets', '--no-fail-fast', '--', '--skip', 'bridge::'],
@@ -1216,7 +1216,7 @@ test('D5-94: client-testy runs the two CI steps of client-tests (bridge tests on
   const includes = readdirSync(testsDir)
     .filter((name) => name.endsWith('.rs'))
     .filter((name) => readFileSync(path.join(testsDir, name), 'utf8').includes('#[path = "../../engine/src/bridge.rs"]'));
-  assert.equal(includes.length, 6, `bridge.rs is included by ${includes.join(', ')}`);
+  assert.equal(includes.length, 7, `bridge.rs is included by ${includes.join(', ')}`);
   assert.ok(includes.includes('engine_bridge_renderer.rs'), 'the bridge tests run once in engine_bridge_renderer');
 });
 

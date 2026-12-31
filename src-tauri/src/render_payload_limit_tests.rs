@@ -263,28 +263,82 @@ fn payload_limit_continents() {
     check_world(CONTINENTS, 13_732, "", defaults());
 }
 
-macro_rules! slow {
-    ($($name:ident: $world:expr, $seed:expr, $wizard:expr, $extra:expr;)*) => {$(
-        #[test]
-        #[ignore = "slow map generation: cargo test --lib payload_limit -- --ignored --nocapture"]
-        fn $name() {
-            check_world($world, $seed, $wizard, $extra);
-        }
-    )*};
+// Slow: `cargo test --lib payload_limit -- --ignored --nocapture`. Explicit functions (no macro), so the
+// `tools/ignorowane-testy.mjs` guard sees every name.
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_islands_seed_99() {
+    check_world(ISLANDS, 99, "", defaults());
 }
 
-slow! {
-    payload_limit_islands_seed_99: ISLANDS, 99, "", defaults();
-    payload_limit_islands_seed_7: ISLANDS, 7, "", defaults();
-    payload_limit_islands_seed_2026: ISLANDS, 2026, "", defaults();
-    payload_limit_continents_seed_99: CONTINENTS, 99, "", defaults();
-    payload_limit_continents_seed_7: CONTINENTS, 7, "", defaults();
-    payload_limit_continents_seed_2026: CONTINENTS, 2026, "", defaults();
-    payload_limit_pangea: PANGEA, 13_732, "", defaults();
-    payload_limit_earth: EARTH, 13_732, "", defaults();
-    payload_limit_islands_dense_wizard: ISLANDS, 13_732, " dense wizard", dense_wizard();
-    payload_limit_continents_dense_wizard: CONTINENTS, 13_732, " dense wizard", dense_wizard();
-    payload_limit_continents_dense_wizard_seed_99: CONTINENTS, 99, " dense wizard", dense_wizard();
-    payload_limit_pangea_dense_wizard: PANGEA, 13_732, " dense wizard", dense_wizard();
-    payload_limit_earth_dense_wizard: EARTH, 13_732, " dense wizard", dense_wizard_earth();
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_islands_seed_7() {
+    check_world(ISLANDS, 7, "", defaults());
+}
+
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_islands_seed_2026() {
+    check_world(ISLANDS, 2026, "", defaults());
+}
+
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_continents_seed_99() {
+    check_world(CONTINENTS, 99, "", defaults());
+}
+
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_continents_seed_7() {
+    check_world(CONTINENTS, 7, "", defaults());
+}
+
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_continents_seed_2026() {
+    check_world(CONTINENTS, 2026, "", defaults());
+}
+
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_pangea() {
+    check_world(PANGEA, 13_732, "", defaults());
+}
+
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_earth() {
+    check_world(EARTH, 13_732, "", defaults());
+}
+
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_islands_dense_wizard() {
+    check_world(ISLANDS, 13_732, " dense wizard", dense_wizard());
+}
+
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_continents_dense_wizard() {
+    check_world(CONTINENTS, 13_732, " dense wizard", dense_wizard());
+}
+
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_continents_dense_wizard_seed_99() {
+    check_world(CONTINENTS, 99, " dense wizard", dense_wizard());
+}
+
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_pangea_dense_wizard() {
+    check_world(PANGEA, 13_732, " dense wizard", dense_wizard());
+}
+
+#[test]
+#[ignore = "slow map generation"]
+fn payload_limit_earth_dense_wizard() {
+    check_world(EARTH, 13_732, " dense wizard", dense_wizard_earth());
 }

@@ -13,6 +13,7 @@ import { JSDOM } from 'jsdom';
 import { bundle } from '../tools/dom-harness/build.mjs';
 import { NOBODY_KNOWN } from './diploList.fixture.mjs';
 import { quickSaveLabel } from './controller/saveLabel.ts';
+import { staticCatalogFixture } from './controller/staticCatalogFixture.mjs';
 import { translator } from './i18n/testTranslator.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
@@ -78,6 +79,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
   const extra = {};
   refuse(command.kind);
   if (command.kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
+  else if (command.kind === 'get_static_catalog') extra.staticCatalog = staticCatalogFixture();
   else if (command.kind === 'create_session') Object.assign(rust, { generation: rust.generation + 1, turn: 1 });
   else if (command.kind === 'advance_turn') { rust.log.push('turn'); rust.turn += 1; }
   else if (command.kind === 'save_game') {

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { buildSync } from 'esbuild';
-import { reverseI18n, LOCALE_MARK, OVERLAY_MARK } from '../i18n-overlay.mjs';
+import { reverseI18n, loadMessages, LOCALE_MARK, OVERLAY_MARK } from '../i18n-overlay.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'civ-locale-'));
 const out = join(dir, 'locale.mjs');
@@ -113,14 +113,16 @@ test('locale-only files carry the narrow mark, not the overlay mark, and the ove
   assert.equal(LOCALE_MARK.includes(OVERLAY_MARK), false);
   for (const file of ['src/ui/scienceHubSnapshotLogic.ts', 'src/ui/perfReport.ts']) {
     const text = readFileSync(new URL(file.replace(/^src\//, ''), FE_SRC), 'utf8');
-    assert.equal(text.includes(OVERLAY_MARK), false, file);
+    // perfReport.ts also has t() texts since D5 raport-czasow (20bc4a72bb), so it carries the overlay mark as well.
+    assert.equal(text.includes(OVERLAY_MARK), file === 'src/ui/perfReport.ts', file);
     assert.equal(text.includes(LOCALE_MARK), true, file);
     // Reversed text: the import line is gone and the locale call is the web literal again (no t() expansion here).
-    const reversed = reverseI18n(text, new Map());
+    const messages = loadMessages('pl');
+    const reversed = reverseI18n(text, messages);
     assert.doesNotMatch(reversed, /i18n-locale|currentLocale/, file);
     assert.match(reversed, /localeCompare\(b\.name, 'pl'\)|toLocaleString\('pl-PL'\)/, file);
     // Guard: another change in the same file stays in the reversed text, so the byte gate stays red.
-    const mutated = reverseI18n(text.replace(/\n(export )/, '\nconst zmianaTest = 1;\n$1'), new Map());
+    const mutated = reverseI18n(text.replace(/\n(export )/, '\nconst zmianaTest = 1;\n$1'), messages);
     assert.notEqual(mutated, reversed, file);
     assert.match(mutated, /const zmianaTest = 1;/, file);
   }
