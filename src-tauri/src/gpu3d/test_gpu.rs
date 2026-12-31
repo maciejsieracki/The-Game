@@ -10,10 +10,14 @@ use std::fmt::Display;
 use std::io::Write as _;
 
 /// The skip line for `what`, or a panic when the adapter is required.
+///
+/// The panic text says "GPU init failed": the helper also receives errors
+/// that are not `NoAdapter` (see the `Err(err) =>` sites), and CI matches only
+/// the skip line (`SKIPPED.*no GPU adapter`), so the skip wording is kept.
 fn no_adapter_line(what: &str, err: &dyn Display, require: bool) -> String {
     if require {
         panic!(
-            "GPU adapter required [{what}]: no GPU adapter ({err}); \
+            "GPU adapter required [{what}]: GPU init failed ({err}); \
              install Mesa lavapipe (mesa-vulkan-drivers) or unset REQUIRE_GPU"
         );
     }
@@ -66,12 +70,34 @@ fn requests_adapter(line: &str) -> bool {
     line.contains("new_headless()") || line.contains("request_adapter(")
 }
 
+/// Production requests that return the error themselves (`?`, no skip path).
+/// Matched as whole trimmed lines, not by suffix, so a new line cannot slip
+/// out of the check by ending the same way. [`loud_sites_occur_once`] pins
+/// each one to a single occurrence.
+const LOUD_SITES: [(&str, &str); 2] = [
+    (
+        "runtime.rs",
+        "let adapter = pollster::block_on(instance.request_adapter(&options))",
+    ),
+    (
+        "mod.rs",
+        "pollster::block_on(start.instance.request_adapter(&options))",
+    ),
+];
+
 /// True when a request fails loudly by itself, so it needs no skip path:
-/// an ignored measurement with `expect("adapter")`, or production code that
-/// returns the error (the call ends the line; the `match` is on the next).
-fn fails_loudly(line: &str) -> bool {
-    line.contains(".expect(\"adapter\")") || line.ends_with("(&options))")
+/// an ignored measurement with `expect("adapter")`, or one of [`LOUD_SITES`].
+fn fails_loudly(file_name: &str, line: &str) -> bool {
+    line.contains(".expect(\"adapter\")")
+        || LOUD_SITES
+            .iter()
+            .any(|(file, text)| *file == file_name && *text == line)
 }
+
+/// Lines a request and its helper call may be apart. Every site in the tree
+/// keeps them within 7 lines (map_ui_tests.rs:273-279); the window stops a
+/// call from being moved far away, but not from a few lines' shift.
+const PAIR_WINDOW: usize = 8;
 
 /// Named exception: the siege picture helper in `siege_tests.rs` still has
 /// its own skip line. That file is owned by another work item (D6) until its
@@ -132,19 +158,63 @@ fn skips_go_through_the_one_helper() {
 }
 
 #[test]
+fn loud_sites_occur_once() {
+    let sources = gpu3d_sources();
+    for (file, text) in LOUD_SITES {
+        let occurrences: usize = sources
+            .iter()
+            .filter(|(path, _)| file_name(path) == file)
+            .map(|(_, source)| source.lines().filter(|line| line.trim() == text).count())
+            .sum();
+        assert_eq!(
+            occurrences, 1,
+            "the loud site {file}: `{text}` must occur exactly once"
+        );
+    }
+}
+
+/// Each adapter request must have a `no_adapter(` call within [`PAIR_WINDOW`]
+/// lines after it, and each call a request within [`PAIR_WINDOW`] lines before
+/// it. Pairing is per file, so a call cannot cover for a request elsewhere.
+#[test]
 fn every_adapter_request_is_a_skip_site_or_fails_loudly() {
-    let (mut requests, mut helper_calls) = (0_usize, 0_usize);
+    let mut offenders = Vec::new();
     for (path, text) in gpu3d_sources() {
-        for line in text.lines().map(str::trim) {
-            helper_calls += line.matches("no_adapter(").count();
-            let request = requests_adapter(line) && !fails_loudly(line);
-            if request && !is_unmigrated_site(file_name(&path), line) {
-                requests += 1;
+        let name = file_name(&path);
+        let lines: Vec<&str> = text.lines().map(str::trim).collect();
+        let requests: Vec<usize> = (0..lines.len())
+            .filter(|&i| {
+                let line = lines[i];
+                requests_adapter(line)
+                    && !fails_loudly(name, line)
+                    && !is_unmigrated_site(name, line)
+            })
+            .collect();
+        let calls: Vec<usize> = (0..lines.len())
+            .filter(|&i| lines[i].contains("no_adapter("))
+            .collect();
+        let near = |a: usize, b: usize| a <= b && b - a <= PAIR_WINDOW;
+        for &r in &requests {
+            if !calls.iter().any(|&c| near(r, c)) {
+                offenders.push(format!(
+                    "{}:{} request without no_adapter",
+                    path.display(),
+                    r + 1
+                ));
+            }
+        }
+        for &c in &calls {
+            if !requests.iter().any(|&r| near(r, c)) {
+                offenders.push(format!(
+                    "{}:{} no_adapter without request",
+                    path.display(),
+                    c + 1
+                ));
             }
         }
     }
-    assert_eq!(
-        requests, helper_calls,
-        "every adapter request in src/gpu3d must call test_gpu::no_adapter on its missing-adapter path, or fail loudly"
+    assert!(
+        offenders.is_empty(),
+        "every adapter request in src/gpu3d must call test_gpu::no_adapter on its missing-adapter path, or fail loudly: {offenders:?}"
     );
 }
