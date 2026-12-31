@@ -1,0 +1,136 @@
+{
+ "plik": "tools/bramki-przed-push.map.json",
+ "zakres": "wszystkie merge'y (rev-list --all --merges), podział: wip / gałąź z '-fc' / gałąź z 'd5'",
+ "statystyki": {
+  "merges_wszystkie": 2457,
+  "merges_2_rodzicow": 2451,
+  "kandydaci_obie_strony_zmienily": 41,
+  "kandydaci_bez_konfliktu_w_pliku": 37,
+  "konflikt_w_pliku": 4,
+  "osmiornice_pominiete": 6,
+  "konflikty_wip": 3,
+  "konflikty_poza_wip": 1,
+  "konflikty_gałąź_fc": 4,
+  "konflikty_gałąź_d5": 4
+ },
+ "hunki_razem": 4,
+ "klucze_w_konfliktach": [
+  [
+   "lokalne",
+   3
+  ],
+  [
+   "powod",
+   2
+  ],
+  [
+   "tylkoCI",
+   2
+  ],
+  [
+   "rozbieznosci",
+   1
+  ],
+  [
+   "wzorzec",
+   1
+  ],
+  [
+   "sciezki",
+   1
+  ],
+  [
+   "wyjatki",
+   1
+  ]
+ ],
+ "k2": {
+  "V0_bazowy": {
+   "merge_z_konfliktem": 4,
+   "konflikty_razem": 4
+  },
+  "V1_posortowane_klucze_linia_na_element": {
+   "merge_z_konfliktem": 4,
+   "konflikty_razem": 7,
+   "nieparsowalne": 0
+  },
+  "V2_plik_per_wpis": {
+   "merge_z_konfliktem": 4,
+   "konflikty_razem": 6,
+   "nieparsowalne": 0
+  }
+ },
+ "zgodnosc_V0_z_merge_tree": {
+  "zgodne_z_merge_tree": 4,
+  "rozne": []
+ },
+ "konflikty": [
+  {
+   "merge": "ec1b6dbb1186e0ef968df4c4857a5fb35a895c5c",
+   "p1": "ce73c6c5c24461a9abe4915e7accd56c52e3ad69",
+   "p2": "62a2ddbdfd1ae9d53909383af6607dfab17ebea6",
+   "base": "3d6991d6ae4f96140a1916f33f8fe903848aeea1",
+   "liczba_baz": 1,
+   "wip": false,
+   "hunki": 1,
+   "klucze_w_hunkach": [
+    [
+     "lokalne",
+     "powod",
+     "rozbieznosci",
+     "tylkoCI",
+     "wzorzec"
+    ]
+   ],
+   "gałąź": "remotes/origin/rust-port-wip/claude-d5-ignorowane-3d-fc~4"
+  },
+  {
+   "merge": "4f636063b6c6f355ac607b9b1975aaaec2133a87",
+   "p1": "1e59de67dac091ea5c7349040ceed9c41f90c62b",
+   "p2": "5334a16075215f389ce8bfe3c70bc49e2e1f8e85",
+   "base": "b4bb94000836e27dfbe3c399d94e2ef7c046a61a",
+   "liczba_baz": 1,
+   "wip": true,
+   "hunki": 1,
+   "klucze_w_hunkach": [
+    [
+     "powod",
+     "sciezki",
+     "tylkoCI",
+     "wyjatki"
+    ]
+   ],
+   "gałąź": "remotes/origin/rust-port-wip/claude-d5-testy-po-clippy-fc"
+  },
+  {
+   "merge": "403b14af5a0eeb60802030d04558f190f639d820",
+   "p1": "4ca4bfd15f1029a545f01de37acf139b8a8400cd",
+   "p2": "6f4bf519330a9f3fe07e4076e64599af1be0d3c2",
+   "base": "a8924158bcede5d277e2f651522daba4de1399c3",
+   "liczba_baz": 1,
+   "wip": true,
+   "hunki": 1,
+   "klucze_w_hunkach": [
+    [
+     "lokalne"
+    ]
+   ],
+   "gałąź": "remotes/origin/rust-port-wip/claude-d5-piny-lista-fc~1"
+  },
+  {
+   "merge": "0e5c01ce764775fc58ace92d04a7aae163a3a126",
+   "p1": "bc9f483f2dbf2c7cbbd7e03f4911efb2965825ee",
+   "p2": "a8924158bcede5d277e2f651522daba4de1399c3",
+   "base": "39b063ed51748ccc84115e3606d27e9b84abef4a",
+   "liczba_baz": 1,
+   "wip": true,
+   "hunki": 1,
+   "klucze_w_hunkach": [
+    [
+     "lokalne"
+    ]
+   ],
+   "gałąź": "remotes/origin/rust-port-wip/claude-d5-bramki-frontend-fc"
+  }
+ ]
+}
