@@ -45,10 +45,10 @@ use civ_renderer::core::zoom_lod::{
 use civ_renderer::gpu::draw::{render_batches_with, render_batches_with_target};
 use civ_renderer::gpu::sprites::{export_sprites, route_label_sprites_with, GlyphTextures};
 use civ_renderer::gpu::{
-    city_badge_sprites, map_scene_background, share, wgpu, BatchTexture, BillboardCache,
-    DecorBatchCache, FrameEffects, GpuContext, MapListCache, MapObjectBatchCache, MapOverlayCache,
-    MapOverlays, QualityEffects, RgbaImage, SceneLights, SharedBatch, SiegeBatchCache,
-    WonderBatchCache,
+    city_badge_sprites, map_scene_background, retain_terrain_at_zoom, share, wgpu, BatchTexture,
+    BillboardCache, DecorBatchCache, FrameEffects, GpuContext, MapListCache, MapObjectBatchCache,
+    MapOverlayCache, MapOverlays, QualityEffects, RgbaImage, SceneLights, SharedBatch,
+    SiegeBatchCache, WonderBatchCache,
 };
 use civ_renderer::improvements::sync::build::ulepszenie_web;
 use civ_renderer::improvements::sync::{
@@ -94,6 +94,10 @@ pub struct SessionScene {
     /// `zoomFlags.pixelRatioMul` of the current camera (`zoomLod.ts`),
     /// used by [`Self::pixel_ratio`] (`applyZoomGpuSettings`).
     zoom_pixel_ratio_mul: f64,
+    /// `zoomFlags.styledDecor` of the current camera: the mountain / hill
+    /// solids and the coast of [`Self::world_batches`] and of the terrain
+    /// pick ([`Self::pick_hex`]).
+    zoom_styled_decor: bool,
     map_size: (u32, u32),
     /// River ribbons of the static map (built once, `buildScene`).
     rivers: RiverRibbons,
@@ -176,6 +180,8 @@ type SessionOrder = (
 struct PickCache {
     key: Option<Option<(FogSets, bool)>>,
     decor_hidden: usize,
+    /// `zoomFlags.styledDecor` of the built list.
+    solids_visible: bool,
     built: Option<(TerrainPickScene, TerrainPickIndex)>,
     builds: u64,
 }
@@ -402,6 +408,7 @@ impl SessionScene {
             quality,
             zoom_shadows: true,
             zoom_pixel_ratio_mul: initial_zoom_flags().pixel_ratio_mul,
+            zoom_styled_decor: initial_zoom_flags().styled_decor,
             map_size,
             rivers,
             hexes,
@@ -892,8 +899,11 @@ impl SessionScene {
     /// `terrainPickMeshes` (`input/picker.ts:195-249`, pin `07d2fbd72`)
     /// over the drawn terrain (prisms + mountain / hill solids under the
     /// fog of the last frame), so a cursor on the slope of a hill picks
-    /// that hill and not the hex behind it. The pick list and its grid are
-    /// rebuilt only after a new frame. `None` when the ray misses the map.
+    /// that hill and not the hex behind it. While `styledDecor` is off the
+    /// solids are not drawn and not picked (`picker.ts:199-212`,
+    /// `object.visible === false` is skipped). The pick list and its grid are
+    /// rebuilt only after a new frame or a change of `styledDecor`. `None`
+    /// when the ray misses the map.
     ///
     /// # Errors
     ///
@@ -919,14 +929,15 @@ impl SessionScene {
             .key
             .as_ref()
             .is_some_and(|k| k.as_ref().map(|(f, r)| (f, *r)) == fog)
-            && cache.decor_hidden == scene.decor_hidden().len();
+            && cache.decor_hidden == scene.decor_hidden().len()
+            && cache.solids_visible == self.zoom_styled_decor;
         if cache.built.is_none() || !same {
-            // The window draws the solids at every zoom (no styledDecor gate).
-            let pick_scene = scene.terrain_pick_scene(true);
+            let pick_scene = scene.terrain_pick_scene(self.zoom_styled_decor);
             let index = TerrainPickIndex::build(&pick_scene);
             cache.built = Some((pick_scene, index));
             cache.key = Some(fog.map(|(f, r)| (f.clone(), r)));
             cache.decor_hidden = scene.decor_hidden().len();
+            cache.solids_visible = self.zoom_styled_decor;
             cache.builds += 1;
         }
         let Some((pick_scene, index)) = cache.built.as_ref() else {
@@ -1104,10 +1115,12 @@ impl SessionScene {
         if detail != self.quality.map_detail_quality {
             let zoom_shadows = self.zoom_shadows;
             let zoom_pixel_ratio_mul = self.zoom_pixel_ratio_mul;
+            let zoom_styled_decor = self.zoom_styled_decor;
             let mut rebuilt =
                 Self::load_with(Arc::clone(&self.engine), self.generation, render, detail)?;
             rebuilt.zoom_shadows = zoom_shadows;
             rebuilt.zoom_pixel_ratio_mul = zoom_pixel_ratio_mul;
+            rebuilt.zoom_styled_decor = zoom_styled_decor;
             rebuilt.spent_hover = self.spent_hover;
             // Keep the badge LOD of the camera and the painted badge cache
             // (`badgeLodLevel`, `statTexCache` survive the web `buildScene`).
@@ -1144,11 +1157,15 @@ impl SessionScene {
         self.zoom_shadows = allowed;
     }
 
-    /// Zoom flags of the current camera that act per frame: `shadows` and
-    /// `pixelRatioMul` (`applyZoomGpuSettings`, `scene.ts:3241-3248`).
+    /// Zoom flags of the current camera that the scene keeps: `shadows` and
+    /// `pixelRatioMul` (`applyZoomGpuSettings`, `scene.ts:3241-3248`) and
+    /// `styledDecor` of the terrain layers (`applyZoomLodDecor`,
+    /// `:3373-3396`; the draw list must be built again,
+    /// [`Self::world_batches`]).
     pub fn set_zoom_flags(&mut self, zoom: &ZoomLodFlags) {
         self.zoom_shadows = zoom.shadows;
         self.zoom_pixel_ratio_mul = zoom.pixel_ratio_mul;
+        self.zoom_styled_decor = zoom.styled_decor;
     }
 
     /// Pixel ratio of the next frame at device ratio `device_pixel_ratio`
@@ -1348,8 +1365,9 @@ impl SessionScene {
 
     /// The whole draw list of a frame and its clear colour: the terrain under
     /// the fog of war of the last frame (prisms `setFog`, solids / coast
-    /// `applyTerrainFog`, backdrop only with `showOceanBackdrop`), then
-    /// `objects`. Without the fog pass the solids and the ocean backdrop of
+    /// `applyTerrainFog`, backdrop only with `showOceanBackdrop`; no solids
+    /// and no coast while `styledDecor` of [`Self::set_zoom_flags`] is off,
+    /// `scene.ts:3373-3396`), then `objects`. Without the fog pass the solids and the ocean backdrop of
     /// unknown hexes were drawn over the zeroed land prisms: hills on a sea
     /// plane where the land should be (R-CLAUDE-R3D-TEREN-NATYWNY).
     ///
@@ -1361,7 +1379,10 @@ impl SessionScene {
         objects: &[SharedBatch],
     ) -> Result<(Vec<SharedBatch>, [f64; 4]), String> {
         let scene = self.scene()?;
+        // The cache keeps every layer, so zooming back in gives the very
+        // batches again; the list only leaves out the layers of this zoom.
         let mut batches = self.lists()?.terrain.batches(scene).to_vec();
+        retain_terrain_at_zoom(&mut batches, self.zoom_styled_decor);
         batches.extend_from_slice(objects);
         // `addRobloxSkyDecor` puts the clouds straight into the scene: not
         // under the fog of war, not LOD-gated (`gpu::sky`).
@@ -1489,6 +1510,87 @@ pub fn world_camera(map_size: (u32, u32), width: u32, height: u32) -> PickCamera
 
 #[cfg(test)]
 impl SessionScene {
+    /// Puts a scene of the DTO `map` + `layers` into the window: the engine
+    /// session knows neither desert, mountains nor a shore (`terrain_labels`
+    /// of the engine), the DTO does.
+    pub(super) fn test_show(
+        &mut self,
+        map: &civ_view_model::MapViewDto,
+        layers: &civ_view_model::RenderLayersDto,
+    ) -> civ_client::MapStatic {
+        use civ_client::{FrameInputs, MapStatic};
+        let map = MapStatic::from_dto(map).expect("map");
+        let inputs =
+            FrameInputs::from_dto(&map, layers, &MapUiState::WEB_INITIAL, false).expect("inputs");
+        let detail = self.quality.map_detail_quality;
+        let mut new = MapScene::new(&map, &inputs, detail);
+        new.apply(&inputs).expect("apply");
+        *self.client.scene_mut().expect("scene") = new;
+        // The batch caches belong to the replaced scene.
+        self.map_object_cache = Mutex::default();
+        self.decor_cache = Mutex::default();
+        self.wonder_cache = Mutex::default();
+        self.overlay_cache = Mutex::default();
+        self.lists = Mutex::default();
+        self.labels = Mutex::default();
+        self.pick = Mutex::default();
+        map
+    }
+
+    /// A new frame `layers` of the DTO scene of [`Self::test_show`] (fog of
+    /// war changes).
+    pub(super) fn test_apply(
+        &mut self,
+        map: &civ_client::MapStatic,
+        layers: &civ_view_model::RenderLayersDto,
+    ) {
+        let ui = MapUiState::WEB_INITIAL;
+        let inputs = civ_client::FrameInputs::from_dto(map, layers, &ui, false).expect("inputs");
+        let scene = self.client.scene_mut().expect("scene");
+        scene.apply(&inputs).expect("apply");
+    }
+
+    /// The window map and frame of this session with mountains, hills and a
+    /// shore near the first unit, all visible; returns the DTOs for
+    /// [`Self::test_show`] and the painted hexes.
+    pub(super) fn test_relief_and_shore(
+        &self,
+    ) -> (
+        civ_view_model::MapViewDto,
+        civ_view_model::RenderLayersDto,
+        Vec<civ_view_model::HexCoord>,
+    ) {
+        use civ_view_model::{FogState, Nakladka, Terrain};
+        let mut map = self.client.map().expect("map").map().clone();
+        let mut dto = self.last_frame().expect("frame").clone();
+        dto.fog.state.fill(FogState::Visible);
+        let at = dto.units.first().expect("a unit").hex;
+        let taken: HashSet<_> = dto
+            .units
+            .iter()
+            .map(|u| u.hex)
+            .chain(dto.cities.iter().map(|c| c.hex))
+            .collect();
+        let mut painted = Vec::new();
+        for (h, d) in map.hexes.iter_mut().zip(&mut dto.hex_state) {
+            let (dq, dr) = (h.coord.q - at.q, h.coord.r - at.r);
+            let ring = dq.abs().max(dr.abs()).max((dq + dr).abs());
+            if !(2..=4).contains(&ring) || taken.contains(&h.coord) || d.village_present {
+                continue;
+            }
+            h.teren_bazowy = match (ring, (h.coord.q + h.coord.r).rem_euclid(2)) {
+                (2, _) => Terrain::Gory,
+                (3, _) => Terrain::Wzgorza,
+                (_, 0) => Terrain::PlytkieMorze,
+                _ => Terrain::Rownina,
+            };
+            d.nakladka = Nakladka::Brak;
+            d.zloze = None;
+            painted.push(h.coord);
+        }
+        (map, dto, painted)
+    }
+
     /// [`Self::object_batches`] and [`Self::world_batches`] made by the plain
     /// exports, without any cache.
     pub(super) fn exported_batches(
@@ -1526,7 +1628,9 @@ impl SessionScene {
             id.is_none_or(|l| self.city_shown(l.split('#').next().unwrap_or(l)))
         });
         let objects = share(out);
-        let mut world = share(gpu::map_scene_terrain_batches(scene));
+        let mut terrain = gpu::map_scene_terrain_batches(scene);
+        retain_terrain_at_zoom(&mut terrain, zoom.styled_decor);
+        let mut world = share(terrain);
         world.extend_from_slice(&objects);
         world.extend(share(self.quality.sky_batches()));
         (objects, world)
@@ -1572,7 +1676,10 @@ impl SessionScene {
 
     /// Terrain batches before the objects in the world list.
     pub(super) fn terrain_batch_count(&self) -> usize {
-        civ_renderer::gpu::map_scene_terrain_batches(self.scene().expect("scene")).len()
+        let mut terrain =
+            civ_renderer::gpu::map_scene_terrain_batches(self.scene().expect("scene"));
+        retain_terrain_at_zoom(&mut terrain, self.zoom_styled_decor);
+        terrain.len()
     }
 }
 
@@ -3934,29 +4041,13 @@ mod tests {
         batches.iter().any(|b| b.label.starts_with(&label))
     }
 
-    /// Puts a scene of the DTO `map` + `layers` into the window: the engine
-    /// session knows no desert (`terrain_labels` of the engine), the DTO does.
+    /// [`SessionScene::test_show`].
     fn show_dto(
         scene: &mut SessionScene,
         map: &civ_view_model::MapViewDto,
         layers: &civ_view_model::RenderLayersDto,
     ) -> civ_client::MapStatic {
-        use civ_client::{FrameInputs, MapStatic};
-        let map = MapStatic::from_dto(map).expect("map");
-        let inputs =
-            FrameInputs::from_dto(&map, layers, &MapUiState::WEB_INITIAL, false).expect("inputs");
-        let detail = scene.quality.map_detail_quality;
-        let mut new = MapScene::new(&map, &inputs, detail);
-        new.apply(&inputs).expect("apply");
-        *scene.client.scene_mut().expect("scene") = new;
-        // The batch caches belong to the replaced scene.
-        scene.map_object_cache = Mutex::default();
-        scene.decor_cache = Mutex::default();
-        scene.wonder_cache = Mutex::default();
-        scene.overlay_cache = Mutex::default();
-        scene.lists = Mutex::default();
-        scene.labels = Mutex::default();
-        map
+        scene.test_show(map, layers)
     }
 
     fn apply_dto(
@@ -3964,16 +4055,11 @@ mod tests {
         map: &civ_client::MapStatic,
         layers: &civ_view_model::RenderLayersDto,
     ) {
-        let inputs =
-            civ_client::FrameInputs::from_dto(map, layers, &MapUiState::WEB_INITIAL, false)
-                .expect("inputs");
-        let map_scene = scene.client.scene_mut().expect("scene");
-        map_scene.apply(&inputs).expect("apply");
+        scene.test_apply(map, layers);
     }
 
     /// The session map with every fourth flat hex a desert, every fourth a
     /// forest, all visible: DTO, a dune, an oasis and a jungle hex.
-    #[allow(clippy::type_complexity)]
     fn desert_dto(
         scene: &SessionScene,
     ) -> (
@@ -4670,6 +4756,96 @@ mod tests {
             r.sort_by(f64::total_cmp);
             eprintln!("{name}: median {:.3} ms", r[r.len() / 2]);
         }
+    }
+
+    /// R-CLAUDE-R3D-D2-LOD-OKNO-BRYLY-20261230: while `styledDecor` is off
+    /// (levels 2+) the solids are not drawn, so the window pick does not hit
+    /// them either (`input/picker.ts:199-212` skips invisible meshes); back
+    /// near it hits them again. The pick list is rebuilt only when
+    /// `styledDecor` changes.
+    #[test]
+    fn window_pick_ignores_the_solids_the_zoom_hides() {
+        use civ_renderer::pick::hex::{axial_to_world, HEX_R};
+        use civ_renderer::pick::three::Vec3;
+        use civ_view_model::Terrain;
+        let (engine, generation) = engine_with_session();
+        engine
+            .lock()
+            .expect("engine lock")
+            .handle(BridgeRequest::new(
+                "gpu3d-pick-lod",
+                EngineCommand::FoundFirstCity { position: None },
+            ))
+            .expect("city");
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        let (map, dto, painted) = scene.test_relief_and_shore();
+        let shown = scene.test_show(&map, &dto);
+        let mountain = *painted
+            .iter()
+            .find(|p| {
+                let hex = shown.map().hexes.iter().find(|h| h.coord == **p);
+                hex.expect("hex").teren_bazowy == Terrain::Gory
+            })
+            .expect("a mountain");
+        let at = HexCoord::new(mountain.q, mountain.r);
+        let (w, h) = (640_u32, 400_u32);
+        let rect = ClientRect {
+            left: 0.0,
+            top: 0.0,
+            width: f64::from(w),
+            height: f64::from(h),
+        };
+        let (x, z) = axial_to_world(at, HEX_R);
+        let camera = PickCamera {
+            target_x: x,
+            target_z: z,
+            dist: 6.0,
+            ..world_camera(scene.map_size(), w, h)
+        };
+        let [px, py] = civ_renderer::gpu::project_to_pixel(Vec3::new(x, 0.0, z), &camera, w, h)
+            .expect("on screen");
+        let near = initial_zoom_flags();
+        let far = zoom_flags_at(0.5, 0.0, 1.0);
+        let pick = |scene: &SessionScene, (x, y): (f64, f64)| {
+            scene.pick_hex(&camera, &rect, x, y).expect("pick")
+        };
+        // Up the screen from the middle of the hex: where the summit covers
+        // the ground of the hex behind it.
+        let mut found = None;
+        for dy in 0..200 {
+            let point = (px, py - f64::from(dy));
+            scene.set_zoom_flags(&near);
+            let with_solid = pick(&scene, point);
+            scene.set_zoom_flags(&far);
+            if with_solid == Some(at) && pick(&scene, point) != Some(at) {
+                found = Some(point);
+                break;
+            }
+        }
+        let point = found.expect("a point that only the summit covers");
+        scene.set_zoom_flags(&near);
+        assert_eq!(pick(&scene, point), Some(at), "near: the mountain");
+        let builds = scene.pick_index_builds();
+        assert_eq!(pick(&scene, point), Some(at));
+        assert_eq!(scene.pick_index_builds(), builds, "same zoom, same list");
+        scene.set_zoom_flags(&far);
+        assert_ne!(pick(&scene, point), Some(at), "far: the ground behind");
+        assert_eq!(scene.pick_index_builds(), builds + 1);
+        scene.set_zoom_flags(&zoom_flags_at(1.0, 0.0, 1.0));
+        assert_ne!(pick(&scene, point), Some(at), "farthest");
+        assert_eq!(scene.pick_index_builds(), builds + 1, "solids still off");
+        // A new map detail setting builds the terrain again, the camera stays
+        // far: the engine's hills stay out of the list.
+        scene
+            .set_quality(QualityTier::High, QualityTier::Low)
+            .expect("quality");
+        let hills = |s: &SessionScene| {
+            let (list, _) = s.world_batches(&[]).expect("list");
+            list.iter().any(|b| b.label.starts_with("solid:"))
+        };
+        assert!(!hills(&scene), "rebuilt far out");
+        scene.set_zoom_flags(&near);
+        assert!(hills(&scene), "rebuilt, near");
     }
 
     /// Every decor kind changes the pixels of the window frame at its hex.

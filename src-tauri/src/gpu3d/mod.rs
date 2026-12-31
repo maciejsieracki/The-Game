@@ -1,5 +1,5 @@
-//! Native wgpu 3D window of the game (feature `gpu3d`, OFF by default;
-//! R-CLAUDE-R3D-OKNO-A-20261221).
+//! Native wgpu 3D window of the game (feature `gpu3d`, ON by default since
+//! R-CLAUDE-P4-3D-DOMYSLNIE-20261231; R-CLAUDE-R3D-OKNO-A-20261221).
 //!
 //! # Layer architecture (decision)
 //!
@@ -44,10 +44,15 @@ pub mod city_panel;
 pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
+#[cfg(test)]
+mod map_block_tests;
 pub mod map_click;
 pub mod map_ui;
 #[cfg(test)]
 mod map_ui_tests;
+pub mod minimap_view;
+#[cfg(test)]
+mod minimap_view_tests;
 pub mod move_anim;
 pub mod pacing;
 pub mod panel_window;
@@ -299,11 +304,15 @@ fn window_for(app: &tauri::App, target: Target) -> Result<WebviewWindow, String>
         Target::SeparateWindow => {
             // Transparent input page (KAMERA-C): DOM listeners -> `gpu3d://input`.
             // Hidden until the stored map view is applied (FRONT-PRZELACZNIK-A).
-            WebviewWindowBuilder::new(app, WINDOW_LABEL, WebviewUrl::App(PAGE_PATH.into()))
-                .title("Civ The Game - 3D map")
-                .inner_size(1280.0, 800.0)
-                .transparent(true)
-                .visible(false)
+            let builder =
+                WebviewWindowBuilder::new(app, WINDOW_LABEL, WebviewUrl::App(PAGE_PATH.into()))
+                    .title("Civ The Game - 3D map")
+                    .inner_size(1280.0, 800.0)
+                    .visible(false);
+            // Not on macOS (needs `macos-private-api`); 3D is off there, [`supported`].
+            #[cfg(not(target_os = "macos"))]
+            let builder = builder.transparent(true);
+            builder
                 .build()
                 .map_err(|e| format!("create window {WINDOW_LABEL}: {e}"))
         }
@@ -736,7 +745,17 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// Whether the 3D view is offered on this system. Not on macOS: a transparent
+/// webview needs Tauri's `macos-private-api`, and the window was never run there.
+fn supported(macos: bool) -> Result<(), String> {
+    if macos {
+        return Err("the 3D window is not offered on macOS".to_owned());
+    }
+    Ok(())
+}
+
 fn try_setup(app: &mut tauri::App) -> Result<(), String> {
+    supported(cfg!(target_os = "macos"))?;
     let target = Target::parse(std::env::var("CIV_GPU3D_TARGET").ok().as_deref());
     let autopilot = parse_autopilot(
         std::env::var("CIV_GPU3D_AUTOPILOT").ok().as_deref(),
@@ -925,6 +944,13 @@ mod tests {
         assert_eq!(Target::parse(Some(" MAIN ")), Target::MainWindow);
         assert_eq!(Target::SeparateWindow.label(), "map3d");
         assert_eq!(Target::MainWindow.label(), "main");
+    }
+
+    /// macOS keeps the 2D map; Windows and Linux offer the 3D window.
+    #[test]
+    fn the_3d_view_is_not_offered_on_macos() {
+        assert_eq!(supported(false), Ok(()));
+        assert!(supported(true).unwrap_err().contains("macOS"));
     }
 
     #[test]

@@ -23,6 +23,11 @@
 #      WEB_COMPARE_DROP_LABEL=<prefix> (negative test of the labels_* scenes:
 #      the labels starting with <prefix>, e.g. `stack:`, left out of the Rust
 #      frame only, so their ROI must fail).
+#      WEB_COMPARE_KEEP_INTACT=<wonderId|all> (wonder_ruins*: the standing
+#      wonder instead of its ruin in the Rust frame), WEB_COMPARE_KEEP_BODY=
+#      <wonderId|all> (there: the body of the standing wonder under the grey
+#      banner; there WEB_COMPARE_DROP_LABEL and _SWAP_LABEL take wonder ids too,
+#      README "Wonder ruins").
 #      WEB_COMPARE_DROP_LABEL also works in token_signs / general_ring*
 #      (`stars:`, `commander:`, `barracks:`, `forge:`, `owner:`, `general:`;
 #      `stars:` has its own ROIs in token_signs only; general_ring* fail
@@ -50,6 +55,11 @@
 #      WEB_COMPARE_KEEP_DECOR=<label> (relief_objects: the `relief@`, `shore@`
 #      or `forest@` of one hex stays under the city / wonder in the Rust frame;
 #      terraces: `terraces@q,r`, the hill solid stays under these terraces).
+#      WEB_COMPARE_WALLS=missing|stone_for_palisade|era|colour (negative tests
+#      of walls_stone_age / walls_greek / walls_rome: no wall, stone instead of
+#      the palisade, the other age, the complementary owner colour in the Rust
+#      frame only; stone_for_palisade draws the same stone age model in
+#      walls_stone_age, as the web).
 #      WEB_COMPARE_UNLIT_PLATES=1 (`unit_plates`: plates without the light of
 #      the scene, their ROI must fail).
 #      WEB_COMPARE_WRONG_SIGNS=1 (negative test of these scenes: wrong levels,
@@ -77,6 +87,10 @@
 #      landSand left out of the Rust frame only, so its ROI must fail).
 #      WEB_COMPARE_NO_RIVERS=1 (negative test of `rivers`: no river in the
 #      Rust frame, so the ribbon ROIs must fail).
+#      WEB_COMPARE_ZOOM=late|early|off|keep-decor|keep-shadows|keep-rivers
+#      (negative tests of the zoom_* scenes: the Rust thresholds 1 unit
+#      farther / closer or never switching, or one switch of the frame left
+#      off; README, "Zoom-out thresholds").
 #      The negative tests above (and WEB_COMPARE_WRONG_CLOUDS=1), except
 #      WEB_COMPARE_WRONG_SIGNS and, as their objects are opaque and not in the
 #      draw order, WEB_COMPARE_DROP_INDEX and WEB_COMPARE_DROP_COAST, set
@@ -94,13 +108,21 @@
 #      WEB_COMPARE_RIVER_OVERLAY=1 (diagnostic of `rivers`: units, selection,
 #      highlight, route and borders over the river on both sides; the draw
 #      order is compared where they overlap, `checkDrawOrder` of entry.ts).
+# WEB_COMPARE_QUALITY=high / low: the web page and the Rust frame at that map
+# quality (unset = medium). `low` is the game bundle renderQuality +
+# mapDetailQuality low; `checkLowQuality` of entry.ts fails a scene whose web
+# or Rust frame is not low. WEB_COMPARE_LOW=medium|full-coast|full-clouds|
+# shadows|msaa (negative tests of a low run): the Rust frame of the medium
+# run, with the full-detail coast, with 36 clouds, with the shadows or with the
+# MSAA of high; each must FAIL (README, "Quality low").
 # ROI scenes (`run.sh --list-roi-scenes`: ROI_SCENES below, plus any scene
 # whose scene.json carries a `roi` key) run compare.mjs with --require-roi: a
 # scene.json without `roi` rectangles fails the scene.
 # `run.sh --list-scenes` / `--list-roi-scenes` print the lists and exit (no
 # work dir needed; used by the CI job).
 # Reference rasteriser of the web frame (reference.mjs,
-# R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223): SwiftShader in medium,
+# R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223): SwiftShader in medium
+# and low,
 # Mesa llvmpipe with MSAA 4x at WEB_COMPARE_QUALITY=high (without MSAA for the
 # scenes with their own lower quality, listed in reference.mjs). The renderer string
 # and sample count are read back from WebGL (web-gl.json, metrics.json
@@ -115,7 +137,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {

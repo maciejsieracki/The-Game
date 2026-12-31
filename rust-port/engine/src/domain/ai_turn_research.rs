@@ -11,12 +11,9 @@
 //!   `stores.ai_research_current_by_owner` (web `aiBadanaByOwner`); wybor jest powtarzany tylko gdy
 //!   poprzedni przestal byc dostepny (`badanaStillValid`).
 //!
-//! ## Jawna DECISION (luka calego portu, nie tej czesci)
-//! Stan sesji NIE ma puli Nauki AI (web `aiNaukaPoolByOwner`, dopisywana z ekonomii miast `main.ts:38995+`)
-//! ani ekonomii miast (`PlayableState` nie symuluje badan: `playable.rs` doc `PlayableStores`). Bez puli
-//! `researchStep` nie ma czego konsumowac, wiec AI WYBIERA technologie, ale jej nie KONCZY - zbior
-//! `researched_techs_by_owner` zmienia sie tylko przez zapis stanu. Domkniecie: osobny temat z ekonomia nauki
-//! AI (pula + `researchStep`, `player.rs` ma `research_step`).
+//! ## City Science income
+//! The pools grow each turn by the Science of the owner's cities ([`city_economy_science`], web `aiEcon.nauka`,
+//! `main.ts:38983`) plus the difficulty bonus of the major AI.
 
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
@@ -406,13 +403,10 @@ fn is_city_state_owner(state: &PlayableState, owner: PlayerId) -> bool {
     })
 }
 
-/// Zrodlo Nauki z ekonomii miast AI na ture (web `aiEcon.nauka`, `main.ts:38975`).
-///
-/// DECISION (luka calego portu): `advance_turn` nie symuluje ekonomii miast (brak liczenia produkcji/nauki
-/// miast), wiec dochod Nauki z miast jest tu 0.0. Pula AI rosnie wylacznie o premie trudnosci. Wstrzykniecie
-/// dochodu to parametr [`bank_ai_science`] (testy i przyszla ekonomia miast).
-pub fn ai_city_economy_science(_state: &PlayableState, _owner: PlayerId) -> f64 {
-    0.0
+/// City Science per turn of `owner` (web `sumEconomyForOwner(econ, owner).nauka`, `main.ts:38956-38983`), the one
+/// source for the human research step and the AI pools. Difficulty bonuses are added by the caller, as in the web.
+pub fn city_economy_science(state: &PlayableState, owner: PlayerId) -> f64 {
+    crate::domain::turn_economy_loop::city_science_for_owner(state, owner)
 }
 
 /// Dopisanie Nauki do puli wlasciciela (web `aiNaukaPoolByOwner += aiEcon.nauka + bonus`, `main.ts:38985`).
@@ -540,7 +534,7 @@ pub fn run_ai_research_selection(state: &mut PlayableState, owners: &[PlayerId])
         } else {
             difficulty_science_bonus(level)
         };
-        let income = ai_city_economy_science(state, *owner) + bonus;
+        let income = city_economy_science(state, *owner) + bonus;
         bank_ai_science(state, *owner, income);
         let gate = empire_gate_for_owner(state, *owner);
         let ctx = owner_context(state, rules, techs, &gate, *owner);

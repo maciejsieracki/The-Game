@@ -8,7 +8,7 @@ k01a-fundament-produkcja = Production
 k01a-fundament-miasto = City
 k01a-fundament-okolica = Surroundings
 k01a-fundament-zyw = Food
-k01a-fundament-prod = Prod.
+k01a-fundament-prod = Production
 k01a-fundament-podat = Taxes
 k01a-fundament-zrown = Balan.
 k01a-fundament-wzrost = Growth
@@ -59,7 +59,9 @@ k01b-r-ture = /turn
 k01b-r-pancerz = Armour
 k01b-r-parametry = Parameters
 k01b-r-defenseproc-obrona = +{ $defenseProc }% Defence
-k01b-r-prod = Prod.:
+# TEMPORARY (R-CLAUDE-D5-I18N-PANELE-MONTAZ-20261231, round 6): "Output:" is a proposal awaiting the owner's decision (B2).
+# Not verified in a browser: the converter block that renders it is absent from the test fixture (see 30-operator-r6.md, B1b).
+k01b-r-prod = Output:
 
 # src/ui/cityPanel/k01b-t.ts
 k01b-t-praca = Labour
