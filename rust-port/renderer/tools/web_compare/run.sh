@@ -78,9 +78,11 @@
 #      WEB_COMPARE_NO_RIVERS=1 (negative test of `rivers`: no river in the
 #      Rust frame, so the ribbon ROIs must fail).
 #      WEB_COMPARE_HIDPI=canvas|frame|no-lines (negative tests of `hidpi_*`,
-#      Rust frame only): badges painted at scale 1, the whole frame drawn at
-#      CSS size and stretched (both fail the size comparison of the page and
-#      the ROIs of compare.mjs), or no city outlines (line ROIs fail).
+#      Rust frame only): badges painted at scale 1 or the whole frame drawn at
+#      CSS size and stretched (both fail the size comparison of the page, so
+#      the web render fails and compare.mjs does not run here; their ROIs fail
+#      when compare.mjs is run by hand against a good web frame), or no city
+#      outlines (line ROIs fail).
 #      The negative tests above (and WEB_COMPARE_WRONG_CLOUDS=1), except
 #      WEB_COMPARE_WRONG_SIGNS and, as their objects are opaque and not in the
 #      draw order, WEB_COMPARE_DROP_INDEX and WEB_COMPARE_DROP_COAST, set

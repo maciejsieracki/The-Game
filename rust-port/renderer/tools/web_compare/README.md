@@ -2375,7 +2375,7 @@ Two properties of the reference rasterisers, both held out of these scenes:
   D3D11 (ANGLE, WebView2 / Chrome on Windows, the only bundle target of the
   game) and SwiftShader have the range 1..1, Mesa llvmpipe honours the width.
   `entry.ts` holds the width at 1 in `hidpi_*`. Without that the high reference
-  draws 2 px lines at scale 2 and the line ROIs fail (SSIM 0.78-0.91).
+  draws 2 px lines at scale 2 and the line ROIs fail (SSIM 0.78-0.87).
 - **Edges on pixel centres.** With the camera exactly over a hex some stat
   plate edges fall on a pixel centre; SwiftShader (medium, 4 subpixel bits)
   rounds them to another row than lavapipe (plate ROI SSIM 0.62 at scale 1.5;
@@ -2383,5 +2383,53 @@ Two properties of the reference rasterisers, both held out of these scenes:
   by 0.18 hex units and the test asserts that no plate vertex is within 0.05 px
   of a pixel centre.
 
-The window (`src-tauri/src/gpu3d`) is not measured here: it sizes the drawing
-buffer itself and paints the badges itself.
+CI time: the three scenes add about 27 s to the medium step and about 35 s to
+the high step, about 1 min in total (measured locally on 4 shared cores with the
+crate already built, not on a CI runner).
+
+### Difference in the window (`src-tauri`), not fixed here
+
+The window (`src-tauri/src/gpu3d`) is not measured by these scenes: it sizes the
+drawing buffer itself and paints the badges itself. This section comes from
+reading its code (pin 07d2fbd72 for the web), the app was not started.
+
+**The window paints the city badge canvases at scale 1 at every display scale.**
+
+- `src-tauri/src/gpu3d/scene.rs:408`: `CityStatChips::new(None)` (canvas sizes);
+- `scene.rs:649`: the `None` scale of `city_badge_sprites` (painting);
+- `scene.rs:1547`: the same `None` in the test-only `exported_labels`, so the
+  window tests that compare it with `label_batches` do not notice.
+
+`None` means scale 1 (`badge_pixel_ratio`). The web multiplies by
+`devicePixelRatio` clamped to 1..3 (`cityMapStatChip.ts:149-152`, `:183-185`).
+Canvas sizes of the two badges of the `hidpi_*` scenes at LOD 0:
+
+| display scale | window | web |
+|---|---|---|
+| 1.25 | 174x48, 164x48 | 218x60, 205x60 |
+| 1.5 | 174x48, 164x48 | 261x72, 246x72 |
+| 2 | 174x48, 164x48 | 348x96, 328x96 |
+
+Effect: the badge takes the same place on screen but its raster is upscaled, so
+names and numbers are blurred. This is the state of the negative test
+`WEB_COMPARE_HIDPI=canvas`, which fails the badge name ROIs (`name@*`).
+
+The fix is in `src-tauri` and needs its own topic:
+
+- pass the display scale (`WindowInput::ScaleFactor`, `rig.scale()`) to both
+  calls and to `exported_labels`;
+- give the chips the new scale after a change (`gpu3d/mod.rs:893`):
+  `CityStatChips` keeps the value of `new` and has no setter
+  (`cities/sync/stat_chips.rs:137`);
+- check the invalidation of `badge_textures` and of the chip texture sizes: both
+  are keyed by `city_map_badge_key`, which has no scale
+  (`raster/atlas/keys.rs:181`), so a new scale alone keeps the old canvases. The
+  web key has no scale either (`cityMapStatChip.ts:962-1012`) and the web has no
+  listener for a change of `devicePixelRatio`.
+
+**Drawing buffer size, inferred from code and not measured.**
+`render_target_size` (`gpu3d/runtime.rs:285-303`) computes
+`floor(physical / scale * ratio)`, the web starts from the integer
+`canvas.clientWidth` (`scene.ts:1616-1620`). For 1283 px at scale 1.25 the port
+gives 1283, the web probably 1282. `checkHidpi` does not cover this function
+(`hidpi.rs` computes its own `buffer_size`); the same window topic should.
