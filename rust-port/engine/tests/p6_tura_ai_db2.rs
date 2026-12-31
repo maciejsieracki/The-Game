@@ -115,6 +115,20 @@ fn state_of(sc: &Value, step: &Value) -> PlayableState {
             Relation::new(0.0, 0.0, RelationStatus::War),
         );
     }
+    // Harness assumption kept for parity: every AI owner has a formal contact with the human seat, written
+    // explicitly in web numbering. A flat list is the main seat (web 0), read as in `main.ts:46828-46843`; the
+    // web writes the set at `main.ts:37311`. Production does not assume a contact any more
+    // (D6-52, A1). Vectors of this class carry no `contacts` field.
+    // This injection keeps the old AI outcomes; it is NOT a measurement of the change (see the p6 war-declaration tests, K8).
+    let web_ids: Vec<i64> = owners
+        .iter()
+        .filter(|&&o| o != 1)
+        .map(|&o| civ_engine::domain::turn_war_inputs::web_owner_id(o as i64))
+        .collect();
+    state.war.opaque.insert(
+        "diplomaticContactEstablished".to_owned(),
+        serde_json::json!(web_ids),
+    );
     for owner in owners {
         state.players.push(PlayablePlayer {
             id: PlayerId::new(owner),

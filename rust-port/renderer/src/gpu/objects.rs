@@ -55,7 +55,7 @@ use super::terrain::terrain_batches;
 use crate::map_units::MapUnitRenderer;
 use crate::models::cities::renderer::{CityRenderer, SceneObject};
 use crate::pick::camera::PickCamera;
-use crate::scene::{GpuMesh, Material, MaterialKind, Scene, Side, Topology};
+use crate::scene::{GpuMesh, Material, MaterialKind, NodeId, NodeKind, Scene, Side, Topology};
 use crate::terrain::TerrainScene;
 
 /// [`BatchMaterial`] of a three material, `None` when this pass does not
@@ -132,6 +132,7 @@ fn mesh_batch(
     material: &Material,
     indices: Vec<u32>,
     topology: BatchTopology,
+    group_order: i32,
 ) -> Option<MeshBatch> {
     let bm = batch_material(material)?;
     if indices.is_empty() {
@@ -165,9 +166,23 @@ fn mesh_batch(
         colors: vec![material.linear_color().to_f32()],
         material: bm,
         render_order: mesh.render_order,
+        group_order,
         sort_center,
         sort_point: Some(world_sort_point(&mesh.world_f64, sort_center)),
     })
+}
+
+/// `groupOrder` of `node` in three r169 `projectObject`: the `renderOrder` of the
+/// nearest group over it (`if (object.isGroup) groupOrder = object.renderOrder`).
+pub(super) fn group_order(scene: &Scene, node: NodeId) -> i32 {
+    let mut at = Some(node);
+    while let Some(n) = at.map(|i| &scene.nodes[i]) {
+        if matches!(n.kind, NodeKind::Group) {
+            return n.render_order;
+        }
+        at = n.parent;
+    }
+    0
 }
 
 /// Draw batches of one scene tree: every rendered triangle mesh, split per
@@ -178,6 +193,7 @@ pub fn scene_batches(scene: &Scene, label: &str) -> Vec<MeshBatch> {
     let export = scene.export_gpu(None);
     let mut out = Vec::new();
     for mesh in &export.meshes {
+        let group_order = group_order(scene, mesh.node);
         let name = format!("{label}#{}", mesh.node);
         if mesh.topology == Topology::LineLoop {
             out.extend(mesh_batch(
@@ -186,6 +202,7 @@ pub fn scene_batches(scene: &Scene, label: &str) -> Vec<MeshBatch> {
                 &mesh.material,
                 line_loop_segments(&mesh.indices),
                 BatchTopology::Lines,
+                group_order,
             ));
             continue;
         }
@@ -201,6 +218,7 @@ pub fn scene_batches(scene: &Scene, label: &str) -> Vec<MeshBatch> {
                     &g.material,
                     indices,
                     BatchTopology::Triangles,
+                    group_order,
                 ));
             }
         } else {
@@ -210,6 +228,7 @@ pub fn scene_batches(scene: &Scene, label: &str) -> Vec<MeshBatch> {
                 &mesh.material,
                 mesh.indices.clone(),
                 BatchTopology::Triangles,
+                group_order,
             ));
         }
     }

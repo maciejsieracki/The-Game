@@ -107,3 +107,5 @@ mod p6_m06a9_edge;
 mod p6_m06a9_landsea;
 #[path = "../p6_m06a_landsea.rs"]
 mod p6_m06a_landsea;
+#[path = "../p6_m06b1_boundary.rs"]
+mod p6_m06b1_boundary;

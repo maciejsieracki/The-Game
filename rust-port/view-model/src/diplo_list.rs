@@ -11,13 +11,6 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Luka: kontakty dyplomatyczne. Web `getDiplomaticContacts` (`main.ts:22523`) czyta zbiór odkrytych właścicieli.
-/// Port nie ma odkrywania kontaktów w sesji (`ai_turn_core.rs`, `brake_inputs.rs`); lista czyta tylko klucz
-/// `diplomaticallyDiscoveredOwners` z dziennika `war.opaque`. Brak klucza = pusta lista, nie „wszyscy znani”.
-/// Web trzyma zbiór per człowiek (`diplomaticallyDiscoveredOwnersByHuman`, `main.ts:10024` i `main.ts:10058`); port
-/// czyta JEDEN zbiór dla każdego fotela. Przy drugim fotelu człowieka lista pokazałaby kontakty pierwszego. Ujawnienie
-/// latentne: port nie zapisuje tego klucza poza wojną (`turn_war_pipeline.rs:231` tylko czyta).
-pub const GAP_KONTAKTY: &str = "kontaktyDyplomatyczne";
 /// Luka: respekt w obie strony (web `respekt` = `objectiveRespektPctTowardEffective`, `theirRespekt` =
 /// `computeRespekt(potęga_rozmówcy, potęga_gracza)`, `main.ts:8319-8360`). Port trzyma jedną wartość
 /// `Relation::respect` dla pary (`domain/diplomacy.rs`), bez kierunku ani potęgi efektywnej. Pola nie ma w DTO.
@@ -57,8 +50,7 @@ pub const GAP_FLAGA_MIASTA_STARTOWA: &str = "flagaMiastaPanstwaStartowa";
 
 /// Wszystkie znane nazwy luk listy dyplomacji, w kolejności tabeli raportu. [`validate_diplo_list`] wymaga dokładnie
 /// tej listy w `gaps` (kolejność i zawartość), bo DTO zawsze podaje wszystkie luki swojego kształtu.
-pub const KNOWN_DIPLO_LIST_GAPS: [&str; 12] = [
-    GAP_KONTAKTY,
+pub const KNOWN_DIPLO_LIST_GAPS: [&str; 11] = [
     GAP_RESPEKT_KIERUNKOWY,
     GAP_ETYKIETA_KULTURY,
     GAP_ETYKIETA_EPOKI,

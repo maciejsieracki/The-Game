@@ -732,7 +732,7 @@ pub(crate) fn read_pair_meta(
     Ok(out)
 }
 
-fn read_inbox(war: &WarTurnState) -> Result<Vec<InboxOffer>, WarTurnError> {
+pub(crate) fn read_inbox(war: &WarTurnState) -> Result<Vec<InboxOffer>, WarTurnError> {
     match war.opaque.get(KEY_INBOX) {
         None => Ok(Vec::new()),
         Some(Value::Array(rows)) => Ok(rows

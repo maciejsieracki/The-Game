@@ -27,7 +27,10 @@
  *
  * Użycie (z `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/run-repin-ui3b.mjs --web-dir <WEB3_DIR> [--src <src>] [--out <plik>] [--png-dir <dir>] [--kinds <lista>]
+ *       [--pix-report-only <reason>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
+ * `--pix-report-only <reason>` (CI, pix-gate.mjs): PIX is printed and reported with the reason, but does not fail the run;
+ * DOM, VEC, ERR and COVER stay gated.
  *
  * Known differences: every observed difference must match one entry of the baseline (scenario + kind + part + id, exact).
  *   --expected <file>   baseline (default: tools/dom-harness/expected-repin-ui3b-diffs.json; `none` = empty baseline).
@@ -46,12 +49,21 @@ import { bundle } from './build.mjs';
 import { pluralPortExpander } from './plural-variants.mjs';
 import { k4DomText } from './k4-dom-expand.mjs';
 import { PIX_TEXT_DIVERGENCE, pixCountsAsDiff } from './pix-text-divergence.mjs';
+import { reconcileBaseline } from './baseline-compare.mjs';
+import { pixGate } from './pix-gate.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
 };
+let PIX_GATE;
+try {
+  PIX_GATE = pixGate(args);
+} catch (e) {
+  console.error(e.message);
+  process.exit(2);
+}
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const WEB_DIR = argOf('--web-dir');
 if (!WEB_DIR) {
@@ -417,19 +429,26 @@ const DATA = { STACKS };
 
 /* ── Scenariusze kreatora (interpreter jak `run-repin-ui2f.mjs`) ───────────────────────────────────────── */
 const S4 = [['show'], ['click', '.cta-hero'], ['nav'], ['nav']];
+// Port only: the start preview step has the create button (t('ng-create-session')); web starts on the last "nav" (see NG_DRIVER).
+const START = ['start'];
 const NG_SCEN = [
   { name: 'ng-k4-ustawienia', ops: S4, shot: true, scrollTo: 'Automatyzacja budowy', expect: [['.sett-grid .srow', 13], ['text', 'Automatyzacja budowy'], ['glyph', 'Au']] },
-  { name: 'ng-k4-start-domyslne', ops: [...S4, ['nav']], expect: [['log', '"autoBuildEnabled":false']] },
+  { name: 'ng-k4-start-domyslne', ops: [...S4, ['nav'], START], expect: [['log', '"autoBuildEnabled":false']] },
   { name: 'ng-k4-autobuild-wl', ops: [...S4, ['row', 'Automatyzacja budowy', 1, 1]], shot: true, scrollTo: 'Automatyzacja budowy', expect: [['text', 'Włączona']] },
-  { name: 'ng-k4-autobuild-wl-start', ops: [...S4, ['row', 'Automatyzacja budowy', 1, 1], ['nav']], expect: [['log', '"autoBuildEnabled":true']] },
-  { name: 'ng-k4-autobuild-2x-start', ops: [...S4, ['row', 'Automatyzacja budowy', 0, 2], ['nav']], expect: [['log', '"autoBuildEnabled":false']] },
-  { name: 'ng-k4-autobuild-lewo-start', ops: [...S4, ['row', 'Automatyzacja budowy', 0, 1], ['nav']], expect: [['log', '"autoBuildEnabled":true']] },
+  { name: 'ng-k4-autobuild-wl-start', ops: [...S4, ['row', 'Automatyzacja budowy', 1, 1], ['nav'], START], expect: [['log', '"autoBuildEnabled":true']] },
+  { name: 'ng-k4-autobuild-2x-start', ops: [...S4, ['row', 'Automatyzacja budowy', 0, 2], ['nav'], START], expect: [['log', '"autoBuildEnabled":false']] },
+  { name: 'ng-k4-autobuild-lewo-start', ops: [...S4, ['row', 'Automatyzacja budowy', 0, 1], ['nav'], START], expect: [['log', '"autoBuildEnabled":true']] },
   { name: 'ng-k4-ziemia', ops: [...S4, ['row', 'Typ świata', 1, 3]], expect: [['.sett-grid .srow', 12], ['text', 'Automatyzacja budowy']] },
   { name: 'ng-k4-zaawansowane', ops: [...S4, ['click', '.btn-adv']], expect: [['.adv-overlay.open', 1]] },
-  { name: 'ng-prefs-wl', ops: [['prefs', 'civ-new-game-prefs-v1', JSON.stringify({ v: 4, selEpoch: 'kamien', settings: {}, settingLabels: { auto_build_enabled: 'Włączona' } })], ...S4, ['nav']],
+  { name: 'ng-prefs-wl', ops: [['prefs', 'civ-new-game-prefs-v1', JSON.stringify({ v: 4, selEpoch: 'kamien', settings: {}, settingLabels: { auto_build_enabled: 'Włączona' } })], ...S4, ['nav'], START], // i18n-allow: fixture value of the Polish UI setting label, same as the other scenario rows
     expect: [['log', '"autoBuildEnabled":true']] },
-  { name: 'ng-prefs-zle', ops: [['prefs', 'civ-new-game-prefs-v1', JSON.stringify({ v: 4, settings: { auto_build_enabled: 0 }, settingLabels: { auto_build_enabled: 'Może' } })], ...S4, ['nav']], expect: [['log', '"autoBuildEnabled":true']] },
-  { name: 'ng-k4-wl-wstecz-dalej', ops: [...S4, ['row', 'Automatyzacja budowy', 1, 1], ['click', '.nav .nb.back'], ['nav'], ['nav']], expect: [['log', '"autoBuildEnabled":true']] },
+  { name: 'ng-prefs-zle', ops: [['prefs', 'civ-new-game-prefs-v1', JSON.stringify({ v: 4, settings: { auto_build_enabled: 0 }, settingLabels: { auto_build_enabled: 'Może' } })], ...S4, ['nav'], START], expect: [['log', '"autoBuildEnabled":true']] }, // i18n-allow: fixture value of the Polish UI setting label, same as the other scenario rows
+  { name: 'ng-k4-wl-wstecz-dalej', ops: [...S4, ['row', 'Automatyzacja budowy', 1, 1], ['click', '.nav .nb.back'], ['nav'], ['nav'], START], expect: [['log', '"autoBuildEnabled":true']] },
+  // Empty roster data (`civs.cywilizacje = []`) with a non-empty `getCivs` list: both sides take the fallback
+  // `MAX_TYPY_CYWILIZACJI_MENU` (newGameFlow.ts: `civRosterRows().length > 0 ? … : MAX_TYPY_CYWILIZACJI_MENU`) when
+  // "Liczba cywilizacji" is raised above the limit, and must report the same `civTypesCount` in `onStart`.
+  // Changing the constant (mutant N5 in mutate-repin-ui3b.mjs) gives a web/port difference (NIEOCZEKIWANA); parity gives EXIT 0.
+  { name: 'ng-pusta-lista-start', ops: [['showEmpty'], ...S4.slice(1), ['row', 'Liczba cywilizacji', 1, 3], ['nav'], START], expect: [['log', '"civTypesCount":']] },
 ];
 const NG_DRIVER = async (sc) => {
   const G = globalThis.__ng;
@@ -453,8 +472,19 @@ const NG_DRIVER = async (sc) => {
     const [k, a, b, c] = op;
     if (k === 'prefs') localStorage.setItem(a, b);
     else if (k === 'show') G.flow.showNewGameFlow({ data: G.data, onStart, onCancel: () => log.push('onCancel()') });
+    // Source mismatch: `civRosterRows()` (data) is empty, so the fallback `MAX_TYPY_CYWILIZACJI_MENU` applies, while the
+    // selectable list (`civs()`, via `getCivs`) is non-empty, so the wizard can be passed. Without `getCivs` the epoch
+    // step keeps "Dalej" disabled (no civilizations), and the scene never reaches the start step.
+    else if (k === 'showEmpty') G.flow.showNewGameFlow({
+      data: { ...G.data, civs: { ...G.data.civs, cywilizacje: [] } }, onStart, onCancel: () => log.push('onCancel()'),
+      getCivs: () => [{ id: 'rzymianie', name: 'Rzym', styl: 'Wojna', epokaWejscia: 'kamien', epokiStartowe: ['kamien'] }],
+    });
     else if (k === 'click') { const el = $$(a)[b ?? 0]; if (el) el.click(); else missing.push(a + '#' + (b ?? 0)); }
     else if (k === 'nav') { const el = $$('.nav .nb.next')[0]; if (el) el.click(); else missing.push('nav'); }
+    else if (k === 'start') {
+      // Port: the summary step create button calls onStart (web has no such step, so the op is skipped there).
+      if (G.side === 'port') { const el = $$('.nb.next').find((b) => b.textContent.trim() === 'Utwórz grę'); if (el) el.click(); else missing.push('start'); } // i18n-allow: DOM selector by the Polish button label, the label is the port's text
+    }
     else if (k === 'row') {
       for (let i = 0; i < (c ?? 1); i++) {
         const row = rowsByLabel('.sett-grid .srow', '.sl', a)[0];
@@ -759,14 +789,14 @@ try {
   if (DUMP_DIFFS) writeFileSync(resolve(DUMP_DIFFS), JSON.stringify(observed, null, 1) + '\n');
   const baseline = EXPECTED_PATH ? JSON.parse(readFileSync(EXPECTED_PATH, 'utf8')) : { entries: [] };
   const ranScenarios = new Set([...Object.keys(web), ...webShots.map((s) => s.key)]);
-  const recKey = (r) => [r.scenario, r.kind, r.part, r.id].join('|');
-  const baseKeys = new Set(baseline.entries.map(recKey));
-  const obsKeys = new Set(observed.map(recKey));
-  const unexpected = observed.filter((r) => !baseKeys.has(recKey(r)));
-  const stale = baseline.entries.filter((e) => ranScenarios.has(e.scenario) && !obsKeys.has(recKey(e)));
+  // Matching rule lives in baseline-compare.mjs (unit-tested, baseline-compare.test.mjs).
+  // Report-only PIX (pix-gate.mjs): PIX records are left out of the reconciliation, the DOM/VEC records stay gated.
+  const ignoreKinds = PIX_GATE.reportOnly ? ['PIX'] : [];
+  const { unexpected, stale, matched } = reconcileBaseline(observed, baseline, ranScenarios, { ignoreKinds });
   for (const r of unexpected) console.log(`NIEOCZEKIWANA ${r.scenario} ${r.kind} ${r.part}${r.web !== undefined ? ` @${r.at} web=${JSON.stringify(r.web)} port=${JSON.stringify(r.port)}` : ''}`);
   for (const e of stale) console.log(`NIEAKTUALNY-WPIS ${e.scenario} ${e.kind} ${e.part} (${e.category})`);
-  console.log(`BAZA-ODSTEPSTW: zaobserwowano=${observed.length} dopasowano=${observed.length - unexpected.length} nieoczekiwanych=${unexpected.length} nieaktualnych=${stale.length}`);
+  console.log(`BAZA-ODSTEPSTW: zaobserwowano=${observed.length} dopasowano=${matched} nieoczekiwanych=${unexpected.length} nieaktualnych=${stale.length}${PIX_GATE.reportOnly ? ' (PIX not gated)' : ''}`);
+  if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): differing=${pixDiff} reason: ${PIX_GATE.reason}`);
   diffs += unexpected.length + stale.length;
   const checks = coverage(web);
   const coverFail = checks.filter(([, ok]) => !ok);

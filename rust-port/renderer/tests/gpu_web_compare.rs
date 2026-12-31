@@ -78,6 +78,10 @@
 //!   apart, closer camera, web `WonderRenderer.sync` (`scene.json` `wonders`), Rust
 //!   `WonderRenderer::sync` → `gpu::wonder_batches`.
 //!
+//! Scenes of R-CLAUDE-R3D-D1-SCENA-CUDA-RUINA-20261230 (all with ROI, code and
+//! negative tests in [`ruins`]): `wonder_ruins` / `wonder_ruins_b` /
+//! `wonder_ruins_c`, the ruin of every wonder model, `ruin` from the engine.
+//!
 //! Scene of R-CLAUDE-R3D-D1-CLAY-ROI-20261223 (with ROI):
 //! - `small_objects`: clay, copper, sheep and ore on unobstructed hexes, close
 //!   camera, one ROI per clump of the projected geometry.
@@ -172,8 +176,30 @@
 //!   (`WEB_COMPARE_DROP_LABEL`, `WEB_COMPARE_KEEP_DECOR`);
 //! - `unit_plates`: stat plates close up (`WEB_COMPARE_UNLIT_PLATES=1`).
 //!
+//! Scenes of R-CLAUDE-R3D-D1-SCENY-ZLOZA-ULEPSZENIA-20261224 (all with ROI, code
+//! and negative tests in [`catalog`]): `map_flat`, `map_flattened`, `map_hills`,
+//! `map_mountains` and `map_forest`, the deposit and improvement models no other scene judges.
+//!
+//! Scenes of R-CLAUDE-R3D-D1-SCENA-JEDNOSTKI-KOMPLET-20261230 (all with ROI, code and
+//! negative tests in [`unit_sets`]): `unit_set_a` to `unit_set_e`, the token of every
+//! unit of `units.json`; `tests/unit_catalog.rs` keeps the list complete.
+//!
+//! Scenes of R-CLAUDE-R3D-D1-SCENA-MIASTO-BUNT-20261230 (with ROI, code and negative
+//! tests in [`revolt`]): `revolt` and `revolt_far`, the revolt sprite of a city over
+//! the city renderer at two camera distances.
+//!
 //! `scene.json` `terrainTriangles`: the triangles `buildScene` must have in every
 //! scene ([`terrain_triangles`]).
+//!
+//! Quality `low` (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230,
+//! `WEB_COMPARE_QUALITY=low`): the game bundles one map quality into
+//! `renderQuality` and `mapDetailQuality` (`bundledMapQualityPreset`,
+//! `newGameMapDefaults.ts:175-179`), so both sides draw low + low
+//! ([`run_quality`]). `scene.json` `lowQuality` holds the preset of the port and
+//! what the Rust frame really drew; `checkLowQuality` of `entry.ts` compares it
+//! with `resolveRenderPreset` and the scene graph of the web, so a web or Rust
+//! frame that is not low fails. `WEB_COMPARE_LOW=<defect>` ([`LowDefect`]) =
+//! the negative tests.
 //!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
@@ -203,12 +229,28 @@
 
 #[path = "gpu_web_compare/battle.rs"]
 mod battle;
+#[path = "gpu_web_compare/catalog.rs"]
+mod catalog;
 #[path = "fixtures/session_map/mod.rs"]
 mod fixture;
 #[path = "web_compare_marks/mod.rs"]
 mod marks;
 #[path = "gpu_web_compare/models.rs"]
 mod models;
+#[path = "gpu_web_compare/revolt.rs"]
+mod revolt;
+#[path = "wonder_ruin_sets/mod.rs"]
+mod ruin_sets;
+#[path = "gpu_web_compare/ruins.rs"]
+mod ruins;
+#[path = "gpu_web_compare/session_move.rs"]
+mod session_move;
+#[path = "unit_catalog/mod.rs"]
+mod sets;
+#[path = "gpu_web_compare/unit_sets.rs"]
+mod unit_sets;
+#[path = "gpu_web_compare/walls.rs"]
+mod walls;
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -234,8 +276,8 @@ use civ_renderer::gpu::{
     fog_hidden_clear_color, fog_of_war_batches, fog_of_war_from_sets, map_object_batches,
     project_to_pixel, receives_fog, receives_shadow, render_batches_with, river_batches,
     session_map_batches, session_sky_batches, unit_batches, unit_overlay_batches,
-    unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
-    RiverFog, HIGHLIGHT_LABEL, RIVER_LABEL, ROUTE_LABEL, SELECTION_LABEL,
+    unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityEffects,
+    QualityTier, RiverFog, HIGHLIGHT_LABEL, RIVER_LABEL, ROUTE_LABEL, SELECTION_LABEL,
 };
 use civ_renderer::gpu::{casts_shadow, BatchTopology, Shading, ShadowSettings};
 use civ_renderer::gpu::{
@@ -273,7 +315,7 @@ use civ_renderer::session_map::build_session_terrain;
 use civ_renderer::session_map::objects::{SessionObjects, SessionObjectsFrame};
 use civ_renderer::session_map::rivers::session_river_ribbons;
 use civ_renderer::session_map::session_fog_sets;
-use civ_renderer::terrain::coast::CoastLayerKind;
+use civ_renderer::terrain::coast::{coast_geometry, CoastLayerKind};
 use civ_renderer::terrain::InstanceLayer;
 use civ_renderer::terrain::MapDetailQuality;
 use civ_renderer::units::overlay::bundled::BundledTokenAssets;
@@ -436,15 +478,15 @@ fn build_terraces(d: &mut vm::HexDynDto) {
     d.improvement_key = Some(TARASY.to_owned());
 }
 
-/// `syncImprovementDecorForHex` of the hexes with terraces (`main.ts:16883`):
-/// `hideDecorAtHex`, in the scenes that draw the map objects.
-fn hide_under_terraces(terrain: &mut civ_renderer::terrain::TerrainScene, full: &fixture::FullMap) {
-    let hexes = full.view.hexes.iter().zip(&full.hex_state);
-    let hidden = hexes
-        .filter(|(_, d)| d.ulepszenia.iter().flatten().any(|k| k == TARASY))
-        .map(|(h, _)| HexCoord::new(h.coord.q, h.coord.r))
-        .collect();
-    terrain.set_decor_hidden(&hidden);
+/// `syncImprovementDecorForHex` (`main.ts:16877-16946`): `hideDecorAtHex` on
+/// every hex whose improvements hide the decor, in the scenes that draw the map
+/// objects.
+fn hide_under_improvements(
+    terrain: &mut civ_renderer::terrain::TerrainScene,
+    full: &fixture::FullMap,
+) {
+    let compact = fixture::compact(full).compact;
+    terrain.set_decor_hidden(&models::relief_state(full, &compact, false).decor_hidden);
 }
 
 /// `batches` without the terraces of the hills outside `focus`: no object of
@@ -1435,7 +1477,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest", "unit_set_a", "unit_set_b", "unit_set_c", "unit_set_d", "unit_set_e", "revolt", "revolt_far", "wonder_ruins", "wonder_ruins_b", "wonder_ruins_c", "walls_stone_age", "walls_greek", "walls_rome", "battle_units", "battle_units_siege", "battle_units_move", "battle_units_attack", "fog_sight", "stack_moved", "unit_embarked", "city_entered"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -1517,6 +1559,25 @@ fn preserves_hill_relief(layers: &[String]) -> bool {
                 "bydlo" | "owce" | "lama" | "kamieniolom" | "tartak" | "oboz_lowiecki" | "kopalnia"
             ) || k.starts_with("kopalnia_")
         })
+}
+
+/// `improvementHidesDepositOnHex(key, hex)` (`game/terrain-improvements.ts:405-436`):
+/// the producer side of `ExternalInputs::deposit_overlay_suppressed` (gap G2).
+/// Tin has no case in the web: its marker stays next to the tin mine.
+fn hides_deposit(key: &str, d: &vm::HexDynDto) -> bool {
+    let zloze = d.zloze.as_deref().unwrap_or_default();
+    match key {
+        "glinianka" => d.nakladka == vm::Nakladka::ZlozeGliny || zloze == "glina",
+        "kopalnia_miedzi" => d.nakladka == vm::Nakladka::ZlozeRudy || zloze == "miedz",
+        "kopalnia_zelaza" => zloze == "zelazo",
+        "kopalnia_zlota" => zloze == "zloto",
+        "warzelnia_soli" => zloze == "sol",
+        "stadnina" => d.nakladka == vm::Nakladka::ZlozeKonia || zloze == "konie",
+        "bydlo" => d.nakladka == vm::Nakladka::ZlozeBydla,
+        "owce" => d.nakladka == vm::Nakladka::ZlozeOwiec,
+        "lama" => d.nakladka == vm::Nakladka::ZlozeLamy,
+        _ => false,
+    }
 }
 
 /// World wonders of the `wonders` / `wonders_b` / `wonders_c` scenes
@@ -1787,6 +1848,16 @@ fn map_object_scene_batches(
     compact: &civ_renderer::session_map::CompactSessionMap,
     fog: &FogSets,
 ) -> Vec<MeshBatch> {
+    map_object_batches_at_era(full, compact, fog, DEPOSIT_ERA)
+}
+
+/// [`map_object_scene_batches`] with `overlayDepositEra` = `era`.
+fn map_object_batches_at_era(
+    full: &fixture::FullMap,
+    compact: &civ_renderer::session_map::CompactSessionMap,
+    fog: &FogSets,
+    era: u32,
+) -> Vec<MeshBatch> {
     let mut objects = SessionObjects::new(compact).expect("objects");
     let frame = SessionObjectsFrame {
         hex_state: full.hex_state.clone(),
@@ -1802,11 +1873,12 @@ fn map_object_scene_batches(
     let w = i32::try_from(full.view.width).unwrap();
     let mut zloze_hidden = std::collections::HashSet::new();
     let mut preserves = std::collections::HashSet::new();
+    let mut suppressed = std::collections::HashSet::new();
     for (i, d) in full.hex_state.iter().enumerate() {
         let i = i32::try_from(i).unwrap();
         let key = (i % w, i / w);
         if let Some(z) = d.zloze.as_deref() {
-            if !z.is_empty() && !zloze_visible(z, DEPOSIT_ERA) {
+            if !z.is_empty() && !zloze_visible(z, era) {
                 zloze_hidden.insert(key);
             }
         }
@@ -1824,12 +1896,15 @@ fn map_object_scene_batches(
         if preserves_hill_relief(&layers) {
             preserves.insert(key);
         }
+        if layers.iter().any(|k| hides_deposit(k, d)) {
+            suppressed.insert(key);
+        }
     }
     let ext = civ_renderer::improvements::sync::ExternalInputs {
         show_resource_deposit_overlay: true,
         lama_deposit_visible: true,
         zloze_hidden,
-        deposit_overlay_suppressed: std::collections::HashSet::new(),
+        deposit_overlay_suppressed: suppressed,
         preserves_hill_relief: preserves,
     };
     objects.sync(&frame, &ext, fog).expect("sync");
@@ -2146,12 +2221,13 @@ fn river_overlay(
 /// every object, so the order is checked there in full. Nor is
 /// `WEB_COMPARE_DROP_INDEX`: map objects are opaque, so none of them is in
 /// `drawOrder` (`webOnly` 0 for every index of every map-object scene).
-const CHANGED_OBJECTS_ENV: [&str; 5] = [
+const CHANGED_OBJECTS_ENV: [&str; 6] = [
     "WEB_COMPARE_NO_RIVERS",
     "WEB_COMPARE_DROP_OBJECT",
     "WEB_COMPARE_DROP_LABEL",
     "WEB_COMPARE_LABEL_SCALE",
     "WEB_COMPARE_WRONG_CLOUDS",
+    "WEB_COMPARE_REVOLT",
 ];
 
 /// `drawOrder` of `scene.json`: the river meshes and every transparent object
@@ -2791,6 +2867,168 @@ fn cloud_scene_preset(scene: &str) -> Option<(QualityTier, MapDetailQuality)> {
     }
 }
 
+/// `(renderQuality, mapDetailQuality)` of `scene` in a run of
+/// `WEB_COMPARE_QUALITY=<run>`: the scene's own preset ([`cloud_scene_preset`]),
+/// else `high`, `low` + `low` (the game bundle, `newGameMapDefaults.ts:175-179`)
+/// or `medium`; `medium` and `high` keep `mapDetailQuality: 'high'`, the default
+/// of `normalizeMapRenderOptions` (`mapRenderStyle.ts:107`).
+fn run_quality(run: &str, scene: &str) -> (QualityTier, MapDetailQuality) {
+    cloud_scene_preset(scene).unwrap_or(match run {
+        "high" => (QualityTier::High, MapDetailQuality::High),
+        "low" => (QualityTier::Low, MapDetailQuality::Low),
+        _ => (QualityTier::Medium, MapDetailQuality::High),
+    })
+}
+
+/// `WEB_COMPARE_LOW=<defect>`: negative tests of a low run, the Rust frame only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum LowDefect {
+    /// The frame of the medium run (`renderQuality` medium, detail high).
+    Medium,
+    /// The full-detail coast: the coast simplification of low left out.
+    FullCoast,
+    /// 36 clouds: the cloud simplification of low left out.
+    FullClouds,
+    /// The sun shadows of quality high.
+    Shadows,
+    /// MSAA 4x of quality high.
+    Msaa,
+}
+
+fn low_defect(run: &str, tier: QualityTier) -> Option<LowDefect> {
+    let name = std::env::var("WEB_COMPARE_LOW").ok()?;
+    assert!(
+        run == "low" && tier == QualityTier::Low,
+        "WEB_COMPARE_LOW: a scene drawn at quality low in a WEB_COMPARE_QUALITY=low run"
+    );
+    let defect = match name.as_str() {
+        "medium" => LowDefect::Medium,
+        "full-coast" => LowDefect::FullCoast,
+        "full-clouds" => LowDefect::FullClouds,
+        "shadows" => LowDefect::Shadows,
+        "msaa" => LowDefect::Msaa,
+        _ => panic!("WEB_COMPARE_LOW: unknown defect {name:?}"),
+    };
+    report(&format!(
+        "WEB COMPARE: negative test, low run with {name:?} in the Rust frame"
+    ));
+    Some(defect)
+}
+
+/// The settings of the port for `(renderQuality, mapDetailQuality)` on a
+/// `cols x rows` map.
+fn quality_effects(
+    tier: QualityTier,
+    detail: MapDetailQuality,
+    (cols, rows): (u32, u32),
+) -> QualityEffects {
+    let render = match tier {
+        QualityTier::Low => MapDetailQuality::Low,
+        QualityTier::Medium => MapDetailQuality::Medium,
+        QualityTier::High => MapDetailQuality::High,
+    };
+    QualityEffects::new(render, detail, cols, rows)
+}
+
+/// Coast instances drawn with the lite (`low`) and the full strip geometry.
+fn coast_counts(coast: &[(CoastLayerKind, InstanceLayer)]) -> (usize, usize) {
+    let mut counts = (0, 0);
+    for (kind, layer) in coast {
+        if layer.geometry == coast_geometry(*kind, true) {
+            counts.0 += layer.matrices.len();
+        } else {
+            assert!(layer.geometry == coast_geometry(*kind, false), "coast");
+            counts.1 += layer.matrices.len();
+        }
+    }
+    counts
+}
+
+/// `scene.json` `lowQuality`: the preset of the port for low and what the Rust
+/// frame drew (`checkLowQuality` of `entry.ts`).
+fn low_quality_json(
+    preset: &QualityEffects,
+    shadows: bool,
+    antialias: bool,
+    clouds: usize,
+    coast: (usize, usize),
+) -> serde_json::Value {
+    let p = preset.preset;
+    serde_json::json!({
+        "preset": {
+            "robloxLite": p.roblox_lite,
+            "antialias": p.antialias,
+            "pixelRatioMax": p.pixel_ratio_max,
+            "shadowsEnabled": p.shadows_enabled,
+            "shadowMapSize": p.shadow_map_size,
+            "fogFarMul": p.fog_far_mul,
+        },
+        "drawn": {
+            "shadows": shadows,
+            "antialias": antialias,
+            "clouds": clouds,
+            "coastLite": coast.0,
+            "coastFull": coast.1,
+        },
+    })
+}
+
+/// Sky clouds of the batches (`addRobloxSkyDecor`: 5 puffs per cloud).
+fn cloud_count(sky: &[MeshBatch]) -> usize {
+    let puffs: usize = sky.iter().map(|b| b.matrices.len()).sum();
+    puffs / 5
+}
+
+/// R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230: what quality low changes against
+/// medium in the port, data only (no adapter): the lite coast, 14 clouds, pixel
+/// ratio 1; shadows and antialiasing stay off (`resolveRenderPreset`,
+/// `mapRenderStyle.ts:114-160`).
+#[test]
+fn quality_low_of_the_scene_map_is_low() {
+    let full = scene_map(MAP_W, MAP_H);
+    let compact = fixture::compact(&full).compact;
+    let (tier, detail) = run_quality("low", "");
+    assert_eq!((tier, detail), (QualityTier::Low, MapDetailQuality::Low));
+    let medium = run_quality("medium", "");
+    assert_eq!(medium, (QualityTier::Medium, MapDetailQuality::High));
+    let low = quality_effects(tier, detail, (MAP_W, MAP_H));
+    // The `medium` bundle of the game (detail medium) is not lite on this map.
+    let mid = quality_effects(
+        QualityTier::Medium,
+        MapDetailQuality::Medium,
+        (MAP_W, MAP_H),
+    );
+    for q in [&low, &mid] {
+        assert!(!q.preset.shadows_enabled && !q.antialias());
+        assert!(q.frame_effects(true, true).shadow.is_none());
+    }
+    assert!(low.roblox_lite() && !mid.roblox_lite());
+    assert!((low.pixel_ratio(2.0) - 1.0).abs() < 1e-12);
+    assert!((mid.pixel_ratio(2.0) - 2.0).abs() < 1e-12);
+
+    let terrain_of = |d| build_session_terrain(&compact, d).expect("compact map");
+    let (lite, mid_terrain) = (terrain_of(detail), terrain_of(MapDetailQuality::Medium));
+    assert!(lite.scene.roblox_lite && !mid_terrain.scene.roblox_lite);
+    assert_eq!(cloud_count(&session_sky_batches(&lite)), 14);
+    assert_eq!(cloud_count(&session_sky_batches(&mid_terrain)), 36);
+    let (low_coast, mid_coast) = (
+        coast_counts(&lite.scene.coast),
+        coast_counts(&mid_terrain.scene.coast),
+    );
+    assert!(low_coast.0 > 0 && low_coast.1 == 0, "{low_coast:?}");
+    assert!(mid_coast.0 == 0 && mid_coast.1 > 0, "{mid_coast:?}");
+    // Lite leaves the edge strips out.
+    let edges = |t: &[(CoastLayerKind, InstanceLayer)]| {
+        t.iter()
+            .filter(|(k, _)| *k == CoastLayerKind::WaterEdge)
+            .map(|(_, l)| l.matrices.len())
+            .sum::<usize>()
+    };
+    assert_eq!(edges(&lite.scene.coast), 0);
+    assert!(edges(&mid_terrain.scene.coast) > 0);
+    assert!(terrain_triangles(&full, detail) < terrain_triangles(&full, MapDetailQuality::Medium));
+}
+
 const fn web_tier(t: QualityTier) -> &'static str {
     match t {
         QualityTier::Low => "low",
@@ -3354,6 +3592,11 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         battle::run(&ctx, &scene);
         return;
     }
+    if session_move::draws(&scene) {
+        // A game state through `MapScene`, its own draw list.
+        session_move::run(&ctx, &scene);
+        return;
+    }
     let (map_w, map_h) = if scene == "large" {
         (LARGE_W, LARGE_H)
     } else {
@@ -3403,6 +3646,16 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let focus: Vec<(i32, i32)> = if objects {
         object_hexes(&full, &scene)
     } else if let Some(hexes) = models::focus(&scene) {
+        hexes
+    } else if let Some(hexes) = catalog::focus(&scene) {
+        hexes
+    } else if let Some(hexes) = unit_sets::focus(&scene) {
+        hexes
+    } else if let Some(hexes) = walls::focus(&scene) {
+        hexes
+    } else if let Some(hexes) = ruins::focus(&scene) {
+        hexes
+    } else if let Some(hexes) = revolt::focus(&scene) {
         hexes
     } else if scene == "hills" {
         hill_hexes(&full, map_object_count(&scene))
@@ -3461,6 +3714,11 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         place_fog_objects(&mut full);
     }
     models::prepare(&mut full, &scene);
+    catalog::prepare(&mut full, &scene);
+    unit_sets::prepare(&mut full, &scene);
+    walls::prepare(&mut full, &scene);
+    ruins::prepare(&mut full, &scene);
+    revolt::prepare(&mut full, &scene);
     let compact = fixture::compact(&full);
     // Negative test of `coast`: the first coast hex flooded (Rust only).
     let terrain_compact = if scene == "coast" && drop_object {
@@ -3473,8 +3731,26 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // (`mapRenderStyle.ts:113-127`; low → lite, medium → lite above 3000
     // hexes, high → full) and gives 14 or 36 clouds (`robloxCity.ts:278`).
     let cloud_preset = cloud_scene_preset(&scene);
-    let detail = cloud_preset.map_or(MapDetailQuality::High, |p| p.1);
-    let mut terrain = build_session_terrain(&terrain_compact.compact, detail).expect("compact map");
+    // `WEB_COMPARE_QUALITY` = the quality of the run (R-CLAUDE-R3D-ANTYALIASING-
+    // 20261222 high, R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230 low).
+    let run = std::env::var("WEB_COMPARE_QUALITY").unwrap_or_default();
+    let (tier, detail) = run_quality(&run, &scene);
+    let defect = low_defect(&run, tier);
+    // What the Rust frame draws: `tier` / `detail` but for the negative tests.
+    let (drawn_tier, drawn_detail) = match defect {
+        Some(LowDefect::Medium) => run_quality("medium", ""),
+        Some(LowDefect::FullCoast) => (tier, MapDetailQuality::High),
+        _ => (tier, detail),
+    };
+    let mut terrain =
+        build_session_terrain(&terrain_compact.compact, drawn_detail).expect("compact map");
+    match defect {
+        Some(LowDefect::FullCoast) => terrain.scene.roblox_lite = true,
+        Some(LowDefect::FullClouds) => terrain.scene.roblox_lite = false,
+        _ => {}
+    }
+    // Counted before the negative tests that drop or recolour coast layers.
+    let drawn_coast = coast_counts(&terrain.scene.coast);
     if scene == "shore" && drop_object {
         // Negative test of `shore`: the shallow-water pool / edge strips in
         // the deep-sea colour (wrong shallow colour, Rust frame only).
@@ -3510,6 +3786,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         (s.cam, None)
     } else if scene == marks::SIEGE_SCENE {
         (marks::siege_camera(&full), None)
+    } else if scene == revolt::FAR {
+        (revolt::far_camera(&full), None)
     } else if focus.is_empty() {
         (camera(map_w, map_h), None)
     } else {
@@ -3530,6 +3808,22 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             c.cam_dist *= models::zoom(&scene);
             j["dist"] = serde_json::json!(c.cam_dist);
         }
+        if catalog::draws(&scene) {
+            c.cam_dist *= catalog::ZOOM;
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
+        if unit_sets::draws(&scene) {
+            c.cam_dist *= unit_sets::ZOOM;
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
+        if walls::draws(&scene) {
+            c.cam_dist *= walls::ZOOM;
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
+        if ruins::draws(&scene) {
+            c.cam_dist *= ruins::ZOOM;
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
         if scene == SMALL_OBJECTS_SCENE {
             c.cam_dist *= SMALL_ZOOM;
             j["dist"] = serde_json::json!(c.cam_dist);
@@ -3539,8 +3833,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let ground_triangles = terrain_triangles(&full, detail);
     if scene == models::TERRACES {
         models::terraces_ground(&mut terrain, &full, detail);
-    } else if map_objects || scene == "fog_objects" || models::draws_map_objects(&scene) {
-        hide_under_terraces(&mut terrain.scene, &full);
+    } else if map_objects
+        || scene == "fog_objects"
+        || models::draws_map_objects(&scene)
+        || catalog::draws(&scene)
+    {
+        hide_under_improvements(&mut terrain.scene, &full);
     }
     let relief = (scene == models::RELIEF)
         .then(|| models::hide_relief(&mut terrain.scene, &full, &compact.compact, &cam));
@@ -3553,24 +3851,26 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // `mapRenderStyle.ts:139-146`) ↔ `QualityTier::High` + MSAA 4×;
     // `WEB_COMPARE_MSAA=0` keeps the Rust frame single-sampled (the
     // measurement before MSAA).
-    let high = cloud_preset.map_or_else(
-        || std::env::var("WEB_COMPARE_QUALITY").is_ok_and(|q| q == "high"),
-        |p| p.0 == QualityTier::High,
-    );
-    let tier = match cloud_preset {
-        Some((t, _)) => t,
-        None if high => QualityTier::High,
-        None => QualityTier::Medium,
-    };
-    let mut effects = FrameEffects::web_roblox(tier, map_w, map_h);
+    let high = tier == QualityTier::High;
+    let drawn = quality_effects(drawn_tier, drawn_detail, (map_w, map_h));
+    let mut effects = FrameEffects::web_roblox(drawn_tier, map_w, map_h);
     assert_eq!(effects.shadow.is_some(), high);
+    assert_eq!(
+        effects.shadow,
+        drawn.frame_effects(true, true).shadow,
+        "shadows of the preset"
+    );
+    if defect == Some(LowDefect::Shadows) {
+        effects.shadow = FrameEffects::web_roblox(QualityTier::High, map_w, map_h).shadow;
+    }
     // `sun.castShadow = zoomFlags.shadows` (`scene.ts:3241-3250`).
     if zoom.as_ref().is_some_and(|z| !z.flags.shadows) {
         effects.shadow = None;
     }
     assert!(effects.fog.is_some());
     let msaa_off = std::env::var("WEB_COMPARE_MSAA").is_ok_and(|v| v == "0");
-    let samples = ctx.set_antialias(high && !msaa_off);
+    let antialias = drawn.antialias() || defect == Some(LowDefect::Msaa);
+    let samples = ctx.set_antialias(antialias && !msaa_off);
     report(&format!(
         "WEB COMPARE quality={tier:?} msaa samples={samples}"
     ));
@@ -3612,6 +3912,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     }
     // The web sky clouds (`addRobloxSkyDecor`, R-CLAUDE-R3D-CHMURY).
     let mut sky = session_sky_batches(&terrain);
+    let drawn_clouds = cloud_count(&sky);
     if scene == "clouds" || cloud_preset.is_some() {
         // One ROI per cloud instance in the frame; the negative test drops
         // the first of them from the Rust frame. `WEB_COMPARE_WRONG_CLOUDS=1`
@@ -3635,12 +3936,6 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             .map(|(bi, mi, bb)| roi_json(&format!("cloud@{bi}#{mi}"), *bb))
             .collect();
         scene_json = serde_json::json!({ "roi": rois });
-        if let Some((t, d)) = cloud_preset {
-            scene_json["opts"] = serde_json::json!({
-                "renderQuality": web_tier(t),
-                "mapDetailQuality": web_detail(d),
-            });
-        }
         if drop_object && !wrong {
             let (bi, mi, _) = clouds[0];
             if sky[bi].colors.len() == sky[bi].matrices.len() {
@@ -3988,10 +4283,23 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         (None, s) if models::draws_map_objects(s) => {
             Some(models::map_scene(&full, &scene, &cam, &mut batches))
         }
+        (None, s) if catalog::draws(s) => Some(catalog::scene(&full, s, &cam)),
+        (None, s) if unit_sets::draws(s) => Some(unit_sets::scene(&compact.compact, s, &cam)),
+        (None, s) if walls::draws(s) => Some(walls::scene(&full, s, &cam, high)),
+        (None, s) if ruins::draws(s) => Some(ruins::scene(&full, s, &cam)),
         _ => None,
     };
     if let Some((objs, mut json)) = models_scene {
         json["camera"] = cam_json.clone().expect("models camera");
+        scene_json = json;
+        object_batches = objs.len();
+        batches.extend(objs);
+    }
+    if revolt::draws(&scene) {
+        let (objs, mut json) = revolt::scene(&full, &scene, &cam, drop_object);
+        if let Some(cam) = &cam_json {
+            json["camera"] = cam.clone();
+        }
         scene_json = json;
         object_batches = objs.len();
         batches.extend(objs);
@@ -4170,6 +4478,22 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .collect();
     assert!(unlisted.is_empty(), "no web shadow flags for {unlisted:?}");
     scene_json["terrainTriangles"] = ground_triangles.into();
+    // `buildScene` options: the own preset of a cloud scene, or low + low.
+    if cloud_preset.is_some() || tier == QualityTier::Low {
+        scene_json["opts"] = serde_json::json!({
+            "renderQuality": web_tier(tier),
+            "mapDetailQuality": web_detail(detail),
+        });
+    }
+    if tier == QualityTier::Low {
+        scene_json["lowQuality"] = low_quality_json(
+            &quality_effects(tier, detail, (map_w, map_h)),
+            effects.shadow.is_some(),
+            samples > 1,
+            drawn_clouds,
+            drawn_coast,
+        );
+    }
     scene_json["drawOrder"] = draw_order_json(&batches, &cam, (frame_w, frame_h));
     if let Some(name) = CHANGED_OBJECTS_ENV
         .iter()
@@ -4190,6 +4514,16 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             &ctx, frame_w, frame_h, &batches, &cam, lights, clear, effects,
         )
     };
+    if unit_sets::draws(&scene) {
+        let alone = |b: &[MeshBatch]| {
+            render_batches_with(&ctx, frame_w, frame_h, b, &cam, &lights, clear, &effects)
+                .expect("token frame")
+                .data
+        };
+        let roi = scene_json["roi"].as_array_mut().expect("roi");
+        let details = unit_sets::detail_rois(&compact.compact, &scene, roi, alone);
+        roi.extend(details);
+    }
     let img = draw(&effects, &lights).expect("render");
     let again = draw(&effects, &lights).expect("render 2");
     assert_eq!(img.data, again.data, "deterministic frame");

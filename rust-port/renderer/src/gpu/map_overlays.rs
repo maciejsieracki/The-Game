@@ -21,10 +21,11 @@
 
 use std::collections::HashMap;
 
-use super::draw::MeshBatch;
+use super::draw::{MeshBatch, SharedBatch};
 use super::label_sprites::{worker_icon_sprites, yield_label_sprites};
+use super::list_cache::{BillboardCache, OverlayGroupCache};
 use super::sprites::SpriteDraw;
-use super::territory::overlay_group_batches;
+use super::territory::object_batch;
 use crate::cities::overlay::okolica::CityOkolicaOverlay;
 use crate::cities::overlay::worker_field::WorkerFieldOverlay;
 use crate::cities::overlay::CanvasTexture;
@@ -70,32 +71,44 @@ impl<'a> From<&'a OverlayLayers> for MapOverlays<'a> {
     }
 }
 
+/// Every mesh group of `overlays` in draw list order, with its label prefix.
+fn overlay_groups<'a>(
+    o: &MapOverlays<'a>,
+) -> impl Iterator<Item = (Option<&'a OverlayGroup>, &'a str)> {
+    let okolica = o.okolica.map_or([None; 3], |o| {
+        [Some(&o.range), Some(&o.center), o.worked.as_ref()]
+    });
+    let [range, center, worked] = okolica.map(|g| (g, g.map_or("", |g| g.name.as_str())));
+    [
+        (o.culture_range, CULTURE_RANGE_LABEL),
+        (o.religion_range, RELIGION_RANGE_LABEL),
+        (o.trade_routes, TRADE_ROUTE_LABEL),
+        range,
+        center,
+        worked,
+    ]
+    .into_iter()
+}
+
+/// Label of the drawn object `i` of the group `prefix`. The trade arcs have no
+/// `name`: they are numbered in `group.children` order.
+fn overlay_label(prefix: &str, i: usize, name: &str) -> String {
+    if prefix == TRADE_ROUTE_LABEL {
+        format!("{prefix}@{i}")
+    } else {
+        format!("{prefix}:{name}")
+    }
+}
+
 /// The meshes and lines of `overlays` (they do not depend on the camera).
 #[must_use]
 pub fn map_overlay_batches(overlays: &MapOverlays<'_>) -> Vec<MeshBatch> {
     let mut out = Vec::new();
-    if let Some(g) = overlays.culture_range {
-        out.extend(overlay_group_batches(g, CULTURE_RANGE_LABEL));
-    }
-    if let Some(g) = overlays.religion_range {
-        out.extend(overlay_group_batches(g, RELIGION_RANGE_LABEL));
-    }
-    if let Some(g) = overlays.trade_routes {
-        // The arcs have no `name`: numbered in `group.children` order.
-        for (i, mut b) in overlay_group_batches(g, TRADE_ROUTE_LABEL)
-            .into_iter()
-            .enumerate()
-        {
-            b.label = format!("{TRADE_ROUTE_LABEL}@{i}");
-            out.push(b);
-        }
-    }
-    if let Some(o) = overlays.okolica {
-        for g in [Some(&o.range), Some(&o.center), o.worked.as_ref()]
-            .into_iter()
-            .flatten()
-        {
-            out.extend(overlay_group_batches(g, &g.name));
+    for (group, prefix) in overlay_groups(overlays) {
+        let first = out.len();
+        for o in group.iter().flat_map(|g| &g.objects) {
+            let label = overlay_label(prefix, out.len() - first, &o.name);
+            out.extend(object_batch(label, o));
         }
     }
     out
@@ -158,8 +171,10 @@ impl Source {
 #[derive(Debug, Default)]
 pub struct MapOverlayCache {
     source: Source,
-    batches: Vec<MeshBatch>,
+    groups: [OverlayGroupCache; 6],
+    batches: Vec<SharedBatch>,
     sprites: Vec<SpriteDraw>,
+    billboards: BillboardCache,
     worker_textures: HashMap<String, CanvasTexture>,
     rebuilds: u64,
 }
@@ -170,7 +185,11 @@ impl MapOverlayCache {
             return Ok(());
         }
         self.sprites = map_overlay_sprites(overlays, &mut self.worker_textures)?;
-        self.batches = map_overlay_batches(overlays);
+        self.batches.clear();
+        for ((group, prefix), cache) in overlay_groups(overlays).zip(&mut self.groups) {
+            let batches = cache.batches(group, |i, o| overlay_label(prefix, i, &o.name));
+            self.batches.extend(batches.cloned());
+        }
         self.source = Source::of(overlays);
         self.rebuilds += 1;
         Ok(())
@@ -180,7 +199,7 @@ impl MapOverlayCache {
     ///
     /// # Errors
     /// [`RasterError`] when an icon canvas cannot be painted.
-    pub fn batches(&mut self, overlays: &MapOverlays<'_>) -> Result<&[MeshBatch], RasterError> {
+    pub fn batches(&mut self, overlays: &MapOverlays<'_>) -> Result<&[SharedBatch], RasterError> {
         self.sync(overlays)?;
         Ok(&self.batches)
     }
@@ -196,13 +215,10 @@ impl MapOverlayCache {
         camera: &PickCamera,
         width: u32,
         height: u32,
-    ) -> Result<Vec<MeshBatch>, RasterError> {
+    ) -> Result<Vec<SharedBatch>, RasterError> {
         self.sync(overlays)?;
-        Ok(self
-            .sprites
-            .iter()
-            .map(|s| s.batch(camera, width, height))
-            .collect())
+        let quads = &mut self.billboards;
+        Ok(quads.batches(&self.sprites, camera, width, height))
     }
 
     /// How many times the groups were converted (diagnostics / tests).

@@ -2248,7 +2248,23 @@ fn odczyt_w_trakcie_bitwy() {
         "new session: no last battle"
     );
     assert_no_engine_battle(&mut c);
-    assert_eq!(c.source_mut().state(), saved_state, "state of the save");
+    // Web: loading calls `refreshFog()` (main.ts:46152-46153), which adds the visible owners to
+    // `diplomaticallyDiscoveredOwners` (`updateDiplomaticDiscovery`, main.ts:22528-22533). The fixture was saved
+    // without a refresh, so the only difference is that key, in the web shape `[[0,[100]]]` (as in
+    // p4_save_load_bridge.rs). The rest of the state must be equal field by field.
+    let mut expected = saved_state.clone();
+    assert!(
+        !expected
+            .war
+            .opaque
+            .contains_key("diplomaticallyDiscoveredOwners"),
+        "fixture saved without a refresh"
+    );
+    expected.war.opaque.insert(
+        "diplomaticallyDiscoveredOwners".to_owned(),
+        serde_json::json!([[0, [100]]]),
+    );
+    assert_eq!(c.source_mut().state(), expected, "state of the save");
     let ui = c.ui().frame_ui.clone();
     let direct = c.source_mut().render_frame(None, Some(ui)).expect("direct");
     assert_eq!(&direct.0, frame(&c), "frame = frame of the loaded state");
