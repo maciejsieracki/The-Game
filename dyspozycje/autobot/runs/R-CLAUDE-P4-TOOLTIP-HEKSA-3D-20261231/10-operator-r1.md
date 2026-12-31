@@ -14,7 +14,9 @@ Dispatch mówi o dymku po najechaniu z opóźnieniem. Web tego nie ma. Panel pol
 | Otwarcie: dwuklik lewym, `pickHexAt`, `isWorldMapUnitMode()` | `gra/src/main.ts:32721-32732`, `showHexContextPanel` `:13688` |
 | Zamknięcie: lewy klik, który nie jest przeciągnięciem | `main.ts:32361-32421` |
 | Zamknięcie: prawy przycisk (poza trybem budowy) | `main.ts:32219-32231` |
-| Zamknięcie: inne panele boczne | `hideHexContextPanel` `main.ts:13700` |
+| Zamknięcie: lista z medalionu (wojsko, dyplomacja, miasta) | `closeAllMapToolbarModes` `main.ts:8486-8503` (poprawione w Obronie r1) |
+| Zamknięcie: wybranie jednostki | `selectPlayerUnit` `main.ts:7233-7262` (dodane w Obronie r1) |
+| Zamknięcie: przycisk granic przy minimapie | `toggleTerritoryBorderOnMap` `main.ts:15618-15624` (dodane w Obronie r1) |
 | Dane panelu, przebudowa po nowym stanie | `buildHexContextPanelMessage` `main.ts:6788` i dalej |
 | Treść karty | `gra/src/ui/hexContextTooltip.ts` (`buildHexContextTooltipHtml`) |
 | Wygląd doku | `gra/src/ui/sidePanelHud.ts` |
