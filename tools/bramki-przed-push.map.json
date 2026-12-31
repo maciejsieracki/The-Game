@@ -98,6 +98,21 @@
         ["node", "tools/rust-lint-coverage.mjs"]
       ]
     },
+    "ignorowane-testy": {
+      "opis": "Straznik listy testow #[ignore] gpu3d i renderera: powod w atrybucie, kazdy #[ignore] na liscie i kazdy wpis z kodu (tools/ignorowane-testy.mjs; tauri-gpu3d.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [
+        ["node", "--test", "tools/ignorowane-testy.test.mjs"],
+        ["node", "tools/ignorowane-testy.mjs", "--straznik"]
+      ]
+    },
+    "gpu3d-czasy-testy": {
+      "opis": "Testy podsumowania czasow gpu3d (tools/gpu3d-czasy.mjs; krok Timing summary w tauri-gpu3d.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/gpu3d-czasy.test.mjs"]]
+    },
     "rust-testy-po-lint": {
       "opis": "Kroki testow Rust po fmt/clippy: warunek success() || failure() i outcome instalacji Rust, zeby czerwony lint nie ukrywal wynikow testow (rust-renderer.yml, rust-engine.yml; straznik tools/rust-testy-po-lint.mjs)",
       "szybka": true,
@@ -403,6 +418,16 @@
       "bramki": ["rust-testy-po-lint"]
     },
     {
+      "opis": "straznik listy #[ignore] gpu3d i renderera (tauri-gpu3d.yml; tools/ignorowane-testy*.mjs i lista; kazdy #[ignore] w zrodle)",
+      "wzorce": ["tools/ignorowane-testy*.mjs", "tools/ignorowane-testy-lista.json", ".github/workflows/tauri-gpu3d.yml", "src-tauri/**", "rust-port/engine/**", "rust-port/renderer/**", "rust-port/view-model/**", "rust-port/client/**", "rust-port/i18n/**", ".github/scripts/apt-install.sh"],
+      "bramki": ["ignorowane-testy"]
+    },
+    {
+      "opis": "czasy testow gpu3d (tauri-gpu3d.yml; tools/gpu3d-czasy*)",
+      "wzorce": ["tools/gpu3d-czasy*.mjs", "tools/gpu3d-czasy-probki/**", ".github/workflows/tauri-gpu3d.yml"],
+      "bramki": ["gpu3d-czasy-testy"]
+    },
+    {
       "opis": "lista kroku high web_compare (rust-renderer.yml; plik wyjatkow obok run.sh; straznik tools/check-web-compare-high*.mjs)",
       "wzorce": ["rust-port/renderer/tests/gpu_web_compare.rs", "rust-port/renderer/tools/web_compare/run.sh", "rust-port/renderer/tools/web_compare/high-exceptions.txt", ".github/workflows/rust-renderer.yml", "tools/check-web-compare-high*.mjs"],
       "bramki": ["web-compare-high-straznik", "web-compare-high-testy"]
@@ -644,7 +669,13 @@
       "tylkoCI": "Runs every tools/**/*.test.mjs file (pattern search, one node process per file, zero-test and skipped counts checked). Local runs: node --test <file> for each file; the gates of the single files stay in their entries above."
     },
     "tauri-gpu3d.yml": {
-      "lokalne": [],
+      "lokalne": ["ignorowane-testy", "gpu3d-czasy-testy"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "cargo test --locked --features gpu3d",
+          "powod": "Testy gpu3d szeregowo z REQUIRE_GPU=1 wymagaja adaptera wgpu (Mesa lavapipe w CI). Lokalnie brak gwarancji adaptera, a SKIPPED przeszedlby jako zielone. Robi to CI (job gpu3d)."
+        }
+      ],
       "tylkoCI": "Pelny zestaw testow gpu3d na Mesa lavapipe (REQUIRE_GPU=1, szeregowo) i pomiar czasu w CI robi CI. Lokalnie testy gpu3d dla zmienionych modulow uruchamia bramka gpu3d-lokalnie (regula w regulach mapy, tylko z --pelne); bez adaptera daje NIE SPRAWDZONO."
     },
     "tauri-windows.yml": {

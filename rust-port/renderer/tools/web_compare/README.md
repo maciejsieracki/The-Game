@@ -1894,6 +1894,26 @@ meadow around it. On a mountain or a wooded hill a mine or a deposit stands behi
 trees) of its own hex; on some shapes of the solid no pixel of it is left, in the web too, so the
 scenes put them on hexes that show them.
 
+**Ground under a small object** (R-CLAUDE-R3D-D1-CI-MAP-FLAT-20261230). The web draws each hex prism
+with radius `1.008 R` (`render/scene.ts`, Roblox style) and all flat land has one height, so two
+neighbouring hexes share a strip of coplanar top faces, under 2 px wide in these scenes. Which
+colour a pixel of that strip gets is depth fighting: it is not the same in SwiftShader and in
+lavapipe, nor in two lavapipe versions. In `map_flat` the ROIs of the salt and ore markers hold only 4 to 6 SSIM
+windows, so where the two hexes differ much in colour one such pixel in a flat window can decide the verdict.
+The salt marker of `map_flat` stood on meadow next to plain: CI (Mesa 26.2.4) drew one pixel of
+`zloze_sol@16,7#1` in meadow where the web and Mesa 25.2.8 draw plain, SSIM 0.8906 against 0.9973.
+The marker now stands on plain, like the four hexes behind and beside it, and none of its ROIs
+touches a strip between meadow and plain; `farma@15,8`, on the meadow hex in front, now does (SSIM
+0.9391 on Mesa 25.2.8, 0.9573 on 26.2.4). Strips between shades of plain remain: the web paints each
+plain hex in one of 5 greens (`ROWNINA_SHADES`, `render/scene.ts`), and `zloze_sol@16,7#0`, `#1`,
+`#2` and `#4` contain such a boundary. Lavapipe does not always match the web there (Mesa 26.2.4
+draws 6 pixels of `#2` unlike both the web and Mesa 25.2.8). The shades meeting here are only about
+6 to 15 luma levels apart, against about 38 to 53 between meadow and plain at these ROIs before the move, and
+they do not take a salt ROI below the 0.90 threshold: with every pixel of those strips drawn in the other shade
+than the web draws (synthetic, on the frames of both Mesa versions), the lowest one is `#4` at 0.935. Put a new
+small object where one terrain type lies behind its ROI. Shades of that type are acceptable, but check the
+margin: some pairs of the five are farther apart than the ones met here.
+
 Which scene judges which key (pin `07d2fbd72`):
 
 | key | ground | scene |
@@ -1957,13 +1977,13 @@ of the failing ROI. The narrowest is `wyrab`, a few planks between trees.
 | map_flat | droga@15,8 | 0.08 / 0.14 / 0.9934 | 0.71 / 0.00 / 0.9827 | 29.23 / 32.41 / 0.2466 | 30.36 / 33.19 / 0.2746 | 0.6534 / 0.6254 |
 | map_flat | tartak@16,8 | 0.16 / 0.00 / 0.9921 | 0.96 / 0.07 / 0.9821 | 6.25 / 11.40 / 0.6501 | 6.42 / 10.89 / 0.6254 | 0.2499 / 0.2746 |
 | map_flat | irygacja@16,6 | 0.65 / 1.23 / 0.9357 | 2.37 / 0.15 / 0.9475 | 6.04 / 11.60 / 0.7012 | 6.22 / 8.29 / 0.7817 | 0.1988 / 0.1183 |
-| map_flat | farma@15,8 | 0.21 / 0.31 / 0.9873 | 1.46 / 0.10 / 0.9785 | 12.53 / 18.83 / 0.6189 | 13.23 / 19.08 / 0.6275 | 0.2811 / 0.2725 |
+| map_flat | farma@15,8 | 0.91 / 1.94 / 0.9391 | 1.55 / 0.10 / 0.9759 | 13.20 / 20.46 / 0.5978 | 13.28 / 19.03 / 0.6392 | 0.3022 / 0.2608 |
 | map_flat | oboz_lowiecki@16,8 | 1.12 / 2.04 / 0.9209 | 1.21 / 0.07 / 0.9671 | 6.64 / 11.51 / 0.6191 | 6.27 / 9.28 / 0.7301 | 0.2809 / 0.1699 |
 | map_flat | bydlo@15,8 | 0.05 / 0.11 / 0.9995 | 0.75 / 0.11 / 0.9853 | 5.85 / 5.96 / 0.5794 | 6.39 / 6.16 / 0.5804 | 0.3206 / 0.3196 |
 | map_flat | fort@15,8 | 0.32 / 0.21 / 0.9741 | 1.54 / 0.17 / 0.9612 | 17.27 / 27.13 / 0.5802 | 18.95 / 27.21 / 0.5958 | 0.3198 / 0.3042 |
 | map_flat | zloze_gliny@18,5 | 0.27 / 0.00 / 0.9723 | 0.83 / 0.14 / 0.9712 | 4.80 / 8.33 / 0.6468 | 5.11 / 8.33 / 0.6869 | 0.2532 / 0.2131 |
 | map_flat | zloze_rudy@14,6 | 0.74 / 1.77 / 0.9285 | 1.41 / 0.00 / 0.9150 | 4.83 / 9.60 / 0.3476 | 4.13 / 5.56 / 0.4678 | 0.5524 / 0.4322 |
-| map_flat | zloze_sol@16,7 | 1.13 / 1.32 / 0.9392 | 1.62 / 0.22 / 0.9634 | 12.03 / 9.11 / 0.2813 | 10.59 / 9.09 / 0.2989 | 0.6187 / 0.6011 |
+| map_flat | zloze_sol@16,7 | 0.24 / 0.19 / 0.9422 | 0.83 / 0.00 / 0.9703 | 8.32 / 9.11 / 0.3162 | 7.39 / 7.78 / 0.3535 | 0.5838 / 0.5465 |
 | map_flat | zloze_konia@17,7 | 0.81 / 1.27 / 0.9641 | 1.26 / 0.06 / 0.9699 | 8.59 / 15.59 / 0.5053 | 9.36 / 14.71 / 0.5389 | 0.3947 / 0.3611 |
 | map_flat | zloze_konie@14,8 | 0.13 / 0.13 / 0.9941 | 0.94 / 0.22 / 0.9619 | 4.20 / 10.38 / 0.7259 | 4.97 / 9.99 / 0.7251 | 0.1741 / 0.1749 |
 | map_flattened | fort@15,5 | 0.17 / 0.25 / 0.9962 | 1.40 / 0.00 / 0.9768 | 7.95 / 9.40 / 0.6173 | 8.44 / 7.52 / 0.6197 | 0.2827 / 0.2803 |
@@ -2594,6 +2614,87 @@ alike:
 A depth tested flame is not a negative: nothing in these scenes stands in front of a glyph, so it
 changes no pixel (the tallest of 16 wonder models measured ends 1.25 world units above the ground);
 the data test holds `depthTest: false`.
+
+## Large maps (R-CLAUDE-R3D-D1-MAPA-DUZA-UPROSZCZENIA-20261230)
+
+One map on each side of every hex-count threshold of the web
+(`mapRenderStyle.ts:50-54`), a close-up (`camDist` 9) on a river mouth:
+`lite_medium_at` / `_above` (3000 / 3002 hexes, `mapDetailQuality: 'medium'`;
+3001 is prime), `lite_large_at` / `_above` (8000 / 8001), `river_fast_below` /
+`_at` (31992 / 32000). ROIs: the same hex boxes around the mouth on both sides.
+`scene.json` `simplify` carries the coast layers (instances, strip height),
+cloud puffs, river meshes and triangles of the Rust frame; `checkSimplify`
+(`entry.ts`) compares them with the web scene graph, because a thinner strip or
+a river batching changes no pixel that a threshold could see. The map is
+`tests/fixtures/large_maps/mod.rs`; the exact neighbours N / N+1 of every
+threshold are compared as data in `tests/large_map_simplify.rs`. The side
+rivers of the scene maps are `tributary` / `short`, which the default river
+stage does not draw, so the scenes check the merged mouths of the fast path
+but not its land batch size; the data test does (`medium` side rivers).
+
+The two main rivers are listed nearer first: the web draws opaque meshes of one
+material front to back (three `painterSortStable`), the port in insertion order
+(`src/gpu/draw.rs`, `draw_order_by`), and `checkDrawOrder` compares that order
+for river meshes whose screen boxes overlap. The pixels do not depend on it.
+
+Negative tests are source mutations. A threshold moved by 1, `robloxLite` or
+the fast river path switched off and the land batch of 128 set to 32 each make
+`large_map_simplify` fail. Scenes fail too for 3000 → 2999, 8000 → 7999 /
+8001, 32000 → 32001, `robloxLite` off and the fast path off. 3000 → 3001 and
+32000 → 31999 are caught by the data test only (the nearest scenes on that
+side have 3002 and 31992 hexes), as is the batch size. What no check
+sees (decimation, mouth dedup, `scene_build_fast`): see
+`tests/fixtures/large_maps/README.md`.
+
+## Zoom-out thresholds (R-CLAUDE-R3D-D1-ZOOM-POZIOMY-SCENA-20261230)
+
+The web has five levels by `t = (dist - minDist) / (maxDist - minDist)`
+(`zoomLod.ts:36-48`), applied by `setZoomLod` (`scene.ts:3516-3525`):
+`applyZoomGpuSettings` (`:3241-3250`, pixel ratio, shadows) and
+`applyZoomLodDecor` (`:3252-3513`, decor). On every map up to 144 hexes wide
+`maxDist` is 320 and `minDist` 8/3.
+
+| level | from dist | solids, forest, jungle, dunes, oases, coast (`styledDecor`) | rivers | shadows | pixel ratio (`pixelRatioMul`) |
+|---|---|---|---|---|---|
+| 0 | 8/3 | on | on | preset (`high` only) | 1.0 |
+| 1 | 66.13 | on | on | off | 0.85 |
+| 2 | 129.6 | off | on | off | 0.65 |
+| 3 | 193.07 | off | on | off | 0.5 |
+| 4 | 256.53 | off | off | off | 0.35 |
+
+`forestInst`, `forestTrunkInst`, `terrainDetailInst` and `coastDecorInst` of
+`zoomLodFlags` switch nothing in the game style (`roblox`): their meshes have 0
+instances (`:1804-1857`, `:1940-1985`) and the meadow decor is not built
+(`DEKOR_ENABLED = false`, `:1903-1909`). Improvements, deposits, villages,
+wonders, cities, units, clouds and the ocean are not gated by the level.
+
+`zoom_<one|two|three|four>_near` / `_far` draw both sides of each threshold
+(`tests/gpu_web_compare/zoom.rs`): camera distances that are adjacent `f64`
+values, so the pair differs only by the switch; window 960 x 600 CSS px at
+device pixel ratio 2 (`scene.json` `dpr`), so the drawing buffer is 1920x1200,
+1632x1020, 1248x780, 960x600 and 720x450 from level 0 to 4. The web page bisects
+the thresholds itself and compares, bit for bit, the distances and on both sides
+level, shadows, pixel ratio, buffer, drawn instances per family and shadow
+casters (`entry.ts` `runZoomStep`). Each `_near` web frame is reached from the
+farther side, each `_far` frame from level 0. In `high` the threshold 1 scenes
+also measure the sun visibility (`shadow:*` ROIs, mountains and hills).
+
+Measured 2026-12-30 (Mesa 25.2.8), all eight scenes PASS: worst ROI SSIM
+medium 0.9435 (`river` of `zoom_four_far`), high 0.9485 (`hills` of
+`zoom_two_near`); frame MAE at most 0.13 medium, 0.60 high. Drawn instances
+right before / after each threshold on this map, both sides equal: shadow casters (high) 1380 / 0 at threshold 1; relief solids 280 / 0,
+coast 648 / 0, forest clumps 140 / 0, dunes and oases 75 / 0 at threshold 2;
+rivers 8 / 0 at threshold 4.
+
+Negatives (`WEB_COMPARE_ZOOM`): `late` / `early` (Rust thresholds 1 unit
+farther / closer) and `off` (never leaves level 0) FAIL the data check;
+`keep-decor` and `keep-shadows` (data check off) FAIL the block ROIs resp. the
+`shadow:*` ROIs; `keep-rivers` FAILs the data check only (a ribbon is below a
+pixel at level 4, no ROI sees it).
+
+Not covered by these scenes: the window draws the relief solids and the coast at
+every level (`src-tauri/src/gpu3d/scene.rs` `world_batches` takes no zoom flags,
+and `terrain_pick_scene(true)` picks the solids at every level).
 
 ## Projectiles (R-CLAUDE-R3D-D1-BITWA-POCISKI-20261231)
 
