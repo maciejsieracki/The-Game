@@ -274,6 +274,10 @@ impl Window {
     fn send_to_main(&mut self) {
         for event in test_to_main(&mut self.world, &self.gate) {
             self.names.push(event.name());
+            // The sounds of the battle are not a change of the game: `told` keeps the others only.
+            if let MainEvent::BattleAudio(_) = event {
+                continue;
+            }
             if let MainEvent::BattlePanels(panels) = event {
                 // Panels lie only over an open battle.
                 assert!(panels.is_none() || test_battle(&mut self.world).is_open());
@@ -3021,6 +3025,28 @@ fn inputs_of_the_page_end_with_the_fight() {
     w.frame(16.7);
     assert_eq!(w.boards.last(), Some(&None));
     assert_eq!(w.inbox.panels().take(), Vec::<PanelInput>::new());
+}
+
+/// A press on the panels of a storm reaches `main` once, as a gesture of the battle audio.
+#[test]
+fn a_press_on_the_panels_is_a_gesture_of_the_battle_audio() {
+    let mut w = Window::new(ram_and_towers());
+    w.ui(START);
+    w.frame(16.7);
+    let battle = w.board()["battle"].clone();
+    let audio = |w: &Window| {
+        let of = |n: &&&str| **n == super::battle_audio::BATTLE_AUDIO_EVENT;
+        w.names.iter().filter(of).count()
+    };
+    let before = audio(&w);
+    w.frame(16.7);
+    assert_eq!(audio(&w), before, "no sound is due in these frames");
+    w.page(&battle, &json!({ "do": "gesture" }))
+        .expect("accepted");
+    w.frame(16.7);
+    assert_eq!(audio(&w), before + 1);
+    w.frame(16.7);
+    assert_eq!(audio(&w), before + 1, "once per press");
 }
 
 // ---- The minimap of a battle and a march on the map (D2-52B with D2-25) ----
