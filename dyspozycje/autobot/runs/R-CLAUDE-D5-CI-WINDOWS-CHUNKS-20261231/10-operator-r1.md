@@ -14,7 +14,9 @@ ZMIANY/COMMIT: allowlista = katalog runu. Zapisany tylko ten raport (10-operator
 
 ## K1: SHA integracji, przebiegi Windows
 
-Integracja: **2a64399bc3** („D5 chunks: scalenie wip@0777f75b8, konflikt [lints]”). Przebiegi na tym SHA (gałąź claude-d5-chunks-fc, gh run list, tylko odczyt):
+Integracja do wip: **97862d34ee** („Merge rust-port-wip/claude-d5-chunks-fc”, 2026-12-31T13:41:30Z; rodzice: 87e0a410da (wip), 2a64399bc3 (gałąź chunks: „D5 chunks: scalenie wip@0777f75b8, konflikt [lints]”).
+
+Przebiegi Windows poniżej są na **2a64399bc3** (drugi rodzic merge), NIE na 97862d34ee. Przebiegi na tym SHA (gałąź claude-d5-chunks-fc, gh run list, tylko odczyt):
 
 | Przebieg (run id) | Job Windows (job id) | Wynik |
 |---|---|---|
@@ -23,13 +25,17 @@ Integracja: **2a64399bc3** („D5 chunks: scalenie wip@0777f75b8, konflikt [lint
 
 Dodatkowo na 2a64399bc3 (nie-Windows, dla kontekstu): Tauri gpu3d tests (lavapipe) 52967504116 success; Rust renderer 52967504048 success; Rust lint 52967504004 success; MSRV 1.88 52967504010 success; Bridge contract 52967504063 success; Frontend v2 52967504056 success; Code language 52967504011 success; actionlint 52967504015 success; Cargo --locked guard 52967504062 success; Dependency audit 52967504052 success.
 
-Na tip wip 11e9d4f7a3 (po integracji): jedyny przebieg to „Tools tests” 53033756645. Stan w chwili odczytu (`gh run view 53033756645`, odczyt ok. 20:35Z 2026-12-31): completed/success, createdAt 20:31:03Z, updatedAt 20:34:36Z. (Wcześniejszy zapis „in_progress” był stanem sprzed odczytu.) Na tym tipie nie ma żadnego przebiegu Windows w liście 200 ostatnich przebiegów gałęzi wip.
+Różnica drzew 2a64399bc3 → 97862d34ee: 127 plików (`git diff --name-only 2a64399bc3 97862d34ee`, 127 files changed, 10814+/246-), z tego 22 pod rust-port/renderer i src-tauri, a 3 należą do zestawu D5-59: rust-port/renderer/tests/gpu_units.rs, rust-port/renderer/tests/gpu_web_compare.rs, src-tauri/src/gpu3d/runtime.rs. Zarzut FC „23 pliki” nie został odtworzony (zmierzono 127). Wniosek: przebiegi Windows 52967504020 i 52967503995 są dowodem dla 2a64399bc3, NIE dla SHA integracji 97862d34ee ani tipów wip 11e9d4f7a3 / c519f10448. Dla 97862d34ee nie ma przebiegu Windows w ogóle (0 przebiegów w 200 ostatnich przebiegach gałęzi wip).
+
+Tip wip 11e9d4f7a3 (po integracji): jedyny przebieg w 200 ostatnich przebiegach gałęzi na tym SHA to „Tools tests (node --test)” 53033756645. Nie jest to przebieg Windows i NIE jest dowodem Windows. Stan (`gh run view 53033756645`, odczyt w rundzie 2 ok. 20:42Z 2026-12-31): completed/success, createdAt 20:31:03Z, updatedAt 20:34:36Z. (Wcześniejszy zapis „in_progress” był stanem sprzed odczytu.)
+
+Tip gałęzi wip w chwili odczytu rundy 2 (20:42Z): c519f10448 („Rejestr D1: D1-64, 65, 66 nowe SHA”, 2026-12-31T20:35:12Z). Na c519f104 jest jeden przebieg: „Tools tests” 53034324115, success; brak przebiegu Windows.
 
 ## K2: czerwone
 
 - Czerwony na 2a64399bc3 jest jeden job, NIE Windows: „Tools tests (node --test, every tools/**/*.test.mjs)”, przebieg 52967504022, failure. Log: `##[error]Process completed with exit code 1.` Plik testu w logu nie został wyodrębniony (grep po `Tools test failed:` / `tests=... fail=` nie dał linii z wynikiem). Właściciel: zespół Tools/CI. Do wyjaśnienia w kolejnej rundzie.
 - Żaden job Windows nie jest czerwony na 2a64399bc3.
-- Brak zakończonego przebiegu Windows na tipie wip 11e9d4f7a3: tylko 2a64399bc3 ma pełny zestaw Windows, i jest on zielony.
+- Brak zakończonego przebiegu Windows na 97862d34ee (integracja), 11e9d4f7a3 i c519f10448 (tipy wip). Pełny zestaw Windows istnieje tylko na 2a64399bc3 (drugi rodzic integracji) i jest zielony.
 
 ## K3: cfg(windows) dotknięte przez D5-59
 
@@ -53,6 +59,7 @@ Wniosek K3: D5-59 nie zmienia żadnego bloku cfg(windows). Jedyny dotknięty ele
 - Brak blokad dostępu do danych CI.
 - Otwarte (NIE blokuje tematu): czerwony Tools tests na 2a64399bc3 (run 52967504022), właściciel Tools/CI; przebieg Tools 53033756645 na tipie 11e9d4f7a3 zakończony success (patrz K1).
 - Zamknięte (zarzut 2): zakres kroków clippy w job „Native Windows parity” ustalony w logu: rust-port/engine, nie renderer (patrz K3). Otwarte pozostaje: brak Windows clippy/compile dla rust-port/renderer w CI.
+- DO DECYZJI CZŁOWIEKA (nie blokuje tematu): czy wymagać przebiegu Windows na 97862d34ee. Wymaga nowego uruchomienia CI (push/rerun), poza zakresem tego tematu (tylko odczyt). Pytanie CI/polityki, spoza gry; web go nie rozstrzyga.
 
 ## RUNDY
 
@@ -60,6 +67,6 @@ Wniosek K3: D5-59 nie zmienia żadnego bloku cfg(windows). Jedyny dotknięty ele
 
 ## NASTĘPNY KROK
 
-Evaluator (r1): sprawdzić K1–K3 względem tego raportu, w szczególności identyfikatory runów i jobów (52967504020, 163995112162, 52967503995, 163995112039) oraz wniosek K3 (po poprawce: Windows job = rust-port/engine). Jeśli właściciel chce pokrycia Windows dla renderer, to osobna pozycja (nowy job lub rozszerzenie istniejącego), nie zakres tego tematu.
+Evaluator (r2): sprawdzić K1–K3 względem tego raportu, w szczególności identyfikatory runów i jobów (52967504020, 163995112162, 52967503995, 163995112039), rozdzielenie SHA 2a64399bc3 vs 97862d34ee oraz wniosek K3 (Windows job = rust-port/engine). Decyzja właściciela: czy wymagać przebiegu Windows na 97862d34ee (osobna pozycja, poza zakresem tego tematu). Jeśli właściciel chce pokrycia Windows dla renderer, to osobna pozycja (nowy job lub rozszerzenie istniejącego), nie zakres tego tematu.
 
 DEPLOY/PUSH: NIE WYKONANO
