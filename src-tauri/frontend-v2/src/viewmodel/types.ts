@@ -1572,7 +1572,7 @@ export interface BuildingCardRulesDto {
   cumulativeMnoznik: number;
   /** `buildingStructuralDefenseBonusLine(id)`. */
   structuralDefenseLine: string | null;
-  /** `buildingWorkCost(itemCost('budynek', id, …, 1), undefined, pace, ownerId, difficulty)`; drugi argument (bonusy cywilizacji) silnik bierze z cywilizacji właściciela. */
+  /** `buildingWorkCost(itemCost('budynek', id, …, 1), undefined, pace, ownerId, difficulty)`; the engine takes the civilization bonuses (second argument) from the owner's civilization. */
   workCost: number;
   /** `buildingStockCost(def)` (kolejność kluczy = web). */
   stockCost: Readonly<Record<string, number>>;

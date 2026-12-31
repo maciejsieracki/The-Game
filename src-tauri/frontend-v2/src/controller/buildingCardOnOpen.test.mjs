@@ -35,8 +35,8 @@ const building = (id, extra = {}) => ({
 });
 catalog.installStaticCatalog({
   ...mock.MOCK_STATIC_CATALOG,
-  buildings: [building('koszary', { techUnlock: 'Obróbka' }), building('arsenal', { upgradeFrom: 'koszary' })],
-  tech: { technologie: [{ Technologia: 'Obróbka', Epoka: 'Kamień', Poziom: 1 }] },
+  buildings: [building('koszary', { techUnlock: 'Smelting' }), building('arsenal', { upgradeFrom: 'koszary' })],
+  tech: { technologie: [{ Technologia: 'Smelting' }] },
 });
 const rules = await load(MODULES[2]);
 const host = await load(MODULES[3]);
@@ -122,7 +122,7 @@ test('entry: link to the previous level from another building card', async () =>
 });
 
 test('entry: building link on a technology card', async () => {
-  renderer.openEntityCard('technology', 'obrobka', { mode: 'dialog' });
+  renderer.openEntityCard('technology', 'smelting', { mode: 'dialog' });
   const link = document.querySelector('.entity-card [data-entity-kind="building"][data-entity-id="koszary"]');
   assert.ok(link, 'the technology card links the building');
   click(link);
@@ -131,7 +131,7 @@ test('entry: building link on a technology card', async () => {
 });
 
 test('entry: side card of the tech discovery notice keeps its close button', async () => {
-  notice.showTechDiscoveryNotice({ techName: 'Obróbka', eraIndex: 1, kind: 'completion' });
+  notice.showTechDiscoveryNotice({ techName: 'Smelting', eraIndex: 1, kind: 'completion' });
   const link = document.querySelector('.entity-card [data-entity-kind="building"][data-entity-id="koszary"]');
   assert.ok(link, 'the notice links the building');
   click(link);
