@@ -15,8 +15,16 @@
 //! What it does NOT check: the port engine does not execute village rewards yet (the counterpart
 //! of `checkVillageRewardAt`, `main.ts:31794`) - there is no pick, gold, spawn or exclusion
 //! function in the port, and `PlayableGame` reports `villageRewardsEnabled:NOT_IMPLEMENTED`
-//! (`domain/playable.rs:510`). The spawn scenarios (`spawn`) are stored as pinned data for a
-//! future port (D6); here only their geometry is checked. Fixing the engine is out of scope.
+//! (`domain/playable.rs:510`). The spawn scenarios (`spawn`) store their inputs (hut, units, garrison,
+//! stack limit, explored and impassable hexes) next to the pinned result. `spawn_reference` restates the
+//! pinned rule (`findVillageRewardSpawnHex`, `gra/src/game/villageRewards.ts:181-228`); the test checks the
+//! pinned result against that rule and against hand-worked results. The port has no spawn function yet,
+//! so the scenarios are not run against port code (D6). Fixing the engine is out of scope.
+//!
+//! Hand-written copies of pinned rules in this file (not generated from the pin, unlike the vectors):
+//! `expected_pick`, `expected_exclude`, `spawn_reference`. The generator checks only the text anchors
+//! of `isVillageRewardUnitMilitary` and `lookupUnitDef`. A pin change in the other rules is caught only
+//! where the vectors disagree with these copies, so update the copies together with the pin.
 
 #[path = "../src/data/units_combat.rs"]
 mod units_combat;
@@ -43,6 +51,9 @@ fn arr<'a>(v: &'a Value, key: &str) -> &'a Vec<Value> {
         .unwrap_or_else(|| panic!("missing array field `{key}`"))
 }
 
+/// Hand-written copy of the pinned rule `pickVillageReward` (`gra/src/game/villageRewards.ts:79-88`),
+/// not generated from the pin. The category id `"jednostka"` is the web identifier of the unit reward
+/// (a pinned value, not UI text).
 /// Pinned rule of `pickVillageReward`: thresholds [0, goldWeight) | [goldWeight, +techWeight) | rest.
 /// With `excludeUnit` the pool is gold/tech in proportion of the weights (50:30 -> 0.625 / 0.375).
 fn expected_pick(roll: f64, exclude_unit: bool, wg: f64, wt: f64) -> &'static str {
@@ -60,6 +71,7 @@ fn expected_pick(roll: f64, exclude_unit: bool, wg: f64, wt: f64) -> &'static st
     }
 }
 
+/// Hand-written copy of the pinned predicate `shouldExcludeUnitReward`, not generated from the pin.
 /// Pinned predicate `shouldExcludeUnitReward` (`gra/src/game/villageRewards.ts:113-123`).
 fn expected_exclude(
     has_spawn: bool,
@@ -235,29 +247,111 @@ fn exclude_truth_table_matches_pinned_rule() {
     );
 }
 
+/// Hex distance in axial coordinates (the web `hexNeighborCoords` grid).
+fn hex_dist(dq: i64, dr: i64) -> i64 {
+    dq.abs().max(dr.abs()).max((dq + dr).abs())
+}
+
+/// Hand-written copy of the pinned rule `findVillageRewardSpawnHex`
+/// (`gra/src/game/villageRewards.ts:181-228`), not generated from the pin.
+/// Candidates are hexes at distance 1..=radius from the hut. A hex is rejected when it is impassable,
+/// occupied by a unit outside the garrison (any owner), or when the owner already has `stackLimit`
+/// units there (garrison units included). Order: distance, explored first, then q, then r.
+/// Passability does not change the distance, so enumerating by distance matches the pinned ring walk.
+fn spawn_reference(input: &Value, radius: i64) -> Option<(i64, i64)> {
+    let hut_q = input["hutQ"].as_i64().expect("hutQ");
+    let hut_r = input["hutR"].as_i64().expect("hutR");
+    let owner = input["ownerId"].as_i64().expect("ownerId");
+    let limit = input["stackLimit"].as_i64();
+    let key = |q: i64, r: i64| format!("{q},{r}");
+    let impassable: std::collections::BTreeSet<String> = arr(input, "impassable")
+        .iter()
+        .map(|h| key(h[0].as_i64().expect("q"), h[1].as_i64().expect("r")))
+        .collect();
+    let explored: std::collections::BTreeSet<String> = arr(input, "exploredHexes")
+        .iter()
+        .map(|h| h.as_str().expect("explored key").to_owned())
+        .collect();
+    let units = arr(input, "units");
+
+    let mut candidates: Vec<(i64, bool, i64, i64)> = Vec::new();
+    for dq in -radius..=radius {
+        for dr in -radius..=radius {
+            let dist = hex_dist(dq, dr);
+            if dist < 1 || dist > radius {
+                continue;
+            }
+            let (q, r) = (hut_q + dq, hut_r + dr);
+            if impassable.contains(&key(q, r)) {
+                continue;
+            }
+            let here: Vec<&Value> = units
+                .iter()
+                .filter(|u| u["q"].as_i64() == Some(q) && u["r"].as_i64() == Some(r))
+                .collect();
+            if here.iter().any(|u| u["inGarnizon"].as_bool() != Some(true)) {
+                continue;
+            }
+            if let Some(limit) = limit {
+                let stacked = here
+                    .iter()
+                    .filter(|u| u["ownerId"].as_i64() == Some(owner))
+                    .count() as i64;
+                if stacked >= limit {
+                    continue;
+                }
+            }
+            let is_explored = explored.contains(&key(q, r));
+            candidates.push((dist, !is_explored, q, r));
+        }
+    }
+    candidates.sort();
+    candidates.first().map(|&(_, _, q, r)| (q, r))
+}
+
+/// Pinned results of the six spawn scenarios, worked out by hand from the rule above.
+fn expected_spawn_by_name(name: &str) -> Option<(i64, i64)> {
+    match name {
+        // all six ring-1 hexes free: smallest q, then r -> (2,3)
+        "ring1-tie-break-q-r" => Some((2, 3)),
+        // (4,3) and (2,4) explored: explored wins over the q/r order -> (2,4)
+        "explored-preferred-in-ring" => Some((2, 4)),
+        // every ring-1 hex impassable: ring 2, smallest q then r -> (1,3)
+        "ring1-impassable-goes-to-ring2" => Some((1, 3)),
+        // enemy unit (not garrison) blocks (2,3); own garrison on (2,4) does not block -> (2,4)
+        "occupied-skipped-garnizon-ignored" => Some((2, 4)),
+        // own garrison unit on (2,3) counts against stackLimit 1 -> (2,3) skipped -> (2,4)
+        "stack-limit-counts-garnizon" => Some((2, 4)),
+        // every hex within radius 2 impassable -> no spawn
+        "nothing-free-within-radius" => None,
+        other => panic!("unknown spawn scenario `{other}`"),
+    }
+}
+
 #[test]
-fn spawn_scenarios_are_geometrically_valid() {
+fn spawn_scenarios_follow_pinned_rule() {
     let v = vectors();
     let radius = num(&v["constants"], "spawnMaxRadius") as i64;
-    let (hut_q, hut_r) = (3_i64, 3_i64);
+    assert_eq!(
+        radius, 2,
+        "spawn radius from VILLAGE_REWARD_SPAWN_MAX_RADIUS"
+    );
     let spawn = arr(&v, "spawn");
-    assert_eq!(spawn.len(), 6);
+    assert_eq!(spawn.len(), 6, "six pinned spawn scenarios");
     for s in spawn {
         let name = s["name"].as_str().expect("name");
-        if s["result"].is_null() {
-            assert_eq!(
-                name, "nothing-free-within-radius",
-                "only the blocked case has no spawn"
-            );
-            continue;
-        }
-        let q = s["result"]["q"].as_i64().expect("q");
-        let r = s["result"]["r"].as_i64().expect("r");
-        let (dq, dr) = (q - hut_q, r - hut_r);
-        let dist = dq.abs().max(dr.abs()).max((dq + dr).abs());
-        assert!(
-            (1..=radius).contains(&dist),
-            "{name}: spawn ({q},{r}) must lie 1..={radius} hexes from the hut"
+        let pinned = s["result"]
+            .as_object()
+            .map(|o| (o["q"].as_i64().expect("q"), o["r"].as_i64().expect("r")));
+        let by_rule = spawn_reference(&s["input"], radius);
+        assert_eq!(
+            pinned, by_rule,
+            "{name}: pinned result must follow the pinned rule"
+        );
+        assert_eq!(
+            pinned,
+            expected_spawn_by_name(name),
+            "{name}: hand-worked result"
         );
     }
 }

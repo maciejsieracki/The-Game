@@ -20,16 +20,18 @@ GOAL: Poz. 154: nagrody wiosek port vs web na seedach (wektory z pinu 07d2fbd72)
 | Wykluczenie „jednostka” (na cudzym terenie): pula 62,5% / 37,5% | `villageRewards.ts:66-72, 81-84` | ten sam test (gałąź `excludeUnit`) |
 | Złoto: baza 20–50, mnożnik ery | `villageRewards.ts:37-39, 42, 133-138`; wypłata `main.ts:31816-31822` (`grantGold`) | `gold_tech_and_unit_for_era_follow_pinned_formulas` (eras 0–4, rand 0 / 0.5 / 0.999999) |
 | Postęp nauki 25 × mnożnik ery | `villageRewards.ts:44-48, 141-144`; gałąź `tech` `main.ts:31857-31910` | ten sam test (`tech`, ery 0–4) |
-| Brak aktywnych badań → złoto zamiast postępu | `main.ts:31861-31863` (`brak aktywnych badań, w zamian`) | pokryte pośrednio (wypłata złota); brak osobnego wektora w porcie, bo port nie ma gałęzi |
+| Brak aktywnych badań → złoto zamiast postępu | `main.ts:31861-31863` (`brak aktywnych badań, w zamian`) | NIEPOKRYTE wektorem (warunek w `main.ts`, nie w `villageRewards.ts`; wypłata złota z `gold` nie sprawdza warunku) |
 | Jednostka-nagroda per era: era 1 Zwiadowca, era 2 Włócznik, era 3+ brak (fallback złoto) | `villageRewards.ts:57-60, 147-150`; fallback `main.ts:31916-31917` | `gold_tech_and_unit_for_era_follow_pinned_formulas` (`unitForEra`, także 2.7 → 2 i 0 → 1) oraz `reward_units_match_port_unit_data` |
 | Predykat „jednostka wojskowa” = `Typ !== 'Civilian'` (Zwiadowca Civilian = nie; Włócznik Spearman = tak) | `main.ts:31764-31770`, `lookupUnitDef` `main.ts:33003` | `reward_units_match_port_unit_data` (dane z portowego `units.json`) |
 | Wykluczenie jednostki wojskowej, gdy heks spawnu jest na cudzym terytorium (tabela prawdy 24 wierszy) | `villageRewards.ts:91-123` (`shouldExcludeUnitReward`); wywołanie `main.ts:31846-31851` | `exclude_truth_table_matches_pinned_rule` (dokładnie 2 wiersze wykluczone) |
-| Spawn jednostki: promień 2, bliżej chatki → odkryty → (q,r); zajęte i stack-limit odrzucane; garnizon nie blokuje | `villageRewards.ts:157, 181-228` (`findVillageRewardSpawnHex`, blok zajętości `:202-208`) | `spawn_scenarios_are_geometrically_valid` (6 scenariuszy z pinu, geometria; wynik zapisany jako dane dla D6) |
+| Spawn jednostki: promień 2, bliżej chatki → odkryty → (q,r); zajęte i stack-limit odrzucane; garnizon nie blokuje | `villageRewards.ts:157, 181-228` (`findVillageRewardSpawnHex`, blok zajętości `:202-208`) | `spawn_scenarios_follow_pinned_rule` (6 scenariuszy: wejścia zapisane w `vectors.json`, wynik pinu porównany z `spawn_reference` (reguła) i z wynikiem policzonym ręcznie; port nie ma funkcji spawnu, więc test nie uruchamia kodu portu) |
 | Spawn jednostki, wpis do armii | `main.ts:31927` (`units.push`), komunikat `main.ts:31937` | brak w porcie (patrz K2) |
-| Wejście gracza na ścieżkę marszu | `main.ts:31643` (`if (u.ownerId === humanOwnerId) ... checkVillageRewardsAlongPath(result.movePath)`) | brak w porcie (K2) |
-| Wejście AI / miasta-państwa | `main.ts:42537` (`checkVillageRewardsAlongPath(path, u.ownerId)`); zapis do `ownerTreasury` / `runAiResearchForOwner` w `checkVillageRewardAt` (`main.ts:31816-31845`, gałąź AI `main.ts:31901-31909` przy `tech`), log `console.log` zamiast toastu (`main.ts:31965-31969`) | brak w porcie (K2) |
-| Zwiadowca odkrywający chatkę | `main.ts:43693` (`checkVillageRewardAt(u.q, u.r)`) | brak w porcie (K2) |
-| Wejście po zakończonym ruchu (animacja, cel marszu) | `main.ts:43644`, `main.ts:44148` | brak w porcie (K2) |
+| Wejście gracza na ścieżkę marszu | `main.ts:31643` (`if (u.ownerId === humanOwnerId) ... checkVillageRewardsAlongPath(result.movePath)`) | NIEPOKRYTE wektorem (warunek w `main.ts`); brak w porcie (K2) |
+| Wejście AI / miasta-państwa | `main.ts:42537` (`checkVillageRewardsAlongPath(path, u.ownerId)`); zapis do `ownerTreasury` / `runAiResearchForOwner` w `checkVillageRewardAt` (`main.ts:31816-31845`, gałąź AI `main.ts:31901-31909` przy `tech`), log `console.log` zamiast toastu (`main.ts:31965-31969`) | NIEPOKRYTE wektorem (warunek w `main.ts`); brak w porcie (K2) |
+| Zwiadowca odkrywający chatkę | `main.ts:43693` (`checkVillageRewardAt(u.q, u.r)`) | NIEPOKRYTE wektorem (warunek w `main.ts`); brak w porcie (K2) |
+| Wejście po zakończonym ruchu (animacja, cel marszu) | `main.ts:43644`, `main.ts:44148` | NIEPOKRYTE wektorem (warunek w `main.ts`); brak w porcie (K2) |
+
+**Status K1: CZĘŚCIOWE.** Pokryte testami wektorowymi: wagi, losowanie kategorii, wykluczenie jednostki, złoto, postęp nauki, jednostka per era, predykat wojskowości, tabela wykluczenia, spawn. Niepokryte wektorem (6 wierszy powyżej z oznaczeniem NIEPOKRYTE): fallback złota bez aktywnych badań, wejście gracza, wejście AI, odkrycie przez zwiadowcę, wejście po animacji. Te warunki leżą w `main.ts` (nieuruchamialnym w node) i nie są wyciągnięte do `villageRewards.ts`; generator nie ma dla nich wektora. Port ich nie wykonuje (K2).
 
 Rozstrzygnięcia web, bez pytań do człowieka: każdy warunek powyżej ma kod w pinie. Nie ma wątpliwości „czy jak w webie” do zgłoszenia.
 
@@ -63,6 +65,7 @@ Nic w `gra/`, `src/`, `docs/`, `WERSJE.md` nie zmienione.
 - PO: `cargo test --test suite_g06 village_rewards` — 6 passed, 0 failed (EXIT 0; kompilacja g06 wliczona: real 2m36s, user 2m33s).
 - PO po poprawce języka komentarzy (ten sam zestaw testów): `cargo test --test suite_g06 village_rewards` — 6 passed, EXIT 0; `cargo clippy --test suite_g06 -- -D warnings` — EXIT 0.
 - PO: `cargo test --test suite_guard` — 36 passed, 0 failed (`real_tree_is_fully_registered` ok). Czas: real 0,07s.
+- Wynik na toolchainie zadanego w dispatchu, 1.100.1 (dopisane w obronie r1, zarzut 6): `cargo +1.100.1 clippy --test suite_g06 -- -D warnings` — EXIT 0; `rustfmt +1.100.1 --edition 2021 --check` na pliku testu — EXIT 0 (shim `rustfmt` zgłasza 1.11.0). Wynik 1.97.0 (wyżej) dotyczy poprzedniego stanu kodu.
 - PO (ten sam przebieg co PRZED, z filtrem na nowe testy, ponowna kompilacja z cache): `cargo test --test suite_g08 --test suite_guard --test suite_g06 village_rewards` — EXIT 0, real 1m17s, user 2m00s. Uwaga: filtr sprawia, że g08 nie uruchamia testów (0 passed); pełnego g08 po zmianie nie puszczono, bo zmiana nie dotyka g08.
 - `python3 tests/suites/generate.py --check` — OK (grupy i Cargo.toml zgodne).
 - `cargo clippy --test suite_g06 -- -D warnings` — EXIT 0, bez ostrzeżeń.

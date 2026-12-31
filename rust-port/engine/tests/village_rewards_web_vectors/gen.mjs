@@ -114,44 +114,69 @@ try {
           excludeTable.push({ ...args, exclude: web.shouldExcludeUnitReward(args) });
         }
 
-  // findVillageRewardSpawnHex: scenariusze na siatce (wynik z kodu pinu, bez ręcznej tabeli).
-  const passAll = () => true;
-  const hut = { hutQ: 3, hutR: 3 };
+  // findVillageRewardSpawnHex: scenariusze na siatce. Wejscia sa ZAPISYWANE w JSON (input), zeby test
+  // Rust mogl sprawdzic reguly niezaleznie od wyniku web. Nieprzejezdnosc jest lista heksow
+  // (impassable), a odkrycie lista kluczy "q,r" (exploredHexes), bo funkcje nie da sie zapisac w JSON.
+  const hutQ = 3;
+  const hutR = 3;
+  const ring1 = [[4, 3], [4, 2], [3, 2], [2, 3], [2, 4], [3, 4]].map(([q, r]) => [q, r]);
+  const within2 = [];
+  for (let dq = -2; dq <= 2; dq++)
+    for (let dr = -2; dr <= 2; dr++) {
+      const dist = Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr));
+      if (dist >= 1 && dist <= 2) within2.push([hutQ + dq, hutR + dr]);
+    }
   const spawnCases = [
-    { name: 'ring1-tie-break-q-r', input: { ...hut, ownerId: 0, units: [], cities: [], isPassable: passAll } },
+    { name: 'ring1-tie-break-q-r', input: { ownerId: 0, units: [], impassable: [] } },
+    { name: 'explored-preferred-in-ring', input: { ownerId: 0, units: [], impassable: [], exploredHexes: ['4,3', '2,4'] } },
+    { name: 'ring1-impassable-goes-to-ring2', input: { ownerId: 0, units: [], impassable: ring1 } },
     {
-      name: 'explored-preferred-in-ring',
-      input: { ...hut, ownerId: 0, units: [], cities: [], isPassable: passAll, exploredHexes: new Set(['4,3', '2,4']) },
-    },
-    {
-      name: 'ring1-impassable-goes-to-ring2',
-      input: { ...hut, ownerId: 0, units: [], cities: [], isPassable: (q, r) => !(Math.abs(q - 3) <= 1 && Math.abs(r - 3) <= 1 && !(q === 3 && r === 3)) },
-    },
-    {
+      // wrogi nie-garnizonowy na (2,3) blokuje; wlasny garnizon na (2,4) NIE blokuje
       name: 'occupied-skipped-garnizon-ignored',
       input: {
-        ...hut, ownerId: 0, cities: [], isPassable: passAll,
+        ownerId: 0, impassable: [],
         units: [
           { ownerId: 1, q: 2, r: 3, inGarnizon: false },
-          { ownerId: 0, q: 3, r: 2, inGarnizon: true },
+          { ownerId: 0, q: 2, r: 4, inGarnizon: true },
         ],
       },
     },
     {
-      name: 'stack-limit-own-units-block-hex',
+      // wlasny garnizon na (2,3) nie blokuje zajetoscia, ale stackLimit 1 liczy go i odrzuca heks
+      name: 'stack-limit-counts-garnizon',
       input: {
-        ...hut, ownerId: 0, cities: [], isPassable: passAll, stackLimit: 1,
-        units: [{ ownerId: 0, q: 2, r: 3, inGarnizon: false }],
+        ownerId: 0, impassable: [], stackLimit: 1,
+        units: [{ ownerId: 0, q: 2, r: 3, inGarnizon: true }],
       },
     },
-    {
-      name: 'nothing-free-within-radius',
-      input: { ...hut, ownerId: 0, units: [], cities: [], isPassable: () => false },
-    },
+    { name: 'nothing-free-within-radius', input: { ownerId: 0, units: [], impassable: within2 } },
   ];
   const spawn = spawnCases.map(({ name, input }) => {
-    const res = web.findVillageRewardSpawnHex(input);
-    return { name, result: res ?? null };
+    const impassableSet = new Set(input.impassable.map(([q, r]) => `${q},${r}`));
+    const web_input = {
+      hutQ,
+      hutR,
+      ownerId: input.ownerId,
+      units: input.units,
+      cities: [],
+      isPassable: (q, r) => !impassableSet.has(`${q},${r}`),
+      ...(input.exploredHexes ? { exploredHexes: new Set(input.exploredHexes) } : {}),
+      ...(input.stackLimit !== undefined ? { stackLimit: input.stackLimit } : {}),
+    };
+    const res = web.findVillageRewardSpawnHex(web_input);
+    return {
+      name,
+      input: {
+        hutQ,
+        hutR,
+        ownerId: input.ownerId,
+        units: input.units,
+        impassable: input.impassable,
+        exploredHexes: input.exploredHexes ?? [],
+        ...(input.stackLimit !== undefined ? { stackLimit: input.stackLimit } : {}),
+      },
+      result: res ?? null,
+    };
   });
 
   const out = {
