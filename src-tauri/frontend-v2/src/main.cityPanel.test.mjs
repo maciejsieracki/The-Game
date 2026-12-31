@@ -771,9 +771,10 @@ function panelTexts() {
  * numbers and signs of the panel; `Prod.`, the EN abbreviation of "Production" (`locales/en/ui-city.ftl`, k01a-fundament-prod).
  * Any other text that the EN panel shares with the PL panel is a Polish frontend text that was not moved to a key.
  *
- * The engine names are NOT translated by the frontend: they come from the engine data, and stay Polish in EN until the
- * data is translated (owner decision, D5 round 2). Sources: `Rzym` ← rust-port/engine/data/city-names-pools.json:120
- * (also civs.json:181); `Wojownik` ← rust-port/engine/data/units.json:3; `Zwiadowca` ← units.json:299;
+ * The engine names are NOT translated by the frontend: they come from the engine data and stay Polish in EN for now.
+ * Whether to translate the engine data is an open owner decision (owner decision pending, D5 round 2).
+ * Sources: `Rzym` ← rust-port/engine/data/city-names-pools.json:120 (also civs.json:181);
+ * `Wojownik` ← rust-port/engine/data/units.json:3; `Zwiadowca` ← units.json:299;
  * `stolarnia` ← rust-port/engine/data/buildings.json:3. The list covers the CITY_WITH_UNITS fixture only; the test
  * below asserts that exactly these names are shared, so a new or vanished engine name makes it fail.
  */
