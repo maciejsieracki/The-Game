@@ -9,18 +9,18 @@ import { fileURLToPath } from 'node:url';
 import {
   argumentyBinarki,
   argumentyCargo,
-  budzetGrupy,
+  groupBudget,
   czytajAtrybuty,
   czytajCzas,
-  czytajJob,
-  filtrujGrupe,
+  readJob,
+  filterGroup,
   formatujPodsumowanie,
-  grupaBudowy,
+  buildGroupKey,
   JOB_IGNOROWANE,
   LIMIT_BUDOWY_SEKUND,
   LIMIT_LINII_POMIARU,
   LISTA_PLIK,
-  planGrup,
+  planGroups,
   POLA_WPISU,
   liniePomiaru,
   liniePowodu,
@@ -31,8 +31,9 @@ import {
   porownaj,
   REZERWA_KONFIGURACJI_SEKUND,
   sekcjaTestu,
-  sprawdzBudzety,
-  sprawdzListe,
+  checkMatrix,
+  checkTimeBudgets,
+  checkList,
   startTestu,
   straznik,
   uruchomWszystkie,
@@ -126,23 +127,23 @@ test('czytajAtrybuty: splits leading attributes and keeps the rest of the line',
   assert.deepEqual(czytajAtrybuty('#[allow(a, b)]'), { atrybuty: ['allow(a, b)'], reszta: '' });
 });
 
-test('sprawdzListe: valid entry passes; broken fields are named', () => {
-  assert.deepEqual(sprawdzListe([wpis()]), []);
-  const bledy = sprawdzListe([wpis({ id: '', powod: '', cel: 'bin', limitSekund: 0, gpu: 'tak', feature: 'x' })]);
+test('checkList: valid entry passes; broken fields are named', () => {
+  assert.deepEqual(checkList([wpis()]), []);
+  const bledy = checkList([wpis({ id: '', powod: '', cel: 'bin', limitSekund: 0, gpu: 'tak', feature: 'x' })]);
   assert.ok(bledy.some((p) => p.includes('brak id')));
   assert.ok(bledy.some((p) => p.includes('brak pola powod')));
   assert.ok(bledy.some((p) => p.includes('cel musi byc')));
   assert.ok(bledy.some((p) => p.includes('limitSekund')));
   assert.ok(bledy.some((p) => p.includes('pole gpu')));
   assert.ok(bledy.some((p) => p.includes('feature spoza')));
-  assert.ok(sprawdzListe([]).length > 0);
-  assert.ok(sprawdzListe([wpis(), wpis()]).some((p) => p.includes('duplikat id')));
+  assert.ok(checkList([]).length > 0);
+  assert.ok(checkList([wpis(), wpis()]).some((p) => p.includes('duplikat id')));
 });
 
-test('sprawdzListe: the list has no linia field, so its absence is valid (round-5 R2)', () => {
+test('checkList: the list has no linia field, so its absence is valid (round-5 R2)', () => {
   const bez = { ...wpis() };
   delete bez.linia;
-  assert.deepEqual(sprawdzListe([bez]), []);
+  assert.deepEqual(checkList([bez]), []);
 });
 
 test('porownaj: a new #[ignore] outside the list is red (G7 mutation 1)', () => {
@@ -324,7 +325,7 @@ test('argumenty: build with json output, the test binary with one exact test nam
   const pick = wpis({ crate: 'rust-port/renderer', cel: 'test:pick_terrain_accel', feature: '', profil: 'release' });
   assert.deepEqual(argumentyCargo(pick, { tryb: 'build' }), ['cargo', 'test', '--locked', '--release', '--test', 'pick_terrain_accel', '--no-run', '--message-format=json']);
   assert.deepEqual(argumentyBinarki(lib, '/t/bin'), ['/t/bin', '--ignored', '--exact', 'gpu3d::a::tests::perf_a', '--nocapture', '--test-threads=1']);
-  assert.notEqual(grupaBudowy(lib), grupaBudowy(pick));
+  assert.notEqual(buildGroupKey(lib), buildGroupKey(pick));
 });
 
 test('wybierzTesty: an unknown or missing --tylko id is an error, never an empty run (objection 1)', () => {
@@ -381,7 +382,7 @@ test('the fields named for a new entry are the fields of every real entry', () =
 
 test('the real list matches the sources (guard green on the repository)', () => {
   const lista = JSON.parse(readFileSync(path.join(REPO, LISTA_PLIK), 'utf8')).testy;
-  assert.deepEqual(sprawdzListe(lista), []);
+  assert.deepEqual(checkList(lista), []);
   const wynik = straznik(REPO);
   assert.equal(wynik.kod, 0, wynik.linie.join('\n'));
 });
@@ -421,13 +422,13 @@ test('sekcjaTestu: a measurement printed on the test-name line is in the section
   assert.doesNotMatch(sekcja, /^ok$/m);
 });
 
-test('sprawdzListe: a missing or malformed srodowisko is named (round-3 finding 2)', () => {
+test('checkList: a missing or malformed srodowisko is named (round-3 finding 2)', () => {
   const bez = { ...wpis() };
   delete bez.srodowisko;
-  assert.ok(sprawdzListe([bez]).some((p) => p.includes('pole srodowisko')));
-  assert.ok(sprawdzListe([wpis({ srodowisko: 'CIV_GPU3D_E2E_DIR' })]).some((p) => p.includes('pole srodowisko')));
-  assert.ok(sprawdzListe([wpis({ srodowisko: [''] })]).some((p) => p.includes('pole srodowisko')));
-  assert.deepEqual(sprawdzListe([wpis({ srodowisko: ['REQUIRE_GPU'] })]), []);
+  assert.ok(checkList([bez]).some((p) => p.includes('pole srodowisko')));
+  assert.ok(checkList([wpis({ srodowisko: 'CIV_GPU3D_E2E_DIR' })]).some((p) => p.includes('pole srodowisko')));
+  assert.ok(checkList([wpis({ srodowisko: [''] })]).some((p) => p.includes('pole srodowisko')));
+  assert.deepEqual(checkList([wpis({ srodowisko: ['REQUIRE_GPU'] })]), []);
 });
 
 test('sekcjaTestu: the two libtest proof lines of a green run are in the section (round-3 finding 3)', () => {
@@ -469,55 +470,78 @@ function realLista() {
   return JSON.parse(readFileSync(path.join(REPO, LISTA_PLIK), 'utf8')).testy;
 }
 
-test('planGrup: every entry of the real list is in exactly one build group', () => {
+test('planGroups: every entry of the real list is in exactly one build group', () => {
   const lista = realLista();
-  const grupy = planGrup(lista);
+  const grupy = planGroups(lista);
   assert.equal(new Set(grupy).size, grupy.length, 'group keys are unique');
-  const rozmiary = grupy.map((k) => lista.filter((e) => grupaBudowy(e) === k).length);
+  const rozmiary = grupy.map((k) => lista.filter((e) => buildGroupKey(e) === k).length);
   assert.equal(rozmiary.reduce((a, b) => a + b, 0), lista.length);
   assert.equal(grupy.length, 5);
 });
 
-test('budzetGrupy: the largest group is 9 tests x 900 s plus one 3600 s build', () => {
+test('groupBudget: the largest group is 9 tests x 900 s plus one 3600 s build', () => {
   const lista = realLista();
-  assert.equal(budzetGrupy(lista, 'src-tauri|gpu3d|lib|dev'), 9 * 900 + LIMIT_BUDOWY_SEKUND);
-  assert.equal(budzetGrupy(lista, 'rust-port/renderer|-|test:pick_terrain_accel|release'), 900 + LIMIT_BUDOWY_SEKUND);
+  assert.equal(groupBudget(lista, 'src-tauri|gpu3d|lib|dev'), 9 * 900 + LIMIT_BUDOWY_SEKUND);
+  assert.equal(groupBudget(lista, 'rust-port/renderer|-|test:pick_terrain_accel|release'), 900 + LIMIT_BUDOWY_SEKUND);
 });
 
-test('czytajJob: reads timeout-minutes of the manual job; a missing job or timeout is named', () => {
+test('readJob: reads timeout-minutes of the manual job; a missing job or timeout is named', () => {
   const yml = readFileSync(path.join(REPO, WORKFLOW_PLIK), 'utf8');
-  const job = czytajJob(yml, JOB_IGNOROWANE);
+  const job = readJob(yml, JOB_IGNOROWANE);
   assert.equal(job.limitMinut, 360);
   assert.ok(job.blok.includes('--uruchom --grupa'));
-  assert.ok(czytajJob('jobs:\n  inny:\n    timeout-minutes: 5\n', JOB_IGNOROWANE).blad);
-  assert.ok(czytajJob('jobs:\n  ignorowane:\n    runs-on: x\n', JOB_IGNOROWANE).blad);
+  assert.ok(readJob('jobs:\n  inny:\n    timeout-minutes: 5\n', JOB_IGNOROWANE).blad);
+  assert.ok(readJob('jobs:\n  ignorowane:\n    runs-on: x\n', JOB_IGNOROWANE).blad);
 });
 
-test('sprawdzBudzety: the real workflow fits every group in its timeout', () => {
+test('checkTimeBudgets: the real workflow fits every group in its timeout', () => {
   const yml = readFileSync(path.join(REPO, WORKFLOW_PLIK), 'utf8');
-  assert.deepEqual(sprawdzBudzety(realLista(), yml), []);
+  assert.deepEqual(checkTimeBudgets(realLista(), yml), []);
 });
 
-test('sprawdzBudzety: a timeout too short for the largest group is red and names it (mutation)', () => {
+test('checkTimeBudgets: a timeout too short for the largest group is red and names it (mutation)', () => {
   const yml = readFileSync(path.join(REPO, WORKFLOW_PLIK), 'utf8').replace('    timeout-minutes: 360\n', '    timeout-minutes: 200\n');
-  const problemy = sprawdzBudzety(realLista(), yml);
+  const problemy = checkTimeBudgets(realLista(), yml);
   assert.equal(problemy.length, 1, problemy.join('\n'));
   assert.match(problemy[0], /src-tauri\|gpu3d\|lib\|dev/);
   assert.match(problemy[0], new RegExp(`${9 * 900 + LIMIT_BUDOWY_SEKUND + REZERWA_KONFIGURACJI_SEKUND}`));
 });
 
-test('sprawdzBudzety: a run step that does not select one group is red (mutation)', () => {
+test('checkTimeBudgets: a run step that does not select one group is red (mutation)', () => {
   const yml = readFileSync(path.join(REPO, WORKFLOW_PLIK), 'utf8').replace('--uruchom --grupa "$GRUPA"', '--uruchom');
-  const problemy = sprawdzBudzety(realLista(), yml);
+  const problemy = checkTimeBudgets(realLista(), yml);
   assert.ok(problemy.some((p) => p.includes('--uruchom --grupa')), problemy.join('\n'));
 });
 
-test('filtrujGrupe: a known key selects its entries; an unknown or missing key is an error', () => {
+test('filterGroup: a known key selects its entries; an unknown or missing key is an error', () => {
   const lista = realLista();
-  const wybor = filtrujGrupe(lista, ['--uruchom', '--grupa', 'rust-port/renderer|gpu|test:view_frame_objects|dev']);
+  const wybor = filterGroup(lista, ['--uruchom', '--grupa', 'rust-port/renderer|gpu|test:view_frame_objects|dev']);
   assert.deepEqual(wybor.wybrane.map((e) => e.id), ['T14']);
-  assert.ok(filtrujGrupe(lista, ['--uruchom', '--grupa', 'nie-ma']).blad);
-  assert.ok(filtrujGrupe(lista, ['--uruchom', '--grupa']).blad);
-  assert.ok(filtrujGrupe(lista, ['--uruchom', '--grupa', '--tylko']).blad);
-  assert.equal(filtrujGrupe(lista, ['--uruchom']).wybrane.length, lista.length);
+  assert.ok(filterGroup(lista, ['--uruchom', '--grupa', 'nie-ma']).blad);
+  assert.ok(filterGroup(lista, ['--uruchom', '--grupa']).blad);
+  assert.ok(filterGroup(lista, ['--uruchom', '--grupa', '--tylko']).blad);
+  assert.equal(filterGroup(lista, ['--uruchom']).wybrane.length, lista.length);
+});
+
+test('checkMatrix: the real workflow names each build group exactly once', () => {
+  const yml = readFileSync(path.join(REPO, WORKFLOW_PLIK), 'utf8');
+  assert.deepEqual(checkMatrix(realLista(), yml), []);
+});
+
+test('checkMatrix: a group missing from the matrix is red and named (mutation)', () => {
+  const yml = readFileSync(path.join(REPO, WORKFLOW_PLIK), 'utf8').replace(', "rust-port/renderer|gpu|test:view_frame_objects|dev"', '');
+  const problemy = checkMatrix(realLista(), yml);
+  assert.equal(problemy.length, 1, problemy.join('\n'));
+  assert.match(problemy[0], /group rust-port\/renderer\|gpu\|test:view_frame_objects\|dev/);
+});
+
+test('checkMatrix: a group named twice in the matrix is red (mutation)', () => {
+  const yml = readFileSync(path.join(REPO, WORKFLOW_PLIK), 'utf8').replace('"src-tauri|gpu3d|lib|release"', '"src-tauri|gpu3d|lib|release", "src-tauri|gpu3d|lib|release"');
+  const problemy = checkMatrix(realLista(), yml);
+  assert.ok(problemy.some((p) => /src-tauri\|gpu3d\|lib\|release.*2 times/.test(p) || /named 2 times/.test(p)), problemy.join('\n'));
+});
+
+test('checkMatrix: a matrix that is not a static list is red', () => {
+  const yml = readFileSync(path.join(REPO, WORKFLOW_PLIK), 'utf8').replace(/grupa:\s*\[[^\]]*\]/, 'grupa: ${{ fromJSON(needs.x.outputs.grupy) }}');
+  assert.ok(checkMatrix(realLista(), yml).length === 1);
 });
