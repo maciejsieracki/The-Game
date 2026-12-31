@@ -180,18 +180,18 @@ test('sheep, llama and the city-state suffix are English in English and engine t
   world.show(1, 2);
   world.calls[0].ok(answer(1, 2, {
     cityName: 'Kartagina',
-    cityDisplayLabel: 'Kartagina · miasto-państwo',
-    cityOwnerLabel: 'Kartagina · miasto-państwo',
+    cityDisplayLabel: 'Kartagina · miasto-państwo', // i18n-allow: label sent by the engine
+    cityOwnerLabel: 'Kartagina · miasto-państwo', // i18n-allow: label sent by the engine
     cityPopulation: 2,
     view: { ...answer(1, 2).view, resourceLabels: ['Owce', 'Lama', 'Drewno'] },
   }));
   await flush();
   const text = () => document.querySelector('[data-hex-context]').textContent;
-  for (const word of ['Owce', 'Lama', 'Kartagina · miasto-państwo']) assert.ok(text().includes(word), `pl: ${word}`);
+  for (const word of ['Owce', 'Lama', 'Kartagina · miasto-państwo']) assert.ok(text().includes(word), `pl: ${word}`); // i18n-allow: label sent by the engine
   I.setLanguage('en');
   panel.redraw();
   for (const word of ['Sheep', 'Llama', 'Wood', 'Kartagina · city-state']) assert.ok(text().includes(word), `en: ${word}`);
-  for (const word of ['Owce', 'Lama', 'Drewno', 'miasto-państwo']) assert.ok(!text().includes(word), `en: no ${word}`);
+  for (const word of ['Owce', 'Lama', 'Drewno', 'miasto-państwo']) assert.ok(!text().includes(word), `en: no ${word}`); // i18n-allow: label sent by the engine
   assert.ok(!text().includes('['), 'no missing key');
 });
 

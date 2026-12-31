@@ -235,7 +235,8 @@ test('no army to go to: the selection is cleared and the panel stays, as in the 
 test('the minimap: the borders button closes the panel, the trade routes button leaves it', async () => {
   await newGame();
   const [borders, routes] = $$('.civ-minimap-tools .mini-tool-btn');
-  assert.deepEqual([borders.title, routes.title].map((title) => /granic|państwa/i.test(title)), [true, false], `${borders.title} | ${routes.title}`);
+  const I = await import(pathToFileURL(join(out, 'i18n/index.js')).href);
+  assert.deepEqual([borders.title, routes.title], [I.t('mhd-zasieg-panstwa-klik'), I.t('mhd-pokaz-trasy-handlowe-klik')]);
   await openCard();
   await settle(() => routes.click());
   assert.ok(panel(), 'trade routes');
