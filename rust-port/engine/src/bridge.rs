@@ -11,8 +11,8 @@ pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattl
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
-    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, TurnEventsDto,
-    UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
+    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, TopBarDto,
+    TurnEventsDto, UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -210,6 +210,10 @@ pub enum EngineCommand {
     /// oraz pole `diploList`; bez `StateChanged`. Fotel: `fog_session().active_seat` (jak `GetCityPanel`). Luki w `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetDiploList,
+    /// R-CLAUDE-R3D-D3-PASEK-GORNY-DTO-20261231: top HUD bar values for the active seat (web `buildHudStateRaw`,
+    /// `gra/src/main.ts:22225` @ pin `07d2fbd72`). Answer: `State` (unchanged state) plus `topBar`; no `StateChanged`.
+    /// Fields without engine state are named in `topBar.gaps`, never zeroed. Additive: `CONTRACT_VERSION` stays 1.
+    GetTopBar,
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -997,6 +1001,10 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `turnEvents`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplo_list: Option<DiploListDto>,
+    /// R-CLAUDE-R3D-D3-PASEK-GORNY-DTO-20261231: answer of [`EngineCommand::GetTopBar`] next to `result`
+    /// (`State`); a sibling field like `diploList`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub top_bar: Option<TopBarDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -1258,6 +1266,14 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-R3D-D3-PASEK-GORNY-DTO-20261231: [`EngineCommand::GetTopBar`]: the unchanged state and the top bar
+    /// values. Adapters without a game session reject it.
+    fn top_bar(&mut self) -> Result<(EngineState, TopBarDto), BridgeError> {
+        Err(BridgeError::engine_rejected(
+            "get_top_bar: this adapter does not provide a game session",
+        ))
+    }
+
     /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: [`EngineCommand::GetUnitCard`]: the unchanged state and the
     /// unit card. Adapters without a game session reject it.
     fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
@@ -1438,6 +1454,20 @@ fn diplo_list_for_state(
         .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e}")))?;
     civ_view_model::validate_diplo_list(&dto)
         .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e:?}")))?;
+    Ok(dto)
+}
+
+/// R-CLAUDE-R3D-D3-PASEK-GORNY-DTO-20261231: answer of [`EngineCommand::GetTopBar`] for the ACTIVE seat (web
+/// `buildHudStateRaw`, `main.ts:22225`). The values come from `civ_engine::domain::top_bar_view::top_bar_dto`; the answer is
+/// checked by `validate_top_bar` before it leaves.
+fn top_bar_for_state(
+    state: &EngineState,
+    viewer: civ_engine::domain::PlayerId,
+) -> Result<TopBarDto, BridgeError> {
+    let dto = civ_engine::domain::top_bar_view::top_bar_dto(state, viewer)
+        .map_err(|e| BridgeError::internal(format!("get_top_bar: {e}")))?;
+    civ_view_model::validate_top_bar(&dto)
+        .map_err(|e| BridgeError::internal(format!("get_top_bar: {e:?}")))?;
     Ok(dto)
 }
 
@@ -1754,6 +1784,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    top_bar: None,
                 },
                 events: Vec::new(),
             });
@@ -1782,6 +1813,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    top_bar: None,
                 },
                 events: Vec::new(),
             });
@@ -1810,6 +1842,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    top_bar: None,
                 },
                 events: Vec::new(),
             });
@@ -1833,6 +1866,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    top_bar: None,
                 },
                 events: Vec::new(),
             });
@@ -1856,6 +1890,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    top_bar: None,
                 },
                 events: Vec::new(),
             });
@@ -1879,6 +1914,7 @@ where
                     city_panel: Some(city_panel),
                     turn_events: None,
                     diplo_list: None,
+                    top_bar: None,
                 },
                 events: Vec::new(),
             });
@@ -1902,6 +1938,7 @@ where
                     city_panel: None,
                     turn_events: Some(turn_events),
                     diplo_list: None,
+                    top_bar: None,
                 },
                 events: Vec::new(),
             });
@@ -1925,6 +1962,31 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: Some(diplo_list),
+                    top_bar: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if matches!(command, EngineCommand::GetTopBar) {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, top_bar) = self.adapter.top_bar()?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    human_research: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
+                    top_bar: Some(top_bar),
                 },
                 events: Vec::new(),
             });
@@ -1948,6 +2010,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    top_bar: None,
                 },
                 events: Vec::new(),
             });
@@ -1971,6 +2034,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    top_bar: None,
                 },
                 events: Vec::new(),
             });
@@ -2099,6 +2163,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    top_bar: None,
                 },
                 events: Vec::new(),
             });
@@ -2122,6 +2187,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    top_bar: None,
                 },
                 events: Vec::new(),
             });
@@ -2156,6 +2222,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    top_bar: None,
                 },
                 events,
             });
@@ -2193,6 +2260,7 @@ where
             city_panel: None,
             turn_events: None,
             diplo_list: None,
+            top_bar: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -2410,6 +2478,9 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetDiploList => {
                 self.diplo_list()?;
             }
+            EngineCommand::GetTopBar => {
+                self.top_bar()?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -2480,6 +2551,12 @@ impl EnginePort for CivEngineAdapter {
     fn diplo_list(&mut self) -> Result<(EngineState, DiploListDto), BridgeError> {
         let viewer = self.game.fog_session().active_seat;
         let dto = diplo_list_for_state(self.game.state(), viewer)?;
+        Ok((self.game.state().clone(), dto))
+    }
+
+    fn top_bar(&mut self) -> Result<(EngineState, TopBarDto), BridgeError> {
+        let viewer = self.game.fog_session().active_seat;
+        let dto = top_bar_for_state(self.game.state(), viewer)?;
         Ok((self.game.state().clone(), dto))
     }
 
@@ -2797,6 +2874,9 @@ impl EnginePort for MockEngineAdapter {
             }
             EngineCommand::GetDiploList => {
                 return self.diplo_list().map(|(state, _)| state);
+            }
+            EngineCommand::GetTopBar => {
+                return self.top_bar().map(|(state, _)| state);
             }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
@@ -4019,6 +4099,64 @@ mod city_panel_bridge_tests {
         let command: EngineCommand =
             serde_json::from_str(r#"{"kind":"get_diplo_list"}"#).expect("wire");
         assert_eq!(command, EngineCommand::GetDiploList);
+    }
+
+    /// R-CLAUDE-R3D-D3-PASEK-GORNY-DTO-20261231: `GetTopBar` is read-only: no event, the state is unchanged, the answer
+    /// carries `tura`, the human treasury of the active seat and the named gaps; sibling answers stay absent.
+    #[test]
+    fn handle_answers_the_top_bar_read_only() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(
+            adapter.state().clone(),
+        )));
+        let before = bridge.adapter().state().clone();
+
+        let dispatch = bridge
+            .handle(BridgeRequest::new("tb-1", EngineCommand::GetTopBar))
+            .expect("top bar is answered");
+        let bar = dispatch.response.top_bar.expect("topBar answer");
+        assert_eq!(bar.tura, before.turn, "tura = state turn");
+        assert_eq!(bar.osiedla_max, 99, "web constant osiedlaMax");
+        assert_eq!(
+            bar.zloto,
+            Some(before.economy.treasury.floor() as i64),
+            "fixture active seat is the human seat: treasury is floored"
+        );
+        assert!(
+            !bar.gaps
+                .iter()
+                .any(|g| g == civ_view_model::GAP_ZLOTO_FOTEL_OBCY),
+            "human seat has its treasury: no foreign-seat gap"
+        );
+        assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
+        assert!(dispatch.response.diplo_list.is_none());
+        assert!(dispatch.response.turn_events.is_none());
+        assert_eq!(bridge.adapter().state(), &before, "state unchanged");
+    }
+
+    /// Web `zloto` belongs to the active seat only: a seat without the human treasury gets no `zloto` and the gap is
+    /// named (never zero), and the answer still validates.
+    #[test]
+    fn top_bar_of_a_foreign_seat_has_no_treasury() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let dto = civ_engine::domain::top_bar_view::top_bar_dto(
+            adapter.state(),
+            civ_engine::domain::PlayerId::new(2),
+        )
+        .expect("top bar for seat 2");
+        assert_eq!(dto.zloto, None);
+        assert_eq!(
+            dto.gaps.last().map(String::as_str),
+            Some(civ_view_model::GAP_ZLOTO_FOTEL_OBCY)
+        );
+        assert!(civ_view_model::validate_top_bar(&dto).is_ok());
+    }
+
+    #[test]
+    fn get_top_bar_wire_shape() {
+        let command: EngineCommand =
+            serde_json::from_str(r#"{"kind":"get_top_bar"}"#).expect("wire");
+        assert_eq!(command, EngineCommand::GetTopBar);
     }
 
     /// Seat 2 is the active seat: the war log is one list for the game (web `warEventLog` is not filtered by owner in

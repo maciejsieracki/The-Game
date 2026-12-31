@@ -118,6 +118,11 @@ export type EngineCommand =
    * Luki w `gaps`, nie zera.
    */
   | { kind: 'get_diplo_list' }
+  /**
+   * `GetTopBar` (R-CLAUDE-R3D-D3-PASEK-GORNY-DTO-20261231): top HUD bar values for the active seat (web
+   * `buildHudStateRaw`, `main.ts:22225`). No parameters. Answer: `State` (unchanged state) plus `topBar`. Gaps in `gaps`.
+   */
+  | { kind: 'get_top_bar' }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -421,6 +426,11 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_diplo_list`.
    */
   diploList?: DiploListBridgeDto;
+  /**
+   * R-CLAUDE-R3D-D3-PASEK-GORNY-DTO-20261231: Rust `BridgeResponse.top_bar: Option<TopBarDto>` (camelCase) → `?:`.
+   * Present only on the `get_top_bar` answer.
+   */
+  topBar?: TopBarBridgeDto;
 }
 
 // ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────
@@ -525,6 +535,28 @@ export interface DiploListBridgeDto {
  */
 export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' }> {
   return { kind: 'get_diplo_list' };
+}
+
+// ─── GetTopBar answer (view-model/src/top_bar.rs) ─────────────────────────────
+
+/**
+ * `TopBarDto` from the bridge (camelCase, `deny_unknown_fields`). `zloto` is OMITTED when `gaps` contains
+ * `zlotoFotelObcy`; every other state field without an engine value is named in `gaps`, not in the DTO.
+ */
+export interface TopBarBridgeDto {
+  tura: number;
+  zloto?: number;
+  ludnosc: number;
+  osiedla: number;
+  osiedlaMax: number;
+  gaps: string[];
+}
+
+/**
+ * `GetTopBar` (R-CLAUDE-R3D-D3-PASEK-GORNY-DTO-20261231). No parameters: the values belong to the active seat.
+ */
+export function getTopBar(): Extract<EngineCommand, { kind: 'get_top_bar' }> {
+  return { kind: 'get_top_bar' };
 }
 
 /**

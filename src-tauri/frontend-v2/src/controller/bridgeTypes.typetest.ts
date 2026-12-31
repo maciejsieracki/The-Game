@@ -39,6 +39,7 @@ import type {
   TurnEventBridgeDto,
   TurnEventsBridgeDto,
   DiploListBridgeDto,
+  TopBarBridgeDto,
   DiploListEntryBridgeDto,
   HexResourceProductionDto,
   HexYieldDeltaDto,
@@ -113,9 +114,10 @@ const RUST_COMMAND_KINDS = [
   'get_turn_events',
   'get_diplo_list',
   'disband_unit',
+  'get_top_bar',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentySevenKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 27>>;
+export type _TwentyEightKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 28>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -162,6 +164,8 @@ export const COMMAND_FIXTURES = {
   get_turn_events: [{ kind: 'get_turn_events' }],
   // bridge.rs `handle_answers_the_diplo_list_read_only` (moduł `city_panel_bridge_tests`): `{"kind":"get_diplo_list"}`
   get_diplo_list: [{ kind: 'get_diplo_list' }],
+  // bridge.rs `handle_answers_the_top_bar_read_only` (module `city_panel_bridge_tests`): `{"kind":"get_top_bar"}`
+  get_top_bar: [{ kind: 'get_top_bar' }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -476,6 +480,7 @@ export type _CmdUnitCard = Expect<Equal<Cmd<'get_unit_card'>, { kind: 'get_unit_
 export type _CmdCityPanel = Expect<Equal<Cmd<'get_city_panel'>, { kind: 'get_city_panel'; city_id: number }>>;
 export type _CmdTurnEvents = Expect<Equal<Cmd<'get_turn_events'>, { kind: 'get_turn_events' }>>;
 export type _CmdDiploList = Expect<Equal<Cmd<'get_diplo_list'>, { kind: 'get_diplo_list' }>>;
+export type _CmdTopBar = Expect<Equal<Cmd<'get_top_bar'>, { kind: 'get_top_bar' }>>;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
 export type _CmdDeclareWar = Expect<Equal<Cmd<'declare_war'>, { kind: 'declare_war'; declarer: number; target: number }>>;
@@ -619,6 +624,7 @@ export type _EngineResponse = Expect<
       cityPanel?: CityPanelBridgeDto;
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
+      topBar?: TopBarBridgeDto;
     }
   >
 >;
@@ -639,6 +645,7 @@ export type _NarrowResponse = Expect<
       cityPanel?: CityPanelBridgeDto;
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
+      topBar?: TopBarBridgeDto;
     }
   >
 >;

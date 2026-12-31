@@ -38,6 +38,7 @@ pub mod owners;
 pub mod root;
 pub mod territory_ranges_view;
 pub mod tile_yield;
+pub mod top_bar;
 pub mod turn_events;
 pub mod unit_card;
 pub mod units;
@@ -80,6 +81,10 @@ pub use territory_ranges_view::{
 pub use tile_yield::{
     HexResourceProductionDto, HexYieldDeltaDto, HexYieldDto, HexYieldPartDto, HexYieldPartKind,
     HexYieldValuesDto,
+};
+pub use top_bar::{
+    validate_top_bar, TopBarDto, TopBarInvalid, GAP_EPOKA, GAP_ZLOTO_FOTEL_OBCY,
+    KNOWN_TOP_BAR_GAPS, OSIEDLA_MAX_WEB,
 };
 pub use turn_events::{
     validate_turn_events, TurnEventDto, TurnEventsDto, TurnEventsInvalid, GAP_ADMINISTRATOR_MIASTA,
