@@ -6,7 +6,8 @@
 // * `buildingUpkeep`, `buildingResourceUpkeep`, `readBuildingResourceUpkeepRatio` z `gra/src/game/economy-upkeep.ts`;
 // * `buildingHappinessAtLevel`, `buildingGivesHappiness` z `gra/src/game/economy.ts`;
 // * `mnoznikRoleForBuildingId`, `cumulativeMnoznikForBuildingId` z `gra/src/game/unit-building-bonuses.ts`;
-// * `buildingStructuralDefenseBonusLine` z `gra/src/game/building-upgrades.ts`.
+// * `buildingStructuralDefenseBonusLine` z `gra/src/game/building-upgrades.ts`;
+// * `civMatrixBonusyForCivKey` z `gra/src/game/civ-bonuses.ts` (civBonusy karty, `civBonusyForOwnerId` w main.ts).
 // Calls are 1:1 with `gra/src/ui/entityCards/buildingAdapter.ts` at the pin (same arguments, same order).
 // Modules `game/**`, `data/**`, `types/**` are loaded from the web code; the rest (UI, main) are stubs.
 //
@@ -86,6 +87,7 @@ const production = loadRel('gra/src/game/production.ts');
 const stockCostMod = loadRel('gra/src/game/building-stock-cost.ts');
 const upkeepMod = loadRel('gra/src/game/economy-upkeep.ts');
 const economyMod = loadRel('gra/src/game/economy.ts');
+const civBonusMod = loadRel('gra/src/game/civ-bonuses.ts');
 const bonusMod = loadRel('gra/src/game/unit-building-bonuses.ts');
 const upgradesMod = loadRel('gra/src/game/building-upgrades.ts');
 
@@ -103,9 +105,13 @@ const BUILDING_IDS = [
 ];
 const PACES = ['niski', 'normalny', 'wysoki'];
 const DIFFICULTIES = ['easy', 'normal', 'hard'];
+// Civilization keys for the card's civBonusy (web `civBonusyForOwnerId` = matrix bonuses + F-04 cost markers).
+// 'rzymianie' has a building-cost premium (prod_koszt_budynku_proc 0.2); 'zulusi' has bonuses that do not touch the
+// building cost (unit cost and recruitment only); 'grecy' has no matrix premium. null = no civ (neutral, `[]`).
+const CIV_KEYS = ['rzymianie', 'zulusi', 'grecy'];
 
 // Reproduces the expressions of the `buildingAdapter.ts` adapter (pin) for one card.
-function cardValues(id, displayLevel, hasCity, buildCostPace, difficulty, ownerId) {
+function cardValues(id, displayLevel, hasCity, buildCostPace, difficulty, ownerId, civKey) {
   const building = byId.get(id);
   if (!building) throw new Error(`unknown building ${id}`);
   const yieldKeys = ['praca', 'pieniadz', 'zywnosc', 'nauka', 'kultura', 'zadowolenie', 'obrona'];
@@ -132,9 +138,13 @@ function cardValues(id, displayLevel, hasCity, buildCostPace, difficulty, ownerI
   const mnoznikRole = bonusMod.mnoznikRoleForBuildingId(id) ?? null;
   const cumulativeMnoznik = bonusMod.cumulativeMnoznikForBuildingId(id, ALL_BUILDINGS);
   const structuralDefenseLine = upgradesMod.buildingStructuralDefenseBonusLine(id) ?? null;
-  // Adapter: `itemCost('budynek', id, { buildings: ALL_BUILDINGS, units: [] }, 1)`, then `buildingWorkCost(...)` without civBonusy.
+  // Adapter: `itemCost('budynek', id, { buildings: ALL_BUILDINGS, units: [] }, 1)`, then
+  // `buildingWorkCost(baseWork, civBonusy, pace, owner, difficulty)`; civBonusy = web `civBonusyForOwnerId(ownerId)`.
   const baseWork = production.itemCost('budynek', id, { buildings: ALL_BUILDINGS, units: [] }, 1);
-  const workCost = production.buildingWorkCost(baseWork, undefined, buildCostPace, ownerId, difficulty);
+  const civBonusy = civKey
+    ? [...civBonusMod.civMatrixBonusyForCivKey(civKey), ...production.civProductionCostBonusyForCivKey(civKey)]
+    : [];
+  const workCost = production.buildingWorkCost(baseWork, civBonusy, buildCostPace, ownerId, difficulty);
   const stockCost = stockCostMod.buildingStockCost(building);
   const upkeepLevel = hasCity ? displayLevel : 1;
   const upkeepGold = upkeepMod.buildingUpkeep(building, upkeepLevel);
@@ -176,8 +186,25 @@ for (const id of BUILDING_IDS) {
         buildCostPace: pace,
         difficulty,
         ownerId,
-        expect: cardValues(id, level, hasCity, pace, difficulty, ownerId),
+        civKey: null,
+        expect: cardValues(id, level, hasCity, pace, difficulty, ownerId, null),
       });
+    }
+    // Civ variants (owner 0 with a city, owner 0 without a city): the card's civBonusy from the owner's civilization.
+    const civCombos = [[true, 0, 'niski', 'normal'], [true, 0, 'wysoki', 'hard'], [false, 0, 'niski', 'normal']];
+    for (const civKey of CIV_KEYS) {
+      for (const [hasCity, ownerId, pace, difficulty] of civCombos) {
+        cases.push({
+          id,
+          displayLevel: level,
+          hasCity,
+          buildCostPace: pace,
+          difficulty,
+          ownerId,
+          civKey,
+          expect: cardValues(id, level, hasCity, pace, difficulty, ownerId, civKey),
+        });
+      }
     }
   }
 }

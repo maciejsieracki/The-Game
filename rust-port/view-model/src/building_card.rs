@@ -15,13 +15,6 @@ use serde::de::{MapAccess, Visitor};
 use serde::ser::SerializeMap;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-/// Gap: civilization bonuses (web `BuildingCardCityState.civBonusy`, passed to `buildingWorkCost`) are not part of
-/// the query. The work cost is computed without them, as the building catalog does (`era_building_catalog`). Listed in `gaps`.
-pub const GAP_CIV_BONUSY: &str = "civBonusy";
-
-/// Gap names of this answer, in report-table order.
-pub const KNOWN_BUILDING_CARD_GAPS: [&str; 1] = [GAP_CIV_BONUSY];
-
 /// Map `key -> number` that keeps its insertion order (serialized as a JSON object).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct OrderedNumberMap(pub Vec<(String, f64)>);
@@ -109,7 +102,7 @@ pub struct BuildingCardRulesDto {
     pub upkeep_resources: OrderedNumberMap,
     /// `stockResourceLabel(k)` for the keys of `stockCost` ∪ `upkeepResources`.
     pub resource_labels: OrderedStringMap,
-    /// Gap names (`GAP_*`). Empty = every field computed.
+    /// Gap names. Empty = every field computed (the engine currently names no gap).
     pub gaps: Vec<String>,
 }
 
@@ -136,7 +129,7 @@ fn finite(field: &str, value: f64) -> Result<(), BuildingCardInvalid> {
     }
 }
 
-/// Checks the shape of the answer before it is sent: finite numbers, non-empty keys, known roles and gaps.
+/// Checks the shape of the answer before it is sent: finite numbers, non-empty keys, known roles and no gaps.
 ///
 /// # Errors
 ///
@@ -185,10 +178,11 @@ pub fn validate_building_card_rules(dto: &BuildingCardRulesDto) -> Result<(), Bu
             return Err(BuildingCardInvalid("resourceLabels: empty key".into()));
         }
     }
-    for gap in &dto.gaps {
-        if !KNOWN_BUILDING_CARD_GAPS.contains(&gap.as_str()) {
-            return Err(BuildingCardInvalid(format!("gaps: unknown gap {gap}")));
-        }
+    // Every field of the web card is carried by the engine (civBonusy included), so no gap is known.
+    if let Some(gap) = dto.gaps.first() {
+        return Err(BuildingCardInvalid(format!(
+            "gaps: no gap is known, got {gap}"
+        )));
     }
     Ok(())
 }

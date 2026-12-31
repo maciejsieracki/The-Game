@@ -32,7 +32,7 @@ const cityState = { hasCity: true, displayLevel: 1, buildCostPace: 'niski', diff
 const ENGINE_RULES = {
   zadowolenieAtDisplayLevel: 1,
   zadowolenieScale: [1, 2],
-  gaps: ['civBonusy'],
+  gaps: [],
   yieldAtDisplayLevel: { praca: 4 },
   yieldScale: {},
   mnoznikRole: null,

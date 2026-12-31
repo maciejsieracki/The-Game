@@ -148,6 +148,7 @@ fn building_card_rules_match_pinned_web_vectors() {
         };
         let dto = building_card_rules(
             query,
+            case["civKey"].as_str(),
             case["difficulty"].as_str().unwrap(),
             case["buildCostPace"].as_str().unwrap(),
         )
@@ -168,6 +169,7 @@ fn stock_and_upkeep_keep_the_web_key_order() {
             has_city: true,
             owner_id: 0,
         },
+        None,
         "normal",
         "niski",
     )
@@ -186,7 +188,7 @@ fn stock_and_upkeep_keep_the_web_key_order() {
 }
 
 #[test]
-fn answer_names_the_gap_and_round_trips_through_json() {
+fn answer_has_no_gap_and_round_trips_through_json() {
     let dto = building_card_rules(
         BuildingCardQuery {
             building_id: "koszary",
@@ -194,11 +196,15 @@ fn answer_names_the_gap_and_round_trips_through_json() {
             has_city: true,
             owner_id: 0,
         },
+        None,
         "hard",
         "wysoki",
     )
     .unwrap();
-    assert_eq!(dto.gaps, vec!["civBonusy".to_owned()]);
+    assert!(
+        dto.gaps.is_empty(),
+        "every web card field is carried by the engine"
+    );
     let json = serde_json::to_string(&dto).unwrap();
     let back: BuildingCardRulesDto = serde_json::from_str(&json).unwrap();
     assert_eq!(back, dto);
@@ -213,6 +219,7 @@ fn unknown_building_and_unknown_setting_are_rejected() {
             has_city: false,
             owner_id: 0,
         },
+        None,
         "normal",
         "niski",
     );
@@ -229,6 +236,7 @@ fn unknown_building_and_unknown_setting_are_rejected() {
             has_city: true,
             owner_id: 0,
         },
+        None,
         "impossible",
         "niski",
     );
@@ -236,4 +244,26 @@ fn unknown_building_and_unknown_setting_are_rejected() {
         bad_difficulty,
         Err(BuildingCardError::UnknownSetting(_))
     ));
+}
+
+#[test]
+fn civ_building_cost_premium_changes_the_work_cost_only_for_its_civ() {
+    // Web: `civBonusyForOwnerId` -> `buildingWorkCost` reads `prod_koszt_budynku_proc`. 'rzymianie' has 0.2 (koszary
+    // 50 -> 40); 'zulusi' has no building-cost parameter (unit cost and recruitment only), so it stays at the neutral 50.
+    // Removing the premium from the civ bonus list makes this test fail.
+    let query = BuildingCardQuery {
+        building_id: "koszary",
+        display_level: 1,
+        has_city: true,
+        owner_id: 0,
+    };
+    let neutral = building_card_rules(query, None, "normal", "niski").unwrap();
+    let rome = building_card_rules(query, Some("rzymianie"), "normal", "niski").unwrap();
+    let zulu = building_card_rules(query, Some("zulusi"), "normal", "niski").unwrap();
+    assert_eq!(neutral.work_cost, 50.0);
+    assert_eq!(rome.work_cost, 40.0);
+    assert_eq!(zulu.work_cost, neutral.work_cost);
+    let unknown =
+        building_card_rules(query, Some("nie_ma_takiej_cywilizacji"), "normal", "niski").unwrap();
+    assert_eq!(unknown.work_cost, neutral.work_cost);
 }

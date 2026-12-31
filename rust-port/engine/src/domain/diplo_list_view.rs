@@ -225,7 +225,7 @@ pub fn normalize_kolor_hex(raw: &str) -> Option<String> {
 }
 
 /// Id cywilizacji właściciela (web `civTypeForOwner`): wpis planu startu (`aiOwnerCivMap`), inaczej rekord gracza.
-fn civ_key_of(state: &PlayableState, owner: PlayerId) -> Option<String> {
+pub(crate) fn civ_key_of(state: &PlayableState, owner: PlayerId) -> Option<String> {
     let registered = state
         .start_plan
         .as_ref()

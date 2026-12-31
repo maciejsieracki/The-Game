@@ -12,13 +12,14 @@
 //!
 //! Static data (`buildings.json`, `miasto-params.json`, `econ-params.json`) is embedded (`include_str!`) and parsed
 //! once. Inputs besides the catalog: display level, owner, pace and difficulty (from the session state).
-//! A field the engine does not carry is listed in `gaps` (see [`civ_view_model::GAP_CIV_BONUSY`]).
+//! Every field of the web card is carried by the engine; `gaps` is empty (the civ bonuses come from the owner's civilization,
+//! see [`building_card_rules_for_state`]).
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use civ_view_model::{
-    BuildingCardRulesDto, OrderedNumberListMap, OrderedNumberMap, OrderedStringMap, GAP_CIV_BONUSY,
+    BuildingCardRulesDto, OrderedNumberListMap, OrderedNumberMap, OrderedStringMap,
 };
 use serde_json::Value;
 
@@ -27,11 +28,15 @@ use crate::data::economy_society::{parse_miasto_params, MiastoParams};
 use crate::domain::building_costs::p6_7b::{
     building_stock_cost, stock_resource_label, BuildingStockSource, PaceInput,
 };
-use crate::domain::building_costs::repin_b2::building_work_cost_web;
+use crate::domain::building_costs::repin_b2::{
+    building_work_cost_web, civ_production_cost_markers, CostMarker,
+};
+use crate::domain::civ_matrix::load_civ_matrix;
 use crate::domain::combat::unit_building_bonuses::{
     cumulative_mnoznik_for_building_id, mnoznik_role_for_building_id, MnoznikBuildingLookup,
     MnoznikRole,
 };
+use crate::domain::diplo_list_view::civ_key_of;
 use crate::domain::economy_yield::building_happiness_at_level;
 use crate::domain::playable::{replace_difficulty_of, PlayableState};
 use crate::domain::production_units::{
@@ -44,6 +49,7 @@ use crate::domain::turn_economy::economy_upkeep_p2::{
 };
 use crate::domain::turn_economy_upkeep::raw_econ_for_upkeep;
 use crate::domain::types::Difficulty;
+use crate::domain::PlayerId;
 
 /// Yield keys in `BuildingDef.baza` order (web `YIELD_BRAND`, without `mnoznik`).
 const YIELD_KEYS: [&str; 7] = [
@@ -257,8 +263,12 @@ pub fn building_card_rules_for_state(
     state: &PlayableState,
     query: BuildingCardQuery<'_>,
 ) -> Result<BuildingCardRulesDto, BuildingCardError> {
+    // Web `civBonusyForOwnerId(ownerId)` (main.ts:9842): the civ key of the card's owner (`civKeyForOwnerId`).
+    let owner = u64::try_from(query.owner_id).ok().map(PlayerId::new);
+    let civ_key = owner.and_then(|id| civ_key_of(state, id));
     building_card_rules(
         query,
+        civ_key.as_deref(),
         &state.params.difficulty,
         &state.params.advanced.building_cost_pace,
     )
@@ -271,6 +281,7 @@ pub fn building_card_rules_for_state(
 /// Patrz [`building_card_rules_for_state`].
 pub fn building_card_rules(
     query: BuildingCardQuery<'_>,
+    civ_key: Option<&str>,
     difficulty: &str,
     building_cost_pace: &str,
 ) -> Result<BuildingCardRulesDto, BuildingCardError> {
@@ -341,9 +352,11 @@ pub fn building_card_rules(
         &data.production,
         1.0,
     );
+    // web `civBonusy` = `civBonusyForOwnerId(ownerId)`: matrix cost markers of the owner civ (empty without a civ).
+    let civ_markers = civ_cost_markers_for(civ_key);
     let work_cost = building_work_cost_web(
         base_work,
-        &[],
+        &civ_markers,
         Some(PaceInput::Key(building_cost_pace)),
         query.owner_id,
         difficulty_cost,
@@ -402,6 +415,16 @@ pub fn building_card_rules(
         upkeep_gold,
         upkeep_resources: OrderedNumberMap(upkeep_resources),
         resource_labels: OrderedStringMap(resource_labels),
-        gaps: vec![GAP_CIV_BONUSY.to_owned()],
+        gaps: Vec::new(),
     })
+}
+
+/// Marker list of the civ bonuses read by `buildingWorkCost` (web `civProductionCostBonusyForCivKey`, production.ts:657).
+/// The matrix combat entries of `civMatrixBonusyForCivKey` carry no `prod_koszt_*` parameter, so they never win
+/// `civMatrixCostDiscount`; only the cost markers are passed. An empty or unknown key gives no markers (web `[]`).
+fn civ_cost_markers_for(civ_key: Option<&str>) -> Vec<CostMarker<'static>> {
+    match civ_key.filter(|k| !k.is_empty()) {
+        Some(key) => civ_production_cost_markers(&load_civ_matrix().file, key),
+        None => Vec::new(),
+    }
 }
