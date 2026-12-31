@@ -146,8 +146,8 @@ fn player_without_a_web_cluster_takes_the_start_first_and_the_others_follow() {
 
 #[test]
 fn civilisations_that_do_not_fit_are_counted_once_the_first_city_is_founded() {
-    // Item 26, tiny islands, seed 8: 8 civilisations requested with 4 city states, 7 placed.
-    let mut game = PlayableGame::new(island_params("Malenki", 8, 8, 4)).expect("new game"); // i18n-allow: map size label of the wizard
+    // Tiny islands, seed 3: 8 civilisations requested with 4 city states, 7 placed (city state spacing of item 30).
+    let mut game = PlayableGame::new(island_params("Malenki", 3, 8, 4)).expect("new game"); // i18n-allow: map size label of the wizard
     let at = start_plan(&game).player_start_hex;
     assert_valid_start(&game, at);
     assert_eq!(
