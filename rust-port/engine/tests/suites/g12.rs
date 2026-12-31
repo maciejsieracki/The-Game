@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_zapis_migracje_generals_vectors.rs"]
+mod p6_zapis_migracje_generals_vectors;
 #[path = "../p6_zapis_migracje_planned_dedupe.rs"]
 mod p6_zapis_migracje_planned_dedupe;
 #[path = "../p6_zapis_migracje_stack_vectors.rs"]

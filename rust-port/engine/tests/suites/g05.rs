@@ -23,6 +23,8 @@ mod p6_dyplomacja_truce_aggressor;
 mod p6_econ_post_e2e;
 #[path = "../p6_econ_post_unit.rs"]
 mod p6_econ_post_unit;
+#[path = "../p6_ekonomia_session.rs"]
+mod p6_ekonomia_session;
 #[path = "../p6_eliminacja.rs"]
 mod p6_eliminacja;
 #[path = "../p6_empirefood_e2e.rs"]
@@ -107,5 +109,3 @@ mod p6_k5loop_siege_def;
 mod p6_k5loop_tags_rest;
 #[path = "../p6_k5loop_wiring_a.rs"]
 mod p6_k5loop_wiring_a;
-#[path = "../p6_k5loop_wiring_a_pin.rs"]
-mod p6_k5loop_wiring_a_pin;
