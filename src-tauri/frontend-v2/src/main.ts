@@ -213,7 +213,7 @@ async function boot(): Promise<void> {
 
   // Views built from `t()` are re-read in place on a language change; the session and its DOM stay.
   let refreshSessionView: () => void = () => {};
-  // Chip raportu czasów (perfReport.ts) ma napisy ustawiane przy tworzeniu; odświeżamy je tu, bez zmiany pinowanego pliku.
+  // The perf report chip (perfReport.ts) sets its labels at creation; refresh them here without changing the pinned file.
   const refreshPerfReportChip = () => {
     const chip = document.getElementById('civ-perf-chip');
     if (!chip) return;
