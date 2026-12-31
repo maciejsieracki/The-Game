@@ -80,6 +80,8 @@ mod p6_player_order_move_gate;
 mod p6_power_sources;
 #[path = "../p6_r7k7b_zloze_sync.rs"]
 mod p6_r7k7b_zloze_sync;
+#[path = "../p6_repin_counters.rs"]
+mod p6_repin_counters;
 #[path = "../p6_repin_d2_imp.rs"]
 mod p6_repin_d2_imp;
 #[path = "../p6_repin_dystans_formulas.rs"]

@@ -1,7 +1,7 @@
 //! Test R-RUSTPORT-P3-5B-DATA-UNITS-COMBAT-Q1: sześć plików JSON jednostek/walki
 //! parsuje się do struktur `#[derive(Deserialize)]` z `src/data/units_combat.rs`.
 //! Modul ladowany przez `#[path]` (lib.rs swiadomie nietkniety w tym temacie).
-//! Liczby kontrolne (75, 17, 7) liczone sa niezaleznie z surowego `serde_json::Value`,
+//! Control numbers (75, 18, 7) are counted independently from the raw `serde_json::Value`,
 //! a nie przepisywane z dokumentacji.
 
 #[path = "../src/data/units_combat.rs"]
@@ -129,7 +129,7 @@ fn counters_parses_and_spot_checks() {
     let rules = parse_counters().expect("counters.json must parse");
     let raw_len = raw(COUNTERS_JSON).as_array().expect("array").len();
     assert_eq!(rules.len(), raw_len);
-    assert_eq!(rules.len(), 17);
+    assert_eq!(rules.len(), 18);
     let first = &rules[0];
     println!(
         "SPOT counters rules={} [0]={}->{} {} {} {}",
