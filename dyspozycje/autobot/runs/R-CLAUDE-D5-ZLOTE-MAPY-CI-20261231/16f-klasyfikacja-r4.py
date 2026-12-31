@@ -1,4 +1,5 @@
-# K1 r4 (wersja 3): klasyfikacja testów złotych map.
+# K1 r5 (wersja 4): klasyfikacja testów złotych map. Wersja 4 dodaje regułę (2) o literalnym pinie liczbowym
+# w assert_eq!(count(...), N) (N >= 2 cyfry) - łapie gestosc_relief_pustynia_las_zmieniaja_mape_zgodnie_z_kierunkiem_weba.
 # Złota mapa = test, którego domknięcie wywołań (helpery z tego pliku i z modułów #[path])
 # (1) dochodzi do generatora map (generate / generate_map* / generate_session_* / session_generated_*)
 # ORAZ (2) dochodzi do zapisanego oczekiwania: include_str!/include_bytes! (plik web/golden),
@@ -8,6 +9,7 @@ import os, re, sys
 root = sys.argv[1]
 GEN = re.compile(r'\b(generate_map\w*|generate_session_\w+|session_generated_\w+|generate)\s*\(')
 EXP = re.compile(r'golden|include_str!|include_bytes!|read_to_string|fs::read|\.csv"|\.json"|\.txt"|fnv1a|0x[0-9a-fA-F]{8,}|\bhash|\bPIN\b|vector|wektor|\bpin', re.I)
+PIN3 = re.compile(r"assert_eq!\(\s*count\([^;]*,\s*\d{2,}\s*\)")
 FN = re.compile(r'(?m)^\s*(?:pub\s+)?fn\s+(\w+)\s*\(')
 PATH = re.compile(r'#\[path\s*=\s*"([^"]+)"\]\s*\n\s*(?:pub\s+)?mod\s+\w+\s*;')
 def load(fpath, seen):
@@ -45,7 +47,7 @@ for fname in sorted(os.listdir(root)):
                 if m.group(1) in bodies and m.group(1) not in seen:
                     stack.append(m.group(1))
         gen = any(GEN.search(bodies[n]) for n in seen)
-        exp = (any(EXP.search(bodies[n]) for n in seen)
+        exp = (any(EXP.search(bodies[n]) or PIN3.search(bodies[n]) for n in seen)
                or any(re.search(r'\b%s\b' % c, bodies[n]) for n in seen for c in consts)
                or bool(EXP.search(t)))
         cls = 'GOLDEN' if (gen and exp) else ('GEN-bez-oczekiwania' if gen else 'bez-generatora')

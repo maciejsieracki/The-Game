@@ -319,7 +319,7 @@ map_generator.rs	river_markers_are_land_and_reach_water	GOLDEN	1	1
 map_generator.rs	world_types_and_default_seed_match_typescript_contract	GEN-bez-oczekiwania	1	0
 mapgen_gen_opts.rs	default_opts_daja_dokladnie_mapy_sprzed_zmiany	GOLDEN	1	1
 mapgen_gen_opts.rs	gestosc_medium_wszedzie_nie_zmienia_mapy	GEN-bez-oczekiwania	1	0
-mapgen_gen_opts.rs	gestosc_relief_pustynia_las_zmieniaja_mape_zgodnie_z_kierunkiem_weba	GEN-bez-oczekiwania	1	0
+mapgen_gen_opts.rs	gestosc_relief_pustynia_las_zmieniaja_mape_zgodnie_z_kierunkiem_weba	GOLDEN	1	1
 mapgen_gen_opts.rs	seed_zero_z_opcjami_jak_seed_domyslny	GEN-bez-oczekiwania	1	0
 mapgen_gen_opts.rs	udzial_ladu_zmienia_mape_i_jest_ograniczony_jak_web	GEN-bez-oczekiwania	1	0
 mapgen_gen_opts.rs	wektory_progow_weba_dla_trzech_tierow	bez-generatora	0	1
