@@ -223,6 +223,9 @@
 //! `rust.png`). `WEB_COMPARE_SHADOW` = their negative tests
 //! ([`shadow_negative`]).
 //!
+//! - `zoom_*` (`zoom.rs`): both sides of the four zoom-out thresholds
+//!   (R-CLAUDE-R3D-D1-ZOOM-POZIOMY-SCENA-20261230).
+//!
 //! Skip policy as in `gpu_offscreen.rs`: no adapter → PASS with an explicit
 //! `SKIPPED` line on stderr; any other GPU error fails.
 #![cfg(feature = "gpu")]
@@ -233,6 +236,10 @@ mod battle;
 mod catalog;
 #[path = "fixtures/session_map/mod.rs"]
 mod fixture;
+#[path = "fixtures/large_maps/mod.rs"]
+mod large_map_fixture;
+#[path = "gpu_web_compare/large_maps.rs"]
+mod large_maps;
 #[path = "web_compare_marks/mod.rs"]
 mod marks;
 #[path = "gpu_web_compare/models.rs"]
@@ -251,6 +258,8 @@ mod sets;
 mod unit_sets;
 #[path = "gpu_web_compare/walls.rs"]
 mod walls;
+#[path = "gpu_web_compare/zoom.rs"]
+mod zoom;
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -1485,7 +1494,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest", "unit_set_a", "unit_set_b", "unit_set_c", "unit_set_d", "unit_set_e", "revolt", "revolt_far", "wonder_ruins", "wonder_ruins_b", "wonder_ruins_c", "walls_stone_age", "walls_greek", "walls_rome", "battle_units", "battle_units_siege", "battle_units_move", "battle_units_attack", "fog_sight", "stack_moved", "unit_embarked", "city_entered"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest", "zoom_one_near", "zoom_one_far", "zoom_two_near", "zoom_two_far", "zoom_three_near", "zoom_three_far", "zoom_four_near", "zoom_four_far", "lite_medium_at", "lite_medium_above", "lite_large_at", "lite_large_above", "river_fast_below", "river_fast_at", "unit_set_a", "unit_set_b", "unit_set_c", "unit_set_d", "unit_set_e", "revolt", "revolt_far", "wonder_ruins", "wonder_ruins_b", "wonder_ruins_c", "walls_stone_age", "walls_greek", "walls_rome", "battle_units", "battle_units_siege", "battle_units_move", "battle_units_attack", "fog_sight", "stack_moved", "unit_embarked", "city_entered"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -3611,13 +3620,26 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         session_move::run(&ctx, &scene);
         return;
     }
+    let large = large_maps::find(&scene);
+    if scene.starts_with(zoom::PREFIX) {
+        // Its own map, camera distances and window (`zoom.rs`).
+        zoom::run(&mut ctx, &scene);
+        return;
+    }
     let (map_w, map_h) = if scene == "large" {
         (LARGE_W, LARGE_H)
     } else {
-        (MAP_W, MAP_H)
+        large.map_or((MAP_W, MAP_H), |s| (s.width, s.height))
     };
     let mut full = if scene == "rivers" {
         fixture::river_map(map_w, map_h)
+    } else if large.is_some() {
+        large_map_fixture::large_map(
+            map_w,
+            map_h,
+            // Not drawn at river stage 2 (`fixtures/large_maps/mod.rs`).
+            [vm::RiverKind::Tributary, vm::RiverKind::Short],
+        )
     } else {
         scene_map(map_w, map_h)
     };
@@ -3671,6 +3693,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         hexes
     } else if let Some(hexes) = revolt::focus(&scene) {
         hexes
+    } else if let Some(s) = large {
+        large_maps::focus(s)
     } else if scene == "hills" {
         hill_hexes(&full, map_object_count(&scene))
     } else if scene == SMALL_OBJECTS_SCENE {
@@ -3749,6 +3773,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // 20261222 high, R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230 low).
     let run = std::env::var("WEB_COMPARE_QUALITY").unwrap_or_default();
     let (tier, detail) = run_quality(&run, &scene);
+    // A large map scene (tests/gpu_web_compare/large_maps.rs) fixes its own detail.
+    let detail = large.map_or(detail, |s| s.detail);
     let defect = low_defect(&run, tier);
     // What the Rust frame draws: `tier` / `detail` but for the negative tests.
     let (drawn_tier, drawn_detail) = match defect {
@@ -3840,6 +3866,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         }
         if scene == SMALL_OBJECTS_SCENE {
             c.cam_dist *= SMALL_ZOOM;
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
+        if large.is_some() {
+            c.cam_dist = large_maps::CAM_DIST;
             j["dist"] = serde_json::json!(c.cam_dist);
         }
         (c, Some(j))
@@ -4382,6 +4412,13 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             "camera": cam_json.clone().expect("shore camera"),
         });
     }
+    if let Some(s) = large {
+        scene_json = serde_json::json!({
+            "roi": large_maps::rois(s, &cam),
+            "camera": cam_json.clone().expect("large map camera"),
+            "opts": { "mapDetailQuality": web_detail(s.detail) },
+        });
+    }
     if scene == "selection" {
         let (all, mut json) = selection_scene(&compact.compact, focus[0], false);
         json["roi"] = serde_json::Value::Array(
@@ -4507,6 +4544,11 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             drawn_clouds,
             drawn_coast,
         );
+    }
+    if large.is_some() {
+        let counts = large_maps::draw_counts(&batches);
+        report(&format!("WEB COMPARE: scene {scene:?} simplify {counts}"));
+        scene_json["simplify"] = counts;
     }
     scene_json["drawOrder"] = draw_order_json(&batches, &cam, (frame_w, frame_h));
     if let Some(name) = CHANGED_OBJECTS_ENV

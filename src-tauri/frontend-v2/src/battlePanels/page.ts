@@ -9,7 +9,7 @@
  * next one after the answer to the last one, so every state is answered.
  */
 import { createTauriTransport } from '../controller/transport.ts';
-import { setLanguage, t } from '../i18n';
+import { getLanguage, setLanguage, t } from '../i18n';
 import { layoutSiegeHud1E, mountSiegeHud1E, setSiegeHudVisible, updateSiegeHud1E } from '../ui/siegeHud1E';
 import type { SiegeHudState } from '../ui/siegeHud1E';
 import type { BattleMinimapViewport } from '../ui/battleMinimap';
@@ -76,16 +76,42 @@ function answer(input: Readonly<Record<string, unknown>>): void {
   transport.invoke(COMMAND, { input }).catch((error: unknown) => console.error(`[battlePanels] ${String(error)}`));
 }
 
+interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  input: boolean;
+}
+
+function box(element: HTMLElement, input: boolean): Rect {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return { x, y, width, height, input };
+}
+
+/**
+ * The rectangle of a panel, and of the parts inside a panel that does not take the mouse but whose own
+ * `pointer-events` is set to take it (the web's `pointer-events: auto` inside a `none` bar, `battleScene.ts:3248`).
+ * An empty value is not an explicit one: jsdom does not inherit `pointer-events`, a browser never leaves it empty.
+ */
+function rectsOf(panel: HTMLElement): Rect[] {
+  const own = box(panel, getComputedStyle(panel).pointerEvents !== 'none');
+  if (own.input) return [own];
+  const inside = Array.from(panel.querySelectorAll<HTMLElement>('*'))
+    .filter((element) => {
+      const value = getComputedStyle(element).pointerEvents;
+      return value !== '' && value !== 'none';
+    })
+    .map((element) => box(element, true));
+  return [own, ...inside];
+}
+
 /** Where the panels are and whether they take the mouse, as the browser sees them. */
 function report(): void {
   if (!drawn) return;
   const panels = known.siege ? Array.from(document.querySelectorAll<HTMLElement>('[data-siege-panel]')) : [];
   if (known.tempo) panels.push(minimap.element, ...layer.shown());
-  const rects = panels.map((panel) => {
-    const { x, y, width, height } = panel.getBoundingClientRect();
-    return { x, y, width, height, input: getComputedStyle(panel).pointerEvents !== 'none' };
-  });
-  answer({ kind: 'layout', seq: drawn, rects });
+  answer({ kind: 'layout', seq: drawn, rects: panels.flatMap(rectsOf) });
 }
 
 function drawSiege(hud: SiegeHud | null): void {
@@ -119,7 +145,10 @@ function show(state: PanelsState): void {
   drawn = state.seq;
   try {
     const texts = state.language !== language;
-    if (texts) setLanguage(state.language ?? navigator.languages);
+    if (texts) {
+      setLanguage(state.language ?? navigator.languages);
+      document.documentElement.lang = getLanguage();
+    }
     language = state.language;
     draw(state.panels, texts);
   } finally {

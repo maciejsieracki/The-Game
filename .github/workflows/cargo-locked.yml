@@ -38,7 +38,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.100.1
         uses: dtolnay/rust-toolchain@1.100.1
