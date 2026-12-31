@@ -804,10 +804,10 @@ impl World {
     }
 
     /// Canvas `dblclick` (`main.ts:32721-32732`): the panel of the hex under
-    /// the cursor, by the terrain pick (`pickHexAt`, so no fogged hex). Nothing
-    /// while a unit moves or a battle, the city panel or a choice window
-    /// covers the map (`isAnimating`, `isWorldMapUnitMode()`), or when such a
-    /// window has taken one of the two clicks.
+    /// the cursor, by the terrain pick (`pickHexAt`; as in the web it has no
+    /// fog check). Nothing while a unit moves or a battle, the city panel or a
+    /// choice window covers the map (`isAnimating`, `isWorldMapUnitMode()`), or
+    /// when such a window has taken one of the two clicks.
     fn double_click(&mut self, rig: &CameraRig, x: f64, y: f64) -> Result<(), String> {
         if self.battle.is_open()
             || self.city_pick.is_open()

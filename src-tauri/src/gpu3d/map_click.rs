@@ -2785,6 +2785,35 @@ mod tests {
         assert_eq!(w.hex_events(), [w.show_of(hex)]);
     }
 
+    /// Web parity over the fog of war: `pickHexAt` falls back to the ground
+    /// plane when the ray hits no drawn mesh (`input/picker.ts`), and the panel
+    /// has no fog check (`main.ts:6788-6835`), so an unexplored hex opens too.
+    #[test]
+    fn the_hex_panel_opens_over_unexplored_fog_as_in_the_web() {
+        let mut w = Window::load(&save(), 1.0);
+        let hex = {
+            let scene = test_scene(&w.world);
+            let (width, height) = scene.map_size();
+            let frame = scene.last_frame().expect("frame");
+            assert!(frame.viewer.fog_active);
+            let unexplored = |q: u32, r: u32| {
+                let index = usize::try_from(r * width + q).expect("index");
+                frame.fog.state.get(index) == Some(&FogState::Unexplored)
+            };
+            (6..height - 6)
+                .flat_map(|r| (6..width - 6).map(move |q| (q, r)))
+                .find(|&(q, r)| (r - 6..=r + 6).all(|y| (q - 6..=q + 6).all(|x| unexplored(x, y))))
+                .expect("a patch of unexplored hexes")
+        };
+        let hex = (
+            i32::try_from(hex.0).expect("q"),
+            i32::try_from(hex.1).expect("r"),
+        );
+        w.aim(hex);
+        w.double_click();
+        assert_eq!(w.hex_events(), [w.show_of(hex)]);
+    }
+
     /// The right button which ends the build mode leaves the panel
     /// (`main.ts:32219-32231`).
     #[test]
