@@ -60,7 +60,7 @@ use crate::domain::production_units::{CityProduction, ProductionItem, Production
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
 use crate::domain::siege_battle_adapter::is_civilian_unit;
 use crate::domain::siege_battle_apply::{
-    end_map_siege, enter_city_hex_after_atk_win, validate_storm_siege, ApplyRosters,
+    end_map_siege, enter_city_hex_after_atk_win, validate_storm_siege, ApplyRosters, AtkWinEntry,
     CaptureWithoutBattlePlan, CityCaptureRequested, SiegeBattleError, SiegeNoBattleCaptureDto,
 };
 use crate::domain::siege_capital_plunder::{
@@ -1457,7 +1457,10 @@ pub fn apply_capture_production(
 }
 
 /// Storm without battle (pin `main.ts:36830-36834`): `consumeReadyMachines(city)` and then the same capture consumer
-/// as [`apply_storm_capture`] (D-ZMA-2), so the capture effects are not written a second time. A skipped capture is an
+/// as [`apply_storm_capture`] (D-ZMA-2), so the capture effects are not written a second time. No battle happened, so
+/// the step that moves the roster onto the city hex after a battle (with its stack movement minimum,
+/// `post-battle-map.ts:377`) is not run: each unit enters and pays 1 movement on its own
+/// (`applyCityCaptureAfterBattle`, `post-battle-map.ts:493-595`). A skipped capture is an
 /// error; the caller applies the plan to a copy of the state, so an error changes nothing.
 ///
 /// # Errors
@@ -1481,7 +1484,7 @@ pub fn apply_capture_without_battle(
         attacker_owner_id: plan.attacker_owner_id,
         anchor_unit_id: plan.anchor_unit_id,
     };
-    let capture = apply_storm_capture(state, &rosters, &request)?;
+    let capture = apply_capture_to_map(state, &rosters, &request, CaptureEntry::WithoutBattle)?;
     if !capture.captured {
         return Err(SiegeBattleError::Producer(format!(
             "capture without battle skipped: {:?}",
@@ -1515,21 +1518,43 @@ pub fn apply_capture_without_battle_on_copy(
     Ok(capture)
 }
 
+/// How the attackers reached the city before the capture steps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CaptureEntry {
+    /// Won battle: step 1 (`applyPostBattleMap` win branch) runs first.
+    AfterBattle,
+    /// Storm without battle (`captureCityWithoutBattle`): no `applyPostBattleMap`.
+    WithoutBattle,
+}
+
 /// Konsument haka T8: kroki 1-4 z nagłówka modułu. Wywoływany przez `siege_battle_apply::finish` na kopii stanu
 /// (błąd = bitwa `Aborted`, stan bez zmian, D-WIRB-8).
 ///
 /// # Errors
 /// [`SiegeBattleError::CityNotFound`], [`SiegeBattleError::Producer`] (AI↔AI D-ZMA-7, właściciel 0 D-ZMA-5, dane mocy,
 /// zła meta pary).
-#[allow(clippy::too_many_lines)]
 pub fn apply_storm_capture(
     state: &mut PlayableState,
     battle: &ApplyRosters<'_>,
     req: &CityCaptureRequested,
 ) -> Result<CityCaptureResultDto, SiegeBattleError> {
+    apply_capture_to_map(state, battle, req, CaptureEntry::AfterBattle)
+}
+
+/// Steps 1-4 of [`apply_storm_capture`]; step 1 runs only after a battle.
+#[allow(clippy::too_many_lines)]
+fn apply_capture_to_map(
+    state: &mut PlayableState,
+    battle: &ApplyRosters<'_>,
+    req: &CityCaptureRequested,
+    entry_kind: CaptureEntry,
+) -> Result<CityCaptureResultDto, SiegeBattleError> {
     let cid = CityId::new(req.city_id);
     // Krok 1: wejście na heks miasta (`post-battle-map.ts:445-448`).
-    let entry = enter_city_hex_after_atk_win(state, battle)?;
+    let entry = match entry_kind {
+        CaptureEntry::AfterBattle => enter_city_hex_after_atk_win(state, battle)?,
+        CaptureEntry::WithoutBattle => AtkWinEntry::default(),
+    };
     let city = state
         .cities
         .iter()

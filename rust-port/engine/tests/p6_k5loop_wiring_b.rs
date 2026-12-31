@@ -1142,3 +1142,44 @@ fn capture_without_defenders_consumes_ready_machines() {
         "refusal does not change the state"
     );
 }
+
+/// Pin `post-battle-map.ts:493-595` vs `:377`: a capture without battle costs each unit 1 movement on its own; the
+/// stack minimum (`syncStackRuchLeft`) belongs to the move after a battle only. Movement 3 and 1 end at 2 and 0.
+#[test]
+fn capture_without_defenders_spends_movement_per_unit() {
+    const SLOW: u64 = 7555;
+    let mut st = state_for(&scn_quick());
+    st.units.retain(|u| u.id.get() == ANCHOR);
+    st.economy.units.retain(|id, _| *id == ANCHOR);
+    add_unit(
+        &mut st,
+        SLOW,
+        HUMAN,
+        (CITY_POS.0 + 1, CITY_POS.1),
+        "Wojownik",
+    );
+    for u in &mut st.units {
+        let points = if u.id.get() == ANCHOR { 3u8 } else { 1u8 };
+        u.movement = points.into();
+        u.movement_max = points.into();
+    }
+    st.siege_machines_ready
+        .insert(CityId::new(CITY), vec![PlayableSiegeMachineKind::Wieza]);
+    let mut b = bridge_for(st);
+    let dispatch = send(&mut b, start()).expect("capture without defenders");
+    let captured = battle(&dispatch)
+        .no_battle_capture
+        .clone()
+        .expect("capture result");
+    assert_eq!(captured.capture.entered_unit_ids, vec![ANCHOR, SLOW]);
+    let state = b.adapter().state();
+    for (id, left) in [(ANCHOR, 2u8), (SLOW, 0u8)] {
+        let unit = state.units.iter().find(|u| u.id.get() == id).expect("unit");
+        assert_eq!(
+            unit.movement,
+            civ_engine::domain::playable::MovementPoints::from(left),
+            "movement of unit {id}"
+        );
+        assert_eq!(unit.position, PositionDto::new(CITY_POS.0, CITY_POS.1));
+    }
+}
