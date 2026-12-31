@@ -2850,9 +2850,9 @@ mod tests {
             Hint::of_march(civ_engine::domain::playable_movement::MARCH_FOREIGN_CITY_HINT).unwrap(),
             Hint::of_march(&stack).unwrap(),
             stopped(&stack),
-            stopped(&texts.brak_ruchu), // i18n-allow: engine data field name, not our text
-            stopped(&texts.obce_miasto), // i18n-allow: engine data field name, not our text
-            stopped(civ_engine::domain::pathfinding::ruch_jednostek::OWN_UNIT_IN_REACH_DETAIL), // i18n-allow: engine module path, not our text
+            stopped(&texts.brak_ruchu),
+            stopped(&texts.obce_miasto),
+            stopped(civ_engine::domain::pathfinding::ruch_jednostek::OWN_UNIT_IN_REACH_DETAIL),
             Hint::unit_besieges(Some("a")),
             Hint::unit_besieges(None),
             Hint::target_hidden(),
