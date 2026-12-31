@@ -146,7 +146,9 @@ jobs:
 
       # Requirements of the runner: bash, flock and setpriv (util-linux), passwordless sudo (the test runs as root),
       # cargo for T10d (ubuntu-latest has it; without cargo T10d is a SKIP and the step fails).
-      # -E keeps CARGO_HOME and RUSTUP_HOME; env sets PATH after sudo's secure_path, so the runner's cargo is found.
+      # sudo-rs on Ubuntu 26.04 does not support -E ("preserving the entire environment is not supported, '-E' is
+      # ignored"), so HOME, CARGO_HOME and RUSTUP_HOME would be lost and rustup would look in /root. They are passed
+      # explicitly through env, which runs after sudo; env also sets PATH after sudo's secure_path, so the runner's cargo is found.
       # Time of this step (measured 2026-12-31 in the sandbox, as root, not on a GitHub runner, machine load 5.5 on 4 cores):
       # 23.5 s, 24.0 s and 16.3 s wall, 85 ok, 0 FAIL, 0 SKIP each time. The T10d cargo build is a crate with no
       # dependencies and no registry access (--offline), so a cold cargo cache adds little. The job timeout (5 min)
@@ -156,7 +158,8 @@ jobs:
         run: |
           set -euo pipefail
           log=$(mktemp)
-          sudo -E env "PATH=$PATH" bash tools/clean-test-binaries.test.sh 2>&1 | tee "$log"
+          sudo env "PATH=$PATH" "HOME=$HOME" "CARGO_HOME=${CARGO_HOME:-$HOME/.cargo}" "RUSTUP_HOME=${RUSTUP_HOME:-$HOME/.rustup}" \
+            bash tools/clean-test-binaries.test.sh 2>&1 | tee "$log"
           if grep -q '^  SKIP' "$log"; then
             echo "::error::clean-test-binaries.test.sh skipped a test; a skip is not a green result"
             exit 1
