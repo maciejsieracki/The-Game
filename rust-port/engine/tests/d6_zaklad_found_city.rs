@@ -1,0 +1,280 @@
+//! R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K2-K4): komenda `found_city { position }` - zalozenie kolejnego
+//! miasta gracza (web `tryFoundPlayerCityAt`, pin `07d2fbd72`, `gra/src/main.ts:16451-16530`).
+//! Testy: koszt Pracy i ludnosci z miasta-zrodla, kody odmow (stan niezmieniony), wire JSON mostu, zapis i wczytanie.
+
+#[path = "../src/bridge.rs"]
+#[allow(dead_code)]
+mod bridge;
+
+use bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand, StartGameParams};
+use civ_engine::domain::terrain::city_founding::found_city_work_cost;
+use civ_engine::domain::PositionDto;
+use civ_engine::{PlayableError, PlayableGame, PlayableState, PlayableTerrain};
+
+const HUMAN_OWNER: u64 = 1;
+
+fn human_cities(state: &PlayableState) -> Vec<(u64, PositionDto, u32, bool)> {
+    state
+        .cities
+        .iter()
+        .filter(|city| city.owner_id.get() == HUMAN_OWNER)
+        .map(|city| {
+            (
+                city.id.get(),
+                city.position,
+                city.population,
+                city.is_capital,
+            )
+        })
+        .collect()
+}
+
+/// Nowa gra z zalozona stolica, pula Pracy 100 i populacja stolicy `capital_pop`.
+fn game_with_capital(capital_pop: u32) -> (PlayableGame, u64) {
+    let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
+    game.found_first_city(None).expect("first city");
+    let capital = human_cities(game.state())[0].0;
+    game.set_owner_praca_pool(HUMAN_OWNER, 100.0)
+        .expect("praca pool");
+    game.set_city_population_for_scenario(capital, capital_pop)
+        .expect("capital population");
+    (game, capital)
+}
+
+/// Pierwszy heks, na ktorym komenda zaklada miasto (stan gry tej sesji tez sie zmienia).
+fn founded_site(game: &mut PlayableGame) -> PositionDto {
+    let tiles: Vec<PositionDto> = game
+        .state()
+        .map
+        .tiles
+        .iter()
+        .map(|tile| tile.position)
+        .collect();
+    for position in tiles {
+        if game.found_city(position).is_ok() {
+            return position;
+        }
+    }
+    panic!("no valid site on the default map");
+}
+
+fn refusal(result: Result<(), PlayableError>) -> (&'static str, String) {
+    match result {
+        Err(PlayableError::FoundCityRejected { code, reason }) => (code, reason),
+        other => panic!("expected FoundCityRejected, got {other:?}"),
+    }
+}
+
+/// K2: zalozenie drugiego miasta kosztuje Prace (`foundCityWorkCost`) i 1 ludnosci miasta-zrodla; nowe miasto
+/// nie jest stolica, startuje z populacja 1, a zadna armia nie powstaje (tylko pierwsze miasto dostaje start units).
+#[test]
+fn found_city_charges_work_and_source_population_and_adds_non_capital() {
+    let (mut game, capital) = game_with_capital(3);
+    let units_before = game.state().units.len();
+    let site = founded_site(&mut game);
+
+    let cities = human_cities(game.state());
+    assert_eq!(cities.len(), 2, "capital plus the new city");
+    let (_, pos, pop, is_capital) = cities
+        .iter()
+        .copied()
+        .find(|(id, _, _, _)| *id != capital)
+        .expect("new city");
+    assert_eq!(pos, site);
+    assert_eq!(pop, 1, "new city starts with population 1");
+    assert!(!is_capital, "a later city is not a capital");
+
+    let capital_pop = cities.iter().find(|c| c.0 == capital).expect("capital").2;
+    assert_eq!(capital_pop, 2, "source city pays population cost 1");
+    let praca = game
+        .state()
+        .economy
+        .praca_pool_by_owner
+        .get(&HUMAN_OWNER)
+        .copied()
+        .expect("praca pool");
+    assert_eq!(
+        praca,
+        100.0 - found_city_work_cost(),
+        "work cost deducted once"
+    );
+    assert_eq!(
+        game.state().units.len(),
+        units_before,
+        "no start units for a later city"
+    );
+    assert!(game.state().status.contains("założone"));
+}
+
+/// K2/K4: odmowa `canFoundCity` - heks stolicy (odleglosc 0) -> `too_close`; stan (miasta, Praca, populacja) bez zmian.
+#[test]
+fn found_city_refuses_too_close_and_keeps_state() {
+    let (mut game, capital) = game_with_capital(3);
+    let before = human_cities(game.state());
+    let capital_pos = before.iter().find(|c| c.0 == capital).expect("capital").1;
+
+    let (code, reason) = refusal(game.found_city(capital_pos));
+    assert_eq!(code, "too_close");
+    assert!(!reason.is_empty());
+    assert_eq!(
+        human_cities(game.state()),
+        before,
+        "refusal leaves cities unchanged"
+    );
+    assert_eq!(
+        game.state()
+            .economy
+            .praca_pool_by_owner
+            .get(&HUMAN_OWNER)
+            .copied(),
+        Some(100.0),
+        "refusal leaves the work pool unchanged"
+    );
+}
+
+/// K2: za mala pula Pracy -> `no_work`, bez zmiany stanu (miasto-zrodlo i pula zostaja).
+#[test]
+fn found_city_refuses_without_work_and_keeps_state() {
+    let (mut donor, _) = game_with_capital(3);
+    let site = founded_site(&mut donor);
+
+    let (mut game, capital) = game_with_capital(3);
+    game.set_owner_praca_pool(HUMAN_OWNER, 0.0)
+        .expect("praca pool");
+    let before = human_cities(game.state());
+    let (code, _) = refusal(game.found_city(site));
+    assert_eq!(code, "no_work");
+    assert_eq!(human_cities(game.state()), before);
+    assert!(
+        before.iter().any(|c| c.0 == capital && c.2 == 3),
+        "source population untouched"
+    );
+}
+
+/// K2: miasto-zrodlo z populacja ponizej kosztu +1 (stolica = 1) -> `no_source_city`, bez zmiany stanu.
+#[test]
+fn found_city_refuses_without_source_city_and_keeps_state() {
+    let (mut donor, _) = game_with_capital(3);
+    let site = founded_site(&mut donor);
+
+    let (mut game, _) = game_with_capital(1);
+    let before = human_cities(game.state());
+    let (code, reason) = refusal(game.found_city(site));
+    assert_eq!(code, "no_source_city");
+    assert!(!reason.is_empty());
+    assert_eq!(human_cities(game.state()), before);
+    assert_eq!(
+        game.state()
+            .economy
+            .praca_pool_by_owner
+            .get(&HUMAN_OWNER)
+            .copied(),
+        Some(100.0)
+    );
+}
+
+/// K2: bez pierwszego miasta komenda odmawia z kodem `first_city_missing` (wtedy `found_first_city`).
+#[test]
+fn found_city_refuses_before_first_city() {
+    let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
+    let before = human_cities(game.state());
+    let (code, _) = refusal(game.found_city(PositionDto::new(5, 5)));
+    assert_eq!(code, "first_city_missing");
+    assert_eq!(human_cities(game.state()), before);
+}
+
+/// K2: heks morski -> `sea`, gorski -> `mountains` (kody z `canFoundCity`), stan bez zmian.
+#[test]
+fn found_city_refuses_sea_and_mountains() {
+    let (mut game, _) = game_with_capital(3);
+    let tiles: Vec<(PositionDto, PlayableTerrain)> = game
+        .state()
+        .map
+        .tiles
+        .iter()
+        .map(|tile| (tile.position, tile.terrain))
+        .collect();
+    let sea = tiles
+        .iter()
+        .find(|(_, t)| matches!(t, PlayableTerrain::Water | PlayableTerrain::ShallowWater))
+        .map(|(p, _)| *p)
+        .expect("default map has water");
+    let mountain = tiles
+        .iter()
+        .find(|(_, t)| *t == PlayableTerrain::Mountains)
+        .map(|(p, _)| *p)
+        .expect("default map has mountains");
+    let before = human_cities(game.state());
+
+    assert_eq!(refusal(game.found_city(sea)).0, "sea");
+    assert_eq!(refusal(game.found_city(mountain)).0, "mountains");
+    assert_eq!(human_cities(game.state()), before);
+}
+
+/// K4: miasto zalozone przez `found_city` zostaje po zapisie i wczytaniu: `save_json` -> `load_json` daje te same
+/// miasta (nowe miasto, populacja stolicy po kosztcie), a zapis przez most po `LoadGame` jest bajt w bajt taki sam.
+#[test]
+fn found_city_survives_save_and_load_through_bridge() {
+    let (mut game, capital) = game_with_capital(3);
+    let site = founded_site(&mut game);
+    let save = game.save_json().expect("save game");
+
+    let (loaded, _) = PlayableGame::load_json(&save).expect("load game");
+    let cities = human_cities(loaded.state());
+    assert_eq!(cities.len(), 2, "capital and the new city survive the save");
+    assert!(cities.iter().any(|c| c.1 == site && c.2 == 1 && !c.3));
+    assert!(cities.iter().any(|c| c.0 == capital && c.2 == 2));
+
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    bridge
+        .handle(BridgeRequest::new(
+            "load",
+            EngineCommand::LoadGame { save: save.clone() },
+        ))
+        .expect("load through bridge");
+    let resaved = bridge
+        .handle(BridgeRequest::new("resave", EngineCommand::SaveGame))
+        .expect("save through bridge")
+        .response
+        .save_game
+        .expect("save text");
+    assert_eq!(resaved, save, "save -> load -> save is byte for byte");
+}
+
+/// K2: wire JSON komendy `found_city` (pozycja obowiazkowa) i odpowiedz mostu na odmowe.
+#[test]
+fn found_city_command_wire_shape() {
+    let command: EngineCommand =
+        serde_json::from_str(r#"{"kind":"found_city","position":{"x":4,"y":2}}"#).expect("command");
+    assert_eq!(
+        command,
+        EngineCommand::FoundCity {
+            position: PositionDto::new(4, 2)
+        }
+    );
+    assert_eq!(
+        serde_json::to_string(&command).expect("serializes"),
+        r#"{"kind":"found_city","position":{"x":4,"y":2}}"#
+    );
+    assert!(
+        serde_json::from_str::<EngineCommand>(r#"{"kind":"found_city"}"#).is_err(),
+        "position is required"
+    );
+
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    bridge
+        .handle(BridgeRequest::new(
+            "create",
+            EngineCommand::CreateSession {
+                params: StartGameParams {
+                    seed: 11,
+                    ..StartGameParams::default()
+                },
+            },
+        ))
+        .expect("create_session");
+    assert!(
+        bridge.handle(BridgeRequest::new("early", command)).is_err(),
+        "bridge refuses found_city before the first city"
+    );
+}

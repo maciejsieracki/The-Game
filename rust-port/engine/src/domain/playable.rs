@@ -83,6 +83,7 @@ use super::{events::*, CityId, OwnerRef, PlayerId, PositionDto, UnitId};
 use serde_json::{Map, Value};
 
 mod first_city;
+mod found_city;
 
 pub const PLAYABLE_STATE_VERSION: u16 = 1;
 const DEFAULT_SEED: u32 = 42;
@@ -1929,6 +1930,14 @@ pub enum PlayableError {
     /// R-CLAUDE-SESJA-AI-B-20261220: komenda "zaloz pierwsze miasto" odrzucona (brak planu startu, miasto
     /// juz zalozone albo `canFoundCity` mowi nie - web `showHintMessage('Nie można założyć: ' + powod)`).
     FirstCityRejected(String),
+    /// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K2): odmowa zalozenia kolejnego miasta gracza (web
+    /// `canFoundPlayerCityAt` / `evaluateFoundCityAffordance` / `tryFoundPlayerCityAt`). `code` = kod maszynowy
+    /// (`out_of_map`, `sea`, `mountains`, `too_close`, `no_work`, `no_source_city`, `first_city_missing`,
+    /// `no_start_plan`); `reason` = tekst powodu jak w webie.
+    FoundCityRejected {
+        code: &'static str,
+        reason: String,
+    },
     /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223: odmowa budowy/cofniecia ulepszenia (web toast / bramka).
     ImprovementRejected(String),
 }
@@ -2011,6 +2020,9 @@ impl fmt::Display for PlayableError {
             }
             Self::FirstCityRejected(reason) => {
                 write!(formatter, "Nie można założyć pierwszego miasta: {reason}")
+            }
+            Self::FoundCityRejected { code, reason } => {
+                write!(formatter, "Nie można założyć miasta: {reason} [{code}]")
             }
             Self::FieldBattleInProgress {
                 attacker_unit_id,
@@ -2900,6 +2912,24 @@ impl PlayableGame {
             city_id,
             postep,
         )
+    }
+
+    /// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (scenariusz testowy, jak `set_city_stock_for_scenario`): ustawia
+    /// populacje miasta (web `City.population`), zeby test mogl miec miasto-zrodlo kosztu ludnosci.
+    /// Brak miasta o tym id = blad `ProductionCityNotFound`.
+    pub fn set_city_population_for_scenario(
+        &mut self,
+        city_id: u64,
+        population: u32,
+    ) -> Result<(), PlayableError> {
+        let city = self
+            .state
+            .cities
+            .iter_mut()
+            .find(|city| city.id.get() == city_id)
+            .ok_or(PlayableError::ProductionCityNotFound(city_id))?;
+        city.population = population;
+        Ok(())
     }
 
     /// Ustawia skarbiec gracza ludzkiego (scenariusz startowy/testowy; brak komendy w UI).

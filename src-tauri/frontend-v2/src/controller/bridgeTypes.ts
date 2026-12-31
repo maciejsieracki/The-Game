@@ -90,6 +90,12 @@ export type EngineCommand =
    */
   | { kind: 'found_first_city'; position?: PositionDto }
   /**
+   * `FoundCity { position }` (R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231, D6-115): zalozenie kolejnego miasta gracza
+   * (web `tryFoundPlayerCityAt`, `main.ts:16451-16530`). `position` wymagane. Odmowa: blad mostu z kodem
+   * (`out_of_map`, `sea`, `mountains`, `too_close`, `no_work`, `no_source_city`, `first_city_missing`, `no_start_plan`).
+   */
+  | { kind: 'found_city'; position: PositionDto }
+  /**
    * `GetFieldPower { unit_ids: Vec<u64> }` (R-CLAUDE-FIELD-POWER-DTO-A1-20261221): Moc pola jednostek
    * (web `fieldPower`, `game/unit-power.ts:113`). Odpowiedź: `State` (stan bez zmian) + `fieldPower`.
    */
@@ -636,6 +642,11 @@ export function startSiegeStorm(cityId: number, unitId: number): Extract<EngineC
 /** Komenda `found_first_city`; bez `position` JSON = `{kind}` (pole `position` pomijane, nie `null`). */
 export function foundFirstCityCommand(position?: PositionDto): Extract<EngineCommand, { kind: 'found_first_city' }> {
   return position === undefined ? { kind: 'found_first_city' } : { kind: 'found_first_city', position };
+}
+
+/** Komenda `found_city` (D6-115): kolejne miasto gracza na `position`; JSON zawsze z `position`. */
+export function foundCityCommand(position: PositionDto): Extract<EngineCommand, { kind: 'found_city' }> {
+  return { kind: 'found_city', position };
 }
 
 /**

@@ -140,6 +140,11 @@ pub enum EngineCommand {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         position: Option<PositionDto>,
     },
+    /// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K2): zalozenie kolejnego miasta gracza na `position` (web
+    /// `tryFoundPlayerCityAt`, `main.ts:16451-16530` @ `07d2fbd72`). Koszt Pracy i ludnosci z miasta-zrodla jak web.
+    /// Odmowa (`canFoundCity`, Praca, miasto-zrodlo, brak pierwszego miasta) zwraca kod maszynowy i tekst powodu,
+    /// bez zmiany stanu. Additive: `CONTRACT_VERSION` stays 1.
+    FoundCity { position: PositionDto },
     /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K1-K2): budowa ulepszenia `key` na heksie `(q, r)` (web
     /// `applyBuildRequest`, `main.ts:16637` @ `07d2fbd72`). Wpis tej samej tury oznacza cofniecie (web toggle).
     /// Odmowa (kwalifikacja, technologia, pula Pracy, warstwy) nie zmienia stanu.
@@ -2441,6 +2446,10 @@ impl EnginePort for CivEngineAdapter {
                 .game
                 .found_first_city(position)
                 .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::FoundCity { position } => self
+                .game
+                .found_city(position)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
             EngineCommand::BuildImprovement { key, q, r } => self
                 .game
                 .build_improvement(&key, q, r)
@@ -2812,6 +2821,14 @@ impl EnginePort for MockEngineAdapter {
                     BridgeError::engine_rejected("create session before founding the first city")
                 })?;
                 game.found_first_city(position)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::FoundCity { position } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before founding a city")
+                })?;
+                game.found_city(position)
                     .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
                 self.state = game.state().clone();
             }

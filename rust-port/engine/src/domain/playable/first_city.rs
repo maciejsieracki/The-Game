@@ -44,20 +44,20 @@ use crate::domain::types::Difficulty;
 use crate::domain::{CityId, PlayerId, PositionDto, UnitId};
 
 /// Powody odmowy (web `canFoundCity`, `miasto-params.json` `zakladanie.powody`).
-const REASON_OUT_OF_MAP: &str = "Poza mapą";
-const REASON_SEA: &str = "Nie można założyć miasta na morzu";
-const REASON_MOUNTAINS: &str = "Nie można założyć miasta w górach";
-const REASON_TOO_CLOSE: &str = "Zbyt blisko innego miasta";
+pub(super) const REASON_OUT_OF_MAP: &str = "Poza mapą";
+pub(super) const REASON_SEA: &str = "Nie można założyć miasta na morzu";
+pub(super) const REASON_MOUNTAINS: &str = "Nie można założyć miasta w górach";
+pub(super) const REASON_TOO_CLOSE: &str = "Zbyt blisko innego miasta";
 
 /// Kontekst jednego wywolania komendy (mapa z generatora i poziomy trudnosci).
-struct FoundContext {
-    generated: GeneratedMap,
-    difficulty: Difficulty,
-    city_state_difficulty: Difficulty,
-    city_state_vs_player: Difficulty,
-    pace: String,
+pub(super) struct FoundContext {
+    pub(super) generated: GeneratedMap,
+    pub(super) difficulty: Difficulty,
+    pub(super) city_state_difficulty: Difficulty,
+    pub(super) city_state_vs_player: Difficulty,
+    pub(super) pace: String,
     /// Wlasciciele, ktorych miasta sa "startowymi miastami-panstwami" (web `City.startCityState`).
-    start_city_state_owners: HashSet<PlayerId>,
+    pub(super) start_city_state_owners: HashSet<PlayerId>,
 }
 
 fn base_ruch(type_id: &str) -> f64 {
@@ -73,7 +73,7 @@ fn base_ruch(type_id: &str) -> f64 {
     table.get(type_id).copied().unwrap_or(2.0)
 }
 
-fn used_city_names(cities: &[PlayableCity]) -> HashSet<String> {
+pub(super) fn used_city_names(cities: &[PlayableCity]) -> HashSet<String> {
     cities.iter().map(|city| city.name.clone()).collect()
 }
 
@@ -106,23 +106,7 @@ impl PlayableGame {
             ));
         }
         let params = self.state.params.clone();
-        let difficulty = difficulty_of_label(&params.difficulty);
-        let override_level =
-            difficulty_of_override(params.advanced.city_state_difficulty_override.as_deref());
-        let generated = session_generated_map(&params, plan.map_generator)?;
-        let mut ctx = FoundContext {
-            generated,
-            difficulty,
-            city_state_difficulty: city_state_difficulty(difficulty, override_level),
-            city_state_vs_player: city_state_difficulty_vs_player(difficulty, override_level),
-            pace: params.advanced.world_movement_pace.clone(),
-            start_city_state_owners: plan
-                .simplified_diplomacy_owners
-                .iter()
-                .chain(plan.typ_city_copy_owners.iter())
-                .copied()
-                .collect(),
-        };
+        let mut ctx = self.found_context(&plan)?;
         let start = position.unwrap_or(plan.player_start_hex);
         self.check_can_found(&ctx, start, false, false)
             .map_err(|reason| PlayableError::FirstCityRejected(reason.to_owned()))?;
@@ -154,6 +138,32 @@ impl PlayableGame {
         // calls `refreshFog()` after founding a city; a new city changes the vision, so contacts follow from the vision.
         self.refresh_diplomatic_discovery()?;
         Ok(())
+    }
+
+    /// Kontekst zakladania miast (mapa z generatora, trudnosci, tempo swiata, wlasciciele miast-panstw) z planu
+    /// startu. Wspolny dla `found_first_city` i `found_city` (D6-115).
+    pub(super) fn found_context(
+        &self,
+        plan: &PlayableStartPlan,
+    ) -> Result<FoundContext, PlayableError> {
+        let params = &self.state.params;
+        let difficulty = difficulty_of_label(&params.difficulty);
+        let override_level =
+            difficulty_of_override(params.advanced.city_state_difficulty_override.as_deref());
+        let generated = session_generated_map(params, plan.map_generator)?;
+        Ok(FoundContext {
+            generated,
+            difficulty,
+            city_state_difficulty: city_state_difficulty(difficulty, override_level),
+            city_state_vs_player: city_state_difficulty_vs_player(difficulty, override_level),
+            pace: params.advanced.world_movement_pace.clone(),
+            start_city_state_owners: plan
+                .simplified_diplomacy_owners
+                .iter()
+                .chain(plan.typ_city_copy_owners.iter())
+                .copied()
+                .collect(),
+        })
     }
 
     /// Civilisations the session asked for (the player excluded) that have no capital on the map: the
@@ -197,7 +207,7 @@ impl PlayableGame {
     /// mountains, minimum distance (a city-state has its own, smaller threshold; `cluster_start_slot` skips it).
     /// The city-state threshold is `MIN_CITY_DISTANCE_START_CITY_STATE` = 3 (`cities.ts:1119`, `:1303-1305`),
     /// not the cluster spacing `min_dist_start_city_state` = 5 (`clusters.ts:43`).
-    fn check_can_found(
+    pub(super) fn check_can_found(
         &self,
         ctx: &FoundContext,
         position: PositionDto,
@@ -240,7 +250,7 @@ impl PlayableGame {
         Ok(())
     }
 
-    fn push_city(
+    pub(super) fn push_city(
         &mut self,
         owner: PlayerId,
         position: PositionDto,
