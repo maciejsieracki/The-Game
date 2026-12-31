@@ -90,11 +90,13 @@ try {
 
   // W4 — cfg: headerOrderBadge -> getOrderState (porPct 70 => green, revoltWarning => ostrzeżenie).
   const badge = P.headerOrderBadge({ id: 'c1', ownerId: 0, q: 0, r: 0, name: 'A', population: 1 });
-  check('W4-cfg-order-state', badge.includes('class="green"') && badge.includes('70%') && badge.includes('⚠'), badge);
+  // R4 zarzut 2 (K2): etykieta „Porządek:” z klucza k06a-fundament-porzadek musi być w wyjściu (mutacja klucza czerwieni).
+  check('W4-cfg-order-state', badge.includes('class="green"') && badge.includes('70%') && badge.includes('⚠') && badge.includes('Porządek:'), badge);
   queries = { getOrderState: () => undefined, getCities: () => cities };
   W.installK06aWiring(queries, uiStub);
   const badge2 = P.headerOrderBadge({ id: 'c1', ownerId: 0, q: 0, r: 0, name: 'A', population: 1 });
-  check('W4b-brak-stanu-tekst', badge2.includes('szczegóły poniżej'), badge2);
+  // R4 zarzut 2 (K2): pełny tekst z klucza k06a-fundament-porzadek-szczegoly-ponizej (mutacja klucza czerwieni).
+  check('W4b-brak-stanu-tekst', badge2.includes('Porządek — szczegóły poniżej'), badge2);
 
   // W5 — cfg: ownerCities -> getCities, filtr po właścicielu.
   W.installK06aWiring({ getOrderState: () => undefined, getCities: () => cities }, uiStub);
