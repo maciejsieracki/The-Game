@@ -509,9 +509,11 @@ fn units(req: &Value, field: &BattleField) -> (Value, Value) {
     let facings: Vec<Value> = steps
         .iter()
         .map(|step| {
-            // A catapult stone (`_attackWallTile`) and the tower orders (a shot,
-            // a broken tower, the volley) turn nobody.
-            if step["stone"].is_array()
+            // The ram lunge (`_attackGate`), a catapult stone (`_attackWallTile`)
+            // and the tower orders (a shot, a broken tower, the volley) turn
+            // nobody.
+            if step["ram"].is_array()
+                || step["stone"].is_array()
                 || step["tower"].is_array()
                 || step["destroy"].is_array()
                 || step["volley"] == true

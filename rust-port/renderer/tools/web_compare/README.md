@@ -178,7 +178,7 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 119 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 121 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
@@ -430,7 +430,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 119 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 121 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -3041,3 +3041,63 @@ Measured 2026-12-31 (masked frame MAE / SSIM): medium 0.36-0.37 /
 
 With `WEB_COMPARE_BATTLE_DATA=1` the same negatives fail on the data
 (`towers[19] visible web true rust false`).
+
+## Siege machines in motion (R-CLAUDE-R3D-D1-BITWA-MACHINY-20261231)
+
+The web battle animates two machines (pin `07d2fbd72`, `battle/battleScene.ts`):
+
+| animation | web | called by | motion |
+|---|---|---|---|
+| ram lunge | `_animateRam` `:7339-7361` | `_attackGate` `:7323`, from `_siegeRamTowerStep` `:8028` | the whole unit group 0.25 towards the gate tile and back, 320 ms (triangle); bars stay |
+| catapult stone | `_spawnCatapultBoulder` `:7571-7605` | `_attackWallTile` `:7552`, from `_activateUnit` `:6209` | sphere 0.32, 7 x 7, 700 ms, `tileTopY + 0.8` to height 1.5, arc 3.5 |
+
+Neither turns the unit, and the web moves no part of either model: the arm of the
+catapult keeps its loaded pose while the stone flies. The port has both
+(`battle/dynamics.rs` `RamAnim`, `Boulder`), driven by the `Ram` and `Boulder`
+actions through `BattlePlayback`, as the window plays them.
+
+`battle_machines_strike` (`now` 608 ms) and `battle_machines_recoil` (672 ms)
+show one board: two rams (one started 64 ms later) and three catapults whose
+stones left at 64, 256 and 512 ms. The rams stand at column 38, one tile further
+back than the game attacks from (column 39, `_siegeRamTowerStep`): there a log
+point at full reach goes into the gate and no wheel / pan position tried showed
+both points in both scenes. The game's cells are compared as data only. ROIs (41 per scene): the
+board, every unit, the point of each ram log (`head@`), the arm and sling of each
+catapult (`arm@`), each of the three stones and each of their three ground
+shadows. A ram without `head@` parts, a catapult without `arm@` parts or a stone
+shadow off the frame fails the Rust test. The page calls `_attackGate` and
+`_attackWallTile`.
+
+Measured 2026-12-31 (masked MAE / BAD% / SSIM of the frame):
+
+| scene | medium | high |
+|---|---|---|
+| `battle_machines_strike` | 0.30 / 0.03 / 0.9909 | 0.14 / 0.03 / 0.9945 |
+| `battle_machines_recoil` | 0.30 / 0.03 / 0.9908 | 0.14 / 0.03 / 0.9945 |
+
+Worst SSIM of a `head@` / `arm@` / `stone@` / `shadow:stone@` ROI: 0.968 medium,
+0.970 high (`arm@13`).
+
+The two moments differ on both sides alike (high, pixels over 48 between the two
+frames in the ROI of both scenes joined, web / Rust: ram 11 2288 / 2296, ram 15
+1834 / 1839, stone 13 25488 / 25478, static defender 0 / 0).
+
+Negatives, run one by one for each of the two scenes in medium and in high (44
+runs, all FAIL by ROIs, frame thresholds still met):
+
+| negative | red ROIs (both scenes, both qualities) |
+|---|---|
+| `WEB_COMPARE_DROP_LABEL=head@11`, `head@15` | that `head@` (SSIM 0.33-0.48) |
+| `WEB_COMPARE_DROP_LABEL=stone@12`, `stone@13`, `stone@14` | that `stone@` (0.53-0.69) and its `shadow:` (0.15-0.71) |
+| `WEB_COMPARE_DROP_LABEL=arm@12`, `arm@13`, `arm@14` | that `arm@` (0.63-0.69) and its `unit@` |
+| `WEB_COMPARE_BATTLE=other-moment` (48 ms earlier) | both `head@`, every stone and stone shadow |
+| `WEB_COMPARE_BATTLE=ram-still` (rams at their tile centres) | both `head@` and ram `unit@` |
+| `WEB_COMPARE_BATTLE=stone-still` (stones where they left) | every stone and stone shadow |
+
+With `WEB_COMPARE_BATTLE_DATA=1` the unit values (`other-moment`, `ram-still`)
+or the object comparison (`stone-still`) in the page fail too.
+
+Data at more moments: `tests/battle_machines_web.rs` compares position and
+quaternion of the rams and stones bit for bit with vectors of the pin methods
+(`tests/battle_machines_gen.mjs`, `--check` for drift), and that no other part of
+a machine moves.

@@ -30,6 +30,9 @@
 // tower with `_destroyTowerAtRow` and start the volley with `_fireSiegeTowers`
 // (the picture is taken before the first blow lands); `towerData` compares the
 // towers (place, broken, hidden) and the projectiles as numbers.
+// The battle_machines_* scenes (R-CLAUDE-R3D-D1-BITWA-MACHINY-20261231) start
+// the siege machines the same way: `_attackGate` (the ram lunge, `_animateRam`)
+// and `_attackWallTile` (the catapult stone, `_spawnCatapultBoulder`).
 import * as THREE from 'three';
 import { BattleScene } from './battle/battleScene';
 import { buildSiegeWall } from './battle/siegeWall';
@@ -281,13 +284,14 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
   for (wall = sc.timeline ? 1000 : 0; sc.timeline; wall += 16) {
     runFrame();
     const vNow = b._now();
-    for (const { at, move, melee, shot, stone, tower, destroy, volley } of sc.timeline.steps) {
+    for (const { at, move, melee, shot, stone, tower, destroy, volley, ram } of sc.timeline.steps) {
       if (at !== vNow) continue;
       if (move) b._doMove(unitOf(b, move[0]), move[1], move[2], () => {});
       else if (shot) b._doRangedAttack(unitOf(b, shot[0]), unitOf(b, shot[1]), () => {});
       else if (stone) b._attackWallTile(unitOf(b, stone[0]), stone[1], () => {});
       else if (tower) fireTower(b, tower[0]);
       else if (destroy) b._destroyTowerAtRow(destroy[0]);
+      else if (ram) b._attackGate(unitOf(b, ram[0]), () => {});
       // Called inside a frame, as `_beginTurn` is (from a timer): the drain fires
       // the shot without delay at this moment.
       else if (volley) { b._fireSiegeTowers(); b._drainTimers(); }

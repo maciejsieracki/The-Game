@@ -36,7 +36,7 @@ use std::f64::consts::PI;
 
 use civ_renderer::battle::dynamics::{
     billboard_all, breach_wall_tile, ProjectileKind, BLOW_HIT_T, BOULDER_ARC, BOULDER_MS,
-    MOVE_STEP_MS, PROJECTILE_ARC, RANGED_FLY_MS,
+    MOVE_STEP_MS, PROJECTILE_ARC, RAM_MS, RANGED_FLY_MS,
 };
 use civ_renderer::battle::field::{
     cell_to_world, BattleField, FieldGeo, LightKind, BF_COLS, PLAY_COL0, PLAY_COL1, PLAY_MID_COL,
@@ -58,6 +58,10 @@ use civ_view_model::battle::{
     BattleActionDto, BattleActionKindDto, BattleFrameDto, BattleFrameUnitDto, BattleFrameWallDto,
 };
 use serde_json::{json, Value};
+
+/// The siege machines in motion (`battle_machines_*`).
+#[path = "battle_machines.rs"]
+mod machines;
 
 /// One camera step: wheel `deltaY` (0 = none), held key, frames.
 type Step = (f64, Option<&'static str>, u32);
@@ -119,6 +123,8 @@ enum Order {
     Shot(u64, u64),
     /// `_attackWallTile(catapult, wallRow)`: the catapult stone.
     Stone(u64, i32),
+    /// `_attackGate(ram)`: the lunge of the battering ram at the gate.
+    Ram(u64),
     /// `_fireOneTower` of the tower of wall row `row` at unit `target`
     /// (`TowerShot` of the engine). The web picks the target itself
     /// (`pickTowerTarget`); `target` is what the port is told, so a different
@@ -180,6 +186,11 @@ const TOWERS_SCRIPT: &[Step] = &[
 
 /// Name prefix of the tower scenes: their ROIs are [`tower_rois`].
 const TOWERS_PREFIX: &str = "battle_towers_";
+
+/// Name prefix of the siege machine scenes ([`machines`]). Their stones have the
+/// ROIs of [`machines::Machines`]; the catapult stone of another board is one of
+/// the [`Flight`]s.
+const MACHINES_PREFIX: &str = "battle_machines_";
 
 /// Name prefix of the battle scenes (`run.sh` picks the web bundle by it).
 pub const PREFIX: &str = "battle_";
@@ -544,7 +555,7 @@ const SHOTS_SIEGE: Board = Board {
 const NEGATIVE_ENV: &str = "WEB_COMPARE_BATTLE";
 
 /// [`BattleScene3`] of the board, through the DTO of the window.
-fn build(b: &Board) -> (BattleScene3, Value, Vec<Flight>) {
+fn build(b: &Board) -> (BattleScene3, Value, Vec<Flight>, BattlePlayback) {
     let mut world = json!({ "baza": b.world.0 });
     for (key, on) in [("las", b.world.1), ("rzeka", b.world.2)] {
         if on {
@@ -620,14 +631,14 @@ fn build(b: &Board) -> (BattleScene3, Value, Vec<Flight>) {
     let tower_projectile = shooter
         .filter(|s| !s.is_null())
         .map(|s| tower_projectile_kind(s["typ"].as_str(), s["jednostka"].as_str()));
-    let flights = play(
+    let (flights, playback) = play(
         b,
         &mut scene,
         facings.as_ref(),
         volley.as_ref(),
         tower_projectile,
     );
-    (scene, opts, flights)
+    (scene, opts, flights, playback)
 }
 
 /// One projectile still in flight at `now`: its ROI label and root node.
@@ -672,14 +683,16 @@ fn expanded(b: &Board, volley: Option<&Value>) -> Vec<(usize, f64, Order)> {
 
 /// The orders of the board up to `now` through the playback of the window, frame
 /// by frame; `facings` = the `Dir` the engine gives after each order (`null`
-/// for an order that turns nobody). Returns the projectiles still in flight.
+/// for an order that turns nobody). Returns the projectiles still in flight
+/// (none on a `battle_machines_*` board, whose stones [`machines`] measures)
+/// and the playback.
 fn play(
     b: &Board,
     scene: &mut BattleScene3,
     facings: Option<&Value>,
     volley: Option<&Value>,
     tower_projectile: Option<ProjectileKind>,
-) -> Vec<Flight> {
+) -> (Vec<Flight>, BattlePlayback) {
     let id = |n: u64| vm::UnitId::try_new(n).expect("unit id");
     let placed = |s: &BattleScene3, n: u64| -> PlacedUnit {
         let name = n.to_string();
@@ -746,6 +759,10 @@ fn play(
                 };
                 vec![facing(attacker), shot]
             }
+            Order::Ram(unit) => vec![BattleActionKindDto::Ram {
+                id: id(unit),
+                until: at + RAM_MS,
+            }],
             Order::Stone(unit, row) => vec![BattleActionKindDto::Boulder {
                 id: id(unit),
                 row,
@@ -796,7 +813,12 @@ fn play(
         };
         playback.apply_frame(scene, &frame).expect("ammo frame");
     }
-    flights(&playback, end)
+    let flights = if b.name.starts_with(MACHINES_PREFIX) {
+        Vec::new()
+    } else {
+        flights(&playback, end)
+    };
+    (flights, playback)
 }
 
 /// The projectiles of `playback` in flight at `end`: one per launch call, in
@@ -1234,6 +1256,7 @@ fn steps(b: &Board) -> Vec<Value> {
         Order::Tower(row, target) => json!({ "at": at, "tower": [row, target] }),
         Order::TowerDown(row) => json!({ "at": at, "destroy": [row] }),
         Order::Volley => json!({ "at": at, "volley": true }),
+        Order::Ram(id) => json!({ "at": at, "ram": [id] }),
     };
     b.orders.iter().map(step).collect()
 }
@@ -1329,12 +1352,18 @@ fn named_nodes(s: &BattleScene3) -> Vec<(String, usize)> {
 }
 
 /// The negative tests of the Rust frame (module docs of the run script).
-fn spoil(s: &mut BattleScene3, fallen: &[Fallen], flights: &[Flight]) -> Option<String> {
+fn spoil(
+    s: &mut BattleScene3,
+    fallen: &[Fallen],
+    flights: &[Flight],
+    m: &machines::Machines,
+) -> Option<String> {
     if let Ok(prefix) = std::env::var("WEB_COMPARE_DROP_LABEL") {
         let drop: Vec<usize> = named_nodes(s)
             .into_iter()
             .chain(unit_nodes(s))
             .chain(flight_nodes(s, flights))
+            .chain(m.nodes(s))
             .filter(|(name, _)| name.starts_with(&prefix))
             .map(|(_, n)| n)
             .collect();
@@ -1401,6 +1430,8 @@ fn spoil(s: &mut BattleScene3, fallen: &[Fallen], flights: &[Flight]) -> Option<
                 s.field.field.scene.nodes[f.node].position.y -= f.arc;
             }
         }
+        "ram-still" => m.still_rams(s),
+        "stone-still" => m.still_stones(s),
         "wrong-facing" => {
             for u in s.atk.iter().chain(&s.def) {
                 let node = &mut s.field.field.scene.nodes[u.group];
@@ -1749,6 +1780,7 @@ fn rois(
     css: (u32, u32),
     breached: bool,
     flights: &[Flight],
+    m: &machines::Machines,
 ) -> Vec<Value> {
     let world = s.field.field.scene.world_matrices(None);
     let mut nodes = named_nodes(s);
@@ -1914,6 +1946,7 @@ fn rois(
     for f in flights {
         out.extend(flight_rois(s, view, canvas, css, f));
     }
+    out.extend(m.rois(s, view, canvas, css));
     out
 }
 
@@ -1921,9 +1954,11 @@ fn rois(
 pub fn run(ctx: &GpuContext, scene: &str) {
     let b = BOARDS
         .iter()
+        .chain(&machines::BOARDS)
         .find(|b| b.name == scene)
         .expect("battle scene");
-    let (mut s, opts, flights) = build(b);
+    let (mut s, opts, flights, playback) = build(b);
+    let machines = machines::Machines::of(b, &playback);
     let canvas = Canvas::new(f64::from(b.css.0), f64::from(b.css.1), 0.0, 0.0);
     // The frames of the window (`BattleCameraControl::frame`).
     let mut view = BattleView::new(s.field.camera, (0.0, 0.0));
@@ -1981,7 +2016,15 @@ pub fn run(ctx: &GpuContext, scene: &str) {
     let mut roi = if b.name.starts_with(TOWERS_PREFIX) {
         tower_rois(&s, &view, &canvas, b.css, &flights)
     } else {
-        rois(&s, &view, &canvas, b.css, !b.breach.is_empty(), &flights)
+        rois(
+            &s,
+            &view,
+            &canvas,
+            b.css,
+            !b.breach.is_empty(),
+            &flights,
+            &machines,
+        )
     };
     if let Some(before) = before {
         roi.extend(breach_rois(&s, &view, &canvas, b.css, &fallen));
@@ -2018,7 +2061,7 @@ pub fn run(ctx: &GpuContext, scene: &str) {
         json["breach"] = b.breach.iter().map(step).collect();
         json["battle"]["tilesAfter"] = json!(s.field.grid.tiles);
     }
-    if let Some(name) = spoil(&mut s, &fallen, &flights) {
+    if let Some(name) = spoil(&mut s, &fallen, &flights, &machines) {
         // The page compares the data first; a negative test of the picture has to
         // get past it, a test of the data (`WEB_COMPARE_BATTLE_DATA=1`) not.
         if std::env::var_os("WEB_COMPARE_BATTLE_DATA").is_none() {
