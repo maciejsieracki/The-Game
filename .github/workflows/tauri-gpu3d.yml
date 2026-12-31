@@ -128,6 +128,9 @@ permissions:
 # rust-port-wip/civ3-claude-20261220 cancel-in-progress is true, so the second one
 # cancels the first one still running. On that ref it is false and the second one
 # waits instead. Start a manual run only when no other one runs on the same ref.
+# GitHub keeps at most one pending (queued) run per concurrency group. On rust-port-wip/civ3-claude-20261220
+# (cancel-in-progress false) the running run finishes, but if several pushes arrive meanwhile only the newest
+# one stays queued, so intermediate SHAs may never get a run. This is GitHub's queue behaviour, not a setting here.
 # Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: tauri-gpu3d-${{ github.workflow }}-${{ github.ref }}-${{ inputs.testy_ignorowane && 'reczny' || 'auto' }}
