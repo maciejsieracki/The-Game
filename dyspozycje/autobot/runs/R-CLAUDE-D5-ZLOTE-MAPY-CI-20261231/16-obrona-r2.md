@@ -2,7 +2,7 @@ STATUS: PASS-WITH-NOTES
 DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-ZLOTE-MAPY-CI-20261231
 GOAL: Poz. 156: skrócić czas testów złotych map w CI silnika bez #[ignore], bez usuwania przypadków i bez zmiany zachowania silnika; pomiar przed/po (wall i CPU user). Jeśli nie da się bez osłabienia: raport z liczbami.
-ZMIANY/COMMIT: Brak zmian w kodzie silnika, testach, Cargo.toml i gra/ (git diff --stat ad37b028e5 HEAD -- rust-port: pusty; Cargo.toml: bez zmian względem HEAD). Zmiana tej rundy: nowy 16-obrona-r2.md oraz dane pomiarowe 16c-pomiar-r2.tsv (111 wierszy: wariant, nazwa testu, wall, user, sys, rc, passed). Kandydat profilu (civ-engine opt-level = 3 w [profile.test.package.civ-engine]) i cztery warianty pomiarowe były zmieniane wyłącznie w Cargo.toml na czas pomiaru i przywrócone do HEAD (git status: brak zmian w rust-port). Kandydat odrzucony, nie wchodzi do commita. Commit: patrz pole commit w odpowiedzi strukturalnej. Nieśledzone 11-evaluator-r1.md i 13-final-control-r1.md nie wchodzą do commita.
+ZMIANY/COMMIT: Brak zmian w kodzie silnika, testach, Cargo.toml i gra/ (git diff --stat ad37b028e5 HEAD -- rust-port: pusty; Cargo.toml: bez zmian względem HEAD). Zmiana tej rundy: nowy 16-obrona-r2.md oraz dane pomiarowe 16c-pomiar-r2.tsv (110 wierszy danych + nagłówek, czyli 111 linii: wariant, nazwa testu, wall, user, sys, rc, passed). Kandydat profilu (civ-engine opt-level = 3 w [profile.test.package.civ-engine]) i cztery warianty pomiarowe były zmieniane wyłącznie w Cargo.toml na czas pomiaru i przywrócone do HEAD (git status: brak zmian w rust-port). Kandydat odrzucony, nie wchodzi do commita. Commit: patrz pole commit w odpowiedzi strukturalnej. Nieśledzone 11-evaluator-r1.md i 13-final-control-r1.md nie wchodzą do commita.
 TESTY:
 - Warunki pomiaru: 4 rdzenie współdzielone z innymi tematami; jeden przebieg na test; `--exact`, `--test-threads=1`; wall i user/sys z getrusage(RUSAGE_CHILDREN) dla procesu testu; binarki z prywatnego CARGO_TARGET_DIR w worktree (CARGO_INCREMENTAL=0, CARGO_PROFILE_DEV_DEBUG=0, CARGO_PROFILE_TEST_DEBUG=0), toolchain 1.100.1, `--locked`. Wszystkie 111 przebiegów: rc=0 i „1 passed; 0 failed” (sprawdzono w danych). Surowe dane: dyspozycje/autobot/runs/R-CLAUDE-D5-ZLOTE-MAPY-CI-20261231/16c-pomiar-r2.tsv.
 
@@ -18,10 +18,10 @@ TESTY:
   |---|---|---|---|---|---|---|
   | suite_slow p6_d4_golden_maps_168x120 | 5 | 161,83 | 157,27 | 147,12 | 145,94 | -7,2 % |
   | suite_g06 p6_d4_golden_maps_108x74 | 5 | 22,24 | 20,22 | 19,03 | 18,97 | -6,2 % |
-  | suite_g01 p6_d4_golden_maps (76x52 + kontrola) | 6 | 5,31 | 4,93 | 4,59 | 4,57 | -7,3 % |
-  | suite_g05 p6_d4_gen_progress (19) | 19 | 133,05 | 130,52 | 127,28 | 121,06 | -7,2 % |
-  | razem 15 przypadków map (slow+g06+g01 bez kontroli) | 15 | 189,38 | 182,42 | 170,74 | 169,48 | -7,1 % |
-  | razem 35 testów zmierzonych w rundzie 2 (poprawiona liczba: 6 + 19 + 5 + 5 = 35, zgodnie z 16c-pomiar-r2.tsv) | 35 | 322,43 | 312,93 | 298,02 | 290,55 | -7,2 % |
+  | suite_g01 p6_d4_golden_maps (5 przypadków 76x52; kontrola wektorów `p6_d4_vectors_cover_5_seeds_and_every_world_type_per_size` 0,004 s base / 0,003 s cand poza sumą) | 5 | 5,31 | 4,93 | 4,59 | 4,57 | -7,3 % |
+  | suite_g05 p6_d4_gen_progress (19 testów: 17 generujących + 2 kontrole bez generacji 0,004 s + 0,003 s base; wliczone w sumę) | 19 | 133,05 | 130,52 | 127,28 | 121,06 | -7,2 % |
+  | razem 15 przypadków map (slow 5 + g06 5 + g01 5, bez kontroli wektorów) | 15 | 189,38 | 182,42 | 170,74 | 169,48 | -7,1 % |
+  | razem 34 testy w sumie (15 przypadków map + 19 gen_progress); z kontrolą g01 35 testów rundy 2 (6 + 19 + 5 + 5, 16c-pomiar-r2.tsv) | 34 | 322,43 | 312,93 | 298,02 | 290,55 | -7,2 % |
   Sumy są sumami pojedynczych przebiegów testów (nie zbiorczego przebiegu binarki). Wartości PRZED z poprzedniej rundy (10c-pomiar-przypadki-PRZED-r2.txt, np. 168x120 seed_17 71,80 s wall) różnią się od tej sesji (59,80 s) o dziesiątki procent: to ten sam efekt obciążenia rdzeni, który opisuje pkt „Warianty profilu” niżej.
 
 - Zakres wniosku (zarzut 1): wniosek o czasach dotyczy wyłącznie 35 testów z tabeli rundy 2 oraz 3 testów p6_d4_start_city_names (korekta rundy 3, niżej); nie rozciągam go na inne testy suite_g01/g05/g06/slow.
