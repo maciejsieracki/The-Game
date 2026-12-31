@@ -162,13 +162,13 @@ jobs:
         run: echo "GPU3D_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Guard for the #[ignore] tests of gpu3d and the renderer: every ignore has
       # a reason and an entry in tools/ignorowane-testy-lista.json, and every entry
       # still exists in the source. It needs no build, so it runs first.
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -186,7 +186,7 @@ jobs:
       # The timing stage (tools/gpu3d-czasy.mjs) runs on node, so node is pinned
       # like in bridge-contract.yml and msrv.yml instead of relying on the runner image.
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -298,10 +298,10 @@ jobs:
       CARGO_PROFILE_TEST_OPT_LEVEL: 1
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
