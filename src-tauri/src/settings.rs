@@ -121,12 +121,19 @@ pub fn set_document_lang_script(language: Option<&str>) -> String {
 }
 
 /// Init script of a page: sets `lang` before its scripts run, whether or not
-/// `<html>` exists yet when the script starts.
+/// `<html>` exists yet when the script starts. With a stored choice it also
+/// marks `<html data-civ-lang>`, so the page keeps the choice. Without a choice
+/// it does nothing: the page then takes the language of the system itself
+/// (`navigator.languages`), as the main window does.
 #[must_use]
 pub fn document_lang_init_script(language: Option<&str>) -> String {
+    if language.is_none() {
+        return String::new();
+    }
     let set = set_document_lang_script(language);
     format!(
-        "(function () {{ function apply() {{ {set} }} \
+        "(function () {{ function apply() {{ {set} \
+         document.documentElement.setAttribute('data-civ-lang', document.documentElement.lang); }} \
          if (document.documentElement) {{ apply(); }} \
          else {{ document.addEventListener('DOMContentLoaded', apply); }} }})();"
     )
@@ -386,6 +393,13 @@ mod tests {
         );
         assert!(init.contains("DOMContentLoaded"), "{init}");
         assert!(!init.contains("\"en\""), "{init}");
+        assert!(init.contains("data-civ-lang"), "{init}");
+    }
+
+    #[test]
+    fn without_a_choice_the_init_script_leaves_the_language_to_the_page() {
+        // The page reads `navigator.languages` itself (public/map3d/index.html).
+        assert_eq!(document_lang_init_script(None), "");
     }
 
     #[test]
