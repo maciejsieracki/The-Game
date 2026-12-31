@@ -157,6 +157,13 @@
 //!   and no war swapped, `WEB_COMPARE_WRONG_SIGNS=1`: medallions of the next
 //!   owner, `WEB_COMPARE_DROP_OBJECT=1`: the first unit is missing.
 //!
+//! Scene of R-CLAUDE-R3D-D1-ZETON-PRZYGASZONY-20261230 (with ROI):
+//! - `deferred_token`: a full unit beside dimmed ones (deferred reveal,
+//!   `dimmedUnitIds`), also at war and embarked, through `MapScene::apply`
+//!   ([`deferred_scene`]). `WEB_COMPARE_NO_DIM=1`: no token dimmed,
+//!   `WEB_COMPARE_DIM_PLATE=1`: plates dimmed too,
+//!   `WEB_COMPARE_DROP_OBJECT=1`: the first unit is missing.
+//!
 //! Scenes of R-CLAUDE-R3D-D1-SCENY-NAKLADKI-20261224 (with ROI), in
 //! `web_compare_marks/mod.rs`:
 //! - `siege`: disc, ring, ⚔ sprite and camps of two besieged cities;
@@ -187,6 +194,10 @@
 //! Scenes of R-CLAUDE-R3D-D1-SCENA-MIASTO-BUNT-20261230 (with ROI, code and negative
 //! tests in [`revolt`]): `revolt` and `revolt_far`, the revolt sprite of a city over
 //! the city renderer at two camera distances.
+//!
+//! Scenes of R-CLAUDE-R3D-D1-MGLA-ODSLONIETY-LAD-20261230 (all with ROI, code
+//! and negative tests in [`reveal`]): `reveal_land` (all land revealed, the
+//! `M` shortcut) and `reveal_rivers` (river reveal keys of the start circle).
 //!
 //! `scene.json` `terrainTriangles`: the triangles `buildScene` must have in every
 //! scene ([`terrain_triangles`]).
@@ -244,6 +255,8 @@ mod large_maps;
 mod marks;
 #[path = "gpu_web_compare/models.rs"]
 mod models;
+#[path = "gpu_web_compare/reveal.rs"]
+mod reveal;
 #[path = "gpu_web_compare/revolt.rs"]
 mod revolt;
 #[path = "wonder_ruin_sets/mod.rs"]
@@ -1486,7 +1499,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest", "zoom_one_near", "zoom_one_far", "zoom_two_near", "zoom_two_far", "zoom_three_near", "zoom_three_far", "zoom_four_near", "zoom_four_far", "lite_medium_at", "lite_medium_above", "lite_large_at", "lite_large_above", "river_fast_below", "river_fast_at", "unit_set_a", "unit_set_b", "unit_set_c", "unit_set_d", "unit_set_e", "revolt", "revolt_far", "wonder_ruins", "wonder_ruins_b", "wonder_ruins_c", "walls_stone_age", "walls_greek", "walls_rome", "battle_units", "battle_units_siege", "battle_units_move", "battle_units_attack", "fog_sight", "stack_moved", "unit_embarked", "city_entered"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest", "zoom_one_near", "zoom_one_far", "zoom_two_near", "zoom_two_far", "zoom_three_near", "zoom_three_far", "zoom_four_near", "zoom_four_far", "lite_medium_at", "lite_medium_above", "lite_large_at", "lite_large_above", "river_fast_below", "river_fast_at", "unit_set_a", "unit_set_b", "unit_set_c", "unit_set_d", "unit_set_e", "revolt", "revolt_far", "wonder_ruins", "wonder_ruins_b", "wonder_ruins_c", "walls_stone_age", "walls_greek", "walls_rome", "battle_units", "battle_units_siege", "battle_units_move", "battle_units_attack", "fog_sight", "stack_moved", "unit_embarked", "city_entered", "reveal_land", "reveal_rivers", "deferred_token"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -2230,13 +2243,15 @@ fn river_overlay(
 /// every object, so the order is checked there in full. Nor is
 /// `WEB_COMPARE_DROP_INDEX`: map objects are opaque, so none of them is in
 /// `drawOrder` (`webOnly` 0 for every index of every map-object scene).
-const CHANGED_OBJECTS_ENV: [&str; 6] = [
+const CHANGED_OBJECTS_ENV: [&str; 8] = [
     "WEB_COMPARE_NO_RIVERS",
     "WEB_COMPARE_DROP_OBJECT",
     "WEB_COMPARE_DROP_LABEL",
     "WEB_COMPARE_LABEL_SCALE",
     "WEB_COMPARE_WRONG_CLOUDS",
     "WEB_COMPARE_REVOLT",
+    "WEB_COMPARE_REVEAL",
+    "WEB_COMPARE_NO_DIM",
 ];
 
 /// `drawOrder` of `scene.json`: the river meshes and every transparent object
@@ -3601,6 +3616,11 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         battle::run(&ctx, &scene);
         return;
     }
+    if reveal::draws(&scene) {
+        // Fog reveal options through the window path, own frame.
+        reveal::run(&mut ctx, &scene);
+        return;
+    }
     if session_move::draws(&scene) {
         // A game state through `MapScene`, its own draw list.
         session_move::run(&ctx, &scene);
@@ -3807,6 +3827,9 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         (z.cam, None)
     } else if scene == OWNER_SCENE {
         let (c, j) = owner_scene_camera(&full);
+        (c, Some(j))
+    } else if scene == DEFERRED_SCENE {
+        let (c, j) = deferred_scene_camera(&full);
         (c, Some(j))
     } else if let Some(s) = &signs {
         (s.cam, None)
@@ -4494,6 +4517,13 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         json["camera"] = cam_json.clone().expect("owner camera");
         scene_json = json;
     }
+    if scene == DEFERRED_SCENE {
+        let (objs, mut json) = deferred_scene(&full, &cam, drop_object);
+        object_batches = objs.len();
+        batches.extend(objs);
+        json["camera"] = cam_json.clone().expect("deferred token camera");
+        scene_json = json;
+    }
     if scene == "rivers" && std::env::var_os("WEB_COMPARE_RIVER_OVERLAY").is_some() {
         let (objs, json) = river_overlay(&full, &compact.compact, &cam);
         object_batches = objs.len();
@@ -4639,7 +4669,7 @@ fn label_css(scene: &str) -> (u32, u32) {
         LABEL_MAX_ICONS_CSS
     } else if label_zoom_out(scene) {
         LABEL_MAX_CSS
-    } else if scene == OWNER_SCENE {
+    } else if scene == OWNER_SCENE || scene == DEFERRED_SCENE {
         OWNER_CSS
     } else {
         (FRAME_W, FRAME_H)
@@ -6055,4 +6085,285 @@ fn ring_edges(
             project_to_pixel(at, cam, OWNER_CSS.0, OWNER_CSS.1).expect("ring in the frame");
         [x - 6.0, y - 6.0, x + 6.0, y + 6.0]
     })
+}
+
+// ---------------------------------------------------------------------------
+// Dimmed tokens of a deferred reveal
+// (R-CLAUDE-R3D-D1-ZETON-PRZYGASZONY-20261230).
+// ---------------------------------------------------------------------------
+
+/// The scene of the dimmed unit tokens (`dimmedUnitIds`,
+/// `units.ts:6060-6086` at pin `07d2fbd72`).
+const DEFERRED_SCENE: &str = "deferred_token";
+
+/// `(unit id, index into [`UNIT_OWNERS`], hex, embarked, dimmed)`.
+type DeferredSpec = (u64, usize, (i32, i32), bool, bool);
+const DEFERRED_UNITS: [DeferredSpec; 4] = [
+    // The same unit side by side: full and dimmed.
+    (601, 0, (10, 10), false, false),
+    (602, 0, (12, 10), false, true),
+    // At war: owner ring (0.42) and war ring (0.38) are below the ceiling.
+    (603, 1, (9, 12), false, true),
+    // Embarked: the boat materials of `attachEmbarkBoat` are dimmed too.
+    (604, 0, (11, 12), true, true),
+];
+
+/// The camera over [`DEFERRED_UNITS`], on open ground.
+fn deferred_scene_camera(full: &fixture::FullMap) -> (WebInitialCamera, serde_json::Value) {
+    for (_, _, (q, r), _, _) in DEFERRED_UNITS {
+        for h in [(q, r), (q, r + 1), (q - 1, r + 1)] {
+            let i = full
+                .view
+                .hexes
+                .iter()
+                .position(|x| x.coord == vm::HexCoord::new(h.0, h.1));
+            let t = full.terrain[i.expect("hex on the map")];
+            let high = matches!(t, vm::Terrain::Wzgorza | vm::Terrain::Gory);
+            assert!(!high, "open ground in front of {q},{r}");
+        }
+    }
+    let at = DEFERRED_UNITS.map(|u| axial_to_world(HexCoord::new(u.2 .0, u.2 .1), HEX_R));
+    let mid = |v: [f64; 4]| {
+        let (lo, hi) =
+            (v.into_iter()).fold((f64::MAX, f64::MIN), |(lo, hi), x| (lo.min(x), hi.max(x)));
+        f64::midpoint(lo, hi)
+    };
+    let mut cam = camera(MAP_W, MAP_H);
+    cam.target = (mid(at.map(|p| p.0)) - 0.3, mid(at.map(|p| p.1)));
+    cam.cam_dist = OWNER_CAM_DIST;
+    let json = serde_json::json!({
+        "target": [cam.target.0, cam.target.1], "dist": cam.cam_dist
+    });
+    (cam, json)
+}
+
+/// The `deferred_token` scene: a frame DTO with `units[].dimmed` through
+/// [`FrameInputs::from_dto`] and [`MapScene::apply`], as in the window, the
+/// web side `UnitRenderer.sync(units, stack, dimmedUnitIds)`. ROI per unit:
+/// `model@<id>` (the figure below the plate, without the rings) and
+/// `plate@<id>`. The rings stay under the ceiling and are checked by
+/// [`assert_dim_only_models`]. Negative tests of the Rust frame only:
+/// `WEB_COMPARE_NO_DIM=1` draws every token full (the `model@` ROIs of the
+/// dimmed units must fail), `WEB_COMPARE_DIM_PLATE=1` dims the plates and
+/// signs of the dimmed units too (their `plate@` ROIs must fail),
+/// `WEB_COMPARE_DROP_OBJECT=1` leaves the first unit out.
+fn deferred_scene(
+    full: &fixture::FullMap,
+    cam: &WebInitialCamera,
+    drop: bool,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let on = |name: &str| std::env::var_os(name).is_some();
+    let owners = owner_dtos(full);
+    let units: Vec<vm::UnitViewDto> = DEFERRED_UNITS
+        .iter()
+        .map(|&(id, o, (q, r), embarked, dimmed)| {
+            let spec = (id, 0, 2.0, 2.0, "Wojownik", "maczuga");
+            vm::UnitViewDto {
+                owner_id: owners[o].owner_id,
+                embarked,
+                dimmed,
+                ..unit_dto(&spec, q, r)
+            }
+        })
+        .collect();
+    // Stars and badges on every plate: they stay full on the dimmed tokens.
+    let vitals: Vec<(vm::UnitId, vm::StackVitalsDto)> = units
+        .iter()
+        .map(|u| {
+            let v = sign_vitals(&sign_unit(0, 0, (0, 0), [2, 1, 2]), |l| l);
+            (
+                u.id,
+                vm::StackVitalsDto {
+                    field_power_m: 27.0,
+                    count: 1,
+                    ..v
+                },
+            )
+        })
+        .collect();
+    let web_units: serde_json::Value = units
+        .iter()
+        .map(|u| {
+            serde_json::json!({
+                "id": u.id.to_string(), "ownerId": u.owner_id, "typeId": u.type_id,
+                "category": u.category, "q": u.hex.q, "r": u.hex.r, "ruch": 2, "ruchLeft": 2,
+                "hp": 10, "embarked": u.embarked,
+            })
+        })
+        .collect();
+    let web_vitals: Vec<_> = vitals.iter().map(|(id, v)| (id.to_string(), v)).collect();
+    let ids: Vec<String> = units.iter().map(|u| u.id.to_string()).collect();
+    let dimmed_ids: Vec<String> = (units.iter())
+        .filter(|u| u.dimmed)
+        .map(|u| u.id.to_string())
+        .collect();
+    let mut json = serde_json::json!({
+        "frame": [OWNER_CSS.0, OWNER_CSS.1],
+        "units": web_units,
+        "dimmed": dimmed_ids,
+        "stack": {
+            "visibleIds": ids, "badgeByRepId": [], "starvingRepIds": [],
+            "goldDeficitRepIds": [], "vitalsByRepId": web_vitals,
+        },
+        "unitOwners": {
+            "me": 0,
+            "owners": UNIT_OWNERS.iter().map(|&(id, civ, relation, city_state, _)| serde_json::json!({
+                "ownerId": id, "civ": civ, "relation": relation, "cityState": city_state,
+            })).collect::<Vec<_>>(),
+        },
+    });
+
+    let draw = |units: &[vm::UnitViewDto]| {
+        let n = full.view.hexes.len();
+        let layers = vm::RenderLayersDto {
+            contract_version: vm::CONTRACT_VERSION,
+            viewer: vm::ViewerDto {
+                owner_id: owners[0].owner_id,
+                fog_active: false,
+            },
+            turn: 1,
+            hex_state: full.hex_state.clone(),
+            fog: vm::FogViewDto {
+                state: vec![vm::FogState::Visible; n],
+            },
+            owners: owners.clone(),
+            cities: Vec::new(),
+            units: units.to_vec(),
+            stacks: vm::StackViewDto {
+                visible_ids: units.iter().map(|u| u.id).collect(),
+                badge_by_rep_id: Vec::new(),
+                starving_rep_ids: Vec::new(),
+                gold_deficit_rep_ids: Vec::new(),
+                vitals_by_rep_id: vitals.clone(),
+            },
+            sieges: Vec::new(),
+            wonders: Vec::new(),
+            territory: vm::TerritoryViewDto {
+                by_owner: Vec::new(),
+            },
+            overlays: vm::OverlaysViewDto {
+                culture_range: None,
+                religion_range: None,
+                trade_routes: Vec::new(),
+                okolica: None,
+                worker_fields: Vec::new(),
+                reachable: Vec::new(),
+                build_highlight: vm::BuildHighlightDto {
+                    kind: vm::BuildHighlightKind::Improvement,
+                    hexes: Vec::new(),
+                },
+                selection: None,
+                path_route: None,
+            },
+            battle: None,
+            reveal: None,
+        };
+        let map = MapStatic::from_dto(&full.view).expect("map");
+        let frame = FrameInputs::from_dto(&map, &layers, &MapUiState::WEB_INITIAL, false)
+            .expect("frame inputs");
+        let mut scene = MapScene::new(&map, &frame, MapDetailQuality::High);
+        scene.apply(&frame).expect("apply");
+        let mut out = unit_batches(scene.units());
+        out.extend(unit_plate_batches(scene.units()));
+        let mut textures = TokenSignTextures::default();
+        out.extend(unit_sign_batches(
+            scene.units(),
+            &BundledTokenAssets,
+            &mut textures,
+            None,
+        ));
+        out
+    };
+    let all = draw(&units);
+    let undimmed: Vec<vm::UnitViewDto> = (units.iter().cloned())
+        .map(|u| vm::UnitViewDto { dimmed: false, ..u })
+        .collect();
+    assert_dim_only_models(&undimmed, &draw(&undimmed), &all, &dimmed_ids);
+
+    let mut rois = Vec::new();
+    for id in &ids {
+        let part = |prefix: &str| -> Vec<MeshBatch> {
+            (all.iter())
+                .filter(|b| b.label.starts_with(&format!("{prefix}:{id}")))
+                .filter(|b| prefix != "unit" || b.material.shading != Shading::Unlit)
+                .cloned()
+                .collect()
+        };
+        let boxed = |b: &[MeshBatch]| label_px_box(b, cam, OWNER_CSS);
+        let plate = boxed(&part("plate"));
+        let mut model = boxed(&part("unit"));
+        // Below the plate, which hides the head.
+        model[1] = model[1].max(plate[3] + ROI_PAD);
+        rois.push(owner_roi(&format!("model@{id}"), model));
+        rois.push(owner_roi(&format!("plate@{id}"), plate));
+    }
+    json["roi"] = rois.into();
+
+    let mut objs = if drop {
+        report("WEB COMPARE: negative test, first unit left out of the Rust frame");
+        draw(&units[1..])
+    } else if on("WEB_COMPARE_NO_DIM") {
+        report("WEB COMPARE: negative test, no token dimmed in the Rust frame");
+        draw(&undimmed)
+    } else {
+        all
+    };
+    if on("WEB_COMPARE_DIM_PLATE") {
+        report("WEB COMPARE: negative test, plates of the dimmed tokens dimmed in the Rust frame");
+        for b in &mut objs {
+            let sign = (dimmed_ids.iter())
+                .any(|id| !b.label.starts_with("unit:") && batch_of(&b.label, id));
+            if sign {
+                b.material.transparent = true;
+                b.material.opacity = b.material.opacity.min(0.45);
+            }
+        }
+    }
+    (objs, json)
+}
+
+/// Whether the batch `label` (`<kind>:<unit id>` + `#…` / `/…`) is of unit `id`.
+fn batch_of(label: &str, id: &str) -> bool {
+    label.split_once(':').is_some_and(|(_, rest)| {
+        rest.strip_prefix(id)
+            .is_some_and(|t| !t.starts_with(|c: char| c.is_ascii_digit()))
+    })
+}
+
+/// Dimming changes only the materials of the dimmed tokens (ceiling 0.45, not
+/// a factor): every other batch (full tokens, plates, signs) is the same as
+/// without it.
+fn assert_dim_only_models(
+    units: &[vm::UnitViewDto],
+    undimmed: &[MeshBatch],
+    dimmed: &[MeshBatch],
+    dimmed_ids: &[String],
+) {
+    assert_eq!(undimmed.len(), dimmed.len());
+    let mut changed = std::collections::BTreeSet::new();
+    for (a, b) in undimmed.iter().zip(dimmed) {
+        assert_eq!(a.label, b.label);
+        let target =
+            (dimmed_ids.iter()).find(|id| b.label.starts_with("unit:") && batch_of(&b.label, id));
+        let Some(id) = target else {
+            assert!(a == b, "{} unchanged by dimming", a.label);
+            continue;
+        };
+        assert!(b.material.transparent, "{} transparent", b.label);
+        let base = if a.material.transparent {
+            a.material.opacity
+        } else {
+            1.0
+        };
+        assert_eq!(b.material.opacity, base.min(0.45), "{} opacity", b.label);
+        if a != b {
+            changed.insert(id.clone());
+        }
+    }
+    assert_eq!(
+        changed.len(),
+        dimmed_ids.len(),
+        "every dimmed token changed"
+    );
+    assert!(dimmed_ids.len() < units.len(), "a full token beside them");
 }

@@ -304,7 +304,7 @@ jobs:
       # 0.62 / 0.9872 (medium: 0.17 / 0.9913 and 0.13 / 0.9927);
       # worst ROI SSIM 0.9704 unit@12,5 (medium 0.9674 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today all 93 scenes of `run.sh --list-scenes`. clouds_low and
+      # high, today all 104 scenes of `run.sh --list-scenes`. clouds_low and
       # clouds_medium set their own lower quality, so web and Rust draw them
       # without MSAA: their reference is llvmpipe with 0 samples
       # (reference.mjs). `animals` joined
@@ -403,10 +403,17 @@ jobs:
       # Each side computes the frame from the state before the order; every object
       # left out or drawn in spite of the fog, a missing boat or stack badge, a
       # token behind its city and the draw order without group orders fail.
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 101 scenes)
+      # reveal_land and reveal_rivers (setFog landReveal / riverRevealKeys,
+      # R-CLAUDE-R3D-D1-MGLA-ODSLONIETY-LAD-20261230): 0.10-0.30 / 0.9928-0.9980,
+      # worst ROI SSIM 0.9635; the reveal switched off, the ocean hidden and the
+      # rivers left out fail.
+      # deferred_token (a full unit beside dimmed ones of a deferred reveal,
+      # R-CLAUDE-R3D-D1-ZETON-PRZYGASZONY-20261230): 0.11-0.34 / 0.9930-0.9956,
+      # worst ROI SSIM 0.9789 model@601; tokens left full and dimmed plates fail.
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 104 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered reveal_land reveal_rivers deferred_token
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |
