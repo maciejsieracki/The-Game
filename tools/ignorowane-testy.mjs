@@ -128,14 +128,14 @@ function classifyAttribute(text) {
 }
 
 // Finds every #[ignore] in one Rust source text. Returns
-// [{ plik, line, name, reason, form }]; name is null when no fn follows the
+// [{ file, line, name, reason, form }]; name is null when no fn follows the
 // attribute, reason is null for a bare #[ignore].
-export function findIgnored(text, plik) {
+export function findIgnored(text, file) {
   const lines = text.split('\n');
   const found = [];
   let pending = null;
   const close = (name) => {
-    found.push({ plik, line: pending.line, name, reason: pending.reason, form: pending.form });
+    found.push({ file, line: pending.line, name, reason: pending.reason, form: pending.form });
     pending = null;
   };
   for (let i = 0; i < lines.length; i++) {
@@ -202,7 +202,7 @@ export function compareWithList(found, list) {
   const inCode = new Map();
   let named = 0;
   for (const z of found) {
-    const where = `${z.plik}:${z.line}`;
+    const where = `${z.file}:${z.line}`;
     if (z.name === null) {
       problems.push(`${where}: #[ignore] is not in front of a fn`);
       continue;
@@ -213,7 +213,7 @@ export function compareWithList(found, list) {
     } else if (z.reason === null || z.reason.trim() === '') {
       problems.push(`${where}: ${z.name}: missing reason in #[ignore = "..."]`);
     }
-    const key = `${z.plik}::${z.name}`;
+    const key = `${z.file}::${z.name}`;
     // Two #[ignore] fns with one name in one file cannot be told apart by name (the
     // runner selects by name with --exact), so both are red. The second one must not
     // silently replace the first in the map (round-3 objection 1).
