@@ -294,7 +294,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 6. GENOPTS-GENERATE — pełne genOpts → generate_map (wszystkie opcje z kreatora jak web).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) na wip 552b823b9, -fc rust-port-wip/claude-d4-genopts-generate-fc@d3f913b66
 7. TERENY-8 — [OPUS/low] 8 terenów w PlayableTerrain + forest, migracja „Forest” (Q54 / MAPGEN-E1).  ✅ FC PASS-WITH-NOTES (r5), -fc rust-port-wip/claude-d4-tereny-8-fc@50ba9c4b23, do integracji
 8. RZEKI-ZLOZA-PLONY — [OPUS/low] wpływ rzek/złóż na plony i ruch jak web (MAPGEN-D2-B). Bez zapisu gliny/koni w stanie i bez ery złóż: to poz. 21 i 22.
-9. WIOSKI-ZDEJMOWANIE — [OPUS/low] zdejmowanie wiosek przy generacji/starcie jak web. Bez marszu AI do wiosek: to poz. 23.
+9. WIOSKI-ZDEJMOWANIE — [OPUS/low] zdejmowanie wiosek przy generacji/starcie jak web. Bez marszu AI do wiosek: to poz. 23.  ➡ SCALONE w poz. 47 (orkiestrator 2026-12-31): nie podejmować osobno.
 10. CIV-PM-COUNT — [OPUS/low] civTypesCount/cityStatesCount przekazane do generatora jak web. + „Trudność miast-państw: Wyłączone” ma blokować powstanie PM jak web (uwaga STAN-MAPGEN; main.ts:44436-44438).  ✅
 11. START-HEX — findBestPlayerStartHex wiernie + test seedów.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES na wip 2bd7c4077, -fc rust-port-wip/claude-d4-start-hex-fc@9731ca97e
 12. SEED-0 — seed 0 = losowy jak web, deterministyczność pozostałych.  ✅ ZROBIONE przed działem D4, potwierdzone przez FC poz. 1 2026-12-23: na wip e1a488996
@@ -335,6 +335,11 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 47. NAGRODY-Z-WIOSEK — [HAIKU/high] nagrody z wiosek jak web.  Zakres obejmuje też zniknięcie wioski z mapy po nagrodzie (przejęte z D3-10; checkVillageRewardAt, main.ts:31794): pole wioski wyzerowane i pamięć złupionych wiosek w sejwie (lootedVillageHexKeys), żeby wczytanie jej nie przywracało.  Dołącz dziennik wiosek villageEventLog, limit 6 (main.ts:31955; z D3-27). (przejęte z D6-31, orkiestrator 2026-12-31)
 48. AUTO-EKSPLORACJA — [HAIKU/high] auto-eksploracja jednostek jak web (z D2-21): pole autoExplore w stanie jednostki i sejwie, komenda włączenia i wyłączenia (main.ts:26072-26098), zdejmowanie przy czuwaniu, fortyfikacji i rozkazie ręcznym, wybór celu i ruch na koniec tury (game/scout-auto-explore.ts; pin 07d2fbd72). (przejęte z D6-28, orkiestrator 2026-12-31)
 49. AI-BUDOWA-ULEPSZEN — [HAIKU/high] AI buduje ulepszenia jak web (main.ts:42934-42962, las AI znika od razu, bez stanu wycinki); po poz. 41. (przejęte z D6-42, orkiestrator 2026-12-31)
+152. OBOZY-PARYTET-SEEDY — [HAIKU/high] po poz. 45: rozmieszczenie i tick obozów barbarzyńców port vs web na seedach (wektory z pinu, game/barbarians.ts), różnice z plik:linia.
+153. BARBARZYNCY-RUCH-SEEDY — [HAIKU/high] po poz. 46: 20 tur ruchu i ataków barbarzyńców port vs web na tych samych seedach; test wektorowy.
+154. WIOSKI-NAGRODY-SEEDY — [HAIKU/high] po poz. 47: każdy rodzaj nagrody i warunek losowania port vs web (wektory z pinu), w tym wejście AI i człowieka.
+155. SEJW-STAN-MAPY — [HAIKU/high] sejw round-trip całego stanu mapy po turach: złoża, era złóż, wioski, obozy, barbarzyńcy, auto-eksploracja; stary sejw bez tych pól nadal się wczytuje.
+156. ZLOTE-MAPY-CI — [HAIKU/medium] czas testów złotych map (w tym poz. 32) w CI silnika; skrócenie bez #[ignore] i bez usuwania przypadków, z pomiarem przed/po.
 
 ## D5 CI-NARZEDZIA-I18N
 
