@@ -1,0 +1,179 @@
+# Tabele plików zmienionych po obu stronach, runda 6. Kolumny: blob (10 znaków) w bazie, w p1 (ta gałąź), w p2 (scalane), w wyniku.
+# Skrypt (usage: tables.sh BAZA MERGE ETYKIETA):
+#   #!/bin/bash
+#   # usage: tables.sh BASE MERGE LABEL
+#   base=$1; m=$2; p1=$(git rev-parse $m^1); p2=$(git rev-parse $m^2)
+#   comm -12 <(git diff --no-renames --name-only $base $p1 | sort) <(git diff --no-renames --name-only $base $p2 | sort) > $TMP/$3.common
+#   echo "## $3 merge=${m:0:10} p1=${p1:0:10} p2=${p2:0:10} base=$(git rev-parse --short=10 $base) | zmienione: p1=$(git diff --no-renames --name-only $base $p1|wc -l) p2=$(git diff --no-renames --name-only $base $p2|wc -l) wspolne=$(wc -l < $TMP/$3.common)"
+#   echo -e "plik\tblob_base\tblob_p1\tblob_p2\tblob_wynik\tklasa"
+#   while read f; do
+#    b=$(git rev-parse --short=10 -q --verify $base:$f || echo brak); a=$(git rev-parse --short=10 -q --verify $p1:$f || echo brak); c=$(git rev-parse --short=10 -q --verify $p2:$f || echo brak); r=$(git rev-parse --short=10 -q --verify $m:$f || echo brak)
+#    if [ $a = $c ] && [ $r = $a ]; then k=obie-identyczne; elif [ $r = $a ]; then k=wynik=p1; elif [ $r = $c ]; then k=wynik=p2; else k=polaczone; fi
+#    echo -e "$f\t$b\t$a\t$c\t$r\t$k"
+#   done < $TMP/$3.common
+# Wywołania: tables.sh 553337ec2a 3e91dd6135 S1-wip; tables.sh 19fb18e793 55c6d941cc S2-D3-2;
+#   tables.sh b8f003a513 3a900b85e6 S3a (git merge-base); tables.sh VB 3a900b85e6 S3-D3-38 (baza uzyta przy scaleniu),
+#   gdzie VB=$(git commit-tree $(git merge-tree --write-tree b8f003a513 3985e1714c | head -1) -m virtualbase); tables.sh da89388ab7 f111ffde25 S4-D3-19.
+## S1-wip merge=3e91dd6135 p1=49c5f9b726 p2=efba908e71 base=553337ec2a | zmienione: p1=157 p2=152 wspolne=17
+plik	blob_base	blob_p1	blob_p2	blob_wynik	klasa
+rust-port/engine/src/bridge.rs	845ffe1b68	9dcd22e2c0	946b33014c	daccbb7182	polaczone
+rust-port/engine/src/domain/mod.rs	fbb3f97ab1	8a17ae35f7	2dca15f811	78c0998ed3	polaczone
+rust-port/engine/tests/bridge_contract.rs	276a8febae	52f304ff29	3eed196091	b53f00bcc6	polaczone
+rust-port/engine/tests/suites/README.md	0dc206550f	7b70bab861	34cab67fb2	c0b91a3430	polaczone
+rust-port/engine/tests/suites/g01.rs	f7386b140d	20de230852	5593989df8	20de230852	wynik=p1
+rust-port/engine/tests/suites/g02.rs	230b87203f	a2fbfbe949	a451d2bf43	a2fbfbe949	wynik=p1
+rust-port/engine/tests/suites/g03.rs	222785a20d	8310339834	ec014d6811	8310339834	wynik=p1
+rust-port/engine/tests/suites/g04.rs	9227860642	786fbee6f2	8789b1e3a0	75098d0b9b	polaczone
+rust-port/engine/tests/suites/g05.rs	5b7e6c6e5e	c3aa872825	061f530d06	8bb7ef8b81	polaczone
+rust-port/engine/tests/suites/g06.rs	8f803a21d5	89231c11d9	afe646cbab	aa69f54853	polaczone
+rust-port/engine/tests/suites/g07.rs	45d2834027	f1c39ecf52	ff8345062d	1d4ab1f20b	polaczone
+rust-port/engine/tests/suites/g08.rs	60298f2734	f5c00db245	a71c7b9db1	81024c3f72	polaczone
+rust-port/engine/tests/suites/g09.rs	90be087dcc	01c9f810ef	830c635ed8	8bad506038	polaczone
+rust-port/engine/tests/suites/g10.rs	10ae2ff32e	e5e8b78213	3a524fa44f	b7b49cb781	polaczone
+rust-port/engine/tests/suites/g11.rs	f26fb4ef48	105d71ebd2	54a695965f	f35c8db0e7	polaczone
+rust-port/engine/tests/suites/g12.rs	222d1c1d38	c344f39bac	2d0d56c8c6	d12b5ae474	polaczone
+src-tauri/frontend-v2/src/main.ts	06624faed7	324bddde17	b987ddc8bc	a3634f3285	polaczone
+## S2-D3-2 merge=55c6d941cc p1=3e91dd6135 p2=9600c41400 base=19fb18e793 | zmienione: p1=547 p2=35 wspolne=6
+plik	blob_base	blob_p1	blob_p2	blob_wynik	klasa
+rust-port/engine/src/domain/render_frame.rs	6695122d5d	19a5b15f90	4e294aa168	e3e03a7269	polaczone
+rust-port/engine/tests/suites/README.md	55d5f70189	c0b91a3430	a21ea6d685	d2b4c45c23	polaczone
+rust-port/engine/tests/suites/g11.rs	ea6cb585ac	f35c8db0e7	73bc1bacb0	9d6660a3c8	polaczone
+rust-port/engine/tests/suites/g12.rs	15737d01a8	d12b5ae474	25b2cb711a	6732eaed6d	polaczone
+rust-port/renderer/tests/view_frame_decor.rs	ca914f4b47	4a82d433e8	cefa3b03f0	6567da1e34	polaczone
+src-tauri/src/lib.rs	5b18423eed	78fe81cf6b	fdf7fbb784	8c0e621a16	polaczone
+## S3-D3-38 merge=3a900b85e6 p1=55c6d941cc p2=a2b1ee7a68 base=ce9f8155a1 | zmienione: p1=573 p2=62 wspolne=11
+plik	blob_base	blob_p1	blob_p2	blob_wynik	klasa
+rust-port/engine/src/bridge.rs	939cc3c651	daccbb7182	d5d943f30a	d476fe9c71	polaczone
+rust-port/engine/src/domain/mod.rs	1cef0816c8	78c0998ed3	2ee8c19880	f1990ba637	polaczone
+rust-port/engine/tests/bridge_contract.rs	52f304ff29	b53f00bcc6	7914148246	6fa50fc8ca	polaczone
+rust-port/engine/tests/suites/README.md	337ddc4f91	d2b4c45c23	ab1e8e6c15	184fc58f9b	polaczone
+rust-port/engine/tests/suites/g12.rs	25b2cb711a	6732eaed6d	5e107352bc	a1977d832a	polaczone
+rust-port/renderer/tests/view_unit_owners.rs	56f8f028da	5726ec081b	27584b385d	5726ec081b	wynik=p1
+src-tauri/frontend-v2/src/controller/bridgeTypes.typetest.ts	679a99a4fd	5c869850b7	13076cce77	695b02303d	polaczone
+src-tauri/frontend-v2/src/controller/commands.ts	d425777c80	969969bb53	ce6bdca82a	a107f7c7b0	polaczone
+src-tauri/frontend-v2/src/controller/mapWindowKeys.test.mjs	0f0a448e66	4e1e59fd4e	0d3e9b2222	19a814ce3f	polaczone
+src-tauri/frontend-v2/src/main.ts	a533b05ad4	a3634f3285	7250d4d6be	bbb0a4b72b	polaczone
+src-tauri/frontend-v2/src/viewRefresh.fixture.mjs	b0955b6e1f	56bbb028f4	037ea206a1	7c4e6d6bfc	polaczone
+## S4-D3-19 merge=f111ffde25 p1=3a900b85e6 p2=120e9dd67f base=da89388ab7 | zmienione: p1=356 p2=7 wspolne=1
+plik	blob_base	blob_p1	blob_p2	blob_wynik	klasa
+src-tauri/src/lib.rs	1caf03213f	8c0e621a16	f4954c3ce5	91b87a22e1	polaczone
+## S3a-D3-38-baza-gita merge=3a900b85e6 p1=55c6d941cc p2=a2b1ee7a68 base=b8f003a513 | zmienione: p1=650 p2=167 wspolne=118
+plik	blob_base	blob_p1	blob_p2	blob_wynik	klasa
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224/00-dispatch.md	brak	7eaf6b067e	7eaf6b067e	7eaf6b067e	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224/10-operator-r1.md	brak	ba2c668982	ba2c668982	ba2c668982	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224/11-evaluator-r1.md	brak	3acacadb08	3acacadb08	3acacadb08	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224/12-obrona-r1.md	brak	6caf96b668	6caf96b668	6caf96b668	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224/13-final-control-r1.md	brak	5e8b7da961	5e8b7da961	5e8b7da961	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-PREBATTLE-DTO-20261224/14-publikacja.md	brak	3e22374a9b	3e22374a9b	3e22374a9b	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/00-dispatch.md	brak	d406d1062c	d406d1062c	d406d1062c	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/10-operator-r1.md	brak	0b01abf1d9	0b01abf1d9	0b01abf1d9	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/11-evaluator-r1.md	brak	093b69f335	093b69f335	093b69f335	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/12-obrona-r1.md	brak	db40dd9f50	db40dd9f50	db40dd9f50	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/13-final-control-r1.md	brak	5c265c73dd	5c265c73dd	5c265c73dd	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/14-operator-r2.md	brak	d9216b7c3a	d9216b7c3a	d9216b7c3a	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/14-publikacja.md	brak	8795f891b0	8795f891b0	8795f891b0	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/15-evaluator-r2.md	brak	82d11dcc89	82d11dcc89	82d11dcc89	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/16-obrona-r2.md	brak	1ce6a954e3	1ce6a954e3	1ce6a954e3	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/17-final-control-r2.md	brak	85d74c1ab8	85d74c1ab8	85d74c1ab8	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/18-publikacja.md	brak	5aa03ac54b	5aa03ac54b	5aa03ac54b	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/20-dispatch-r2.md	brak	5d4d168768	5d4d168768	5d4d168768	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RAMKA-LUKI-MIASTA-PANSTWA-20261224/21-dopisek-allowlista.md	brak	bb25ebdc33	bb25ebdc33	bb25ebdc33	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/00-dispatch.md	brak	1582ae9a28	1582ae9a28	1582ae9a28	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/10-operator-r1.md	brak	1c684a45d7	1c684a45d7	1c684a45d7	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/10a-pomiary-i-latka.md	brak	848f700c0f	848f700c0f	848f700c0f	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/11-evaluator-r1.md	brak	da76e220d1	da76e220d1	da76e220d1	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/12-obrona-r1.md	brak	9526e979e9	9526e979e9	9526e979e9	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/13-final-control-r1.md	brak	93da7ba8dc	93da7ba8dc	93da7ba8dc	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/14-operator-r2.md	brak	bb4c3571fb	bb4c3571fb	bb4c3571fb	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/14-publikacja.md	brak	62ea1eb1ce	62ea1eb1ce	62ea1eb1ce	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/15-evaluator-r2.md	brak	4f1b6e9e4e	4f1b6e9e4e	4f1b6e9e4e	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/16-obrona-r2.md	brak	cf59c065af	cf59c065af	cf59c065af	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/17-final-control-r2.md	brak	50b2d7e3d3	50b2d7e3d3	50b2d7e3d3	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/18-operator-r3.md	brak	c66e11c4c5	c66e11c4c5	c66e11c4c5	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/19-evaluator-r3.md	brak	6256c87970	6256c87970	6256c87970	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/21-final-control-r3.md	brak	031dc2a41e	031dc2a41e	031dc2a41e	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223/22-publikacja.md	brak	7c3518cf98	7c3518cf98	7c3518cf98	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/00-dispatch.md	brak	15f39f6e2d	15f39f6e2d	15f39f6e2d	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/10-operator-r1.md	brak	bdcb6e5f9b	bdcb6e5f9b	bdcb6e5f9b	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/11-evaluator-r1.md	brak	60a6f6b8be	60a6f6b8be	60a6f6b8be	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/13-final-control-r1.md	brak	54d1c769b4	54d1c769b4	54d1c769b4	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/14-operator-r2.md	brak	8c3ed3d791	8c3ed3d791	8c3ed3d791	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/18-operator-r3.md	brak	7263663e01	7263663e01	7263663e01	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/19-evaluator-r3.md	brak	044be98218	044be98218	044be98218	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/20-obrona-r3.md	brak	8322d89153	8322d89153	8322d89153	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/21-final-control-r3.md	brak	51e7cdfd60	51e7cdfd60	51e7cdfd60	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/22-operator-r4.md	brak	21540d8f50	21540d8f50	21540d8f50	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/22-publikacja.md	brak	96b5d5f39d	96b5d5f39d	96b5d5f39d	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/23-evaluator-r4.md	brak	25062e6716	25062e6716	25062e6716	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/24-obrona-r4.md	brak	9a4287fca6	9a4287fca6	9a4287fca6	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/25-final-control-r4.md	brak	eafd6dcc83	eafd6dcc83	eafd6dcc83	obie-identyczne
+dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223/26-publikacja-r4.md	brak	6972a81764	6972a81764	6972a81764	obie-identyczne
+rust-port/client/tests/siege_battle_client.rs	0f87a9a252	f05ad0b567	805327990c	f05ad0b567	wynik=p1
+rust-port/client/tests/zloza_era_session.rs	brak	79e959e1e8	79e959e1e8	79e959e1e8	obie-identyczne
+rust-port/engine/src/bridge.rs	b88f2c0ae4	daccbb7182	d5d943f30a	d476fe9c71	polaczone
+rust-port/engine/src/domain/city_panel.rs	a28c8874ec	954f623843	ac8361ced2	954f623843	wynik=p1
+rust-port/engine/src/domain/city_view.rs	54fa1a9e03	0a4f9c6faf	32e95ed3e5	0a4f9c6faf	wynik=p1
+rust-port/engine/src/domain/map_view.rs	29f0f290fc	5d938a177c	125c59feda	5d938a177c	wynik=p1
+rust-port/engine/src/domain/mod.rs	d797a209c8	78c0998ed3	2ee8c19880	f1990ba637	polaczone
+rust-port/engine/src/domain/pre_battle_view.rs	brak	501fac18a2	501fac18a2	501fac18a2	obie-identyczne
+rust-port/engine/src/domain/render_frame.rs	6084b49c60	e3e03a7269	d919500fd1	e3e03a7269	wynik=p1
+rust-port/engine/src/domain/siege_battle_apply.rs	205d06fe5e	b0ff2b0984	b0ff2b0984	b0ff2b0984	obie-identyczne
+rust-port/engine/tests/bridge_contract.rs	276a8febae	b53f00bcc6	7914148246	6fa50fc8ca	polaczone
+rust-port/engine/tests/p4_1i1_battle_outcome.rs	aad7c317c4	7a2fa8ee5a	7a2fa8ee5a	7a2fa8ee5a	obie-identyczne
+rust-port/engine/tests/p4_364_render_frame.rs	4610ac655f	11c79dd439	a654570dc8	11c79dd439	wynik=p1
+rust-port/engine/tests/pre_battle_dto.json	brak	ebfe9d21fd	ebfe9d21fd	ebfe9d21fd	obie-identyczne
+rust-port/engine/tests/pre_battle_gen_web_vectors.mjs	brak	1fe2756c05	1fe2756c05	1fe2756c05	obie-identyczne
+rust-port/engine/tests/pre_battle_vectors.json	brak	4fa1a023e0	4fa1a023e0	4fa1a023e0	obie-identyczne
+rust-port/engine/tests/pre_battle_view.rs	brak	5376ae3588	5376ae3588	5376ae3588	obie-identyczne
+rust-port/engine/tests/r3d_sejw_stan_3d.rs	7e0bd8f11d	0eeb116c84	22d56cc4e0	0eeb116c84	wynik=p1
+rust-port/engine/tests/ramka_luki_straz.rs	brak	a2b78b64eb	afce18d97f	a2b78b64eb	wynik=p1
+rust-port/engine/tests/ramka_luki_vectors/gen_ramka_luki.mjs	brak	2e24dc7913	2e24dc7913	2e24dc7913	obie-identyczne
+rust-port/engine/tests/ramka_luki_vectors/web.json	brak	612968f441	612968f441	612968f441	obie-identyczne
+rust-port/engine/tests/ramka_luki_wartosci.rs	brak	6d2c15948a	6d2c15948a	6d2c15948a	obie-identyczne
+rust-port/engine/tests/suites/README.md	250bd29c21	d2b4c45c23	ab1e8e6c15	184fc58f9b	polaczone
+rust-port/engine/tests/suites/g12.rs	4725722a88	6732eaed6d	5e107352bc	a1977d832a	polaczone
+rust-port/engine/tests/view_city_pin_vectors.rs	bd0615e3e4	89216aa62b	89216aa62b	89216aa62b	obie-identyczne
+rust-port/renderer/src/improvements/sync/input.rs	bb30dec671	f9f5a03a3c	f9f5a03a3c	f9f5a03a3c	obie-identyczne
+rust-port/renderer/src/improvements/sync/mod.rs	263f16ee22	e47a306bd0	e47a306bd0	e47a306bd0	obie-identyczne
+rust-port/renderer/src/session_map/mod.rs	6972e3e71c	c720e5f07b	11c5978aa7	c720e5f07b	wynik=p1
+rust-port/renderer/tests/decor_placement_scene.rs	412b2d3c91	ae37ca4ed2	48bd45fbc9	ae37ca4ed2	wynik=p1
+rust-port/renderer/tests/overlays_units_q6.rs	cc4ef4885f	d783fe5e82	8dbc48885c	d783fe5e82	wynik=p1
+rust-port/renderer/tests/view_adapter_battle.rs	762b28073d	1c08b0fee0	1c08b0fee0	1c08b0fee0	obie-identyczne
+rust-port/renderer/tests/view_adapter_overlays.rs	aa89fab64f	91c6d83590	7b182ea1d0	91c6d83590	wynik=p1
+rust-port/renderer/tests/view_adapter_terrain.rs	dc0c2e1386	880cc16d06	a157adc473	880cc16d06	wynik=p1
+rust-port/renderer/tests/view_frame.rs	ccbd9f0290	ae4d70836a	f28b7305c5	ae4d70836a	wynik=p1
+rust-port/renderer/tests/view_frame_decor.rs	5eea106a38	6567da1e34	ca914f4b47	6567da1e34	wynik=p1
+rust-port/renderer/tests/view_frame_objects.rs	c8b07869cc	aaca3e27e4	5ff3b7debb	aaca3e27e4	wynik=p1
+rust-port/renderer/tests/view_unit_owners.rs	56f8f028da	5726ec081b	27584b385d	5726ec081b	wynik=p1
+rust-port/view-model/src/battle.rs	6ae1c913bf	7cfd198ea6	7cfd198ea6	7cfd198ea6	obie-identyczne
+rust-port/view-model/src/city_panel.rs	7cac0df561	5cb406423d	c25bb87b6c	5cb406423d	wynik=p1
+rust-port/view-model/src/lib.rs	23040bf1bd	78102277f5	85cbb601ed	85cbb601ed	wynik=p2
+rust-port/view-model/src/map.rs	9da8332806	0568efd740	af30226501	0568efd740	wynik=p1
+rust-port/view-model/src/pre_battle.rs	brak	706abcbb67	706abcbb67	706abcbb67	obie-identyczne
+rust-port/view-model/tests/common/mod.rs	8aea95a766	55609fd536	0b0c975a86	55609fd536	wynik=p1
+rust-port/view-model/tests/json_keys.rs	b6aa451622	5a562fc1e5	9fd7e34c74	5a562fc1e5	wynik=p1
+rust-port/view-model/tests/json_strict.rs	fe6c77f94a	f846ced79f	e4d15b9e3d	f846ced79f	wynik=p1
+rust-port/view-model/tests/pre_battle_dto.rs	brak	44af063627	44af063627	44af063627	obie-identyczne
+src-tauri/frontend-v2/src/controller/bridgeTypes.ts	fd1ca45594	03ddb9f332	c75d445b08	c75d445b08	wynik=p2
+src-tauri/frontend-v2/src/controller/bridgeTypes.typetest.ts	0f834a4aba	5c869850b7	13076cce77	695b02303d	polaczone
+src-tauri/frontend-v2/src/controller/commands.ts	a096ef638e	969969bb53	ce6bdca82a	a107f7c7b0	polaczone
+src-tauri/frontend-v2/src/controller/mapWindowKeys.test.mjs	0f0a448e66	4e1e59fd4e	0d3e9b2222	19a814ce3f	polaczone
+src-tauri/frontend-v2/src/controller/preBattleInfo.test.mjs	brak	0401040915	0401040915	0401040915	obie-identyczne
+src-tauri/frontend-v2/src/controller/preBattleInfo.ts	brak	41f828f6b0	41f828f6b0	41f828f6b0	obie-identyczne
+src-tauri/frontend-v2/src/main.ts	06624faed7	a3634f3285	7250d4d6be	bbb0a4b72b	polaczone
+src-tauri/frontend-v2/src/rendering/fixtures/render-session-compact.json	bd2c314165	3d0225a10e	fb780aca5d	3d0225a10e	wynik=p1
+src-tauri/frontend-v2/src/rendering/fixtures/render-session-full.json	5686dcbde3	64700ec7e8	8ab20b970a	64700ec7e8	wynik=p1
+src-tauri/frontend-v2/src/rendering/renderPayload.test.mjs	95f97d6b81	eb98af4408	a7c4aab8b7	eb98af4408	wynik=p1
+src-tauri/frontend-v2/src/rendering/renderPayload.ts	d54775cb98	bafbe38a49	6549ce6ba3	bafbe38a49	wynik=p1
+src-tauri/frontend-v2/src/ui/hexInfoPanel.test.mjs	575e70a312	6c697f3fd3	6c697f3fd3	6c697f3fd3	obie-identyczne
+src-tauri/frontend-v2/src/ui/hexInfoPanel.ts	8335a17c7b	e9ba5c4555	e9ba5c4555	e9ba5c4555	obie-identyczne
+src-tauri/frontend-v2/src/viewRefresh.fixture.mjs	b0955b6e1f	56bbb028f4	037ea206a1	7c4e6d6bfc	polaczone
+src-tauri/frontend-v2/tools/dom-harness/run-mapa-duza.mjs	c65f5caedb	052ec80872	5fe216e4c7	052ec80872	wynik=p1
+src-tauri/src/gpu3d/plate_pick.rs	c6d0d84c76	8040344b92	c44e025867	8040344b92	wynik=p1
+src-tauri/src/gpu3d/scene.rs	77fcf0ba1b	533ca35025	dc2fc74a49	533ca35025	wynik=p1
+src-tauri/src/gpu3d/testdata/city-panel-march.json	2ac22ab6b3	dcc290ceec	dcc290ceec	dcc290ceec	obie-identyczne
+src-tauri/src/gpu3d/testdata/city-panel.json	f80391bb1a	a96b15ce8b	a96b15ce8b	a96b15ce8b	obie-identyczne
+src-tauri/src/lib.rs	59d5b17a55	8c0e621a16	5b18423eed	8c0e621a16	wynik=p1
+src-tauri/src/render_payload.rs	843c1a1938	fb5d932d91	21d9366639	fb5d932d91	wynik=p1
+src-tauri/src/render_payload_fog_tests.rs	1ea190a562	648ec2897d	648ec2897d	648ec2897d	obie-identyczne
+src-tauri/src/render_payload_limit_tests.rs	brak	2b089863f5	2b089863f5	2b089863f5	obie-identyczne
