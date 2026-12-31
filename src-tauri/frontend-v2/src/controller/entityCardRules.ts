@@ -16,6 +16,18 @@
  * and replaced as a whole after each prefetch for the current state.
  */
 import type { BuildingCardRulesDto, BuildingCardStateDto } from '../viewmodel/types';
+import { HUMAN_OWNER_ID } from './foundFirstCity';
+
+/** Owner id of the human seat in the web copies of the card (`HUMAN_OWNER_PRIMARY === 0`): the card adapter, pinned to
+ * the web, passes it for the preview without a city. The engine numbers the human `HUMAN_OWNER_ID` (1); the translation
+ * happens once, here, so the cache key and the engine query agree. The engine has no player 0 (see the Rust test
+ * `owner_0_is_not_a_player_in_the_engine_and_stays_neutral`). */
+const WEB_HUMAN_OWNER_ID = 0;
+
+/** Engine owner id for a card's owner id (web 0 = human seat -> engine `HUMAN_OWNER_ID`; other ids unchanged). */
+export function engineOwnerId(ownerId: number): number {
+  return ownerId === WEB_HUMAN_OWNER_ID ? HUMAN_OWNER_ID : ownerId;
+}
 
 /** Fields of a `get_building_card_rules` query; difficulty and pace come from the session in the engine. */
 export interface BuildingCardRulesQuery {
@@ -45,7 +57,7 @@ const fromCache: BuildingCardRulesProvider = (buildingId, state) =>
     buildingId,
     hasCity: state.hasCity,
     displayLevel: state.displayLevel,
-    ownerId: state.ownerId,
+    ownerId: engineOwnerId(state.ownerId),
   })) ?? null;
 
 let provider: BuildingCardRulesProvider = fromCache;

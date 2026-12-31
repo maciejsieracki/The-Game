@@ -19,6 +19,8 @@ mod barbarian_session_map_projection;
 mod barbarians;
 #[path = "../bridge_add_player.rs"]
 mod bridge_add_player;
+#[path = "../building_card_owner_civ.rs"]
+mod building_card_owner_civ;
 #[path = "../building_costs.rs"]
 mod building_costs;
 #[path = "../city_growth.rs"]
@@ -105,5 +107,3 @@ mod p4_1i2_frame;
 mod p4_1i2_frame_fire;
 #[path = "../p4_1i3_actions.rs"]
 mod p4_1i3_actions;
-#[path = "../p4_1i5a_move_shot.rs"]
-mod p4_1i5a_move_shot;

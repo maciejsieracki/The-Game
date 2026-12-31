@@ -2329,7 +2329,8 @@ fn get_building_card_rules_dispatch_is_read_only_and_answers_the_rules() {
         json!(160.0)
     );
     assert_eq!(json["buildingCardRules"]["mnoznikRole"], "parametry");
-    assert_eq!(json["buildingCardRules"]["gaps"], json!(["civBonusy"]));
+    // civBonusy is carried by the engine since 0a418ac024 (view-model building_card.rs: no known gap).
+    assert_eq!(json["buildingCardRules"]["gaps"], json!([]));
     assert!(json.get("fieldPower").is_none(), "only the sibling field");
 
     assert!(bridge

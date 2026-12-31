@@ -243,7 +243,7 @@ export function createCityPanelMount(deps: CityPanelMountDeps): CityPanelMount {
       for (let level = 1; level <= top; level++) {
         queries.push({ buildingId: b.id, hasCity: true, displayLevel: level, ownerId: HUMAN_OWNER_ID });
       }
-      queries.push({ buildingId: b.id, hasCity: false, displayLevel: 1, ownerId: 0 });
+      queries.push({ buildingId: b.id, hasCity: false, displayLevel: 1, ownerId: HUMAN_OWNER_ID });
     }
     const answers = await Promise.all(queries.map(async (query): Promise<BuildingCardRulesEntry | null> => {
       try {
