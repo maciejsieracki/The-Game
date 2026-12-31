@@ -619,6 +619,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 108. MIASTO-FLAGA-PANSTWA-STAN — PlayableCity nie ma startCityState, więc zdobyte miasto-państwo nie gubi flagi startowej (web clearCityStateFlagOnCapture, display-names.ts:88; predykat czytany przed czyszczeniem, post-battle-map.ts:502). Pole per miasto + domyślna dla starych zapisów + wywołanie w obu ścieżkach zdobycia; razem z poz. 105/106.
 109. AUTOEXPLORE-SEJW — [HAIKU/medium] od orkiestratora 2026-12-31 (luki wg D5-155, testy na rust-port-wip/claude-d5-sejw-wip): autoExplore nie przeżywa zapisu (brak pola w PlayableUnit; web trzyma w units[]); po naprawie zdjąć #[ignore].
 110. ZLOZEGRANTS-SEJW — [HAIKU/medium] od orkiestratora 2026-12-31: sprawdzić, czy zlozeGrants jest zapisywane, i naprawić, jeśli nie (jak web, pin 07d2fbd72); zdjąć #[ignore].
+111. WIOSKI-NAGRODY (od orkiestratora): port nie wykonuje nagród z wiosek (brak checkVillageRewardAt i pick/gold/spawn/exclude; playable.rs NOT_IMPLEMENTED); 1:1 jak web (villageRewards.ts, main.ts 31794-31972); wektory testowe D5 po ich FC
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
