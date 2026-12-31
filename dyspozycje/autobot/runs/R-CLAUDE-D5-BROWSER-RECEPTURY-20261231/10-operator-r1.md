@@ -20,19 +20,19 @@ PO (pomiar, ta sama maszyna, równoległe tematy na 4 rdzeniach):
 - Raster osobno (regeneracja w układzie scratch, czas ok. kilku sekund wall).
 
 TESTY (wyniki per receptura, K1):
-- labels: ok=false, compared=52. Różnice: versions.txt (chromium 159.0.8154.112 poza zakresem /^141\./; userAgent Chrome token j.w.; linia playwright 1.63.0 vs 1.56.1 porównywana bajt po bajcie, bajt 28). Pozostałe 52 pliki zgodne bajt po bajcie (MANIFEST po zamaskowaniu).
-- text: ok=false, compared=44. Ta sama przyczyna: versions.txt (Chromium 159 poza 141; playwright 1.63.0). Pozostałe wyjścia zgodne (w tym upper.tsv po wyłączeniu 28 kodów ICU, bez nowych różnic).
-- textmix: ok=false, compared=31. Ta sama przyczyna: versions.txt.
-- image: ok=false, compared=59. Ta sama przyczyna: versions.txt.
+- labels: ok=false, compared=52 (porównane pliki łącznie z versions.txt; zgodnych 51). Różnice: versions.txt (chromium 159.0.8154.112 poza zakresem /^141\./; userAgent Chrome token j.w.; linia playwright 1.63.0 vs 1.56.1 porównywana bajt po bajcie, bajt 28). 51 pozostałych plików zgodnych bajt po bajcie (MANIFEST po zamaskowaniu).
+- text: ok=false, compared=44 (zgodnych 43 = 44 − versions.txt). Ta sama przyczyna: versions.txt (Chromium 159 poza 141; playwright 1.63.0). Pozostałe wyjścia zgodne (w tym upper.tsv po wyłączeniu 28 kodów ICU, bez nowych różnic).
+- textmix: ok=false, compared=31 (zgodnych 30 = 31 − versions.txt). Ta sama przyczyna: versions.txt.
+- image: ok=false, compared=59 (zgodnych 58 = 59 − versions.txt). Ta sama przyczyna: versions.txt.
 - raster: ok=false, compared=46. Przyczyny:
   a) versions.txt: Chromium 159 poza 141; playwright 1.63.0 vs 1.56.1 (wersja przeglądarki, nie kod).
   b) colors.tsv:117 (wiersz "rgb(1 2,3)"): zgodnie z zapisem w repo `1	#010203	1,2,3,255` (alpha 1, RGBA 1,2,3,255); w Chromium 159 `0	#010203	0,0,0,0`. Składnia rgb() z mieszanymi separatorami jest w Chromium 159 traktowana jako niepoprawna, w 141 akceptowana. To różnica zachowania przeglądarki między wersjami (K2), nie błąd fixtures ani generatora.
-  c) ref/x_arc_partial.rgba: różni się 46 bajtów z 16384 (rasteryzacja łuku częściowego, Chrome 159 vs 141). MANIFEST.sha256 różni się tylko tam, gdzie zmieniły się pliki z punktów a)-c).
+  c) ref/x_arc_partial.rgba: różni się 46 bajtów z 16384 (rasteryzacja łuku częściowego, Chrome 159 vs 141). Sposób pomiaru (obrona r1): wygenerowany plik zachowany w `/tmp/claude-0/s/978716030049/scratchpad/d5-keep-work/S/layout/rust-port/renderer/tests/fixtures/raster/ref/x_arc_partial.rgba` (przebieg driverem z kopią tools/fixtures-repro.mjs bez usuwania wyjścia, tylko recepta raster); `cmp -l <wygenerowany> <ref> | wc -l` = 46; pierwszy różny bajt: offset 3496 (0-indexed), wartości 344/347 (ósemkowo z cmp, bajt 3497). Liczba 16384 = rozmiar obu plików. MANIFEST.sha256 różni się tylko tam, gdzie zmieniły się pliki z punktów a)-c).
 - Fixtures NIE były zmieniane, aby pasowały (K2). Różnice są wyjaśnione przyczynami z wersji przeglądarki i Playwright.
 
 K1 (wynik per receptura): labels – niezgodna (versions.txt: przeglądarka/Playwright poza pinem); text – niezgodna (versions.txt); textmix – niezgodna (versions.txt); image – niezgodna (versions.txt); raster – niezgodna (versions.txt + colors.tsv:117 + ref/x_arc_partial.rgba, różnice rasteryzacji/parsowania koloru w Chromium 159). Żadnej receptury nie uznaję za zgodną, bo pin przeglądarki (chromium-1194) nie jest dostępny; nie ma receptury „nie uruchomiona”, bo każda uruchomiła się do końca.
 K2: spełnione – fixtures nie zmieniane; różnice opisane powyżej jako wynik wersji przeglądarki (Chromium 159 / Playwright 1.63.0 zamiast 141 / 1.56.1).
-K3: git diff --check – do wykonania przy commicie raportu (wynik w sekcji poniżej).
+K3: git diff --check 6ee5349a65 a9a0c318e3 → rc=0 (wynik evaluatora r1, potwierdzony w obronie r1; po commicie obrony wynik `git diff --check 6ee5349a65 HEAD` w 12-obrona-r1.md).
 
 BLOKADY:
 - Brak chromium-1194 w /opt/pw-browsers (pin). Zielony wynik receptur wymaga zainstalowania przeglądarki pinowanej (chromium-1194 / playwright 1.56.1) albo decyzji właściciela o akceptacji Chromium 159 / Playwright 1.63.0 jako nowego pinu. Instalacja (playwright install) jest poza zakresem tego tematu i nie była wykonana.
