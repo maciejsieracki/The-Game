@@ -261,6 +261,28 @@ for (const tc of tickCases) {
   });
 }
 
+// Group E: tick on mixed-terrain maps from every seed. The camp sits on a land hex at the origin and
+// is ready to spawn, so the ring-1 candidate choice of tickCamps runs on the seeded terrain.
+// `noTundra` variants isolate the tick logic from the tundra divergence; the tundra variants are
+// recorded so the Rust side can pin whatever the port does with Polarny on tick.
+for (const seed of SEEDS) {
+  for (const noTundra of [true, false]) {
+    const tiles = rectTiles(seed, -5, 5, -5, 5, false, noTundra).map(t =>
+      t.q === 0 && t.r === 0 ? { ...t, terrain: T.Rownina, owner: null } : t,
+    );
+    cases.push({
+      kind: 'tick',
+      name: `tick-mixed-seed-${seed}${noTundra ? '-no-tundra' : ''}`,
+      order: 'q-outer',
+      tiles,
+      camps: [{ id: 'bc_1_0', q: 0, r: 0, spawnCooldown: 0 }],
+      barbUnits: [],
+      allUnits: [],
+      params: PARAMS,
+    });
+  }
+}
+
 // Run the web code for every case and attach its output.
 for (const c of cases) {
   const map = buildMap(c.tiles, c.order);

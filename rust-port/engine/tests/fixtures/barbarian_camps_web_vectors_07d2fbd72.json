@@ -20578,6 +20578,7786 @@
      }
     ]
    }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-mixed-seed-1-no-tundra",
+   "seed": null,
+   "order": "q-outer",
+   "tiles": [
+    {
+     "q": -5,
+     "r": -5,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -5,
+     "r": 1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 2,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -5,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": 3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": 1
+    },
+    {
+     "q": -2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -5,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 4,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 2,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 4,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -4,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 5,
+     "terrain": "gory",
+     "owner": null
+    }
+   ],
+   "cities": null,
+   "existing": null,
+   "camps": [
+    {
+     "id": "bc_1_0",
+     "q": 0,
+     "r": 0,
+     "spawnCooldown": 0
+    }
+   ],
+   "barbUnits": [],
+   "allUnits": [],
+   "params": {
+    "startTurn": 5,
+    "maxCamps": 3,
+    "minDistFromCity": 3,
+    "campSpacing": 4,
+    "spawnInterval": 2,
+    "unitsPerCamp": 2,
+    "campControlRadius": 2,
+    "aggroRadius": 6,
+    "retreatHpFrac": 0.3,
+    "unitTypeId": "Wojownik",
+    "orphanedChaseTurnLimit": 10
+   },
+   "web": {
+    "camps": [
+     {
+      "id": "bc_1_0",
+      "q": 0,
+      "r": 0,
+      "spawnCooldown": 2
+     }
+    ],
+    "spawns": [
+     {
+      "campId": "bc_1_0",
+      "q": -1,
+      "r": 0,
+      "typeId": "Wojownik",
+      "embarked": false
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-mixed-seed-1",
+   "seed": null,
+   "order": "q-outer",
+   "tiles": [
+    {
+     "q": -5,
+     "r": -5,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -4,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -5,
+     "r": 1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 2,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -5,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 0,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": 3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": 1
+    },
+    {
+     "q": -2,
+     "r": -3,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -5,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 4,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 2,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 4,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -5,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 5,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -4,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 5,
+     "terrain": "gory",
+     "owner": null
+    }
+   ],
+   "cities": null,
+   "existing": null,
+   "camps": [
+    {
+     "id": "bc_1_0",
+     "q": 0,
+     "r": 0,
+     "spawnCooldown": 0
+    }
+   ],
+   "barbUnits": [],
+   "allUnits": [],
+   "params": {
+    "startTurn": 5,
+    "maxCamps": 3,
+    "minDistFromCity": 3,
+    "campSpacing": 4,
+    "spawnInterval": 2,
+    "unitsPerCamp": 2,
+    "campControlRadius": 2,
+    "aggroRadius": 6,
+    "retreatHpFrac": 0.3,
+    "unitTypeId": "Wojownik",
+    "orphanedChaseTurnLimit": 10
+   },
+   "web": {
+    "camps": [
+     {
+      "id": "bc_1_0",
+      "q": 0,
+      "r": 0,
+      "spawnCooldown": 2
+     }
+    ],
+    "spawns": [
+     {
+      "campId": "bc_1_0",
+      "q": -1,
+      "r": 0,
+      "typeId": "Wojownik",
+      "embarked": false
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-mixed-seed-42-no-tundra",
+   "seed": null,
+   "order": "q-outer",
+   "tiles": [
+    {
+     "q": -5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -1,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 0,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 1,
+     "terrain": "gory",
+     "owner": 1
+    },
+    {
+     "q": -5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 5,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -1,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 0,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 2,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 3,
+     "terrain": "gory",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -4,
+     "terrain": "morze",
+     "owner": 1
+    },
+    {
+     "q": -2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -5,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -4,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 0,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 5,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 4,
+     "r": -3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 0,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": -5,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -1,
+     "terrain": "gory",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 1,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 4,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    }
+   ],
+   "cities": null,
+   "existing": null,
+   "camps": [
+    {
+     "id": "bc_1_0",
+     "q": 0,
+     "r": 0,
+     "spawnCooldown": 0
+    }
+   ],
+   "barbUnits": [],
+   "allUnits": [],
+   "params": {
+    "startTurn": 5,
+    "maxCamps": 3,
+    "minDistFromCity": 3,
+    "campSpacing": 4,
+    "spawnInterval": 2,
+    "unitsPerCamp": 2,
+    "campControlRadius": 2,
+    "aggroRadius": 6,
+    "retreatHpFrac": 0.3,
+    "unitTypeId": "Wojownik",
+    "orphanedChaseTurnLimit": 10
+   },
+   "web": {
+    "camps": [
+     {
+      "id": "bc_1_0",
+      "q": 0,
+      "r": 0,
+      "spawnCooldown": 2
+     }
+    ],
+    "spawns": [
+     {
+      "campId": "bc_1_0",
+      "q": 1,
+      "r": 0,
+      "typeId": "Wojownik",
+      "embarked": false
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-mixed-seed-42",
+   "seed": null,
+   "order": "q-outer",
+   "tiles": [
+    {
+     "q": -5,
+     "r": -5,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -1,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 0,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 1,
+     "terrain": "gory",
+     "owner": 1
+    },
+    {
+     "q": -5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 5,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": -4,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -1,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 0,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 2,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 3,
+     "terrain": "gory",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -4,
+     "terrain": "morze",
+     "owner": 1
+    },
+    {
+     "q": -2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -5,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -4,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 0,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 4,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 5,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -5,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 4,
+     "r": -3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 0,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 4,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 5,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": -5,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -1,
+     "terrain": "gory",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 1,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 4,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 5,
+     "terrain": "polarny",
+     "owner": null
+    }
+   ],
+   "cities": null,
+   "existing": null,
+   "camps": [
+    {
+     "id": "bc_1_0",
+     "q": 0,
+     "r": 0,
+     "spawnCooldown": 0
+    }
+   ],
+   "barbUnits": [],
+   "allUnits": [],
+   "params": {
+    "startTurn": 5,
+    "maxCamps": 3,
+    "minDistFromCity": 3,
+    "campSpacing": 4,
+    "spawnInterval": 2,
+    "unitsPerCamp": 2,
+    "campControlRadius": 2,
+    "aggroRadius": 6,
+    "retreatHpFrac": 0.3,
+    "unitTypeId": "Wojownik",
+    "orphanedChaseTurnLimit": 10
+   },
+   "web": {
+    "camps": [
+     {
+      "id": "bc_1_0",
+      "q": 0,
+      "r": 0,
+      "spawnCooldown": 2
+     }
+    ],
+    "spawns": [
+     {
+      "campId": "bc_1_0",
+      "q": 1,
+      "r": 0,
+      "typeId": "Wojownik",
+      "embarked": false
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-mixed-seed-7777-no-tundra",
+   "seed": null,
+   "order": "q-outer",
+   "tiles": [
+    {
+     "q": -5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -1,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": -4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -1,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -4,
+     "terrain": "pustynia",
+     "owner": 1
+    },
+    {
+     "q": -3,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 4,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -5,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 5,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 4,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 0,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 5,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -5,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 4,
+     "r": 0,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 5,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -2,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 0,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 1,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": 3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    }
+   ],
+   "cities": null,
+   "existing": null,
+   "camps": [
+    {
+     "id": "bc_1_0",
+     "q": 0,
+     "r": 0,
+     "spawnCooldown": 0
+    }
+   ],
+   "barbUnits": [],
+   "allUnits": [],
+   "params": {
+    "startTurn": 5,
+    "maxCamps": 3,
+    "minDistFromCity": 3,
+    "campSpacing": 4,
+    "spawnInterval": 2,
+    "unitsPerCamp": 2,
+    "campControlRadius": 2,
+    "aggroRadius": 6,
+    "retreatHpFrac": 0.3,
+    "unitTypeId": "Wojownik",
+    "orphanedChaseTurnLimit": 10
+   },
+   "web": {
+    "camps": [
+     {
+      "id": "bc_1_0",
+      "q": 0,
+      "r": 0,
+      "spawnCooldown": 2
+     }
+    ],
+    "spawns": [
+     {
+      "campId": "bc_1_0",
+      "q": 1,
+      "r": 0,
+      "typeId": "Wojownik",
+      "embarked": false
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-mixed-seed-7777",
+   "seed": null,
+   "order": "q-outer",
+   "tiles": [
+    {
+     "q": -5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -1,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 0,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 2,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 3,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": -4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -1,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -4,
+     "terrain": "pustynia",
+     "owner": 1
+    },
+    {
+     "q": -3,
+     "r": -3,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": -3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 4,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 5,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -5,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -3,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 5,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 4,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 0,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 5,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 4,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -5,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": -5,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 3,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -5,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 4,
+     "r": 0,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 5,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -3,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -2,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 0,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 1,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": 3,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    }
+   ],
+   "cities": null,
+   "existing": null,
+   "camps": [
+    {
+     "id": "bc_1_0",
+     "q": 0,
+     "r": 0,
+     "spawnCooldown": 0
+    }
+   ],
+   "barbUnits": [],
+   "allUnits": [],
+   "params": {
+    "startTurn": 5,
+    "maxCamps": 3,
+    "minDistFromCity": 3,
+    "campSpacing": 4,
+    "spawnInterval": 2,
+    "unitsPerCamp": 2,
+    "campControlRadius": 2,
+    "aggroRadius": 6,
+    "retreatHpFrac": 0.3,
+    "unitTypeId": "Wojownik",
+    "orphanedChaseTurnLimit": 10
+   },
+   "web": {
+    "camps": [
+     {
+      "id": "bc_1_0",
+      "q": 0,
+      "r": 0,
+      "spawnCooldown": 2
+     }
+    ],
+    "spawns": [
+     {
+      "campId": "bc_1_0",
+      "q": 1,
+      "r": 0,
+      "typeId": "Wojownik",
+      "embarked": false
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-mixed-seed-2654435769-no-tundra",
+   "seed": null,
+   "order": "q-outer",
+   "tiles": [
+    {
+     "q": -5,
+     "r": -5,
+     "terrain": "wzgorza",
+     "owner": 1
+    },
+    {
+     "q": -5,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -5,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -1,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 0,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": 2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 3,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -3,
+     "terrain": "gory",
+     "owner": 1
+    },
+    {
+     "q": -3,
+     "r": -2,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 5,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -1,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -5,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "plytkie_morze",
+     "owner": 1
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 0,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 5,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -5,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -5,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 3,
+     "terrain": "gory",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 1,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 4,
+     "r": 3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 0,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 2,
+     "terrain": "laka",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": 1
+    }
+   ],
+   "cities": null,
+   "existing": null,
+   "camps": [
+    {
+     "id": "bc_1_0",
+     "q": 0,
+     "r": 0,
+     "spawnCooldown": 0
+    }
+   ],
+   "barbUnits": [],
+   "allUnits": [],
+   "params": {
+    "startTurn": 5,
+    "maxCamps": 3,
+    "minDistFromCity": 3,
+    "campSpacing": 4,
+    "spawnInterval": 2,
+    "unitsPerCamp": 2,
+    "campControlRadius": 2,
+    "aggroRadius": 6,
+    "retreatHpFrac": 0.3,
+    "unitTypeId": "Wojownik",
+    "orphanedChaseTurnLimit": 10
+   },
+   "web": {
+    "camps": [
+     {
+      "id": "bc_1_0",
+      "q": 0,
+      "r": 0,
+      "spawnCooldown": 2
+     }
+    ],
+    "spawns": [
+     {
+      "campId": "bc_1_0",
+      "q": -1,
+      "r": 0,
+      "typeId": "Wojownik",
+      "embarked": false
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-mixed-seed-2654435769",
+   "seed": null,
+   "order": "q-outer",
+   "tiles": [
+    {
+     "q": -5,
+     "r": -5,
+     "terrain": "wzgorza",
+     "owner": 1
+    },
+    {
+     "q": -5,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 0,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 2,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 4,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -5,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -1,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 0,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -4,
+     "r": 2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 3,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -3,
+     "terrain": "gory",
+     "owner": 1
+    },
+    {
+     "q": -3,
+     "r": -2,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 5,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": -1,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -1,
+     "r": 5,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -5,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -4,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "plytkie_morze",
+     "owner": 1
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": 0,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 5,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -5,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -5,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -4,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -5,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 3,
+     "terrain": "gory",
+     "owner": 1
+    },
+    {
+     "q": 3,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -5,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -1,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 1,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 4,
+     "r": 3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -2,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 0,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 2,
+     "terrain": "laka",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 4,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": 1
+    }
+   ],
+   "cities": null,
+   "existing": null,
+   "camps": [
+    {
+     "id": "bc_1_0",
+     "q": 0,
+     "r": 0,
+     "spawnCooldown": 0
+    }
+   ],
+   "barbUnits": [],
+   "allUnits": [],
+   "params": {
+    "startTurn": 5,
+    "maxCamps": 3,
+    "minDistFromCity": 3,
+    "campSpacing": 4,
+    "spawnInterval": 2,
+    "unitsPerCamp": 2,
+    "campControlRadius": 2,
+    "aggroRadius": 6,
+    "retreatHpFrac": 0.3,
+    "unitTypeId": "Wojownik",
+    "orphanedChaseTurnLimit": 10
+   },
+   "web": {
+    "camps": [
+     {
+      "id": "bc_1_0",
+      "q": 0,
+      "r": 0,
+      "spawnCooldown": 2
+     }
+    ],
+    "spawns": [
+     {
+      "campId": "bc_1_0",
+      "q": -1,
+      "r": 0,
+      "typeId": "Wojownik",
+      "embarked": false
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-mixed-seed-4000000000-no-tundra",
+   "seed": null,
+   "order": "q-outer",
+   "tiles": [
+    {
+     "q": -5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -5,
+     "r": -2,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -5,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 0,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 5,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -3,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -1,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -5,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -4,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 5,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 4,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -5,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "plytkie_morze",
+     "owner": 1
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": 1
+    },
+    {
+     "q": 1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 3,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 5,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 1,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 3,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -5,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 3,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -2,
+     "terrain": "morze",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": 4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    }
+   ],
+   "cities": null,
+   "existing": null,
+   "camps": [
+    {
+     "id": "bc_1_0",
+     "q": 0,
+     "r": 0,
+     "spawnCooldown": 0
+    }
+   ],
+   "barbUnits": [],
+   "allUnits": [],
+   "params": {
+    "startTurn": 5,
+    "maxCamps": 3,
+    "minDistFromCity": 3,
+    "campSpacing": 4,
+    "spawnInterval": 2,
+    "unitsPerCamp": 2,
+    "campControlRadius": 2,
+    "aggroRadius": 6,
+    "retreatHpFrac": 0.3,
+    "unitTypeId": "Wojownik",
+    "orphanedChaseTurnLimit": 10
+   },
+   "web": {
+    "camps": [
+     {
+      "id": "bc_1_0",
+      "q": 0,
+      "r": 0,
+      "spawnCooldown": 2
+     }
+    ],
+    "spawns": [
+     {
+      "campId": "bc_1_0",
+      "q": -1,
+      "r": 0,
+      "typeId": "Wojownik",
+      "embarked": false
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-mixed-seed-4000000000",
+   "seed": null,
+   "order": "q-outer",
+   "tiles": [
+    {
+     "q": -5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -3,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": -5,
+     "r": -2,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": 1
+    },
+    {
+     "q": -5,
+     "r": 1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 0,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 5,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -3,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -1,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -5,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -4,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 5,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -4,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 4,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -5,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "plytkie_morze",
+     "owner": 1
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": 1
+    },
+    {
+     "q": 1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "gory",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 3,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 4,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 5,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 1,
+     "terrain": "morze",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 3,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -5,
+     "terrain": "pustynia",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -3,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -2,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 3,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 4,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 5,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -2,
+     "terrain": "morze",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": -1,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 1,
+     "terrain": "wzgorza",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 2,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 3,
+     "terrain": "polarny",
+     "owner": 1
+    },
+    {
+     "q": 5,
+     "r": 4,
+     "terrain": "laka",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    }
+   ],
+   "cities": null,
+   "existing": null,
+   "camps": [
+    {
+     "id": "bc_1_0",
+     "q": 0,
+     "r": 0,
+     "spawnCooldown": 0
+    }
+   ],
+   "barbUnits": [],
+   "allUnits": [],
+   "params": {
+    "startTurn": 5,
+    "maxCamps": 3,
+    "minDistFromCity": 3,
+    "campSpacing": 4,
+    "spawnInterval": 2,
+    "unitsPerCamp": 2,
+    "campControlRadius": 2,
+    "aggroRadius": 6,
+    "retreatHpFrac": 0.3,
+    "unitTypeId": "Wojownik",
+    "orphanedChaseTurnLimit": 10
+   },
+   "web": {
+    "camps": [
+     {
+      "id": "bc_1_0",
+      "q": 0,
+      "r": 0,
+      "spawnCooldown": 2
+     }
+    ],
+    "spawns": [
+     {
+      "campId": "bc_1_0",
+      "q": -1,
+      "r": 0,
+      "typeId": "Wojownik",
+      "embarked": false
+     }
+    ]
+   }
   }
  ]
 }

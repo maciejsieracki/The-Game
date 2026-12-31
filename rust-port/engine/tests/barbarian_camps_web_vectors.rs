@@ -280,6 +280,33 @@ fn tick_legacy_units_count_by_radius_like_web() {
     assert_eq!(port_spawn_summary(&spawns), web_spawn_summary(case));
 }
 
+/// Tick on mixed-terrain maps from every seed, with and without Polarny (tundra). The camp is ready
+/// to spawn on a land hex at the origin; both the camp state and the spawn list must match the web.
+#[test]
+fn tick_on_mixed_seeds_matches_web() {
+    let fixture: Value = serde_json::from_str(FIXTURE).expect("fixture");
+    let cases = fixture["cases"].as_array().expect("cases");
+    for seed in [1, 42, 7777, 2654435769_u64, 4000000000_u64] {
+        for name in [
+            format!("tick-mixed-seed-{seed}-no-tundra"),
+            format!("tick-mixed-seed-{seed}"),
+        ] {
+            let case = case_by_name(cases, &name);
+            let (camps, spawns) = tick_result(case);
+            assert_eq!(
+                camp_summary(&camps),
+                web_camp_summary(case),
+                "{name}: camps"
+            );
+            assert_eq!(
+                port_spawn_summary(&spawns),
+                web_spawn_summary(case),
+                "{name}: spawns"
+            );
+        }
+    }
+}
+
 // ---- Known divergences (pinned; see the report of D5-152 for file:line on both sides) -------
 
 /// Web `freeAdjacentHex` (gra/src/game/barbarians.ts ring 2) takes the first free hex in insertion
@@ -306,6 +333,10 @@ fn known_divergence_ring_two_spawn_choice() {
 /// Web `spawnCamps` shuffles candidates in `Object.keys(map.hexes)` order, so its result depends on
 /// insertion order; the port always uses coordinate order (BTreeMap). The web value for the
 /// reversed insertion is pinned here; the port keeps the q-outer result for both orders.
+/// The reversed (r-outer, q-inner) order is the one the web generator produces: `gra/src/map/
+/// generator.ts:218-219` loops `for r` outside `for q`; `hexes[key] =` is written at generator.ts:267
+/// inside that loop. The q-outer cases therefore do NOT show the
+/// real game order; on the real order the port differs from the web (pinned by the last assertion).
 #[test]
 fn known_divergence_web_result_depends_on_insertion_order() {
     let fixture: Value = serde_json::from_str(FIXTURE).expect("fixture");
@@ -318,6 +349,12 @@ fn known_divergence_web_result_depends_on_insertion_order() {
     assert_eq!(
         camp_summary(&spawn_result(reversed)),
         web_camp_summary(base)
+    );
+    // Real game order (r-outer): the port does not match the web. Fixing this turns the test red.
+    assert_ne!(
+        camp_summary(&spawn_result(reversed)),
+        web_camp_summary(reversed),
+        "divergence fixed on the real game order: update the pin and the D5-152 report"
     );
 }
 
