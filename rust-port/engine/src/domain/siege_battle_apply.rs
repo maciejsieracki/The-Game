@@ -1358,6 +1358,12 @@ pub fn spawn_model_name(bu: &AdapterBattleUnit) -> String {
         .unwrap_or_else(|| bu.nazwa.clone())
 }
 
+/// Tytuł wodza armii (`bu.nazwa` przy `isGeneral`, `main.ts:33167-33169`), `None` dla każdej innej jednostki.
+#[must_use]
+pub fn spawn_commander_title(bu: &AdapterBattleUnit) -> Option<String> {
+    bu.is_army_commander.then(|| bu.nazwa.clone())
+}
+
 /// D-1I6-SETUP: producent [`BattleSetupDto`] sceny szturmu — stan `new BattleScene(opts)` przed `bs.play`
 /// (`main.ts:36980-37019`): pole T5a (`grid`, `desertPalette`), mur (`siege_wall_civ`: `(opts.siege.defCiv ??
 /// opts.siege.civ) ?? 'rzym'`, `battleScene.ts:3480`; ścieżka szturmu podaje tylko `defCiv`), `fortKind` +
@@ -1426,6 +1432,7 @@ pub fn battle_setup(
                 side,
                 category: bu.kategoria.clone(),
                 model_name: spawn_model_name(bu),
+                commander_title: spawn_commander_title(bu),
                 owner_color: color,
                 col: fu.col,
                 row: fu.row,

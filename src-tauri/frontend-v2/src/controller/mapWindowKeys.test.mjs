@@ -2,6 +2,7 @@
 // Two real pages in jsdom: public/map3d/input.js (`map`) and the bundled main.ts (`W`); only the wizard and Rust are
 // fake. The fake passes a key of the map window on by looking it up in testdata/map-keys.json; the Rust tests in
 // `gpu3d/window_keys.rs` check the same fixture against the real command handler.
+import { staticCatalogFixture } from './staticCatalogFixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -77,6 +78,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
   const extra = {};
   if (command.kind === rust.refuse) throw new Error(`refused ${command.kind}`);
   if (command.kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
+  else if (command.kind === 'get_static_catalog') extra.staticCatalog = staticCatalogFixture();
   else if (command.kind === 'create_session') Object.assign(rust, { generation: rust.generation + 1, turn: 1, selected: null });
   else if (command.kind === 'select_unit') { rust.selected = command.unit_id; rust.log.push(`select ${command.unit_id}`); }
   else if (command.kind === 'clear_selection') { rust.selected = null; rust.log.push('clear'); }

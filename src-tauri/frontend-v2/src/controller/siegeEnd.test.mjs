@@ -1,6 +1,7 @@
 // R-CLAUDE-R3D-D2-BITWA-PANELE-20261224: the end screen of a siege battle on the real main.ts, bundled and run in
 // jsdom; only the wizard and the Rust side are fake. The events and the answers are those of testdata/siege-end.json,
 // which `gpu3d/siege_tests.rs` plays on the real engine and window loop. The look is compared with the web pin.
+import { staticCatalogFixture } from './staticCatalogFixture.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -70,6 +71,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
   const extra = {};
   rust.calls.push(command.kind);
   if (command.kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
+  else if (command.kind === 'get_static_catalog') extra.staticCatalog = staticCatalogFixture();
   else if (command.kind === 'create_session' || command.kind === 'load_game') rust.generation += 1;
   else if (command.kind === 'start_siege_storm') rust.storms.push(command);
   else if (command.kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;

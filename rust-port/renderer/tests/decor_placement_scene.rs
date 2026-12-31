@@ -158,6 +158,7 @@ fn load() -> Fixture {
             ulepszenia: None,
             improvement_key: None,
             zloze: None,
+            zloze_ukryte: None,
             village_present: false,
             terraces: false,
             covering_improvement: false,

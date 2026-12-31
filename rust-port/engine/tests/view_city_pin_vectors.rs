@@ -2185,6 +2185,8 @@ fn build(sc: &Value) -> Built {
             .collect(),
         facts,
         city_states: CityStateFacts {
+            // The vectors keep the web owner ids.
+            primary_seat_id: 0,
             simplified_owners: i64_set(&sc["simplifiedOwners"]),
             typ_copy_owners: i64_set(&sc["typCopyOwners"]),
             cluster_capital_owner_ids: i64_set(&sc["clusterCapitalOwnerIds"]),

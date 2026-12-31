@@ -35,7 +35,9 @@ pub mod ids;
 pub mod map;
 pub mod overlays;
 pub mod owners;
+pub mod pre_battle;
 pub mod root;
+pub mod static_catalog;
 pub mod territory_ranges_view;
 pub mod tile_yield;
 pub mod turn_events;
@@ -72,7 +74,17 @@ pub use owners::{
     CityBadgeDto, CityViewDto, MapOutlineKind, OwnerViewDto, ProductionKind, RelationToViewer,
     ViewerDto, WallKind,
 };
+pub use pre_battle::{
+    validate_pre_battle, PreBattleDto, PreBattleInvalid, PreBattleModifierDto,
+    PreBattleModifierKind, PreBattlePlaceDto, PreBattlePlaceKind, PreBattleRoute, PreBattleSideDto,
+    PreBattleUnitDto, KNOWN_PRE_BATTLE_GAPS,
+};
 pub use root::{RenderLayersDto, RenderViewDto, CONTRACT_VERSION};
+pub use static_catalog::{
+    validate_static_catalog_computed, MapGenPhaseLabelsDto, StaticCatalogComputedDto,
+    StaticCatalogConstantsDto, StaticCatalogInvalid, StaticCatalogLabelsDto,
+    KNOWN_STATIC_CATALOG_GAPS, UNIT_CATEGORIES,
+};
 pub use territory_ranges_view::{
     territory_ranges_dto, BorderEdgeDto, OwnerBorderEdgesDto, TerritoryFogFilter,
     TerritoryNodeInput, TerritoryNodeOrder, TerritoryRangesDto,

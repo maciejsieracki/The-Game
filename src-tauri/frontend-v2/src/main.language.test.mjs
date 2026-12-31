@@ -1,5 +1,6 @@
 // Behavioural test of the language wiring in main.ts (FC note of I18N-WYBOR-JEZYKA-A): the real entry
 // point is bundled and run in jsdom against a fake Tauri; only the new-game wizard is a stub.
+import { staticCatalogFixture } from './controller/staticCatalogFixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -60,6 +61,7 @@ W.__TAURI__ = {
       assert.equal(command, 'engine_command');
       const { requestId, contractVersion, command: engine } = args.request;
       const response = { contractVersion, requestId, result: { kind: 'state', state: structuredClone(sessionState) } };
+      if (engine.kind === 'get_static_catalog') return { ...response, staticCatalog: staticCatalogFixture() };
       if (engine.kind === 'get_new_game_catalog') return { ...response, newGameCatalog: catalog };
       if (engine.kind === 'save_game') return { ...response, sessionGeneration: generation, saveGame: '{"save":1}' };
       assert.ok(engine.kind === 'create_session' || engine.kind === 'load_game', engine.kind);

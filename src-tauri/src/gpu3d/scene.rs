@@ -1718,12 +1718,35 @@ mod tests {
         let labels = scene.label_batches(&camera, w, h).expect("labels");
         let mut ids: Vec<String> = labels
             .iter()
-            .map(|b| b.label.trim_start_matches("badge:").to_owned())
+            .filter_map(|b| Some(b.label.strip_prefix("badge:")?.to_owned()))
             .collect();
         ids.sort();
         let mut want = shown.clone();
         want.sort();
         assert_eq!(ids, want, "one badge per visible city, none in the fog");
+        // The other labels are the worker icons (`showWorkerOverlay = true`, `main.ts:15419`): one per
+        // worked field out of the fog.
+        let mut icons: Vec<&str> = labels
+            .iter()
+            .map(|b| b.label.as_str())
+            .filter(|label| !label.starts_with("badge:"))
+            .collect();
+        icons.sort_unstable();
+        let known = |hex: civ_view_model::HexCoord| {
+            let index = i64::from(hex.r) * i64::from(scene.map_size().0) + i64::from(hex.q);
+            let state = frame.fog.state[usize::try_from(index).expect("hex on the map")];
+            state != civ_view_model::FogState::Unexplored
+        };
+        let mut fields: Vec<String> = frame
+            .overlays
+            .worker_fields
+            .iter()
+            .filter(|f| known(f.hex))
+            .map(|f| format!("worker:{},{}", f.hex.q, f.hex.r))
+            .collect();
+        fields.sort_unstable();
+        assert!(!icons.is_empty(), "the capital works a field");
+        assert_eq!(icons, fields, "one icon per known worked field");
         for b in &labels {
             assert!(!b.material.depth_test, "badges draw over the map");
             assert!(b.texture.is_some(), "badge canvas painted");
@@ -3253,8 +3276,9 @@ mod tests {
     }
 
     /// The rules the frame does not carry come from the engine: a copper
-    /// mine suppresses the overlay of its deposit (`hexSuppressesDepositOverlay`), coal is
-    /// never shown (`isDepositVisible`).
+    /// mine suppresses the overlay of its deposit (`hexSuppressesDepositOverlay`).
+    /// Coal is never shown (`isDepositVisible`): the engine's frame already
+    /// hides it (`zloze` empty, `zloze_ukryte` set), so no rule repeats that.
     #[test]
     fn window_map_object_rules_come_from_the_engine() {
         let (engine, generation, at) = session_with_map_objects();
@@ -3269,7 +3293,19 @@ mod tests {
         let rules = rules.expect("rules");
         assert!(rules.show_resource_deposit_overlay);
         assert!(!rules.lama_deposit_visible, "Romans see no llama deposit");
-        assert!(rules.zloze_hidden.contains(&at.coal));
+        let frame = scene.last_frame().expect("frame");
+        let map = scene.client.map().expect("map").map();
+        let coal = map
+            .hexes
+            .iter()
+            .position(|h| (h.coord.q, h.coord.r) == at.coal)
+            .expect("coal hex");
+        assert_eq!(frame.hex_state[coal].zloze, None, "coal hidden");
+        assert!(
+            frame.hex_state[coal].zloze_ukryte.is_some(),
+            "coal is there"
+        );
+        assert!(!rules.zloze_hidden.contains(&at.coal));
         assert!(!rules.zloze_hidden.contains(&at.deposit));
         assert!(rules.deposit_overlay_suppressed.contains(&at.mine));
     }
@@ -4463,8 +4499,8 @@ mod tests {
 
     /// A session after the first city whose frame gets the overlay data the
     /// engine does not send yet (`render_frame.rs` `overlays_view`:
-    /// `cultureRange` / `religionRange` / `okolica` `None`, no `tradeRoutes`,
-    /// no `workerFields`). Everything after the DTO is the window path.
+    /// `cultureRange` / `religionRange` / `okolica` `None`, no `tradeRoutes`)
+    /// and three `workerFields` of its own. Everything after the DTO is the window path.
     struct OverlayWindow {
         scene: SessionScene,
         map: civ_client::MapStatic,
@@ -4611,7 +4647,11 @@ mod tests {
     #[test]
     fn window_draws_each_map_overlay_of_the_frame() {
         let mut w = OverlayWindow::new();
-        assert!(w.drawn().is_empty(), "the session frame has no overlay");
+        assert_eq!(
+            w.drawn(),
+            ["worker:"],
+            "the session frame has only the worked fields"
+        );
         w.show(false);
         assert_eq!(w.drawn(), OVERLAYS[..4], "all world overlays");
         let list = w.list();
@@ -4676,7 +4716,7 @@ mod tests {
         // The next state of the session replaces the frame.
         w.show(false);
         w.scene.refresh().expect("refresh");
-        assert!(w.drawn().is_empty(), "session refresh");
+        assert_eq!(w.drawn(), ["worker:"], "session refresh");
     }
 
     /// Criterion 2: the order of the renderer over the whole list of the

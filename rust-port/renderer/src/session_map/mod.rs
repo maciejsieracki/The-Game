@@ -1,6 +1,7 @@
 //! `session_map` (R-CLAUDE-R3D-MAPA-SESJI-A): the whole session map of the
-//! compact `render_session` response (`format: 2`, R-CLAUDE-RENDER-PAYLOAD-A,
-//! `src-tauri/src/render_payload.rs`) turned into the renderer's terrain scene.
+//! compact `render_session` response (argument `format: 2`, wire layout 4,
+//! R-CLAUDE-RENDER-PAYLOAD-A, `src-tauri/src/render_payload.rs`) turned into the
+//! renderer's terrain scene.
 //!
 //! The compact payload carries the static map as columns (terrain dictionary +
 //! run-length runs in `hexes` order, `r`-major / `q`-minor, so
@@ -295,6 +296,7 @@ pub fn default_hex_state() -> vm::HexDynDto {
         ulepszenia: None,
         improvement_key: None,
         zloze: None,
+        zloze_ukryte: None,
         village_present: false,
         terraces: false,
         covering_improvement: false,

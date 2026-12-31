@@ -1,6 +1,7 @@
 // Wspólny fixture testów zachowania odświeżania widoków (main.viewRefresh*.test.mjs; nie jest testem: brak `.test.`).
 // Prawdziwy punkt wejścia (src/main.ts) jest bundlowany i uruchamiany w jsdom przeciw atrapie Tauri. Jedyna atrapa
 // to kreator nowej gry: zapisuje konfigurację, którą main.ts mu przekazał, żeby test mógł wywołać onCancel/onStart.
+import { staticCatalogFixture } from './controller/staticCatalogFixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -130,6 +131,7 @@ export async function bootMain({
         assert.equal(command, 'engine_command');
         const { requestId, contractVersion, command: engine } = args.request;
         const response = { contractVersion, requestId, result: { kind: 'state', state: structuredClone(sessionState) } };
+        if (engine.kind === 'get_static_catalog') return { ...response, staticCatalog: staticCatalogFixture() };
         if (engine.kind === 'get_new_game_catalog') return { ...response, newGameCatalog: realWizard ? wizardCatalog(engine) : catalog };
         if (engine.kind === 'save_game') return { ...response, sessionGeneration: state.generation, saveGame: '{"save":1}' };
         if (engine.kind === 'clear_selection') return response;

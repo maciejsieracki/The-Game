@@ -273,9 +273,12 @@ mod tests {
         /// The badge batches of the next frame (`World::render`).
         fn badges(&mut self) -> Vec<MeshBatch> {
             let camera = self.camera();
-            test_scene_mut(&mut self.world)
+            let mut labels = test_scene_mut(&mut self.world)
                 .label_batches(&camera, W, H)
-                .expect("labels")
+                .expect("labels");
+            // The worker icons are labels too.
+            labels.retain(|b| b.label.starts_with("badge:"));
+            labels
         }
 
         /// Which of two badges the renderer draws later (over the other).

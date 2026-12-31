@@ -110,10 +110,12 @@ pub mod player_order_move_gate;
 pub mod player_order_queue;
 pub mod player_order_siege_manual;
 pub mod player_production;
+pub mod pre_battle_view;
 pub mod production_queue;
 pub mod production_units;
 pub mod recruitment;
 pub mod render_frame;
+pub mod static_catalog_view;
 pub mod tile_yield_view;
 // Wymagane: replay.rs używa `civ_engine::`, a tests/replay.rs włącza go przez #[path]; lib test nie ma tej ścieżki.
 #[cfg(not(test))]

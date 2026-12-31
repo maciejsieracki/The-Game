@@ -47,10 +47,16 @@ mod playable_mapgen_d1b;
 mod playable_slice;
 #[path = "../playable_speed_tempo.rs"]
 mod playable_speed_tempo;
+#[path = "../pre_battle_view.rs"]
+mod pre_battle_view;
 #[path = "../r3d_bitwa_dto_kontrakt.rs"]
 mod r3d_bitwa_dto_kontrakt;
 #[path = "../r3d_ruch_sciezka_kontrakt.rs"]
 mod r3d_ruch_sciezka_kontrakt;
+#[path = "../ramka_luki_straz.rs"]
+mod ramka_luki_straz;
+#[path = "../ramka_luki_wartosci.rs"]
+mod ramka_luki_wartosci;
 #[path = "../recruitment.rs"]
 mod recruitment;
 #[path = "../resource_production.rs"]
@@ -67,6 +73,8 @@ mod smoke;
 mod start_reveal;
 #[path = "../state_dto.rs"]
 mod state_dto;
+#[path = "../static_catalog_contract.rs"]
+mod static_catalog_contract;
 #[path = "../steam_adapter.rs"]
 mod steam_adapter;
 #[path = "../structure_defense_max.rs"]

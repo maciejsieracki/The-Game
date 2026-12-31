@@ -80,7 +80,6 @@ export interface StaticCatalogConstantsDto {
   researchQueueMax: number;
   progDominacjiPower: number;
   citizenUpkeepRatePerCitizen: number;
-  handelZlozeCenaBaza: number;
   barbarianCooperationDefaultDurationTurns: number;
   fogExploredBrightness: number;
   /** P5.2 (`mapLoadingOverlay.ts`): liczba faz generatora mapy (web: `MAP_GEN_PHASE_TOTAL`, `map/mapGenProgress.ts:6`). */
@@ -90,11 +89,6 @@ export interface StaticCatalogConstantsDto {
    * `map/mapGenProgress.ts:16-27`). Kolejność kluczy = kolejność faz (Rust: mapa z zachowaniem kolejności).
    */
   mapGenPhaseLabels: Readonly<Record<string, string>>;
-  epochNumberToName: Readonly<Record<string, string>>;
-  improvementKeys: string[];
-  cityBuildingPrereq: NieZmierzonoDto;
-  waterAccessBuildingIds: string[];
-  cityPanelRangeDepositLabels: NieZmierzonoDto;
   /**
    * P5.5 (`techTreeView.ts:699`, karta węzła „tempo … ×N”): mnożnik kosztu badań per tempo gry
    * = web `TEMPO_GRY` (`game/tech-tempo.ts:23-27`; P5-0 §6.1 `tempo_gry`). Klucz = `ResearchViewDto.tempo`.
@@ -116,19 +110,19 @@ export interface StaticCatalogConstantsDto {
    * P5.6 (`diplomacyTradeBasket.ts:465-472`, lista zastępcza surowców ilościowych): klucze cennika handlu surowcami
    * w kolejności web `Object.keys(diplomacyHandelSurowceCatalog())` (`:424-431`).
    */
-  handelSurowceKeys: string[];
+  handelSurowceKeys: readonly string[];
   /**
    * P5.6 (`diplomacyAudience.ts:492,1777`): id akcji UI dopuszczających wiele własnych wpisów tego samego typu na stole
    * negocjacji — web `uiActionAllowsMultipleOwnOnTable` (`game/diplomacy-audience-actions.ts:132-134`: dziś `['14']`).
    */
-  audienceMultiOwnActionIds: string[];
+  audienceMultiOwnActionIds: readonly string[];
   /**
    * R-RUSTPORT-REPIN-UI-2-E-Q1 (`diplomacyTradeBasket.ts` web `86d510c66` `:1537-1543,1767-1368`): id akcji PROPOZYCJI,
    * w których wolno oddać miasto — web `MIASTO_AKCJE_DOZWOLONE` (`game/diplomacy-value-catalog.ts:830`: dziś
    * `['pokoj', 'wasal']`), czytane przez `diplomacyMiastoAkcjaDozwolona` (`:833-835`). Pole opcjonalne (addytywne):
    * brak = pusta lista = pozycja 'miasto' niedostępna (fail-safe, jak web bez actionId).
    */
-  miastoAkcjeDozwolone?: string[];
+  miastoAkcjeDozwolone?: readonly string[];
   /**
    * P5.7 r2 (`newGameFlow.ts`; P5-0 §6.10 `defaults: {player_civ, start_epoch, render_quality}`): domyślna cywilizacja
    * gracza, epoka startowa i jakość mapy kreatora — web `DEFAULT_PLAYER_CIV_ID`, `DEFAULT_START_EPOCH_ID`,
@@ -147,7 +141,6 @@ export interface StaticCatalogLabelsDto {
   podzialPracyPulaLbl: string;
   podzialPracyPulaPelna: string;
   podzialPracyPulaTip: string;
-  porBandLabels: string[];
   traktatHandlowyLabel: string;
   resourceAccessTradeWithdrawnReason: string;
   /**
@@ -211,7 +204,6 @@ export interface CivsCatalogDto {
 
 /** Zawartość JSON 1:1 (D-UI-4; P5-0 Z2) + stałe + etykiety. */
 export interface StaticCatalogDto {
-  contentHash: string;
   buildings: unknown;
   units: UnitDefDto[];
   tech: unknown;
@@ -227,7 +219,7 @@ export interface StaticCatalogDto {
   labels: StaticCatalogLabelsDto;
   /**
    * Zastępuje `categoryOf` (P5-0 §6.1). Klucz = `UnitDef.Jednostka`; wartość = wynik
-   * `categoryOf(Jednostka, 'Rola (linia)', Super-jednostka === 'TAK', Typ)` (`units/setup.ts:239`)
+   * `categoryOf(Jednostka, 'Rola (linia)', Super-jednostka === 'TAK', Typ)` (`units/setup.ts:246`)
    * policzony w Rust dla każdej jednostki katalogu.
    */
   unitCategory: Readonly<Record<UnitTypeKey, string>>;
@@ -246,10 +238,13 @@ export interface StaticCatalogDto {
    */
   techTerrainUnlockLabels: Readonly<Record<string, readonly string[]>>;
   /**
-   * REPIN UI-2-D (`entityCards/improvementAdapter.ts`, main `86d510c66` `:160-165`): koszt Pracy ulepszenia terenu na
-   * karcie = web `scaleTerrainImprovementWorkCost(koszt_praca, epoka)` (`game/terrain-improvements.ts:108-115`)
-   * policzony w Rust dla każdego klucza `terrain-improvements.json` z polem `koszt_praca`. Opcjonalne (addytywnie):
-   * brak = karta pokazuje surowe `koszt_praca` (ZAŁOŻENIE UI2D-Z3). Producent Rust: NIE_ZMIERZONO (kolejka P6).
+   * REPIN UI-2-D (`entityCards/improvementAdapter.ts`, main `86d510c66` `:160-165`): Work cost of a terrain improvement on
+   * the card = web `scaleTerrainImprovementWorkCost(koszt_praca, epoka)` (`game/terrain-improvements.ts:108-115`)
+   * computed in Rust for each key of `terrain-improvements.json` with the field `koszt_praca`. Optional (additive):
+   * Rust producer = `terrain_improvement_work_costs` (`rust-port/engine/src/domain/static_catalog_view.rs`),
+   * attached in `get_static_catalog`. A missing key = a row without a numeric `koszt_praca` in the engine data (or a name
+   * not recognized by `improvementKeyOf`); then `improvementWorkCostValue` (`improvementAdapter.ts:97-101`)
+   * returns the raw value (`scaled ?? raw`, assumption UI2D-Z3).
    */
   terrainImprovementWorkCost?: Readonly<Record<string, number>>;
 }

@@ -115,7 +115,6 @@ const LISCIE_BEZ_POKRYCIA: &[(&str, &str)] = &[
     ("overlays.religionRange", "stale None"),
     ("overlays.okolica", "stale None (panel miasta zamkniety)"),
     ("overlays.tradeRoutes", "stan nie ma tras handlowych"),
-    ("overlays.workerFields", "luka RENDER_FRAME_GAPS"),
     ("stacks.starvingRepIds", "luka RENDER_FRAME_GAPS"),
     ("stacks.goldDeficitRepIds", "luka RENDER_FRAME_GAPS"),
     (

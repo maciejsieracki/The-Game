@@ -3,6 +3,7 @@
 // `src-tauri/src/gpu3d/testdata/main-keys.json` are played as DOM events here and their payloads (`sent`) go through
 // the real Rust filter and camera in `main_window_keys_pan_the_camera_like_the_web` (gpu3d/mod.rs) and
 // `keys_of_both_windows_pan_the_battle_like_the_web` (gpu3d/battle_camera.rs).
+import { staticCatalogFixture } from './controller/staticCatalogFixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -72,6 +73,7 @@ W.__TAURI__ = {
       assert.equal(command, 'engine_command');
       const { requestId, contractVersion, command: engine } = args.request;
       const response = { contractVersion, requestId, result: { kind: 'state', state: structuredClone(state) } };
+      if (engine.kind === 'get_static_catalog') return { ...response, staticCatalog: staticCatalogFixture() };
       if (engine.kind === 'get_new_game_catalog') return { ...response, newGameCatalog: catalog };
       if (engine.kind === 'create_session') rust.generation += 1;
       return { ...response, sessionGeneration: rust.generation };

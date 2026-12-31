@@ -1,0 +1,230 @@
+Porownanie WARTOSCI: gra/data/*.json na pinie 07d2fbd72 (git show) vs rust-port/engine/data/*.json (drzewo claude-wip/d3-katalog @43df5c04e).
+Skrypt: /tmp/claude-0/s/895838939024/scratchpad/katalog-compare.py (python3 -I, porownanie rekurencyjne po sciezkach JSON; limit 40 wpisow na plik).
+Pliki bez kopii w silniku (ENGINE-ABSENT) pominiete; ich dane nie sa w katalogu silnika.
+
+== ai-params.json: DIFF (53 wpisow, max 40)
+  $.ai_wojna_armia_szuka_armii_prog_sil: tylko w WEB ({"wartosc": 0.8, "sekcja": "§9 Armia AI", "opis": "R-WEB-AI-WAR-ARMY-SEEKS-EN...)
+  $.ai_wojna_armia_szuka_armii_promien_skupiska: tylko w WEB ({"wartosc": 3, "sekcja": "§9 Armia AI", "opis": "R-WEB-AI-WAR-ARMY-SEEKS-ENEM...)
+  $.ai_wojna_armia_szuka_armii_ruch_domyslny: tylko w WEB ({"wartosc": 2, "sekcja": "§9 Armia AI", "opis": "R-WEB-AI-WAR-ARMY-SEEKS-ENEM...)
+  $.ai_wojna_armia_szuka_armii_wlaczone: tylko w WEB ({"wartosc": 1, "sekcja": "§9 Armia AI", "opis": "R-WEB-AI-WAR-ARMY-SEEKS-ENEM...)
+  $.ai_wojna_armia_szuka_armii_zapas_zasiegu: tylko w WEB ({"wartosc": 1, "sekcja": "§9 Armia AI", "opis": "R-WEB-AI-WAR-ARMY-SEEKS-ENEM...)
+  $.ai_wojna_armia_szuka_armii_zasieg_ruchow: tylko w WEB ({"wartosc": 3, "sekcja": "§9 Armia AI", "opis": "R-WEB-AI-WAR-ARMY-SEEKS-ENEM...)
+  $.propozycja_wymiany_surowcow_cooldown_tur: tylko w WEB ({"wartosc": 15, "sekcja": "§12 Dyplomacja AI", "opis": "Cooldown AI→gracz dla...)
+  $.sklad_armii_asyria_dystans: tylko w WEB ({"wartosc": 30, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_asyria_konnica: tylko w WEB ({"wartosc": 20, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_asyria_wrecz: tylko w WEB ({"wartosc": 50, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_babilonia_dystans: tylko w WEB ({"wartosc": 35, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_babilonia_konnica: tylko w WEB ({"wartosc": 15, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_babilonia_wrecz: tylko w WEB ({"wartosc": 50, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_celtowie_dystans: tylko w WEB ({"wartosc": 10, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_celtowie_konnica: tylko w WEB ({"wartosc": 25, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_celtowie_wrecz: tylko w WEB ({"wartosc": 65, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_chinczycy_dystans: tylko w WEB ({"wartosc": 20, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_chinczycy_konnica: tylko w WEB ({"wartosc": 20, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_chinczycy_wrecz: tylko w WEB ({"wartosc": 60, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_egipt_dystans: tylko w WEB ({"wartosc": 35, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_egipt_konnica: tylko w WEB ({"wartosc": 10, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_egipt_wrecz: tylko w WEB ({"wartosc": 55, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_fenicjanie_dystans: tylko w WEB ({"wartosc": 35, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_fenicjanie_konnica: tylko w WEB ({"wartosc": 10, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_fenicjanie_wrecz: tylko w WEB ({"wartosc": 55, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_germanie_dystans: tylko w WEB ({"wartosc": 15, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_germanie_konnica: tylko w WEB ({"wartosc": 5, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITION...)
+  $.sklad_armii_germanie_wrecz: tylko w WEB ({"wartosc": 80, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_grecy_dystans: tylko w WEB ({"wartosc": 20, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_grecy_konnica: tylko w WEB ({"wartosc": 10, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_grecy_wrecz: tylko w WEB ({"wartosc": 70, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_harappa_dystans: tylko w WEB ({"wartosc": 35, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_harappa_konnica: tylko w WEB ({"wartosc": 10, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_harappa_wrecz: tylko w WEB ({"wartosc": 55, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_hetyci_dystans: tylko w WEB ({"wartosc": 15, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_hetyci_konnica: tylko w WEB ({"wartosc": 25, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_hetyci_wrecz: tylko w WEB ({"wartosc": 60, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_inkowie_dystans: tylko w WEB ({"wartosc": 35, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_inkowie_konnica: tylko w WEB ({"wartosc": 0, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITION...)
+  $.sklad_armii_inkowie_wrecz: tylko w WEB ({"wartosc": 65, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_rzymianie_dystans: tylko w WEB ({"wartosc": 15, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_rzymianie_konnica: tylko w WEB ({"wartosc": 10, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_rzymianie_wrecz: tylko w WEB ({"wartosc": 75, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_slowianie_dystans: tylko w WEB ({"wartosc": 25, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_slowianie_konnica: tylko w WEB ({"wartosc": 5, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITION...)
+  $.sklad_armii_slowianie_wrecz: tylko w WEB ({"wartosc": 70, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_sumer_dystans: tylko w WEB ({"wartosc": 35, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_sumer_konnica: tylko w WEB ({"wartosc": 15, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_sumer_wrecz: tylko w WEB ({"wartosc": 50, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_zulusi_dystans: tylko w WEB ({"wartosc": 25, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_zulusi_konnica: tylko w WEB ({"wartosc": 15, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.sklad_armii_zulusi_wrecz: tylko w WEB ({"wartosc": 60, "sekcja": "§9 Skład armii", "opis": "R-WEB-AI-ARMY-COMPOSITIO...)
+  $.tury_do_pokoju_po_prosbie: tylko w WEB ({"wartosc": 2, "sekcja": "§6 Dyplomacja", "opis": "R-WEB-AI-WAR-NEAREST-CITY-...)
+== auto-battle-params.json: SAME
+== buildings.json: SAME
+== citizen-resource-upkeep.json: SAME
+== city-names-pools.json: SAME
+== civ-ai.json: SAME
+== civ-matrix.json: SAME
+== civ-params.json: SAME
+== civs.json: SAME
+== combat-params.json: DIFF (8 wpisow, max 40)
+  $.oblężenie._militia_opis: tylko w WEB ("R-WEB-CITY-MILITIA-NO-DEFENDERS-Q1 (spec wlasciciela 2026-11-03): Milicja = ...)
+  $.oblężenie._militia_regen_opis: tylko w WEB ("R-WEB-CITY-MILITIA-REGEN-COOLDOWN-Q1 (zgloszenie wlasciciela 2026-11-03): gd...)
+  $.oblężenie.militia_morale_fraction: tylko w WEB (0.5)
+  $.oblężenie.militia_morale_min_margin_over_flee: tylko w WEB (3)
+  $.oblężenie.militia_regen_turns: tylko w WEB (5)
+  $.oblężenie.militia_roster: tylko w WEB ({"kamien": {"wrecz": "Wojownik", "dystans": "Oszczepnik"}, "braz": {"wrecz": ...)
+  $.oblężenie.militia_pop_fraction: 1.0 vs 0.2
+  $.ranged_damage_mult._opis: "R-WEB-BATTLE-RANGED-DAMAGE-MULT-Q1 (decyzja wlasciciela 2026-11-09): mnoznik... vs "R-WEB-BATTLE-RANGED-DAMAGE-MULT-Q1 (decyzja wlasciciela 2026-11-09): mnoznik...
+== counters.json: DIFF (7 wpisow, max 40)
+  $: dlugosc 18 vs 17
+  $[13].Bonus: "+30%" vs "+15%"
+  $[13].Typ atakujący: "Falangite" vs "Distance"
+  $[14].Typ atakujący: "Distance" vs "Naval"
+  $[15].Cel (typ): "Spearman" vs "Distance"
+  $[15].Typ atakujący: "Naval" vs "Offensive"
+  $[16].Cel (typ): "Distance" vs "Slinger"
+== diplomacy-acceptance-points.json: SAME
+== diplomacy.json: SAME
+== e-start-params.json: SAME
+== econ-params.json: DIFF (5 wpisow, max 40)
+  $.budynki.budynek_huta_braz_epoka2_przepustowosc: tylko w WEB ({"easy": 50, "normal": 50, "hard": 50, "jednostka": "szt/turę", "opis": "Jawn...)
+  $.budynki.budynek_huta_braz_epoka3_przepustowosc: tylko w WEB ({"easy": 75, "normal": 75, "hard": 75, "jednostka": "szt/turę", "opis": "Jawn...)
+  $.budynki.budynek_huta_przepustowosc.opis: "Parametr bazowy/fallback konwersji rudy+drewna+cyny→Brąz. Receptury brązu uż... vs "Maks konwersja (Ruda+Drewno)→Brąz w Odlewni brązu (i tier wyższy łańcucha od...
+  $.globalne.ai_rush_jednostka_max_na_ture: tylko w SILNIK ({"easy": 1, "normal": 1, "hard": 1, "jednostka": "szt./ownera/turę", "opis": ...)
+  $.globalne.ai_rush_jednostka_rezerwa_zlota: tylko w SILNIK ({"easy": 100, "normal": 100, "hard": 100, "jednostka": "Złoto", "opis": "R-AI...)
+== epoka-ludnosc-manpower.json: SAME
+== map-gen-params.json: SAME
+== miasto-params.json: SAME
+== power-params.json: SAME
+== resources.json: DIFF (17 wpisow, max 40)
+  $[0].id: tylko w SILNIK ("food")
+  $[1].id: tylko w SILNIK ("wood")
+  $[2].id: tylko w SILNIK ("stone")
+  $[3].id: tylko w SILNIK ("clay")
+  $[4].id: tylko w SILNIK ("ore")
+  $[5].id: tylko w SILNIK ("iron_ore")
+  $[6].id: tylko w SILNIK ("tin_ore")
+  $[7].id: tylko w SILNIK ("horse")
+  $[8].id: tylko w SILNIK ("salt")
+  $[8].Uwagi: "magazyn państwa (klucz stock: sol); Warzelnia 50/t (było 10/t); zużycie Spic... vs "magazyn państwa (klucz stock: sol); Warzelnia 50/t (było 10/t); zużycie Spic...
+  $[9].id: tylko w SILNIK ("gold")
+  $[9].Uwagi: "magazyn państwa (klucz stock: zloto) ≠ Pieniądz (skarbiec); Kopalnia 1/t; Me... vs "magazyn państwa (klucz stock: zloto) ≠ Pieniądz (skarbiec); Kopalnia 1/t; Me...
+  $[10].id: tylko w SILNIK ("brick")
+  $[11].id: tylko w SILNIK ("ceramics")
+  $[12].id: tylko w SILNIK ("bronze")
+  $[13].id: tylko w SILNIK ("iron")
+  $[14].id: tylko w SILNIK ("steel")
+== society-params.json: DIFF (9 wpisow, max 40)
+  $.religie_cywilizacji[0].id: tylko w SILNIK ("olympian_polytheism")
+  $.religie_cywilizacji[1].id: tylko w SILNIK ("roman_state_cult")
+  $.religie_cywilizacji[2].id: tylko w SILNIK ("confucianism_taoism")
+  $.religie_cywilizacji[3].id: tylko w SILNIK ("inti_sun_cult")
+  $.religie_cywilizacji[4].id: tylko w SILNIK ("ancestor_animism")
+  $.religie_cywilizacji[5].id: tylko w SILNIK ("egyptian_pharaoh_god")
+  $.religie_cywilizacji[6].id: tylko w SILNIK ("sumerian_enlil_anu")
+  $.religie_cywilizacji[7].id: tylko w SILNIK ("celtic_druidism")
+  $.religie_cywilizacji[8].id: tylko w SILNIK ("germanic_odin")
+== tech.json: DIFF (38 wpisow, max 40)
+  $.technologie[0].id: tylko w SILNIK ("woodworking")
+  $.technologie[1].id: tylko w SILNIK ("masonry")
+  $.technologie[1].Odblokowuje budynek: "Warsztat kamieniarski; Mury kamienne; Stela / Pomnik" vs "Warsztat kamieniarski; Stela / Pomnik"
+  $.technologie[2].id: tylko w SILNIK ("agriculture")
+  $.technologie[3].id: tylko w SILNIK ("hunting")
+  $.technologie[4].id: tylko w SILNIK ("archery")
+  $.technologie[5].id: tylko w SILNIK ("animal_domestication")
+  $.technologie[6].id: tylko w SILNIK ("pottery")
+  $.technologie[7].id: tylko w SILNIK ("mysticism")
+  $.technologie[8].id: tylko w SILNIK ("exchange")
+  $.technologie[9].id: tylko w SILNIK ("water_management")
+  $.technologie[10].id: tylko w SILNIK ("wheel")
+  $.technologie[11].id: tylko w SILNIK ("bronze_working")
+  $.technologie[12].id: tylko w SILNIK ("sailing")
+  $.technologie[13].id: tylko w SILNIK ("writing")
+  $.technologie[14].id: tylko w SILNIK ("religion")
+  $.technologie[15].id: tylko w SILNIK ("horseback_riding")
+  $.technologie[15].Odblokowuje budynek: "Jednostki: Rydwan konny, Rydwan egipski, Rydwan sumeryjski, Rydwan mykeński,... vs "Jednostki: Konnica, Jeździec chiński, Rydwan konny, Rydwan egipski, Rydwan s...
+  $.technologie[16].id: tylko w SILNIK ("military")
+  $.technologie[17].id: tylko w SILNIK ("mathematics")
+  $.technologie[18].id: tylko w SILNIK ("trade")
+  $.technologie[19].id: tylko w SILNIK ("code_of_laws")
+  $.technologie[20].id: tylko w SILNIK ("construction")
+  $.technologie[20].Odblokowuje budynek: "Mury ceglane; Akwedukt" vs "Mury; Akwedukt"
+  $.technologie[21].id: tylko w SILNIK ("currency")
+  $.technologie[22].id: tylko w SILNIK ("astronomy")
+  $.technologie[23].id: tylko w SILNIK ("iron_smelting")
+  $.technologie[24].id: tylko w SILNIK ("engineering")
+  $.technologie[25].id: tylko w SILNIK ("siegecraft")
+  $.technologie[25].Odblokowuje budynek: "Warsztat oblężniczy" vs "Warsztat oblężniczy; Jednostki: Katapulta"
+  $.technologie[25].Uwagi: "jednostki: Taran, Wieża oblężnicza (budowane wyłącznie podczas aktywnego obl... vs "jednostki: Katapulta, Taran, Wieża oblężnicza (część już w UNITS — weryfikac...
+  $.technologie[26].id: tylko w SILNIK ("philosophy")
+  $.technologie[27].id: tylko w SILNIK ("law")
+  $.technologie[28].id: tylko w SILNIK ("paved_roads")
+  $.technologie[29].id: tylko w SILNIK ("medicine")
+  $.technologie[30].id: tylko w SILNIK ("ironworking")
+  $.technologie[31].id: tylko w SILNIK ("art_of_war")
+  $.technologie[31].Odblokowuje budynek: "Akademia wojskowa; Jednostki: Konnica, Jeździec chiński, Katapulta, Falanga,... vs "Akademia wojskowa; Jednostki: Falanga, Hieros Lochos (Święty Zastęp), Hastat...
+== terrain-combat.json: SAME
+== terrain-improvements.json: DIFF (17 wpisow, max 40)
+  $.droga.uwagi: "R-DROGI-RUCH-HANDEL-Q1 Maciej 2026-08-14: Podatek (plon heksa) 1→2/turę (był... vs "R-DROGI-RUCH-HANDEL-Q1 Maciej 2026-08-14: Handel (plon heksa) 1→2/turę (było...
+  $.droga.warunek: "łączy TYLKO miasta i posterunki (MAPA pilnuje); ruch jednostek 3× szybszy (k... vs "łączy TYLKO miasta i posterunki (MAPA pilnuje); ruch jednostek 3× szybszy (k...
+  $.droga_brukowana.uwagi: "T-TECH-9 Maciej 2026-07-04. R-DROGI-RUCH-HANDEL-Q1 Maciej 2026-08-14: ruch z... vs "T-TECH-9 Maciej 2026-07-04. R-DROGI-RUCH-HANDEL-Q1 Maciej 2026-08-14: ruch z...
+  $.droga_brukowana.warunek: "upgrade Drogi; ruch jednostek 5× szybszy (koszt wejścia ÷5); Podatek (plon h... vs "upgrade Drogi; ruch jednostek 5× szybszy (koszt wejścia ÷5); Handel (plon he...
+  $.glinianka.zastosowanie_surowca: tylko w WEB ("Glina idzie do Cegielni (cegła na budowę m.in. Akademii i Sądu) i do Garncar...)
+  $.kamieniolom.zastosowanie_surowca: tylko w WEB ("Kamień idzie na budowę murów (80), akweduktu (60), świątyni (40) i innych bu...)
+  $.kopalnia_cyny.zastosowanie_surowca: tylko w WEB ("Cyna idzie do Odlewni brązu, która z rudy miedzi, drewna i cyny wytapia brąz.")
+  $.kopalnia_miedzi.zastosowanie_surowca: tylko w WEB ("Ruda miedzi idzie do Odlewni brązu, a brąz to koszt rekrutacji wojska epoki ...)
+  $.kopalnia_zelaza.zastosowanie_surowca: tylko w WEB ("Ruda żelaza idzie do Odlewni żelaza, a żelazo to koszt rekrutacji wojska epo...)
+  $.kopalnia_zlota.zastosowanie_surowca: tylko w WEB ("Złoto jest warunkiem Mennicy: Mennica zużywa 1 sztukę złota na turę (src/gam...)
+  $.kopalnia_zlota.surowiecOdblokowany_uwaga: "PYTANIE-84-R9/B4 (Maciej 2026-07-27): Złoto do magazynu państwa per ulepszen... vs "PYTANIE-84-R9/B4 (Maciej 2026-07-27): Złoto do magazynu państwa per ulepszen...
+  $.lodzie_rybackie.bonus.handel: 6 vs 3
+  $.lodzie_rybackie.bonus.praca: 6 vs 3
+  $.lodzie_rybackie.bonus.zywnosc: 6 vs 2
+  $.stadnina.warunek: "heks ze złożem konia w terytorium; od epoki Żelaza (3) także bez złoża, po i... vs "heks ze złożem konia w terytorium (albo po imperialnym odblokowaniu Konia — ...
+  $.tartak.zastosowanie_surowca: tylko w WEB ("Drewno idzie na budowy (np. Stolarnia 25, Port 60) i rekrutację jednostek (n...)
+  $.warzelnia_soli.zastosowanie_surowca: tylko w WEB ("Sól trafia do magazynu państwa; Spichlerz Królewski wymaga jej i zużywa 25 n...)
+== terrain-movement.json: SAME
+== terrain-yields.json: DIFF (1 wpisow, max 40)
+  $.terrain_modifiers[1].Uwagi: "Pod lasem zawsze jest teren bazowy; las: −żywność, +podatek (+2), +praca (+3... vs "Pod lasem zawsze jest teren bazowy; las: −żywność, +handel (+2), +praca (+3)...
+== ui-params.json: DIFF (2 wpisow, max 40)
+  $.nowa_gra.ustawienia: dlugosc 17 vs 15
+  $.nowa_gra.ustawienia[6].label: "Wojna epoki" vs "Wojna epoki z udziałem gracza"
+== units.json: DIFF (40 wpisow, max 40)
+  $[1].fieldPower: 16 vs 12
+  $[3].fieldPower: 19 vs 17.5
+  $[8].Epoka: "Żelazo" vs "Brąz"
+  $[8].Tech: "Sztuka wojenna" vs "Jeździectwo"
+  $[10].Atak: 7 vs 6
+  $[10].Bonus vs Spearman %: 30 vs 0
+  $[10].Obrona: 12 vs 10
+  $[10].Przebicie: 4 vs 2
+  $[10].Tech: "Sztuka wojenna" vs "Hutnictwo żelaza"
+  $[10].Top3[0].tekst: "Najwyższa wartość obrony wśród jednostek tej partii, bez remisu, niezwykle t... vs "Najwyższa wartość obrony wśród jednostek tej partii (remis z Hieros Lochos),...
+  $[10].Top3[0].tytul: "Obrona 12" vs "Obrona 10"
+  $[10].fieldPower: 58.5 vs 52.5
+  $[10].meleeAttack: 7 vs 5
+  $[10].meleeDefence: 12 vs 10
+  $[10].piercing: 4 vs 2
+  $[11].Tech: "Sztuka wojenna" vs "—"
+  $[11].Top3[0].tekst: "Najwyższy Atak w tej partii i Obrona zaraz za Falangą (10 wobec 12) — łączni... vs "Najwyższy Atak w tej partii i Obrona na równi z Falangą — łącznie najmocniej...
+  $[12].Tech: "Sztuka wojenna" vs "Hutnictwo żelaza"
+  $[13].Tech: "Sztuka wojenna" vs "Hutnictwo żelaza"
+  $[14].Epoka: "Żelazo" vs "Brąz"
+  $[14].Tech: "Sztuka wojenna" vs "Jeździectwo"
+  $[21].fieldPower: 16 vs 12
+  $[25].fieldPower: 18 vs 15
+  $[29].fieldPower: 19 vs 16
+  $[30].fieldPower: 14 vs 12
+  $[39].fieldPower: 18 vs 15.5
+  $[40].Tech: "Sztuka wojenna" vs "Obróbka żelaza"
+  $[41].Tech: "Sztuka wojenna" vs "Obróbka żelaza"
+  $[42].Tech: "Sztuka wojenna" vs "Hutnictwo żelaza"
+  $[43].Tech: "Sztuka wojenna" vs "Obróbka żelaza"
+  $[44].Tech: "Sztuka wojenna" vs "Obróbka żelaza"
+  $[47].Tech: "Sztuka wojenna" vs "Oblężnictwo"
+  $[51].Tech: "Sztuka wojenna" vs "Hutnictwo żelaza"
+  $[52].Tech: "Sztuka wojenna" vs "Hutnictwo żelaza"
+  $[53].fieldPower: 19 vs 17
+  $[54].Tech: "Sztuka wojenna" vs "Hutnictwo żelaza"
+  $[55].Tech: "Sztuka wojenna" vs "Hutnictwo żelaza"
+  $[58].Tech: "Sztuka wojenna" vs "Hutnictwo żelaza"
+  $[61].Tech: "Sztuka wojenna" vs "Hutnictwo żelaza"
+  $[64].Tech: "Sztuka wojenna" vs "Hutnictwo żelaza"
+== wonders.json: SAME

@@ -12,6 +12,7 @@ import { JSDOM } from 'jsdom';
 import { bundle } from '../tools/dom-harness/build.mjs';
 import { EMPTY_CITY, UI_PARAMS } from './cityPanel.fixture.mjs';
 import { NOBODY_KNOWN } from './diploList.fixture.mjs';
+import { staticCatalogFixture } from './controller/staticCatalogFixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'main-next-army-'));
@@ -95,6 +96,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
   const { kind } = command;
   if (['select_unit', 'clear_selection'].includes(kind)) rust.did.push(kind === 'select_unit' ? `select ${command.unit_id}` : 'clear');
   if (kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
+  else if (kind === 'get_static_catalog') extra.staticCatalog = staticCatalogFixture();
   else if (kind === 'create_session' || kind === 'load_game') newSession();
   else if (kind === 'save_game') extra.saveGame = '{"save":1}';
   else if (kind === 'select_unit') rust.own.selectedUnitId = command.unit_id;
