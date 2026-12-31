@@ -521,7 +521,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 171. HARNESS-K05B — [HAIKU/medium] naprawić czerwone k05b-dto i k05b-units (pozostałość D5-144).
 172. HARNESS-DOM-BAZA — [HAIKU/medium] 6 różnic harnessu DOM obecnych także na bazie (z FC D6 53+54): przyczyna i naprawa lub lista.
 173. CI-ANUL-POMIAR — [HAIKU/medium] po wejściu D5-163 na wip: czy przebiegi nie są już anulowane; liczby z gh api.
-174. CI-KOLEJKA — [HAIKU/medium] czas oczekiwania jobów w kolejce (renderer, MSRV, lint) i propozycja skrócenia bez utraty pokrycia.
+174. CI-KOLEJKA — [HAIKU/medium] czas oczekiwania jobów w kolejce (renderer, MSRV, lint) i propozycja skrócenia bez utraty pokrycia. ▶ W TOKU 2026-12-31
 175. BRAMKI-SKRYPT — [HAIKU/medium] jeden skrypt w tools/ uruchamiający wszystkie lokalne bramki integracji, z czytelnym podsumowaniem i kodem wyjścia.
 176. TESTY-CZAS-SILNIKA — [HAIKU/medium] 10 najwolniejszych testów silnika i skrócenie bez #[ignore].
 177. EN-PARYTET-RAPORT — [HAIKU/medium] 362 klucze tylko-en w data.ftl: potwierdzić, że wyjątek jest opisany i pilnowany testem.
