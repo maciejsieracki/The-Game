@@ -28358,6 +28358,1563 @@
      }
     ]
    }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-ring1-first-candidate-tundra",
+   "seed": null,
+   "order": "q-outer",
+   "tiles": [
+    {
+     "q": -5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "polarny",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    }
+   ],
+   "cities": null,
+   "existing": null,
+   "camps": [
+    {
+     "id": "bc_1_0",
+     "q": 0,
+     "r": 0,
+     "spawnCooldown": 0
+    }
+   ],
+   "barbUnits": [],
+   "allUnits": [],
+   "params": {
+    "startTurn": 5,
+    "maxCamps": 3,
+    "minDistFromCity": 3,
+    "campSpacing": 4,
+    "spawnInterval": 2,
+    "unitsPerCamp": 2,
+    "campControlRadius": 2,
+    "aggroRadius": 6,
+    "retreatHpFrac": 0.3,
+    "unitTypeId": "Wojownik",
+    "orphanedChaseTurnLimit": 10
+   },
+   "web": {
+    "camps": [
+     {
+      "id": "bc_1_0",
+      "q": 0,
+      "r": 0,
+      "spawnCooldown": 2
+     }
+    ],
+    "spawns": [
+     {
+      "campId": "bc_1_0",
+      "q": 1,
+      "r": 0,
+      "typeId": "Wojownik",
+      "embarked": false
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-naval-camp-spawns-on-adjacent-water",
+   "seed": null,
+   "order": "q-outer",
+   "tiles": [
+    {
+     "q": -5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -4,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": -1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 0,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "plytkie_morze",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 1,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 2,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 3,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 4,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -5,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": -1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 0,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 1,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 2,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 3,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 4,
+     "terrain": "rownina",
+     "owner": null
+    },
+    {
+     "q": 5,
+     "r": 5,
+     "terrain": "rownina",
+     "owner": null
+    }
+   ],
+   "cities": null,
+   "existing": null,
+   "camps": [
+    {
+     "id": "bc_1_0",
+     "q": 0,
+     "r": 0,
+     "spawnCooldown": 0,
+     "naval": true
+    }
+   ],
+   "barbUnits": [],
+   "allUnits": [],
+   "params": {
+    "startTurn": 5,
+    "maxCamps": 3,
+    "minDistFromCity": 3,
+    "campSpacing": 4,
+    "spawnInterval": 2,
+    "unitsPerCamp": 2,
+    "campControlRadius": 2,
+    "aggroRadius": 6,
+    "retreatHpFrac": 0.3,
+    "unitTypeId": "Wojownik",
+    "orphanedChaseTurnLimit": 10
+   },
+   "web": {
+    "camps": [
+     {
+      "id": "bc_1_0",
+      "q": 0,
+      "r": 0,
+      "spawnCooldown": 2
+     }
+    ],
+    "spawns": [
+     {
+      "campId": "bc_1_0",
+      "q": 1,
+      "r": 0,
+      "typeId": "Wojownik",
+      "embarked": true
+     }
+    ]
+   }
   }
  ]
 }

@@ -90,6 +90,7 @@ fn camps_from(case: &Value, key: &str) -> Vec<BarbCamp> {
                     let mut built =
                         BarbCamp::new(index as u64 + 1, int(&camp["q"]), int(&camp["r"]));
                     built.spawn_cooldown = camp["spawnCooldown"].as_u64().expect("cooldown") as u32;
+                    built.naval = camp["naval"].as_bool().unwrap_or(false);
                     built
                 })
                 .collect()
@@ -280,38 +281,76 @@ fn tick_legacy_units_count_by_radius_like_web() {
     assert_eq!(port_spawn_summary(&spawns), web_spawn_summary(case));
 }
 
-/// Tick on mixed-terrain maps from every seed, with and without Polarny (tundra). The camp is ready
-/// to spawn on a land hex at the origin; both the camp state and the spawn list must match the web.
+/// Tick on mixed-terrain maps from every seed, without Polarny. Both camp state and spawn list must
+/// match the web.
 #[test]
-fn tick_on_mixed_seeds_matches_web() {
+fn tick_on_mixed_seeds_without_tundra_matches_web() {
     let fixture: Value = serde_json::from_str(FIXTURE).expect("fixture");
     let cases = fixture["cases"].as_array().expect("cases");
     for seed in [1, 42, 7777, 2654435769_u64, 4000000000_u64] {
-        for name in [
-            format!("tick-mixed-seed-{seed}-no-tundra"),
-            format!("tick-mixed-seed-{seed}"),
-        ] {
-            let case = case_by_name(cases, &name);
-            let (camps, spawns) = tick_result(case);
-            assert_eq!(
-                camp_summary(&camps),
-                web_camp_summary(case),
-                "{name}: camps"
-            );
-            assert_eq!(
-                port_spawn_summary(&spawns),
-                web_spawn_summary(case),
-                "{name}: spawns"
+        let name = format!("tick-mixed-seed-{seed}-no-tundra");
+        let case = case_by_name(cases, &name);
+        let (camps, spawns) = tick_result(case);
+        assert_eq!(
+            camp_summary(&camps),
+            web_camp_summary(case),
+            "{name}: camps"
+        );
+        assert_eq!(
+            port_spawn_summary(&spawns),
+            web_spawn_summary(case),
+            "{name}: spawns"
+        );
+    }
+}
+
+/// Tick on the same seeds with Polarny kept on the map. The port and the web agree on these maps only
+/// because, on each of them, the first free ring-1 candidate in HEX_NEIGHBORS order is not Polarny
+/// (guarded below: the web spawn hex is not tundra). This is therefore NOT a tundra parity proof: the
+/// case where Polarny is the first candidate is pinned separately in
+/// `known_divergence_tick_first_candidate_tundra`.
+#[test]
+fn tick_on_mixed_seeds_with_tundra_agrees_only_where_first_candidate_is_not_polar() {
+    let fixture: Value = serde_json::from_str(FIXTURE).expect("fixture");
+    let cases = fixture["cases"].as_array().expect("cases");
+    for seed in [1, 42, 7777, 2654435769_u64, 4000000000_u64] {
+        let name = format!("tick-mixed-seed-{seed}");
+        let case = case_by_name(cases, &name);
+        let (camps, spawns) = tick_result(case);
+        assert_eq!(
+            camp_summary(&camps),
+            web_camp_summary(case),
+            "{name}: camps"
+        );
+        assert_eq!(
+            port_spawn_summary(&spawns),
+            web_spawn_summary(case),
+            "{name}: spawns"
+        );
+        // Precondition of the agreement: the web spawn is not on a Polarny hex.
+        for (q, r, _) in web_spawn_summary(case) {
+            let terrain = case["tiles"]
+                .as_array()
+                .expect("tiles")
+                .iter()
+                .find(|tile| int(&tile["q"]) == q && int(&tile["r"]) == r)
+                .map(|tile| tile["terrain"].as_str().expect("terrain"))
+                .expect("spawn hex is in the map");
+            assert_ne!(
+                terrain, "polarny",
+                "{name}: spawn on Polarny, agreement is not a proof"
             );
         }
     }
 }
 
-// ---- Known divergences (pinned; see the report of D5-152 for file:line on both sides) -------
+// ---- Known divergences (pinned; every item lists file:line on the web and the port side) --------
 
-/// Web `freeAdjacentHex` (gra/src/game/barbarians.ts ring 2) takes the first free hex in insertion
-/// order of the neighbour loops; the port (rust-port/engine/src/domain/barbarians.rs
-/// `free_adjacent_land`, ring two in a BTreeSet) takes the lexicographically smallest hex.
+/// Ring two when ring one is blocked. Web: `freeAdjacentHex` (gra/src/game/barbarians.ts:1481-1510;
+/// ring one 1488-1491, ring two loop 1496-1507, `ring2.sort` by distance at 1509) returns the first
+/// hex of the stable sort, i.e. the first free ring-two hex in neighbour-loop insertion order. Port:
+/// `free_adjacent_land` (rust-port/engine/src/domain/barbarians.rs:481-510; ring two collected into a
+/// `BTreeSet` at 496-500 and searched in coordinate order at 504-509) returns the smallest coordinate.
 #[test]
 fn known_divergence_ring_two_spawn_choice() {
     let fixture: Value = serde_json::from_str(FIXTURE).expect("fixture");
@@ -330,13 +369,13 @@ fn known_divergence_ring_two_spawn_choice() {
     assert_eq!(web, vec![(2, 0, "Wojownik".to_owned())]);
 }
 
-/// Web `spawnCamps` shuffles candidates in `Object.keys(map.hexes)` order, so its result depends on
-/// insertion order; the port always uses coordinate order (BTreeMap). The web value for the
-/// reversed insertion is pinned here; the port keeps the q-outer result for both orders.
-/// The reversed (r-outer, q-inner) order is the one the web generator produces: `gra/src/map/
-/// generator.ts:218-219` loops `for r` outside `for q`; `hexes[key] =` is written at generator.ts:267
-/// inside that loop. The q-outer cases therefore do NOT show the
-/// real game order; on the real order the port differs from the web (pinned by the last assertion).
+/// Web spawn candidates come from `Object.keys(map.hexes)` (gra/src/game/barbarians.ts:1053-1057) and
+/// are shuffled in that order, so the result depends on insertion order. The real game inserts hexes
+/// r-outer, q-inner (gra/src/map/generator.ts:218-219 loops, `hexes[key] =` at 267, at pin 07d2fbd72).
+/// Port: `spawn_camps_with_cleared` (rust-port/engine/src/domain/barbarians.rs:432-441) iterates the
+/// `BTreeMap` tiles (`BarbarianMap::tiles`, barbarians.rs:107-108) in coordinate order, so it is
+/// independent of insertion order. The q-outer cases do NOT show the real game order; the r-outer case
+/// is the one that matters and is pinned by the last assertion.
 #[test]
 fn known_divergence_web_result_depends_on_insertion_order() {
     let fixture: Value = serde_json::from_str(FIXTURE).expect("fixture");
@@ -358,10 +397,13 @@ fn known_divergence_web_result_depends_on_insertion_order() {
     );
 }
 
-/// Web `isImpassableTerrain` (gra/src/game/barbarians.ts) excludes only water and Gory; Polarny
-/// (tundra) stays passable for camps and spawns. The port's `Terrain::is_passable_land`
-/// (rust-port/engine/src/domain/barbarians.rs) also excludes Tundra; the different candidate list
-/// changes the seeded shuffle, so the placements differ on mixed-terrain maps.
+/// Tundra (Polarny) is passable on the web and impassable in the port.
+/// Web: `isImpassableTerrain` (gra/src/game/barbarians.ts:781-783) excludes only water and Gory; it is
+/// used by the spawn candidate filter (barbarians.ts:1057) and by `isFreeLand` (barbarians.ts:1547-1552).
+/// Port: `Terrain::is_passable_land` (rust-port/engine/src/domain/barbarians.rs:76-78) also excludes
+/// Tundra; it is used by the spawn candidate filter (barbarians.rs:441) and the ring checks
+/// (barbarians.rs:490, 508). The different candidate list changes the seeded shuffle, so the spawn
+/// placements differ on mixed-terrain maps.
 #[test]
 fn known_divergence_tundra_is_not_camp_terrain_in_port() {
     let fixture: Value = serde_json::from_str(FIXTURE).expect("fixture");
@@ -381,4 +423,54 @@ fn known_divergence_tundra_is_not_camp_terrain_in_port() {
             "divergence fixed for {name}: update the pin and the D5-152 report"
         );
     }
+}
+
+/// Tick, ring one, first candidate is Polarny. Web `tickCamps` (gra/src/game/barbarians.ts:1365) calls
+/// `freeAdjacentHex`, whose ring-one loop (1488-1491) takes the first neighbour that passes `isFreeLand`
+/// (1547-1552, which admits tundra). In HEX_NEIGHBORS order the first neighbour is (+1,0), a tundra hex,
+/// so the web spawns there. Port: `tick_camps` (barbarians.rs:551) calls `free_adjacent_land`, whose
+/// ring-one check (barbarians.rs:486-491, `is_passable_land` at 490) rejects tundra, so the spawn moves
+/// to the next passable neighbour, (-1,0).
+#[test]
+fn known_divergence_tick_first_candidate_tundra() {
+    let fixture: Value = serde_json::from_str(FIXTURE).expect("fixture");
+    let case = case_by_name(
+        fixture["cases"].as_array().expect("cases"),
+        "tick-ring1-first-candidate-tundra",
+    );
+    let (_camps, spawns) = tick_result(case);
+    let web = web_spawn_summary(case);
+    let port = port_spawn_summary(&spawns);
+    assert_ne!(
+        port, web,
+        "divergence fixed: update the pin and the D5-152 report"
+    );
+    assert_eq!(port, vec![(-1, 0, "Wojownik".to_owned())]);
+    assert_eq!(web, vec![(1, 0, "Wojownik".to_owned())]);
+}
+
+/// Tick, naval camp. Web `tickCamps` (gra/src/game/barbarians.ts:1361-1363) spawns a naval camp's unit on
+/// the adjacent water hex (`freeAdjacentWaterHex`, 1514-1543), embarked, and keeps the camp in the
+/// output. Port: `tick_camps` (rust-port/engine/src/domain/barbarians.rs:537-539) skips every naval camp
+/// with `continue` (legacy save data, R-LUDY-MORZA Q1=A), so the camp is dropped from the output and no
+/// spawn is produced. Only the land path of the web is in the parity cases above.
+#[test]
+fn known_divergence_tick_naval_camp_is_dropped_in_port() {
+    let fixture: Value = serde_json::from_str(FIXTURE).expect("fixture");
+    let case = case_by_name(
+        fixture["cases"].as_array().expect("cases"),
+        "tick-naval-camp-spawns-on-adjacent-water",
+    );
+    let (camps, spawns) = tick_result(case);
+    assert_eq!(web_camp_summary(case), vec![(0, 0, 2)]);
+    assert_eq!(
+        case["web"]["spawns"][0]["embarked"].as_bool(),
+        Some(true),
+        "web spawn is embarked"
+    );
+    assert_eq!(web_spawn_summary(case), vec![(1, 0, "Wojownik".to_owned())]);
+    assert!(
+        camps.is_empty() && spawns.is_empty(),
+        "divergence fixed: update the pin and the D5-152 report"
+    );
 }

@@ -263,8 +263,10 @@ for (const tc of tickCases) {
 
 // Group E: tick on mixed-terrain maps from every seed. The camp sits on a land hex at the origin and
 // is ready to spawn, so the ring-1 candidate choice of tickCamps runs on the seeded terrain.
-// `noTundra` variants isolate the tick logic from the tundra divergence; the tundra variants are
-// recorded so the Rust side can pin whatever the port does with Polarny on tick.
+// The `-no-tundra` variants contain no Polarny, so they test tick logic alone. The tundra variants
+// keep Polarny on the seeded map: whether they agree with the port depends on whether a Polarny hex
+// is the first free ring-1 candidate, so the Rust side pins each seed's outcome explicitly and does
+// not assume parity for them.
 for (const seed of SEEDS) {
   for (const noTundra of [true, false]) {
     const tiles = rectTiles(seed, -5, 5, -5, 5, false, noTundra).map(t =>
@@ -282,6 +284,32 @@ for (const seed of SEEDS) {
     });
   }
 }
+
+// Group F: ring-1 first candidate is Polarny (tundra). Web isImpassableTerrain keeps Polarny passable,
+// so tickCamps picks the first neighbour in HEX_NEIGHBORS order, (+1,0), which is tundra here.
+cases.push({
+  kind: 'tick',
+  name: 'tick-ring1-first-candidate-tundra',
+  order: 'q-outer',
+  tiles: flatTiles.map(t => (t.q === 1 && t.r === 0 ? { ...t, terrain: T.Polarny } : t)),
+  camps: [{ id: 'bc_1_0', q: 0, r: 0, spawnCooldown: 0 }],
+  barbUnits: [],
+  allUnits: [],
+  params: PARAMS,
+});
+
+// Group G: naval camp (web TEMAT #15). Web tickCamps spawns on the adjacent water hex (+1,0) and keeps
+// the camp; the Rust tick_camps skips naval camps entirely (legacy save data).
+cases.push({
+  kind: 'tick',
+  name: 'tick-naval-camp-spawns-on-adjacent-water',
+  order: 'q-outer',
+  tiles: flatTiles.map(t => (t.q === 1 && t.r === 0 ? { ...t, terrain: T.PlytkieMorze } : t)),
+  camps: [{ id: 'bc_1_0', q: 0, r: 0, spawnCooldown: 0, naval: true }],
+  barbUnits: [],
+  allUnits: [],
+  params: PARAMS,
+});
 
 // Run the web code for every case and attach its output.
 for (const c of cases) {
