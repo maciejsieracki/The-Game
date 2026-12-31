@@ -400,13 +400,18 @@ pub fn converter_throughputs_for_era(
     for recipe in default_converter_recipes() {
         // Web `converterThroughputEraParamKey` + ramka z `converterThroughputsForEra`: gdy receptura ma
         // jawne wiersze per epoka, bierzemy je wprost (bez mnoznika epoki); inaczej skalowanie epoka.
-        let era_key = converter_throughput_era_param_key(recipe, era);
-        let base = load_throughput(
+        // Fallback wiersza epoki = bazowa przepustowosc receptury (web `advanceCityEconomy`,
+        // `turn-economy.ts:2464-2487`: `loadThroughput(eraKey, converterThroughputs[id] ?? fallback)`).
+        let base_param = load_throughput(
             raw,
-            era_key.unwrap_or(recipe.throughput_param_key),
+            recipe.throughput_param_key,
             difficulty,
             recipe.throughput_fallback,
         );
+        let base = match converter_throughput_era_param_key(recipe, era) {
+            Some(era_key) => load_throughput(raw, era_key, difficulty, base_param),
+            None => base_param,
+        };
         let value = if recipe.throughput_era_param_keys.is_empty() {
             converter_throughput_for_era(recipe.id, base, era)
         } else {

@@ -24,6 +24,21 @@ use common::*;
 use serde_json::{json, Value};
 
 const VECTORS: &str = include_str!("p6_adv_city_econ_vectors/advance.json");
+const PIN_ECON: &str = include_str!("../data/econ-params.json");
+
+/// Web `webData(econ)` (generator): klucze `ECON_KEYS` biora sie ze scenariusza, a wiersze brazu per epoka
+/// (`budynek_huta_braz_epoka2/3_przepustowosc`, poza `ECON_KEYS`) zostaja z pinu 07d2fbd72.
+fn econ_with_pin_braz_rows(scenario_econ: &Value) -> Value {
+    let pin: Value = serde_json::from_str(PIN_ECON).expect("econ-params.json");
+    let mut out = scenario_econ.clone();
+    for key in [
+        "budynek_huta_braz_epoka2_przepustowosc",
+        "budynek_huta_braz_epoka3_przepustowosc",
+    ] {
+        out["budynki"][key] = pin["budynki"][key].clone();
+    }
+    out
+}
 
 fn data() -> Value {
     serde_json::from_str(VECTORS).expect("advance.json")
@@ -132,9 +147,10 @@ fn run_scenario(s: &Value) -> Run {
     let labels_f = |o: i64| labels.as_ref().unwrap()[&o].clone();
     let stock_f = |o: i64| stock.as_ref().unwrap()[&o].clone();
     let diff = text(&s["difficulty"]);
+    let econ = econ_with_pin_braz_rows(&s["econ"]);
     let input = AdvanceCityEconomyInput {
         built_by_city: &built,
-        econ_params: Some(&s["econ"]),
+        econ_params: Some(&econ),
         difficulty: &diff,
         player_era: num(&s["playerEra"]),
         player_zbadane: &zbadane,
@@ -159,7 +175,7 @@ fn run_scenario(s: &Value) -> Run {
     let out = advance_city_economy_resources(&mut cities, &input);
     assert_eq!(out.mennica_owners, mennica_in, "owners_with_mennica");
     let owners: BTreeSet<i64> = cities.iter().map(|c| c.owner_id).collect();
-    let raw = &s["econ"];
+    let raw = &econ;
     let cap = owners
         .iter()
         .map(|&o| {
@@ -315,7 +331,11 @@ fn converter_throughputs_for_era_match_running_web() {
         // econ w wektorze ma ksztalt {globalne, budynki}; `converter_throughputs_for_era` czyta `raw.budynki`
         let got =
             converter_throughputs_for_era(&c["econ"], &text(&c["difficulty"]), num(&c["era"]));
-        assert_values(&format!("thr #{i}"), &rec_enc(&got), &c["out"]);
+        // Wektor `thrCases` nie niesie kluczy `<id>#outMult` (mnoznik wyjscia jest sprawdzany osobno,
+        // patrz p6_turn_econ_res_pipeline); porownujemy przepustowosci receptur.
+        let mut rec = got.clone();
+        rec.retain(|k, _| !k.contains('#'));
+        assert_values(&format!("thr #{i}"), &rec_enc(&rec), &c["out"]);
     }
 }
 
