@@ -1115,7 +1115,7 @@ fn session_yield_map(state: &PlayableState) -> BuildMap {
         .iter()
         .map(|tile| {
             let key = (tile.position.x(), tile.position.y());
-            let (terrain, overlay) = build_terrain(tile.terrain);
+            let (terrain, overlay) = build_terrain(tile);
             let mut hex = BuildHex::new(i32::from(key.0), i32::from(key.1), terrain, overlay);
             if let Some(entry) = layers.get(&key) {
                 hex.ulepszenie = entry.ulepszenie.clone();
