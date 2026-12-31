@@ -326,7 +326,13 @@ fn fog_of_war_all_explored_shows_ocean_backdrop() {
     assert!(show, "no unknown hex → ocean backdrop");
     let batches = fog_of_war_batches(&t.scene, &fog, show);
     assert!(batches.iter().any(|b| b.label == "backdrop:ocean"));
-    let hidden = img.data.chunks_exact(4).filter(|p| *p == HIDDEN).count();
+    let hidden = img
+        .data
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .filter(|p| **p == HIDDEN)
+        .count();
     report(&format!("FOG OF WAR odkryte: FOG_HIDDEN pikseli={hidden}"));
     assert_eq!(hidden, 0);
     img.save_png(&png_path("fog_odkryte_168x120.png"))

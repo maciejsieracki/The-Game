@@ -518,7 +518,7 @@ fn cmp_flat(c: &mut Cmp, ctx: &str, flat: &[Flat<'_>], rec: &Json) {
             );
             meshes += 1;
             tris += u32::try_from(g.triangle_count()).expect("tri");
-            for v in g.positions.chunks_exact(3) {
+            for v in g.positions.as_chunks::<3>().0 {
                 let p = civ_renderer::geom::Vec3::new(
                     f64::from(v[0]),
                     f64::from(v[1]),
@@ -986,7 +986,7 @@ fn style_from(j: &Json) -> RangeOverlayStyle {
 fn bbox_f32(g: &Mesh) -> Vec<f64> {
     let mut lo = [f64::INFINITY; 3];
     let mut hi = [f64::NEG_INFINITY; 3];
-    for v in g.positions.chunks_exact(3) {
+    for v in g.positions.as_chunks::<3>().0 {
         for k in 0..3 {
             let x = f64::from(v[k]);
             if x < lo[k] {
@@ -1252,7 +1252,12 @@ fn relief_sampler_matches_web() {
                 non_null += 1;
                 let pts = rec.get("pts").hx();
                 let want = rec.get("v").hx();
-                let got: Vec<f64> = pts.chunks_exact(2).map(|p| s(p[0], p[1])).collect();
+                let got: Vec<f64> = pts
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .map(|p| s(p[0], p[1]))
+                    .collect();
                 positive += got.iter().filter(|&&v| v > 0.0).count();
                 c.fs(&ctx, &got, &want);
             }

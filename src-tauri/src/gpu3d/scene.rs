@@ -1938,7 +1938,7 @@ mod tests {
         assert_eq!((image.width, image.height), (320, 200));
         let first = image.pixel(0, 0).expect("pixel");
         assert!(
-            image.data.chunks_exact(4).any(|px| px != first),
+            image.data.as_chunks::<4>().0.iter().any(|px| *px != first),
             "the frame holds more than one colour (terrain is drawn)"
         );
         let again = scene
@@ -2032,9 +2032,9 @@ mod tests {
         // The old frame was ~97 % sea-coloured backdrop (0x3f6b80-ish);
         // now no pixel has the backdrop colour and the known land shows
         // green (g > r, g > b).
-        let sea = |px: &[u8]| px[0] < 0x50 && (0x60..0x78).contains(&px[1]) && px[2] > 0x78;
-        let green = |px: &[u8]| px[1] > px[0] + 10 && px[1] > px[2] + 10;
-        let px = image.data.chunks_exact(4);
+        let sea = |px: &[u8; 4]| px[0] < 0x50 && (0x60..0x78).contains(&px[1]) && px[2] > 0x78;
+        let green = |px: &[u8; 4]| px[1] > px[0] + 10 && px[1] > px[2] + 10;
+        let px = image.data.as_chunks::<4>().0.iter();
         let sea_n = px.clone().filter(|p| sea(p)).count();
         let green_n = px.filter(|p| green(p)).count();
         eprintln!("gpu3d window frame: sea-coloured px = {sea_n}, green land px = {green_n}");
@@ -2199,8 +2199,10 @@ mod tests {
         }
         let diff = image
             .data
-            .chunks_exact(4)
-            .zip(without.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(without.data.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         eprintln!("pixels changed by the badges: {diff}");
@@ -2329,8 +2331,10 @@ mod tests {
         }
         let diff = with
             .data
-            .chunks_exact(4)
-            .zip(without.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(without.data.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         eprintln!("gpu3d window rivers: px differing LOD0 vs LOD4 = {diff}");
@@ -2470,8 +2474,10 @@ mod tests {
         }
         let diff = |a: &RgbaImage, b: &RgbaImage| {
             a.data
-                .chunks_exact(4)
-                .zip(b.data.chunks_exact(4))
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .zip(b.data.as_chunks::<4>().0.iter())
                 .filter(|(x, y)| x != y)
                 .count()
         };
@@ -2528,7 +2534,7 @@ mod tests {
             let (mut lo, mut hi) = ([f32::MAX; 3], [f32::MIN; 3]);
             for b in &mine {
                 for m in &b.matrices {
-                    for v in b.positions.chunks_exact(3) {
+                    for v in b.positions.as_chunks::<3>().0 {
                         for k in 0..3 {
                             let w = m[k] * v[0] + m[4 + k] * v[1] + m[8 + k] * v[2] + m[12 + k];
                             lo[k] = lo[k].min(w);
@@ -2581,8 +2587,10 @@ mod tests {
         let mut all = 0;
         for (i, (a, b)) in with
             .data
-            .chunks_exact(4)
-            .zip(bare.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(bare.data.as_chunks::<4>().0.iter())
             .enumerate()
         {
             if a != b {
@@ -2720,8 +2728,10 @@ mod tests {
         }
         let diff = image
             .data
-            .chunks_exact(4)
-            .zip(bare.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(bare.data.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         eprintln!("pixels changed by the revolt / siege icons: {diff}");
@@ -2870,8 +2880,10 @@ mod tests {
         }
         let diff = img_before
             .data
-            .chunks_exact(4)
-            .zip(img_after.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(img_after.data.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         eprintln!("pixels changed by selection + range + route: {diff}");
@@ -3071,8 +3083,10 @@ mod tests {
         }
         let diff = img_turns
             .data
-            .chunks_exact(4)
-            .zip(img_cleared.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(img_cleared.data.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         eprintln!("pixels changed by the route + turn labels: {diff}");
@@ -3222,7 +3236,9 @@ mod tests {
             .expect("objects");
         let green = |img: &RgbaImage| {
             img.data
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .filter(|p| p[1] > p[0] + 10 && p[1] > p[2] + 10)
                 .count()
         };
@@ -3390,8 +3406,10 @@ mod tests {
         }
         let changed = with
             .data
-            .chunks_exact(4)
-            .zip(bare.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(bare.data.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         eprintln!("territory px changed: {changed}");
@@ -3875,8 +3893,10 @@ mod tests {
                 .expect("on screen");
             let near = with
                 .data
-                .chunks_exact(4)
-                .zip(bare.data.chunks_exact(4))
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .zip(bare.data.as_chunks::<4>().0.iter())
                 .enumerate()
                 .filter(|(i, (a, b))| {
                     #[allow(clippy::cast_precision_loss)]
@@ -4892,7 +4912,12 @@ mod tests {
             }
             let px = civ_renderer::gpu::project_to_pixel(Vec3::new(x, 0.0, z), &camera, w, h)
                 .expect("on screen");
-            let pairs = with.data.chunks_exact(4).zip(bare.data.chunks_exact(4));
+            let pairs = with
+                .data
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .zip(bare.data.as_chunks::<4>().0.iter());
             let near = pairs
                 .enumerate()
                 .filter(|(i, (a, b))| {
@@ -5277,7 +5302,12 @@ mod tests {
                 let mut without = list.clone();
                 without.retain(|b| !b.label.starts_with(label));
                 let bare = render(&without);
-                let pairs = with.data.chunks_exact(4).zip(bare.data.chunks_exact(4));
+                let pairs = with
+                    .data
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .zip(bare.data.as_chunks::<4>().0.iter());
                 let changed = pairs.filter(|(a, b)| a != b).count();
                 eprintln!("{label} {changed} px changed");
                 assert!(changed > 100, "{label} is drawn: {changed} px");
@@ -5653,7 +5683,7 @@ mod tests {
                 let img = scene.render(&ctx, w, h, list, &camera).expect("render");
                 img.data
             });
-            let diff = (a.chunks_exact(4).zip(b.chunks_exact(4)))
+            let diff = (a.as_chunks::<4>().0.iter().zip(b.as_chunks::<4>().0.iter()))
                 .filter(|(a, b)| a != b)
                 .count();
             eprintln!("pixels changed by the war ring: {diff}");

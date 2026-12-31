@@ -124,12 +124,17 @@ permissions:
 # group. Otherwise a push to the same branch would cancel it, and a manual run would
 # cancel a running push gate. On push and pull_request `inputs` is empty, so their
 # group is the "auto" one, as before. A manual run without the flag also joins "auto".
-# Two manual runs with the flag share the "reczny" group and cancel-in-progress is
-# true, so the second one cancels the first one still running. Start a manual run
-# only when no other one runs on the same ref.
+# Two manual runs with the flag share the "reczny" group. On every ref except
+# rust-port-wip/civ3-claude-20261220 cancel-in-progress is true, so the second one
+# cancels the first one still running. On that ref it is false and the second one
+# waits instead. Start a manual run only when no other one runs on the same ref.
+# GitHub keeps at most one pending (queued) run per concurrency group. On rust-port-wip/civ3-claude-20261220
+# (cancel-in-progress false) the running run finishes, but if several pushes arrive meanwhile only the newest
+# one stays queued, so intermediate SHAs may never get a run. This is GitHub's queue behaviour, not a setting here.
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: tauri-gpu3d-${{ github.workflow }}-${{ github.ref }}-${{ inputs.testy_ignorowane && 'reczny' || 'auto' }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:
   gpu3d:
