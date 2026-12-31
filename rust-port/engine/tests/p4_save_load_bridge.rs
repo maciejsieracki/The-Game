@@ -1172,7 +1172,15 @@ fn cialo_sesji_ignoruje_nieznane_klucze_a_zla_forma_znanego_pola_to_blad() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// D5-155 SEJW-STAN-MAPY: zloza, era zloz, wioski i barbarzyncy przezywaja tury zapisu
+// D5-155 SEJW-STAN-MAPY: deposits, deposit era, villages and barbarians survive save/load turns
+//
+// K1 scope for this topic (decision B, round 2): deposits, deposit era, villages, barbarians.
+// Out of K1 scope:
+// - auto-explore: engine gap, test `flaga_eksploracji_jednostki_przezywa_zapis` (#[ignore]).
+// - barbarian camps (web `meta.barbCamps` and `meta.clearedBarbCampHexes`, `gra/src/main.ts:37460-37467`,
+//   load `main.ts:46718-46735`): engine BLOCK, no round-trip test. In Rust `BarbCamp` exists only in
+//   `src/domain/barbarians.rs`; `spawn_camps` and `tick_camps` have no callers outside that file, and neither
+//   the game state nor the save carries camps, so camps are absent from the production state. Fix assigned to dept D6.
 // ---------------------------------------------------------------------------------------------
 
 const BARBARZYNCY: u64 = 9000;
@@ -1194,8 +1202,8 @@ fn pole_mapy(
     }
 }
 
-/// Scenariusz D5-155: cztery heksy z polami mapy (zloze z era, zloze bez era, dwie wioski) i barbarzynca
-/// z jednostka. Pozycje z kafelkow fixture, zeby lezaly na mapie.
+/// D5-155 scenario: four hexes with map fields (deposit with era, deposit without era, two villages) and a barbarian
+/// with a unit. Positions taken from fixture tiles so they lie on the map.
 fn stan_mapy_sejw() -> PlayableState {
     let mut st = PlayableGame::new_with_fixture_map(StartGameParams::default())
         .expect("gra")
@@ -1306,11 +1314,12 @@ fn zapis_sprzed_pol_mapy_laduje_sie_z_pustymi_polami() {
     assert_eq!(state_of(&d), &expected_after_load(oczekiwany));
 }
 
-/// Luka D5-155 (BLOCK, nie naprawiana w tym temacie): web zapisuje flage `autoExplore` w tablicy `units`
-/// (`main.ts:37241`-zapis tablicy `units.slice()`), a `PlayableUnit` nie ma tego pola, wiec przy zapisie
-/// znika. Test czerwony do czasu poprawki silnika; uruchom `cargo test -- --ignored`.
+/// Gap D5-155 (BLOCK, not fixed in this topic; fix assigned to dept D6): the web save writes the
+/// `autoExplore` flag in the `units` array (`gra/src/main.ts:37237` writes `units.slice()`; the flag sits on
+/// the unit object at `main.ts:6925` and `:8245`), while `PlayableUnit` has no such field, so it is lost on save.
+/// The test stays red until the engine fix; run `cargo test -- --ignored`.
 #[test]
-#[ignore = "D5-155 BLOCK: PlayableUnit nie ma pola autoExplore (web units[].autoExplore)"]
+#[ignore = "D5-155 BLOCK: PlayableUnit has no autoExplore field (web units[].autoExplore); fix: dept D6"]
 fn flaga_eksploracji_jednostki_przezywa_zapis() {
     let mut b = bridge_for(stan_mapy_sejw());
     let mut zapis = json_of(&save(&mut b));
