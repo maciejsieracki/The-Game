@@ -9,6 +9,7 @@
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use civ_i18n::SUPPORTED_LANGS;
 use serde::{Deserialize, Serialize};
@@ -101,16 +102,36 @@ pub fn write_language(dir: &Path, language: &str) -> Result<String, SettingsErro
     Ok(lang.to_owned())
 }
 
-/// Language of the native windows: the stored choice, or EN (the fallback)
-/// when there is none. The system language is not known here.
-fn window_language(language: Option<&str>) -> &'static str {
-    civ_i18n::negotiate(language.unwrap_or(civ_i18n::FALLBACK_LANG))
+/// Language of the system, reported once by the frontend at start
+/// ([`set_system_language`]). It is not a choice and is never written to
+/// `settings.json`; it lives only for this process.
+static SYSTEM_LANGUAGE: Mutex<Option<&'static str>> = Mutex::new(None);
+
+fn system_language() -> Option<&'static str> {
+    *SYSTEM_LANGUAGE
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Window title from a key of `locales/*/common.ftl`, in the stored language.
+/// Language of the native windows: the stored choice; without one the system
+/// language; EN (the fallback) when neither is known.
+fn window_language_for(language: Option<&str>, system: Option<&str>) -> &'static str {
+    civ_i18n::negotiate(language.or(system).unwrap_or(civ_i18n::FALLBACK_LANG))
+}
+
+fn window_language(language: Option<&str>) -> &'static str {
+    window_language_for(language, system_language())
+}
+
+/// Window title from a key of `locales/*/common.ftl`, in the stored language
+/// or, without a choice, in the system language (EN when unknown).
 #[must_use]
 pub fn window_title(language: Option<&str>, key: &str) -> String {
-    civ_i18n::Localizer::new(window_language(language)).t(key, &[])
+    window_title_for(language, system_language(), key)
+}
+
+fn window_title_for(language: Option<&str>, system: Option<&str>, key: &str) -> String {
+    civ_i18n::Localizer::new(window_language_for(language, system)).t(key, &[])
 }
 
 /// Script that sets `lang` of the page's `<html>` element to the stored language.
@@ -246,6 +267,23 @@ pub fn get_language_setting<R: Runtime>(
     Ok(read_language(&config_dir(&app)?))
 }
 
+/// Stores the language of the system, reported once by the frontend at start.
+/// It is not a choice: `settings.json` is not touched. Returns the language
+/// used (`pl` / `en`). The 3D window is built before the frontend starts, so
+/// its title is updated here when there is no stored choice.
+#[tauri::command]
+pub fn set_system_language<R: Runtime>(app: AppHandle<R>, language: String) -> String {
+    let lang = civ_i18n::negotiate(&language);
+    *SYSTEM_LANGUAGE
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner) = Some(lang);
+    #[cfg(feature = "gpu3d")]
+    crate::gpu3d::system_language_changed(&app);
+    #[cfg(not(feature = "gpu3d"))]
+    let _ = app;
+    lang.to_owned()
+}
+
 /// Stores the language; rejects anything that is not in `locales/`.  Returns the stored value.
 #[tauri::command]
 pub fn set_language_setting<R: Runtime>(
@@ -373,6 +411,39 @@ mod tests {
         assert_eq!(
             set_document_lang_script(Some("de")),
             "document.documentElement.lang = \"en\";"
+        );
+    }
+
+    #[test]
+    fn without_a_choice_the_window_title_follows_the_system_language() {
+        let map = "window-title-map3d";
+        let panels = "window-title-battle-panels";
+        assert_eq!(
+            window_title_for(None, Some("pl"), map),
+            "Civ The Game - mapa 3D"
+        );
+        assert_eq!(
+            window_title_for(None, Some("pl"), panels),
+            "Civ The Game - panele bitwy"
+        );
+        assert_eq!(
+            window_title_for(None, Some("en"), map),
+            "Civ The Game - 3D map"
+        );
+        assert_eq!(
+            window_title_for(None, Some("en"), panels),
+            "Civ The Game - battle panels"
+        );
+        // No system language known: EN, as before.
+        assert_eq!(window_title_for(None, None, map), "Civ The Game - 3D map");
+        // A stored choice wins over the system language, in both directions.
+        assert_eq!(
+            window_title_for(Some("en"), Some("pl"), map),
+            "Civ The Game - 3D map"
+        );
+        assert_eq!(
+            window_title_for(Some("pl"), Some("en"), map),
+            "Civ The Game - mapa 3D"
         );
     }
 

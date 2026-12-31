@@ -1715,6 +1715,7 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
             "render_session",
             "settings::get_language_setting",
             "settings::set_language_setting",
+            "settings::set_system_language",
             "get_map_view",
             "set_map_view",
             "focus_map3d",

@@ -460,6 +460,7 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             render_session,
             settings::get_language_setting,
             settings::set_language_setting,
+            settings::set_system_language,
             get_map_view,
             set_map_view,
             focus_map3d,

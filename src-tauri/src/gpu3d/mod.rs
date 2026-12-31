@@ -454,6 +454,16 @@ pub fn guarded_commands<R: Runtime>(
     })
 }
 
+/// The frontend reported the language of the system (`settings::set_system_language`).
+/// Without a stored choice the open 3D window takes it; with a choice nothing changes.
+pub fn system_language_changed<R: Runtime>(app: &AppHandle<R>) {
+    let chosen = stored_language(app);
+    if chosen.is_none() {
+        set_map_window_language(app, None);
+        panel_window::set_language(app, None);
+    }
+}
+
 /// Title and page language of the 3D window follow the language the player chose.
 fn set_map_window_language<R: Runtime>(app: &AppHandle<R>, language: Option<&str>) {
     let Some(window) = app.get_webview_window(WINDOW_LABEL) else {
