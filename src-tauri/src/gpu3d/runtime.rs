@@ -2630,7 +2630,7 @@ mod tests {
             let ctx = match GpuContext::new_headless() {
                 Ok(ctx) => ctx,
                 Err(err) => {
-                    eprintln!("SKIPPED [gpu3d lod window]: {err}");
+                    crate::gpu3d::test_gpu::no_adapter("gpu3d lod window", &err);
                     return None;
                 }
             };
