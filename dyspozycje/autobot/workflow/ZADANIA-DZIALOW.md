@@ -502,7 +502,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 159. CLIPPY-ROZNICE-WERSJI — needless_range_loop w tests/cities_revolt_web.rs:230 na lokalnym 1.97 (1.100.1 zielony): usunąć ostrzeżenie bez #[allow] na poziomie crate i opisać, którą wersję przypina CI. ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-clippy-w-fc
 160. PARSE5-DEV — zgłoszenie parse5 (tylko dev): ocena i aktualizacja lockfile, pełne testy frontend-v2.
 161. WEB-ZGLOSZENIA-GRA — tylko raport: zgłoszenia vite/esbuild w gra/ (warianty i ryzyko); bez zmian w gra/ i bez npm run build/dev w gra/.
-162. PINY-BEZ-TOKENU — fixtures-generatory pobiera piny bez tokenu (działa, bo repo publiczne): obsługa tokenu z env w CI i jasny błąd, gdy repo stanie się prywatne; token nigdy w logach.
+162. PINY-BEZ-TOKENU — fixtures-generatory pobiera piny bez tokenu (działa, bo repo publiczne): obsługa tokenu z env w CI i jasny błąd, gdy repo stanie się prywatne; token nigdy w logach. ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-piny-fc
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
