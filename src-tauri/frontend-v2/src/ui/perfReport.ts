@@ -9,6 +9,7 @@ import type {
 import { staticCatalog } from '../controller/staticCatalog';
 import { perfDiagnostics } from '../controller/diagnostics';
 import { t } from '../i18n'; // i18n-overlay
+import { currentLocale } from '../i18n/locale'; // i18n-locale
 
 // P5.2 (D-UI-7, rozstrzygnięcie tymczasowe: tylko typy/struktura, bez sond WebGL): stan, który web
 // czytał z `buildInfo.ts` i `map/riverGenSwitch.ts`, dostarcza powłoka (`PerfDiagnosticsDto`);
@@ -81,7 +82,7 @@ export function buildPerfReportText(opts: PerfReportPersistOptions): string {
   const lines: string[] = [];
 
   lines.push(t('prr-title'));
-  lines.push(`${t('prr-date', { value: new Date().toLocaleString(t('prr-date-locale')) })}`);
+  lines.push(`${t('prr-date', { value: new Date().toLocaleString(currentLocale()) })}`);
 
   const metaParts: string[] = [];
   if (opts.rozmiarLabel) metaParts.push(`${t('prr-meta-size', { label: opts.rozmiarLabel })}`);

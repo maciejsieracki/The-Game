@@ -7,12 +7,13 @@
  * `src/i18n`, EN fallback) and nothing is written. The choice is not part of the save game and not
  * kept in `localStorage` (Rust: `src-tauri/src/settings.rs`).
  */
-import type { TAURI_GET_LANGUAGE_SETTING, TAURI_SET_LANGUAGE_SETTING } from './commands.ts';
+import type { TAURI_GET_LANGUAGE_SETTING, TAURI_SET_LANGUAGE_SETTING, TAURI_SET_SYSTEM_LANGUAGE } from './commands.ts';
 import type { Transport } from './transport.ts';
 
 // Typed against `commands.ts`; a type-only import keeps this module loadable by `node --test`.
 const GET_COMMAND: typeof TAURI_GET_LANGUAGE_SETTING = 'get_language_setting';
 const SET_COMMAND: typeof TAURI_SET_LANGUAGE_SETTING = 'set_language_setting';
+const SYSTEM_COMMAND: typeof TAURI_SET_SYSTEM_LANGUAGE = 'set_system_language';
 
 /** The part of `src/i18n` used here (injected: the real module needs Vite `import.meta.glob`). */
 export interface LanguagePort {
@@ -37,6 +38,21 @@ function messageOf(error: unknown): string {
     if (typeof message === 'string' && message) return message;
   }
   return String(error);
+}
+
+/**
+ * Reports the language of the system once, at start, so the native 3D window title can follow it
+ * while there is no stored choice. Writes nothing to the settings file. Never rejects.
+ */
+export async function reportSystemLanguage(
+  transport: Pick<Transport, 'invoke'>,
+  systemLanguage: string,
+): Promise<void> {
+  try {
+    await transport.invoke<unknown>(SYSTEM_COMMAND, { language: systemLanguage });
+  } catch (error) {
+    console.warn(`[i18n] cannot report the system language: ${messageOf(error)}`);
+  }
 }
 
 export function createLanguageSetting(

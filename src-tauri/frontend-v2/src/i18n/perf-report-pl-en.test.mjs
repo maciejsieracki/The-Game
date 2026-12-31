@@ -72,11 +72,11 @@ test('PL: header, pl-PL date and build stamp', () => {
   assert.ok(text.includes('Ma\u0142a'));
 });
 
-test('EN: header, en-US date and English build stamp', () => {
+test('EN: header, en-GB date and English build stamp', () => {
   mod.setTestLanguage('en');
   const text = mod.buildPerfReportText(opts);
   assert.match(text, /^=== Civ \u2014 map loading time report ===/);
-  assert.ok(text.includes(new Date().toLocaleDateString('en-US')));
+  assert.ok(text.includes(new Date().toLocaleDateString('en-GB')));
   assert.ok(!text.includes('raport'), 'EN report must not contain Polish "raport"');
   assert.ok(text.includes('Build stamp: TEST-STAMP'));
   assert.ok(!text.includes('Stempel builda'));

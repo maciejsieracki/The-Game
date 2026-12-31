@@ -171,4 +171,3 @@ prr-file-size-default = mapa
 prr-file-shape-default = swiat
 prr-file-unknown = nieznany
 prr-file-prefix = civ-perf-raport-
-prr-date-locale = pl-PL

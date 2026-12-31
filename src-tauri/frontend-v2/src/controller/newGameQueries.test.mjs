@@ -117,3 +117,15 @@ test('K2: availability helpers dedupe cells and fail loudly on an incomplete bat
   assert.equal(provider.civAvailableAtEpoch(['kamien'], 'kamien'), false);
   assert.equal(provider.civAvailableAtEpoch(['kamien'], 'braz'), true);
 });
+
+test('Rust query provider exposes the wizard limits of its snapshot, and none when the snapshot has no limits', () => {
+  const limits = { measured: true, landFractionPercent: 20, civTypesMax: 4, civTypesEffective: 3, cityStatesEffective: 3 };
+  const withLimits = createRustNewGameQueriesProvider(
+    { ...catalog, newGameQueries: { ...catalog.newGameQueries, limits } },
+    expected,
+    new Map(),
+  );
+  assert.deepEqual(withLimits.newGameLimits(), limits);
+  const withoutLimits = createRustNewGameQueriesProvider(catalog, expected, new Map());
+  assert.equal(withoutLimits.newGameLimits(), undefined);
+});
