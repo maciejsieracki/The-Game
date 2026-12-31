@@ -2295,7 +2295,7 @@ fn refused_storms_answer_what_the_fixture_says() {
     fn no_defenders(st: &mut PlayableState) {
         st.units.retain(|u| u.owner_id.get() == HUMAN);
     }
-    let cases: [(&str, Change); 8] = [
+    let cases: [(&str, Change); 7] = [
         ("peace", |st| relation(st, RelationStatus::Neutral)),
         ("the unit has moved", |st| {
             unit_mut(st, ANCHOR).position = PositionDto::new(7, 3)
@@ -2313,7 +2313,6 @@ fn refused_storms_answer_what_the_fixture_says() {
             no_defenders(st);
             set_type(st, ANCHOR + 5, "Wojownik");
         }),
-        ("no defenders, a catapult", no_defenders),
         ("the city is the player's", |st| {
             let city = st.cities.iter_mut().find(|c| c.id.get() == CITY);
             city.expect("city").owner_id = PlayerId::new(HUMAN);
@@ -2333,6 +2332,26 @@ fn refused_storms_answer_what_the_fixture_says() {
         got.push(Refusal { name, error });
     }
     assert_eq!(got, fixture.refusals);
+}
+
+/// Pin `main.ts:36830-36834`: no defenders, and the attacking catapult passes the capture gate, so the city
+/// is taken without a battle and the machines ready in the city are spent.
+#[test]
+fn no_defenders_with_a_catapult_takes_the_city_without_battle() {
+    let w = Window::new(walled(|st| {
+        st.units.retain(|u| u.owner_id.get() == HUMAN);
+        st.siege_machines_ready
+            .insert(CityId::new(CITY), vec![PlayableSiegeMachineKind::Taran]);
+    }));
+    let fixture = attack_fixture();
+    let command = serde_json::from_value(fixture.command).expect("command");
+    let request = BridgeRequest::new("ui", command);
+    handle_request(&w.engine, request, |_, _| {}).expect("taken without a battle");
+    assert!(!w.engine_in_battle(), "no battle");
+    let after = w.game();
+    let city = after.cities.iter().find(|c| c.id.get() == CITY);
+    assert_eq!(city.expect("city").owner_id, PlayerId::new(HUMAN));
+    assert!(!after.siege_machines_ready.contains_key(&CityId::new(CITY)));
 }
 
 // ---- The side panels "wall" and "forces" (R-CLAUDE-R3D-D2-BITWA-WARSTWA-A-20261224) ----

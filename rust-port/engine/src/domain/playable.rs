@@ -2675,11 +2675,27 @@ impl PlayableGame {
             return Err(SiegeBattleError::BattleInProgress { city_id: b.city_id });
         }
         let index = self.siege_battles_started.wrapping_add(1);
-        let mut battle = siege_battle_apply::prepare_storm(&self.state, city_id, unit_id, index)?;
-        let payload = siege_battle_apply::start_payload(&mut battle)?;
-        self.siege_battles_started = index;
-        self.siege_battle = Some(battle);
-        Ok(payload)
+        match siege_battle_apply::prepare_storm_start(&self.state, city_id, unit_id, index)? {
+            siege_battle_apply::StormStart::Battle(mut battle) => {
+                let payload = siege_battle_apply::start_payload(&mut battle)?;
+                self.siege_battles_started = index;
+                self.siege_battle = Some(*battle);
+                Ok(payload)
+            }
+            // Pin `main.ts:36830-36834`: no defenders and the capture gates pass, so the city is taken without a battle.
+            // The capture runs on a copy of the state: a skipped or failed capture changes nothing.
+            siege_battle_apply::StormStart::CaptureWithoutBattle(plan) => {
+                let capture =
+                    crate::domain::city_capture_apply::apply_capture_without_battle_on_copy(
+                        &mut self.state,
+                        &self.fog,
+                        &plan,
+                    )?;
+                Ok(SiegeBattlePayload::captured_without_battle(
+                    city_id, capture,
+                ))
+            }
+        }
     }
 
     /// Komenda `StepSiegeBattle { wall_ms }`: krok czasu rzeczywistego (D-WIR-3).
