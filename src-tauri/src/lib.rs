@@ -758,6 +758,8 @@ mod odswiezanie_pomiar_tests;
 #[cfg(test)]
 mod odswiezanie_tests;
 #[cfg(test)]
+mod render_payload_bench_tests;
+#[cfg(test)]
 mod render_payload_fog_tests;
 #[cfg(test)]
 mod render_payload_limit_tests;
