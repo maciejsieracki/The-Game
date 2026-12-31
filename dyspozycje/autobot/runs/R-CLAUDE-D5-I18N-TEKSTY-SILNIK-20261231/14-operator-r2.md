@@ -30,6 +30,12 @@ Kod `rust-port/**`, `src-tauri/**`, `locales/**`, `gra/`: bez zmian.
 7. Zakres poz. 141 (podział 141a–d, rozszerzenie allowlisty o `src-tauri/src/gpu3d`): decyzja orkiestratora/właściciela, NIE rozstrzygnięta w tej rundzie. Bez zmian kodu do czasu decyzji. Propozycja podziału pozostaje w `12-obrona-r1.md` (sekcja „PROPOZYCJA PODZIAŁU").
 8. SHA: `00-dispatch.md` nie zmieniany (korekta dispatchu po stronie orkiestratora). Poprawny pełny SHA: `1b2bf03006a8aa28d5bc4f6d3a30fbbd724786aa`.
 
+## KOREKTA R3 (zarzuty 1, 3 i 4 Evaluatora r2)
+
+- Kanał 4 (zarzut 3): wpis „9 z 39 miejsc" dotyczy wyłącznie miejsc `reason: Some(` z polskim tekstem. NIE jest to liczba polskich literałów w `diplomacy.rs`: ma ich 63 (bez `cfg(test)`). `diplomacy_war_peace_profile.rs`: miejsca `reason:` w 643 i 661, literały tekstowe w 644 i 662 (nie 643/661). `okolica/manual.rs`: 0 polskich literałów w cudzysłowie (identyfikatory snake_case). Zob. `12-obrona-r1.md` (kanał 4) i `10-operator-r1.md` (pkt 38).
+- K1 (zarzut 1): wykaz kandydatów z pełnej metody skanowania: `18-k1-kandydaci-r3.tsv` (409 literałów z polskimi znakami + 305 literałów ASCII-only heurystycznie, 714 pozycji). Klasyfikacja i widoczność NIE wykonane: K1 pozostaje NIEDOMKNIĘTE (BLOKADA w `18-operator-r3.md`).
+- Liczba 98 (zarzut 4): surowe trafienia filtra sprzed klasyfikacji; nie kandydaci. Zob. `12-obrona-r1.md`, sekcja 5b.
+
 ## TESTY
 
 - `git diff --check`: OK (przed commitem).

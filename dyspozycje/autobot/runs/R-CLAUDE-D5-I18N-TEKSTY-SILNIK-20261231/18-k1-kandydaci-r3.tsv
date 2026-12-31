@@ -1,0 +1,715 @@
+plik(wzgl. rust-port/engine/src)	linia_start	linia_koniec	wieloliniowy	zrodlo	tekst_literalu(ucięty 140)	klasa	widocznosc
+bridge.rs	1384	1384	ONE	diakr	Łatwy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+bridge.rs	3273	3273	ONE	diakr	web zasieg: no Zasięg key in units.json	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+bridge.rs	3868	3868	ONE	diakr	Podtytuł	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	135	135	ONE	diakr	Produkcja surowców	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	136	136	ONE	diakr	Żywność	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	137	137	ONE	diakr	Handel i pieniądz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	393	393	ONE	diakr	Łatwy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	823	823	ONE	diakr	Łucznik	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	850	850	ONE	diakr	Łucznik	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	852	852	ONE	diakr	Łucznik	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	856	856	ONE	diakr	Łucznik	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	940	940	ONE	diakr	Łucznik	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	1069	1069	ONE	diakr	Łąka	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	1070	1070	ONE	diakr	Równina	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	1071	1071	ONE	diakr	Wzgórza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	1072	1072	ONE	diakr	Góry	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core.rs	1075	1075	ONE	diakr	Wybrzeże	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_exec.rs	172	172	ONE	diakr	Łucznik	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_exec.rs	173	173	ONE	diakr	Włócznik	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_exec.rs	226	226	ONE	diakr	Łucznik	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_research.rs	227	227	ONE	diakr	Brązownictwo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_research.rs	236	236	ONE	diakr	Hutnictwo żelaza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_research.rs	245	245	ONE	diakr	Wojskowość	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/auto_improvements/auto_build_gate.rs	20	20	ONE	diakr	Włącz automatyzację budowy w Ustawieniach	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/brake_power_army.rs	34	34	ONE	diakr	Oblężnicza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	2208	2208	ONE	diakr	Ludność	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	2257	2257	ONE	diakr	Złoto ze skarbca	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	2268	2268	ONE	diakr	 — przejęto {} z {} (limit pojemności)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	2276	2276	ONE	diakr	Żywność ze spichlerza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	2307	2307	ONE	diakr	Łup	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	2308	2308	ONE	diakr	przepadł — barbarzyńcy nie dziedziczą zdobyczy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	2313	2313	ONE	diakr	Łup	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	2320	2320	ONE	diakr	przepadła — barbarzyńcy nie dziedziczą zdobyczy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	2329	2329	ONE	diakr	{} — przejęta od wyeliminowanej cywilizacji	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	2339	2339	ONE	diakr	przepadła — nie przechodzi na zdobywcę	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	2356	2356	ONE	diakr	Ludność	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_names.rs	333	333	ONE	diakr	{cid}: duplikaty we wspólnej liście miasta_cywilizacji	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_towers.rs	106	106	ONE	diakr	Brąz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_towers.rs	106	106	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_towers.rs	106	106	ONE	diakr	Żelazo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_towers.rs	140	140	ONE	diakr	Zasięg ataku (hex)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_towers.rs	150	150	ONE	diakr	Dostępna w epokach	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/civ_names.rs	267	267	ONE	diakr	{id}: duplikaty we wspólnej liście nazwMiast	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1909	1909	ONE	diakr	Obróbka drewna	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1913	1913	ONE	diakr	Łowiectwo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1914	1914	ONE	diakr	Łucznictwo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1915	1915	ONE	diakr	Oswojenie zwierząt	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1919	1919	ONE	diakr	Koło	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1920	1920	ONE	diakr	Brązownictwo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1921	1921	ONE	diakr	Żegluga	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1924	1924	ONE	diakr	Jeździectwo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1925	1925	ONE	diakr	Wojskowość	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1932	1932	ONE	diakr	Hutnictwo żelaza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1933	1933	ONE	diakr	Inżynieria	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1934	1934	ONE	diakr	Oblężnictwo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	1939	1939	ONE	diakr	Obróbka żelaza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	2383	2383	ONE	diakr	Technologia już zbadana	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	2409	2409	ONE	diakr	Brak wymaganych prerekwizytów/epoki: {id}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	2468	2468	ONE	diakr	Aktywny grant już istnieje	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3061	3061	ONE	diakr	Handel dostępem do surowców nieaktualny — wycofany po polityce terytorialnej (SUROW-TERYT)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3286	3286	ONE	diakr	Rozejm: dozwolone długości to 5, 10 lub 15 tur	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3328	3328	ONE	diakr	Rozejm — brak trwającej wojny	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3330	3330	ONE	diakr	Pokój — brak trwającej wojny	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3342	3342	ONE	diakr	Trwa wojna — ta akcja jest niedostępna	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3345	3345	ONE	diakr	W wojnie pieniądze tylko w ugodzie pokojowej	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3382	3382	ONE	diakr	Warunki pokoju spełnione	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3395	3395	ONE	diakr	Trybut niedostępny dla państwa-miasta	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3414	3414	ONE	diakr	Oferta nieuczciwa dla partnera — poniżej wartości PW @ Relacji	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3425	3425	ONE	diakr	Wiarygodność zbyt niska na pakt (wymagana ≥ {})	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3448	3448	ONE	diakr	Pakt nieagresji już obowiązuje	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3462	3462	ONE	diakr	Wiarygodność zbyt niska na sojusz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3474	3474	ONE	diakr	Hegemon nie potrzebuje sojuszu — wola wobec słabszego to trybut lub wasalizacja	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3494	3494	ONE	diakr	Relacja ogólna zbyt niska na sojusz (≥ {})	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3503	3503	ONE	diakr	Za słaby proponent bez pełnej relacji — sojusz nierealny	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3512	3512	ONE	diakr	Brak gotowości do sojuszu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3525	3525	ONE	diakr	Sojusz tego typu już istnieje	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3540	3540	ONE	diakr	Minimalny trybut to {} ¤/turę	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3548	3548	ONE	diakr	Żądanie trybutu wymaga Respekt > {}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3557	3557	ONE	diakr	Żądanie trybutu przekracza limit (max {} ¤/turę)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3568	3568	ONE	diakr	Trybut/wasalizacja z tym państwem już obowiązuje	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3580	3580	ONE	diakr	Trybut {} ¤/turę	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3604	3604	ONE	diakr	Jednorazowy trybut za pokój	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3619	3619	ONE	diakr	Oferta trybutu {} ¤/turę przyjęta	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3640	3640	ONE	diakr	Brak wartości w darze	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3642	3642	ONE	diakr	Dar przyjęty	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3654	3654	ONE	diakr	Brak wartości w ofercie	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3703	3703	ONE	diakr	Umowa handlowa (surowiec co turę) na {turns} tur	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3753	3753	ONE	diakr	Brak chęci do handlu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3758	3758	ONE	diakr	Oferta poniżej uczciwej wartości PW @ Relacji	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3784	3784	ONE	diakr	Traktat handlowy (ze słodzikiem) zawarty	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3797	3797	ONE	diakr	Relacja lub Zaufanie zbyt niskie na wymianę tech	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3813	3813	ONE	diakr	Nie można wymienić technologii na samą siebie	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3818	3818	ONE	diakr	Cena poniżej minimum ({} ¤)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3847	3847	ONE	diakr	Wspólna walka z barbarzyńcami wymaga wariantu wojskowego	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3863	3863	ONE	diakr	Wspólna walka z barbarzyńcami i przemarsz — 3 tury	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3880	3880	ONE	diakr	Łapówka zbyt mała (min. {} ¤)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3891	3891	ONE	diakr	Ultimatum wymaga wyraźnej przewagi militarnej	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3894	3894	ONE	diakr	Warunki ultimatum spełnione	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3926	3926	ONE	diakr	Wchłonięcie v1 tylko miasta-państwa	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3942	3942	ONE	diakr	Brak aktywnej wasalizacji z tym miastem-państwem	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3952	3952	ONE	diakr	Wasal musi trwać ≥ {} tur	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3958	3958	ONE	diakr	Wchłonięcie wymaga Respekt ≥ {}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3964	3964	ONE	diakr	Wasal odmawia wchłonięcia — zbyt niska Relacja	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3973	3973	ONE	diakr	Wchłonięcie wymaga opłaty ≥ {} ¤	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3977	3977	ONE	diakr	Wchłonięcie zaakceptowane ({} ¤)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	4013	4013	ONE	diakr	Pieniądz (koszt)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_ai_forced_peace.rs	695	697	MULTI	diakr	pokój AI{loser}↔AI{winner} [{kind}] ({action}, tury od prośby {turns}); \              bilans zwycięzcy przed {before} -> po {after}; zapłat	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	221	221	ONE	diakr	już zawarty	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	236	236	ONE	diakr	już zawarty	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	251	251	ONE	diakr	handel niedostępny w wojnie	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	254	254	ONE	diakr	już zawarta	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	260	260	ONE	diakr	zablokowana — partner nie zbadał technologii Wymiana	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	263	263	ONE	diakr	brak możliwego połączenia handlowego (ląd lub porty)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	266	266	ONE	diakr	szlaki handlowe, +1 Zaufanie/turę	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	270	270	ONE	diakr	handel niedostępny w wojnie	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	273	273	ONE	diakr	już zawarta	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	276	276	ONE	diakr	koszyk towarów jednorazowo / co turę	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	297	297	ONE	diakr	zablokowana — brak znanych celów wojny	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	304	304	ONE	diakr	oferta reparacji za pokój	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	317	317	ONE	diakr	niedostępna — nie trwa wojna	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	323	323	ONE	diakr	już w stanie wojny	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	341	341	ONE	diakr	zablokowana — tylko miasta-państwa	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	351	351	ONE	diakr	zablokowana — wasal musi trwać ≥ {} tur (pozostało {})	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	358	358	ONE	diakr	jednorazowa opłata ¤ + zgoda wasala	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	362	362	ONE	diakr	dar niedostępny w wojnie	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_nap_trust.rs	214	214	ONE	diakr	już zawarty	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_nap_trust.rs	232	232	ONE	diakr	+{} za wspólną granicę	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_nap_trust.rs	237	237	ONE	diakr	+{} za flagę agresora	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_truce_end.rs	182	182	ONE	diakr	Rozejm wygasł — propozycja pokoju stałego (odmowa = wojna)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_war_peace_profile.rs	55	55	ONE	diakr	dyplomacja_zdrowie_armii_pokój	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_war_peace_profile.rs	644	644	ONE	diakr	za wcześnie na pokój — AI wymaga co najmniej {} tur wojny (obecnie {})	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_war_peace_profile.rs	662	662	ONE	diakr	AI czuje się silniejsze — odrzuca pokój, dopóki nie straci miasta lub nie minie więcej tur wojny	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_war_weariness_tick.rs	406	406	ONE	diakr	pokój z wyczerpania {a}-{b} (zmęczenie {lvl}, tury wojny {})	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_war_weariness_tick.rs	526	526	ONE	diakr	pokój AI{loser}↔AI{winner} za cenę (stopień {new_stage}); {}/{} PW	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_params.rs	48	48	ONE	diakr	próg_wzrostu_wspolczynnik	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	24	24	ONE	diakr	Łąka	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	25	25	ONE	diakr	Równina	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	26	26	ONE	diakr	Wzgórza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	27	27	ONE	diakr	Góry	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	28	28	ONE	diakr	Wybrzeże	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	155	155	ONE	diakr	Żywność	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	159	159	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	235	235	ONE	diakr	Łąka	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	235	235	ONE	diakr	Żywność	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	236	236	ONE	diakr	Żywność	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	237	237	ONE	diakr	Łąka	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	237	237	ONE	diakr	Żywność	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_yield.rs	547	547	ONE	diakr	Łąka	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_yield.rs	548	548	ONE	diakr	Równina	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_yield.rs	549	549	ONE	diakr	Wzgórza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_yield.rs	550	550	ONE	diakr	Góry	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_yield.rs	551	551	ONE	diakr	Wybrzeże	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_yield.rs	594	594	ONE	diakr	Las (nakładka)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_yield.rs	833	833	ONE	diakr	Las (nakładka)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/general_quick_follow.rs	42	42	ONE	diakr	generała	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/general_quick_follow.rs	52	52	ONE	diakr	Idź do najbliższego {genitive}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/general_quick_follow.rs	138	138	ONE	diakr	Brak dostępnego {genitive} do dołączenia.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/general_quick_follow.rs	146	146	ONE	diakr	Nie można wyznaczyć trasy do {genitive}.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/general_quick_follow.rs	152	152	ONE	diakr	Rozkaz marszu do najbliższego {genitive} wydany — cel będzie śledził jego pozycję.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/generals.rs	76	76	ONE	diakr	Rydwan (woły)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/improvement_build.rs	1216	1216	ONE	diakr	Poza mapą.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/improvement_build.rs	1219	1219	ONE	diakr	Droga stoi tylko na lądzie (nie na wodzie ani morzu).	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/improvement_build.rs	1222	1222	ONE	diakr	Droga może powstać tylko na twoim terytorium.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/improvement_build.rs	1226	1226	ONE	diakr	Tu już jest droga.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/improvement_build.rs	1229	1229	ONE	diakr	Droga musi łączyć się z miastem lub już istniejącą drogą.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/improvement_build.rs	1798	1798	ONE	diakr	Tylko w swoim terytorium — ten heks należy do innego państwa	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/improvement_build.rs	1800	1800	ONE	diakr	Poza terytorium — rozszerz okolicę miasta	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/mapgen/deposits.rs	175	175	ONE	diakr	Brak reguły złoża: {}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/mapgen/rivers_d/checks.rs	161	161	ONE	diakr	tributary#{pi} end={},{} (brak wspólnej krawędzi z inną ścieżką)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/mapgen/rivers_d/checks.rs	200	200	ONE	diakr	hex {key}: {edges} krawędzi rzeki (junction={is_junction})	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/negotiation_prune.rs	135	135	ONE	diakr	Jedna ze stron została wyeliminowana z gry — propozycja wygasła	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/negotiation_prune.rs	139	139	ONE	diakr	Propozycja wygasła — brak odpowiedzi w terminie	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/negotiation_prune.rs	142	142	ONE	diakr	Trybut niedostępny u miasta-państwa	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/negotiation_prune.rs	145	145	ONE	diakr	Wybuchła wojna — warunki straciły aktualność	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/negotiation_prune.rs	148	148	ONE	diakr	Wybuchła wojna — warunki straciły aktualność	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/new_game_limits.rs	82	82	ONE	diakr	Mały	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/order_effects_lane.rs	211	211	ONE	diakr	Podbój — wymuszone Prawo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/pathfinding.rs	2460	2460	ONE	diakr	własna jednostka na trasie — brak wolnego heksu w zasięgu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	482	482	ONE	diakr	Średnia	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	484	484	ONE	diakr	Średnia	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	486	486	ONE	diakr	Średnia	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	1121	1121	ONE	diakr	Łatwy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	1971	1971	ONE	diakr	Nie można założyć pierwszego miasta: {reason}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	2012	2012	ONE	diakr	Łatwy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	2185	2185	ONE	diakr	Sesja {} · {} · mapa {}. Wybierz jednostkę.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	2277	2277	ONE	diakr	Sesja {} · {} · mapa {}. Załóż pierwsze miasto.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	2282	2282	ONE	diakr	Sesja {} · {} · mapa {}. Wybierz jednostkę.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	2438	2438	ONE	diakr	Wybrano jednostkę {}. Kliknij sąsiedni heks.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	3243	3243	ONE	diakr	Tura {} rozpoczęta.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	4818	4818	ONE	diakr	Łatwy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5907	5907	ONE	diakr	Wojna z progu zaufania \u{2014} owner4 wypowiedziało wojnę	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	6049	6049	ONE	diakr	owner2 wypowiedziało wojnę	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable/first_city.rs	47	47	ONE	diakr	Poza mapą	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable/first_city.rs	48	48	ONE	diakr	Nie można założyć miasta na morzu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable/first_city.rs	49	49	ONE	diakr	Nie można założyć miasta w górach	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable/first_city.rs	149	149	ONE	diakr	Miasto {city_name} założone!	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_map_gen.rs	804	804	ONE	diakr	maleńki	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_map_gen.rs	808	808	ONE	diakr	mały	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_map_gen.rs	813	813	ONE	diakr	duż	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_movement.rs	391	391	ONE	diakr	Obce miasto — stój na sąsiednim heksie i kliknij miasto, aby atakować.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_movement.rs	394	394	ONE	diakr	Marsz przerwany: brak punktów ruchu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_movement.rs	398	398	ONE	diakr	Armia nie może mieć więcej niż {limit} jednostek (limit bitwy).	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_movement.rs	750	750	ONE	diakr	Jednostka {unit_id} dotarła do celu ataku (bitwa poza zakresem tego wycinka).	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_movement.rs	753	753	ONE	diakr	Jednostka {unit_id} ruszyła na {to}.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/player.rs	91	91	ONE	diakr	poza oświetlonym obszarem startu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/player.rs	229	229	ONE	diakr	Długa	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/player_research.rs	518	518	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/player_research.rs	519	519	ONE	diakr	Brąz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/player_research.rs	519	519	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	152	152	ONE	diakr	Łańcuch: {}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	153	153	ONE	diakr	Bonusy w silniku = suma poprzednich poziomów (zapisane w JSON tego budynku).	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	208	208	ONE	diakr	Obrona (jednostki broniące miasta) +{proc}% — zastąpione przez Mury kamienne	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	211	211	ONE	diakr	Obrona (jednostki broniące miasta) +{proc}% — zastępuje słabszą fortyfikację	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	214	214	ONE	diakr	Obrona (jednostki broniące miasta) +{proc}% dodatkowo (wymaga Murów w mieście)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	216	216	ONE	diakr	Obrona (jednostki broniące miasta) +{proc}%	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	244	244	ONE	diakr	Handel i pieniądz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	248	248	ONE	diakr	Produkcja surowców	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	249	249	ONE	diakr	Żywność	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	347	347	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	349	349	ONE	diakr	Brąz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	351	351	ONE	diakr	Żelazo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	573	573	ONE	diakr	Wręcz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	2074	2074	ONE	diakr	Brąz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	2075	2075	ONE	diakr	Żelazo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	2092	2092	ONE	diakr	Brak w magazynie państwa: {label}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	2195	2195	ONE	diakr	Słowianie	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	3154	3154	ONE	diakr	Brąz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	3154	3154	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	3154	3154	ONE	diakr	Żelazo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	676	676	ONE	diakr	Łatwy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access.rs	47	47	ONE	diakr	Złoto	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/active_access.rs	53	53	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/active_access.rs	54	54	ONE	diakr	Brąz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/active_access.rs	55	55	ONE	diakr	Żelazo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/active_access.rs	106	106	ONE	diakr	Koń	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	83	83	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	86	86	ONE	diakr	Ruda żelaza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	88	88	ONE	diakr	Żelazo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	90	90	ONE	diakr	Trzoda (krowa/świnia)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	93	93	ONE	diakr	Koń	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	94	94	ONE	diakr	Sól	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	95	95	ONE	diakr	Brąz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	96	96	ONE	diakr	Złoto	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	118	118	ONE	diakr	Węgiel	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	119	119	ONE	diakr	Sól	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	121	121	ONE	diakr	Ruda żelaza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	123	123	ONE	diakr	Złoto	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	135	135	ONE	diakr	Koń	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	135	135	ONE	diakr	Sól	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/resource_access/capital_labels.rs	135	135	ONE	diakr	Złoto	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter.rs	179	179	ONE	diakr	Włócznik	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter.rs	179	179	ONE	diakr	Łucznik	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter.rs	181	181	ONE	diakr	Wojownik z mieczem i tarczą	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter.rs	580	580	ONE	diakr	Wieża oblężnicza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter_unit.rs	387	387	ONE	diakr	Zasięg ataku (hex)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter_unit.rs	406	406	ONE	diakr	Ilość pocisków	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter_unit.rs	1000	1000	ONE	diakr	Typ atakujący	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_apply.rs	833	833	ONE	diakr	Łatwy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_apply.rs	1436	1436	ONE	diakr	ramka z nadmiarową jednostką {}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_apply.rs	1449	1449	ONE	diakr	wiersz wieży {r}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capital_plunder.rs	522	522	ONE	diakr	{}: dawne zbuntowane miasto przejęte przez {}.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capital_plunder.rs	597	597	ONE	diakr	{}: stolica {} przejęta przez {}. {}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capture_events.rs	174	174	ONE	diakr	Podbita \u{2014} kliknij po szczegóły	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capture_events.rs	176	176	ONE	diakr	Wchłonięta dyplomatycznie \u{2014} kliknij po szczegóły	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capture_events.rs	229	229	ONE	diakr	Przejęte przez {} \u{2014} {one_line}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capture_events.rs	238	238	ONE	diakr	{e} \u{2014} ostatnie miasto przejęte, cywilizacja wyeliminowana	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capture_events.rs	240	240	ONE	diakr	Przejęte przez {}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capture_events.rs	298	298	ONE	diakr	Wypowiedzieliśmy wojnę: {enemy}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capture_events.rs	300	300	ONE	diakr	{enemy} wypowiedziało wojnę	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_sortie.rs	136	136	ONE	diakr	brak oblegającego	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_sortie.rs	139	139	ONE	diakr	oblegający nie jest wrogiem	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_sortie.rs	171	171	ONE	diakr	brak obrońców	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_sortie.rs	174	174	ONE	diakr	brak oblegających przy murach	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_sortie.rs	178	178	ONE	diakr	siła obleganych poniżej 80% oblegających -- zostaje w oblężeniu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_sortie.rs	198	198	ONE	diakr	żadna jednostka nie może się ruszyć -- zostaje	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_sortie.rs	221	221	ONE	diakr	wypad obleganej armii (siła obleganych >= 80% oblegających)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_surrender.rs	380	380	ONE	diakr	Łatwy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_atk_b.rs	136	136	ONE	diakr	Wieza strzelnicza w wyłomie (rzad {row}) zburzona.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_blow_env.rs	252	252	ONE	diakr	Płaskie (równina/łąka)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_blow_env.rs	254	254	ONE	diakr	Wzgórza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_blow_env.rs	260	260	ONE	diakr	Wzgórza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_inputs_terrain.rs	690	690	ONE	diakr	Płaskie (równina/łąka)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_inputs_terrain.rs	698	698	ONE	diakr	Wzgórza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_inputs_terrain.rs	747	747	ONE	diakr	Wzgórza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_inputs_terrain.rs	748	748	ONE	diakr	Łąki	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_inputs_terrain.rs	748	748	ONE	diakr	łaki	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_inputs_terrain.rs	772	772	ONE	diakr	Wzgórza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_inputs_terrain.rs	773	773	ONE	diakr	Wzgórza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	8769	8769	ONE	diakr	gałąź attack wołana tylko dla attack/attackMove	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9081	9081	ONE	diakr	wystrzał: due z planowania	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9133	9133	ONE	diakr	klatka {frame}: nominał, nie siatka	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9144	9144	ONE	diakr	klatka {frame}: trafienie czyta z nominałem	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9151	9151	ONE	diakr	nominał: krok po trafieniu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9184	9184	ONE	diakr	skutek ciała w fazie kroków tej samej klatki	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9401	9401	ONE	diakr	remis due: wieża pierwsza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9430	9430	ONE	diakr	w chwili wywołania ciała: synchroniczny	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9513	9513	ONE	diakr	remis due: wieża pierwsza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9564	9564	ONE	diakr	krok z mniejszym due już wykonany	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9567	9567	ONE	diakr	remis due: wieża pierwsza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9585	9585	ONE	diakr	bieżący zwrot = po ostatnim kroku marszu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9606	9606	ONE	diakr	w fazie zegara krok jeszcze nie ruszył	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9639	9639	ONE	diakr	krok synchroniczny w tej samej chwili jest już wykonany	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9644	9644	ONE	diakr	krok `_raf` w chwili zegara jeszcze się nie zaczął	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9663	9663	ONE	diakr	krok synchroniczny w chwili rozbicia jest już wykonany	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9685	9685	ONE	diakr	krok `_raf` w chwili zegara jeszcze się nie zaczął	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9872	9872	ONE	diakr	koniec kroku w fazie kroków klatki	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9880	9880	ONE	diakr	przerwa nominalna, klatkę wyznacza zegar	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9884	9884	ONE	diakr	wejście z zegara przerwy w fazie zegarów	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9892	9892	ONE	diakr	drugi krok w chwili wejścia z zegara	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9960	9960	ONE	diakr	krok omija pole zajęte po starcie marszu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10011	10011	ONE	diakr	z ruchem: krok naprzód	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10114	10114	ONE	diakr	cel w zasięgu: strzał	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10229	10229	ONE	diakr	zegar fazy zegarów przed końcem kroku (faza _raf), mimo wyższego id	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10300	10300	ONE	diakr	front: krok czołowy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10316	10316	ONE	diakr	krok naprzód z _rangedForwardStep	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10366	10366	ONE	diakr	kite={kite}: strzał z miejsca	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10378	10378	ONE	diakr	kite={kite}: czas do skutku strzału, nie 0	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10381	10381	ONE	diakr	kite={kite}: ogon strzału	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10419	10419	ONE	diakr	frame {frame}: strzał z miejsca	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10423	10423	ONE	diakr	frame {frame}: strzał wykonany	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10432	10432	ONE	diakr	frame {frame}: ogon strzału	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10547	10547	ONE	diakr	KITE: krok wstecz, nie strzał	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10550	10550	ONE	diakr	krok z dala od zagrożenia	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10620	10620	ONE	diakr	dokładnie jeden etap marszu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10633	10633	ONE	diakr	aktywacja bez okrążenia	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10637	10637	ONE	diakr	tylko okrążona jednostka	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10659	10659	ONE	diakr	krok w tył (od wroga)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10660	10660	ONE	diakr	koniec kroku w fazie kroków	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10665	10665	ONE	diakr	kolejne wejście z zegara przerwy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10701	10701	ONE	diakr	uciekający nie dostaje odmowy bramki muru	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10705	10705	ONE	diakr	przed krawędzią: jeszcze na polu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10706	10706	ONE	diakr	wejście z zegara przerwy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10711	10711	ONE	diakr	zejście z pola w callbacku kroku	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10717	10717	ONE	diakr	akcja zejścia w chwili końca kroku	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10757	10757	ONE	diakr	wiersz +1, bo (2,0) zajęte po starcie marszu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10783	10783	ONE	diakr	bez konfliktu łączenia: {:?}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10818	10818	ONE	diakr	zejście z pola w chwili start	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10843	10843	ONE	diakr	koniec kroku w fazie kroków	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10854	10854	ONE	diakr	sąsiad nie-włócznik: done()	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10926	10926	ONE	diakr	manewr C-FLANK na bliższy cel: {:?}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10943	10943	ONE	diakr	drugi krok ku nowemu celowi (0,7), nie na wschód ku martwemu (6,0): {first:?} -> {second:?}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10963	10963	ONE	diakr	najbliższy wróg NIE jest pierwszy na liście	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10968	10968	ONE	diakr	krok w tył (dMin 4 >= dNow 3)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	11015	11015	ONE	diakr	bez kroku szarży	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	11059	11059	ONE	diakr	odwrót w toku po start: {:?}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	11101	11101	ONE	diakr	routed z chwili wejścia	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	11105	11105	ONE	diakr	nie-routed z chwili wejścia	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	11130	11130	ONE	diakr	kolejne wejście z zegara przerwy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	11200	11200	ONE	diakr	BFS omija pole zajęte po starcie marszu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	11258	11258	ONE	diakr	t0 lunge = chwila wywołania	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	11425	11425	ONE	diakr	krok w stronę wroga w pasie linii	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	11828	11828	ONE	diakr	lunge zakończony w 2184	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	47	47	ONE	diakr	Budynki (szczęściodajne)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	91	91	ONE	diakr	Cuda świata	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	97	97	ONE	diakr	szczescie_prog_zagęszczenia	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	125	125	ONE	diakr	Niskie podatki (Zamożność {}%)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	131	131	ONE	diakr	Wysokie podatki (Zamożność {}%)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	183	183	ONE	diakr	{nazwa} (udział własnej {}%)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	253	253	ONE	diakr	Dwór Zarządcy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	267	267	ONE	diakr	Trybunał	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	269	269	ONE	diakr	Sąd	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	287	287	ONE	diakr	Pałac	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	288	288	ONE	diakr	Pałac II	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	289	289	ONE	diakr	Pałac III	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/order.rs	34	34	ONE	diakr	Ład	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/order.rs	35	35	ONE	diakr	Spokój	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/order.rs	36	36	ONE	diakr	Napięcie	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/order.rs	37	37	ONE	diakr	Niepokój	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/order.rs	352	352	ONE	diakr	KRYTYCZNE — grozi bunt w {city_name}! Ostatnia tura — obniż podatki lub wprowadź wojsko.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/order.rs	355	355	ONE	diakr	KRYTYCZNE — grozi bunt w {city_name}! Masz {} tury na reakcję (podatki/Wealth lub garnizon).	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/order.rs	363	363	ONE	diakr	KRYTYCZNE — ostatnia szansa w {city_name}! Grozi rebelia. Obniż podatki (Luksus) lub stacjonuj wojsko.	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/start_found.rs	55	55	ONE	diakr	Łatwy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/start_position.rs	167	168	MULTI	diakr	buildClusterStartPlan: secondHumanCivId ('{civ_id}') nie może być \                  identyczne z playerCivId — ABC-Q3, wykluczenie duplikat	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/start_reveal.rs	36	36	ONE	diakr	poza oświetlonym obszarem startu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/tile_yield_view.rs	167	167	ONE	diakr	Las (nakładka)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/trade.rs	1572	1572	ONE	diakr	brak wspólnej granicy lądowej z {label}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/trade.rs	1582	1582	ONE	diakr	brak fizycznego połączenia lądowego z {label} i brak Portu do szlaku morskiego	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/trade.rs	1586	1586	ONE	diakr	brak fizycznego połączenia (lądowego ani morskiego) z {label} — różne kontynenty/wyspy	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_economy.rs	1822	1822	ONE	diakr	Za mało surowca w magazynie państwa	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_economy.rs	2141	2141	ONE	diakr	żywność/turę	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_economy_health.rs	103	103	ONE	diakr	zdrowie_prog_zagęszczenia	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_economy_health.rs	112	112	ONE	diakr	zdrowie_kara_zagęszczenie	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_economy_inputs_native.rs	290	290	ONE	diakr	Cegła	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_economy_inputs_native.rs	291	291	ONE	diakr	Cegła	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_economy_tick.rs	149	149	ONE	diakr	Utrzymanie surowiec (ilość)	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_economy_wire.rs	342	342	ONE	diakr	Złoto	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_economy_wire.rs	343	343	ONE	diakr	Złoto	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_epoch.rs	24	24	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_epoch.rs	25	25	ONE	diakr	Brąz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_epoch.rs	26	26	ONE	diakr	Żelazo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_epoch.rs	53	53	ONE	diakr	kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_epoch.rs	54	54	ONE	diakr	brąz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_epoch.rs	55	55	ONE	diakr	żelazo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_epoch.rs	204	204	ONE	diakr	Wejście: {} · dostępne: {}	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_epoch.rs	224	224	ONE	diakr	Epoka brązu	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_epoch.rs	225	225	ONE	diakr	Epoka żelaza	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_power.rs	58	58	ONE	diakr	łucznik	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_replace_defs.rs	154	156	MULTI	diakr	units.json (Jednostka, Rola (linia), Super-jednostka, Typ, health, Epoka, Surowiec, Surowiec (ilość)) \      + derived/unit-gold-costs.json 	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/victory.rs	257	257	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/victory.rs	258	258	ONE	diakr	Brąz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/victory.rs	258	258	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/victory.rs	259	259	ONE	diakr	Brąz	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/victory.rs	259	259	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/victory.rs	259	259	ONE	diakr	Żelazo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/victory.rs	473	473	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/victory.rs	474	474	ONE	diakr	 Brąz 	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/victory.rs	475	475	ONE	diakr	Żelazo	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/victory.rs	476	476	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/victory.rs	477	477	ONE	diakr	Kamień	nieklasyfikowane (r3)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_diplomacy_turn.rs	357	357	ONE	ascii-heur	R2: druga wojna napastnika w epoce kamienia zablokowana na zywo	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_diplomacy_turn.rs	367	367	ONE	ascii-heur	zablokowana para zostaje w kolejce (web: licznik nie jest kasowany)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_peace_city_offer.rs	311	311	ONE	ascii-heur	krytyczna slabosc w wojnie (respektWzgledny={}): oddajemy miasto {} ({} PW) za pokoj	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_peace_city_offer.rs	333	333	ONE	ascii-heur	silni w wojnie (respektWzgledny={}, tury wojny={}): zadamy miasta {} ({} PW) za pokoj	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_attack.rs	470	470	ONE	ascii-heur	miasto ufortyfikowane (bonus struktur, szturm)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_attack.rs	488	488	ONE	ascii-heur	obronca to jednostka czlowieka (reczna bitwa)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_turn_core/overlays.rs	491	491	ONE	ascii-heur	cel AI jest zawsze znany (web tradeContactBetween)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_war_rules.rs	409	409	ONE	ascii-heur	Nieznany	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_zakup_jednostki.rs	78	78	ONE	ascii-heur	poziom trudnosci AI poza 1..=3: {other}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/ai_zakup_jednostki.rs	195	195	ONE	ascii-heur	validate_recruitment przeszlo, spend nie padnie	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/battle_setup.rs	473	473	ONE	ascii-heur	terrain-combat: brak pola Teren	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/brake_power_producers.rs	36	36	ONE	ascii-heur	brake_power_army::armia_for_owner (web sumArmyMForOwner, main.ts:2672; armyFieldPower = army_field_power, unit-power.ts)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/brake_power_producers.rs	47	47	ONE	ascii-heur	liczba miast wlasciciela (owner_city_ids)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/brake_power_producers.rs	50	50	ONE	ascii-heur	brake_power_army::terytorium_for_owner (web countTerritoryHexes(statsTerritoryNodesForOwner), main.ts:6135 + statsTerritoryNodesForOwner mai	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/brake_power_producers.rs	54	54	ONE	ascii-heur	brake_power_rest::count_buildings_for_owner (web countBuildingsForOwner, main.ts:2629)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/brake_power_producers.rs	58	58	ONE	ascii-heur	brake_power_rest::count_tech_for_owner (web countTechForOwner, main.ts:2638)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/brake_power_producers.rs	62	62	ONE	ascii-heur	brake_power_improvements::ulepszenia_for_owner (web countImprovementsForOwner, main.ts:2643; countImprovementsForNodes main.ts:2654; statsTe	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/brake_power_producers.rs	67	67	ONE	ascii-heur	brake_power_rest::count_cities_with_dominant_state_religion (web countCitiesWithDominantStateReligion, culture-religion.ts:1383)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/brake_power_rest.rs	47	47	ONE	ascii-heur	brake_power_improvements::ulepszenia_for_owner (web countImprovementsForOwner, main.ts:2643; countImprovementsForNodes main.ts:2654; statsTe	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/brake_war_effects.rs	720	720	ONE	ascii-heur	gracz nie dostaje N4 (web: isMe -> continue)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	119	119	ONE	ascii-heur	relacja War (D-ADP-L-BARB: brak barbarzyncow w stanie)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	131	131	ONE	ascii-heur	NOT_APPLIED: startCityState brak w stanie	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	144	144	ONE	ascii-heur	NOT_APPLIED: ustawienia miasta brak w stanie	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	148	148	ONE	ascii-heur	NOT_APPLIED: racje miasta brak w stanie	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	152	152	ONE	ascii-heur	NOT_APPLIED: startCityState brak w stanie	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	156	156	ONE	ascii-heur	NOT_APPLIED: ownCultureShare brak w stanie	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	164	164	ONE	ascii-heur	no-op: rebelState brak w stanie (wasProtectedRebel = false)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	168	168	ONE	ascii-heur	gracz = no-op (Q3 pinu); AI-AI = blad (D-ZMA-7)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	172	172	ONE	ascii-heur	record_war_city_loss_for_pair (diplomacyPairMeta.wojnaMiasta)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	180	180	ONE	ascii-heur	apply_capture_production (wonderGateOk bez portu: not_applied)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	190	190	ONE	ascii-heur	NOT_APPLIED: garnizon brak w stanie	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	232	232	ONE	ascii-heur	NoLabels owner{idWebu} (D-ZMB-7: nazwa wyswietlana poza domena)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	470	470	ONE	ascii-heur	diplomacyPairMeta[{key}]: meta nie jest obiektem	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	480	480	ONE	ascii-heur	wojnaStartTura	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	483	483	ONE	ascii-heur	wojnaStartTura	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	487	487	ONE	ascii-heur	wojnaMiasta	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	515	515	ONE	ascii-heur	wojnaMiasta	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	1855	1855	ONE	ascii-heur	kapitulacja: zdobywca barbarzynca - brak barbarzyncow w stanie (D-KAP-6)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_capture_apply.rs	2287	2287	ONE	ascii-heur	Technologie	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_names.rs	326	326	ONE	ascii-heur	{cid}: miasta_cywilizacji {} !== {common_len}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_names.rs	339	339	ONE	ascii-heur	{cid}: civs.json.nazwyMiast ≠ miasta_cywilizacji	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_view.rs	145	145	ONE	ascii-heur	widok miast: id {id} > 2^53 - 1	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_view.rs	147	147	ONE	ascii-heur	widok miast: growthPercent miasta {city_id} = {value}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/city_view.rs	565	565	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/civ_matrix.rs	108	108	ONE	ascii-heur	js_to_fixed: rozwiniecie ma 60 cyfr, liczba cyfr ulamkowych musi byc <= 40	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/civ_names.rs	261	261	ONE	ascii-heur	{id}: oczekiwano {common_len} nazw, jest {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/credibility.rs	825	825	ONE	ascii-heur	wiarygodnoscP4OknoBezWojnyTur = {window} (musi byc > 0)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/credibility.rs	894	894	ONE	ascii-heur	pole `{field}` nie jest liczba	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/credibility.rs	903	903	ONE	ascii-heur	pole `{field}` nie jest tekstem	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/credibility.rs	915	915	ONE	ascii-heur	wpis nie jest para [id, wartosc]	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/credibility.rs	936	936	ONE	ascii-heur	nieznany typ zdarzenia '{typ_s}'	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/credibility.rs	939	939	ONE	ascii-heur	nieznany znak '{sign_s}'	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/credibility.rs	961	961	ONE	ascii-heur	wpis strumienia nie jest para [klucz, wpis]	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/credibility.rs	966	966	ONE	ascii-heur	nieznany typ strumienia '{typ_s}'	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	2354	2354	ONE	ascii-heur	Brak identyfikatora technologii	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	2370	2370	ONE	ascii-heur	Nieznana technologia: {id}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	2446	2446	ONE	ascii-heur	Brak klucza surowca	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3378	3378	ONE	ascii-heur	Brakuje {} PW do uczciwej oferty pokoju @ Relacji	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3401	3401	ONE	ascii-heur	Nieznana pozycja w koszyku	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3438	3438	ONE	ascii-heur	Relacja zbyt niska na pakt (wymagana ≥ {})	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3488	3488	ONE	ascii-heur	Zaufanie zbyt niskie (wymagane ≥ {})	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3592	3592	ONE	ascii-heur	Oferta trybutu zbyt niska	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3634	3634	ONE	ascii-heur	Relacja zbyt niska na dar (wymagane ≥ {})	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3647	3647	ONE	ascii-heur	Relacja zbyt niska na handel	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3668	3668	ONE	ascii-heur	Oferta nieuczciwa dla partnera (wymagane ≥ {} PW, oferujesz {} PW)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3692	3692	ONE	ascii-heur	Brak surowca do cyklicznej wymiany	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3719	3719	ONE	ascii-heur	Brak zbadanej technologii Wymiana po jednej ze stron	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3723	3723	ONE	ascii-heur	Relacja zbyt niska na traktat handlowy	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3739	3739	ONE	ascii-heur	Brakuje {} PW do uczciwej oferty traktatu handlowego — oferta nieuczciwa dla partnera	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3778	3778	ONE	ascii-heur	Brak surowca do cyklicznej wymiany	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3805	3805	ONE	ascii-heur	Brak technologii w ofercie	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3809	3809	ONE	ascii-heur	Brak oferowanej technologii w zamian	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3822	3822	ONE	ascii-heur	Wymiana technologii zaakceptowana	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3832	3832	ONE	ascii-heur	Relacja/Zaufanie zbyt niskie na traktat przemarszu (wymagane ≥ {}/{})	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3841	3841	ONE	ascii-heur	Prawo wojskowe wymaga Respekt ≥ {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3875	3875	ONE	ascii-heur	Zaufanie zbyt niskie	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3885	3885	ONE	ascii-heur	Brak wskazanego wroga	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3887	3887	ONE	ascii-heur	Zgoda na wypowiedzenie wojny wskazanemu wrogowi	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3898	3898	ONE	ascii-heur	Ultimatum odrzucone — warunki zbyt surowe	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	3906	3906	ONE	ascii-heur	Wasalizacja wymaga Respekt ≥ {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy.rs	4005	4005	ONE	ascii-heur	Super-jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	105	105	ONE	ascii-heur	zablokowana — wymaga {label} {} (masz {}{extra})	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	224	224	ONE	ascii-heur	zablokowany — trwa wojna	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	239	239	ONE	ascii-heur	zablokowane — trwa wojna	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	257	257	ONE	ascii-heur	zablokowana — nie zbadano technologii Wymiana	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	288	288	ONE	ascii-heur	zablokowana — brak technologii do wymiany	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	311	311	ONE	ascii-heur	zablokowane — wymaga pokoju (trwa wojna)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	332	332	ONE	ascii-heur	zablokowana — trwa wojna	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	338	338	ONE	ascii-heur	zablokowana — trwa wojna	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_locks.rs	344	344	ONE	ascii-heur	zablokowana — brak aktywnej wasalizacji	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_multiwar.rs	80	80	ONE	ascii-heur	-WYMUSZONA-WOJNA:	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_nap_trust.rs	156	156	ONE	ascii-heur	zablokowana — wymaga Zaufania {} (masz {}) i Relacji {} (masz {}{})	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_nap_trust.rs	175	175	ONE	ascii-heur	zablokowana — wymaga Zaufania {} (masz {})	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_nap_trust.rs	195	195	ONE	ascii-heur	zablokowana — wymaga Relacji {} (masz {}{})	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/diplomacy_nap_trust.rs	219	219	ONE	ascii-heur	zablokowany — trwa wojna	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/dto_bridge.rs	85	85	ONE	ascii-heur	exploredByHuman nie ma wpisu fotela {seat}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/dto_bridge.rs	88	88	ONE	ascii-heur	id gracza {id} poza zakresem DTO	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_fns.rs	313	313	ONE	ascii-heur	levelFor tylko dla znalezionych wpisow	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/economy_city_terrain.rs	236	236	ONE	ascii-heur	Nieznany	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/generals.rs	195	195	ONE	ascii-heur	v8_sort_small: n >= 64 wymaga scalania TimSort (Z-R3-1 zaklada n <= 3)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/map_snapshot.rs	278	278	ONE	ascii-heur	snapshot mapy: indeks dict {index} poza zakresem ({field})	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/map_snapshot.rs	284	284	ONE	ascii-heur	snapshot mapy: indeks heksa {index} poza zakresem ({field})	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/map_view.rs	83	83	ONE	ascii-heur	map view: {field} = {value} nie jest wymiarem u32	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/map_view.rs	86	86	ONE	ascii-heur	map view: heks {hex}: nieznany terenBazowy {value:?}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/map_view.rs	89	89	ONE	ascii-heur	map view: heks {hex}: nieznana nakladka {value:?}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/map_view.rs	92	92	ONE	ascii-heur	map view: heks {hex}: nieznane ulepszenie {value:?}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/map_view.rs	95	95	ONE	ascii-heur	map view: riverPathKinds[{index}] = {value:?} nieznany	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/map_view.rs	101	101	ONE	ascii-heur	map view: trasa rzeki {river}: ({q},{r}) poza i32	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/mapgen/cluster_compute.rs	155	156	MULTI	ascii-heur	computeClusters: brak jakiegokolwiek srodka klastra przy niepustym ladzie \                  (web: TypeError w assignVoronoiRegions)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/mapgen/cluster_compute.rs	160	162	MULTI	ascii-heur	computeClusters: klaster {cluster_index} ma za malo miast, a regiony[{cluster_index}] \                  nie istnieje (web: TypeError 'Canno	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/mapgen/deposits.rs	275	275	ONE	ascii-heur	map-gen-params.json (zalaczony) jest poprawny	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/mapgen/masks.rs	275	275	ONE	ascii-heur	js_sin({x:?}): |x| > 2^19*pi/2 poza zakresem odtworzenia V8 (brak Payne-Hanka)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/negotiation_prune.rs	75	75	ONE	ascii-heur	{KEY_NEGOTIATION_TABLE}: wpis bez liczbowego pola {key}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/negotiation_prune.rs	82	82	ONE	ascii-heur	{KEY_NEGOTIATION_TABLE}: wpis bez pola actionId	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/negotiation_prune.rs	129	129	ONE	ascii-heur	{KEY_NEGOTIATION_TABLE}: wpis bez liczbowego expiresTurn	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/overlays_view.rs	583	583	ONE	ascii-heur	ownerId {v} poza zakresem OwnerRef	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/overlays_view.rs	584	584	ONE	ascii-heur	identyfikator {v} poza zakresem 2^53 - 1	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	952	952	ONE	ascii-heur	MovementPoints: wartosc nieskonczona lub NaN	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	1781	1781	ONE	ascii-heur	Brak aktywnej sesji.	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	3049	3049	ONE	ascii-heur	Jednostka {unit_id} zamieniona na {new_type_id}.	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	3124	3124	ONE	ascii-heur	[Oblezenie] Blad atrycji (miasto {}): {error}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	3148	3148	ONE	ascii-heur	[Victory] Blad sprawdzania warunkow zwyciestwa: {error}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	3273	3273	ONE	ascii-heur	declarer {declarer} nie jest aktywnym fotelem {} (web ME())	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	3286	3286	ONE	ascii-heur	nieznany wlasciciel {target} (barbarzynca nie istnieje w PlayableState)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	3662	3662	ONE	ascii-heur	save_game: bitwa obleznicza miasta {city_id} trwa (zapis w trakcie bitwy nie jest obslugiwany)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	3667	3667	ONE	ascii-heur	load_game: zapis nie ma ciala sesji (klucz `playable`)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	4141	4141	ONE	ascii-heur	brak tego ulepszenia w biezacej turze, nic do cofniecia	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	4242	4242	ONE	ascii-heur	Wymaga technologii	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	4248	4248	ONE	ascii-heur	To ulepszenie niedostepne dla twojej cywilizacji	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	4378	4378	ONE	ascii-heur	etykieta trudnosci {:?} bez odpowiednika	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	4599	4599	ONE	ascii-heur	Wojna z progu zaufania	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	4698	4698	ONE	ascii-heur	advance_turn z AI z miastami	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	4714	4714	ONE	ascii-heur	zly zapis blokad -> blad	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	4795	4795	ONE	ascii-heur	niekompletna kolejka -> blad	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5139	5139	ONE	ascii-heur	drugie wywolanie = Map.delete bez efektu	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5217	5217	ONE	ascii-heur	niekompletna kolejka -> blad	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5376	5376	ONE	ascii-heur	miasto PM	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5432	5432	ONE	ascii-heur	cap magazynu przy nieznanej trudnosci musi byc bledem ResourceCapUnknown	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5522	5522	ONE	ascii-heur	faza AI nie zakonczyla wycinki pod miastem	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5527	5527	ONE	ascii-heur	miasto nie moze zwracac Pracy	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5543	5543	ONE	ascii-heur	w tej turze wplynal tylko plon jednej tury tick-u Economy (bez drugiego plonu)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5719	5719	ONE	ascii-heur	R1: przed tura 40 brak wojny	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5780	5780	ONE	ascii-heur	bezKary: zerwanie NAP przez hamulec nie karze wlasciciela {owner}: {nowe:?}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5820	5820	ONE	ascii-heur	pokoj zdejmuje pare z at_war (jeden stan wojny)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5838	5838	ONE	ascii-heur	jedna karta wojny z hamulca: {karty:?}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5845	5845	ONE	ascii-heur	Wojna z progu zaufania \u{2014} 	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5846	5846	ONE	ascii-heur	powod 'Wojna z progu zaufania' przed tytulem: {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5873	5873	ONE	ascii-heur	Wojna z progu zaufania	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5880	5880	ONE	ascii-heur	para AI-AI bez gracza: brak karty	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5903	5903	ONE	ascii-heur	W stanie wojny z: owner3, owner4	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	5984	5984	ONE	ascii-heur	sojusznik AI wszedl w wojne z celem obowiazku	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	6008	6008	ONE	ascii-heur	P5 pomoc sojusznikowi realna (+20), bez N2 (obrona sojuszu)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	6013	6013	ONE	ascii-heur	obrona sojuszu: brak N2	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	6027	6027	ONE	ascii-heur	sojusznik AI wszedl w wojne z graczem	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	6040	6040	ONE	ascii-heur	kolejnosc web: karta hamulca (AI 1 -> gracz 0) przed karta dolaczenia (sojusznik 2 -> gracz 0)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	6052	6052	ONE	ascii-heur	joinAllyToWar: bez powodu 'Wojna z progu zaufania'	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	6177	6177	ONE	ascii-heur	wojna A-VICTIM z hamulca	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	6182	6182	ONE	ascii-heur	ALLY z zaufaniem ponizej 20 odmawia wejscia do wojny	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	6187	6187	ONE	ascii-heur	gracz nie dolacza automatycznie (wezwanie, nie wojna)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	6201	6201	ONE	ascii-heur	gracz nie dostaje N4 (web: isMe -> continue)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	6301	6301	ONE	ascii-heur	wojna z hamulca nie karze wlasciciela {owner}: {nowe:?}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable.rs	6306	6306	ONE	ascii-heur	licznik 'bez wojny' (P4) nie jest zerowany przez hamulec (web: brak chargeWarDeclarationCredibility)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable/first_city.rs	50	50	ONE	ascii-heur	Zbyt blisko innego miasta	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable/first_city.rs	472	472	ONE	ascii-heur	Miasto	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_movement.rs	387	387	ONE	ascii-heur	Marsz przerwany: brak trasy do celu	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_movement.rs	514	514	ONE	ascii-heur	Marsz przerwany: 	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_movement.rs	690	690	ONE	ascii-heur	Marsz przerwany: {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_movement.rs	712	712	ONE	ascii-heur	Marsz przerwany: {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/playable_movement.rs	893	893	ONE	ascii-heur	Jednostka {unit_id}: marsz do {destination}.	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/player_war_session.rs	79	79	ONE	ascii-heur	declare_war: traktat pokoju blokuje wypowiedzenie wojny (web isPeaceLockedBetween)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/player_war_session.rs	85	85	ONE	ascii-heur	declare_war: para jest juz w wojnie (web withPlayerWarConsent, main.ts:13266-13270)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/player_war_session.rs	112	112	ONE	ascii-heur	{key}: wpis nie jest [humanId, ownerIds]	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/player_war_session.rs	115	115	ONE	ascii-heur	{key}: humanId nie jest liczba	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/player_war_session.rs	118	118	ONE	ascii-heur	{key}: ownerIds nie jest tablica	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/player_war_session.rs	122	122	ONE	ascii-heur	{key}: ownerId nie jest liczba	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	2159	2159	ONE	ascii-heur	Pancerz (jednostki)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/production_units.rs	2160	2160	ONE	ascii-heur	Parametry poza Pancerzem (jednostki)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	220	220	ONE	ascii-heur	render frame: id {id} poza zakresem DTO	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	225	225	ONE	ascii-heur	render frame: typ jednostki {t:?} bez definicji w units.json	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	229	229	ONE	ascii-heur	render frame: nieznana trudnosc {d:?}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	287	291	MULTI	ascii-heur	web liczy pola robotnikow wszystkich miast (showWorkerOverlay = true, main.ts:15432-15448) z \                  collectWorkedHexOwnerMapByOw	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	296	299	MULTI	ascii-heur	isArmyHungry / isGoldDeficit (main.ts:14513-14546) czytaja _lastTicks tiku ekonomii \                  (empire-food.ts:353-356 glodWojska, g	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	312	312	ONE	ascii-heur	CityViewCityFacts::default() poza besieged (= state.oblegane)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	313	314	MULTI	ascii-heur	stan nie ma kolejki produkcji, buntu ani wzrostu miasta (EKONOMIA-STAN #310); web bez \                  kolejki/buntu daje te same plakietk	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	317	317	ONE	ascii-heur	owners[] / cities[] miasta-panstwa	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	318	319	MULTI	ascii-heur	city_state_facts(state): zbiory z start_plan; sesja bez start_plan = CityStateFacts::default(); \                    City.startCityState = N	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	320	321	MULTI	ascii-heur	bez planu startu web tez nie ma miast-panstw; startCityState miasta nie ma w stanie \                  (etykieta plakietki bez dopisku miast	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	326	326	ONE	ascii-heur	stan nie ma generalow ani dimmedUnitIds (web undefined/false)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	330	330	ONE	ascii-heur	z adaptera ruchu (stan bez zaokretowania i garnizonu -> false)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	331	332	MULTI	ascii-heur	PlayableUnit nie niesie embarked/inGarnizon; ruch_jednostki_from_state daje wartosci webu \                  dla jednostki bez tych pol	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	337	338	MULTI	ascii-heur	PlayableReplaceUnit niesie parametryBonusProc, ale nie pancerzBonusProc \                  (web armorPathBadgeLevel z pancerzBonusProc undef	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	341	341	ONE	ascii-heur	stacks.vitalsByRepId fortyfikacja / garnizon / miasta-panstwa	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	342	343	MULTI	ascii-heur	def bez fortifyFieldScaledDefFor i bez bonusu muru garnizonu; bonus trudnosci takze dla \                    miast-panstw	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	344	349	MULTI	ascii-heur	stan nie ma ufortyfikowanyWPolu ani inGarnizon (unitGetsFortifyDefenseBonus = false, \                  city-defense.ts:217-222; combatPower	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	353	354	MULTI	ascii-heur	wonderBuildSites = [], hexClearingStates = {}, tradeRouteKonUnlocked = false; nakladka tylko \                    Brak / Las (nakladki zloz 	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	355	362	MULTI	ascii-heur	stan nie ma budow cudow w toku, wycinki lasu ani grantow tras handlowych; web w takim stanie \                  daje te same wejscia (main.t	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	367	367	ONE	ascii-heur	stan nie ma tradeRoutes (main.ts:3454); web bez tras rysuje pusta warstwe	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/render_frame.rs	372	372	ONE	ascii-heur	stan nie ma otwartej bitwy (D-R3-4)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter.rs	456	456	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter.rs	494	494	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter.rs	758	758	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter_body.rs	387	387	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter_unit.rs	208	208	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter_unit.rs	359	359	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter_unit.rs	368	368	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter_unit.rs	449	449	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_adapter_unit.rs	500	500	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_apply.rs	1325	1325	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_apply.rs	1399	1399	ONE	ascii-heur	brak BattleUnit rosteru {rid}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_apply.rs	1403	1403	ONE	ascii-heur	brak moraleMax jednostki {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_battle_apply.rs	1412	1412	ONE	ascii-heur	{what} jednostki {} = {v}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capture_events.rs	223	223	ONE	ascii-heur	Zdobyto miasto: {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capture_events.rs	224	224	ONE	ascii-heur	Utracono miasto: {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capture_events.rs	234	234	ONE	ascii-heur	Miasto zdobyte	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capture_events.rs	235	235	ONE	ascii-heur	Miasto utracone	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_capture_events.rs	315	315	ONE	ascii-heur	W stanie wojny z: {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_surrender.rs	382	382	ONE	ascii-heur	oblezenie: nieznana trudnosc gry `{other}`	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_surrender.rs	752	752	ONE	ascii-heur	areEnemyOwners nie powinno byc wolane	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_actions.rs	318	318	ONE	ascii-heur	SZTURM ODPARTY (remis): brak wylomu w murze/palisadzie, atakujacy sie wycofuja, miasto zostaje przy obroncy	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_actions.rs	330	330	ONE	ascii-heur	=== PAT: {cap} tur bez rozstrzygniecia -- {reason} ===	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_actions.rs	369	369	ONE	ascii-heur	=== PAT: brak postepu w walce -- rozstrzygniecie po morale armii ===	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_actions.rs	379	379	ONE	ascii-heur	=== SZTURM ODPARTY: brak wylomu w murze/palisadzie -- atakujacy nie moga dosiegnac obroncow ===	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_actions.rs	414	414	ONE	ascii-heur	=== PAT: {cap} tur bez rozstrzygniecia -- {reason} ===	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_actions.rs	436	436	ONE	ascii-heur	=== PAT (przewijanie): {cap} tur bez rozstrzygniecia -- {reason} ===	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_blow_env.rs	339	339	ONE	ascii-heur	atakujacy na (0,1) nie jest brodem	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_inputs_unit.rs	235	235	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_inputs_unit.rs	306	306	ONE	ascii-heur	Super-jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_inputs_unit.rs	412	412	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_instant.rs	111	111	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	1174	1174	ONE	ascii-heur	sterownik K5-LOOP obsluguje tylko oblezenie; AUTO bez oblezenia poza zakresem	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	1445	1445	ONE	ascii-heur	sterownik K5-LOOP nie wchodzi w AUTO z przewijania (pending_auto zawsze false)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	2426	2426	ONE	ascii-heur	ProdPathEnv: helpery sciezki T4a nie planuja (AUTO-batch poza ProdBody)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	2429	2429	ONE	ascii-heur	ProdPathEnv: helpery sciezki T4a nie wolaja _checkEnd	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	2444	2444	ONE	ascii-heur	ProdPathEnv: helpery sciezki T4a nie wolaja _applyTerrainRange	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	2447	2447	ONE	ascii-heur	ProdPathEnv: helpery sciezki T4a nie atakuja	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	2450	2450	ONE	ascii-heur	ProdPathEnv: helpery sciezki T4a nie wolaja _fleeStep	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	2453	2453	ONE	ascii-heur	ProdPathEnv: helpery sciezki T4a nie usuwaja jednostek	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	2456	2456	ONE	ascii-heur	ProdPathEnv: helpery sciezki T4a nie wolaja _shakeAlliesOnLoss	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	2467	2467	ONE	ascii-heur	ProdPathEnv: C-FLANK (_canStrikeTargetFrom) poza zakresem _advanceStep 'front'	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	4471	4471	ONE	ascii-heur	walk_query tylko dla marszu _siegeWalkTo	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	5227	5227	ONE	ascii-heur	teren sprawdzony w start (galaz ruchowa bez MoveTerrain ma jawny tag)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	5511	5511	ONE	ascii-heur	teren sprawdzony w start (ucieczka bez MoveTerrain ma jawny tag)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	6785	6785	ONE	ascii-heur	complete ucieczki bez wyniku start (kontrakt flee_after)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	6788	6788	ONE	ascii-heur	complete innej jednostki niz start ucieczki (kontrakt flee_after)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9250	9250	ONE	ascii-heur	Plains nie jest brodem	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9530	9530	ONE	ascii-heur	krok `_raf` jednostki Y	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9867	9867	ONE	ascii-heur	marsz w toku: BodyDone nie po start	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	9938	9938	ONE	ascii-heur	bez _schedule(STEP_GAP_MS)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10221	10221	ONE	ascii-heur	marsz w toku: bez BodyDone po start	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10280	10280	ONE	ascii-heur	C-FLANK bez previousPosition	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10285	10285	ONE	ascii-heur	callback C-FLANK nie zapisuje lastAutoMoveFrom (:8222-8229)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10368	10368	ONE	ascii-heur	kite={kite}: bez marszu w toku	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10383	10383	ONE	ascii-heur	kite={kite}: bez kroku	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10428	10428	ONE	ascii-heur	frame {frame}: nominalny due trafienia, nie {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10685	10685	ONE	ascii-heur	bez _schedule(STEP_GAP_MS)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10735	10735	ONE	ascii-heur	martwy: bez _removeUnitFromScene	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10815	10815	ONE	ascii-heur	start nie zmienia stanu (tylko odczyt)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10824	10824	ONE	ascii-heur	bez konfliktu: {:?}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10847	10847	ONE	ascii-heur	znowu koniec kroku, bez przerwy	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	10997	10997	ONE	ascii-heur	bez kroku _cavManeuverStep	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	11036	11036	ONE	ascii-heur	NaN: bez kolejnego kroku	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	11154	11154	ONE	ascii-heur	czas marszu prowadzi sterownik, nie start	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_loop.rs	11438	11438	ONE	ascii-heur	oczekiwane done() bez kroku	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_tower.rs	44	44	ONE	ascii-heur	=== WYLOM: atakujacy weszli na mur po wiezy oblezniczej -- miasto moze zostac zdobyte ===	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_tactics_unit.rs	138	138	ONE	ascii-heur	removed nie wchodzi do aliveA	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_transfer.rs	60	60	ONE	ascii-heur	siege_wonder_wrappers::begin_wonder_transfer_watch (wektory: tests/p6_siege_wonder_wrappers.rs; NIE podpiete w apply_transfer)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_transfer.rs	78	78	ONE	ascii-heur	siege_transfer_effects::rebel_protection_war_request zwraca RebelWarRequest (warunki web zgodne z wektorami); deklaracja wojny po stronie wo	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_transfer.rs	84	84	ONE	ascii-heur	ZALEZNOSC W8 r4 (NIE_ZMIERZONO): force=true (omija isPeaceLockedBetween, czysci peaceUntilTurn) i powod 'wymuszona_inna' nie maja odpowiedni	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_transfer.rs	92	92	ONE	ascii-heur	siege_wonder_wrappers::settle_wonder_transfer (wektory: tests/p6_siege_wonder_wrappers.rs; NIE podpiete w apply_transfer)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_transfer.rs	98	98	ONE	ascii-heur	siege_transfer_q5::note_city_capture (wolajacy po apply_transfer; NIE w apply_transfer - TransferExtras bez pola kroniki, testy Q3/Q4 z lite	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_transfer.rs	109	109	ONE	ascii-heur	war_turn_declare::register_regular_war_city_loss (wymaga WarTurnState)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_transfer.rs	115	115	ONE	ascii-heur	diplomacy_war_peace_profile::record_war_city_loss (wymaga meta pary)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_transfer.rs	130	130	ONE	ascii-heur	ZALEZNOSC W8 r3: brak odpowiednika w Rust; predykat wonder_gate_ok po stronie wolajacego	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_transfer.rs	134	134	ONE	ascii-heur	ZALEZNOSC W8 r3: brak odpowiednika w Rust; wykorzystywane tylko przez wonderGateOk	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_transfer.rs	161	161	ONE	ascii-heur	siege_transfer_q5::sync_city_garnizon (wolajacy PO enter_city_after_surrender; NIE w apply_transfer - kolejnosc web main.ts:17812)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_transfer.rs	177	177	ONE	ascii-heur	siege_transfer_q5::record_player_ever_owned_city (wolajacy PO wejsciu garnizonu; NIE w apply_transfer - kolejnosc web main.ts:17816)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/siege_transfer.rs	199	199	ONE	ascii-heur	siege_capture_events::CaptureEventStore::record_city_capture_event (logika store bez pola spectacle - W8; wektory p6_siege_capture_events; w	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/society_breakdown/breakdown.rs	141	141	ONE	ascii-heur	Wojna	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/start_position.rs	182	182	ONE	ascii-heur	miasto-params.json: min_dystans_miast.wartosc musi byc >= 0	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/state.rs	1265	1265	ONE	ascii-heur	exploredByHuman nie ma wpisu fotela {seat}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/trade.rs	1533	1533	ONE	ascii-heur	wojna — szlaki zawieszone	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_economy.rs	2057	2057	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_economy.rs	2137	2137	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_economy_tick.rs	137	137	ONE	ascii-heur	Jednostka	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_dipl_steps.rs	224	224	ONE	ascii-heur	Trybut zerwany ({}): brak {} ¤ u gracza {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_dipl_steps.rs	328	328	ONE	ascii-heur	brak producenta zapasow miast (handel cykliczny wymaga city.surowce)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_dipl_steps.rs	611	611	ONE	ascii-heur	nieznany typ zdarzenia wiarygodnosci '{}'	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_dipl_steps.rs	723	723	ONE	ascii-heur	{KEY_PAIR_META}: wpis nie jest [klucz, meta]	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_dipl_steps.rs	790	790	ONE	ascii-heur	brak mocy armii wlasciciela {m} (web sumArmyMForOwner) przy wygasnieciu rozejmu	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_epoch.rs	75	75	ONE	ascii-heur	epoka wlasciciela {id}: czlowiek bez stanu gracza (era)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_inputs.rs	100	100	ONE	ascii-heur	epoka wlasciciela: producent turn_war_epoch (web empireEpochForOwner main.ts:2419); brak badan/era per owner w PlayableState => jawny fallba	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_inputs.rs	101	101	ONE	ascii-heur	wspolna granica: producent shared_border_pairs (web karaWspolnaGranica main.ts:22876 -> ownersShareLandBorderLive main.ts:5690 -> ownersHave	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_inputs.rs	102	102	ONE	ascii-heur	populacja i kultura miast sa polami stanu (PlayableCity.population/culture), ale NIE ROSNA miedzy turami (brak fazy Economy); ludki, rekruci	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_inputs.rs	103	103	ONE	ascii-heur	budynki (infra), tech zbadane, religia: magazyny PlayableStores (buildings_by_city, researched_techs_by_owner, religion_by_city) sa PUSTE w 	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_inputs.rs	104	104	ONE	ascii-heur	TickContext: handel, religia, dobra wola, wiarygodnosc = domyslne (PlayableState ich nie niesie)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_inputs.rs	135	135	ONE	ascii-heur	war inputs: nieznana epoka startu '{id}'	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_inputs.rs	138	138	ONE	ascii-heur	war inputs: brak producenta epoki wlasciciela {id} (PlayableState bez badan)	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_inputs.rs	142	142	ONE	ascii-heur	war inputs: brak rekordu Wojownik w units.json	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_inputs.rs	146	146	ONE	ascii-heur	war inputs: nieznana trudnosc gry '{label}'	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_inputs.rs	487	487	ONE	ascii-heur	wpis nie jest [klucz, blokada]	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_inputs.rs	496	496	ONE	ascii-heur	blokada {key} bez ownerId/era	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_inputs.rs	512	512	ONE	ascii-heur	wpis nie jest [klucz, meta]	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/turn_war_pipeline.rs	171	171	ONE	ascii-heur	war turn: wlasciciel {id}: skladniki mocy bez zrodla (STRICT): {}	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_replace_wiring.rs	23	23	ONE	ascii-heur	Brak definicji nowego typu jednostki	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
+domain/unit_replace_wiring.rs	322	322	ONE	ascii-heur	NaN nie zmienia puli	nieklasyfikowane (r3; heurystyka słów kluczowych, możliwe fałszywe)	nieustalone: konsument bridge->viewmodel->UI nie prześledzony
