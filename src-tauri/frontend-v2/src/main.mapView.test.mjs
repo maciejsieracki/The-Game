@@ -115,6 +115,8 @@ async function boot(settings) {
   Object.assign(rust, { sets: [], listeners: new Map(), onListen: null }, settings);
   globalThis.__flowConfig = null;
   $('#app').replaceChildren();
+  // A loading board of an earlier boot never gets its first frame in this harness: drop it, as a restart would.
+  W.document.querySelectorAll('.civ-map-load-overlay').forEach((el) => el.remove());
   boots += 1;
   await import(`${pathToFileURL(join(out, 'main.js')).href}?boot=${boots}`);
   await until('start screen', () => toggles().length === 1 && byText('Nowa gra'));

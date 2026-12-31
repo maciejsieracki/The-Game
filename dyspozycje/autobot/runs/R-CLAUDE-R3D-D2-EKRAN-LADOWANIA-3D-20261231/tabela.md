@@ -37,3 +37,28 @@ Port: `src-tauri/frontend-v2/public/map3d/index.html` (strona okna map3d), `src-
 - **BLOKADA — widoczność (runda 2: NIE ROZWIĄZANA, DECYZJA WŁAŚCICIELA):** dispatch każe, by rozwiązanie było widoczne. Opcja „okno ukryte do pierwszej klatki” jest **niewykonalna** w tej architekturze: powierzchnia wgpu powstaje tylko na pokazanym oknie (`surface.rs:50-51`, `wants_attempt(window_visible)`; `mod.rs:703` pokazuje okno przy `apply_view(ThreeD)`), więc okno nie może pozostać ukryte, a pierwsza klatka nie może powstać przed pokazaniem. Okno map3d ma przezroczystą webview, nad którą (wg spike RR-T1, `mod.rs:1-18`) renderuje wgpu; nakładka HTML jest więc widoczna co najwyżej do pierwszej klatki wgpu, a pre-sesyjna klatka to `CLEAR_COLOR` (`runtime.rs` `solid_frame`). Natywna weryfikacja jest zakazana, więc status to NIE ZWERYFIKOWANO. Warianty dla właściciela: (A) pre-sesyjna klatka wgpu rysowana z panelem (CPU, bez tekstu; wygląd do akceptacji), (B) usunąć nakładkę HTML jako martwy kod i przyjąć okno bez panelu, (C) natywna weryfikacja po zgodzie właściciela na uruchomienie.
 - **BLOKADA — tryb load i stan błędu (wiersze 4, 5, 8, 11):** web wybiera tytuł wg trybu (mapLoadingOverlay.ts:172-188) i pokazuje błąd z „Spróbuj ponownie” (:237-252). Port ma na sztywno „Tworzenie świata” (index.html:32) i nie ma sygnału trybu ani błędu w oknie 3D. **DO DECYZJI CZŁOWIEKA:** czy to zostaje w D2-17 (wymaga sygnału trybu z silnika do okna), czy idzie do osobnego ID. Błędy GPU to poz. 18/86 (osobne tematy). Runda 2: źródło trybu nie istnieje w `src-tauri/src/gpu3d` ani `src-tauri/src/lib.rs` (grep); komendę wczytania trzyma engine w `rust-port/` (poza allowlistą), więc sygnału trybu do okna nie da się dodać w tym temacie.
 - Kolory panelu są przybliżone (patrz wiersz 2).
+
+## Stan po rundzie 3 (decyzja właściciela A, 2026-12-31)
+
+Plansza ładowania jest w GŁÓWNYM oknie gry (`main`, `src/ui/mapLoadingOverlay.ts` przez `src/main.ts`), od startu sesji w widoku 3D do pierwszej prezentowanej klatki tej sesji. Martwa nakładka w `public/map3d/index.html` usunięta. Sygnał: Rust `notify_first_frame` → zdarzenie `map3d://first-frame` do `main` (`gpu3d/mod.rs`, haczyk per generacja sceny w `runtime.rs`). Zabezpieczenia: przełączenie na 2D, awaria 3D (`switch_to_2d`), limit 90 s w `main.ts`.
+
+| # | Element web (plik:linia @07d2fbd72) | Port PRZED (runda 2) | Port PO (runda 3) | Status |
+|---|---|---|---|---|
+| 1 | Nakładka pełnoekranowa (mapLoadingOverlay.ts:45-48) | nakładka w map3d, pod wgpu | nakładka w `main` (test jsdom: obecna w sesji 3D) | ZROBIONE w DOM; widoczność nad oknem 3D NIE_ZMIERZONO (dwa okna natywne) |
+| 2 | Panel z ramką i cieniem (mapLoadingOverlay.ts:54) | BRAK | panel z tokenów marki `main` | ZROBIONE (kod wspólny z web) |
+| 3 | „Tworzenie świata” (mapLoadingOverlay.ts:185) | BRAK | tytuł z `mlo-create-title` (PL i EN, locales/*/ui-panels.ftl) | ZROBIONE (test jsdom PL) |
+| 4 | „Wczytywanie zapisu” (mapLoadingOverlay.ts:182) | BRAK | tryb `load` przy wczytaniu sejwu (`beginMap3dBoard('load')`) | ZROBIONE w kodzie; test trybu load NIE napisany |
+| 5 | Linia meta: rozmiar · typ mapy (mapLoadingOverlay.ts:186) | BRAK | tylko rozmiar (`4×6`); sesja nie niesie typu mapy | RÓŻNICA: brak typu mapy; pusty separator „ · ” po rozmiarze (ograniczenie: pin mapLoadingOverlay.ts w repin-ui3-manifest) |
+| 6 | Faza „Przygotowanie…” (mapLoadingOverlay.ts:188) | BRAK | tekst startowy `main` | ZROBIONE (tekst); postęp fazowy (`setProgress`) nie podłączony |
+| 7 | Licznik „Upłynęło: m:ss” (mapLoadingOverlay.ts:209, 225) | BRAK | licznik `main` co 1 s | ZROBIONE w kodzie wspólnym z web |
+| 8 | Pasek postępu (mapLoadingOverlay.ts:102) | BRAK | 0 %, brak źródła postępu | RÓŻNICA (zawsze 0 %) |
+| 9 | Spinner (mapLoadingOverlay.ts:109) | BRAK | spinner `main` | ZROBIONE |
+| 10 | Zdjęcie nakładki po gotowej scenie (main.ts:92 `loading.hide()`) | BRAK | zdarzenie `map3d://first-frame` z pętli renderu (test jsdom: zdjęcie po zdarzeniu; test Rust: wywołanie w pętli, kontrakt tekstowy) | ZROBIONE (sygnał = pierwsza klatka sesji); test przez prawdziwą pętlę NIE (wymaga GPU) |
+| 11 | Stan błędu „Spróbuj ponownie” (mapLoadingOverlay.ts:237-252) | BRAK | BRAK (błędy GPU = poz. 18/86, osobne tematy) | BRAK W PORCIE |
+| 12 | Blokada zdarzeń kanwy (mapLoadingOverlay.ts:86-101) | BRAK | blokada kanwy `main` (okno 3D to osobne okno) | NIE_ZMIERZONO |
+
+Próbne scalenie z D2-33 (gałąź claude-d2-gen-ekran, `map_gen_progress.rs`, raporty postępu w `handle_create_session`): D2-33 może zasilić fazę i pasek (wiersze 6 i 8) przez ten sam overlay; ten temat nie dubluje raportów postępu.
+
+Zastrzeżenia:
+- Zachowanie przy minimalizacji okna 3D: NIE_ZMIERZONO; ochroną jest limit 90 s w `main.ts`.
+- Ponowne otwarcie 3D bez nowej sesji nie pokazuje planszy, jeśli pierwsza klatka tej sesji już była (haczyk jednorazowy na generację).

@@ -129,29 +129,34 @@ pub struct ThreadArgs {
     pub on_failed: Box<dyn FnOnce(String) + Send>,
     /// Called once when the autopilot finished (the app exits from here).
     pub on_done: Option<Box<dyn FnOnce() + Send>>,
-    /// Called once, at the first presented frame of a session (not the solid
-    /// frame shown before one): the 3D window hides its loading panel then.
+    /// Called at the first presented frame of every session (not the solid
+    /// frame shown before one): `main` takes its loading board down then.
     /// `None` = nothing to tell.
-    pub on_first_frame: Option<Box<dyn FnOnce() + Send>>,
+    pub on_first_frame: Option<Arc<dyn Fn() + Send + Sync>>,
 }
 
-/// Calls the first-frame hook once and drops it; later calls do nothing.
-pub(crate) fn notify_first_frame(hook: &mut Option<Box<dyn FnOnce() + Send>>) {
-    if let Some(hook) = hook.take() {
-        hook();
-    }
-}
-
-/// Runs after each present attempt of the render loop: the first-frame hook
-/// fires only for a frame that was really presented while a session scene exists.
+/// Runs after each present attempt of the render loop. The first-frame hook
+/// fires only for a frame that was really presented while a session scene
+/// exists, and once per scene generation: a new or loaded session gets its own
+/// first frame. `announced` holds the generation announced last. Returns
+/// whether the hook fired.
 pub(crate) fn after_present(
     outcome: &PresentOutcome,
-    has_scene: bool,
-    hook: &mut Option<Box<dyn FnOnce() + Send>>,
-) {
-    if matches!(outcome, PresentOutcome::Presented) && has_scene {
-        notify_first_frame(hook);
+    scene_generation: Option<u64>,
+    announced: &mut Option<u64>,
+    hook: Option<&(dyn Fn() + Send + Sync)>,
+) -> bool {
+    let Some(generation) = scene_generation else {
+        return false;
+    };
+    if !matches!(outcome, PresentOutcome::Presented) || *announced == Some(generation) {
+        return false;
     }
+    *announced = Some(generation);
+    if let Some(hook) = hook {
+        hook();
+    }
+    true
 }
 
 /// Starts the render thread.
@@ -1531,7 +1536,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         renew,
         on_failed: _,
         on_done,
-        on_first_frame: mut first_frame,
+        on_first_frame: first_frame,
     } = args;
     let mut state = LoopState::new(size.0, size.1);
     let mut world = World {
@@ -1571,6 +1576,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
     let mut battle_signal = BattleSignal::new(battle_to_main);
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
+    let mut announced_generation: Option<u64> = None;
     let mut clock = Clock::new(Instant::now());
     let mut shown = true;
     let mut attempts = Attempts::default();
@@ -1720,7 +1726,12 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
                         autopilot_frames += 1;
                     }
                     // The solid frame before a session does not count: the panel stays until the map.
-                    after_present(&outcome, world.scene.is_some(), &mut first_frame);
+                    after_present(
+                        &outcome,
+                        world.scene.as_ref().map(SessionScene::generation),
+                        &mut announced_generation,
+                        first_frame.as_deref(),
+                    );
                 }
                 PresentOutcome::Skipped(_) | PresentOutcome::Lost => {
                     with_stats(&stats, |s| {
@@ -1856,47 +1867,71 @@ mod tests {
     fn first_frame_hook_fires_only_on_a_presented_session_frame() {
         use std::sync::atomic::{AtomicUsize, Ordering};
         use std::sync::Arc;
-        let run = |outcome: PresentOutcome, has_scene: bool| -> usize {
+        // Runs one present attempt with a fresh `announced` (a new session).
+        let run = |outcome: PresentOutcome, generation: Option<u64>| -> usize {
             let calls = Arc::new(AtomicUsize::new(0));
             let counter = Arc::clone(&calls);
-            let mut hook: Option<Box<dyn FnOnce() + Send>> = Some(Box::new(move || {
+            let hook = move || {
                 counter.fetch_add(1, Ordering::SeqCst);
-            }));
-            after_present(&outcome, has_scene, &mut hook);
+            };
+            let mut announced = None;
+            after_present(&outcome, generation, &mut announced, Some(&hook));
             calls.load(Ordering::SeqCst)
         };
         assert_eq!(
-            run(PresentOutcome::Presented, false),
+            run(PresentOutcome::Presented, None),
             0,
             "solid frame before a session"
         );
         assert_eq!(
-            run(PresentOutcome::Skipped("test"), true),
+            run(PresentOutcome::Skipped("test"), Some(1)),
             0,
             "skipped frame is not shown"
         );
         assert_eq!(
-            run(PresentOutcome::Lost, true),
+            run(PresentOutcome::Lost, Some(1)),
             0,
             "lost surface is not shown"
         );
         assert_eq!(
-            run(PresentOutcome::Presented, true),
+            run(PresentOutcome::Presented, Some(1)),
             1,
             "first session frame"
         );
 
         let calls = Arc::new(AtomicUsize::new(0));
         let counter = Arc::clone(&calls);
-        let mut hook: Option<Box<dyn FnOnce() + Send>> = Some(Box::new(move || {
+        let hook = move || {
             counter.fetch_add(1, Ordering::SeqCst);
-        }));
-        after_present(&PresentOutcome::Presented, true, &mut hook);
-        after_present(&PresentOutcome::Presented, true, &mut hook);
+        };
+        let mut announced = None;
+        after_present(
+            &PresentOutcome::Presented,
+            Some(7),
+            &mut announced,
+            Some(&hook),
+        );
+        after_present(
+            &PresentOutcome::Presented,
+            Some(7),
+            &mut announced,
+            Some(&hook),
+        );
         assert_eq!(
             calls.load(Ordering::SeqCst),
             1,
-            "later frames do not call it again"
+            "later frames of the same session do not call it again"
+        );
+        after_present(
+            &PresentOutcome::Presented,
+            Some(8),
+            &mut announced,
+            Some(&hook),
+        );
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            2,
+            "a new session announces its own first frame"
         );
     }
 
@@ -1907,8 +1942,11 @@ mod tests {
     fn first_frame_hook_is_called_from_the_render_loop() {
         let src = include_str!("runtime.rs");
         let call = concat!(
-            "after_present(&outcome, ",
-            "world.scene.is_some(), &mut first_frame);"
+            "after_present(\n",
+            "                        &outcome,\n",
+            "                        world.scene.as_ref().map(SessionScene::generation),\n",
+            "                        &mut announced_generation,\n",
+            "                        first_frame.as_deref(),"
         );
         assert_eq!(
             src.matches(call).count(),
@@ -1917,31 +1955,51 @@ mod tests {
         );
     }
 
-    // Covers only the helper contract (runs once, never twice).
+    // Covers only the helper contract (once per scene generation, never twice).
     #[test]
     fn first_frame_hook_runs_once_when_called() {
         use std::sync::atomic::{AtomicUsize, Ordering};
         use std::sync::Arc;
         let calls = Arc::new(AtomicUsize::new(0));
         let counter = Arc::clone(&calls);
-        let mut hook: Option<Box<dyn FnOnce() + Send>> = Some(Box::new(move || {
+        let hook = move || {
             counter.fetch_add(1, Ordering::SeqCst);
-        }));
-        notify_first_frame(&mut hook);
+        };
+        let mut announced = None;
+        assert!(after_present(
+            &PresentOutcome::Presented,
+            Some(3),
+            &mut announced,
+            Some(&hook)
+        ));
         assert_eq!(
             calls.load(Ordering::SeqCst),
             1,
             "the first frame hides the panel"
         );
-        notify_first_frame(&mut hook);
+        assert!(!after_present(
+            &PresentOutcome::Presented,
+            Some(3),
+            &mut announced,
+            Some(&hook)
+        ));
         assert_eq!(
             calls.load(Ordering::SeqCst),
             1,
             "later frames do not call it again"
         );
-        let mut none: Option<Box<dyn FnOnce() + Send>> = None;
-        notify_first_frame(&mut none);
-        assert!(none.is_none(), "an absent hook stays absent");
+        assert!(!after_present(
+            &PresentOutcome::Presented,
+            Some(3),
+            &mut announced,
+            None
+        ));
+        assert!(after_present(
+            &PresentOutcome::Presented,
+            Some(4),
+            &mut announced,
+            None
+        ));
     }
 
     #[test]

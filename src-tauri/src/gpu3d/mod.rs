@@ -103,6 +103,9 @@ pub const PAGE_PATH: &str = "map3d/index.html";
 /// Event telling the `main` window that the shown map view changed outside
 /// its own switch (the player closed the 3D window); payload `"2d"`/`"3d"`.
 pub const VIEW_CHANGED_EVENT: &str = "map-view://changed";
+/// The first frame of a session is on screen in the 3D window (payload: none).
+/// `main` hides its loading board then (`frontend-v2/src/main.ts`).
+pub const FIRST_FRAME_EVENT: &str = "map3d://first-frame";
 
 /// Command of `settings.rs` that stores the language.
 const LANGUAGE_COMMAND: &str = "set_language_setting";
@@ -359,20 +362,12 @@ fn thread_failed<R: Runtime>(app: &AppHandle<R>, reason: String) {
     }
 }
 
-/// Tells the 3D window page that its first frame is on screen, so the
-/// loading panel of the page goes (`window.civMap3dFirstFrame`, `public/map3d`).
-fn hide_loading_panel<R: Runtime>(app: &AppHandle<R>, label: &'static str) {
-    let main = app.clone();
-    let posted = app.run_on_main_thread(move || {
-        if let Some(window) = main.get_webview_window(label) {
-            let script = "window.civMap3dFirstFrame && window.civMap3dFirstFrame();";
-            if let Err(e) = window.eval(script) {
-                log::warn!("gpu3d: loading panel of {label}: {e}");
-            }
-        }
-    });
-    if let Err(e) = posted {
-        log::warn!("gpu3d: main thread: {e}");
+/// Tells `main` that the first frame of a session is on screen, so the
+/// loading board of the game window goes (`main/src/main.ts`). Called from the
+/// render thread: emitting an event needs no main thread.
+fn notify_first_frame<R: Runtime>(app: &AppHandle<R>) {
+    if let Err(e) = app.emit_to(UI_WINDOW_LABEL, FIRST_FRAME_EVENT, ()) {
+        log::warn!("gpu3d: first frame signal for {UI_WINDOW_LABEL}: {e}");
     }
 }
 
@@ -402,9 +397,9 @@ fn create_and_spawn<R: Runtime>(
     } else {
         UI_WINDOW_LABEL
     };
-    let first_frame: Option<Box<dyn FnOnce() + Send>> = (label == WINDOW_LABEL).then(|| {
+    let first_frame: Option<Arc<dyn Fn() + Send + Sync>> = (label == WINDOW_LABEL).then(|| {
         let first_app = app.clone();
-        Box::new(move || hide_loading_panel(&first_app, WINDOW_LABEL)) as Box<dyn FnOnce() + Send>
+        Arc::new(move || notify_first_frame(&first_app)) as Arc<dyn Fn() + Send + Sync>
     });
     let battle_app = app.clone();
     let battle_to_main = Box::new(move |open: bool| {
