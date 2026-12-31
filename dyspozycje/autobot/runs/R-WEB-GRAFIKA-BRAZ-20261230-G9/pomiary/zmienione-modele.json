@@ -1,0 +1,18 @@
+{
+ "units": 75,
+ "same": 73,
+ "changed": [
+  "Galera",
+  "Wieża oblężnicza"
+ ],
+ "categoryFallback": [
+  {
+   "cat": "galera",
+   "same": false
+  },
+  {
+   "cat": "obleznicza",
+   "same": true
+  }
+ ]
+}

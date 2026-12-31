@@ -158,9 +158,6 @@ import { buildLucznikAkadBraz, buildLucznikAsyrBraz } from './braz-lucznicy-mez'
 import { buildWlocznikSumerBraz, buildGwardiaSumerBraz } from './braz-sumer-jednostki';
 import { buildGwardiaIshtarBraz, buildWojownikBabilonskiBraz } from './braz-babilon-jednostki';
 import {
-  buildSiegeTower as newBuildSiegeTower,
-} from './jednostki-p57-wlocznie-machiny';
-import {
   buildSuperGreece as newBuildSuperGreece,
   buildSuperRome as newBuildSuperRome,
 } from './jednostki-p6-super';
@@ -194,9 +191,10 @@ import {
   // T8: bespoke Berserker przeniesiony do serii Z3 (patrz linia dispatchu nizej).
   buildBerserker as buildBerserkerZ3,
 } from './jednostki-z3-plemiona';
-import { buildGalera as newBuildGalera } from './galera-model';
 // R-WEB-GRAFIKA-BRAZ-20261230-G7: sześć jednostek cywilizacji epoki brązu w stylu avatara Roblox.
 import { buildBrazG7 } from './braz-g7-jednostki';
+import { buildGaleraBrazG9 as newBuildGalera } from './braz-g9-galera';
+import { buildWiezaOblezniczaBrazG9 as newBuildSiegeTower } from './braz-g9-wieza';
 
 // ---------------------------------------------------------------------------
 // Terrain top-Y — spójne z scene.ts przez terrainVisualForStyle (Roblox/Civ)
@@ -3277,7 +3275,7 @@ function buildCatapult(ownerColor_: number): THREE.Group {
  * Front +Z.
  */
 function buildSiegeTower(ownerColor_: number): THREE.Group {
-  // GRAFIKA-JEDNOSTKI: deleguje do bespoke modelu (jednostki-p57-wlocznie-machiny.ts).
+  // R-WEB-GRAFIKA-BRAZ-20261230-G9: model klockowy (braz-g9-wieza.ts).
   return newBuildSiegeTower(ownerColor_);
 }
 
@@ -4332,10 +4330,8 @@ function buildCategoryModel(category: string, ownerColor_: number): THREE.Group 
 
     // -----------------------------------------------------------------------
     case 'galera': {
-      // GRAFIKA-JEDNOSTKI 2b: deleguje do bespoke modelu (galera-model.ts) —
-      // oko apotropaiczne, trójzębny taran, żagiel z emblematem gracza, 8
-      // wioseł/burta, 2 marynarzy, aplustre. Stary token (hull/mast/oars
-      // ad-hoc powyżej) zastąpiony 1:1 (interfejs HULL_Y/dziób na -Z bez zmian).
+      // R-WEB-GRAFIKA-BRAZ-20261230-G9: model klockowy (braz-g9-galera.ts) —
+      // długa łódź wiosłowa z załogą; dziób na +Z (zwrot zakładany przez widok bitwy).
       return newBuildGalera(ownerColor_);
     }
 
@@ -4795,7 +4791,7 @@ function attachEmbarkBoat(group: THREE.Group): void {
   const woodDark  = mkMat(0x7a5530);
 
   const boat = new THREE.Group();
-  const Y = 0.06 * HEX_R; // kadłub nisko na kafelku wody (jak galera: HULL_Y)
+  const Y = 0.06 * HEX_R; // kadłub nisko na kafelku wody
 
   // Dno.
   const bottom = new THREE.Mesh(mkBox(0.34, 0.05, 0.62), woodDark);
@@ -4808,7 +4804,7 @@ function attachEmbarkBoat(group: THREE.Group): void {
   const sideR = new THREE.Mesh(mkBox(0.06, 0.12, 0.62), woodLight);
   sideR.position.set(0.17 * HEX_R, Y + 0.06 * HEX_R, 0);
   boat.add(sideR);
-  // Dziób (−Z, jak galera) i rufa (+Z) — uniesione klocki.
+  // Dziób (−Z) i rufa (+Z) — uniesione klocki.
   const bow = new THREE.Mesh(mkBox(0.30, 0.14, 0.10), woodLight);
   bow.position.set(0, Y + 0.05 * HEX_R, -0.33 * HEX_R);
   bow.rotation.x = -0.35;
