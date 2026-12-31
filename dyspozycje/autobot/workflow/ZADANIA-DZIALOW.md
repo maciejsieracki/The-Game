@@ -187,7 +187,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 
 **MODEL: pozycje 1–19 OPUS, effort LOW (praca 3D); pozycja 20 (raport obozów) HAIKU, effort HIGH.**
 1. HIDE-DECOR-ULEPSZENIA — (już przydzielone). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r2 -fc rust-port-wip/claude-d3-hidedecor-ulepszenia-r2-fc@6fb9960e9 (zastępuje a00dc6464), na wip 2bd7c4077
-2. ULEPSZENIA-BUDOWA-DTO — [OPUS/low] stan budowy ulepszeń (postęp, typ) w DTO jak web. ▶ W TOKU 2026-12-30 15:05 UTC R-CLAUDE-R3D-D3-ULEPSZENIA-BUDOWA-DTO-20261223 (runda 2, na wspólnej gałęzi D3 po scaleniu z wip)
+2. ULEPSZENIA-BUDOWA-DTO — [OPUS/low] stan budowy ulepszeń (postęp, typ) w DTO jak web. ⛔ BLOK: FC r2 DECISION_REQUIRED (9 wierszy w rust-port/renderer poza allowlistą), czeka na orkiestratora; kod a40bdb56d, bramki zielone
 3. BITWA-DTO — akcje/klatki walki w odpowiedzi silnika dla okna bitwy (dane jak web battle). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r3 -fc rust-port-wip/claude-d3-bitwa-dto-fc@c289b8786, na wip 2bd7c4077
 4. RUCH-SCIEZKA-SPRAWDZENIE — po integracji RUCH-SCIEZKA z sesji głównej: kontrakt movePath w bridge_contract i dekoderze frontu. ✅ ZROBIONE 2026-12-23 FC PASS -fc rust-port-wip/claude-d3-ruch-sciezka-fc@cfef76c38, na wip 552b823b9
 5. BUNT-OBLEZENIE-SILNIK — bunt/oblężenie wywołane przez silnik (nie wstrzyknięte w DTO) w teście render. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (oblężenie z silnika dowiedzione; buntu żywa sesja nie liczy → D6) -fc rust-port-wip/claude-d3-bunt-oblezenie-fc@66fc70f54, na wip 95be9dc09
@@ -204,7 +204,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 16. CLIPPY-MSRV-BRIDGE — incompatible_msrv engine/src/bridge.rs:34 (blokuje clippy src-tauri). ↪ D5-37 (ten sam zakres: MSRV)
 17. BRIDGE-CONTRACT-3D — [OPUS/low] test kontraktu wszystkich komend 3D mostu (nazwy, pola, wersja). ⏸ W KOLEJCE po poz. 28 (bridge_contract.rs)
 18. SEJW-STAN-3D — elementy stanu potrzebne 3D zapisywane/odczytywane w sejwie (round-trip). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d3-sejw-stan-3d-fc@e7f05ee3e, na wip 15a78eaa2
-19. DTO-BENCH — [OPUS/low] benchmark serializacji render_session 168x120 (czas, rozmiar) z progiem regresji. ⏸ W KOLEJCE po poz. 24
+19. DTO-BENCH — [OPUS/low] benchmark serializacji render_session 168x120 (czas, rozmiar) z progiem regresji. ▶ W TOKU 2026-12-31 R-CLAUDE-R3D-D3-DTO-BENCH-20261231
 20. OBOZY-SILNIK — obozy barbarzyńców w stanie sesji: TYLKO raport zakresu (gameplay — start kodu po zgodzie właściciela przez orkiestratora). ↪ D6-8/9 (decyzja orkiestratora 2026-12-23)
 21. LAS-UKRYTE-ULEPSZENIA — [OPUS/low] solid_hidden_hexes do ForestPlacement::from_dto (uwaga FC D3-1). ✅ ZROBIONE bez osobnej pracy: from_dto używa solid_hidden_hexes (D1 HIDE-DECOR-ZRODLO, d244ebec2, na wip)
 22. BRYLA-PO-USUNIECIU — [OPUS/low] web nie przywraca bryły po wycince/usunięciu ulepszenia w trwającej sesji; parytet (z D1-6). ✅ ZROBIONE bez osobnej pracy: trwały zbiór DecorHiddenHexes (D1 HIDE-DECOR-ZRODLO, d244ebec2, na wip); test hidden_hex_stays_bare_when_the_cause_is_gone
