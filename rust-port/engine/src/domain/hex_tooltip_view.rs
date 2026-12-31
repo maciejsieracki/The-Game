@@ -86,7 +86,8 @@ pub struct HexTooltipDto {
     /// `yieldParts`). Built from this module's own `BuildHex`, which carries the river (`river_present`) and the
     /// deposit (`zloze`), so a river hex gets the river row and its total (web `maRzeke`). A deposit changes nothing
     /// here: the web yield functions ignore `zloze` (`oreYieldFromImprovements`, `territoryResourceYieldForImprovement`).
-    /// For a hex without a river this is the same answer as `GetTileYield`.
+    /// For a hex without a river, `total` and `production` are the same as in `GetTileYield` (primary seat). The forest and
+    /// river rows of `parts` are the web tooltip constants and differ from the `GetTileYield` rows.
     pub tile_yield: vm::HexYieldDto,
     /// The city on the hex; `None` = no city.
     pub city: Option<HexTooltipCityDto>,
@@ -94,10 +95,11 @@ pub struct HexTooltipDto {
     /// reported in the round report. Names: `improvementUnlocks` (web `labelsForImprovementUnlock` gives display text
     /// only), `possibleImprovements` (web `listTerrainPossibleImprovements`, no single engine function),
     /// `workedMagazyn` (web `hexWorkedForMagazyn`, the "przy 👤" rows), `lamaDeposit` (web `isLamaDepositVisibleForCiv`
-    /// delegates to `isIncaCiv`; `is_inca_civ` exists, but `deposit_of` does not call it and makes no Inca lama row),
-    /// `irrigation` (web `hexHasRiverAccess`, the engine helper is private), `cityOwnerLabel` (web `ownerDiploLabel`,
-    /// a diplomacy text), `cityStateFlag` (web `startCityState`), `hiddenDepositEra` (the era name of a hidden
-    /// deposit is only in the Polish hint text).
+    /// delegates to `isIncaCiv`; `is_inca_civ` exists, but `deposit_of` does not call it. No line is missing today: the
+    /// web `NAKLADKA_LABEL` (`game/resource-access.ts`) has no `ZlozeLamy`, so the web makes no lama row from the
+    /// overlay either, and `build_terrain` does not produce that overlay), `irrigation` (web `hexHasRiverAccess`, the
+    /// engine helper is private), `cityOwnerLabel` (web `ownerDiploLabel`, a diplomacy text), `cityStateFlag` (web
+    /// `startCityState`), `hiddenDepositEra` (the era name of a hidden deposit is only in the Polish hint text).
     pub gaps: Vec<String>,
 }
 
@@ -286,7 +288,7 @@ const FOREST_ROW_DELTA: vm::HexYieldDeltaDto = vm::HexYieldDeltaDto {
 /// `tile_yield_view` (web `fullTileYield` / `yieldParts`: terrain, forest, river, improvements), but the forest and
 /// river rows carry the web tooltip constants (`FOREST_ROW_DELTA`, `RIVER_ROW_DELTA`), not the data-file modifiers that
 /// `tile_yield_view` reads. The `BuildHex` carries `river_present` and `zloze`, which `tile_yield_view` does not set.
-/// The web yield functions take `zloze` and ignore it, so only the river changes the numbers.
+/// The web yield functions take `zloze` and ignore it, so of these two only the river changes the numbers.
 fn full_tile_yield(
     q: i32,
     r: i32,

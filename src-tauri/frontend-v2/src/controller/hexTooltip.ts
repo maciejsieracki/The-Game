@@ -107,8 +107,8 @@ export function decodeHexTooltipResponse(response: unknown): HexTooltipBridgeDto
   if (!Array.isArray(keysBuilt) || !keysBuilt.every((k): k is string => typeof k === 'string' && k.length > 0)) {
     throw new HexTooltipDecodeError('hexTooltip: builtImprovementKeys must be an array of keys (strings).');
   }
-  // Yields: the same value as in `GetTileYield`. Only the shape (an object with a total field) is checked here;
-  // this module does not validate the yields in full.
+  // Yields: the same shape (HexYieldDto) as in `GetTileYield`, not always the same values (the forest and river rows
+  // are web tooltip constants). Only an object with a total field is checked here, not the yields in full.
   const tileYield = raw.tileYield;
   if (!isRecord(tileYield) || !isRecord(tileYield.total)) {
     throw new HexTooltipDecodeError('hexTooltip: tileYield must have a total field.');
