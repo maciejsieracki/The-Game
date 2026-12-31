@@ -204,7 +204,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 16. CLIPPY-MSRV-BRIDGE — incompatible_msrv engine/src/bridge.rs:34 (blokuje clippy src-tauri). ↪ D5-37 (ten sam zakres: MSRV)
 17. BRIDGE-CONTRACT-3D — [OPUS/low] test kontraktu wszystkich komend 3D mostu (nazwy, pola, wersja). ⏸ W KOLEJCE po poz. 28 (bridge_contract.rs)
 18. SEJW-STAN-3D — elementy stanu potrzebne 3D zapisywane/odczytywane w sejwie (round-trip). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d3-sejw-stan-3d-fc@e7f05ee3e, na wip 15a78eaa2
-19. DTO-BENCH — [OPUS/low] benchmark serializacji render_session 168x120 (czas, rozmiar) z progiem regresji. ▶ W TOKU 2026-12-31 R-CLAUDE-R3D-D3-DTO-BENCH-20261231
+19. DTO-BENCH — [OPUS/low] benchmark serializacji render_session 168x120 (czas, rozmiar) z progiem regresji. ✅ ZROBIONE 2026-12-31 02:49 UTC R-CLAUDE-R3D-D3-DTO-BENCH-20261231 (-fc 120e9dd67f, do scalenia w rundzie 5 wspólnej)
 20. OBOZY-SILNIK — obozy barbarzyńców w stanie sesji: TYLKO raport zakresu (gameplay — start kodu po zgodzie właściciela przez orkiestratora). ↪ D6-8/9 (decyzja orkiestratora 2026-12-23)
 21. LAS-UKRYTE-ULEPSZENIA — [OPUS/low] solid_hidden_hexes do ForestPlacement::from_dto (uwaga FC D3-1). ✅ ZROBIONE bez osobnej pracy: from_dto używa solid_hidden_hexes (D1 HIDE-DECOR-ZRODLO, d244ebec2, na wip)
 22. BRYLA-PO-USUNIECIU — [OPUS/low] web nie przywraca bryły po wycince/usunięciu ulepszenia w trwającej sesji; parytet (z D1-6). ✅ ZROBIONE bez osobnej pracy: trwały zbiór DecorHiddenHexes (D1 HIDE-DECOR-ZRODLO, d244ebec2, na wip); test hidden_hex_stays_bare_when_the_cause_is_gone
