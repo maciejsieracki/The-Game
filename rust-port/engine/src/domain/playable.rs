@@ -1365,6 +1365,10 @@ pub struct PlayableStartPlan {
     /// load as `0` (legacy core), so founding the first city regenerates the map they were started on.
     #[serde(default)]
     pub map_generator: u8,
+    /// Deviation from the web (owner decision 2026-12-23): requested civilisations that have no capital
+    /// on the map, counted when the first city is founded; absent in the JSON while 0 (also before that).
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub unplaced_civilizations: u32,
 }
 
 fn position_of_hex(hex: super::hex::HexCoord) -> PositionDto {
@@ -1396,6 +1400,7 @@ impl PlayableStartPlan {
                 pending_same_type_rival_hexes: Vec::new(),
                 pending_same_type_rival_owner_ids: Vec::new(),
                 map_generator: super::playable_map_gen::SESSION_MAP_GENERATOR_CURRENT,
+                unplaced_civilizations: 0,
             };
         };
         let ai_owners = plan
@@ -1452,6 +1457,7 @@ impl PlayableStartPlan {
                 .collect(),
             pending_same_type_rival_owner_ids: plan.pending_same_type_rival_owner_ids.clone(),
             map_generator: super::playable_map_gen::SESSION_MAP_GENERATOR_CURRENT,
+            unplaced_civilizations: 0,
         }
     }
 }

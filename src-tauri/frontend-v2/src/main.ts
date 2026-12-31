@@ -17,6 +17,8 @@ import type { RenderSessionSnapshot } from './rendering/renderPayload.ts';
 import { renderVisibleMapSvg } from './rendering/visibleMapSvg.ts';
 import { attachHexSelection } from './controller/hexSelection.ts';
 import { createFoundFirstCityAction, foundFirstCityAvailability } from './controller/foundFirstCity.ts';
+import { showHintMessage } from './controller/hintToast.ts';
+import { createUnplacedCivsNotice } from './controller/unplacedCivsNotice.ts';
 import { renderFoundFirstCityPanel, setFoundCityTarget } from './ui/foundFirstCityPanel.ts';
 import { presentHexInfo } from './controller/hexInfoPresenter.ts';
 import { tileIcon } from './ui/hexTileYieldIcons.ts';
@@ -27,7 +29,6 @@ import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts
 import type { LoadOutcome } from './controller/saveLoad.ts';
 import { createSaveKeys } from './controller/saveKeys.ts';
 import { createTauriSaveSlotsService } from './controller/saveSlots.ts';
-import { showHintMessage } from './controller/hintToast.ts';
 import { hideSaveLoadDialog } from './ui/saveLoadDialog';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
@@ -312,6 +313,10 @@ async function boot(): Promise<void> {
     renderSession: (sessionGeneration) => tauriTransport.invoke<unknown>('render_session', { sessionGeneration, format: 2 }),
     store: createSaveStore(saveStorage),
   });
+  // Civilisations that did not fit on the map: said once, after the first city (main button or 3D window).
+  const unplacedCivsNotice = createUnplacedCivsNotice((count) => {
+    showHintMessage(t('session-unplaced-civs', { count: String(count) }), 8000);
+  });
   // Kolory rywali: `kolorHex` cywilizacji z katalogu Rust (walidowane przez `safeKolorHex`).
   const civColors = civColorsFromCatalog(initialCatalog.civs);
 
@@ -502,6 +507,7 @@ async function boot(): Promise<void> {
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
     shownFrame = rendered;
+    unplacedCivsNotice(state, sessionGeneration);
     focusPanels.unmount();
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')
@@ -677,6 +683,7 @@ async function boot(): Promise<void> {
       rendered = nextRendered;
       shownFrame = rendered;
       panelsDue = true;
+      unplacedCivsNotice(state, activeGeneration);
       const availability = foundFirstCityAvailability(state);
       if (availability.available !== foundAvailability.available) {
         foundAvailability = availability;

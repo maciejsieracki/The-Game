@@ -38,6 +38,8 @@ mod p6_8j_order;
 mod p6_adv_q3_pipeline;
 #[path = "../p6_combat_melee.rs"]
 mod p6_combat_melee;
+#[path = "../p6_d4_player_first_start.rs"]
+mod p6_d4_player_first_start;
 #[path = "../p6_dyplo_multiwar2_peace_ai.rs"]
 mod p6_dyplo_multiwar2_peace_ai;
 #[path = "../p6_dyplo_multiwar_peace.rs"]
