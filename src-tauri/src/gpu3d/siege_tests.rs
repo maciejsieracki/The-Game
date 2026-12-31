@@ -592,8 +592,8 @@ fn storm_to_the_map(name: &str, game: PlayableGame) -> Vec<BattleActionDto> {
     w.check_scene();
     if let (Some(screen), Some(start)) = (screen.as_mut(), &start) {
         let middle = screen.picture(&mut w, &format!("{name}-middle"));
-        let pixels = |i: &RgbaImage| i.data.chunks_exact(4).map(<[u8]>::to_vec).collect();
-        let (a, b): (Vec<_>, Vec<_>) = (pixels(start), pixels(&middle));
+        let pixels = |i: &RgbaImage| i.data.as_chunks::<4>().0.to_vec();
+        let (a, b) = (pixels(start), pixels(&middle));
         let changed = a.iter().zip(&b).filter(|(a, b)| a != b).count();
         eprintln!("{name}: {changed} px of {} changed", a.len());
         assert!(changed > 400, "the battle picture stands still");

@@ -530,8 +530,10 @@ const MAX_PX_OVER_64: usize = 12;
 
 fn local_diff(a: &[u8], b: &[u8], w: usize, h: usize) -> LocalDiff {
     let d: Vec<u32> = a
-        .chunks_exact(4)
-        .zip(b.chunks_exact(4))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(b.as_chunks::<4>().0.iter())
         .map(|(p, q)| {
             p.iter()
                 .zip(q)

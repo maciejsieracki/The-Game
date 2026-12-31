@@ -220,7 +220,7 @@ fn world_vertices(m: &CityModel, ids: &[usize]) -> Vec<Vec3> {
     for &id in ids {
         let Some(d) = drawable(m, id) else { continue };
         let e = world[id].e;
-        for v in d.geo.build().positions.chunks_exact(3) {
+        for v in d.geo.build().positions.as_chunks::<3>().0 {
             let (x, y, z) = (f64::from(v[0]), f64::from(v[1]), f64::from(v[2]));
             out.push(Vec3::new(
                 e[0] * x + e[4] * y + e[8] * z + e[12],

@@ -39,6 +39,7 @@
 import { pinnedBytes } from '../i18n-overlay.mjs';
 import { detectChromium } from './chromium-path.mjs';
 import { pixGate } from './pix-gate.mjs';
+import { writePngEvidence } from './png-evidence.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -888,11 +889,11 @@ try {
     const eq = !!res.port.png[key] && Buffer.compare(res.web.png[key], res.port.png[key]) === 0;
     if (!eq && !PIX_GATE.reportOnly) diffs++;
     pix.push({ key, eq, bytes: res.web.png[key].length, sha: createHash('sha256').update(res.web.png[key]).digest('hex') });
-    if (PNG_DIR) {
-      mkdirSync(PNG_DIR, { recursive: true });
-      writeFileSync(join(PNG_DIR, `ui3c-web-${key.replace(/[^\w.@-]+/g, '_')}.png`), res.web.png[key]);
-      if (!eq && res.port.png[key]) writeFileSync(join(PNG_DIR, `ui3c-port-${key.replace(/[^\w.@-]+/g, '_')}.png`), res.port.png[key]);
-    }
+  }
+  // PNG evidence: differing pairs only (png-evidence.mjs); a run without differences writes no directory.
+  if (PNG_DIR) {
+    const ev = writePngEvidence(PNG_DIR, Object.keys(res.web.png).map((key) => ({ name: `ui3c-${key}`, web: res.web.png[key], port: res.port.png[key] })));
+    console.log(`PNG-EVIDENCE written=${ev.written.length} skipped_over_bound=${ev.skipped} bytes=${ev.bytes}`);
   }
   diffs += errs.length;
   for (const r of results) console.log(`${r.key.padEnd(12)} przypadki=${String(r.n).padStart(5)} różne_wyniki=${String(r.distinct).padStart(5)} różnice=${r.d}${r.coverOk ? '' : ' COVER-FAIL'}${r.first ? ' PIERWSZA ' + r.first : ''}`);

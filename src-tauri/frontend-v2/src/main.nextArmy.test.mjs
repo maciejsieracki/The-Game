@@ -121,6 +121,8 @@ W.__TAURI__ = {
       if (command === 'get_map_view') return { available: true, stored: rust.view, view: rust.view };
       if (command === 'gpu3d_input') {
         const { kind, q, r, ...rest } = args.input;
+        // The loading board's report for the window order (main.map3dBoard.test.mjs) is no order to an army.
+        if (kind === 'boardUp') return null;
         if (kind === 'mapUi') rust.mapUi = rest;
         if (kind === 'keyDown' && rest.key === 'Escape') rust.own.selectedUnitId = null;
         rust.did.push(kind === 'focusHex' ? { focus: [q, r], ...rest } : kind);

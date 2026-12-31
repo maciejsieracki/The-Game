@@ -109,7 +109,7 @@ impl RasterImage {
             return Err(RasterError::InvalidSize);
         }
         let mut premul = Vec::with_capacity(data.len());
-        for p in data.chunks_exact(4) {
+        for p in data.as_chunks::<4>().0 {
             let c = tiny_skia::ColorU8::from_rgba(p[0], p[1], p[2], p[3]).premultiply();
             premul.extend_from_slice(&[c.red(), c.green(), c.blue(), c.alpha()]);
         }

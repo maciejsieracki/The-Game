@@ -109,13 +109,17 @@ test('DOM events reach invoke(gpu3d_input) with the fixture payloads and are cou
   for (const [type, e] of KEY_SESSION) win.fire(type, e);
   await tick();
   assert.ok(calls.every((c) => c.cmd === 'gpu3d_input'));
-  // Each arrow goes out a second time for the `main` window; testdata/map-keys.json has the payload of the copy.
+  // Each arrow goes out a second time for the `main` window; testdata/map-keys.json has the payload of the copy. So does
+  // Ctrl+S, the quick save (testdata/save-keys.json).
   const sent = plain(calls.map((c) => c.args.input));
   const isCopy = (i) => i.key.startsWith('Arrow') && 'code' in i;
-  assert.deepEqual(sent.filter((i) => !('key' in i && isCopy(i))), FIXTURE);
+  const isSaveCopy = (i) => 'ctrlKey' in i;
+  assert.deepEqual(sent.filter((i) => !('key' in i && (isCopy(i) || isSaveCopy(i)))), FIXTURE);
   const arrows = FIXTURE.filter((i) => i.kind === 'keyDown' && i.key.startsWith('Arrow')).map((i) => i.key);
   assert.deepEqual(sent.filter((i) => 'key' in i && isCopy(i)).map((i) => i.key), arrows);
-  const total = FIXTURE.length + arrows.length;
+  assert.deepEqual(sent.filter((i) => isSaveCopy(i)),
+    [{ kind: 'keyDown', key: 's', code: '', repeat: false, ctrlKey: true, metaKey: false }]);
+  const total = FIXTURE.length + arrows.length + 1;
   assert.deepEqual(plain(win.civMap3dInput.stats()), { sent: total, ok: total, err: 0, lastError: null });
 });
 
@@ -205,6 +209,33 @@ test('held key: every repeat is sent, as the web camera listener takes them', ()
   win.fire('keydown', { key: 'd', repeat: true });
   win.fire('keydown', { key: 'd', repeat: true });
   assert.deepEqual(plain(calls.map((c) => c.args.input)), Array(3).fill({ kind: 'keyDown', key: 'd' }));
+});
+
+// Web dblclick (main.ts:32721) moves no camera. input.js does not listen for
+// 'dblclick': a double click reaches the window as two press/release pairs
+// (browser order: pointerdown, mousedown, pointerup, mouseup), and the dblclick
+// event itself sends nothing. Coordinates at dpr 1.5.
+test('a double click sends two press/release pairs and no dblclick input', async () => {
+  const { win, doc, calls } = load();
+  const at = { button: 0, clientX: 100, clientY: 40 };
+  for (let i = 0; i < 2; i += 1) {
+    doc.fire('pointerdown', { ...at, buttons: 1 });
+    doc.fire('mousedown', { ...at, buttons: 1 });
+    doc.fire('pointerup', { ...at, buttons: 0 });
+    doc.fire('mouseup', { ...at, buttons: 0 });
+  }
+  doc.fire('dblclick', { ...at, buttons: 0, detail: 2 });
+  await tick();
+  assert.deepEqual(
+    plain(calls.map((c) => c.args.input)),
+    [
+      { kind: 'mouseDown', button: 0, x: 150, y: 60 },
+      { kind: 'mouseRelease', button: 0, x: 150, y: 60 },
+      { kind: 'mouseDown', button: 0, x: 150, y: 60 },
+      { kind: 'mouseRelease', button: 0, x: 150, y: 60 },
+    ]
+  );
+  assert.equal(plain(win.civMap3dInput.stats()).sent, 4);
 });
 
 test('rejected invokes are counted as err with the message', async () => {

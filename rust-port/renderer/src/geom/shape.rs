@@ -176,7 +176,11 @@ pub fn triangulate_shape(contour: &mut Vec<P2>, holes: &mut [Vec<P2>]) -> Vec<[u
         }
     }
     let tris = earcut::triangulate(&vertices, &hole_indices);
-    tris.chunks_exact(3).map(|t| [t[0], t[1], t[2]]).collect()
+    tris.as_chunks::<3>()
+        .0
+        .iter()
+        .map(|t| [t[0], t[1], t[2]])
+        .collect()
 }
 
 /// `new THREE.ShapeGeometry(shape)` for a single shape: flat in z = 0,

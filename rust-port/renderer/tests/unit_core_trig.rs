@@ -17,7 +17,7 @@ fn js_trig_matches_v8_bit_for_bit_and_libm_does_not() {
     let n = fx.at("n").u() as usize;
     assert_eq!(bits.len(), n * 3);
     let (mut port_bad, mut libm_bad) = (Vec::new(), 0usize);
-    for s in bits.chunks_exact(3) {
+    for s in bits.as_chunks::<3>().0 {
         let x = f64::from_bits(s[0]);
         if js_sin(x).to_bits() != s[1] || js_cos(x).to_bits() != s[2] {
             port_bad.push(x);

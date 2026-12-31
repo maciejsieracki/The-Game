@@ -215,7 +215,9 @@ fn emoji_measure_text_is_canvas_measure_text() {
 /// (R, G, B, A) of every pixel with alpha > 0 (straight).
 fn painted(c: &Canvas2dLite) -> Vec<[u8; 4]> {
     c.to_rgba8_straight()
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .filter(|p| p[3] > 0)
         .map(|p| [p[0], p[1], p[2], p[3]])
         .collect()
