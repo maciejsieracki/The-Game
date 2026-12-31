@@ -39,6 +39,7 @@ W.HTMLCanvasElement.prototype.getContext = function getContext() {
       return true;
     },
     get: (_, name) => {
+      if (name === 'then') return undefined; // not a thenable: `await` on the context must not hang
       if (name === 'arc') return (x, y, r) => { canvas.arc = { x, y, r }; };
       if (name === 'fill') {
         return () => {
