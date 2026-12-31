@@ -1,12 +1,20 @@
-# Inwentarz gałęzi rust-port-wip/*-wip i *-fc (R-CLAUDE-D5-GALEZIE-WIP-INWENTARZ-20261231, runda 2)
+# Inwentarz gałęzi rust-port-wip/*-wip i *-fc (R-CLAUDE-D5-GALEZIE-WIP-INWENTARZ-20261231, runda 2, obrona r2)
 
 Cel tabeli: stan każdej gałęzi względem gałęzi docelowej `rust-port-wip/civ3-claude-20261220`,
-przypięty do SHA `424b8e198137824b4a8f4d6900fad7c665ce5045` (skrót `424b8e1981`) na chwilę pomiaru.
-Historia: pełny (nie płytki) klon bare `--no-filter` w scratchpadzie; klon usunięty po pomiarze z tabelą.
+przypięty do **SHA `6ee5349a6519aebfa44c16421b6eb7e31eaa9bef`** — tip tej gałęzi na origin w chwili pomiaru
+**2026-12-31T14:04:04Z** (`git ls-remote`). Poprzedni pin `424b8e198137824b4a8f4d6900fad7c665ce5045` jest przodkiem
+tego tipa (`git merge-base --is-ancestor` = tak), ale jest o 10 commitów starszy (`git log --oneline 424b8e1981..6ee5349a65` = 10),
+dlatego tabela została przepisana na bieżący tip.
+
+Stan remote w chwili pomiaru (ten sam przebieg, `ls-remote`): 1311 refów `refs/heads/rust-port-wip/*`,
+z czego **737 gałęzi z sufiksem `-wip` lub `-fc`** (tyle wierszy ma tabela).
+
+Historia: pełny (nie płytki, bez `--filter`, bez `--depth`) klon bare `https://github.com/maciejsieracki/The-Game`
+w scratchpadzie; klon usunięty po pomiarze.
 
 Kolumny:
-- BRANCH: nazwa zdalna bez prefiksu `origin/` (gałęzie `rust-port-wip/*` o nazwie kończącej się `-wip` lub `-fc`).
-- SHA: skrócony SHA tipa gałęzi.
+- BRANCH: nazwa zdalna bez prefiksu `origin/` i `rust-port-wip/`.
+- SHA: skrócony SHA tipa gałęzi (10 znaków) w chwili pomiaru.
 - STATUS: `ANCESTOR` = tip jest przodkiem celu (`git merge-base --is-ancestor`); `NOT_IN_TARGET` = nie jest przodkiem.
 - HISTORIA: `HAS_MB` = istnieje wspólny przodek z celem (`git merge-base`).
 - AHEAD_NOMERGE: liczba commitów nie-merge w `cel..gałąź` (`git rev-list --no-merges --count`).
@@ -15,32 +23,18 @@ Kolumny:
   `NO` = co najmniej jeden commit bez odpowiednika patch-id (NIE dowodzi, że treść jest poza celem: squash, późniejsze poprawki
   i rozbieżne konflikty też dają `NO`; wynik to „nie udowodniono”, a nie „brak treści”).
 
-Komenda generująca (na klonie pełnym, cel pinowany):
+Komenda generująca (wykonalna, skrypt w runie):
 ```
-git clone --bare https://github.com/maciejsieracki/The-Game d5-full.git
-cd d5-full.git
-T=424b8e198137824b4a8f4d6900fad7c665ce5045
-git for-each-ref --format='%(refname:short)' refs/heads/rust-port-wip/ | grep -E '(-wip|-fc)$' > branches.txt
-while read b; do tip=$(git rev-parse "refs/heads/$b")
-  git merge-base --is-ancestor "$tip" "$T" && st=ANCESTOR || st=NOT_IN_TARGET
-  git merge-base "$T" "$tip" >/dev/null 2>&1 && hist=HAS_MB || hist=NO_MB
-  ahead=$(git rev-list --no-merges --count "$T..$tip")
-  cp=$(git cherry "$T" "$tip" | grep -c '^+')
-  # ANCESTOR: cp=0 (CONTENT_IN_TARGET=YES_ANCESTOR); inaczej YES_PATCHID gdy cp=0, NO gdy cp>0
-done < branches.txt
+git clone --bare https://github.com/maciejsieracki/The-Game <ŚCIEŻKA>/d5-full.git
+bash dyspozycje/autobot/runs/R-CLAUDE-D5-GALEZIE-WIP-INWENTARZ-20261231/d5-measure.sh \
+  <ŚCIEŻKA>/d5-full.git 6ee5349a6519aebfa44c16421b6eb7e31eaa9bef <ŚCIEŻKA>/d5-r2-table.tsv
 ```
-(Skrypt pomiarowy: scratchpad `d5-measure.sh`, wynik surowy `d5-r2-table.tsv`.)
-
-Podsumowanie (cel 424b8e1981, 733 gałęzi):
-- razem gałęzi -wip/-fc: 733
-- ANCESTOR (już w celu): 621
-- NOT_IN_TARGET: 112 (wszystkie 733 gałęzie mają HAS_MB, NO_MB: 0)
-- NOT_IN_TARGET z CONTENT_IN_TARGET=YES_PATCHID (wszystkie commity mają odpowiednik patch-id): 7
-- NOT_IN_TARGET z CONTENT_IN_TARGET=NO (nie udowodniono): 105
+Skrypt `d5-measure.sh` (w runie) wypisuje na stdout datę pomiaru, SHA celu, liczbę refów z `ls-remote`
+i podsumowanie; surowy TSV to tabela poniżej bez prefiksów. Wynik pomiaru 2026-12-31T14:04:04Z:
+razem 737; ANCESTOR 622; NOT_IN_TARGET 115 (z tego YES_PATCHID 7, NO 108); YES_ANCESTOR 622.
 
 Uwaga o zmianie stanu względem rundy 1: r1 mierzyła cel 513720dfc7 i 726 gałęzi; 541 gałęzi NO_MB
 w r1 wynikało z płytkiej historii klona. Na pełnej historii wszystkie gałęzie mają wspólnego przodka z celem.
-Cel przesunął się od r1 (513720dfc7 -> 424b8e1981), a lista gałęzi wzrosła do 733.
 
 | BRANCH | SHA | STATUS | HISTORIA | AHEAD_NOMERGE | CHERRY_PLUS | CONTENT_IN_TARGET |
 |---|---|---|---|---|---|---|
@@ -365,6 +359,7 @@ Cel przesunął się od r1 (513720dfc7 -> 424b8e1981), a lista gałęzi wzrosła
 | claude-d3-mgla-rozmiar-fc | 97ecb861ae | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-d3-odswiezanie-super-huge-fc | d8478166f0 | NOT_IN_TARGET | HAS_MB | 61 | 61 | NO |
 | claude-d3-panel-miasta-dto-fc | a8f7417d82 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d3-podpowiedz-heksa-fc | c1fe6a1f0d | NOT_IN_TARGET | HAS_MB | 14 | 14 | NO |
 | claude-d3-podswietlenie-budowy-fc | 06131e3a1f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-d3-prebattle-dto-fc | c2b9391567 | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
 | claude-d3-ramka-luki-miasta-panstwa-fc | 06e2ceaef0 | NOT_IN_TARGET | HAS_MB | 51 | 51 | NO |
@@ -414,10 +409,12 @@ Cel przesunął się od r1 (513720dfc7 -> 424b8e1981), a lista gałęzi wzrosła
 | claude-d5-ci-czasy-fc | a452e7d23f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-d5-ci-gpu3d-e2e-fc | 8fd08151b5 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-d5-ci-odczyt-stan-fc | 0d065b5548 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-ci-p2-fc | 3a4ea93ce6 | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
 | claude-d5-ci-paths-fc | afdc3be2d6 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-d5-ci-testy-wolne-fc | b359c6c73f | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-d5-ci-windows-odczyt-fc | 32bfa45006 | NOT_IN_TARGET | HAS_MB | 10 | 10 | NO |
 | claude-d5-city-attack-locales-fc | 751a7565cc | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
+| claude-d5-clean-ci-fc | 8ffd5d6f10 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-d5-client-dubel-fc | fc8914b373 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-d5-cudzyslowy-fc | 372845a3b1 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-d5-czysc-fc | a9449226f2 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
@@ -516,6 +513,7 @@ Cel przesunął się od r1 (513720dfc7 -> 424b8e1981), a lista gałęzi wzrosła
 | claude-d5-testy-tools-fc | 6df53e701c | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-d5-vite-analiza-fc | 7ec01a839b | NOT_IN_TARGET | HAS_MB | 13 | 13 | NO |
 | claude-d5-vite6-fc | ca97ea0c65 | NOT_IN_TARGET | HAS_MB | 4 | 4 | NO |
+| claude-d5-vite8-fc | f109cdf29c | NOT_IN_TARGET | HAS_MB | 7 | 7 | NO |
 | claude-d5-wc-checkout-fc | c30a582053 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-d5-wc-lokalnie-fc | bff1553172 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-d5-wc-trend-fc | 8732ae63d9 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
@@ -588,7 +586,7 @@ Cel przesunął się od r1 (513720dfc7 -> 424b8e1981), a lista gałęzi wzrosła
 | claude-p3-dane-wip | e6447ebcae | NOT_IN_TARGET | HAS_MB | 5 | 5 | NO |
 | claude-p4-3d-domyslnie-fc | 050919b90a | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
 | claude-p4-3d-domyslnie-wip | 253e3d1e98 | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
-| claude-p4-tooltip-wip | 5f67b59e5a | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
+| claude-p4-tooltip-wip | 45fb0ad155 | NOT_IN_TARGET | HAS_MB | 12 | 12 | NO |
 | claude-p6-tura-ekonomia-wip | 6a02f8aa4f | NOT_IN_TARGET | HAS_MB | 2 | 2 | NO |
 | claude-p6-wire-war-diplo-r3-wip | 469ca55471 | NOT_IN_TARGET | HAS_MB | 1 | 1 | NO |
 | claude-pm-name-a-fc | 13e2647ffd | ANCESTOR | HAS_MB | 0 | 0 | YES_ANCESTOR |
