@@ -95,14 +95,15 @@ jobs:
       CARGO_BUILD_JOBS: 2
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
         with:
+          toolchain: 1.100.1
           components: rustfmt, clippy
 
       - name: Format check
@@ -180,12 +181,14 @@ jobs:
       CARGO_BUILD_JOBS: 2
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
 
       - name: Install Rust 1.88.0 (common port MSRV, rust-version of civ-renderer)
-        uses: dtolnay/rust-toolchain@1.88.0
+        uses: dtolnay/rust-toolchain@b0370f15e7a32973a9170f1a645263f87c5f1d19 # 1.88.0
+        with:
+          toolchain: 1.88.0
 
       # Compile of every renderer test target on 1.88 with the committed lock, not
       # run: the 1.88 build is the only MSRV check of civ-renderer (msrv.yml does
@@ -228,7 +231,7 @@ jobs:
       # same way rust-engine does it. Measured 2026-12-25 (gh api, read only, 6 runs each):
       # full-history checkout 76-130 s, shallow checkout 14-44 s; the pin fetch is not measured yet.
       - name: Checkout (shallow; the web pin object is fetched below)
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Fetch web pin object (build-web.sh archives it)
         shell: bash
@@ -236,9 +239,11 @@ jobs:
         run: bash .github/scripts/web-pins.sh fetch web-compare
 
       - name: Install Rust 1.100.1
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
@@ -512,7 +517,7 @@ jobs:
 
       - name: Upload screenshots, diff and metrics
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: web-compare-${{ github.run_id }}
           path: |
@@ -558,7 +563,7 @@ jobs:
       - name: Upload baseline artifact (green push on wip only)
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && steps.baseline-out.outputs.scenes > 0
         continue-on-error: true
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: web-compare-baseline-${{ github.run_id }}
           path: ${{ runner.temp }}/web-compare-baseline-out
@@ -574,12 +579,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
