@@ -765,6 +765,37 @@ function panelTexts() {
   return texts;
 }
 
+/**
+ * Texts that the EN panel may share with the PL panel: names the engine sends (city name `Rzym`, units `Wojownik` and
+ * `Zwiadowca`, building `stolarnia`), where the name is the only text (or in the title of a unit, `· 22/22 HP`); the
+ * numbers and signs of the panel; `Prod.`, the EN abbreviation of "Production" (`locales/en/ui-city.ftl`, k01a-fundament-prod).
+ * Any other text that the EN panel shares with the PL panel is a Polish frontend text that was not moved to a key.
+ */
+const ENGINE_NAME = /^(title: )?(Rzym|Wojownik|Zwiadowca|stolarnia)( · \d+\/\d+ HP)?$/;
+const EN_SHARED_OK = (text) => ENGINE_NAME.test(text) || /^[\d\s‹›×+\-·.:]*$/.test(text) || text === 'Prod.';
+
+test('the EN panel repeats no Polish text of the frontend, in every tab (engine names and signs excepted)', async () => {
+  await startGame(CITY_WITH_UNITS.game);
+  emit('map3d://city-panel', { kind: 'open', sessionGeneration: rust.generation, cityId: 1 });
+  await until('panel', frame);
+  const paintTab = (i) => {
+    tabs()[i].click();
+    if (!$('.civ-v-garrison-detail-close')) $('.civ-v-garrison-label').click();
+    assert.ok($('.civ-v-garrison-detail-close'), `tab ${i}`);
+  };
+  const shared = [];
+  for (let i = 0; i < 9; i += 1) {
+    paintTab(i);
+    const polish = new Set(panelTexts());
+    await choose('en');
+    paintTab(i);
+    shared.push(...panelTexts().filter((text) => polish.has(text) && !EN_SHARED_OK(text)).map((text) => `tab ${i}: ${text}`));
+    await choose('pl');
+  }
+  assert.deepEqual(shared, []);
+  assert.deepEqual(errors, []);
+});
+
 test('a new language changes every text of the open panel at once, in every tab, and back', async () => {
   await startGame(CITY_WITH_UNITS.game);
   emit('map3d://city-panel', { kind: 'open', sessionGeneration: rust.generation, cityId: 1 });
