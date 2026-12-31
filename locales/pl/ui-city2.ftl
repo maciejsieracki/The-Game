@@ -226,7 +226,7 @@ k06b-garnizon-zamknij-szczegoly-garnizonu = Zamknij szczegóły garnizonu
 k06b-garnizon-jednostki-w-miescie-wzmacniaja = Jednostki w mieście — wzmacniają prawo (porządek) i bronią przed atakiem.
 k06b-garnizon-stan = Stan
 k06b-garnizon-jednostki = Jednostki
-k06b-garnizon-brak-hooka-silnika = (brak danych)
+k06b-garnizon-brak-hooka-silnika = (brak hooka silnika)
 k06b-garnizon-brak-garnizonu = Brak garnizonu
 k06b-garnizon-lista-jednostek = Lista jednostek
 k06b-garnizon-odfortyfikuj-wszystkie = Odfortyfikuj wszystkie
@@ -242,7 +242,7 @@ k06b-garnizon-wplyw-na-prawo = Wpływ na Prawo
 k06b-garnizon-1-jednostka = 1 jednostka
 k06b-garnizon-20-pkt-prawa-szac = +20 pkt Prawa (szac.)
 k06b-garnizon-5-jednostek = 5+ jednostek
-k06b-garnizon-prawpct-do-100-cap = Prawo % do 100% (limit)
+k06b-garnizon-prawpct-do-100-cap = PrawPct do 100% (cap)
 k06b-garnizon-duze-miasto-bez-wojska = Duże miasto bez wojska
 k06b-garnizon-kara-prawa-6-mieszk = Kara Prawa (≥6 mieszk.)
 k06b-garnizon-mechanika = Mechanika
@@ -261,20 +261,10 @@ k06b-garnizon-centrum-miasta = Centrum miasta
 k06b-garnizon-plony-z-terenu-bez = Plony z terenu bez 👤 (jak Civ V)
 k06b-garnizon-kultura-i-terytorium = Kultura i terytorium
 k06b-garnizon-granica-kultury = Granica kultury
-k06b-garnizon-borderr-pierscien-e-poza = +{ $borderR } { $borderRNum ->
-    [one] pierścień
-    [few] pierścienie
-    [many] pierścieni
-   *[other] pierścienia
-  } poza zasięgiem
+k06b-garnizon-borderr-pierscien-e-poza = +{ $borderR } pierścień(e) poza zasięgiem
 k06b-garnizon-brak-dodatkowego-pierscienia = Brak dodatkowego pierścienia
 k06b-garnizon-pelny-zasieg = Pełny zasięg
-k06b-garnizon-total-pol-roboczy-kultura = ~{ $total } { $totalNum ->
-    [one] pole
-    [few] pola
-    [many] pól
-   *[other] pola
-  } (roboczy + kultura)
+k06b-garnizon-total-pol-roboczy-kultura = ~{ $total } pól (roboczy + kultura)
 k06b-garnizon-mapa-swiata = Mapa świata
 k06b-garnizon-granice-i-pelny-zasieg = Granice i pełny zasięg widoczne na mapie
 k06b-garnizon-profile-i-tryb = Profile i tryb
@@ -288,7 +278,7 @@ k06b-garnizon-reczny-na-mapie = Ręczny 👤 na mapie
 k06b-garnizon-automatyczny = Automatyczny
 k06b-garnizon-score-w-zywnosc-w = score = w🌾×żywność + w🔨×praca + w💰×
 k06b-garnizon-zasieg-r-min-max = Zasięg: r = min(max(5, populacja), 15)
-k06b-garnizon-auto-przydzial-pol-assignworke = Automatyczny przydział pól
+k06b-garnizon-auto-przydzial-pol-assignworke = Auto-przydział pól (assignWorkedTiles)
 k06b-garnizon-zbierz-wszystkie-heksy-w = Zbierz wszystkie heksy w promieniu r od centrum (bez centrum miasta).
 k06b-garnizon-dla-kazdego-pola-oblicz = Dla każdego pola oblicz plony (teren + rzeka + las + ulepszenie).
 k06b-garnizon-profil-focus-wagi-score = Profil „{ $focus }”: wagi score — np. Żywność 3/0.5/0.5, Zrówn. 1/1/1.
@@ -495,12 +485,7 @@ k07b-p1-szczescia-prawa-w-miescie = Szczęścia/Prawa w mieście i zmienia się 
 k07b-p1-stala-waga-bazowa-mechanizmu = Stała waga bazowa mechanizmu (trudność: { $difficultyDlaWag }):
 k07b-p1-szczescie-wagaszpct-prawo-waga = Szczęście { $wagaSzPct }% / Prawo { $wagaPrawPct }%.
 k07b-p1-waga-bazowa-difficultydlawag-s = Waga bazowa ({ $difficultyDlaWag }): Szczęście { $wagaSzPct }% / Prawo { $wagaPrawPct }%
-k07b-p1-grozi-bunt-revoltgraceremai-tu = Grozi bunt · { $revoltGraceRemai } { $revoltGraceRemaiNum ->
-    [one] tura
-    [few] tury
-    [many] tur
-   *[other] tury
-  }
+k07b-p1-grozi-bunt-revoltgraceremai-tu = Grozi bunt · { $revoltGraceRemai } tur
 k07b-p1-rebelia-aktywna = Rebelia aktywna
 k07b-p1-zdrowie-miasta = Zdrowie miasta
 k07b-p1-razem = = Razem
