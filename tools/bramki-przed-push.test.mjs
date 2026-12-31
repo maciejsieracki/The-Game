@@ -810,7 +810,10 @@ test('B1: the node test gate finds the same test files as frontend-v2.yml, witho
 test('D5 space path: the node test gate loads its read probe from a repository path with a space (map command as written)', () => {
   // Real command of the map, run from a frontend-v2 directory whose path contains a space.
   // The probe must load and log at least one read; a broken NODE_OPTIONS quoting makes node exit before any test.
-  const script = map.bramki['frontend-v2-testy-node'].polecenia[0][2];
+  // Found by content, not by position: the gate's command is the one whose script sets NODE_OPTIONS.
+  const withProbe = map.bramki['frontend-v2-testy-node'].polecenia.filter((p) => typeof p[2] === 'string' && p[2].includes('NODE_OPTIONS='));
+  assert.equal(withProbe.length, 1, 'exactly one command of the gate sets NODE_OPTIONS for the read probe');
+  const script = withProbe[0][2];
   const root = mkdtempSync(path.join(tmpdir(), 'bramki space '));
   try {
     const fe = path.join(root, 'repo with space', 'src-tauri', 'frontend-v2');
