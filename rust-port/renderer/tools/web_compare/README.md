@@ -2594,3 +2594,54 @@ alike:
 A depth tested flame is not a negative: nothing in these scenes stands in front of a glyph, so it
 changes no pixel (the tallest of 16 wonder models measured ends 1.25 world units above the ground);
 the data test holds `depthTest: false`.
+
+## Projectiles (R-CLAUDE-R3D-D1-BITWA-POCISKI-20261231)
+
+The web battle has these projectiles (pin `07d2fbd72`, `battle/battleScene.ts`):
+
+| projectile | web | model | flight |
+|---|---|---|---|
+| arrow (bows, chariot archers, a siege machine shooting a unit, everything unknown) | `projectileKind` `:1661-1671`, `makeProjectileMesh` `:1684-1773` | shaft, iron head, fletching | 380 ms, straight line + `sin(p·π)·0.6`, torso to torso (`tileTopY + 0.5`), +X aimed once at the target |
+| javelin | same | longer, thicker shaft, head | same |
+| pilum (Legionista, Hastati) | same | shaft, iron shank, head | same |
+| sling stone | same | sphere `0.05`, 8 x 6 | same |
+| wall tower shot | `_fireOneTower` `:4223-4266` | kind of the strongest ranged unit of the era | 380 ms from `(x − 0.5, 4.2, z)` |
+| catapult stone at a wall | `_attackWallTile` `:7540-7568`, `_spawnCatapultBoulder` `:7571-7605` | sphere `0.32`, 7 x 7 | 700 ms, `tileTopY + 0.8` → height 1.5, arc `3.5`, no rotation |
+
+The port has every one (`battle/dynamics.rs`, `battle/siege_towers.rs`,
+`battle/playback.rs`). Two scenes show them in flight, each at its own
+progress:
+
+| scene | content, moment |
+|---|---|
+| `battle_shots` | arrow, javelin, pilum, sling stone and the Katapulta shot at a unit, hilly ground; 192 ms (progress 0.25-0.51) |
+| `battle_shots_siege` | catapult stone at a wall tile (progress 0.46) and a tower javelin (0.51); 320 ms |
+
+The page starts them with `_doRangedAttack`, `_attackWallTile` and
+`_fireOneTower`; the port gets `Facing` + `Shot`, `Boulder` and `TowerShot`
+through `BattlePlayback`, with the ammunition frame of the shot. ROIs: a
+window on the tail, the middle and the head of every shaft, the box of every
+stone, and the ground shadow of the catapult stone. The whole frame does not
+see a projectile: with any of them left out the frame still passes and only
+its ROIs fail.
+
+Measured 2026-12-31 (masked MAE / BAD% / SSIM; worst projectile ROI SSIM):
+
+| scene | medium | high |
+|---|---|---|
+| `battle_shots` | 0.28 / 0.09 / 0.9938; 0.9852 | 0.17 / 0.08 / 0.9954; 0.9857 |
+| `battle_shots_siege` | 0.29 / 0.02 / 0.9912; 0.9836 | 0.12 / 0.02 / 0.9940; 0.9838 |
+
+Negatives (every one FAILs, by ROIs; `shot-turned` cannot change the sling
+stone, a sphere):
+
+- `WEB_COMPARE_DROP_LABEL=shot@arrow:11` (`javelin:12`, `pilum:13`,
+  `sling:14`, `arrow:15`, `tower`, `stone`): one projectile left out.
+- `WEB_COMPARE_BATTLE=shot-turned`: turned by 90 degrees.
+- `WEB_COMPARE_BATTLE=shot-flat`: without the arc (a wrong point of the path).
+- `WEB_COMPARE_BATTLE=other-moment`: three frames (48 ms) earlier.
+- With `WEB_COMPARE_BATTLE_DATA=1` the object comparison in the page fails too.
+
+Data at more moments: `tests/battle_projectiles_web.rs` compares launch points,
+model, position and quaternion bit for bit with vectors of the pin methods
+(`tests/battle_projectiles_gen.mjs`, `--check` for drift).

@@ -19,12 +19,17 @@
 
 use super::*;
 
-use civ_renderer::battle::dynamics::{billboard_all, BLOW_HIT_T, MOVE_STEP_MS};
+use std::f64::consts::PI;
+
+use civ_renderer::battle::dynamics::{
+    billboard_all, BLOW_HIT_T, BOULDER_ARC, BOULDER_MS, MOVE_STEP_MS, PROJECTILE_ARC, RANGED_FLY_MS,
+};
 use civ_renderer::battle::field::{
     cell_to_world, BattleField, FieldGeo, LightKind, BF_COLS, PLAY_COL0, PLAY_COL1, PLAY_MID_COL,
     PLAY_MID_ROW, PLAY_ROW0, PLAY_ROW1,
 };
-use civ_renderer::battle::playback::{BattlePlayback, PlaybackOpts, PIN_FRAME_MS};
+use civ_renderer::battle::playback::{BattlePlayback, PlaybackOpts, SceneCall, PIN_FRAME_MS};
+use civ_renderer::battle::siege_towers::tower_projectile_kind;
 use civ_renderer::battle::siege_wall::{build_siege_wall_web_id, SiegeWallOpts};
 use civ_renderer::battle::units::{
     build_battle_scene_with_units_fort, dir_yaw, BattleScene3, PlacedUnit,
@@ -33,7 +38,9 @@ use civ_renderer::battle::view::{BattleView, Canvas};
 use civ_renderer::gpu::{battle_batches, render_battle_field};
 use civ_renderer::scene::{MaterialKind, NodeKind};
 use civ_renderer::view::battle_view_inputs;
-use civ_view_model::battle::{BattleActionDto, BattleActionKindDto};
+use civ_view_model::battle::{
+    BattleActionDto, BattleActionKindDto, BattleFrameDto, BattleFrameUnitDto, BattleFrameWallDto,
+};
 use serde_json::{json, Value};
 
 /// One camera step: wheel `deltaY` (0 = none), held key, frames.
@@ -91,6 +98,14 @@ enum Order {
     Move(u64, i32, i32),
     /// `_doMeleeAttack(attacker, target)`.
     Melee(u64, u64),
+    /// `_doRangedAttack(attacker, target)`: one projectile.
+    Shot(u64, u64),
+    /// `_attackWallTile(catapult, wallRow)`: the catapult stone.
+    Stone(u64, i32),
+    /// `_fireOneTower` of the tower of wall row `row`. The web picks the target
+    /// itself (`pickTowerTarget`); `target` is what the port is told, so a
+    /// different pick shows up in the object comparison.
+    Tower(i32, u64),
 }
 
 struct Board {
@@ -136,7 +151,7 @@ const EMPTY: Board = Board {
 const GOLD: u32 = 0x00ff_d54a;
 const GREEN: u32 = 0x0030_9050;
 
-const BOARDS: [Board; 8] = [
+const BOARDS: [Board; 10] = [
     // The start camera of the web, without any input (13 px per tile).
     Board {
         name: "battle_field",
@@ -309,13 +324,71 @@ const BOARDS: [Board; 8] = [
         now: 864.0,
         ..EMPTY
     },
+    SHOTS,
+    SHOTS_SIEGE,
 ];
+
+/// Every projectile of `_doRangedAttack` in flight at once, each at its own
+/// progress: an arrow (bow), a javelin, a pilum (Hastati), a sling stone and the
+/// shot of a siege machine at a unit (the pin draws it as an arrow). Hilly
+/// ground, so some flights are pitched.
+const SHOTS: Board = Board {
+    name: "battle_shots",
+    css: (1920, 1200),
+    world: ("wzgorza", false, false),
+    script: &[(-2550.0, None, 80)],
+    atk: &[
+        soldier(11, "Łucznik", GOLD, 1.0, 1.0).at(30, 75), // i18n-allow: units.json type
+        soldier(12, "Oszczepnik", GOLD, 1.0, 1.0).at(37, 76), // i18n-allow: units.json type
+        soldier(13, "Hastati", GOLD, 1.0, 1.0).at(30, 78),
+        soldier(14, "Procarz", GOLD, 1.0, 1.0).at(33, 73), // i18n-allow: units.json type
+        soldier(15, "Katapulta", GOLD, 1.0, 1.0).at(37, 79), // i18n-allow: units.json type
+    ],
+    def: &[
+        soldier(21, "Falanga", GREEN, 1.0, 1.0).at(35, 75),
+        soldier(22, "Falanga", GREEN, 1.0, 1.0).at(32, 77),
+        soldier(23, "Falanga", GREEN, 1.0, 1.0).at(34, 79),
+        soldier(24, "Falanga", GREEN, 1.0, 1.0).at(33, 80),
+        soldier(25, "Falanga", GREEN, 1.0, 1.0).at(33, 78),
+    ],
+    orders: &[
+        (0.0, Order::Shot(11, 21)),
+        (16.0, Order::Shot(12, 22)),
+        (48.0, Order::Shot(13, 23)),
+        (64.0, Order::Shot(14, 24)),
+        (96.0, Order::Shot(15, 25)),
+    ],
+    now: 192.0,
+    ..EMPTY
+};
+
+/// The siege: the catapult stone at a wall tile and the shot of a wall tower
+/// (the javelin of the strongest ranged unit of the era, from the tower top).
+const SHOTS_SIEGE: Board = Board {
+    name: "battle_shots_siege",
+    css: (1920, 1200),
+    world: ("rownina", false, false),
+    siege: Some(("rzym", "mury_kamienne")),
+    script: &[
+        (-1800.0, None, 70),
+        (0.0, Some("KeyD"), 40),
+        (0.0, Some("KeyS"), 26),
+    ],
+    atk: &[
+        soldier(11, "Łucznik", GOLD, 1.0, 1.0).at(38, 82), // i18n-allow: units.json type
+        soldier(12, "Katapulta", GOLD, 1.0, 1.0).at(36, 84), // i18n-allow: units.json type
+    ],
+    def: &[soldier(21, "Łucznik", GREEN, 1.0, 1.0).at(43, 76)], // i18n-allow: units.json type
+    orders: &[(0.0, Order::Stone(12, 80)), (128.0, Order::Tower(82, 11))],
+    now: 320.0,
+    ..EMPTY
+};
 
 /// `WEB_COMPARE_BATTLE=<name>`: a wrong setting of the Rust frame only.
 const NEGATIVE_ENV: &str = "WEB_COMPARE_BATTLE";
 
 /// [`BattleScene3`] of the board, through the DTO of the window.
-fn build(b: &Board) -> (BattleScene3, Value) {
+fn build(b: &Board) -> (BattleScene3, Value, Vec<Flight>) {
     let mut world = json!({ "baza": b.world.0 });
     for (key, on) in [("las", b.world.1), ("rzeka", b.world.2)] {
         if on {
@@ -341,12 +414,15 @@ fn build(b: &Board) -> (BattleScene3, Value) {
     let mut setup = engine_inputs(&json!({
         "kind": "battle", "teren": b.teren, "worldTerrain": world, "builtBuildingIds": ids,
         "armies": armies, "playerSide": b.player, "timeline": steps(b),
+        "defCiv": b.siege.map(|s| s.0),
     }));
     setup["siege"] = b.siege.is_some().into();
     setup["siegeCiv"] = b.siege.map_or("rzym", |s| s.0).into();
     setup["playerSide"] = b.player.into();
     setup["deploy"] = b.deploy.then_some("atk").into();
     let facings = setup.as_object_mut().expect("setup").remove("facings");
+    // `tower_shooter` of the engine, as `SiegeBattlePayload` carries it to the window.
+    let shooter = setup.as_object_mut().expect("setup").remove("towerShooter");
     if let Some(units) = setup["units"].as_array_mut() {
         for u in units {
             let mut all = b.atk.iter().chain(b.def);
@@ -383,30 +459,54 @@ fn build(b: &Board) -> (BattleScene3, Value) {
             assert!(scene.move_deploy_unit(&u.id.to_string(), c, r));
         }
     }
-    play(b, &mut scene, facings.as_ref());
-    (scene, opts)
+    let tower_projectile = shooter
+        .filter(|s| !s.is_null())
+        .map(|s| tower_projectile_kind(s["typ"].as_str(), s["jednostka"].as_str()));
+    let flights = play(b, &mut scene, facings.as_ref(), tower_projectile);
+    (scene, opts, flights)
+}
+
+/// One projectile still in flight at `now`: its ROI label and root node.
+struct Flight {
+    name: String,
+    node: usize,
+    /// A catapult stone (a single sphere, casts a ground shadow worth an ROI).
+    stone: bool,
+    /// Height of the arc at `now` (`sin(prog · PI) · 0.6`, stone `· 3.5`).
+    arc: f64,
 }
 
 /// The orders of the board up to `now` through the playback of the window, frame
-/// by frame; `facings` = the `Dir` the engine gives after each order.
-fn play(b: &Board, scene: &mut BattleScene3, facings: Option<&Value>) {
+/// by frame; `facings` = the `Dir` the engine gives after each order (`null`
+/// for an order that turns nobody). Returns the projectiles still in flight.
+fn play(
+    b: &Board,
+    scene: &mut BattleScene3,
+    facings: Option<&Value>,
+    tower_projectile: Option<civ_renderer::battle::dynamics::ProjectileKind>,
+) -> Vec<Flight> {
     let id = |n: u64| vm::UnitId::try_new(n).expect("unit id");
-    let cell = |s: &BattleScene3, n: u64| {
+    let placed = |s: &BattleScene3, n: u64| -> PlacedUnit {
         let name = n.to_string();
         let mut all = s.atk.iter().chain(&s.def);
-        let u = all.find(|u| u.spawn.id == name).expect("unit");
+        all.find(|u| u.spawn.id == name).expect("unit").clone()
+    };
+    let cell = |s: &BattleScene3, n: u64| {
+        let u = placed(s, n);
         (u.col, u.row)
     };
     let mut cells = std::collections::HashMap::new();
     let mut actions = Vec::new();
+    // The ammunition after each shot (`ammoLeft -= 1`), sent as the engine does
+    // it, in a frame beside the actions.
+    let mut after_shot: Vec<BattleFrameUnitDto> = Vec::new();
     for (k, (at, order)) in b.orders.iter().enumerate() {
-        let dir = facings.and_then(|f| f[k].as_f64()).expect("facing");
         #[allow(clippy::cast_possible_truncation)]
         let facing = |unit: u64| BattleActionKindDto::Facing {
             id: id(unit),
-            dir: dir as i32,
+            dir: facings.and_then(|f| f[k].as_f64()).expect("facing") as i32,
         };
-        let pair = match *order {
+        let kinds = match *order {
             Order::Move(unit, c, r) => {
                 let from = cells.insert(unit, (c, r)).unwrap_or(cell(scene, unit));
                 let step = BattleActionKindDto::Move {
@@ -417,7 +517,7 @@ fn play(b: &Board, scene: &mut BattleScene3, facings: Option<&Value>) {
                     to_row: r,
                     arrive_at: at + MOVE_STEP_MS,
                 };
-                [step, facing(unit)]
+                vec![step, facing(unit)]
             }
             Order::Melee(attacker, target) => {
                 let blow = BattleActionKindDto::Melee {
@@ -425,12 +525,54 @@ fn play(b: &Board, scene: &mut BattleScene3, facings: Option<&Value>) {
                     target: id(target),
                     hit_at: at + BLOW_HIT_T,
                 };
-                [facing(attacker), blow]
+                vec![facing(attacker), blow]
             }
+            Order::Shot(attacker, target) => {
+                let u = placed(scene, attacker);
+                if u.spawn.ammo_left.is_finite() {
+                    after_shot.push(BattleFrameUnitDto {
+                        id: id(attacker),
+                        col: u.col,
+                        row: u.row,
+                        facing: 0,
+                        hp: u.spawn.hp,
+                        morale: u.spawn.morale,
+                        ammo_left: Some(u.spawn.ammo_left - 1.0),
+                        routed: false,
+                        dead: false,
+                        removed: false,
+                        on_wall_walkway: u.on_wall_walkway,
+                    });
+                }
+                let shot = BattleActionKindDto::Shot {
+                    attacker: id(attacker),
+                    target: id(target),
+                    land_at: at + RANGED_FLY_MS,
+                };
+                vec![facing(attacker), shot]
+            }
+            Order::Stone(unit, row) => vec![BattleActionKindDto::Boulder {
+                id: id(unit),
+                row,
+                land_at: at + BOULDER_MS,
+            }],
+            Order::Tower(row, target) => vec![BattleActionKindDto::TowerShot {
+                row,
+                target: id(target),
+                land_at: at + RANGED_FLY_MS,
+            }],
         };
-        actions.extend(pair.map(|action| BattleActionDto { t0: *at, action }));
+        actions.extend(
+            kinds
+                .into_iter()
+                .map(|action| BattleActionDto { t0: *at, action }),
+        );
     }
-    let mut playback = BattlePlayback::new(scene, PlaybackOpts::default());
+    let opts = PlaybackOpts {
+        tower_projectile,
+        ..PlaybackOpts::default()
+    };
+    let mut playback = BattlePlayback::new(scene, opts);
     playback.push_actions(&actions).expect("orders");
     let mut end = b.now;
     if negative().as_deref() == Some("other-moment") {
@@ -441,6 +583,166 @@ fn play(b: &Board, scene: &mut BattleScene3, facings: Option<&Value>) {
         playback.play_until(scene, now, now).expect("playback");
         now += PIN_FRAME_MS;
     }
+    if !after_shot.is_empty() {
+        let frame = BattleFrameDto {
+            v_now: end,
+            round_no: 1,
+            units: after_shot,
+            wall: BattleFrameWallDto {
+                tile_hp: vec![],
+                gate_hp: 0.0,
+                gate_open: false,
+                ever_breached: false,
+                towers_destroyed: vec![],
+            },
+            finished: false,
+        };
+        playback.apply_frame(scene, &frame).expect("ammo frame");
+    }
+    flights(&playback, end)
+}
+
+/// The projectiles of `playback` in flight at `end`: one per launch call, in
+/// launch order (the catapult stones last).
+fn flights(playback: &BattlePlayback, end: f64) -> Vec<Flight> {
+    let mut names = Vec::new();
+    let mut stones = Vec::new();
+    for call in playback.calls() {
+        match call {
+            SceneCall::UnitProjectile {
+                attacker, kind, t0, ..
+            } => names.push((format!("shot@{}:{}", kind.web_name(), attacker.get()), *t0)),
+            SceneCall::TowerProjectile { row, t0, .. } => {
+                names.push((format!("shot@tower:{row}"), *t0));
+            }
+            SceneCall::BoulderLaunch { id, t0, .. } => {
+                stones.push((format!("shot@stone:{}", id.get()), *t0));
+            }
+            _ => {}
+        }
+    }
+    let shots = playback.projectiles();
+    let boulders = playback.boulders();
+    assert_eq!(
+        (shots.len(), boulders.len()),
+        (names.len(), stones.len()),
+        "every projectile of the scene is in flight at `now`"
+    );
+    let arc = |t0: f64, dur: f64, height: f64| (((end - t0) / dur).min(1.0) * PI).sin() * height;
+    let mut out: Vec<Flight> = names
+        .into_iter()
+        .zip(shots)
+        .map(|((name, t0), p)| Flight {
+            name,
+            node: p.node,
+            stone: false,
+            arc: arc(t0, RANGED_FLY_MS, PROJECTILE_ARC),
+        })
+        .collect();
+    out.extend(
+        stones
+            .into_iter()
+            .zip(boulders)
+            .map(|((name, t0), b)| Flight {
+                name,
+                node: b.node,
+                stone: true,
+                arc: arc(t0, BOULDER_MS, BOULDER_ARC),
+            }),
+    );
+    out
+}
+
+/// Every node of every projectile, for `WEB_COMPARE_DROP_LABEL`.
+fn flight_nodes(s: &BattleScene3, flights: &[Flight]) -> Vec<(String, usize)> {
+    let scene = &s.field.field.scene;
+    flights
+        .iter()
+        .flat_map(|f| {
+            let all = scene.subtree(f.node).into_iter();
+            all.map(|(n, _)| (f.name.clone(), n))
+        })
+        .collect()
+}
+
+/// The ROIs of one projectile: for a sphere (sling, stone) its box; for a
+/// shaft a window at the tail, in the middle and at the head, on the pixels
+/// along the group's +X axis. The stone also has its ground shadow.
+fn flight_rois(
+    s: &BattleScene3,
+    view: &BattleView,
+    canvas: &Canvas,
+    css: (u32, u32),
+    f: &Flight,
+) -> Vec<Value> {
+    let scene = &s.field.field.scene;
+    let world = scene.world_matrices(None);
+    let meshes: Vec<usize> = scene
+        .subtree(f.node)
+        .into_iter()
+        .map(|(n, _)| n)
+        .filter(|&n| matches!(scene.nodes[n].kind, NodeKind::Mesh(_)))
+        .collect();
+    let points: Vec<[f64; 3]> = meshes
+        .iter()
+        .flat_map(|&n| world_vertices(s, &world, n))
+        .flatten()
+        .collect();
+    let project = |pts: &mut dyn Iterator<Item = [f64; 3]>| {
+        pts.map(|p| pixel(view, canvas, p)).fold(
+            [f64::MAX, f64::MAX, f64::MIN, f64::MIN],
+            |b, p| {
+                [
+                    b[0].min(p[0]),
+                    b[1].min(p[1]),
+                    b[2].max(p[0]),
+                    b[3].max(p[1]),
+                ]
+            },
+        )
+    };
+    let inside = |b: &[f64; 4]| {
+        b[0] > 4.0 && b[1] > 4.0 && b[2] < f64::from(css.0) - 4.0 && b[3] < f64::from(css.1) - 4.0
+    };
+    let whole = project(&mut points.iter().copied());
+    assert!(inside(&whole), "{} is off the frame: {whole:?}", f.name);
+    let mut out = Vec::new();
+    if meshes.len() == 1 {
+        out.push(windows(&f.name, whole, css));
+    } else {
+        let m = &world[f.node].e;
+        let at = [m[12], m[13], m[14]];
+        let axis = [m[0], m[1], m[2]];
+        let along = |p: &[f64; 3]| (0..3).map(|i| (p[i] - at[i]) * axis[i]).sum::<f64>();
+        let ends = points.iter().map(along);
+        let (lo, hi) = ends.fold((f64::MAX, f64::MIN), |(a, b), t| (a.min(t), b.max(t)));
+        for (part, t) in [("tail", lo), ("mid", (lo + hi) / 2.0), ("head", hi)] {
+            let p = [
+                at[0] + axis[0] * t,
+                at[1] + axis[1] * t,
+                at[2] + axis[2] * t,
+            ];
+            let [x, y] = pixel(view, canvas, p);
+            let b = [x - 4.0, y - 4.0, x + 4.0, y + 4.0];
+            out.push(windows(&format!("{}/{part}", f.name), b, css));
+        }
+    }
+    if f.stone {
+        // Shadow of a point on the plane y = 0 (the sun of `_initScene`).
+        let sun = [20.0, 70.0, -30.0];
+        let cast = |p: [f64; 3]| {
+            let k = p[1].max(0.0) / sun[1];
+            [p[0] - sun[0] * k, 0.0, p[2] - sun[2] * k]
+        };
+        let b = project(&mut points.iter().map(|&p| cast(p)));
+        if inside(&b) {
+            let mut r = windows(&format!("shadow:{}", f.name), b, css);
+            r["layer"] = "shadow".into();
+            r["casts"] = true.into();
+            out.push(r);
+        }
+    }
+    out
 }
 
 /// The negative tests of the units: a wrong input of the Rust side.
@@ -533,6 +835,9 @@ fn steps(b: &Board) -> Vec<Value> {
     let step = |(at, order): &(f64, Order)| match order {
         Order::Move(id, c, r) => json!({ "at": at, "move": [id, c, r] }),
         Order::Melee(a, d) => json!({ "at": at, "melee": [a, d] }),
+        Order::Shot(a, d) => json!({ "at": at, "shot": [a, d] }),
+        Order::Stone(id, row) => json!({ "at": at, "stone": [id, row] }),
+        Order::Tower(row, target) => json!({ "at": at, "tower": [row, target] }),
     };
     b.orders.iter().map(step).collect()
 }
@@ -628,11 +933,12 @@ fn named_nodes(s: &BattleScene3) -> Vec<(String, usize)> {
 }
 
 /// The negative tests of the Rust frame (module docs of the run script).
-fn spoil(s: &mut BattleScene3) -> Option<String> {
+fn spoil(s: &mut BattleScene3, flights: &[Flight]) -> Option<String> {
     if let Ok(prefix) = std::env::var("WEB_COMPARE_DROP_LABEL") {
         let drop: Vec<usize> = named_nodes(s)
             .into_iter()
             .chain(unit_nodes(s))
+            .chain(flight_nodes(s, flights))
             .filter(|(name, _)| name.starts_with(&prefix))
             .map(|(_, n)| n)
             .collect();
@@ -670,6 +976,19 @@ fn spoil(s: &mut BattleScene3) -> Option<String> {
         // Wrong before the scene was built or posed.
         "wrong-side" | "wrong-hp" | "wrong-morale" | "wrong-ammo" | "wrong-owner"
         | "other-moment" | "flat-bars" => {}
+        // Projectiles: turned by 90 degrees, or at the straight line
+        // without the arc (a wrong point of the trajectory).
+        "shot-turned" => {
+            for f in flights {
+                let node = &mut s.field.field.scene.nodes[f.node];
+                node.rot_y(node.rotation.y + PI / 2.0);
+            }
+        }
+        "shot-flat" => {
+            for f in flights {
+                s.field.field.scene.nodes[f.node].position.y -= f.arc;
+            }
+        }
         "wrong-facing" => {
             for u in s.atk.iter().chain(&s.def) {
                 let node = &mut s.field.field.scene.nodes[u.group];
@@ -893,7 +1212,13 @@ fn windows(label: &str, b: [f64; 4], (w, h): (u32, u32)) -> Value {
 /// of the frame that lies in it completely; surfaces larger than the frame
 /// (margin, zones, grass field) a fixed box on them; and the ground shadows of
 /// the casters, by geometry only (`shadow:` on the shadow layer).
-fn rois(s: &BattleScene3, view: &BattleView, canvas: &Canvas, css: (u32, u32)) -> Vec<Value> {
+fn rois(
+    s: &BattleScene3,
+    view: &BattleView,
+    canvas: &Canvas,
+    css: (u32, u32),
+    flights: &[Flight],
+) -> Vec<Value> {
     let world = s.field.field.scene.world_matrices(None);
     let nodes = named_nodes(s);
     let (fw, fh) = (f64::from(css.0), f64::from(css.1));
@@ -1050,6 +1375,9 @@ fn rois(s: &BattleScene3, view: &BattleView, canvas: &Canvas, css: (u32, u32)) -
             out.push(r);
         }
     }
+    for f in flights {
+        out.extend(flight_rois(s, view, canvas, css, f));
+    }
     out
 }
 
@@ -1059,7 +1387,7 @@ pub fn run(ctx: &GpuContext, scene: &str) {
         .iter()
         .find(|b| b.name == scene)
         .expect("battle scene");
-    let (mut s, opts) = build(b);
+    let (mut s, opts, flights) = build(b);
     let canvas = Canvas::new(f64::from(b.css.0), f64::from(b.css.1), 0.0, 0.0);
     // The frames of the window (`BattleCameraControl::frame`).
     let mut view = BattleView::new(s.field.camera, (0.0, 0.0));
@@ -1107,7 +1435,7 @@ pub fn run(ctx: &GpuContext, scene: &str) {
         .zip(start.iter().zip(at(&view)))
         .map(|(p, (a, b))| json!({ "at": p, "start": a, "end": b }))
         .collect();
-    let roi = rois(&s, &view, &canvas, b.css);
+    let roi = rois(&s, &view, &canvas, b.css, &flights);
     let mut ctx = ctx.clone();
     if negative().as_deref() == Some("aliased") {
         // As an adapter without MSAA: the picture the port drew at map quality
@@ -1125,7 +1453,7 @@ pub fn run(ctx: &GpuContext, scene: &str) {
     if b.siege.is_some() {
         json["brickWall"] = brick_wall();
     }
-    if let Some(name) = spoil(&mut s) {
+    if let Some(name) = spoil(&mut s, &flights) {
         // The page compares the data first; a negative test of the picture has to
         // get past it, a test of the data (`WEB_COMPARE_BATTLE_DATA=1`) not.
         if std::env::var_os("WEB_COMPARE_BATTLE_DATA").is_none() {
