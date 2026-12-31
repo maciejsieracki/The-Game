@@ -234,9 +234,11 @@ jobs:
           node tools/dom-harness/run-k04-units-b2.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units-b2 exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
-      # K-series harnesses, batch B (R-CLAUDE-D5-HARNESS-K-CI-B): jsdom, no browser. Wiring harnesses take no pin; the two
-      # pin harnesses run at pin repin-ui3-9b019a7d (listed for this job in web-pins.tsv). Red harnesses stay out of CI, with a
-      # reason and the error line in tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails.
+      # K-series harnesses, batch B (R-CLAUDE-D5-HARNESS-K-CI-B): jsdom, no browser. Five pin harnesses run at pin
+      # repin-ui3-9b019a7d (listed for this job in web-pins.tsv): run-k08c-wiring, run-k08c-podzial-pin, run-k01b,
+      # run-k02-styles, run-k05a-units (K-A: pin edb8fb56 is no longer their reference). The other harnesses in this step
+      # take no pin. Red harnesses stay out of CI, with a reason and the error line in
+      # tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails.
       - name: K-series harnesses B (jsdom, pin repin-ui3-9b019a7d)
         timeout-minutes: 3
         shell: bash
@@ -257,6 +259,9 @@ jobs:
           node tools/dom-harness/run-k09a-deps.mjs || { echo "::error::run-k09a-deps exited with code $?"; k_rc=1; }
           node tools/dom-harness/run-k09a-wiring.mjs || { echo "::error::run-k09a-wiring exited with code $?"; k_rc=1; }
           node tools/dom-harness/run-k09b-wiring.mjs || { echo "::error::run-k09b-wiring exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k01b.mjs --pin-dir "$pin_dir" || { echo "::error::run-k01b exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k02-styles.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-styles exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k05a-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k05a-units exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)

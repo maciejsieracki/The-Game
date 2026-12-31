@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
  * run-k01b.mjs — harness P5-8 K01B (R-RUSTPORT-P5-8-CITYPANEL-K01B-Q1, runda 2): 57 odroczonych jednostek K01
- * (`src/ui/cityPanel/k01b-{t,r,f,dom,reguly,dto}.ts`) vs pin `edb8fb56` `gra/src/ui/cityPanel.ts` — WARTOŚCI i DOM.
+ * (`src/ui/cityPanel/k01b-{t,r,f,dom,reguly,dto}.ts`) vs pin `9b019a7d8` `gra/src/ui/cityPanel.ts` — WARTOŚCI i DOM.
+ * R2 (K-A): referencja zmieniona z edb8fb56 na 9b019a7d8 (repin-ui3-9b019a7d, jak krok CI K-series B). Dowód: pin edb8fb56
+ *   daje EXIT 1 (CZERWONE: F), pin 9b019a7d8 daje EXIT 0 (ZIELONE X,E,F,P,N,J). Mutanty: mutate-k01b-k02-styles.mjs.
  *
  * Użycie (z katalogu `src-tauri/frontend-v2/`):
- *   git archive edb8fb56 gra/src gra/data | tar -x -C <PIN_DIR>
+ *   git archive 9b019a7d8 gra/src gra/data | tar -x -C <PIN_DIR>
  *   node tools/dom-harness/run-k01b.mjs --pin-dir <PIN_DIR> [--v2-dir <katalog cityPanel>] [--json <plik>]
  *
  * Pinowe odniesienie (`<PIN_DIR>/gra/src/ui/__k01b_pin_ref.ts`, tworzone w kopii pinu, nie w repo):
@@ -56,7 +58,7 @@ const PORT_METHODS = [
 ];
 
 if (!PIN_DIR || !existsSync(PIN_CP)) {
-  console.error('Użycie: node tools/dom-harness/run-k01b.mjs --pin-dir <katalog z gra/src i gra/data z edb8fb56> [--v2-dir <dir>] [--json <plik>]');
+  console.error('Użycie: node tools/dom-harness/run-k01b.mjs --pin-dir <katalog z gra/src i gra/data z 9b019a7d8> [--v2-dir <dir>] [--json <plik>]');
   process.exit(2);
 }
 if (!existsSync(ODR)) {
@@ -271,7 +273,6 @@ try {
     buildingOwnedBonusCompactHtml: [[mnozDef, 1, DATA.buildings], [mnozDef, 2, DATA.buildings, { compact: true }], [b0, 1, DATA.buildings]],
     sumOwnedBuildingsResourceUpkeep: [[resIds, DATA], [['__brak__'], DATA], [[], DATA]],
     buildingUpkeepDisplay: [[mnozDef, 1], [b0, 2], [b0, 0]],
-    formatBuildingUpkeepGridValue: [[RES_DISPLAY], [{ gold: 0, resources: {} }]],
     formatBuildingUpkeepRowHtml: [[RES_DISPLAY, false], [RES_DISPLAY, true], [{ gold: 0, resources: {} }, false]],
     formatBuildingUpkeepTotalHtml: [[7, { drewno: 2 }, false], [0, {}, true]],
     formatConverterProductionRowHtml: [[{ consumed: { drewno: 2 }, produced: { zywnosc: 1 } }, false], [{ consumed: {}, produced: {} }, true]],
@@ -279,7 +280,21 @@ try {
     productionItemIconHtml: [[DATA, PROD.kolejka[0]], [null, PROD.kolejka[1]], [DATA, PROD.kolejka[2]]],
     unitIconHtml: [[u0, 'x'], [u0, undefined], [undefined, undefined]],
     unitMedallionHtml: [[u0, 'x', 22], [u0, undefined, 30], [undefined]],
-    wyzwienieSummaryLabel: [[1, undefined], [2, {}]],
+    wyzwienieSummaryLabel: [[1, undefined], [2, {}], [1, {}, 3], [2, {}, 5]],
+    // R2 (K-A, zarzut 2): dodatnie koszt/praca (ETA własnej kolejki, postęp 0) i efekt zerowy przy niezerowej bazie.
+    // [10,3] i [7,2]: ceil(koszt/praca) != ceil((koszt-1)/praca), więc postęp 0 vs 1 jest widoczny.
+    queueItemOwnEta: [[10, 4], [7, 0], [0, 3], [120, 12.5], [10, 3], [7, 2]],
+    formatBuildingYieldDetailValue: [[5, -5, 2], [0, 0, 2], [5, 2, 3]],
+    // R2 (K-A, zarzut 2): estymaty handlu i karma budynków z wejściem realnego kształtu (CityView + podział).
+    // Bez tych wpisów losowe pule dają widok null (wynik `zero` po obu stronach) i gałęzie nie są porównywane.
+    estimateHandelChips: [
+      [VIEW, { procentNauka: 30, procentPieniadz: 20, procentLuksus: 10 }],
+      [VIEW, { procentNauka: 0, procentPieniadz: 50, procentLuksus: 25 }],
+      [VIEW, { procentNauka: 0, procentPieniadz: 0, procentLuksus: 0 }],
+      [{ ...VIEW, nauka: 400, pieniadz: 900 }, { procentNauka: 30, procentPieniadz: 20, procentLuksus: 10 }],
+      [null, { procentNauka: 30, procentPieniadz: 20, procentLuksus: 10 }],
+    ],
+    formatBuildingUpkeepGridValue: [[RES_DISPLAY], [{ gold: 0, resources: {} }], [{ gold: 5, resources: {} }], [{ gold: 0, resources: { kamien: 3 } }]],
   };
   // Nazwy-only dla łańcuchów z zestawów argumentów (klasyfikacja nazwy spoza units.json: ADAPT-2, P5.2-Z2).
   const nameOnlyMap = SC.staticCatalog().unitCategoryNameOnly;
