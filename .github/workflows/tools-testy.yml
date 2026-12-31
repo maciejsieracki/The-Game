@@ -167,7 +167,40 @@ jobs:
           path: ${{ runner.temp }}/fixtures-repro-ref-cache
           key: fixtures-three-0.169.0-esbuild-0.24.0-node22
 
+      # Round 3 (R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231): the BROWSER generators need Chromium 141 from
+      # playwright 1.56.1 (chromium-1194). Installed the same way as frontend-v2.yml (outside the repository).
+      # This is only the install step: the BROWSER generators are not reproduced by the guard yet, so the job
+      # stays NOT CHECKED (exit 2) and is never green because of this step.
+      - name: Instalacja Playwright 1.56.1 i Chromium 141 (poza repo)
+        working-directory: ${{ runner.temp }}
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          PLAYWRIGHT_VERSION: "1.56.1"
+        run: |
+          mkdir -p pw-tool
+          cd pw-tool
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" "three@0.169.0" "esbuild@0.24.0"
+          sudo timeout --kill-after=10 120 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update || echo "::warning::apt-get update did not finish in 120 s, the package lists may be stale"
+          bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$PWD/node_modules/playwright/cli.js"
+          node "$PWD/node_modules/playwright/cli.js" install chromium
+          test -d "$PLAYWRIGHT_BROWSERS_PATH/chromium-1194" || { echo "::error::chromium-1194 not installed"; exit 1; }
+
+      # The BROWSER generators read /opt paths written into their code (createRequire, NODE_PATH, PLAYWRIGHT_BROWSERS_PATH).
+      # The scripts are not changed: the job links those paths to the install above (sudo, this CI job only).
+      - name: Dowiazania /opt dla generatorow przegladarkowych (tylko job CI)
+        env:
+          PW_TOOL: ${{ runner.temp }}/pw-tool
+          PW_BROWSERS: ${{ runner.temp }}/pw-browsers
+        run: |
+          sudo mkdir -p /opt/node22/lib /opt/node-tools
+          sudo ln -sfn "$PW_TOOL/node_modules" /opt/node22/lib/node_modules
+          sudo ln -sfn "$PW_TOOL/node_modules" /opt/node-tools/node_modules
+          sudo ln -sfn "$PW_BROWSERS" /opt/pw-browsers
+          test -e /opt/node22/lib/node_modules/playwright/package.json || { echo "::error::/opt link to playwright missing"; exit 1; }
+
       - name: Reproduce every fixture generator
         env:
           FIXTURES_REPRO_CACHE: ${{ runner.temp }}/fixtures-repro-ref-cache
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
         run: node tools/fixtures-generatory.mjs
