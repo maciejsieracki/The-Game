@@ -1098,6 +1098,70 @@ function runZoomStep(res: any, map: any, canvas: HTMLCanvasElement, z: any): obj
   if (z.check && bad.length) throw new Error(`web_compare zoom: ${bad.slice(0, 8).join('; ')}`);
   return { zoomFrame: { dist, ...frame }, zoomSwitches: switches, zoomDiffs: bad.length };
 }
+// `revealData` of the scenes reveal_land / reveal_rivers: the terrain instances
+// with a non-zero matrix by hex (terrainPickMeshes), the ocean plane and frame
+// bars, the background, the scene fog and the drawn index array of every river
+// ribbon (element by element), read from the web scene after setFog. Any
+// difference is an error.
+function checkRevealData(res: any, want: any): object {
+  const drawn: string[] = [];
+  const m = new THREE.Matrix4();
+  for (const mesh of res.terrainPickMeshes as THREE.InstancedMesh[]) {
+    if (!mesh.visible) continue;
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m);
+      if (m.elements.slice(0, 11).every((v) => v === 0)) continue;
+      const h = res.resolveTerrainPick(mesh, i);
+      if (h) drawn.push(`${h.q},${h.r}`);
+    }
+  }
+  drawn.sort();
+  const meshes = res.scene.children.filter((o: any) => o.isMesh);
+  const ocean = meshes.find((o: any) => o.renderOrder === -10);
+  if (!ocean) throw new Error('web_compare reveal: no ocean plane in the web scene');
+  const rivers = meshes.filter((o: any) => [50, 55, 58].includes(o.renderOrder) && o.material.fog === false);
+  const used = new Set<number>();
+  const wrong: string[] = [];
+  let indices = 0;
+  for (const [x, y, z, rust] of want.rivers as [number, number, number, number[]][]) {
+    const k = rivers.findIndex((o: any, i: number) => {
+      if (used.has(i)) return false;
+      o.geometry.computeBoundingSphere();
+      const c = o.geometry.boundingSphere.center;
+      return Math.hypot(c.x - x, c.y - y, c.z - z) <= 1e-3;
+    });
+    if (k < 0) {
+      wrong.push(`no web ribbon at ${x},${y},${z}`);
+      continue;
+    }
+    used.add(k);
+    const o = rivers[k] as any;
+    const g = o.geometry as THREE.BufferGeometry;
+    // A hidden mesh draws nothing; a non-indexed one draws 0..n-1.
+    const got: number[] = !o.visible ? [] : g.index ? Array.from(g.index.array)
+      : Array.from({ length: g.getAttribute('position').count }, (_, i) => i);
+    indices += got.length;
+    const at = got.findIndex((v, i) => v !== rust[i]);
+    if (got.length !== rust.length) wrong.push(`ribbon at ${x},${z}: web ${got.length} indices, Rust ${rust.length}`);
+    else if (at >= 0) wrong.push(`ribbon at ${x},${z}: index ${at} is web ${got[at]}, Rust ${rust[at]}`);
+  }
+  if (used.size !== rivers.length) wrong.push(`${rivers.length} web ribbons, ${used.size} matched`);
+  const same = (name: string, web: unknown, rust: unknown) => {
+    if (web !== rust) wrong.push(`${name}: web ${web}, Rust ${rust}`);
+  };
+  // Ocean plane + four frame bars share one visibility (scene.ts:3644-3648).
+  same('backdrop meshes', ocean.visible ? 5 : 0, want.backdrop);
+  same('background', res.scene.background.getHex(), want.background);
+  same('scene fog', res.scene.fog !== null, want.sceneFog);
+  const count = (a: string[]) => a.reduce((o, k) => o.set(k, (o.get(k) ?? 0) + 1), new Map<string, number>());
+  const w = count(drawn), r = count(want.terrain);
+  for (const k of new Set([...w.keys(), ...r.keys()])) {
+    if (w.get(k) !== r.get(k)) wrong.push(`terrain ${k}: web ${w.get(k) ?? 0}, Rust ${r.get(k) ?? 0}`);
+  }
+  const info = { terrain: drawn.length, rivers: rivers.length, indices, wrong: wrong.length };
+  if (wrong.length) throw new Error(`web_compare reveal data ${JSON.stringify(info)}: ${wrong.slice(0, 6).join('; ')}`);
+  return info;
+}
 // Extra scene input (`scene.json` of tests/gpu_web_compare.rs,
 // R-CLAUDE-R3D-WEB-COMPARE-SCENY): fog sets for `setFog`, cities for
 // `CityRenderer.sync` (models, stat badges, hex outlines), units for
@@ -1134,7 +1198,12 @@ function runZoomStep(res: any, map: any, canvas: HTMLCanvasElement, z: any): obj
   const zoomStepInfo = sc.zoomStep ? runZoomStep(res, map, canvas, sc.zoomStep) : {};
   if (sc.fog) {
     // main.ts: addExplored(explored, vis) before setFog → explored ⊇ visible.
-    res.setFog(new Set<string>(sc.fog.visible), new Set<string>(sc.fog.explored));
+    // `reveal`: the options of refreshFog (main.ts:13489-13494, scenes
+    // reveal_land / reveal_rivers).
+    res.setFog(new Set<string>(sc.fog.visible), new Set<string>(sc.fog.explored), sc.reveal && {
+      landReveal: sc.reveal.landReveal,
+      riverRevealKeys: new Set<string>(sc.reveal.riverKeys),
+    });
   }
   const fogged: HexGroup[] = [];
   // Camera at a zoom limit (R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM), see below.
@@ -1184,7 +1253,9 @@ function runZoomStep(res: any, map: any, canvas: HTMLCanvasElement, z: any): obj
       starvingRepIds: new Set<string>(st.starvingRepIds),
       goldDeficitRepIds: new Set<string>(st.goldDeficitRepIds),
       ...(st.vitalsByRepId ? { vitalsByRepId: new Map(st.vitalsByRepId) } : {}),
-    } as any);
+    } as any,
+    // `deferred_token`: `dimmedUnitIds` of the deferred reveal (main.ts:14553).
+    sc.dimmed ? new Set<string>(sc.dimmed) : undefined);
     if (st) tagUnitSprites(units);
     if (sc.signs || sc.unitOwners) {
       if (sc.signs) signInfo = checkSigns(units, res, sc.signs, canvas);
@@ -1369,6 +1440,10 @@ function runZoomStep(res: any, map: any, canvas: HTMLCanvasElement, z: any): obj
   w.__PNG = canvas.toDataURL('image/png');
   const zoomInfo = zoomed ? checkLabels(res, zoomed, sc, canvas) : {};
   const drawOrder = sc.drawOrder ? checkDrawOrder(res, sc.drawOrder, sc.webOnlyAllowed) : undefined;
+  // What setFog left to draw, against `revealData` of the Rust scene. A
+  // negative test changes the Rust frame on purpose and leaves it to the ROIs.
+  const revealInfo = sc.revealData && (!sc.webOnlyAllowed || sc.revealDataAlways)
+    ? checkRevealData(res, sc.revealData) : undefined;
   // What really drew the frame: the WebGL renderer and the sample count of
   // the canvas framebuffer of this very context (reference.mjs checks them).
   const gl = res.renderer.getContext() as WebGL2RenderingContext;
@@ -1401,6 +1476,6 @@ function runZoomStep(res: any, map: any, canvas: HTMLCanvasElement, z: any): obj
   }
   const camInfo = { pos: res.camera.position.toArray() };
   const siegeInfo = sieges ? checkSiegeZoom(res, map, canvas, sieges, sc.siege) : {};
-  w.__CAM = { terrainTriangles: w.__TERRAIN, lowQuality: w.__LOW, terrainKinds: w.__KINDS, simplify, ...zoomStepInfo, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
+  w.__CAM = { terrainTriangles: w.__TERRAIN, lowQuality: w.__LOW, terrainKinds: w.__KINDS, simplify, ...zoomStepInfo, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, revealInfo, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });

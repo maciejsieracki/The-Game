@@ -939,3 +939,43 @@ fn city_shadow_flags_per_mesh_as_web() {
     );
     assert_eq!(outside, 0, "world map unchanged outside the roofs");
 }
+
+/// The unit batch cache of the map window (`gpu::list_cache::UnitBatchCache`)
+/// follows the deferred dim of a token and its removal, and keeps the batches
+/// of the other token (R-CLAUDE-R3D-D1-ZETON-PRZYGASZONY-20261230). CPU only.
+#[test]
+fn unit_batch_cache_follows_the_deferred_dim() {
+    let mut units = MapUnitRenderer::new(vec![
+        (HexCoord::new(0, 0), Terrain::Laka),
+        (HexCoord::new(1, 0), Terrain::Laka),
+    ]);
+    let mut dtos = vec![unit_dto(1, 0, (0, 0)), unit_dto(2, 0, (1, 0))];
+    let mut cache = civ_renderer::gpu::list_cache::UnitBatchCache::default();
+    let mut frame = |dimmed: bool| {
+        dtos[0].dimmed = dimmed;
+        units.sync(&dtos, None).expect("sync");
+        let all = cache.batches(&units, false);
+        let of = |label: &str| -> Vec<MeshBatch> {
+            (all.iter())
+                .filter(|b| b.label.starts_with(label))
+                .map(|b| MeshBatch::clone(b))
+                .collect()
+        };
+        (of("unit:1#"), of("unit:2#"))
+    };
+    let (one, two) = frame(false);
+    assert!(one.iter().any(|b| !b.material.transparent));
+    for cycle in 0..2 {
+        let (dim, other) = frame(true);
+        assert_eq!(dim.len(), one.len());
+        assert!(
+            dim.iter()
+                .all(|b| b.material.transparent && b.material.opacity <= 0.45),
+            "cycle {cycle}"
+        );
+        assert!(other == two, "the other token, cycle {cycle}");
+        let (full, other) = frame(false);
+        assert!(full == one, "restored, cycle {cycle}");
+        assert!(other == two, "the other token, cycle {cycle}");
+    }
+}
