@@ -62,3 +62,10 @@ Zarzut 2 nie wymaga decyzji właściciela: web po zdobyciu bez bitwy pokazuje ko
 2. seedCityOwnerDefaults, applyLiveSafeRationForCity, inGarnizon: jawne luki, pozycja rejestru D6-106 (dział wpisuje). D2-53 (UI) i D6-30 (bunt): przyjęte luki.
 3. Ostrzeżenia i18n (cityAttack.test.mjs:338, :437) są nieblokujące; nic nie zmieniaj.
 4. Dokończ i zapisz w raporcie: npm run harness (z --pin-dir, wg bramki-przed-push), node tools/bramki-przed-push.mjs --base 3b5257c767, cargo test engine i client, clippy. Długie komendy uruchamiaj w tle z limitem czasu i czekaj na wynik przed oddaniem raportu.
+
+## Dopisek działu D6 po rundzie 4 (rozstrzygnięcia, nie decyzja właściciela)
+
+- clearCityStateFlagOnCapture: jawna luka, rejestr D6 poz. 108 (pole startCityState w stanie i sejwie) — poza tym tematem.
+- seedCityOwnerDefaults, applyLiveSafeRationForCity, inGarnizon: jawne luki, rejestr D6 poz. 106.
+- Bramki `--pelne` po r4 (baza 3b5257c767): wszystkie uruchomione zielone (w tym engine-testy, client-testy, clippy); NIE SPRAWDZONO: gpu3d-lokalnie (test failed w --lib; wg Evaluatora r3 cztery testy wgpu identycznie na bazie — zweryfikuj, że dwa zmienione przypadki siege przechodzą) i src-tauri-clippy (brak dist). Log: scratchpad/d6-gates-r4/bramki.log.
+- Harness DOM: 6 różnic w modułach nietkniętych przez temat — nie blokuje, o ile sprawdzisz to samo na bazie albo opiszesz.
