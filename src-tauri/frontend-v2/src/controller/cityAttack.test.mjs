@@ -301,7 +301,6 @@ test('every refusal of the engine is explained and nothing stays open', async ()
     'the unit is gone': /brak miasta lub jednostki atakującej na mapie/,
     'the wall is gone': /^Miasto bez muru — użyj zwykłej potyczki, nie szturmu\.$/,
     'no defenders': /^Twierdza: mur\/palisada nienaruszone — bez machin/,
-    'no defenders, a catapult': /^Twierdza: miasto nie ma obrońców/,
     "the city is the player's": /sytuacja na mapie się zmieniła/,
   };
   assert.deepEqual(FIXTURE.refusals.map((r) => r.name), Object.keys(said));

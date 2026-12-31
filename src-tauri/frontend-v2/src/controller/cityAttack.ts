@@ -80,10 +80,8 @@ function refusal(error: unknown, cityName: string): [string, number] {
       return [t('storm-target-gone'), 4000];
     case 'not_human_besieger':
       return [t('storm-only-besieger'), 5000];
-    case 'adapter':
-      // The engine has no code of its own for it (`AdapterError::CityWithoutWall`).
-      if (siegeBattle.detail.startsWith('CityWithoutWall')) return [t('storm-no-wall'), 4000];
-      break;
+    case 'city_without_wall':
+      return [t('storm-no-wall'), 4000];
     case 'not_enemy_city':
     case 'not_adjacent':
     case 'not_siege_anchor':
