@@ -16,11 +16,14 @@
 //
 // Round 3 (variant b): the LOCAL and REPIN generators are reproduced by tools/fixtures-repro.mjs
 // (shallow fetch of the web pins, scratch layout of the fixture READMEs, byte-for-byte comparison).
-// The BROWSER generators need a headless Chromium of a pinned version; they are listed here with
-// the reason, and are not run.
+// Round 4: five BROWSER generators (labels, raster, text, textmix, image) are reproduced by recipes of
+// tools/fixtures-repro.mjs with the pinned Chromium (chromium-1194, playwright 1.56.1). Their node and
+// chromium version fields are masked and checked against the pin range. The other seven BROWSER
+// generators have no recipe yet: they are OPEN, listed with their reason, and do not change the exit code.
 //
-// Exit codes: 0 green; 1 red (a problem was found); 2 not checked (NOT CHECKED: a pin, a
-// dependency or the network is missing; this is never reported as green).
+// Exit codes: 0 green (every recipe reproduced byte for byte; OPEN generators are listed, not errors);
+// 1 red (a problem was found); 2 not checked (NOT CHECKED: a pin or a dependency of a recipe is
+// missing, or the network is down; this is never reported as green).
 //
 // Usage (from the repository root): node tools/fixtures-generatory.mjs
 // Optional: FIXTURES_REPRO_CACHE=<dir> keeps the three/esbuild install between runs (CI cache).
@@ -48,7 +51,7 @@ export const CLASSES = {
   CI: 'reproduced byte for byte by this guard in CI',
   LOCAL: 'reproduced byte for byte by tools/fixtures-repro.mjs in CI (git archive of the web pin named in the README)',
   REPIN: 'reproduced byte for byte by tools/fixtures-repro.mjs in CI at the re-pin (origin/main 86d510c66, and for dynamics also the documented patch, applied to a scratch copy); does not reproduce at the pin named in the gen.ts header',
-  BROWSER: 'needs headless Chromium at a pinned version (chromium-1194 / playwright 1.56.1), not installed; not run here',
+  BROWSER: 'needs headless Chromium at a pinned version (chromium-1194 / playwright 1.56.1); reproduced by tools/fixtures-repro.mjs in CI when it has a recipe (round 4: labels, raster, text, textmix, image), otherwise OPEN (not run, listed at the end of the run)',
 };
 
 // Full inventory of generators: the 37 gen*.* files plus decor/box_sign.mjs (38 files).
@@ -70,21 +73,21 @@ export const INVENTORY = [
   { file: 'decor/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 6/6 outputs identical (the 7th recipe output, box_sign.json, is written by box_sign.mjs)' },
   { file: 'decor/box_sign.mjs', klass: 'LOCAL', reason: 'node only, three@0.169.0 from the recipe scratch dir; writes decor/box_sign.json (README: node box_sign.mjs > box_sign.json); 1/1 output identical' },
   { file: 'geom/gen_fixtures.mjs', klass: 'CI', reason: 'node only; three@0.169.0 tarball from npm, sha256 pinned' },
-  { file: 'image/gen.mjs', klass: 'BROWSER', reason: 'Chromium Canvas 2D with bundled fonts; reads gra/src assets' },
+  { file: 'image/gen.mjs', klass: 'BROWSER', reason: 'Chromium Canvas 2D with bundled fonts; reads gra/src assets; reproduced by recipe image (round 4, CI)' },
   { file: 'improvements/gen.ts', klass: 'REPIN', reason: 'at edb8fb56 without legacy-export.txt 2 of 4 outputs differ; 5/5 identical at origin/main 86d510c66 with the legacy-export line appended (directory README)' },
   { file: 'jsmath/gen.mjs', klass: 'CI', reason: 'node only; version fields node and v8 masked; 12/12 .bin identical' },
   { file: 'jsnum/gen_to_fixed.mjs', klass: 'CI', reason: 'node only; header line (version) masked; case lines identical' },
-  { file: 'labels/gen.mjs', klass: 'BROWSER', reason: 'DOM/CSS laid out in headless Chromium 141' },
+  { file: 'labels/gen.mjs', klass: 'BROWSER', reason: 'DOM/CSS laid out in headless Chromium 141; reproduced by recipe labels (round 4, CI)' },
   { file: 'misc/gen.ts', klass: 'REPIN', reason: 'at origin/main 86d510c66 models.json, overlays.json and siege.json identical (measured in round 3); at edb8fb56 overlays.json differs (tint opacity)' },
   { file: 'misc/gen_relief.ts', klass: 'REPIN', reason: 'relief_real.json identical at origin/main 86d510c66 (directory README: re-pinned)' },
   { file: 'overlay/gen.mjs', klass: 'BROWSER', reason: 'node half of the browser pair; Chromium 141' },
   { file: 'overlay/gen.ts', klass: 'BROWSER', reason: 'browser half, executed in headless Chromium 141' },
   { file: 'pick/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 4/4 outputs identical' },
-  { file: 'raster/gen.mjs', klass: 'BROWSER', reason: 'Canvas 2D in headless Chromium (--disable-gpu)' },
+  { file: 'raster/gen.mjs', klass: 'BROWSER', reason: 'Canvas 2D in headless Chromium (--disable-gpu); reproduced by recipe raster (round 4, CI)' },
   { file: 'rivers/gen.ts', klass: 'LOCAL', reason: 'web pin 07d2fbd72 (build.mjs, gen.ts copied as rivers_gen.ts); rivers.json identical' },
   { file: 'terrain/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; 8/8 outputs identical' },
-  { file: 'text/gen.mjs', klass: 'BROWSER', reason: 'Canvas 2D with bundled fonts in headless Chromium 141' },
-  { file: 'textmix/gen.mjs', klass: 'BROWSER', reason: 'Canvas 2D with bundled fonts and emoji in headless Chromium 141' },
+  { file: 'text/gen.mjs', klass: 'BROWSER', reason: 'Canvas 2D with bundled fonts in headless Chromium 141; reproduced by recipe text (round 4, CI)' },
+  { file: 'textmix/gen.mjs', klass: 'BROWSER', reason: 'Canvas 2D with bundled fonts and emoji in headless Chromium 141; reproduced by recipe textmix (round 4, CI)' },
   { file: 'unit_core/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; unit_core.json identical' },
   { file: 'unit_core/gen_trig.mjs', klass: 'CI', reason: 'node only; version fields node and v8 masked; trig.json otherwise identical' },
   { file: 'units_braz/gen.ts', klass: 'LOCAL', reason: 'esbuild bundle of web pin edb8fb56; units_braz.json identical (matches its .sha256)' },
@@ -101,9 +104,15 @@ export const BROWSER_PIN = {
   build: 'chromium-1194',
 };
 
-// The BROWSER entries of the inventory (12 generators, none of them run by this guard yet).
+// The BROWSER entries of the inventory (12 generators; 5 of them have a recipe in tools/fixtures-repro.mjs).
 export function browserEntries(inventory = INVENTORY) {
   return inventory.filter((e) => e.klass === 'BROWSER');
+}
+
+// BROWSER generators with no recipe yet (OPEN): listed at the end of the run with their reason, not an error.
+export function openBrowserEntries(recipes = RECIPES, inventory = INVENTORY) {
+  const covered = new Set(recipes.flatMap((r) => r.files));
+  return browserEntries(inventory).filter((e) => !covered.has(e.file));
 }
 
 // Preflight of the browser pin: returns the list of problems (empty = the pinned build directory exists).
@@ -379,7 +388,13 @@ export function checkRecipeCoverage(recipes, inventory = INVENTORY) {
     if ((e.klass === 'LOCAL' || e.klass === 'REPIN') && !covered.has(e.file)) {
       problems.push(`${e.klass} generator has no reproduction recipe: ${e.file}`);
     }
-    if (e.klass === 'BROWSER' && covered.has(e.file)) problems.push(`BROWSER generator has a recipe: ${e.file}`);
+    // A BROWSER generator with a recipe is reproduced; one without is OPEN (openBrowserEntries), not a problem.
+  }
+  for (const [file, id] of covered) {
+    const e = byFile.get(file);
+    if (e && e.klass === 'BROWSER' && !recipes.some((r) => r.id === id && r.layout === 'fixtures')) {
+      problems.push(`BROWSER generator ${file} is in recipe ${id}, which does not run it in the fixture layout`);
+    }
   }
   return problems;
 }
@@ -419,18 +434,20 @@ async function main() {
   }
   problems.push(...repro.problems);
   console.log(`reproduction: ${repro.results.length} recipes; wall ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  // BROWSER generators: the pinned build is checked, but they are not reproduced by this guard yet.
-  // Exit 2 (not checked) even when the build is present, so this guard is never green with them unrun.
+  // BROWSER generators with a recipe were reproduced above; the pinned build must be present for them
+  // (a missing build is red, never green). The BROWSER generators with no recipe are OPEN: they are
+  // listed with their reason and do not change the exit code (round 4, decision (d)).
   const browserProblems = await checkBrowserPrereqs();
   problems.push(...browserProblems);
-  const browserCount = browserEntries(INVENTORY).length;
   for (const p of problems) console.error(`::error::${p}`);
+  const open = openBrowserEntries(RECIPES);
+  for (const e of open) console.log(`OPEN ${e.file}: ${e.reason}`);
+  console.log(`BROWSER: ${browserEntries(INVENTORY).length - open.length} reproduced, ${open.length} open (no recipe)`);
   if (problems.length > 0) {
     process.exitCode = 1;
     return;
   }
-  console.error(`NOT CHECKED (BROWSER: ${browserCount} generators not reproduced by this guard)`);
-  process.exitCode = 2;
+  process.exitCode = 0;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

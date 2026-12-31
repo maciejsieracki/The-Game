@@ -145,7 +145,9 @@ jobs:
   # tools/fixtures-repro.mjs: shallow fetch of the web pins listed in .github/scripts/web-pins.tsv,
   # three@0.169.0 and esbuild@0.24.0 from npm, cached) and compares every output byte for byte with the
   # committed fixture. The repository is not written (the fixtures tree is hashed before and after).
-  # Red when a pin, a dependency or a generator is missing (exit 2 = not checked, never green).
+  # Red when a pin, a dependency, a browser build or a generator is missing or a committed byte differs
+  # (exit 2 = not checked, never green, only for a recipe's pin or dependency). BROWSER generators with no
+  # recipe are listed as OPEN and do not change the exit code (round 4).
   # Measured round 3 (local, cold npm cache): 138 s wall for the whole guard; with the cache about 2 min.
   # 10 min is the limit for this job; it is a separate job so the tools-testy job stays at 20-45 s.
   fixtures-generatory:
@@ -169,8 +171,9 @@ jobs:
 
       # Round 3 (R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231): the BROWSER generators need Chromium 141 from
       # playwright 1.56.1 (chromium-1194). Installed the same way as frontend-v2.yml (outside the repository).
-      # This is only the install step: the BROWSER generators are not reproduced by the guard yet, so the job
-      # stays NOT CHECKED (exit 2) and is never green because of this step.
+      # Round 4 (R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231): the five BROWSER recipes (labels, raster, text,
+      # textmix, image) run the generators with this Chromium. The other seven BROWSER generators are OPEN
+      # (listed by the guard, not errors). A recipe that does not reproduce its committed bytes is red.
       - name: Instalacja Playwright 1.56.1 i Chromium 141 (poza repo)
         working-directory: ${{ runner.temp }}
         env:

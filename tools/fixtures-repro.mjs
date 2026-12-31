@@ -1,5 +1,9 @@
 // Reproduction of the LOCAL and REPIN renderer fixture generators (topic
-// R-CLAUDE-D5-FIXTURES-GENERATORY-RENDERER-20261230, round 3, variant b of K3).
+// R-CLAUDE-D5-FIXTURES-GENERATORY-RENDERER-20261230, round 3, variant b of K3), and of the five BROWSER
+// generators with a recipe (topic R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231, round 4): labels, raster, text,
+// textmix, image. A BROWSER recipe runs its generator in the fixture layout (scratch copy of the fixture
+// directory, assets linked to the repository, outputs written there). Its node and chromium version fields are
+// masked and checked against the pin range (node 22.x, Chromium 141.x); see VERSION_FIELDS and textMasks.
 //
 // Each recipe reproduces the steps written in the fixture directory README (the scratch layout
 // $S/{ref,websrc,refscript,out}), runs the generator in a fresh directory outside the repository,
@@ -41,6 +45,17 @@ const PIN_PREFIX = {
   'repin-ui3-9b019a7d': '9b019a7d',
   'repin-r4-07d2fbd7': '07d2fbd7',
   'newgame-86d510c': '86d510c6',
+};
+
+// Browser recipes (round 4) run the generator with the NODE_PATH of the CI job: one directory holding
+// playwright, three and esbuild (textmix builds its require() path from NODE_PATH, so it must be one path).
+export const BROWSER_NODE_PATH = process.env.FIXTURES_BROWSER_NODE_PATH ?? '/opt/node22/lib/node_modules';
+
+// versions.txt is written by the browser generators. Two fields are masked (node and chromium, plus the
+// userAgent line that repeats the chromium version); the masked values must be inside the pin range:
+// node 22.x and Chromium 141.x (chromium-1194). playwright, font-render-hinting and the other lines are compared.
+const VERSION_FIELDS = {
+  'versions.txt': { keys: ['node', 'chromium', 'userAgent'], range: { node: /^v22\./, chromium: /^141\./ } },
 };
 
 const ESB = '{ref}/node_modules/.bin/esbuild';
@@ -214,6 +229,53 @@ export const RECIPES = [
     steps: [{ run: ['node', 'build.mjs'] }, { run: ['node', 'gen.mjs', '{out}'] }],
     outputs: ['models.json', 'overlays.json', 'siege.json'],
   },
+  // Browser recipes (round 4). `layout: 'fixtures'`: the generator runs in its fixture directory layout
+  // (S/layout/rust-port/renderer/tests/fixtures/<dir>, assets linked to the repository) and writes its
+  // outputs there. `runIn: 'pin'`: the steps run inside the pin repository (git show of the pin).
+  // `outputs` entries ending in '/' mean every file below that directory (ref/, input/).
+  {
+    id: 'labels', dir: 'labels', pin: PIN_NAMES.manifest, klass: 'BROWSER', layout: 'fixtures', runIn: 'pin',
+    files: ['labels/gen.mjs'],
+    copies: [['labels/gen.mjs', 'gen.mjs'], ['labels/golden.tsv', 'golden.tsv']],
+    env: { THREE_DIR: '{ref}/node_modules/three' },
+    steps: [{ run: ['node', '{refscript}/gen.mjs'] }],
+    outputs: ['scenes.tsv', 'sweep.tsv', 'layout.tsv', 'anchors.tsv', 'float.tsv', 'consts.tsv', 'versions.txt', 'MANIFEST.sha256', 'ref/'],
+    versionFields: VERSION_FIELDS,
+  },
+  {
+    id: 'raster', dir: 'raster', pin: null, klass: 'BROWSER', layout: 'fixtures',
+    files: ['raster/gen.mjs'],
+    copies: [['raster/gen.mjs', 'gen.mjs']],
+    steps: [{ run: ['node', '{refscript}/gen.mjs'] }],
+    outputs: ['scenes.tsv', 'colors.tsv', 'versions.txt', 'MANIFEST.sha256', 'ref/'],
+    versionFields: VERSION_FIELDS,
+  },
+  {
+    id: 'text', dir: 'text', pin: PIN_NAMES.manifest, klass: 'BROWSER', layout: 'fixtures', runIn: 'pin',
+    files: ['text/gen.mjs'],
+    copies: [['text/gen.mjs', 'gen.mjs']],
+    steps: [{ run: ['node', '{refscript}/gen.mjs'] }],
+    outputs: ['scenes.tsv', 'widths.tsv', 'truncate.tsv', 'baselines.tsv', 'fontparse.tsv', 'upper.tsv', 'city_names.txt', 'versions.txt', 'MANIFEST.sha256', 'ref/'],
+    versionFields: VERSION_FIELDS,
+    // upper.tsv header: "...; node v22.22.0" (the generator writes process.version into the text).
+    textMasks: { 'upper.tsv': { pattern: /; node (v\S+)/, range: /^v22\./ } },
+  },
+  {
+    id: 'textmix', dir: 'textmix', pin: null, klass: 'BROWSER', layout: 'fixtures',
+    files: ['textmix/gen.mjs'],
+    copies: [['textmix/gen.mjs', 'gen.mjs']],
+    steps: [{ run: ['node', '{refscript}/gen.mjs'] }],
+    outputs: ['scenes.tsv', 'widths.tsv', 'baselines.tsv', 'probes.tsv', 'versions.txt', 'MANIFEST.sha256', 'ref/'],
+    versionFields: VERSION_FIELDS,
+  },
+  {
+    id: 'image', dir: 'image', pin: PIN_NAMES.manifest, klass: 'BROWSER', layout: 'fixtures', runIn: 'pin',
+    files: ['image/gen.mjs'],
+    copies: [['image/gen.mjs', 'gen.mjs']],
+    steps: [{ run: ['node', '{refscript}/gen.mjs'] }],
+    outputs: ['input/', 'prepare.tsv', 'edge-svgs.tsv', 'scenes.tsv', 'widths.tsv', 'baselines.tsv', 'versions.txt', 'MANIFEST.sha256', 'ref/'],
+    versionFields: VERSION_FIELDS,
+  },
 ];
 
 async function git(args, opts = {}) {
@@ -280,7 +342,7 @@ function expand(s, ctx) {
   return s.replaceAll('{ref}', ctx.ref).replaceAll('{out}', ctx.out).replaceAll('{refscript}', ctx.refscript);
 }
 
-async function runStep(argv, cwd, ctx, stdoutTo) {
+async function runStep(argv, cwd, ctx, stdoutTo, extraEnv = {}) {
   const [cmd0, ...args0] = argv.map((a) => expand(a, ctx));
   const cmd = cmd0 === 'node' ? process.execPath : cmd0;
   try {
@@ -289,7 +351,7 @@ async function runStep(argv, cwd, ctx, stdoutTo) {
       timeout: 900000,
       maxBuffer: 512 * 1024 * 1024,
       encoding: 'buffer',
-      env: { ...process.env, NODE_PATH: ctx.nodePath },
+      env: { ...process.env, NODE_PATH: ctx.nodePath, ...extraEnv },
     });
     if (stdoutTo) await writeFile(expand(stdoutTo, ctx), stdout);
   } catch (err) {
@@ -298,24 +360,106 @@ async function runStep(argv, cwd, ctx, stdoutTo) {
   }
 }
 
+function expandEnv(env, ctx) {
+  return Object.fromEntries(Object.entries(env ?? {}).map(([k, v]) => [k, expand(v, ctx)]));
+}
+
+// Lists the regular files below dir (recursively), as '/'-separated paths relative to dir, sorted.
+// Symbolic links are not listed.
+async function listFiles(dir, prefix = '') {
+  const found = [];
+  for (const entry of await readdir(join(dir, prefix), { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) found.push(...(await listFiles(dir, rel)));
+    else if (entry.isFile()) found.push(rel);
+  }
+  return found.sort();
+}
+
+// Expands the recipe outputs: a name ending in '/' is every file below that directory of the committed tree.
+async function expandOutputs(outputs, committedDir) {
+  const names = [];
+  for (const o of outputs) {
+    if (o.endsWith('/')) names.push(...(await listFiles(committedDir, o.slice(0, -1))));
+    else names.push(o);
+  }
+  return names.sort();
+}
+
+// The browser generators read the bundled fonts from ../../../assets (renderer/assets). The scratch
+// layout links that directory to the repository (read only).
+async function linkAssets(S, root) {
+  const dir = join(S, 'layout', 'rust-port', 'renderer');
+  await mkdir(dir, { recursive: true });
+  await symlink(join(root, '..', '..', 'assets'), join(dir, 'assets')).catch((err) => {
+    if (err.code !== 'EEXIST') throw err;
+  });
+}
+
+// Masks the value of each listed key ("key value" lines of versions.txt).
+function maskVersionLines(text, keys) {
+  return text
+    .split('\n')
+    .map((line) => {
+      const sp = line.indexOf(' ');
+      return sp > 0 && keys.includes(line.slice(0, sp)) ? `${line.slice(0, sp)} <VERSION>` : line;
+    })
+    .join('\n');
+}
+
+// Masks the sha256 of the listed files in a MANIFEST.sha256 ("<sha>  <name>" lines).
+function maskManifest(text, files) {
+  return text
+    .split('\n')
+    .map((line) => {
+      const hit = files.find((f) => line.endsWith(`  ${f}`));
+      return hit ? `<SHA256-MASKED>  ${hit}` : line;
+    })
+    .join('\n');
+}
+
+// Values of the masked fields must be inside the pin range (for example node 22.x, chromium 141.x).
+function versionProblems(id, name, text, range = {}) {
+  const problems = [];
+  for (const line of text.split('\n')) {
+    const sp = line.indexOf(' ');
+    if (sp <= 0) continue;
+    const key = line.slice(0, sp);
+    const value = line.slice(sp + 1);
+    if (range[key] && !range[key].test(value)) {
+      problems.push(`${id}: ${name} ${key} '${value}' is outside the pin (${range[key]})`);
+    }
+  }
+  return problems;
+}
+
 // Runs one recipe in the scratch tree S (S/ref must exist). Returns { id, ok, problems, compared, ms }.
-export async function runRecipe(recipe, { S, root, tars }) {
+// `pinRepo`: the repository holding the pin commits (git show of the browser generators; runIn 'pin').
+export async function runRecipe(recipe, { S, root, tars, pinRepo }) {
   const t0 = Date.now();
   const problems = [];
-  const refscript = join(S, 'refscript');
+  const layout = recipe.layout === 'fixtures';
+  const refscript = layout ? join(S, 'layout', 'rust-port', 'renderer', 'tests', 'fixtures', recipe.dir) : join(S, 'refscript');
   const websrc = join(S, 'websrc');
-  const out = join(S, 'out', recipe.id);
+  const out = layout ? refscript : join(S, 'out', recipe.id);
   await rm(refscript, { recursive: true, force: true });
   await rm(websrc, { recursive: true, force: true });
   await rm(out, { recursive: true, force: true });
   await mkdir(refscript, { recursive: true });
   await mkdir(out, { recursive: true });
   await mkdir(websrc, { recursive: true });
-  const ctx = { ref: join(S, 'ref'), out, refscript, nodePath: join(S, 'ref', 'node_modules') };
+  const ctx = {
+    ref: join(S, 'ref'),
+    out,
+    refscript,
+    nodePath: layout ? BROWSER_NODE_PATH : join(S, 'ref', 'node_modules'),
+    pinRepo,
+  };
   let compared = [];
   try {
-    await execFileP('tar', ['-xf', tars.get(recipe.pinSha), '-C', websrc], { timeout: 600000 });
-    await runStepsLinks(S, refscript);
+    if (recipe.pin) await execFileP('tar', ['-xf', tars.get(recipe.pinSha), '-C', websrc], { timeout: 600000 });
+    if (layout) await linkAssets(S, root);
+    else await runStepsLinks(S, refscript);
     for (const [from, to] of recipe.copies) await cp(join(root, from), join(refscript, to));
     for (const [from, to] of recipe.append ?? []) {
       await appendFile(join(websrc, to), await readFile(join(root, from)));
@@ -323,19 +467,44 @@ export async function runRecipe(recipe, { S, root, tars }) {
     if (recipe.patch) {
       await runStep(['patch', '-p1', '--forward', '-i', join(root, recipe.patch)], refscript, ctx);
     }
+    const stepCwd = recipe.runIn === 'pin' ? ctx.pinRepo : refscript;
+    const stepEnv = expandEnv(recipe.env, ctx);
     for (const step of recipe.steps) {
-      await runStep(step.run, refscript, ctx, step.stdoutTo);
+      await runStep(step.run, stepCwd, ctx, step.stdoutTo, stepEnv);
     }
-    const generated = (await readdir(out)).sort();
-    const expected = [...recipe.outputs].sort();
+    // Copies of inputs (generator, pinned golden file) are not outputs: they are excluded from the set.
+    const copied = new Set((recipe.copies ?? []).map(([, to]) => to));
+    const generated = (await listFiles(out)).filter((f) => !copied.has(f));
+    const expected = await expandOutputs(recipe.outputs, join(root, recipe.dir));
     if (generated.join('\n') !== expected.join('\n')) {
       problems.push(`${recipe.id}: output set differs (generated ${generated.join(', ') || 'none'}; expected ${expected.join(', ')})`);
     }
+    const vf = recipe.versionFields ?? {};
+    const maskedNames = [...Object.keys(vf), ...Object.keys(recipe.textMasks ?? {})];
     for (const name of expected) {
       if (!generated.includes(name)) continue;
       let a = await readFile(join(out, name));
       let b = await readFile(join(root, recipe.dir, name));
-      if ((recipe.maskNode ?? []).includes(name)) {
+      if (vf[name]) {
+        // Masked version fields; the masked values are checked against the pin range first.
+        problems.push(...versionProblems(recipe.id, name, a.toString('latin1'), vf[name].range));
+        a = Buffer.from(maskVersionLines(a.toString('latin1'), vf[name].keys), 'latin1');
+        b = Buffer.from(maskVersionLines(b.toString('latin1'), vf[name].keys), 'latin1');
+      } else if (name === 'MANIFEST.sha256' && maskedNames.length > 0) {
+        // The manifest holds the sha256 of the masked files: their lines are masked as well.
+        a = Buffer.from(maskManifest(a.toString('latin1'), maskedNames), 'latin1');
+        b = Buffer.from(maskManifest(b.toString('latin1'), maskedNames), 'latin1');
+      } else if (recipe.textMasks?.[name]) {
+        // One version value inside a text file (a header line): masked, and checked against the pin range.
+        const { pattern, range } = recipe.textMasks[name];
+        const ma = a.toString('latin1').match(pattern);
+        const mb = b.toString('latin1').match(pattern);
+        if (!ma) problems.push(`${recipe.id}: ${name} has no version field matching ${pattern}`);
+        else if (range && !range.test(ma[1])) problems.push(`${recipe.id}: ${name} version '${ma[1]}' is outside the pin (${range})`);
+        a = Buffer.from(a.toString('latin1').replace(pattern, (m, v) => m.replace(v, '<VERSION>')), 'latin1');
+        b = Buffer.from(b.toString('latin1').replace(pattern, (m, v) => m.replace(v, '<VERSION>')), 'latin1');
+        if (!mb) problems.push(`${recipe.dir}/${name}: committed file has no version field matching ${pattern}`);
+      } else if ((recipe.maskNode ?? []).includes(name)) {
         // Only the node version string is masked (the same rule as the CI generators' JSON_VERSIONS).
         a = Buffer.from(a.toString('latin1').replace(/"node":"[^"]*"/g, '"node":"<VERSION>"'), 'latin1');
         b = Buffer.from(b.toString('latin1').replace(/"node":"[^"]*"/g, '"node":"<VERSION>"'), 'latin1');
@@ -379,7 +548,7 @@ export async function runReproduction({ root, only, work, cacheDir, repoRoot = R
     }
     let shas;
     try {
-      const names = [...new Set(recipes.map((r) => r.pin))];
+      const names = [...new Set(recipes.map((r) => r.pin).filter(Boolean))];
       const resolved = new Map();
       for (const name of names) resolved.set(name, await resolvePin(name, repoRoot));
       shas = resolved;
@@ -390,7 +559,7 @@ export async function runReproduction({ root, only, work, cacheDir, repoRoot = R
     }
     let tars;
     try {
-      tars = await fetchPins([...new Set(shas.values())], W, repoRoot);
+      tars = shas.size > 0 ? await fetchPins([...new Set(shas.values())], W, repoRoot) : new Map();
     } catch (err) {
       err.unavailable = true;
       err.message = `pin fetch failed: ${err.message.split('\n')[0]}`;
@@ -406,8 +575,8 @@ export async function runReproduction({ root, only, work, cacheDir, repoRoot = R
       throw err;
     }
     for (const recipe of recipes) {
-      const pinSha = shas.get(recipe.pin);
-      const r = await runRecipe({ ...recipe, pinSha }, { S, root, tars: new Map([[pinSha, tars.get(pinSha)]]) });
+      const pinSha = recipe.pin ? shas.get(recipe.pin) : undefined;
+      const r = await runRecipe({ ...recipe, pinSha }, { S, root, tars, pinRepo: join(W, 'pins') });
       results.push(r);
     }
     const problems = results.flatMap((r) => r.problems);
