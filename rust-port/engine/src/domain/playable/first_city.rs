@@ -21,6 +21,7 @@ use super::{
 };
 use crate::data::units_combat::parse_units;
 use crate::domain::city_names::pick_next_city_name;
+use crate::domain::civ_matrix::ai_data::{embedded_sources, is_kopia_typu_obronna, CivGameData};
 use crate::domain::diplomacy::{CivilizationPair, Relation};
 use crate::domain::hex::HexCoord;
 use crate::domain::map_generator::{GeneratedMap, Terrain};
@@ -353,6 +354,10 @@ impl PlayableGame {
         let reserved: HashSet<PlayerId> = plan.spawn_cities.iter().map(|sc| sc.owner_id).collect();
         let credibility = starting_credibility(ctx.difficulty);
         let pools = session_city_name_pools();
+        // Web `civAiProfilMapy` (`main.ts:11135`): only a civilisation with the defensive profile of the
+        // civ matrix (`ai_profil_obronna`) makes its own city states defensive type copies.
+        let rival_is_type_copy =
+            is_kopia_typu_obronna(&embedded_sources(), &CivGameData::default(), &rival_civ);
         let mut founded = 0_usize;
         for hex in candidates {
             if founded >= target {
@@ -382,8 +387,7 @@ impl PlayableGame {
             if !plan.simplified_diplomacy_owners.contains(&owner) {
                 plan.simplified_diplomacy_owners.push(owner);
             }
-            // Rywal tego samego typu to kopia typu gracza (web `civAiProfilMapy == kopia_typu_obronna`).
-            if !plan.typ_city_copy_owners.contains(&owner) {
+            if rival_is_type_copy && !plan.typ_city_copy_owners.contains(&owner) {
                 plan.typ_city_copy_owners.push(owner);
             }
             let base = start_relation_for_player_same_civ_city_state();

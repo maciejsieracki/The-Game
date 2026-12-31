@@ -67,6 +67,8 @@ mod p6_cred_wojna_vectors;
 mod p6_cred_wojna_vectors_r2;
 #[path = "../p6_credibility.rs"]
 mod p6_credibility;
+#[path = "../p6_d4_city_states.rs"]
+mod p6_d4_city_states;
 #[path = "../p6_d4_civ_capacity.rs"]
 mod p6_d4_civ_capacity;
 #[path = "../p6_d4_civ_pm_count.rs"]
@@ -107,5 +109,3 @@ mod p6_dyplo_multiwar2_peace_helpers;
 mod p6_dyplo_multiwar2_tick;
 #[path = "../p6_dyplo_multiwar_gates.rs"]
 mod p6_dyplo_multiwar_gates;
-#[path = "../p6_dyplo_multiwar_interciv.rs"]
-mod p6_dyplo_multiwar_interciv;
