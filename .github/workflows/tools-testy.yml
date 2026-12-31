@@ -31,6 +31,10 @@ name: Tools tests (node --test, every tools/**/*.test.mjs)
 #   frontend-v2.yml: tools/check-web-pins-ci.test.mjs with NODE_OPTIONS READ_PROBE and WEB_PINS_PROBE.
 #     The web pin probe log (CI_WEB_PINS_PROBE_LOG) is checked by a later step of the same job;
 #     this job has no probe, so the step cannot be replaced by it.
+# Shell test (D5 item 120, R-CLAUDE-D5-CI-TEST-CZYSZCZENIA-BINAREK-20261231): tools/clean-test-binaries.test.sh
+# was in no workflow. The step below runs it as root, because three of its tests (T12, T12b, T12c) need root and
+# user nobody through setpriv. The step fails on any SKIP. The guard tools/test-sh-uruchomione.test.mjs (a *.test.mjs,
+# so this job runs it) fails when a tracked *.test.sh is run by no workflow step and no local gate.
 "on":
   push:
   pull_request:
@@ -139,3 +143,18 @@ jobs:
             exit 1
           fi
           exit "$failed"
+
+      # Requirements of the runner: bash, flock and setpriv (util-linux), passwordless sudo (the test runs as root),
+      # cargo for T10d (ubuntu-latest has it; without cargo T10d is a SKIP and the step fails).
+      # -E keeps CARGO_HOME and RUSTUP_HOME; env sets PATH after sudo's secure_path, so the runner's cargo is found.
+      - name: Test clean-test-binaries.sh (as root; a SKIP fails the step)
+        shell: bash
+        run: |
+          set -euo pipefail
+          log=$(mktemp)
+          sudo -E env "PATH=$PATH" bash tools/clean-test-binaries.test.sh 2>&1 | tee "$log"
+          if grep -q '^  SKIP' "$log"; then
+            echo "::error::clean-test-binaries.test.sh skipped a test; a skip is not a green result"
+            exit 1
+          fi
+          rm -f "$log"
