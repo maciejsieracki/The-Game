@@ -147,6 +147,7 @@
     { "file": "map-ui.json", "reason": "No generator and no writer in the repository (grep of D1). Played by map_ui_tests.rs and build_ghost.rs; read by the cityPanel and mapUiState tests." },
     { "file": "minimap-view.json", "reason": "Written by minimap_view_tests.rs with CIV_MINIMAP_VIEW_WRITE=<file> (cargo test, not a generator of this directory); that test compares its own run of the window loop with this file every time. Played by main.minimapView.test.mjs, which checks it against computeViewport of the web pin." },
     { "file": "next-army.json", "reason": "No generator and no writer in the repository. Played on the real engine and window by gpu3d/arrival.rs; read by main.nextArmy.test.mjs." },
+    { "file": "save-keys.json", "reason": "Hand written from web main.ts:44012-44024. Played by window_keys.rs on the command handler; read by main.saveKeys.test.mjs, which plays it on the real input.js and main.ts." },
     { "file": "siege-end.json", "reason": "Written by siege_tests.rs with CIV_SIEGE_END_WRITE=1 (not a generator of this directory); read by the siegeEnd and cityPanel tests." },
     { "file": "state-event.json", "reason": "No generator and no writer in the repository (grep of D1; CIV_STATE_EVENT_DUMP writes other files). Played by map_click.rs; read by main.mapState.test.mjs." },
     { "file": "ui-focus.json", "reason": "No generator and no writer in the repository (grep of D1). Played by mod.rs; read by the cameraFocus test." }
