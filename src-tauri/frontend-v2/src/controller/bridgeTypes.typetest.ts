@@ -118,9 +118,10 @@ const RUST_COMMAND_KINDS = [
   'get_diplo_list',
   'get_pre_battle',
   'get_static_catalog',
+  'disband_unit',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentyEightKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 28>>;
+export type _TwentyNineKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 29>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -151,6 +152,8 @@ export const COMMAND_FIXTURES = {
     { kind: 'move_unit', unit_id: 1, destination: { x: 3, y: 1 }, attack_unit_id: 50 },
   ],
   cancel_planned_march: [{ kind: 'cancel_planned_march', unit_id: 1, force: false }],
+  // R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: `{"kind":"disband_unit","unit_id":1}` (bridge_contract.rs `every_command`)
+  disband_unit: [{ kind: 'disband_unit', unit_id: 1 }],
   // bridge_contract.rs:163 i 1394 (`{"kind":"found_first_city"}`); `position` opcjonalne, klucz pomijany
   found_first_city: [{ kind: 'found_first_city' }, { kind: 'found_first_city', position: { x: 3, y: 1 } }],
   // bridge.rs `GetFieldPower { unit_ids }` (A1): lista id w kolejności żądania; pusta dozwolona

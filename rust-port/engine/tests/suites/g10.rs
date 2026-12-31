@@ -96,6 +96,8 @@ mod p6_repin_teren_domain;
 mod p6_repin_wojna_2_r3_nearest_nan;
 #[path = "../p6_repin_wojna_a_promotion.rs"]
 mod p6_repin_wojna_a_promotion;
+#[path = "../p6_rozwiazanie_disband.rs"]
+mod p6_rozwiazanie_disband;
 #[path = "../p6_siege_tactics_class_adapters.rs"]
 mod p6_siege_tactics_class_adapters;
 #[path = "../p6_siege_tactics_inputs_unit.rs"]
