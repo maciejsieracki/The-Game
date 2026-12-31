@@ -425,12 +425,13 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 107. BRAMKI-OPISY-NIEAKTUALNE — [HAIKU/medium] opisy w tools/bramki-przed-push.map.json niezgodne z poleceniami (client-testy „bridge.rs w szesciu binarkach”, frontend-v2-testy-node „bez check-frontend-ci-paths.test.mjs”): poprawić i dodać test zgodności. Po poz. 94 i 98.
 108. BRAMKI-SCIEZKA-ZE-SPACJA — [HAIKU/medium] NODE_OPTIONS=--import=$(pwd)/... w mapie bramek psuje się, gdy ścieżka repo ma spację: cytowanie i test. Po poz. 98.
 109. BRAMKI-MAPA-KONFLIKTY — [HAIKU/medium] tools/bramki-przed-push.map.json daje konflikty przy prawie każdym scaleniu paczek: zmierzyć i zaproponować podział na pliki per wpis (zmiana formatu po zgodzie orkiestratora).
-110. KOD-EN-OSTRZEZENIA — [HAIKU/medium] przegląd ostrzeżeń check-new-code-en (42 od bazy sprzed wip): które to fałszywe alarmy, poprawić słownik z testami; kodu innych działów nie zmieniać. ▶ W TOKU 2026-12-31
+110. KOD-EN-OSTRZEZENIA — [HAIKU/medium] przegląd ostrzeżeń check-new-code-en (42 od bazy sprzed wip): które to fałszywe alarmy, poprawić słownik z testami; kodu innych działów nie zmieniać. ✅ ZAMKNIĘTA 2026-12-31: 0 fałszywych alarmów, reguł nie zmieniano (42 prawdziwe w kodzie poz. 84 → poz. 116); -fc rust-port-wip/claude-d5-kod-en-ostrz-fc
 111. FIXTURES-BROWSER-CI — [HAIKU/medium] 12 generatorów przeglądarkowych z poz. 83 jest niepilnowanych: zmierzyć w CI z Chromium z pinu (chromium-1194), bez zmiany fixtures D1. Po poz. 83.
 112. HARNESS-UI3C-UI3D-PNG — [HAIKU/medium] PNG ui3c i ui3d przełączono na raport bez dowodu z CI: na podstawie przebiegów CI przywrócić bramkowanie tam, gdzie obraz jest stabilny. Po poz. 55.
 113. CI-MAP-FLAT-ODCZYT — [HAIKU/medium] renderer web compare czerwony na map_flat (ROI zloze_sol@16,7#1) na wielu gałęziach: ustalić od którego commita i przekazać D1 z dowodem; bez zmian w rendererze i progach. ▶ W TOKU 2026-12-31
 114. RAPORTY-AGENTOW-SCIEZKA — [HAIKU/medium] Evaluator i Final Control zapisują raporty w głównym drzewie zamiast w worktree tematu: poprawić prompt skryptu Workflow działu i sprawdzić na jednym przebiegu.
-115. CI-CZASY-RAPORT — [HAIKU/medium] tygodniowy odczyt czasów jobów CI (najdłuższe, czekanie w kolejce 31.12) z propozycją, co zrównoleglić; bez zmian workflow.
+115. CI-CZASY-RAPORT — [HAIKU/medium] tygodniowy odczyt czasów jobów CI (najdłuższe, czekanie w kolejce 31.12) z propozycją, co zrównoleglić; bez zmian workflow. ▶ W TOKU 2026-12-31
+116. KOD-EN-IGNOROWANE-TESTY — [HAIKU/medium] tools/ignorowane-testy.mjs i jego test mają 42 prawdziwe ostrzeżenia KOD-EN (polskie identyfikatory i komunikaty; ustalenie poz. 110): przepisać na angielski. Po scaleniu poz. 84.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
