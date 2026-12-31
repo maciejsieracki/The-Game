@@ -24,6 +24,11 @@ use civ_renderer::models::wonders::{
 };
 use civ_renderer::pick::hex::HexCoord;
 use civ_renderer::pick::terrain::Terrain;
+use civ_renderer::view::WonderInputs;
+use civ_view_model as vm;
+
+#[path = "wonder_ruin_sets/mod.rs"]
+mod ruin_sets;
 
 // ---------------------------------------------------------------------------
 // Minimal JSON reader (the crate has no dependencies; fixtures are trusted
@@ -235,15 +240,13 @@ impl Parser<'_> {
 }
 
 fn load(name: &str) -> Json {
-    let p: PathBuf = [
-        env!("CARGO_MANIFEST_DIR"),
-        "tests",
-        "fixtures",
-        "wonders",
-        name,
-    ]
-    .iter()
-    .collect();
+    load_from("wonders", name)
+}
+
+fn load_from(dir: &str, name: &str) -> Json {
+    let p: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", dir, name]
+        .iter()
+        .collect();
     let text = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("read {}: {e}", p.display()));
     let mut parser = Parser {
         s: text.as_bytes(),
@@ -739,4 +742,148 @@ fn js_trig_is_bit_identical_to_v8() {
         x.len()
     );
     c.finish("trig");
+}
+
+/// The material properties `material_matches` does not read.
+fn surface_matches(c: &mut Cmp, ctx: &str, m: &LambertMaterial, web: &Json) {
+    c.eq(
+        &format!("{ctx}.emissive"),
+        m.emissive.to_hex(),
+        u32_of(web.get("emissive")),
+    );
+    c.f(
+        &format!("{ctx}.opacity"),
+        m.opacity,
+        web.get("opacity").num(),
+    );
+    for (name, rust) in [
+        ("transparent", m.transparent),
+        ("vertexColors", m.vertex_colors),
+        ("depthWrite", m.depth_write),
+        ("depthTest", m.depth_test),
+        ("polygonOffset", m.polygon_offset.is_some()),
+    ] {
+        c.eq(&format!("{ctx}.{name}"), rust, web.get(name).bool());
+    }
+    c.eq(
+        &format!("{ctx}.side"),
+        m.side as u32,
+        u32_of(web.get("side")),
+    );
+    c.eq(&format!("{ctx}.map"), m.map.is_none(), true);
+}
+
+/// R-CLAUDE-R3D-D1-SCENA-CUDA-RUINA-20261230: every wonder of `cuda` standing
+/// and then as a ruin, on the path of the game window (`view::WonderInputs`
+/// with the `civColorFn` colours → `WonderRenderer::sync`), against the web
+/// renderer of pin `07d2fbd72` (`tests/fixtures/wonder_ruins/`): scene order,
+/// keys, placement, geometry, world matrices, shadow flags and materials.
+#[test]
+fn ruins_are_bit_identical_to_web() {
+    let d = load_from("wonder_ruins", "ruins.json");
+    let mut cuda: Vec<&str> = d.get("cuda").arr().iter().map(Json::str).collect();
+    cuda.sort_unstable();
+    let mut ids = WONDER_MODEL_IDS.to_vec();
+    ids.sort_unstable();
+    assert_eq!(cuda, ids, "wonders.json `cuda` = WONDER_MODEL_IDS");
+    let mut in_scenes: Vec<&str> = ruin_sets::RUIN_SETS
+        .iter()
+        .flat_map(|s| s.1.iter().map(|i| i.0))
+        .collect();
+    in_scenes.sort_unstable();
+    assert_eq!(in_scenes, cuda, "every wonder ruin in exactly one scene");
+
+    let owners: Vec<vm::OwnerViewDto> = d
+        .get("owners")
+        .arr()
+        .iter()
+        .map(|o| {
+            let civ = o.get("civ").str();
+            serde_json::from_value(serde_json::json!({
+                "ownerId": o.get("id").i32(), "color": u32_of(o.get("color")),
+                "civIconId": civ, "bronzeCiv": "grecja", "era": 1.0, "isCityState": false,
+                "isBarbarian": false, "ringHex": null, "displayName": null,
+                "mapOutlineKind": null, "capitalCityId": null, "relationToViewer": "self",
+            }))
+            .expect("owner dto")
+        })
+        .collect();
+    let hexes: Vec<(HexCoord, Terrain)> = d
+        .get("hexes")
+        .arr()
+        .iter()
+        .map(|h| {
+            let a = h.arr();
+            (
+                HexCoord::new(a[0].i32(), a[1].i32()),
+                terrain_from_web(a[2].str()),
+            )
+        })
+        .collect();
+    let mut renderer = WonderRenderer::new(hexes);
+    let mut c = Cmp::default();
+    let frames = d.get("frames").arr();
+    assert_eq!(frames.len(), 2);
+    let mut ruins = 0usize;
+    for (step, frame) in frames.iter().enumerate() {
+        let wonders: Vec<vm::PlacedWonderDto> = frame
+            .get("placed")
+            .arr()
+            .iter()
+            .map(|w| {
+                serde_json::from_value(serde_json::json!({
+                    "wonderId": w.get("wonderId").str(),
+                    "hex": { "q": w.get("q").i32(), "r": w.get("r").i32() },
+                    "ownerId": w.get("ownerId").i32(),
+                    "ruin": w.get("ruin").bool(),
+                }))
+                .expect("wonder dto")
+            })
+            .collect();
+        assert_eq!(wonders.len(), cuda.len());
+        assert!(
+            wonders.iter().all(|w| w.ruin == (step == 1)),
+            "standing wonders, then ruins"
+        );
+        WonderInputs::from_dto(&owners, &wonders)
+            .expect("wonder inputs")
+            .sync(&mut renderer);
+        let children = frame.get("children").arr();
+        c.eq(
+            &format!("frame{step}.children"),
+            renderer.wonders().len(),
+            children.len(),
+        );
+        for (w, web) in renderer.wonders().iter().zip(children) {
+            let ctx = format!("frame{step}/{}", w.key);
+            c.eq(&format!("{ctx}.key"), w.key.as_str(), web.get("key").str());
+            c.eq(
+                &format!("{ctx}.visualKey"),
+                w.visual_key.as_str(),
+                web.get("visualKey").str(),
+            );
+            c.eq(
+                &format!("{ctx}.visible"),
+                w.visible(),
+                web.get("visible").bool(),
+            );
+            let p = w.position;
+            c.fs(&format!("{ctx}.p"), &[p.x, p.y, p.z], web.get("p"));
+            let s = w.scale;
+            c.fs(&format!("{ctx}.s"), &[s.x, s.y, s.z], web.get("s"));
+            // The group transform on the model root, as `gpu::placed_wonder_scene`.
+            let mut placed = w.model.clone();
+            let root = &mut placed.nodes[civ_renderer::scene::ROOT];
+            root.position = w.position;
+            root.scale = w.scale;
+            model_matches(&mut c, &ctx, &placed, web.get("model"));
+            let mats = web.get("model").get("materials").arr();
+            for (i, (m, web_m)) in placed.materials.iter().zip(mats).enumerate() {
+                surface_matches(&mut c, &format!("{ctx}.mat{i}"), m, web_m);
+            }
+            ruins += usize::from(step == 1);
+        }
+    }
+    assert_eq!(ruins, WONDER_MODEL_IDS.len(), "a ruin of every wonder");
+    c.finish("ruins");
 }

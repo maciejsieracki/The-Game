@@ -91,10 +91,13 @@ export function appendRecruitMilitaryResourceStripK04b(mount: HTMLElement, input
     ...CS_RES_STRIP_ORDER.filter(k => seen.has(k)),
     ...keysInOrder.filter(k => !(CS_RES_STRIP_ORDER as readonly string[]).includes(k)),
   ];
-  const eraName = (EPOCH_LABEL[input.epoch] as string | undefined) ?? `${t('k04b-stock-epoka')} ${input.epoch}`;
+  const eraName = EPOCH_LABEL[input.epoch] as string | undefined;
   const strip = el('div', 'civ-cs-res-strip civ-cs-mil-strip');
   const eraTag = el('span', 'civ-cs-mil-era');
-  eraTag.textContent = `${t('k04b-stock-epoka')} ${valueLabel(eraName)}`;
+  // Named epoch: "Era: Stone". Number only: "Era 4" (k07a form); the label is not added twice.
+  eraTag.textContent = eraName
+    ? `${t('k04b-stock-epoka')} ${valueLabel(eraName)}`
+    : `${t('k01a-fundament-epoka')} ${input.epoch}`;
   strip.appendChild(eraTag);
   for (const key of ordered) {
     const qty = Math.floor(input.pool[key] ?? 0);
