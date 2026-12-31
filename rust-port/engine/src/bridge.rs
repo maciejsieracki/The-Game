@@ -1886,6 +1886,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
