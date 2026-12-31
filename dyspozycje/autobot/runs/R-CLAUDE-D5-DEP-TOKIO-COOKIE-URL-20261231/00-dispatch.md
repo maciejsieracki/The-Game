@@ -6,7 +6,7 @@ DATA: 2026-12-31
 DOMAIN: INFRA
 ŚCIEŻKA: A (Workflow; zgoda właściciela wpisana w sesji D5)
 MODEL + EFFORT: Operator, Evaluator, Obrona, Final Control — haiku/medium; od rundy 6 sonnet/medium
-BAZA: FETCH_HEAD
+BAZA: 29c525b6ce
 IZOLACJA: worktree /tmp/claude-0/s/978716030049/scratchpad/wt-deps-tcu, gałąź claude-wip/d5-deps-tcu
 
 ## GOAL
