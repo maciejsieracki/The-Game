@@ -25,7 +25,8 @@ use civ_engine::domain::playable_map_gen::{
 use civ_engine::domain::playable_movement::{ruch_mapa_from_state, teren_of};
 use civ_engine::domain::render_frame::{session_render_frame, snapshot_map_of, RenderUiParams};
 use civ_engine::domain::save_migrations::enforce_army_stack_limit;
-use civ_engine::domain::siege_battle_adapter::RosterUnit;
+use civ_engine::domain::siege_battle_adapter::{MilitiaKind, RosterUnit};
+use civ_engine::domain::siege_battle_adapter_playable::siege_inputs_from_playable;
 use civ_engine::domain::siege_battle_apply::{apply_outcome, ApplyRosters};
 use civ_engine::domain::siege_battle_session::{OutcomeUnit, SessionOutcome};
 use civ_engine::domain::siege_tactics_inputs_terrain::{terrain_defense_multiplier, TerrainEntry};
@@ -664,4 +665,66 @@ fn an_oversized_stack_is_not_split_onto_mountains() {
     assert_eq!(split(PlayableTerrain::Hills), (1, 0));
     assert_eq!(split(PlayableTerrain::Polar), (1, 0));
     assert_eq!(split(PlayableTerrain::Mountains), (0, 1));
+}
+
+// R-CLAUDE-P3-DANE-PIN: odnowa Milicji po calkowitym zniszczeniu (web `applyMilitiaDestroyedCooldown`,
+// `siegeDefenders.ts:74-85`, pin 07d2fbd72; `militia_regen_turns` z `combat-params.json`).
+#[test]
+fn wiped_militia_starts_the_regen_cooldown_and_partial_loss_does_not() {
+    let regen = |militia_survives: bool| {
+        let mut state = plains_state(5, 1);
+        state.cities = vec![city(1, 2, 1, 0)];
+        state.units = vec![warrior(10, 1, 2, 0)];
+        let atk = [RosterUnit::new("10", 1, "Wojownik", "piechota", 2, 0)];
+        let def = ["militia-1-0", "militia-1-1"].map(|id| {
+            let mut u = RosterUnit::new(id, 2, "Wojownik", "piechota", 1, 0);
+            u.militia = Some(MilitiaKind::Wrecz);
+            u
+        });
+        let rosters = ApplyRosters {
+            city_id: 1,
+            anchor_unit_id: 10,
+            atk_roster: &atk,
+            def_roster: &def,
+        };
+        let unit = |id: &str, side, hp: f64| OutcomeUnit {
+            roster_id: id.to_owned(),
+            side,
+            hp,
+            max_hp: 10.0,
+            dead: hp <= 0.0,
+            routed: false,
+            removed: false,
+        };
+        use civ_engine::domain::battle_setup_units::Side;
+        let outcome = SessionOutcome {
+            winner: LoopWinner::Defender,
+            round_no: 1,
+            units: vec![
+                unit("10", Side::Atk, 0.0),
+                unit("militia-1-0", Side::Def, 0.0),
+                unit(
+                    "militia-1-1",
+                    Side::Def,
+                    if militia_survives { 4.0 } else { 0.0 },
+                ),
+            ],
+            consumed_machines: Vec::new(),
+            wall_ever_breached: false,
+            unported: Vec::new(),
+            rolls_drawn: 0,
+        };
+        let scene = [
+            vec!["10".to_owned()],
+            vec!["militia-1-0".to_owned(), "militia-1-1".to_owned()],
+        ];
+        let turn = state.turn;
+        apply_outcome(&mut state, &rosters, &outcome, &scene).expect("apply");
+        let at = state.militia_regen_at_turn.values().next().copied();
+        let inputs = siege_inputs_from_playable(&state, 1, None).expect("inputs");
+        assert_eq!(inputs.city.militia_regen_at_turn, at.map(f64::from));
+        at.map(|a| a - turn)
+    };
+    assert_eq!(regen(false), Some(5));
+    assert_eq!(regen(true), None);
 }

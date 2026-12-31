@@ -114,6 +114,16 @@ data-setting-village_rewards_enabled-opt-wlaczone = Enabled
 data-setting-village_rewards_enabled-opt-wylaczone = Disabled
 data-setting-village_rewards_enabled-desc-wlaczone = Villages on the map give rewards (gold, units, technology)
 data-setting-village_rewards_enabled-desc-wylaczone = No villages on the map
+data-setting-auto_build_enabled-label = Build automation
+data-setting-auto_build_enabled-opt-wlaczona = Enabled
+data-setting-auto_build_enabled-opt-wylaczona = Disabled
+data-setting-auto_build_enabled-desc-wlaczona = Auto-building of city buildings and terrain improvements works for you (the AI builds as before)
+data-setting-auto_build_enabled-desc-wylaczona = You build buildings and terrain improvements manually; the “Auto” buttons are unavailable
+data-setting-fog_reveal_key_f-label = Reveal the map with the F key (test mode)
+data-setting-fog_reveal_key_f-opt-wlaczone = Enabled
+data-setting-fog_reveal_key_f-opt-wylaczone = Disabled
+data-setting-fog_reveal_key_f-desc-wlaczone = The F key reveals the whole map (turns off fog of war) – for testing only
+data-setting-fog_reveal_key_f-desc-wylaczone = The F key does nothing; fog of war works normally
 
 data-setting-auto_build_enabled-label = Build automation
 data-setting-auto_build_enabled-opt-wlaczona = Enabled

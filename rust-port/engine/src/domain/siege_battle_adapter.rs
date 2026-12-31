@@ -161,28 +161,37 @@ pub struct MilitiaParams {
     pub strength_fraction: f64,
     pub morale_fraction: f64,
     pub morale_min_margin_over_flee: f64,
+    /// `militia_regen_turns`: okres odnowy Milicji po calkowitym zniszczeniu.
+    pub regen_turns: u32,
     /// `militia_roster`: `[kamien, braz, zelazo]`, kazdy `(wrecz, dystans)`.
     pub roster: [(String, String); 3],
 }
 
 impl MilitiaParams {
-    /// Wartosci pinu `07d2fbd72` (`gra/data/combat-params.json` `oblezenie`). `rust-port/engine/data/combat-params.json`
-    /// ma dryf (`militia_pop_fraction` 0.2, brak `militia_morale_*`/`militia_roster`): dlug REPIN, D-ADP-4.
+    /// Wartosci z `data/combat-params.json` `oblezenie` (bajtowo zgodny z pinem `07d2fbd72`), jak web
+    /// `siege.ts:144-164`. Nazwa `pin` zostaje dla wolajacych.
+    ///
+    /// # Panics
+    /// Gdy wbudowany plik nie parsuje sie (test danych `p3_dane_pin`).
+    #[must_use]
     pub fn pin() -> Self {
-        Self {
-            pop_fraction: 1.0,
-            strength_fraction: 0.5,
-            morale_fraction: 0.5,
-            morale_min_margin_over_flee: 3.0,
-            roster: [
-                ("Wojownik".to_owned(), "Oszczepnik".to_owned()),
-                ("Włócznik".to_owned(), "Łucznik".to_owned()),
-                (
-                    "Wojownik z mieczem i tarczą".to_owned(),
-                    "Procarz".to_owned(),
-                ),
-            ],
-        }
+        static PARAMS: std::sync::OnceLock<MilitiaParams> = std::sync::OnceLock::new();
+        PARAMS
+            .get_or_init(|| {
+                let o = crate::data::units_combat::parse_combat_params()
+                    .expect("combat-params.json")
+                    .oblezenie;
+                let r = o.militia_roster;
+                Self {
+                    pop_fraction: o.militia_pop_fraction,
+                    strength_fraction: o.militia_strength_fraction,
+                    morale_fraction: o.militia_morale_fraction,
+                    morale_min_margin_over_flee: o.militia_morale_min_margin_over_flee,
+                    regen_turns: o.militia_regen_turns,
+                    roster: [r.kamien, r.braz, r.zelazo].map(|p| (p.wrecz, p.dystans)),
+                }
+            })
+            .clone()
     }
 }
 

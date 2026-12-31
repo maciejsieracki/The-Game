@@ -253,11 +253,33 @@ pub struct Oblezenie {
     pub fortify_obrona_bonus: i64,
     pub fortify_obrona_proc: i64,
     pub _fortify_obrona_proc_opis: String,
+    pub _militia_opis: String,
     pub militia_pop_fraction: f64,
     pub militia_strength_fraction: f64,
+    pub _militia_regen_opis: String,
+    pub militia_regen_turns: u32,
+    pub militia_morale_fraction: f64,
+    pub militia_morale_min_margin_over_flee: f64,
+    pub militia_roster: MilitiaRosterData,
     pub siege_max_rounds: i64,
     pub _bez_wylomu_max_tur_opis: String,
     pub bez_wylomu_max_tur: i64,
+}
+
+/// `oblezenie.militia_roster`: nazwy jednostek milicji (wrecz, dystans) per epoka.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MilitiaRosterData {
+    pub kamien: MilitiaPairData,
+    pub braz: MilitiaPairData,
+    pub zelazo: MilitiaPairData,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MilitiaPairData {
+    pub wrecz: String,
+    pub dystans: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
