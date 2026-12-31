@@ -213,12 +213,20 @@ async function boot(): Promise<void> {
 
   // Views built from `t()` are re-read in place on a language change; the session and its DOM stay.
   let refreshSessionView: () => void = () => {};
+  // Chip raportu czasów (perfReport.ts) ma napisy ustawiane przy tworzeniu; odświeżamy je tu, bez zmiany pinowanego pliku.
+  const refreshPerfReportChip = () => {
+    const chip = document.getElementById('civ-perf-chip');
+    if (!chip) return;
+    chip.textContent = t('prr-title-short');
+    chip.title = t('prr-chip-title');
+  };
   const refreshTranslatedViews = () => {
     document.documentElement.lang = getLanguage();
     for (const draw of startRedraws) draw();
     startLanguageSwitch.refresh();
     mapViewToggle.update(mapViewToggle.status());
     refreshSessionView();
+    refreshPerfReportChip();
   };
   refreshTranslatedViews();
   onLanguageChange(refreshTranslatedViews);
