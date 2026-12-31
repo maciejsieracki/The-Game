@@ -769,11 +769,12 @@ function assertGeometry(m, pix, dist, soft) {
 
   // H19 — ODROZNIALNOSC RYDWANU celtyckiego: od generyka (ta sama bryla,
   // przed T9 praktycznie 0) oraz od wlasnych modeli mykenskiego i Shang.
+  // Skala pomiaru (bespoke Kapadokijski vs mykenski) trzyma prog rodziny PROG_PARA.
   const dCM = par('rydC', 'rydM'), dCS = par('rydC', 'rydS'), dCG = par('rydC', 'rydG'), dKapM = par('rydKap', 'rydM');
   t('H19', '(H19) rydwan celtycki odroznialny od generyka, mykenskiego i Shang co najmniej 0.30 (przed T9: 0.0102)',
-    dCG >= 0.30 && dCM >= 0.30 && dCS >= 0.30 && dKapM >= 0.30,
+    dCG >= 0.30 && dCM >= 0.30 && dCS >= 0.30 && dKapM >= PROG_PARA,
     { celt_generyk: +dCG.toFixed(4), celt_myken: +dCM.toFixed(4), celt_shang: +dCS.toFixed(4),
-      bespoke_kapadokijski_vs_myken: +dKapM.toFixed(4) });
+      bespoke_kapadokijski_vs_myken: +dKapM.toFixed(4), prog_rodziny: PROG_PARA });
 
   // H20 — MYKENSKI I SHANG MAJA WLASNE MODELE (G4), a bryla wspolna generyka
   // nie zmienila sie (pin liczbowy sprzed T9 bez 2 mesh dekoracji).
