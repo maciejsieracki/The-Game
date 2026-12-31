@@ -67,6 +67,8 @@ pub mod siege_end;
 pub mod siege_lead;
 #[cfg(test)]
 mod siege_tests;
+#[cfg(test)]
+mod siege_window_tests;
 pub mod state_event;
 pub mod surface;
 pub mod window_keys;

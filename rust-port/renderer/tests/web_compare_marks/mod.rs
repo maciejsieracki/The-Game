@@ -607,7 +607,7 @@ pub fn build_scene(
         .find(|b| is_line(b))
         .expect("mine border")
         .clone();
-    for (i, edge) in border.indices.chunks_exact(2).enumerate() {
+    for (i, edge) in border.indices.as_chunks::<2>().0.iter().enumerate() {
         let one = MeshBatch {
             positions: edge
                 .iter()

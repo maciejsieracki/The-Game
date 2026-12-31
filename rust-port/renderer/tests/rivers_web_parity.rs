@@ -454,7 +454,9 @@ fn straight_river_segments_and_point_order() {
     let mid: Vec<(f32, f32)> = e
         .geometry
         .positions
-        .chunks_exact(6)
+        .as_chunks::<6>()
+        .0
+        .iter()
         .map(|v| ((v[0] + v[3]) * 0.5, (v[2] + v[5]) * 0.5))
         .collect();
     // First point: midpoint of the (2,0)|(2,1) wall (z = 0.75) inset 0.15 towards

@@ -30,9 +30,10 @@ name: "Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik po
 permissions:
   contents: read
 
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: rust-lint-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 # Fmt, clippy -D warnings and tests (cargo test --locked --all-targets) for crates
 # not covered by other workflows. Engine and i18n are in rust-engine.yml, renderer

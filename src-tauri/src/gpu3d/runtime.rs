@@ -1157,6 +1157,14 @@ pub fn tick_battle(
     wall_ms: f64,
     report: impl FnOnce(String),
 ) {
+    // The web playback runs in `requestAnimationFrame` (`battleScene.ts:9247`,
+    // `:9293`), which stands still in a hidden window: a minimised window
+    // advances no time of this plain battle clock. The siege battle is held
+    // back the same way in `tick_frame`. The first frame back counts at most
+    // 100 ms (`BattleClock`, `_scaledWallDelta`).
+    if !state.drawable() {
+        return;
+    }
     match battle.tick(wall_ms + 1.0) {
         Ok(true) => state.camera_changed(),
         Ok(false) => {}
@@ -1316,9 +1324,13 @@ pub(super) fn test_render_window(
 /// One frame of continuous camera pan (held keys) lasting `dt` seconds;
 /// a move marks a redraw. Web `main.ts:44285`
 /// `if (!isBattleSceneOpen()) camCtrl.update();`: nothing while a battle is
-/// open (`update_allowed = false`).
+/// open (`update_allowed = false`). The web runs this inside its
+/// `requestAnimationFrame` loop (`main.ts:44052`), which stops in a hidden
+/// window: a minimised window (no area) does not pan either, so the first
+/// frame after it is back starts from the same camera (`dt` is capped in the
+/// controller, as the web caps its `dt` at 0.1 s).
 pub fn tick_camera(state: &mut LoopState, rig: &mut CameraRig, dt: f64, update_allowed: bool) {
-    if update_allowed && rig.tick(dt) {
+    if update_allowed && state.drawable() && rig.tick(dt) {
         state.camera_changed();
     }
 }
@@ -1469,7 +1481,10 @@ pub(super) fn tick_frame(
     tick_camera(state, rig, dt, world.battle.world_camera_update_allowed());
     tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
     if let Some(siege) = world.siege.as_mut() {
-        siege.frame(state, &mut world.battle, dt * 1000.0, report);
+        // The siege battle plays on the window frames like the plain battle
+        // (`tick_battle`): a window without an area advances no battle time.
+        let wall_ms = if state.drawable() { dt * 1000.0 } else { 0.0 };
+        siege.frame(state, &mut world.battle, wall_ms, report);
         let saved = siege.take_saved().map(MainEvent::state_changed);
         world.to_main.extend(saved);
         let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
@@ -3987,7 +4002,7 @@ mod tests {
                     assert_eq!((last.width, last.height), target, "{what}");
                     let first = &last.data[..4];
                     assert!(
-                        last.data.chunks_exact(4).any(|p| p != first),
+                        last.data.as_chunks::<4>().0.iter().any(|p| p != first),
                         "{what}: blank frame"
                     );
                     if target == window {
