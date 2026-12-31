@@ -119,6 +119,10 @@ pub enum FromMain {
     /// drawn in `main` (`controller/saveKeys.ts`); no gate either.
     #[serde(rename = "loadListShown")]
     LoadListShown,
+    /// The window before a field battle is on the screen
+    /// ([`super::field_battle`]); the state is its gate.
+    #[serde(rename = "fieldBattleShown")]
+    FieldBattleShown,
 }
 
 impl FromMain {
@@ -171,9 +175,10 @@ pub fn answer(gate: &CityPickGate, from_main: FromMain) -> Option<&'static str> 
         FromMain::Shown { id } => {
             (id != 0 && gate.0.load(Ordering::SeqCst) == id).then_some(UI_WINDOW_LABEL)
         }
-        FromMain::AttackShown | FromMain::PanelShown | FromMain::LoadListShown => {
-            Some(UI_WINDOW_LABEL)
-        }
+        FromMain::AttackShown
+        | FromMain::PanelShown
+        | FromMain::LoadListShown
+        | FromMain::FieldBattleShown => Some(UI_WINDOW_LABEL),
         FromMain::Closed { id, focus_map } => (gate.close(id) && focus_map).then_some(WINDOW_LABEL),
     }
 }

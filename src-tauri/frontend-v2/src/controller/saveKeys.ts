@@ -41,7 +41,8 @@ export interface SaveKeyDeps<S> {
 }
 
 export interface SaveKeys {
-  quickSave(): Promise<void>;
+  /** `false` = nothing was saved. */
+  quickSave(): Promise<boolean>;
   openLoadList(fromMap: boolean): Promise<void>;
   /** `map3d://battle`: a battle covers the map, or the map is back. */
   battleChanged(open: boolean): void;
@@ -92,15 +93,17 @@ export function createSaveKeys<S extends SaveLabelState>(deps: SaveKeyDeps<S>): 
   return {
     async quickSave() {
       // Without a shown game there is nothing to save.
-      if (deps.sessionGeneration() === 0) return;
+      if (deps.sessionGeneration() === 0) return false;
       try {
         const { text, state } = await actions.snapshot<S>();
         deps.lastSaveChanged();
         await slots.write(AUTOSAVE_SLOT_ID, text, quickSaveLabel(state, t, deps.tryT));
         await slots.setLastPlayed(AUTOSAVE_SLOT_ID).catch(() => {});
         hint(t('quicksave-done', { turn: String(state.turn) }), 3000);
+        return true;
       } catch (error) {
         hint(t('quicksave-failed', { message: errorMessage(error, t) }), 3000);
+        return false;
       }
     },
     async openLoadList(fromMap) {

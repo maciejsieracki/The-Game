@@ -212,6 +212,9 @@ pub fn run_click(
         return Ok(ClickEffect::None);
     }
     let adapter = engine.adapter();
+    if super::field_battle::covers_map(adapter.state()) {
+        return Ok(ClickEffect::None);
+    }
     let visible = |h: HexCoord| hex_visible(scene, h);
     let order = click_order(
         adapter.state(),

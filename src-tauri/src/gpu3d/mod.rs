@@ -43,6 +43,7 @@ pub mod city_panel;
 pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
+pub mod field_battle;
 #[cfg(test)]
 mod map_block_tests;
 pub mod map_click;
