@@ -65,3 +65,6 @@ Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/
 
 ## DOPISEK, RUNDA 2/10
 Plik siege_tests.rs jest zajęty: dział D6 go zmienia i do czasu scalenia D2 go nie edytuje. Cofnij swoją zmianę w siege_tests.rs do stanu z bazy. Strażnik w test_gpu.rs ma mieć jawny, nazwany wyjątek dla tego jednego miejsca (z powodem po angielsku), który zacznie czerwienieć, gdy miejsce przestanie istnieć w tej formie albo pojawi się drugie. Tabela: 5 testów siege jako BRAK (czeka na D6). To nie wymaga decyzji właściciela.
+
+## DOPISEK, RUNDA 3/10
+Integracja: scal aktualny wip przez `git merge --no-ff 3b3a0c000a186de54088765c8a5cb4cdcffbc874` (bez rebase). Po scaleniu strażnik czerwienieje (36 vs 35): test z D2-93 (src-tauri/src/gpu3d/runtime.rs, LodLoop::new) ma własne "SKIPPED [gpu3d lod window]" zamiast test_gpu::no_adapter. Popraw to miejsce, sprawdź wszystkie inne nowe miejsca pomijania z wip, zaktualizuj tabela.md. siege_tests.rs nadal NIE ruszaj. Uruchom pełne testy gpu3d (z REQUIRE_GPU=1 przy wymuszonym braku adaptera i normalnie) i bramki. Baza zakresu dla KOD-EN i przeglądu: 3b3a0c000a186de54088765c8a5cb4cdcffbc874. Znana czerwień bazy rust-testy-po-lint (naprawia D5) nie blokuje.
