@@ -105,7 +105,7 @@ mod p6_repin_wojna_c_war_brake;
 mod p6_repin_wojna_d_engage;
 #[path = "../p6_repin_wojna_d_vectors.rs"]
 mod p6_repin_wojna_d_vectors;
+#[path = "../p6_rozwiazanie_disband.rs"]
+mod p6_rozwiazanie_disband;
 #[path = "../p6_sesja_ai_a.rs"]
 mod p6_sesja_ai_a;
-#[path = "../p6_sesja_ai_b.rs"]
-mod p6_sesja_ai_b;
