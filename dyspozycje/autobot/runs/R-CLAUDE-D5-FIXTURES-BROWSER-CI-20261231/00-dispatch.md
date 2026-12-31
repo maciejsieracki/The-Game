@@ -32,3 +32,6 @@ Generator nieuruchomiony nie jest zgodny.
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, deployu, zmian w gra/ i rust-port/. Agenci nie pushują. Komentarze po angielsku.
+
+## DOPISEK 2026-12-31, RUNDA 2 (rozstrzygnięcie działu, sprawa techniczna)
+Instalacja pinowanego Playwright/Chromium w CI jest dozwolona (tak już robią frontend-v2.yml i rust-renderer.yml: użyj tego samego sposobu). Zakaz playwright install dotyczy tylko tej maszyny. Job nie może być czerwony po scaleniu z powodu braku kroku: dodaj krok, uruchom 12 generatorów w strażniku i porównuj bajt w bajt; skrypty D1 tylko do odczytu (ścieżki /opt podstaw dowiązaniem lub zmienną w jobie, nie zmianą skryptu). Pełny checkout pinów pobieraj płytko jak w poz. 83. Generator, który na CI nie da bajtów zgodnych, ma być jawnie wyłączony z powodem po pierwszym przebiegu; tego przebiegu dokona dział.
