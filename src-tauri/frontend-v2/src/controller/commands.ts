@@ -42,6 +42,7 @@ import type {
   CityPanelBridgeDto as CityPanelBridgeDtoT,
   TurnEventsBridgeDto as TurnEventsBridgeDtoT,
   DiploListBridgeDto as DiploListBridgeDtoT,
+  HexTooltipBridgeDto as HexTooltipBridgeDtoT,
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
 export type {
@@ -153,6 +154,8 @@ export interface BridgeResponse<S = unknown> {
   turnEvents?: TurnEventsBridgeDtoT;
   /** `GetDiploList` → `diplo_list: Option<DiploListDto>` (`skip_serializing_if`, więc opcjonalne). */
   diploList?: DiploListBridgeDtoT;
+  /** `GetHexTooltip` → `hex_tooltip: Option<HexTooltipDto>` (`skip_serializing_if`, więc opcjonalne). */
+  hexTooltip?: HexTooltipBridgeDtoT;
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */

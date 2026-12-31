@@ -85,6 +85,7 @@ pub mod freshwater;
 pub mod general_quick_follow;
 pub mod generals;
 pub mod hex;
+pub mod hex_tooltip_view;
 mod ids;
 pub mod improvement_build;
 pub mod improvements;

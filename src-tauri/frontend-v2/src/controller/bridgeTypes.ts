@@ -116,6 +116,12 @@ export type EngineCommand =
    * Luki w `gaps`, nie zera.
    */
   | { kind: 'get_diplo_list' }
+  /**
+   * `GetHexTooltip { q: i32, r: i32 }` (R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231): dane podpowiedzi heksa (web
+   * `buildHexContextTooltipHtml`, `ui/hexContextTooltip.ts:492`, `buildHexContextPanelMessage`, `main.ts:6788`). Odpowiedź:
+   * `State` (stan bez zmian) + `hexTooltip`. Bez reguły mgły (web jej nie ma). Heks poza mapą = `engine_rejected`.
+   */
+  | { kind: 'get_hex_tooltip'; q: number; r: number }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -419,6 +425,11 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_diplo_list`.
    */
   diploList?: DiploListBridgeDto;
+  /**
+   * R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231: Rust `BridgeResponse.hex_tooltip: Option<HexTooltipDto>` (camelCase)
+   * → `?:`. Tylko odpowiedź `get_hex_tooltip`.
+   */
+  hexTooltip?: HexTooltipBridgeDto;
 }
 
 // ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────
@@ -523,6 +534,52 @@ export interface DiploListBridgeDto {
  */
 export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' }> {
   return { kind: 'get_diplo_list' };
+}
+
+// ─── Odpowiedź GetHexTooltip (engine/src/domain/hex_tooltip_view.rs) ─────────
+
+/** `HexTooltipDepositDto` (camelCase): linia złoża. `resourceKey` = klucz zasobu; `visible` = typ widoczny w tej epoce. */
+export interface HexTooltipDepositBridgeDto {
+  resourceKey: string;
+  visible: boolean;
+}
+
+/** `HexTooltipCityDto` (camelCase): miasto na heksie (web `cityOn`). */
+export interface HexTooltipCityBridgeDto {
+  cityId: number;
+  ownerId: number;
+  name: string;
+  population: number;
+}
+
+/**
+ * `HexTooltipDto` (camelCase, `deny_unknown_fields`): dane podpowiedzi heksa. Teksty są KLUCZAMI i18n (`terrainLabelKey`,
+ * np. `hctp-laka`) lub kluczami zasobów/ulepszeń; polskie napisy dokłada `t()` po stronie widoku. Linie, których silnik
+ * nie zna, są w `gaps` i nie występują w obiekcie (nigdy zero ani pusta lista jako dowód).
+ */
+export interface HexTooltipBridgeDto {
+  hex: { q: number; r: number };
+  terrainLabelKey: string;
+  forest: boolean;
+  river: boolean;
+  deposit: HexTooltipDepositBridgeDto | null;
+  builtImprovementKeys: string[];
+  tileYield: HexYieldDto;
+  city: HexTooltipCityBridgeDto | null;
+  gaps: string[];
+}
+
+/**
+ * `GetHexTooltip { q, r }`. Współrzędne muszą być całkowitymi `i32` (serde odrzuca ułamki i liczby spoza zakresu);
+ * heks spoza mapy odrzuca silnik (`engine_rejected`).
+ */
+export function getHexTooltip(q: number, r: number): Extract<EngineCommand, { kind: 'get_hex_tooltip' }> {
+  for (const [name, value] of [['q', q], ['r', r]] as const) {
+    if (!Number.isInteger(value) || value < -2147483648 || value > 2147483647) {
+      throw new RangeError(`get_hex_tooltip: ${name} musi być liczbą całkowitą (i32), dostałem ${String(value)}`);
+    }
+  }
+  return { kind: 'get_hex_tooltip', q, r };
 }
 
 /**

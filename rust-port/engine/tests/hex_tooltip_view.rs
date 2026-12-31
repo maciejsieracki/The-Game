@@ -1,0 +1,156 @@
+//! R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231 (D3-66): tooltip data of one hex (`domain::hex_tooltip_view`).
+//!
+//! Web sources (pin `07d2fbd72`): `gra/src/main.ts:6788-6820` (`buildHexContextPanelMessage`: `map.hexes[keyOf(q, r)]`,
+//! `if (!hex) return null`, no visibility check), `main.ts:32727-32731` (dblclick: `pickHexAt` -> `showHexContextPanel`,
+//! no filter), `ui/hexContextTooltip.ts:248-250` (`builtImprovementKeys` = `improvementKeysForHex(hex)`), `:541` terrain,
+//! `:363` forest, `:364` river, `:331-357` deposit lines.
+//!
+//! Fog cases (round 2 decision: web rules): a visible, an explored-only and an unexplored hex get the same data. The
+//! function takes no fog input, so the tests below check that nothing is hidden from a hex with no features at all
+//! (the case an unexplored hex has in the state) and that a deposit line is never withheld by the tooltip itself.
+
+use civ_engine::domain::hex_tooltip_view::{hex_tooltip_view, HexTooltipError};
+use civ_engine::domain::playable::{
+    PlayableHexFeatures, PlayableHexImprovement, PlayableMap, PlayableMapFeatures, PlayableState,
+    PlayableTerrain, PlayableTile, StartGameParams,
+};
+use civ_engine::domain::tile_yield_view::tile_yield_view;
+use civ_engine::domain::types::PositionDto;
+use civ_engine::PlayableGame;
+
+fn state_with(epoch: &str, cells: &[(u16, PlayableTerrain, Option<&str>)]) -> PlayableState {
+    let game = PlayableGame::new(StartGameParams {
+        seed: 3,
+        epoch_id: epoch.to_owned(),
+        ..StartGameParams::default()
+    })
+    .expect("game");
+    let mut state = game.state().clone();
+    let mut tiles = Vec::new();
+    let mut improvements = Vec::new();
+    for &(x, terrain, imp) in cells {
+        tiles.push(PlayableTile {
+            position: PositionDto::new(x, 0),
+            terrain,
+            passable: true,
+        });
+        if let Some(key) = imp {
+            improvements.push(PlayableHexImprovement {
+                position: PositionDto::new(x, 0),
+                ulepszenie: Some(key.to_owned()),
+                ulepszenia: None,
+            });
+        }
+    }
+    state.map = PlayableMap {
+        width: u16::try_from(cells.len()).expect("width"),
+        height: 1,
+        tiles,
+        improvements,
+        features: PlayableMapFeatures::default(),
+    };
+    state
+}
+
+fn feature(x: u16, river: bool, deposit: Option<&str>) -> PlayableHexFeatures {
+    PlayableHexFeatures {
+        position: PositionDto::new(x, 0),
+        river,
+        river_edges: Vec::new(),
+        village: false,
+        village_population: 0,
+        deposit: deposit.map(str::to_owned),
+        deposit_min_era: None,
+    }
+}
+
+#[test]
+fn plain_hex_is_answered_with_its_terrain_key_and_the_tile_yield() {
+    // x0 plains (web `rownina`, TEREN_LABEL -> hctp-rownina), no improvement, no river, no deposit.
+    let state = state_with("kamien", &[(0, PlayableTerrain::Plains, None)]);
+    let dto = hex_tooltip_view(&state, PositionDto::new(0, 0)).expect("tooltip");
+    assert_eq!(dto.terrain_label_key, "hctp-rownina");
+    assert!(!dto.forest);
+    assert!(!dto.river);
+    assert_eq!(dto.deposit, None);
+    assert!(dto.built_improvement_keys.is_empty());
+    assert_eq!(dto.city, None);
+    // Web `fullTileYield`: the same yields as the tile panel answer (rownina 2/2/1, drewno 5, kamien 2).
+    let tile = tile_yield_view(&state, PositionDto::new(0, 0), None).expect("yield");
+    assert_eq!(dto.tile_yield, tile);
+    assert_eq!(dto.tile_yield.total.food, 2.0);
+    assert_eq!(dto.tile_yield.total.stone, 2.0);
+}
+
+#[test]
+fn hex_without_any_feature_is_not_hidden() {
+    // Unexplored-like hex: no features entry at all. Web shows the tooltip for any `map.hexes` entry (no fog rule),
+    // so the answer carries the full data, not a withheld one.
+    let state = state_with(
+        "kamien",
+        &[
+            (0, PlayableTerrain::Plains, None),
+            (1, PlayableTerrain::Hills, None),
+        ],
+    );
+    let plain = hex_tooltip_view(&state, PositionDto::new(1, 0)).expect("tooltip");
+    assert_eq!(plain.terrain_label_key, "hctp-wzgorza");
+    assert_eq!(plain.tile_yield.total.labor, 3.0);
+    assert!(plain.gaps.iter().any(|g| g == "improvementUnlocks"));
+}
+
+#[test]
+fn forest_river_and_improvement_come_from_the_hex_data() {
+    // x2 forest overlay (plains + las), river from the features, farma on x4 as in the yield test.
+    let mut state = state_with(
+        "kamien",
+        &[
+            (2, PlayableTerrain::Forest, None),
+            (4, PlayableTerrain::Plains, Some("farma")),
+        ],
+    );
+    state.map.features.hexes = vec![feature(2, true, None)];
+    let forest = hex_tooltip_view(&state, PositionDto::new(2, 0)).expect("tooltip");
+    assert!(
+        forest.forest,
+        "forest overlay of x2 (web hex.nakladka === Las)"
+    );
+    assert!(forest.river, "river of x2 (web hex.rzeka.obecna)");
+    let farm = hex_tooltip_view(&state, PositionDto::new(4, 0)).expect("tooltip");
+    assert_eq!(farm.built_improvement_keys, vec!["farma".to_owned()]);
+    assert!(!farm.forest);
+    assert!(!farm.river);
+}
+
+#[test]
+fn deposit_line_is_never_withheld_by_the_tooltip() {
+    // A deposit on the hex: the tooltip gives a deposit line either visible or as the era hint (web
+    // `hexDepositDisplayLabel` or `hexHiddenDepositHint`), never nothing. Keys are stable resource keys.
+    let mut state = state_with("kamien", &[(0, PlayableTerrain::Plains, None)]);
+    state.map.features.hexes = vec![feature(0, false, Some("zloto"))];
+    let dto = hex_tooltip_view(&state, PositionDto::new(0, 0)).expect("tooltip");
+    let deposit = dto.deposit.expect("deposit line");
+    assert_eq!(deposit.resource_key, "zloto");
+}
+
+#[test]
+fn off_map_hex_is_rejected() {
+    let state = state_with("kamien", &[(0, PlayableTerrain::Plains, None)]);
+    let err = hex_tooltip_view(&state, PositionDto::new(9, 9)).expect_err("off map");
+    assert_eq!(err, HexTooltipError::UnknownHex(9, 9));
+}
+
+#[test]
+fn dto_serializes_with_camel_case_keys_and_no_polish_text() {
+    let state = state_with("kamien", &[(0, PlayableTerrain::Plains, None)]);
+    let dto = hex_tooltip_view(&state, PositionDto::new(0, 0)).expect("tooltip");
+    let json = serde_json::to_value(&dto).expect("json");
+    assert_eq!(json["terrainLabelKey"], "hctp-rownina");
+    assert!(json.get("builtImprovementKeys").is_some());
+    assert!(json.get("tileYield").is_some());
+    let text = json.to_string();
+    assert!(
+        !text.contains("Równina"),
+        "texts are keys, not Polish labels"
+    );
+}

@@ -5,6 +5,7 @@
 //! never maintains a second game state machine.
 
 pub use civ_engine::domain::dto_bridge::RenderLayersPayload;
+use civ_engine::domain::hex_tooltip_view::HexTooltipDto;
 pub use civ_engine::domain::render_frame::{RenderFramePayload, RenderMapPayload, RenderUiParams};
 use civ_engine::domain::siege_battle_apply::SiegeBattleError;
 pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattlePayload, WallMs};
@@ -189,6 +190,13 @@ pub enum EngineCommand {
     /// oraz pole `diploList`; bez `StateChanged`. Fotel: `fog_session().active_seat` (jak `GetCityPanel`). Luki w `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetDiploList,
+    /// R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231 (D3-66): data of the hex tooltip of `(q, r)` (web
+    /// `buildHexContextTooltipHtml`, `ui/hexContextTooltip.ts:492`, fed by `buildHexContextPanelMessage`, `main.ts:6788`
+    /// @ `07d2fbd72`). Answered with `State` (unchanged state) plus `hexTooltip`; no `StateChanged`, no session generation
+    /// required. No fog rule: the web tooltip has none (`main.ts:6788-6820`, dblclick `main.ts:32727-32731`), so the answer
+    /// does not depend on the fog state. A hex off the map is rejected. Lines the engine cannot answer are in `gaps`.
+    /// Additive: `CONTRACT_VERSION` stays 1.
+    GetHexTooltip { q: i32, r: i32 },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -861,6 +869,10 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `turnEvents`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplo_list: Option<DiploListDto>,
+    /// R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231: answer of [`EngineCommand::GetHexTooltip`] next to `result`
+    /// (`State`); a sibling field like `diploList`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hex_tooltip: Option<HexTooltipDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -1078,6 +1090,15 @@ pub trait EnginePort {
         let _ = (q, r);
         Err(BridgeError::engine_rejected(
             "get_tile_yield: this adapter does not provide a game session",
+        ))
+    }
+
+    /// R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231: [`EngineCommand::GetHexTooltip`]: the unchanged state and the
+    /// tooltip data of the hex `(q, r)`. Adapters without a game session reject it.
+    fn hex_tooltip(&mut self, q: i32, r: i32) -> Result<(EngineState, HexTooltipDto), BridgeError> {
+        let _ = (q, r);
+        Err(BridgeError::engine_rejected(
+            "get_hex_tooltip: this adapter does not provide a game session",
         ))
     }
 
@@ -1444,6 +1465,28 @@ fn tile_yield_for_hex(state: &EngineState, q: i32, r: i32) -> Result<HexYieldDto
     })
 }
 
+/// R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231: builder of the [`HexTooltipDto`] answer of
+/// [`EngineCommand::GetHexTooltip`] (`domain::hex_tooltip_view::hex_tooltip_view`). The hex `(q, r)` is the engine
+/// `PositionDto(x = q, y = r)`; coordinates that do not fit the map position type are off the map.
+fn hex_tooltip_for_hex(state: &EngineState, q: i32, r: i32) -> Result<HexTooltipDto, BridgeError> {
+    use civ_engine::domain::hex_tooltip_view::{hex_tooltip_view, HexTooltipError};
+
+    let position = match (u16::try_from(q), u16::try_from(r)) {
+        (Ok(x), Ok(y)) => PositionDto::new(x, y),
+        _ => {
+            return Err(BridgeError::engine_rejected(format!(
+                "get_hex_tooltip: hex ({q},{r}) is not on the map"
+            )))
+        }
+    };
+    hex_tooltip_view(state, position).map_err(|error| match error {
+        HexTooltipError::UnknownHex(..) => BridgeError::engine_rejected(error.to_string()),
+        HexTooltipError::Yield(_) | HexTooltipError::Terrain(_) => {
+            BridgeError::internal(error.to_string())
+        }
+    })
+}
+
 /// R-RUSTPORT-P4-SAVE-LOAD-BRIDGE-Q1: save of a game session (shared by the real and the mock adapter).
 fn save_game_text(game: &PlayableGame) -> Result<String, BridgeError> {
     game.save_json()
@@ -1592,6 +1635,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    hex_tooltip: None,
                 },
                 events: Vec::new(),
             });
@@ -1619,6 +1663,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    hex_tooltip: None,
                 },
                 events: Vec::new(),
             });
@@ -1646,6 +1691,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    hex_tooltip: None,
                 },
                 events: Vec::new(),
             });
@@ -1668,6 +1714,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    hex_tooltip: None,
                 },
                 events: Vec::new(),
             });
@@ -1690,6 +1737,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    hex_tooltip: None,
                 },
                 events: Vec::new(),
             });
@@ -1712,6 +1760,7 @@ where
                     city_panel: Some(city_panel),
                     turn_events: None,
                     diplo_list: None,
+                    hex_tooltip: None,
                 },
                 events: Vec::new(),
             });
@@ -1734,6 +1783,30 @@ where
                     city_panel: None,
                     turn_events: Some(turn_events),
                     diplo_list: None,
+                    hex_tooltip: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if let EngineCommand::GetHexTooltip { q, r } = &command {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, hex_tooltip) = self.adapter.hex_tooltip(*q, *r)?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
+                    hex_tooltip: Some(hex_tooltip),
                 },
                 events: Vec::new(),
             });
@@ -1756,6 +1829,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: Some(diplo_list),
+                    hex_tooltip: None,
                 },
                 events: Vec::new(),
             });
@@ -1778,6 +1852,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    hex_tooltip: None,
                 },
                 events: Vec::new(),
             });
@@ -1898,6 +1973,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    hex_tooltip: None,
                 },
                 events: Vec::new(),
             });
@@ -1920,6 +1996,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    hex_tooltip: None,
                 },
                 events: Vec::new(),
             });
@@ -1953,6 +2030,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    hex_tooltip: None,
                 },
                 events,
             });
@@ -1989,6 +2067,7 @@ where
             city_panel: None,
             turn_events: None,
             diplo_list: None,
+            hex_tooltip: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -2168,6 +2247,9 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetTileYield { q, r } => {
                 self.tile_yield(q, r)?;
             }
+            EngineCommand::GetHexTooltip { q, r } => {
+                self.hex_tooltip(q, r)?;
+            }
             EngineCommand::GetUnitCard { unit_id } => {
                 self.unit_card(unit_id)?;
             }
@@ -2255,6 +2337,11 @@ impl EnginePort for CivEngineAdapter {
 
     fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
         let dto = tile_yield_for_hex(self.game.state(), q, r)?;
+        Ok((self.game.state().clone(), dto))
+    }
+
+    fn hex_tooltip(&mut self, q: i32, r: i32) -> Result<(EngineState, HexTooltipDto), BridgeError> {
+        let dto = hex_tooltip_for_hex(self.game.state(), q, r)?;
         Ok((self.game.state().clone(), dto))
     }
 
@@ -2488,6 +2575,9 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetTileYield { q, r } => {
                 return self.tile_yield(q, r).map(|(state, _)| state);
             }
+            EngineCommand::GetHexTooltip { q, r } => {
+                return self.hex_tooltip(q, r).map(|(state, _)| state);
+            }
             EngineCommand::GetUnitCard { unit_id } => {
                 return self.unit_card(unit_id).map(|(state, _)| state);
             }
@@ -2584,6 +2674,15 @@ impl EnginePort for MockEngineAdapter {
             BridgeError::engine_rejected("get_tile_yield: mock adapter has no game session")
         })?;
         let dto = tile_yield_for_hex(game.state(), q, r)?;
+        Ok((self.state.clone(), dto))
+    }
+
+    fn hex_tooltip(&mut self, q: i32, r: i32) -> Result<(EngineState, HexTooltipDto), BridgeError> {
+        self.calls.push(EngineCommand::GetHexTooltip { q, r });
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_hex_tooltip: mock adapter has no game session")
+        })?;
+        let dto = hex_tooltip_for_hex(game.state(), q, r)?;
         Ok((self.state.clone(), dto))
     }
 

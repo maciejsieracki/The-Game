@@ -69,6 +69,8 @@ mod economy_city_vectors_r4;
 mod events;
 #[path = "../hex_terrain.rs"]
 mod hex_terrain;
+#[path = "../hex_tooltip_view.rs"]
+mod hex_tooltip_view;
 #[path = "../improvements.rs"]
 mod improvements;
 #[path = "../map_generator.rs"]
@@ -105,5 +107,3 @@ mod p4_1i2_frame;
 mod p4_1i2_frame_fire;
 #[path = "../p4_1i3_actions.rs"]
 mod p4_1i3_actions;
-#[path = "../p4_1i5a_move_shot.rs"]
-mod p4_1i5a_move_shot;

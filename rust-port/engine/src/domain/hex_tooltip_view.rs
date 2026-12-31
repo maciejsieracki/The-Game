@@ -1,0 +1,233 @@
+//! R-CLAUDE-R3D-D3-PODPOWIEDZ-HEKSA-DTO-20261231 (D3-66): data of the hex tooltip (web `buildHexContextTooltipHtml`,
+//! `ui/hexContextTooltip.ts` @ pin `07d2fbd72`, fed by `buildHexContextPanelMessage`, `gra/src/main.ts:6788`).
+//!
+//! Fog rule (decided by the web pin, round 2): the web tooltip has NO visibility rule. `buildHexContextPanelMessage`
+//! (`main.ts:6788-6820`) reads `map.hexes[keyOf(q, r)]` and passes it on; the callers `main.ts:7016`, `main.ts:7035`
+//! and the dblclick path `main.ts:32727-32731` (`pickHexAt` -> `showHexContextPanel`) do not filter either, and
+//! `hexContextTooltip.ts` has no fog, explored or visible check. So this DTO does not read the fog session: a
+//! visible, explored-only and unexplored hex get the same data. A hex off the map has no entry in `map.hexes`
+//! (web `if (!hex) return null`), so it is rejected here.
+//!
+//! Texts: the DTO carries i18n keys (`hctp-*`, `locales/pl/ui-cards.ftl`) and stable resource / improvement keys,
+//! never Polish display text. Yields and production come from [`crate::domain::tile_yield_view`] (no second formula).
+//!
+//! Fields the engine cannot give yet are listed in [`HexTooltipDto::gaps`], never zeroed (see that field).
+
+use serde::{Deserialize, Serialize};
+
+use civ_view_model as vm;
+
+use crate::domain::improvement_build::BuildHex;
+use crate::domain::improvements::{improvement_keys_for_hex, HexLike};
+use crate::domain::playable::PlayableState;
+use crate::domain::playable_movement::klucz_of;
+use crate::domain::render_frame::build_terrain;
+use crate::domain::resource_access::active_access::{
+    hex_hidden_deposit_hint, label_for_hex, zloze_trim_lower,
+};
+use crate::domain::start_position::Overlay;
+use crate::domain::tile_yield_view::{tile_yield_view, TileYieldError};
+use crate::domain::turn_economy_territory::terrain_web_key;
+use crate::domain::types::PositionDto;
+
+/// Deposit line of the tooltip (web `collectResourceLabels`, `hexContextTooltip.ts:331-357`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct HexTooltipDepositDto {
+    /// Stable resource key of the deposit (`zloze` value or the overlay key `glina` / `ruda` / `kon`).
+    pub resource_key: String,
+    /// `true`: the deposit type is shown (web `hexDepositDisplayLabel`). `false`: the era hides the type (web
+    /// `hexHiddenDepositHint`); the frontend shows the hidden-deposit line for `resourceKey`.
+    pub visible: bool,
+}
+
+/// City on the hex (web `cityOn`, `main.ts:6791-6812`). The owner label and the city-state flag are not here
+/// (see [`HexTooltipDto::gaps`]).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct HexTooltipCityDto {
+    /// City id.
+    pub city_id: u64,
+    /// Owner (seat) id of the city.
+    pub owner_id: u64,
+    /// City name as the state stores it (data, not UI text).
+    pub name: String,
+    /// City population (web `cityPopulation`).
+    pub population: u32,
+}
+
+/// Answer of `GetHexTooltip` (web `buildHexContextTooltipHtml` input, `hexContextTooltip.ts:492`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct HexTooltipDto {
+    /// The hex `(q, r)` (web `hexDetailHex`, heading `hctp-heks-q-r`).
+    pub hex: vm::HexCoord,
+    /// i18n key of the terrain name (web `TEREN_LABEL`, `hexContextTooltip.ts:541`), e.g. `hctp-laka`.
+    pub terrain_label_key: String,
+    /// The hex has the forest overlay (web `hex.nakladka === Las`, `hexContextTooltip.ts:363`).
+    pub forest: bool,
+    /// The hex has a river (web `hex.rzeka?.obecna`, `hexContextTooltip.ts:364`).
+    pub river: bool,
+    /// The deposit line; `None` = no deposit on the hex (web `brak złoża`, `hexContextTooltip.ts:560`).
+    pub deposit: Option<HexTooltipDepositDto>,
+    /// Keys of the improvements on the hex (web `builtImprovementKeys`, `hexContextTooltip.ts:248-250`, which
+    /// returns `improvementKeysForHex(hex)` in full).
+    pub built_improvement_keys: Vec<String>,
+    /// The yields of the hex with the breakdown and the resource production (web tile panel, `hexContextTooltip.ts`
+    /// `fullTileYield` / `yieldParts`); the same answer as `GetTileYield`.
+    pub tile_yield: vm::HexYieldDto,
+    /// The city on the hex; `None` = no city.
+    pub city: Option<HexTooltipCityDto>,
+    /// Lines of the web tooltip the engine cannot answer yet, by name. They are omitted, not zeroed, and each is
+    /// reported in the round report. Names: `improvementUnlocks` (web `labelsForImprovementUnlock` gives display text
+    /// only), `possibleImprovements` (web `listTerrainPossibleImprovements`, no single engine function),
+    /// `workedMagazyn` (web `hexWorkedForMagazyn`, the "przy 👤" rows), `lamaDeposit` (web `isLamaDepositVisibleForCiv`,
+    /// no engine counterpart), `irrigation` (web `hexHasRiverAccess`, the engine helper is private),
+    /// `cityOwnerLabel` (web `ownerDiploLabel`, a diplomacy text), `cityStateFlag` (web `startCityState`),
+    /// `hiddenDepositEra` (the era name of a hidden deposit is only in the Polish hint text).
+    pub gaps: Vec<String>,
+}
+
+/// Why the tooltip of a hex could not be built.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HexTooltipError {
+    /// The hex is not on the map (web `if (!hex) return null`).
+    UnknownHex(i32, i32),
+    /// The yield part failed (see [`TileYieldError`]).
+    Yield(TileYieldError),
+    /// A terrain of the map has no web key (should not happen with the current data).
+    Terrain(String),
+}
+
+impl std::fmt::Display for HexTooltipError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::UnknownHex(q, r) => write!(f, "hex tooltip: hex ({q},{r}) is not on the map"),
+            Self::Yield(e) => write!(f, "hex tooltip: {e}"),
+            Self::Terrain(t) => write!(f, "hex tooltip: terrain '{t}' has no label key"),
+        }
+    }
+}
+
+impl std::error::Error for HexTooltipError {}
+
+/// Web `TEREN_LABEL` keys (`hexContextTooltip.ts:541`; the keys are the `hctp-*` entries of `ui-cards.ftl`).
+fn terrain_label_key(web_terrain: &str) -> Result<&'static str, HexTooltipError> {
+    Ok(match web_terrain {
+        "laka" => "hctp-laka",
+        "rownina" => "hctp-rownina",
+        "wzgorza" => "hctp-wzgorza",
+        "gory" => "hctp-gory",
+        "plytkie_morze" => "hctp-plytkie-morze",
+        "morze" => "hctp-morze",
+        "pustynia" => "hctp-pustynia",
+        "polarny" => "hctp-polarny",
+        other => return Err(HexTooltipError::Terrain(other.to_owned())),
+    })
+}
+
+/// Resource key of a deposit overlay (web `ZLOZE_*` overlays, the keys of the `hctp-*` resource names).
+const fn overlay_deposit_key(overlay: Overlay) -> Option<&'static str> {
+    match overlay {
+        Overlay::ZlozeGliny => Some("glina"),
+        Overlay::ZlozeRudy => Some("ruda"),
+        Overlay::ZlozeKonia => Some("kon"),
+        _ => None,
+    }
+}
+
+/// Deposit line (web `collectResourceLabels`): a visible deposit, or the hidden-deposit hint of the era.
+/// The `zloze` field wins over the overlay, as in web `labelForHex`.
+fn deposit_of(hex: &BuildHex, era: i64) -> Option<HexTooltipDepositDto> {
+    let zloze_key = zloze_trim_lower(hex.zloze.as_deref()).filter(|z| !z.is_empty());
+    if label_for_hex(hex, era).is_some() {
+        let key = zloze_key.or_else(|| overlay_deposit_key(hex.overlay).map(str::to_owned))?;
+        return Some(HexTooltipDepositDto {
+            resource_key: key,
+            visible: true,
+        });
+    }
+    if hex_hidden_deposit_hint(hex, era).is_some() {
+        return zloze_key.map(|resource_key| HexTooltipDepositDto {
+            resource_key,
+            visible: false,
+        });
+    }
+    None
+}
+
+/// Builds the tooltip data of `hex` for the primary human seat (`viewer` = `None`, web `player.era`).
+/// The fog session is not an input: the rule of the web tooltip is "no visibility rule" (see the module doc).
+///
+/// # Errors
+/// [`HexTooltipError`]: hex off the map, the yield part failing, or an unknown terrain key.
+pub fn hex_tooltip_view(
+    state: &PlayableState,
+    hex: PositionDto,
+) -> Result<HexTooltipDto, HexTooltipError> {
+    let (q, r) = klucz_of(hex);
+    let tile = state
+        .map
+        .tiles
+        .iter()
+        .find(|t| t.position == hex)
+        .ok_or(HexTooltipError::UnknownHex(q, r))?;
+    let tile_yield = tile_yield_view(state, hex, None).map_err(HexTooltipError::Yield)?;
+    // The era is the one the yield part used (web `currentEra: player.era`); the era index is whole.
+    let era = tile_yield.era.round() as i64;
+
+    let (terrain, overlay) = build_terrain(tile.terrain);
+    let features = state.map.features.hexes.iter().find(|f| f.position == hex);
+    let layers = state.map.improvements.iter().find(|e| e.position == hex);
+    let mut build_hex = BuildHex::new(q, r, terrain, overlay);
+    build_hex.ulepszenie = Some(
+        layers
+            .and_then(|l| l.ulepszenie.clone())
+            .unwrap_or_else(|| "brak".to_owned()),
+    );
+    build_hex.ulepszenia = layers.and_then(|l| l.ulepszenia.clone());
+    build_hex.zloze = features.and_then(|f| f.deposit.clone());
+    build_hex.river_present = features.is_some_and(|f| f.river);
+
+    let keys = improvement_keys_for_hex(&HexLike {
+        ulepszenie: build_hex.ulepszenie.clone(),
+        ulepszenia: build_hex.ulepszenia.clone(),
+        nakladka: Some(build_hex.overlay),
+        zloze: build_hex.zloze.clone(),
+    });
+
+    let city = state
+        .cities
+        .iter()
+        .find(|c| c.position == hex)
+        .map(|c| HexTooltipCityDto {
+            city_id: c.id.get(),
+            owner_id: c.owner_id.get(),
+            name: c.name.clone(),
+            population: c.population,
+        });
+
+    Ok(HexTooltipDto {
+        hex: vm::HexCoord::new(q, r),
+        terrain_label_key: terrain_label_key(terrain_web_key(terrain))?.to_owned(),
+        forest: build_hex.overlay.web_value() == "las",
+        river: build_hex.river_present,
+        deposit: deposit_of(&build_hex, era),
+        built_improvement_keys: keys,
+        tile_yield,
+        city,
+        gaps: GAPS.iter().map(|g| (*g).to_owned()).collect(),
+    })
+}
+
+/// Names of the lines the engine cannot answer yet (mirrors [`HexTooltipDto::gaps`]).
+const GAPS: [&str; 8] = [
+    "improvementUnlocks",
+    "possibleImprovements",
+    "workedMagazyn",
+    "lamaDeposit",
+    "irrigation",
+    "cityOwnerLabel",
+    "cityStateFlag",
+    "hiddenDepositEra",
+];
