@@ -1014,13 +1014,16 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
 }
 
 /// The events of a test world for `main`; its choice "city or unit?" shares
-/// `gate` from now on.
+/// `gate` from now on. The view of the camera for the minimap is left out: it
+/// follows any camera move and `minimap_view_tests` checks it.
 #[cfg(test)]
 pub(crate) fn test_to_main(world: &mut World, gate: &CityPickGate) -> Vec<MainEvent> {
     world.city_pick = gate.clone();
     let sent = std::cell::RefCell::new(Vec::new());
     send_to_main(world, &|event| {
-        sent.borrow_mut().push(event);
+        if !matches!(event, MainEvent::Minimap(_)) {
+            sent.borrow_mut().push(event);
+        }
         true
     });
     sent.into_inner()
@@ -1474,6 +1477,10 @@ pub(super) fn tick_frame(
     world
         .arrival
         .release(glide, loading, now, &mut world.to_main);
+    // Web `renderLoop`: the frame of the minimap follows the camera (`main.ts:44324`).
+    world
+        .to_main
+        .extend(rig.take_minimap_view().map(MainEvent::Minimap));
 }
 
 /// Puts the open GPU into the stats.

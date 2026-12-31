@@ -35,7 +35,7 @@ import { createCityPanelHost } from './controller/cityPanelHost.ts';
 import { createCityPick } from './controller/cityPick.ts';
 import { listenMapPress } from './controller/mapPress.ts';
 import { createSiegeEnd } from './controller/siegeEnd.ts';
-import { createMapStateRefresh, listenUnitArrived } from './controller/mapStateEvents.ts';
+import { createMapStateRefresh, listenMinimapView, listenUnitArrived } from './controller/mapStateEvents.ts';
 import { createMapUi } from './controller/mapUiState.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
@@ -339,6 +339,8 @@ async function boot(): Promise<void> {
     diploList,
     cityList,
   });
+  // The frame on the minimap follows the camera of the 3D window.
+  listenMinimapView(tauriTransport, (view) => focusPanels.cameraView(view));
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
   let nextStartAttempt = 0;

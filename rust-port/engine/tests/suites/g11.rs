@@ -7,6 +7,12 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_trade_pin.rs"]
+mod p6_trade_pin;
+#[path = "../p6_tura_ai_a.rs"]
+mod p6_tura_ai_a;
+#[path = "../p6_tura_ai_b.rs"]
+mod p6_tura_ai_b;
 #[path = "../p6_tura_ai_c.rs"]
 mod p6_tura_ai_c;
 #[path = "../p6_tura_ai_d.rs"]
@@ -103,9 +109,3 @@ mod p6_zapis_era_zapisu;
 mod p6_zapis_erawar_counts;
 #[path = "../p6_zapis_loader_migrate.rs"]
 mod p6_zapis_loader_migrate;
-#[path = "../p6_zapis_migracje_generals_vectors.rs"]
-mod p6_zapis_migracje_generals_vectors;
-#[path = "../p6_zapis_migracje_planned_dedupe.rs"]
-mod p6_zapis_migracje_planned_dedupe;
-#[path = "../p6_zapis_migracje_stack_vectors.rs"]
-mod p6_zapis_migracje_stack_vectors;

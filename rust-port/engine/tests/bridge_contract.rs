@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 35] = [
+const COMMAND_KINDS: [&str; 40] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -67,6 +67,11 @@ const COMMAND_KINDS: [&str; 35] = [
     "get_turn_events",
     "get_diplo_list",
     "get_pre_battle",
+    "set_research_target",
+    "enqueue_research_target",
+    "dequeue_research_target",
+    "reorder_research_plan",
+    "get_human_research",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -108,6 +113,11 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetTurnEvents => 32,
         EngineCommand::GetDiploList => 33,
         EngineCommand::GetPreBattle { .. } => 34,
+        EngineCommand::SetResearchTarget { .. } => 35,
+        EngineCommand::EnqueueResearchTarget { .. } => 36,
+        EngineCommand::DequeueResearchTarget { .. } => 37,
+        EngineCommand::ReorderResearchPlan { .. } => 38,
+        EngineCommand::GetHumanResearch => 39,
     }
 }
 
@@ -230,6 +240,20 @@ fn every_command() -> Vec<EngineCommand> {
             unit_id: 1,
             target: bridge::PreBattleTarget::Unit { unit_id: 2 },
         },
+        EngineCommand::SetResearchTarget {
+            tech_id: "sample_tech".to_owned(),
+        },
+        EngineCommand::EnqueueResearchTarget {
+            tech_id: "sample_tech".to_owned(),
+        },
+        EngineCommand::DequeueResearchTarget {
+            tech_id: "sample_tech".to_owned(),
+        },
+        EngineCommand::ReorderResearchPlan {
+            from_index: 0,
+            to_index: 1,
+        },
+        EngineCommand::GetHumanResearch,
     ]
 }
 

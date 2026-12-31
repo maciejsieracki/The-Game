@@ -7,6 +7,12 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_dyplo_multiwar_interciv.rs"]
+mod p6_dyplo_multiwar_interciv;
+#[path = "../p6_dyplo_multiwar_peace.rs"]
+mod p6_dyplo_multiwar_peace;
+#[path = "../p6_dyplomacja_multiwar3_d.rs"]
+mod p6_dyplomacja_multiwar3_d;
 #[path = "../p6_dyplomacja_multiwar3_e.rs"]
 mod p6_dyplomacja_multiwar3_e;
 #[path = "../p6_dyplomacja_multiwar3_f.rs"]
@@ -103,9 +109,3 @@ mod p6_k5loop_siege_atk_b;
 mod p6_k5loop_siege_def;
 #[path = "../p6_k5loop_tags_rest.rs"]
 mod p6_k5loop_tags_rest;
-#[path = "../p6_k5loop_wiring_a.rs"]
-mod p6_k5loop_wiring_a;
-#[path = "../p6_k5loop_wiring_a_pin.rs"]
-mod p6_k5loop_wiring_a_pin;
-#[path = "../p6_k5loop_wiring_b.rs"]
-mod p6_k5loop_wiring_b;

@@ -109,6 +109,23 @@ pub enum EngineCommand {
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: web `setPaused` (`ui/cityPanel.ts:9005`): wstrzymuje (`true`)
     /// albo wznawia (`false`) produkcje miasta gracza; kolejka i postep bez zmian.
     SetCityProductionPaused { city_id: u64, paused: bool },
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: web `selectPlayerResearchSlug` (`gra/src/main.ts:8578`): sets the explicit
+    /// research target of the human seat. A refusal (unknown, researched, unavailable) leaves the state unchanged.
+    /// The client passes only the id.
+    SetResearchTarget { tech_id: String },
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: web `enqueueOrSetPlayerResearchSlug` (`main.ts:8630`): adds a tech to the
+    /// research plan (on an empty plan the tech becomes the target).
+    EnqueueResearchTarget { tech_id: String },
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: web `dequeuePlayerResearchSlug` (`main.ts:8642`): removes an item from the plan.
+    DequeueResearchTarget { tech_id: String },
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: web `reorderPlayerResearchQueue` (`main.ts:8660`): moves a plan item
+    /// from index `from_index` to index `to_index` (0 = target); the plan is rebuilt in the new order.
+    ReorderResearchPlan { from_index: u64, to_index: u64 },
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224` (criterion K2): read-only research view of the human seat (web
+    /// `getResearchState`, `getResearchPlanSnapshot` and the available techs): pool, target, cost, progress, turns
+    /// left, plan and every tech with its state (researched, in plan, available, locked). Answered with `State`
+    /// (unchanged state) plus `humanResearch`; no `StateChanged`. Additive: `CONTRACT_VERSION` stays 1.
+    GetHumanResearch,
     /// R-CLAUDE-SESJA-AI-B-20261220: found the human player's FIRST city (web `tryFoundPlayerCityAt`,
     /// `main.ts:16445-16530` @ `07d2fbd72`): the capital goes to `position` (absent = `start_plan.playerStartHex`),
     /// the start units (scout + difficulty warriors) and the cities of city-states and AI civilisations from
@@ -866,6 +883,10 @@ pub struct BridgeResponse {
     /// a sibling field like `fieldPower`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tile_yield: Option<HexYieldDto>,
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: answer of [`EngineCommand::GetHumanResearch`] next to `result` (`State`);
+    /// a sibling field like `tileYield`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub human_research: Option<civ_engine::domain::player_research::HumanResearchDto>,
     /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: answer of [`EngineCommand::GetUnitCard`] next to `result`
     /// (`State`); a sibling field like `tileYield`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1103,6 +1124,22 @@ pub trait EnginePort {
         let _ = (q, r);
         Err(BridgeError::engine_rejected(
             "get_tile_yield: this adapter does not provide a game session",
+        ))
+    }
+
+    /// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: [`EngineCommand::GetHumanResearch`]: the unchanged state and the research
+    /// view of the human seat. Adapters without a game session reject it.
+    fn human_research(
+        &mut self,
+    ) -> Result<
+        (
+            EngineState,
+            civ_engine::domain::player_research::HumanResearchDto,
+        ),
+        BridgeError,
+    > {
+        Err(BridgeError::engine_rejected(
+            "get_human_research: this adapter does not provide a game session",
         ))
     }
 
@@ -1549,6 +1586,15 @@ fn tile_yield_for_hex(state: &EngineState, q: i32, r: i32) -> Result<HexYieldDto
     })
 }
 
+/// `R-CLAUDE-D6-BADANIA-GRACZA-20261224`: builder of the research answer of [`EngineCommand::GetHumanResearch`]
+/// (`PlayableGame::human_research_dto`, web `getResearchState` and the plan snapshot). Engine failures are internal.
+fn human_research_for_game(
+    game: &PlayableGame,
+) -> Result<civ_engine::domain::player_research::HumanResearchDto, BridgeError> {
+    game.human_research_dto()
+        .map_err(|error| BridgeError::internal(format!("get_human_research: {error}")))
+}
+
 /// R-RUSTPORT-P4-SAVE-LOAD-BRIDGE-Q1: save of a game session (shared by the real and the mock adapter).
 fn save_game_text(game: &PlayableGame) -> Result<String, BridgeError> {
     game.save_json()
@@ -1693,6 +1739,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    human_research: None,
                     unit_card: None,
                     city_panel: None,
                     turn_events: None,
@@ -1721,6 +1768,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    human_research: None,
                     unit_card: None,
                     city_panel: None,
                     turn_events: None,
@@ -1749,6 +1797,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    human_research: None,
                     unit_card: None,
                     city_panel: None,
                     turn_events: None,
@@ -1772,6 +1821,7 @@ where
                     new_game_catalog: None,
                     field_power: Some(field_power),
                     tile_yield: None,
+                    human_research: None,
                     unit_card: None,
                     city_panel: None,
                     turn_events: None,
@@ -1795,6 +1845,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    human_research: None,
                     unit_card: Some(unit_card),
                     city_panel: None,
                     turn_events: None,
@@ -1818,6 +1869,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    human_research: None,
                     unit_card: None,
                     city_panel: Some(city_panel),
                     turn_events: None,
@@ -1841,6 +1893,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    human_research: None,
                     unit_card: None,
                     city_panel: None,
                     turn_events: Some(turn_events),
@@ -1864,6 +1917,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    human_research: None,
                     unit_card: None,
                     city_panel: None,
                     turn_events: None,
@@ -1896,6 +1950,29 @@ where
                 events: Vec::new(),
             });
         }
+        if let EngineCommand::GetHumanResearch = &command {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, research) = self.adapter.human_research()?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    human_research: Some(research),
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
+                },
+                events: Vec::new(),
+            });
+        }
         if let EngineCommand::GetTileYield { q, r } = &command {
             // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
             let (state, tile_yield) = self.adapter.tile_yield(*q, *r)?;
@@ -1910,6 +1987,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: Some(tile_yield),
+                    human_research: None,
                     unit_card: None,
                     city_panel: None,
                     turn_events: None,
@@ -2031,6 +2109,7 @@ where
                     new_game_catalog: Some(catalog),
                     field_power: None,
                     tile_yield: None,
+                    human_research: None,
                     unit_card: None,
                     city_panel: None,
                     turn_events: None,
@@ -2054,6 +2133,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    human_research: None,
                     unit_card: None,
                     city_panel: None,
                     turn_events: None,
@@ -2088,6 +2168,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    human_research: None,
                     unit_card: None,
                     city_panel: None,
                     turn_events: None,
@@ -2125,6 +2206,7 @@ where
             new_game_catalog: None,
             field_power: None,
             tile_yield: None,
+            human_research: None,
             unit_card: None,
             city_panel: None,
             turn_events: None,
@@ -2278,6 +2360,25 @@ impl EnginePort for CivEngineAdapter {
                 .game
                 .set_city_production_paused(city_id, paused)
                 .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::SetResearchTarget { tech_id } => self
+                .game
+                .set_research_target(&tech_id)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::EnqueueResearchTarget { tech_id } => self
+                .game
+                .enqueue_research_target(&tech_id)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::DequeueResearchTarget { tech_id } => self
+                .game
+                .dequeue_research_target(&tech_id)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::ReorderResearchPlan {
+                from_index,
+                to_index,
+            } => self
+                .game
+                .reorder_research_plan(from_index, to_index)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
             EngineCommand::FoundFirstCity { position } => self
                 .game
                 .found_first_city(position)
@@ -2308,6 +2409,9 @@ impl EnginePort for CivEngineAdapter {
             }
             EngineCommand::GetTileYield { q, r } => {
                 self.tile_yield(q, r)?;
+            }
+            EngineCommand::GetHumanResearch => {
+                self.human_research()?;
             }
             EngineCommand::GetUnitCard { unit_id } => {
                 self.unit_card(unit_id)?;
@@ -2408,6 +2512,19 @@ impl EnginePort for CivEngineAdapter {
 
     fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
         let dto = tile_yield_for_hex(self.game.state(), q, r)?;
+        Ok((self.game.state().clone(), dto))
+    }
+
+    fn human_research(
+        &mut self,
+    ) -> Result<
+        (
+            EngineState,
+            civ_engine::domain::player_research::HumanResearchDto,
+        ),
+        BridgeError,
+    > {
+        let dto = human_research_for_game(&self.game)?;
         Ok((self.game.state().clone(), dto))
     }
 
@@ -2581,6 +2698,41 @@ impl EnginePort for MockEngineAdapter {
                     .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
                 self.state = game.state().clone();
             }
+            EngineCommand::SetResearchTarget { tech_id } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before choosing research")
+                })?;
+                game.set_research_target(&tech_id)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::EnqueueResearchTarget { tech_id } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before editing research")
+                })?;
+                game.enqueue_research_target(&tech_id)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::DequeueResearchTarget { tech_id } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before editing research")
+                })?;
+                game.dequeue_research_target(&tech_id)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::ReorderResearchPlan {
+                from_index,
+                to_index,
+            } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before editing research")
+                })?;
+                game.reorder_research_plan(from_index, to_index)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
             EngineCommand::FoundFirstCity { position } => {
                 let game = self.game.as_mut().ok_or_else(|| {
                     BridgeError::engine_rejected("create session before founding the first city")
@@ -2640,6 +2792,9 @@ impl EnginePort for MockEngineAdapter {
             }
             EngineCommand::GetTileYield { q, r } => {
                 return self.tile_yield(q, r).map(|(state, _)| state);
+            }
+            EngineCommand::GetHumanResearch => {
+                return self.human_research().map(|(state, _)| state);
             }
             EngineCommand::GetUnitCard { unit_id } => {
                 return self.unit_card(unit_id).map(|(state, _)| state);
@@ -2754,6 +2909,23 @@ impl EnginePort for MockEngineAdapter {
             BridgeError::engine_rejected("get_tile_yield: mock adapter has no game session")
         })?;
         let dto = tile_yield_for_hex(game.state(), q, r)?;
+        Ok((self.state.clone(), dto))
+    }
+
+    fn human_research(
+        &mut self,
+    ) -> Result<
+        (
+            EngineState,
+            civ_engine::domain::player_research::HumanResearchDto,
+        ),
+        BridgeError,
+    > {
+        self.calls.push(EngineCommand::GetHumanResearch);
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_human_research: mock adapter has no game session")
+        })?;
+        let dto = human_research_for_game(game)?;
         Ok((self.state.clone(), dto))
     }
 
