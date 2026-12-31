@@ -34,7 +34,7 @@ Poprawiono wyłącznie punkty 1 i 2 z listy ustaleń FC. Punkty 3-6 to noty poza
 Allowlista: katalog runu `dyspozycje/autobot/runs/R-CLAUDE-D5-DEP-VITE-ESBUILD-ANALIZA-20261231/`.
 
 - Zmienione pliki: `18-dev-server-base-r3.txt` (dopisana sekcja pomiaru r4), `18-operator-r3.md` (punkty 1 i 2), `22-operator-r4.md` (ten raport).
-- Commit: SHA podany w StructuredOutput (commit po dodaniu tego pliku). Dodano konkretne pliki przez `git add`, bez `git add -A`.
+- Commit operatora r4 (ten raport i punkty 1-2): `80c97f98a87bb6f484be9910ce663d36546ce4e4`. Commit obrony r4 (poprawki zarzutów 1 i 3, pomiar ES2020 `19-es2020-mapowanie.*`, surowy pomiar HTTP): SHA w polu `commit` StructuredOutput i w `24-obrona-r4.md`. Pliki dodawane przez `git add` konkretnych ścieżek, bez `git add -A`.
 - Nie zmieniano: `package.json`, `package-lock.json`, `gra/`, `gra-robocza/`, `src-tauri/`, żadnych zależności. Próba wariantów z r1-r3 nie trafia do commita.
 - Nie usuwano worktree tematu.
 
@@ -48,7 +48,7 @@ Allowlista: katalog runu `dyspozycje/autobot/runs/R-CLAUDE-D5-DEP-VITE-ESBUILD-A
 
 ## BLOKADY
 
-- K3 (es2020 → wersje przeglądarek i minimum webview Tauri) NIESPEŁNIONA; wymaga pomiaru przed wdrożeniem wariantu.
+- K3: mapowanie es2020 → przeglądarki ZMIERZONE w obronie r4 (`19-es2020-mapowanie.txt`: chrome 80, edge 80, firefox 80, safari 14.1, ios 14.5). Minimum webview Tauri: DECISION_REQUIRED (dokumentacja Tauri nieosiągalna z sesji, lokalne źródła nie podają minimum bazowego; natywnej aplikacji nie uruchamiano).
 - Konflikt limitu rund (punkt 5) wymaga decyzji właściciela lub orkiestratora.
 - Hash w zleceniu (punkt 3) wymaga korekty przez orkiestratora.
 - Brak decyzji o wariancie: rekomendacja i warianty A/B/C pozostają w `18-operator-r3.md`; ta runda ich nie zmienia.
