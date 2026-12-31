@@ -1838,8 +1838,10 @@ mod tests {
         assert_eq!(expected[3], 255);
     }
 
+    // Covers only the helper contract (runs once, never twice). The call site in
+    // `thread_main` needs a GPU loop and is NOT covered: removing it breaks no test.
     #[test]
-    fn first_frame_hook_runs_once_at_the_first_presented_frame() {
+    fn first_frame_hook_runs_once_when_called() {
         use std::sync::atomic::{AtomicUsize, Ordering};
         use std::sync::Arc;
         let calls = Arc::new(AtomicUsize::new(0));
@@ -1861,6 +1863,7 @@ mod tests {
         );
         let mut none: Option<Box<dyn FnOnce() + Send>> = None;
         notify_first_frame(&mut none);
+        assert!(none.is_none(), "an absent hook stays absent");
     }
 
     #[test]
