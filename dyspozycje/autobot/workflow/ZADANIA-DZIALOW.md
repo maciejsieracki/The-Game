@@ -502,7 +502,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 153. BARBARZYNCY-RUCH-SEEDY — [HAIKU/high] po poz. 46: 20 tur ruchu i ataków barbarzyńców port vs web na tych samych seedach; test wektorowy.
 154. WIOSKI-NAGRODY-SEEDY — [HAIKU/high] po poz. 47: każdy rodzaj nagrody i warunek losowania port vs web (wektory z pinu), w tym wejście AI i człowieka. ✅ FC 2026-12-31 (nagrody wiosek brak w porcie -> D6): -fc rust-port-wip/claude-d5-wioski-fc
 155. SEJW-STAN-MAPY — [HAIKU/high] sejw round-trip całego stanu mapy po turach: złoża, era złóż, wioski, obozy, barbarzyńcy, auto-eksploracja; stary sejw bez tych pól nadal się wczytuje. ✅ FC 2026-12-31 (wariant B; autoExplore i obozy -> D6): -fc rust-port-wip/claude-d5-sejw-fc@d5a6bc304
-156. ZLOTE-MAPY-CI — [HAIKU/medium] czas testów złotych map (w tym poz. 32) w CI silnika; skrócenie bez #[ignore] i bez usuwania przypadków, z pomiarem przed/po. ▶ W TOKU 2026-12-31
+156. ZLOTE-MAPY-CI — [HAIKU/medium] czas testów złotych map (w tym poz. 32) w CI silnika; skrócenie bez #[ignore] i bez usuwania przypadków, z pomiarem przed/po. ✅ FC 2026-12-31 (raport; skrócenia nie osiągnięto): -fc rust-port-wip/claude-d5-zlote-fc
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
