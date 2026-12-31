@@ -383,7 +383,11 @@ export class BattleAudio {
     }
   }
 
-  /** Rout horn (`_sfxRout`, `:11134`). The caller skips it while the clone planning runs (`:9801`). */
+  /**
+   * Rout horn (`_sfxRout`, `:11134`). The web plays it in `_startRout` only outside clone planning
+   * (`if (!this._autoBatchPlanning)`, `:9801`). The port has no clone planning: every `Rout` action
+   * pushes `RoutSfx` (`rust-port/renderer/src/battle/playback.rs:990`), so every rout plays this horn.
+   */
   sfxRout(speedMul: number): void {
     if (this.sfxOff()) return;
     if (this.thinned(speedMul, 0.4)) return;

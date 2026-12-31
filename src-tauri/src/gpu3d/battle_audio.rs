@@ -13,7 +13,8 @@
 //!   (`:9220`, `:4260`).
 //! - [`SceneCall::KillUnit`] with `removed: true`: `_sfxDeath` in `_startFade` (`:9933`). A call
 //!   with `removed: false` is the guard `ru.removed` of `_startFade` (`:9928`): no sound.
-//! - [`SceneCall::RoutSfx`]: `_sfxRout` in `_startRout` (`:9801`).
+//! - [`SceneCall::RoutSfx`]: `_sfxRout` in `_startRout` (`:9801`), outside clone planning in the
+//!   web; the port has no clone planning, so every rout plays it.
 //! - [`SceneCall::RamStart`]: `_sfxRamImpact` when the ram swings (`:7324`).
 //! - [`SceneCall::WallHit`]: `_sfxCatapultImpact` when the stone lands (`:7598`).
 //! - [`SceneCall::Finished`]: `_sfxVictory` in `_showEndScreen` (`:10673`).
