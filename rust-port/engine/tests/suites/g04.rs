@@ -73,6 +73,8 @@ mod p6_d4_cluster_center_branches;
 mod p6_d4_gen_progress;
 #[path = "../p6_d4_genopts_session.rs"]
 mod p6_d4_genopts_session;
+#[path = "../p6_d4_golden_large.rs"]
+mod p6_d4_golden_large;
 #[path = "../p6_d4_golden_maps.rs"]
 mod p6_d4_golden_maps;
 #[path = "../p6_d4_golden_maps_108x74.rs"]
@@ -105,5 +107,3 @@ mod p6_dyplo_multiwar_gates;
 mod p6_dyplo_multiwar_interciv;
 #[path = "../p6_dyplo_multiwar_peace.rs"]
 mod p6_dyplo_multiwar_peace;
-#[path = "../p6_dyplomacja_multiwar3_d.rs"]
-mod p6_dyplomacja_multiwar3_d;
