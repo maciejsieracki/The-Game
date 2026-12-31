@@ -1,6 +1,6 @@
 // R-CLAUDE-D6-BITWA-OKNO-20261231: a field battle in the state opens the window before the battle in `main`; Auto and
 // Cancel send the commands of the bridge. The real main.ts runs in jsdom; only the wizard and Rust are fake. State,
-// frame, unit cards, outcome and commands come from testdata/field-battle.json, which `gpu3d/field_battle.rs` compares
+// frame, unit cards, outcome and commands come from fixtures/field-battle.json, which `gpu3d/field_battle.rs` compares
 // with the answers of the real engine.
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../../tools/dom-harness/build.mjs';
+import { translator } from '../i18n/testTranslator.mjs';
 import { NOBODY_KNOWN } from '../diploList.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
@@ -30,7 +31,8 @@ for (const key of ['window', 'document', 'navigator', 'localStorage', 'Node', 'E
 }
 W.HTMLCanvasElement.prototype.getContext = () => null;
 
-const FIXTURE = JSON.parse(read('../src/gpu3d/testdata/field-battle.json'));
+const pl = translator('pl');
+const FIXTURE = JSON.parse(read('src/controller/fixtures/field-battle.json'));
 const WINDOW = FIXTURE.state.fieldBattle;
 const frameFixture = JSON.parse(read('src/rendering/fixtures/render-session-full.json'));
 const civs = JSON.parse(read('../../rust-port/engine/data/civs.json'));
@@ -150,6 +152,7 @@ function hold(command) {
 }
 /** The engine has no label of the player; the web shows the civilization. */
 const label = (id) => (id === 1 ? 'Rzymianie' : FIXTURE.state.ownerLabels.find((l) => l.ownerId === id).label);
+const losses = (n) => `${pl('pbsy-straty-lacznie')} ${n} ${pl('pbsy-jednostek-zniszczonych')}`;
 const overlay = () => $('.pb-overlay');
 const button = (act) => $(`.pb-overlay [data-act="${act}"]`);
 const text = (selector) => $(selector)?.textContent;
@@ -185,12 +188,12 @@ await until('wizard', () => globalThis.__flowConfig);
 test('K1: the state with a battle opens the window with the values of the engine', async () => {
   await openBattle();
   const chance = WINDOW.preBattleSzanseAtkPct;
-  assert.match(text('.pb-lbl'), new RegExp(`Szansa zwycięstwa: ${chance}% Ty${100 - chance}% wróg`));
+  assert.ok(text('.pb-lbl').startsWith(`${pl('pbe-szansa-zwyciestwa')}: ${chance}% ${pl('pbe-ty')}${100 - chance}${pl('pbe-wrog-2')}`));
   assert.equal(text('.pb-ttl'), `Atakujesz: ${WINDOW.terrain}`);
   assert.match(text('.pb-meta'), new RegExp(`Teren: ${WINDOW.terrain}·Tura 1`));
   // The player is owner 1 here: without `isMe` both sides would be the enemy.
-  assert.ok(text('.pb-cmd.pb-you .pb-role').startsWith(`${label(1)} · Atakujący — Ty`), text('.pb-cmd.pb-you .pb-role'));
-  assert.ok(text('.pb-cmd.pb-foe .pb-role').startsWith(`${label(30)} · Obrońca`), text('.pb-cmd.pb-foe .pb-role'));
+  assert.ok(text('.pb-cmd.pb-you .pb-role').startsWith(`${label(1)} · ${pl('pbe-atakujacy')} — ${pl('pbe-ty')}`), text('.pb-cmd.pb-you .pb-role'));
+  assert.ok(text('.pb-cmd.pb-foe .pb-role').startsWith(`${label(30)} · ${pl('pbe-obronca')}`), text('.pb-cmd.pb-foe .pb-role'));
   for (const [side, id] of [['you', 2], ['foe', 3]]) {
     const { unitCard, fieldPower } = FIXTURE.cards[id];
     const rows = W.document.querySelectorAll(`.pb-roster.pb-${side} .pb-uc`);
@@ -209,7 +212,7 @@ test('K1: the state with a battle opens the window with the values of the engine
 
 test('K2: the manual battle is off and says so; Enter means Auto', () => {
   assert.equal(button('deploy').disabled, true);
-  assert.match(button('deploy').title, /niedostępne/);
+  assert.equal(button('deploy').title, pl('bpan-auto'));
   button('deploy').click();
   assert.ok(overlay(), 'the button that is off closes nothing');
   assert.match(text('.pb-keys'), /Enter = Auto/);
@@ -237,9 +240,9 @@ test('K2: Auto sends resolve_field_battle once, shows the result and gives the m
   const page = W.document.body.textContent;
   const { deadAttackerIds, deadDefenderIds, winner } = FIXTURE.outcome;
   const dead = deadAttackerIds.length + deadDefenderIds.length;
-  assert.ok(page.includes(dead > 0 ? `Straty łącznie: ${dead} jednostek` : 'Brak zniszczonych jednostek'));
+  assert.ok(page.includes(dead > 0 ? losses(dead) : pl('pbsy-brak-zniszczonych-jednostek-ty')));
   const winnerId = { attacker: 1, defender: 30 }[winner];
-  assert.ok(page.includes(winnerId ? `zwycięstwo ${label(winnerId)}` : 'Remis'));
+  assert.ok(page.includes(winnerId ? pl('bend-result-victory', { civ: label(winnerId) }) : pl('bend-draw')));
   for (const [id, lost] of [[2, deadAttackerIds.includes(2)], [3, deadDefenderIds.includes(3)]]) {
     const { hp, hpMax } = FIXTURE.cards[id].unitCard.vitals;
     const now = lost ? 0 : FIXTURE.after.frame.units.find((u) => u.id === id)?.hp;
@@ -373,8 +376,8 @@ test('a won battle names the winner and the lost unit', async () => {
   await until('summary', summary);
   rust.outcome = null;
   const page = W.document.body.textContent;
-  assert.ok(page.includes(`zwycięstwo ${label(1)}`));
-  assert.ok(page.includes('Straty łącznie: 1 jednostek'));
+  assert.ok(page.includes(pl('bend-result-victory', { civ: label(1) })));
+  assert.ok(page.includes(losses(1)));
   const { hp, hpMax } = FIXTURE.cards[3].unitCard.vitals;
   assert.ok(page.includes(`HP ${hp} → 0/${hpMax}`));
   summary().click();

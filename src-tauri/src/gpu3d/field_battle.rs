@@ -49,7 +49,10 @@ mod tests {
     /// `main` sends. `controller/fieldBattle.test.mjs` shows these values in
     /// the real `main.ts` and checks that it sends these commands.
     fn fixture() -> Value {
-        serde_json::from_str(include_str!("testdata/field-battle.json")).expect("fixture")
+        serde_json::from_str(include_str!(
+            "../../frontend-v2/src/controller/fixtures/field-battle.json"
+        ))
+        .expect("fixture")
     }
 
     fn try_send(engine: &SharedEngine, command: &Value) -> Result<BridgeResponse, BridgeError> {
@@ -76,8 +79,9 @@ mod tests {
     }
 
     /// The default game after the first city, at war with owner 30, after the
-    /// march of the warrior on the enemy unit; and its generation.
-    fn with_battle() -> (SharedEngine, u64) {
+    /// march of the warrior (`selected` or not) on the enemy unit; and its
+    /// generation.
+    fn with_battle(selected: bool) -> (SharedEngine, u64) {
         let first = new_engine();
         send(&first, &json!({ "kind": "create_session" }));
         send(&first, &json!({ "kind": "found_first_city" }));
@@ -100,10 +104,10 @@ mod tests {
         let engine = new_engine();
         let load = json!({ "kind": "load_game", "save": save.to_string() });
         let generation = send(&engine, &load).session_generation.expect("generation");
-        send(
-            &engine,
-            &json!({ "kind": "select_unit", "unit_id": WARRIOR }),
-        );
+        if selected {
+            let select = json!({ "kind": "select_unit", "unit_id": WARRIOR });
+            send(&engine, &select);
+        }
         let march = json!({
             "kind": "move_unit", "unit_id": WARRIOR,
             "destination": { "x": 131, "y": 60 }, "attack_unit_id": FOE,
@@ -135,11 +139,11 @@ mod tests {
         run_click(&scene, engine, &rig, click, 1).expect("click")
     }
 
-    /// `testdata/field-battle.json` is what the engine gives today. With
+    /// `fixtures/field-battle.json` is what the engine gives today. With
     /// `CIV_FIELD_BATTLE_WRITE` = a path, the present values are left there.
     #[test]
     fn the_fixture_of_the_window_comes_from_the_engine() {
-        let (engine, generation) = with_battle();
+        let (engine, generation) = with_battle(true);
         let before = state(&engine);
         let window = &before["fieldBattle"];
         let mut cards = Map::new();
@@ -185,7 +189,9 @@ mod tests {
     fn the_map_waits_for_the_answer_and_works_after_it() {
         let select = json!({ "kind": "select_unit", "unit_id": SCOUT });
         for answer in ["resolve", "cancel"] {
-            let (engine, generation) = with_battle();
+            // With a unit selected the click is a march, which the engine
+            // refuses itself.
+            let (engine, generation) = with_battle(false);
             let before = state(&engine);
             assert_eq!(
                 click_rome(&engine, generation),
