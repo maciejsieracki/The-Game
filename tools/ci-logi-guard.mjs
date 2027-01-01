@@ -90,6 +90,44 @@ function stepsOf(job) {
   return steps;
 }
 
+// Rule 5: two run-logged.sh calls of one job must not share a NAME (the wrapper appends to the same log).
+// Static NAMEs are compared as written. A NAME with one $VAR is expanded over the fixed word list of the
+// "for VAR in WORDS; do" loop of the same job; every expanded name is compared too. A NAME that cannot be
+// resolved statically (e.g. built from a file path) is not checked here: run-logged.sh appends at runtime.
+const RUN_LOGGED_CALL = /run-logged\.sh\s+("?)([^\s"]+)\1\s/;
+const FOR_LOOP = /\bfor\s+([A-Za-z_]\w*)\s+in\s+([^;]+);\s*do\b/;
+
+export function nameCollisions(file, job) {
+  const loops = new Map();
+  const calls = [];
+  for (const line of job.lines) {
+    const trimmed = line.text.trim();
+    if (trimmed.startsWith('#')) continue;
+    const loop = FOR_LOOP.exec(trimmed);
+    if (loop) loops.set(loop[1], loop[2].trim().split(/\s+/));
+    const call = RUN_LOGGED_CALL.exec(trimmed);
+    if (call) calls.push({ no: line.no, name: call[2] });
+  }
+  const seen = new Map();
+  const violations = [];
+  for (const { no, name } of calls) {
+    const vars = [...name.matchAll(/\$\{?(\w+)\}?/g)].map((m) => m[1]);
+    let names = [name];
+    if (vars.length > 0) {
+      if (vars.length !== 1 || !loops.has(vars[0]) || loops.get(vars[0]).some((w) => w.includes('$'))) continue;
+      names = loops.get(vars[0]).map((w) => name.replace(new RegExp(`\\$\\{?${vars[0]}\\}?`), w));
+    }
+    for (const resolved of names) {
+      if (seen.has(resolved)) {
+        violations.push(`${file}:${no}: job ${job.id} reuses run-logged.sh NAME ${resolved} (first at line ${seen.get(resolved)}); the log would be appended to`);
+      } else {
+        seen.set(resolved, no);
+      }
+    }
+  }
+  return violations;
+}
+
 export function findViolations(workflows) {
   const violations = [];
   for (const [file, text] of workflows) {
@@ -105,6 +143,7 @@ export function findViolations(workflows) {
           violations.push(`${file}:${line.no}: test command in job ${job.id} is not wrapped by run-logged.sh: ${command}`);
         }
       }
+      violations.push(...nameCollisions(file, job));
       if (!wrapped || exempt) continue;
       const steps = stepsOf(job);
       const last = steps.at(-1) ?? [];

@@ -154,3 +154,55 @@ test('the gpu3d test line is exempt only in job gpu3d of tauri-gpu3d.yml', () =>
   assert.equal(findViolations(new Map([['tauri-gpu3d.yml', body]])).length, 1);
   assert.equal(findViolations(new Map([['other.yml', asJob(body, 'gpu3d')]])).length, 1);
 });
+
+// Rule 5 (R-CLAUDE-D5-CI-LOGI-NAZWY-20261231): a NAME used twice in one job is a violation; names
+// built from a "for VAR in WORDS" loop are expanded over WORDS.
+const reuse = (v) => v.filter((m) => /reuses run-logged\.sh NAME/.test(m));
+const wrappedAs = (name) =>
+  `        run: ${'${{ github.workspace }}'}/.github/scripts/run-logged.sh ${name} cargo test --locked\n`;
+
+test('two static NAMEs that are equal in one job are a violation', () => {
+  const body = head(wrappedAs('same') + wrappedAs('same')) + UPLOAD;
+  const v = reuse(findViolations(fixture(body)));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /NAME same \(first at line \d+\)/);
+});
+
+test('the same NAME in two different jobs is not a collision', () => {
+  const one = head(wrappedAs('same')) + UPLOAD;
+  const two = asJob(head(wrappedAs('same')) + UPLOAD, 'u');
+  assert.deepEqual(reuse(findViolations(new Map([['a.yml', one + '\n' + two.slice(two.indexOf('\n  u:'))]]))), []);
+});
+
+test('a loop NAME whose expansion collides with a static NAME is a violation', () => {
+  const loop = '        run: |\n          for h in one two; do\n';
+  const call = `            ${'${{ github.workspace }}'}/.github/scripts/run-logged.sh dom-$h node x.mjs\n          done\n`;
+  const body = head(loop + call + wrappedAs('dom-one')) + UPLOAD;
+  assert.equal(reuse(findViolations(fixture(body))).length, 1);
+});
+
+test('a loop with a repeated word is a violation', () => {
+  const loop = '        run: |\n          for h in one one; do\n';
+  const call = `            ${'${{ github.workspace }}'}/.github/scripts/run-logged.sh dom-$h node x.mjs\n          done\n`;
+  assert.equal(reuse(findViolations(fixture(head(loop + call) + UPLOAD))).length, 1);
+});
+
+test('a loop with distinct words and a NAME from a file path is not a violation', () => {
+  const loop = '        run: |\n          for h in one two; do\n';
+  const call = `            ${'${{ github.workspace }}'}/.github/scripts/run-logged.sh dom-$h node x.mjs\n          done\n`;
+  const pathName = `            "$rl" "$name" node --test "$file"\n`;
+  const body = head(loop + call + wrappedAs('other') + pathName) + UPLOAD;
+  assert.deepEqual(reuse(findViolations(fixture(body))), []);
+});
+
+test('the wrapper appends to a reused NAME and does not overwrite the log', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'run-logged-reuse-'));
+  try {
+    const env = { PATH: process.env.PATH, RUNNER_TEMP: dir };
+    assert.equal(spawnSync('bash', [WRAPPER, 'reuse', 'bash', '-c', 'echo first'], { encoding: 'utf8', env }).status, 0);
+    assert.equal(spawnSync('bash', [WRAPPER, 'reuse', 'bash', '-c', 'echo second'], { encoding: 'utf8', env }).status, 0);
+    assert.equal(readFileSync(path.join(dir, 'test-logs', 'reuse.log'), 'utf8'), 'first\nsecond\n');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
