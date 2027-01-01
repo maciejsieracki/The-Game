@@ -16,7 +16,11 @@
 //! Luki jawne (poza ta runda, zob. raport operatora): AI / miasto-panstwo (`ownerId > 0`, web G5),
 //! zwiadowca (G6), natychmiastowy `researchStep` dla AI (tu: pula + `ai_research_current_by_owner`),
 //! wykluczenie jednostki wojskowej na obcym terytorium (stan nie ma wlasciciela heksu: `None` = brak
-//! wykluczenia), komunikat/zdarzenie dla UI, awans epoki z nauki (`reconcilePlayerEraFromResearch`).
+//! wykluczenia), komunikat/zdarzenie dla UI, awans epoki z nauki (`reconcilePlayerEraFromResearch`);
+//! drugie miejsce ludzkie (D6-33 HOT-SEAT): hak na sciezce gracza (`playable_movement`) bramkuje wlasciciela
+//! warunkiem [`is_primary_human_owner`], bo badania (`current_research`, `grant_village_science`) dzialaja tylko
+//! na glownym miejscu. Nagrody z wiosek dla drugiego miejsca ludzkiego nie sa wykonywane (luka jawna).
+//! Bledy nagrody (`Err`) cofaja zdjecie wioski z mapy; wywolujacy dostaje `Err` i moze je zglosic.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
@@ -82,6 +86,8 @@ fn key_of(position: PositionDto) -> (i32, i32) {
 /// (web `exploredHexes`). `rolls` = wstrzykiwany strumien losowan (web `Math.random`).
 ///
 /// Zwraca `Ok(VillageRewardOutcome::NoVillage)` gdy na heksie nie ma wioski; wtedy stan jest nietkniety.
+/// Gdy nagroda zawiedzie (`Err` z atomowego kroku nauki), wioska wraca na mapie z poprzednia populacja:
+/// stan wioski nie zmienia sie bez nagrody.
 pub fn check_village_reward_at(
     state: &mut PlayableState,
     explored: &HashSet<(i32, i32)>,
@@ -94,19 +100,41 @@ pub fn check_village_reward_at(
         u16::try_from(q).unwrap_or(u16::MAX),
         u16::try_from(r).unwrap_or(u16::MAX),
     );
-    let Some(feature) = state
+    let Some(index) = state
         .map
         .features
         .hexes
-        .iter_mut()
-        .find(|hex| hex.position == position && hex.village)
+        .iter()
+        .position(|hex| hex.position == position && hex.village)
     else {
         return Ok(VillageRewardOutcome::NoVillage);
     };
     // Web `hex.wioska.istnieje = false; hex.wioska.ludnosc = 0;` (main.ts:31797-31798).
-    feature.village = false;
-    feature.village_population = 0;
+    let hex = &mut state.map.features.hexes[index];
+    let (village_before, population_before) = (hex.village, hex.village_population);
+    hex.village = false;
+    hex.village_population = 0;
 
+    match apply_village_reward(state, explored, q, r, owner, rolls) {
+        Ok(outcome) => Ok(outcome),
+        Err(error) => {
+            let hex = &mut state.map.features.hexes[index];
+            hex.village = village_before;
+            hex.village_population = population_before;
+            Err(error)
+        }
+    }
+}
+
+/// Czesc nagrody po zdjeciu wioski z mapy (od losowania kategorii). Bledy pochodza tylko z krokow atomowych.
+fn apply_village_reward(
+    state: &mut PlayableState,
+    explored: &HashSet<(i32, i32)>,
+    q: i32,
+    r: i32,
+    owner: PlayerId,
+    rolls: &mut impl FnMut() -> f64,
+) -> Result<VillageRewardOutcome, PlayableError> {
     let human = is_human(state, owner);
     let raw_owner = i64::try_from(owner.get()).unwrap_or(i64::MAX);
     // Web `era = isPlayer ? player.era : empireEpochForOwner(ownerId)` (main.ts:31805-31808).
@@ -486,6 +514,52 @@ mod tests {
         )
         .expect("nagroda");
         assert_eq!(outcome, VillageRewardOutcome::Gold { amount: 20 * era });
+    }
+
+    #[test]
+    fn failed_science_step_keeps_village_on_map() {
+        use crate::domain::player_research::FORCE_VILLAGE_SCIENCE_ERROR;
+        let mut state = plains_corridor(5);
+        village_at(&mut state, 2);
+        // Badanie w toku, zeby galaz nauki doszla do kroku atomowego.
+        state
+            .economy
+            .human_research_by_owner
+            .entry(HUMAN)
+            .or_default()
+            .current = Some("rolnictwo".to_owned());
+        FORCE_VILLAGE_SCIENCE_ERROR.with(|flag| flag.set(true));
+        // roll kategorii 0.6 -> nauka; test seam wymusza blad `grant_village_science`.
+        let mut rolls = scripted(&[0.6]);
+        let result = check_village_reward_at(
+            &mut state,
+            &HashSet::new(),
+            2,
+            0,
+            PlayerId::new(HUMAN),
+            &mut rolls,
+        );
+        FORCE_VILLAGE_SCIENCE_ERROR.with(|flag| flag.set(false));
+        assert!(result.is_err(), "blad kroku nauki wraca do wywolujacego");
+        assert!(
+            has_village(&state, 2),
+            "wioska zostaje na mapie po bledzie nagrody"
+        );
+        let population = state
+            .map
+            .features
+            .hexes
+            .iter()
+            .find(|hex| hex.position == PositionDto::new(2, 0))
+            .map(|hex| hex.village_population);
+        assert_eq!(population, Some(1), "populacja wioski przywrocona");
+    }
+
+    #[test]
+    fn village_reward_gate_is_primary_human_seat_only() {
+        use crate::domain::player_research::is_primary_human_owner;
+        assert!(is_primary_human_owner(PlayerId::new(HUMAN)));
+        assert!(!is_primary_human_owner(PlayerId::new(2)));
     }
 
     #[test]

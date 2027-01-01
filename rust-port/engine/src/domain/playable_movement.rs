@@ -42,6 +42,7 @@ use crate::domain::playable::{
     base_type_id, MovementPoints, PlayableError, PlayableFogSession, PlayableMarchStopReason,
     PlayablePlannedMarch, PlayableState, PlayableTerrain, PlayableTile, PlayableUnit,
 };
+use crate::domain::player_research::is_primary_human_owner;
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
 use crate::domain::terrain::visibility::fog_view::current_visible;
 use crate::domain::unit_replace_defs::category_of;
@@ -741,7 +742,10 @@ pub fn execute_march_segment_for_unit(
     // R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (runda 2): web `checkVillageRewardsAlongPath(result.movePath)`
     // (`main.ts:31643`) i G7 (`main.ts:43644`) dla gracza: kazdy unikalny heks przebytej trasy, w kolejnosci trasy.
     // Uwaga: port uzywa trasy po przycieciu do limitu stosu (`move_path`), web G4 uzywa trasy przed przycieciem.
-    if is_human_owner(state, owner) {
+    // Bramka: tylko glowne miejsce ludzkie (`is_primary_human_owner`), bo nauka z wioski i `current_research`
+    // dzialaja na tym miejscu; drugie miejsce ludzkie (D6-33) nie dostaje nagrod z wiosek (luka jawna).
+    let mut village_notice: Option<String> = None;
+    if is_human_owner(state, owner) && is_primary_human_owner(owner) {
         let explored: HashSet<(i32, i32)> = fog
             .explored_by_human
             .get(&owner)
@@ -749,13 +753,19 @@ pub fn execute_march_segment_for_unit(
             .unwrap_or_default();
         let (seed, turn) = (state.params.seed, state.turn);
         // Wynik (czy zebrano) nie zmienia odpowiedzi odcinka; nagrody sa skutkiem stanu.
-        let _collected = village_rewards_session::check_village_rewards_along_path(
+        // Blad nagrody nie przerywa marszu, ale nie jest tracony: wioska zostaje na mapie (rollback w sesji)
+        // i komunikat trafia do statusu po zakonczeniu odcinka.
+        if let Err(error) = village_rewards_session::check_village_rewards_along_path(
             state,
             &explored,
             &move_path,
             owner,
             &mut |q, r| village_rewards_session::village_rolls(seed, turn, q, r),
-        );
+        ) {
+            village_notice = Some(format!(
+                "Nagroda z wioski nie wykonana ({error:?}); wioska pozostaje na mapie."
+            ));
+        }
     }
     // `main.ts:44180-44194`: atak po dotarciu albo `finishMarchSegmentHints`.
     // Web `currentVisible()` (`main.ts:13007`) computed after the move, as `refreshFog` before
@@ -789,6 +799,9 @@ pub fn execute_march_segment_for_unit(
             reason,
             result.stop_detail.as_deref(),
         );
+    }
+    if let Some(notice) = village_notice {
+        state.status = format!("{notice} {}", state.status);
     }
     MarchSegmentOutcome::Moved {
         to,
