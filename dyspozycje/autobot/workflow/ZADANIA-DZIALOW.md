@@ -560,7 +560,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 201. BRAMKI-SUITE-SLOW — [HAIKU/medium] (orkiestrator 2027-01-01, po czerwonym CI partii 16) tools/bramki-przed-push: przy zmianach silnika uruchamiają też cele wolne (suite_slow, p6_d4_relief_seeds). ✅ PO FC 2027-01-01 (claude-d5-slow-fc; czas celów wolnych niezmierzony)
 202. BRAMKI-STRAZNIK-JEZYKA-SCALENIA — [HAIKU/medium] (orkiestrator 2027-01-01) strażnik check-new-code-en w bramkach przed pushem liczy też linie wniesione scaleniem z gałęzi claude-* (jak CI, --unlinted-ref). ✅ PO FC 2027-01-01 (claude-d5-sjsc-fc; bramka wolniejsza: 0,45 s → 56 s)
 203. TESTY-LOCALE — [HAIKU/medium] testy node pod locale pl_PL i en_US (niesprawdzone w poz. 198). ✅ PO FC 2027-01-01 (claude-d5-locl-fc; brak różnic między locale)
-204. TESTY-DATA-STREFA-2 — [HAIKU/medium] pozostałe 31 z 45 kombinacji data/strefa z poz. 198.
+204. TESTY-DATA-STREFA-2 — [HAIKU/medium] pozostałe 31 z 45 kombinacji data/strefa z poz. 198. ✅ PO FC 2027-01-01 (claude-d5-tds2-fc; 45 kombinacji bez błędów)
 205. HARNESS-K08C-PIN — [HAIKU/medium] harness run-k08c nie uruchamia się na dostępnych pinach (uwaga FC kodh): przywrócić na pin 07d2fbd72. ✅ PO FC 2027-01-01 (claude-d5-k8cp-fc; 3 harnessy na 07d2fbd72, owned-purchase na 9b019a7d8 do wiringu D3)
 206. HARNESS-MINIMAPA-PIN — [HAIKU/medium] 2 różnice wywołań canvas w minimapie (src/ui/minimapHud.ts:315) na starym pinie: przełączyć harness na pin 07d2fbd72. ✅ PO FC 2027-01-01 (claude-d5-mmap-fc)
 207. HARNESS-JEZYK-DLUG — [HAIKU/medium] (orkiestrator 2027-01-01, niski priorytet) przełożyć na angielski zaległe polskie linie w harnessach D5 (tools/dom-harness*, run-k08c); linie silnika przekazuje orkiestrator osobno.
