@@ -80,3 +80,33 @@ BLOKADY:
 RUNDY: 2/10 (runda 1: operator 10-operator-r1.md, ewaluator 11-evaluator-r1.md FAIL; runda 2: obrona tego raportu)
 NASTĘPNY KROK: Evaluator r2 weryfikuje commit 5d6eac0d49 (i commit z raportem) względem zarzutów 1-6; Final Control decyduje o lukach K1 (blokady 1-2) przed integracją. Bez decyzji właściciela nie wchodzi do integracji (luki UI i migracji zapisów web).
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+
+## Aneks rundy 2 (poprawki po ustaleniach Final Control, runda 1)
+
+### Odpowiedź 6 (poprawiona)
+
+Poprzednia teza „git-diff-check zielone” była FAŁSZYWA: przy 69149c3c1a `git diff --check origin/rust-port-wip/civ3-claude-20261220 69149c3c1a` zwracało exit 2 (białe znaki na końcu linii w logach `logi-r2/red-lib.txt` (4), `red-g08.txt` (6), `red-3a-g08.txt` (2)). Poprawka: usunięto końcowe białe znaki w tych trzech plikach (tylko whitespace, treść logów bez zmian). Kontrola po poprawce: `git diff --check` na zmienionym pliku roboczym = exit 0; `git diff --check origin/rust-port-wip/civ3-claude-20261220 <SHA-rundy-2>` = patrz raport operatora rundy 2 (wynik na nowym SHA). Pozostałe wyniki z odpowiedzi 6 (cargo test --lib 288, bridge_contract 71, suite_g01 338, suite_g08 502, suite_g09 350, fmt, clippy) dotyczą kodu, który w rundzie 2 się nie zmienił.
+
+### Uzupełnienie tabeli K1 (web pin 07d2fbd72 -> port; pozycje z ustaleń Final Control pkt 2)
+
+Wszystkie numery linii zweryfikowane na pinie (`git show 07d2fbd72:gra/src/...`).
+
+| Miejsce web (pin 07d2fbd72) | Rola | Port (stan na 69149c3c1a) | Status |
+|---|---|---|---|
+| gra/src/main.ts:9484-9498 (applyAiAllocationProfile; zapis 9490, kasowanie `city.podzialHandlu` bez override 9497) | ZAPIS: profil alokacji AI ustawia ownerDefaultPodzialHandlu i czyści cache miast bez override | brak zapisu w turze; port zapisuje owner_default_podzial_handlu tylko przy seedzie i wczytaniu (turn_economy_inputs_podzial.rs, playable.rs:1101) | LUKA jawna; właściciel TURA-AI (D6-2 / D6-3) |
+| gra/src/main.ts:40884-40908 (suwak Handlu AI w turze: odczyt 40884, zapis 40889, kasowanie i override=false 40907-40908) | ZAPIS co turę: suwak AI zmienia ownerDefaultPodzialHandlu całego imperium i nadpisuje miasta | brak odpowiednika zapisu w turze (grep owner_default_podzial_handlu: tylko seed/wczytanie) | LUKA jawna; właściciel TURA-AI (D6-2 / D6-3) |
+| gra/src/main.ts:40817 (odczyt nauki bazowej korekty suwaka AI) | ODCZYT w obrębie suwaka AI | brak (ścieżka suwaka AI nieportowana) | LUKA jawna; ten sam właściciel co 40884 |
+| gra/src/main.ts:39428 (effectivePodzialHandlu(city) w snapshocie miasta tury) i 39467 (podział przekazany do kary za niestabilność zdobycia) | ODCZYT: zadowolenie miasta w turze | port: `conquest_unstable_happiness_penalty` (state.rs:785) nie ma żadnego wywołania w silniku, więc podział nie wchodzi do kary | LUKA jawna; kandydat: D6-30 BUNT-MIASTA (do potwierdzenia przez orkiestratora) |
+| gra/src/main.ts:29771 (snapshotOwnerSettingsForTest) | ODCZYT: hook testowy web | odpowiednik: asercje na stanie w p6_ekonomia_session.rs | poza zakresem (hook testowy, nie logika gry) |
+| gra/src/ui/cityPanel.ts:1141-1149 (readPodzialHandlu / readOwnerDefaultPodzialHandlu przez hook getPodzialHandlu) | ODCZYT: panel miasta | brak w porcie (panel D2, komendy mostu D3) | LUKA poza zakresem D6-105 (D2/D3) |
+| gra/src/game/turn-economy.ts:1039 (toEconomyCity) | ODCZYT wejścia ekonomii miasta | port: turn_economy_loop.rs:772 (advance_city_economy_loop) i 1399 (run_session_economy_tick) | POKRYTE (K2) |
+| gra/src/game/turn-economy.ts:2673 (advanceCityEconomy) | ODCZYT w turze | port: turn_economy_loop.rs:772 i 1399 | POKRYTE (K2) |
+| gra/src/game/turn-economy.ts:2037 (previewCityEconomy) | ODCZYT w podglądzie ekonomii miasta (nie tura) | port: brak osobnej ścieżki podglądu podziału (preview_* w turn_economy.rs dotyczy utrzymania zasobów, nie ekonomii miasta) | LUKA jawna; podgląd UI: D2 (panel) / D3 (komendy) |
+
+Dla porządku: w tabeli z odpowiedzi 3 miejsca `resolveCityPodzialHandlu`, `toEconomyCity` (turn-economy.ts:1039), `advanceCityEconomy` (2673) i `city_science_by_city` pozostają pokryte jak wcześniej; powyższe wiersze dopisują brakujące zapisy AI i odczyty.
+
+### Zakres rundy 2
+
+Zmieniono tylko: pliki logów w `logi-r2/` (usunięto końcowe białe znaki) oraz ten aneks. Kod silnika (`rust-port/engine/**`), testy i `gra/` nie zmieniono. Pełna bramka K4 na nowym SHA: patrz raport operatora rundy 2.
