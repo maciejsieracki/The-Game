@@ -583,6 +583,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 221. BRAMKI-POLACZENIE — [HAIKU/medium] (orkiestrator 2027-01-01) po integracji bdsm-fc i bsr-fc: pełny przebieg lokalnego skryptu bramek na wip, porównanie kroków z CI.
 222. BIALE-ZNAKI-WIP — [HAIKU/medium] (orkiestrator 2027-01-01) git diff --check czerwony na wip (zgłoszenie D3-41): usunąć w plikach D5, listę pozostałych przekazać orkiestratorowi.
 223. RAPORT-WYJATKOW-CI — [HAIKU/medium] (orkiestrator 2027-01-01) przegląd tools/dom-harness-ci-exceptions.json po poz. 124-128: co zostało poza CI i dlaczego.
+224. HARNESS-P5-CZERWONE — [HAIKU/medium] (orkiestrator 2027-01-01) harnessy level1a, level2, c4, cycles, hud-empire: na pinie 07d2fbd72 ustalić, czy różnice to port czy harness; luki portu spisać z właścicielem (D3/D6).
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
