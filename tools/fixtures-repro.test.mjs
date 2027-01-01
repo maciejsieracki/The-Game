@@ -6,9 +6,10 @@
 // Every test works on a temporary tree; the repository is not changed.
 
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
+import { existsSync, readFileSync } from 'node:fs';
 import { access, chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -650,4 +651,54 @@ test('a wrong token is refused, the error does not contain the token, and no con
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+// Abort (K2, D5-228): a SIGTERM while a reproduction work directory exists removes that directory.
+// A directory that existed before the run and the shared ref cache (same name pattern, never created
+// through the tracker) survive. TMPDIR is a throwaway root, so the real temporary directory is not touched.
+// The child holds the directory, installs the cleanup and signals itself; the handler runs before exit.
+test('abort: SIGTERM removes the reproduction work directory; a pre-existing control and the shared ref cache survive', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'repro-abort-root-'));
+  const control = join(root, 'fixtures-repro-control');
+  const sharedCache = join(root, 'fixtures-repro-ref-cache');
+  await mkdir(control);
+  await mkdir(sharedCache);
+  await writeFile(join(sharedCache, 'keep.txt'), 'shared cache');
+  try {
+    const script = [
+      'const [repro, sprz] = process.argv.slice(1);',
+      'const { makeReproWorkDir, runTracker } = await import(repro);',
+      'const { installAbortCleanup } = await import(sprz);',
+      'const fs = await import("node:fs/promises");',
+      'const dir = makeReproWorkDir();',
+      'await fs.writeFile(dir + "/artifact.bin", "x");',
+      'installAbortCleanup(runTracker);',
+      'process.stdout.write(dir + "\\n");',
+      'process.kill(process.pid, "SIGTERM");',
+      'setInterval(() => {}, 1000);',
+    ].join('\n');
+    const run = spawnSync(process.execPath, [
+      '--input-type=module', '-e', script,
+      new URL('./fixtures-repro.mjs', import.meta.url).href,
+      new URL('./sprzatanie-biegu.mjs', import.meta.url).href,
+    ], { encoding: 'utf8', timeout: 20000, env: { ...process.env, TMPDIR: root } });
+    const dir = run.stdout.trim();
+    assert.equal(run.status, 128 + 15, `exit code of SIGTERM (stderr: ${run.stderr})`);
+    assert.ok(dir.startsWith(root), 'work directory was created under the throwaway root');
+    assert.equal(existsSync(dir), false, 'work directory removed after SIGTERM');
+    assert.equal(existsSync(control), true, 'pre-existing directory survives');
+    assert.equal(existsSync(join(sharedCache, 'keep.txt')), true, 'shared ref cache survives');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+// Source guard (K2, D5-228): runReproduction takes its work directory from makeReproWorkDir (a plain
+// mkdtemp goes red). The abort test above runs the helper in a child process; this test reads the source.
+test('source guard: runReproduction creates its work directory through makeReproWorkDir (a plain mkdtemp goes red)', () => {
+  const source = readFileSync(new URL('./fixtures-repro.mjs', import.meta.url), 'utf8');
+  const match = /export async function runReproduction\(([\s\S]*?)\n\}/.exec(source);
+  assert.ok(match, 'runReproduction is defined in the source');
+  assert.match(match[1], /makeReproWorkDir\(\)/);
+  assert.doesNotMatch(match[1], /mkdtemp/);
 });
