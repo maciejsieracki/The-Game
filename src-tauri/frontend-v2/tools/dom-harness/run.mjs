@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * run.mjs — harness porównania DOM/wyników: 15 modułów poziomu 0 frontend-v2 vs ten sam moduł z pinu web
- * `edb8fb56` (temat R-RUSTPORT-P5-2-PORT-LEVEL0-Q1).
+ * `07d2fbd72` (previously `edb8fb56`; topic R-RUSTPORT-P5-2-PORT-LEVEL0-Q1; pin switched in R-CLAUDE-D5-HARNESS-MINIMAPA-PIN-20270101).
  *
  * Użycie (z katalogu `src-tauri/frontend-v2/`):
- *   git archive edb8fb56 gra/src gra/data | tar -x -C <PIN_DIR>     # odczyt pinu do katalogu scratch
+ *   git archive 07d2fbd72 gra/src gra/data | tar -x -C <PIN_DIR>     # odczyt pinu do katalogu scratch
  *   node tools/dom-harness/run.mjs --pin-dir <PIN_DIR> [--json <plik>]
  * EXIT 0 ⇔ 0 różnic we wszystkich porównaniach; 1 ⇔ ≥1 różnica; 2 ⇔ błąd harnessu.
  *
@@ -37,7 +37,7 @@ const PIN_DIR = argOf('--pin-dir');
 const JSON_OUT = argOf('--json');
 const PIN_LABEL_ARG = argOf('--pin-label');
 if (!PIN_DIR) {
-  console.error('Użycie: node tools/dom-harness/run.mjs --pin-dir <katalog z gra/src i gra/data z edb8fb56>');
+  console.error('Usage: node tools/dom-harness/run.mjs --pin-dir <dir with gra/src and gra/data from 07d2fbd72>');
   process.exit(2);
 }
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
@@ -530,12 +530,14 @@ try {
     ];
     // jsdom nie ma kontekstu 2D: podstawiamy REJESTRATOR wywołań (ten sam po obu stronach) i dopisujemy
     // jego log do DOM — porównywana jest pełna sekwencja rysowania (kolory, globalAlpha mgły, ścieżki).
-    const logs = new WeakMap();
+    // Logs are collected for EVERY 2D context created in the scenario, including off-DOM canvases (the base canvas
+    // the minimap composes its frame from via drawImage). Without them a mutation in the base loop was invisible.
+    let canvasLogs = [];
     const origGetContext = W.HTMLCanvasElement.prototype.getContext;
     W.HTMLCanvasElement.prototype.getContext = function (kind) {
       if (kind !== '2d') return null;
-      let log = logs.get(this);
-      if (!log) { log = []; logs.set(this, log); }
+      const log = [];
+      canvasLogs.push(log);
       const fmt = (x) => (typeof x === 'number' ? String(Math.round(x * 1e6) / 1e6) : JSON.stringify(x));
       return new Proxy({}, {
         get(_t, prop) { return (...a) => { log.push(`${String(prop)}(${a.map(fmt).join(',')})`); }; },
@@ -543,18 +545,18 @@ try {
       });
     };
     const dumpLogs = () => {
-      for (const c of document.querySelectorAll('canvas')) {
+      for (const log of canvasLogs) {
         const pre = document.createElement('pre');
         pre.setAttribute('data-canvas-log', '');
-        pre.textContent = (logs.get(c) ?? []).join('\n');
+        pre.textContent = log.join('\n');
         document.body.appendChild(pre);
       }
     };
     let drawCalls = 0;
     for (const [label, cfg] of scen) {
       const snap = await domCase(M, `createMinimapHud(${label})`,
-        () => { const api = P.createMinimapHud(cfg); document.body.appendChild(api.el); api.update(); dumpLogs(); },
-        () => { const api = V.createMinimapHud(cfg); document.body.appendChild(api.el); api.update(); dumpLogs(); });
+        () => { canvasLogs = []; const api = P.createMinimapHud(cfg); document.body.appendChild(api.el); api.update(); dumpLogs(); },
+        () => { canvasLogs = []; const api = V.createMinimapHud(cfg); document.body.appendChild(api.el); api.update(); dumpLogs(); });
       drawCalls += (snap.match(/globalAlpha=/g) ?? []).length;
     }
     W.HTMLCanvasElement.prototype.getContext = origGetContext;
