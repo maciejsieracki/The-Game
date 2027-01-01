@@ -420,8 +420,8 @@ type ShowHint = Box<dyn Fn(hint::Hint) + Send>;
 /// How it sends an event of the loop ([`ThreadArgs::to_main`]).
 type ToWindows = Box<dyn Fn(state_event::MainEvent) -> bool + Send>;
 
-/// The ways of the render thread to the windows. The message of a click and the
-/// panels of a battle share one [`hint::Overlay`], whose states `over` gives to
+/// The ways of the render thread to the windows. The message of a click, the
+/// tooltip of the veteran stars and the panels of a battle share one [`hint::Overlay`], whose states `over` gives to
 /// the window over the 3D window; `emit` gets the events for `main`.
 fn ways_to_windows(
     over: impl Fn(Option<serde_json::Value>) + Clone + Send + 'static,
@@ -431,6 +431,10 @@ fn ways_to_windows(
     let (shown, over_hint) = (overlay.clone(), over.clone());
     let show_hint = Box::new(move |message: hint::Hint| over_hint(shown.hint(&message)));
     let to_main = Box::new(move |event: state_event::MainEvent| {
+        if let state_event::MainEvent::VeteranTip(tip) = &event {
+            over(overlay.tip(tip.as_ref()));
+            return true;
+        }
         if let state_event::MainEvent::BattlePanels(panels) = event {
             let panels = panels.map(|panels| battle_panels::for_page(&panels));
             over(overlay.panels(panels));
@@ -1360,6 +1364,28 @@ mod tests {
         assert!(to_main(MainEvent::state_changed(7)));
         assert_eq!(emitted.try_recv(), Ok(MainEvent::state_changed(7)));
         assert!(states.try_recv().is_err(), "not a state of the window");
+    }
+
+    /// The tooltip of the veteran stars goes to the window over the 3D window,
+    /// not to `main`.
+    #[test]
+    fn the_veteran_tooltip_reaches_the_window_over_the_map() {
+        use state_event::MainEvent;
+
+        let (over, states) = mpsc::channel();
+        let (emit, emitted) = mpsc::channel();
+        let (_, to_main) = ways_to_windows(
+            move |state| over.send(state).expect("state"),
+            move |event| emit.send(event).is_ok(),
+        );
+        let tip = hint::VeteranTip::new(3, (4.0, 5.0)).expect("tip");
+        assert!(to_main(MainEvent::VeteranTip(Some(tip))));
+        let shown = states.try_recv().expect("a state").expect("shown");
+        assert_eq!(shown["veteranTip"]["pct"], 20);
+        assert!(to_main(MainEvent::VeteranTip(None)));
+        let gone = states.try_recv().expect("a state").expect("told");
+        assert!(gone["veteranTip"].is_null());
+        assert!(emitted.try_recv().is_err(), "nothing of this for main");
     }
 
     /// Both ways need a running app, so what [`create_and_spawn`] gives to them

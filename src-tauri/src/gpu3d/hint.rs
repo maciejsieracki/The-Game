@@ -19,6 +19,7 @@ use civ_engine::domain::playable_movement::{
     stack_limit_block_message, MARCH_FOREIGN_CITY_HINT, MARCH_NO_ROUTE_HINT,
 };
 use civ_engine::domain::save_migrations::ARMY_STACK_LIMIT;
+use civ_engine::domain::unit_health::VETERAN_BONUS_FRAC;
 use serde::Serialize;
 use serde_json::{Map, Value};
 
@@ -165,6 +166,36 @@ impl Hint {
     }
 }
 
+/// The tooltip of the veteran stars under the cursor (`veteranBadgeTip`,
+/// `main.ts:2141-2163`, text of `veteranStarsTooltipText`, `veteran.ts:189-205`
+/// @07d2fbd72): the key of the level name, the percent of the bonus and the
+/// cursor in CSS px.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct VeteranTip {
+    pub level: &'static str,
+    pub pct: u32,
+    pub x: f64,
+    pub y: f64,
+}
+
+impl VeteranTip {
+    /// The tooltip of a unit with `stars` veteran stars at the cursor; `None`
+    /// without a star (the web text is empty then).
+    #[must_use]
+    pub fn new(stars: u8, (x, y): (f64, f64)) -> Option<Self> {
+        let stars = usize::from(stars.min(3));
+        let level = match stars {
+            0 => return None,
+            3 => "veteran-level-weteran",
+            _ => "veteran-level-doswiadczony",
+        };
+        // `Math.round(veteranBonusFracForWins(wins) * 100)`.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let pct = (VETERAN_BONUS_FRAC[stars] * 100.0).round() as u32;
+        Some(Self { level, pct, x, y })
+    }
+}
+
 /// Why the first city cannot be founded here (`canFoundPlayerCityAt`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FoundRefusal {
@@ -196,6 +227,9 @@ struct Layers {
     hint: Option<Value>,
     /// A message was shown: from now on a state says whether one is.
     hinted: bool,
+    tip: Option<Value>,
+    /// A veteran tooltip was shown: from now on a state says whether one is.
+    tipped: bool,
 }
 
 impl Layers {
@@ -204,7 +238,9 @@ impl Layers {
         let mut state = match &self.panels {
             Some(panels) => panels.clone(),
             None => {
-                self.hint.as_ref()?;
+                if self.hint.is_none() && !self.tipped {
+                    return None;
+                }
                 let keys = BATTLE_KEYS.into_iter();
                 let keys = keys.chain(self.keys.iter().map(String::as_str));
                 Value::Object(keys.map(|k| (k.to_owned(), Value::Null)).collect())
@@ -212,6 +248,10 @@ impl Layers {
         };
         if let Some(object) = state.as_object_mut().filter(|_| self.hinted) {
             object.insert("hint".to_owned(), hint);
+        }
+        if let Some(object) = state.as_object_mut().filter(|_| self.tipped) {
+            let tip = self.tip.clone().unwrap_or(Value::Null);
+            object.insert("veteranTip".to_owned(), tip);
         }
         Some(state)
     }
@@ -231,9 +271,19 @@ impl Overlay {
         self.change(|layers| {
             if let Some(object) = panels.as_ref().and_then(Value::as_object) {
                 layers.hint = None;
+                layers.tip = None;
                 layers.keys = object.keys().cloned().collect();
             }
             layers.panels = panels;
+        })
+    }
+
+    /// The tooltip of the veteran stars under the cursor, or none.
+    pub fn tip(&self, tip: Option<&VeteranTip>) -> Option<Value> {
+        let shown = tip.map(|tip| serde_json::json!(tip));
+        self.change(|layers| {
+            layers.tipped |= shown.is_some();
+            layers.tip = shown;
         })
     }
 
@@ -285,6 +335,31 @@ mod tests {
         assert_eq!(covered["hint"], Value::Null, "the battle covers it");
         assert_eq!(covered["battle"], 1);
         assert_eq!(overlay.panels(None), None, "and it does not come back");
+    }
+
+    #[test]
+    fn the_veteran_tooltip_is_the_web_level_and_bonus() {
+        let tip = |stars| VeteranTip::new(stars, (1.0, 2.0)).map(|t| (t.level, t.pct));
+        assert_eq!(tip(0), None);
+        assert_eq!(tip(1), Some(("veteran-level-doswiadczony", 10)));
+        assert_eq!(tip(2), Some(("veteran-level-doswiadczony", 15)));
+        assert_eq!(tip(3), Some(("veteran-level-weteran", 20)));
+    }
+
+    #[test]
+    fn a_veteran_tooltip_comes_and_goes_and_a_battle_covers_it() {
+        let overlay = Overlay::default();
+        assert_eq!(overlay.tip(None), None, "nothing to show");
+        let shown = VeteranTip::new(3, (5.0, 6.0)).expect("tip");
+        let state = overlay.tip(Some(&shown)).expect("state");
+        assert_eq!(state["veteranTip"]["level"], "veteran-level-weteran");
+        assert_eq!(state["battle"], Value::Null);
+        let gone = overlay.tip(None).expect("the page is told it went");
+        assert_eq!(gone["veteranTip"], Value::Null);
+        overlay.tip(Some(&shown));
+        let battle = json!({ "siege": null, "battle": 1, "tempo": 2 });
+        let covered = overlay.panels(Some(battle)).expect("state");
+        assert_eq!(covered["veteranTip"], Value::Null);
     }
 
     #[test]

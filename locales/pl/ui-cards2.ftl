@@ -343,12 +343,6 @@ opl-bunt = Bunt
 opl-szybkie-dzialania-obniz-podatk = Szybkie działania: obniż podatki (Luksus) lub stacjonuj wojsko (Prawo).
 
 # veteran.ts:150-205 @07d2fbd72 (tooltip gwiazdek weterana, R-CLAUDE-R3D-D2-WETERAN-HOVER-20261231)
-veteran-level-rekrut = Rekrut
-veteran-level-doswiadczony = Doświadczony
-veteran-level-weteran = Weteran
-veteran-stars-tooltip = Doświadczenie bojowe: { $level } (+{ $pct } 0o ataku, obrony i HP; pancerz bez zmian). Gwiazdki rosną tylko po wygranych bitwach — maks. ★★★ Weteran (+20
-# veteran.ts:150-205 @07d2fbd72 (tooltip gwiazdek weterana, R-CLAUDE-R3D-D2-WETERAN-HOVER-20261231)
-veteran-level-rekrut = Rekrut
 veteran-level-doswiadczony = Doświadczony
 veteran-level-weteran = Weteran
 veteran-stars-tooltip = Doświadczenie bojowe: { $level } (+{ $pct }% do ataku, obrony i HP; pancerz bez zmian). Gwiazdki rosną tylko po wygranych bitwach — maks. ★★★ Weteran (+20%).
