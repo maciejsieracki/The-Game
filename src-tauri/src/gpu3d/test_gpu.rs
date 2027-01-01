@@ -99,45 +99,9 @@ fn fails_loudly(file_name: &str, line: &str) -> bool {
 /// call from being moved far away, but not from a few lines' shift.
 const PAIR_WINDOW: usize = 8;
 
-/// Named exception: the siege picture helper in `siege_tests.rs` still has
-/// its own skip line. That file is owned by another work item (D6) until its
-/// change is merged, so the helper is left as it is on the base branch. Both
-/// lines must occur exactly once (see [`unmigrated_site_occurs_once`]); when
-/// the site moves, changes, or a second copy appears, that test fails.
-const UNMIGRATED_SITE: [(&str, &str); 2] = [
-    ("siege_tests.rs", "match GpuContext::new_headless() {"),
-    (
-        "siege_tests.rs",
-        "eprintln!(\"SKIPPED [siege battle picture]: {err}\");",
-    ),
-];
-
-/// True when `line` of the file `file_name` is one of [`UNMIGRATED_SITE`].
-fn is_unmigrated_site(file_name: &str, line: &str) -> bool {
-    UNMIGRATED_SITE
-        .iter()
-        .any(|(file, text)| *file == file_name && *text == line.trim())
-}
-
 /// File name of a source path, empty when there is none.
 fn file_name(path: &std::path::Path) -> &str {
     path.file_name().and_then(|n| n.to_str()).unwrap_or("")
-}
-
-#[test]
-fn unmigrated_site_occurs_once() {
-    let sources = gpu3d_sources();
-    for (file, text) in UNMIGRATED_SITE {
-        let occurrences: usize = sources
-            .iter()
-            .filter(|(path, _)| file_name(path) == file)
-            .map(|(_, source)| source.lines().filter(|line| line.trim() == text).count())
-            .sum();
-        assert_eq!(
-            occurrences, 1,
-            "the unmigrated site {file}: `{text}` must occur exactly once"
-        );
-    }
 }
 
 #[test]
@@ -146,7 +110,7 @@ fn skips_go_through_the_one_helper() {
     for (path, text) in gpu3d_sources() {
         for (number, line) in text.lines().enumerate() {
             let skip = line.contains("SKIPPED [") || line.contains("var(\"REQUIRE_GPU\")");
-            if skip && !is_unmigrated_site(file_name(&path), line) {
+            if skip {
                 offenders.push(format!("{}:{}", path.display(), number + 1));
             }
         }
@@ -184,7 +148,7 @@ fn adapter_site_offenders(label: &str, name: &str, text: &str) -> Vec<String> {
     let requests: Vec<usize> = (0..lines.len())
         .filter(|&i| {
             let line = lines[i];
-            requests_adapter(line) && !fails_loudly(name, line) && !is_unmigrated_site(name, line)
+            requests_adapter(line) && !fails_loudly(name, line)
         })
         .collect();
     let calls: Vec<usize> = (0..lines.len())
