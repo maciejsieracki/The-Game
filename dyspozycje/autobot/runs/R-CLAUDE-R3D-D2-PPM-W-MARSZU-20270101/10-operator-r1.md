@@ -72,6 +72,7 @@ Te same konflikty daje sama baza `933bf617` (scalenie D2-96), więc ten temat ż
 
 - Różnica, która była przed tematem i została: w trybie budowy web po PPM tylko wychodzi z trybu, a okno 3D odznacza i w trybie zostaje (`:32355`). Poza GOAL, bo tryb budowy należy do `main`. Kandydat na osobny temat.
 - Escape w marszu daje `main` 2 zdarzenia stanu przy dojściu (istniejący kontrakt i fixture), a PPM daje 1, jak marsz bez kliknięcia (kryterium 2). `main` czyta w obu przypadkach ten sam stan.
+- (dopisane w Obronie r1) Różnica wobec weba: panele okna `main` (m.in. zaznaczenie na liście armii) dowiadują się o odznaczeniu w marszu dopiero po dojściu figurki, a web czyści je od razu (`:7104-7105`); kandydat na osobny temat: zdarzenie „tylko zaznaczenie” dla `main` (`tabela.md`).
 
 BLOKADY: brak
 
