@@ -33,6 +33,7 @@ Kod harnessu dla pomiarów r4 (logi-r4, mtime 19:43 UTC) odpowiada logice diffs 
 | hud-empire | 07d2fbd72 | r4 | 825 (cases 925) | 0 | 825 | logi-r4/hud-empire-07d2fbd72.out/.json |
 | ui2b | 07d2fbd72 | r4 (kod przed 1601496184: STARA_KOSZT=30) | 1014 (split 166, picker 172, siege 668, PIX 8) | n/d | n/d | logi-r4/ui2b-07d2fbd72.out |
 | ui2b | 07d2fbd72 | r5 (po 1601496184: STARA_KOSZT=5) | 1014 (split 166, picker 172, siege 668, PIX 8; merge 0) | n/d | n/d | logi-r5/ui2b-07d2fbd72.out |
+| ui2b | 07d2fbd72 | HEAD 8176a59 + naprawa r5 (runda 5: komentarz blokujący sceny picker/siege, kontrola liczby scen); przebieg 1 i 2 | 1014 (split 166, picker 172, siege 668, PIX 8; merge 0; ai 0), scen=192×2, COVER 55/55, webVectorsSha256 08b83e89… w obu przebiegach | n/d | n/d | logi-r7/ui2b-07d2fbd72-run1.out, logi-r7/ui2b-07d2fbd72-run2.out |
 | ui2b | 86d510c66 | r5 | 703 (merge 31, siege 668, PIX 4) | n/d | n/d | logi-r5/ui2b-86d510c66.out (r4: logi-r4/ui2b-86d510c.out, ta sama liczba) |
 | ui2d | 07d2fbd72 | HEAD f60b3c2101 | 357 (797 przyp.) | n/d (brak isApprovedText) | n/d | logi-r6/ui2d-07d2fbd72.out |
 | ui2d | 07d2fbd72 | r3 (poprzedni kod) | 357 | n/d | n/d | logi-r3/ui2d-07d2fbd72.out (ten sam wynik) |

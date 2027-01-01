@@ -142,9 +142,10 @@ for (const n of [1, 2, 3, 15, 16, 20, 45]) {
   }
 }
 SCENES.push({ id: 'split-nodest', kind: 'split', n: 5, dests: [], hexLabel: 'X', steps: [] });
-/**
 // Recruitment cost of the replaced unit ("Wojownik") read from the GAME DATA of the web pin: gra/data/units.json, money-cost
 // field (its key is a Polish game-data key, i18n-allowed below). 07d2fbd72: units.json line 8 = 5; same value on 86d510c66.
+// (Round 5 fix: a block-comment opener left open here swallowed the picker and siege scene definitions. The per-kind
+// scene count check below guards against that regression.)
 const MONEY_COST_KEY = 'Pieniądz (koszt)'; // i18n-allow: game-data field key in gra/data/units.json
 const STARA_KOSZT = (() => {
   const units = JSON.parse(readFileSync(join(resolve(WEB_DIR), 'gra/data/units.json'), 'utf8'));
@@ -507,6 +508,15 @@ function coverage(vec) {
 let exitCode = 0;
 let browser = null;
 try {
+  // Scene count per kind (negative control: a silently dropped group, e.g. by an unclosed block comment, exits with code 2).
+  const EXPECTED_SCENES = { merge: 24, split: 14, picker: 22, siege: 132 };
+  for (const [kind, expected] of Object.entries(EXPECTED_SCENES)) {
+    const got = SCENES.filter((s) => s.kind === kind).length;
+    if (got !== expected) {
+      console.error(`harness error: scene kind "${kind}" has ${got} scenes, expected ${expected} (SCENES.length=${SCENES.length})`);
+      process.exit(2);
+    }
+  }
   const sides = {};
   for (const [side, srcDir] of [['web', WEB_SRC], ['port', SRC]]) {
     const outdir = join(TMP, side);

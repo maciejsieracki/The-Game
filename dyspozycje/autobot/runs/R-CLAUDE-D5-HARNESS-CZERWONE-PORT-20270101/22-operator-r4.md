@@ -25,6 +25,7 @@ TESTY:
   - ui2b na 86d510c66 (EXIT 1, PIX_różnych=4, asercji_pokrycia=55/55, błędów_strony=0, różnic=703). Per rodzaj: ai 0; merge 31; split 0; picker 0 (warunek FC „picker 0 różnic na 86d510c” SPEŁNIONY); siege 668.
   - ui2d na 86d510c66: różnic=326 (modułów=5, przypadków=797), pageerror/console.error=0. Nie zmierzono na 07d2fbd72 w tej rundzie.
   - ui2e-cycles na 07d2fbd72: modułów=3, przypadków=9335, różnic=1412, approved=0 (nowa linia podsumowania działa), jsdomErrors=0, consoleErrors=0.
+- ui2b na 07d2fbd72 (pin web 07d2fbd72; harness r4 = 1601496184, bez naprawy): 1014 różnic, scen=192×2 (logi-r5/ui2b-07d2fbd72.out). Wiersz HEAD (po naprawie r5) w tabeli raportu 24 i w 26-operator-r5.md.
 - Uwaga metodyczna: uruchomienie `--kinds picker` daje COVER-FAIL (asercje pokrycia 0/4) i kroków=0. Przyczyna: filtr w run-repin-ui2b.mjs:456 porównuje `name.split(/[\d@ ]/)[0]` (np. „picker-”) z KINDS, więc nazwy z myślnikiem nie przechodzą. Błąd istnieje przed tą rundą (nie wprowadzony przez poprawki). Nie naprawiany w tej rundzie (poza zakresem punktów FC); pełny zestaw scen działa.
 - Nie uruchomiono w tej rundzie: run-level1a, run-level2, run-c4, run-cycles, run-hud-empire (brak pomiaru na 07d2fbd72 w r4). Poprawka contentHash w run-level2 nie była uruchamiana (tylko składnia i bramka).
 - Cargo: nie uruchamiano (brak zmian w Rust); brak katalogu CARGO_TARGET_DIR do usunięcia.
