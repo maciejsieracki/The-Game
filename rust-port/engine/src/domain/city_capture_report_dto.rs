@@ -46,13 +46,13 @@ pub struct CityCaptureHexDto {
     pub r: i32,
 }
 
-/// Raport zdobycia miasta: to, co web pokazuje w `showCityCaptureNotice` / `showCaptureReportNotice`.
+/// City capture report: what web shows in `showCityCaptureNotice` / `showCaptureReportNotice`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CityCaptureReportDto {
     /// Web `'zwykle' | 'stolica' | 'eliminacja'` (patrz [`capture_report_kind`]).
     pub kind: String,
-    /// Web id miasta w karcie (`city<N>`).
+    /// Web city id on the card (`city<N>`).
     pub city_id: String,
     pub city_name: String,
     /// City hex after the capture (camera for "Enter city").
@@ -60,9 +60,9 @@ pub struct CityCaptureReportDto {
     /// Web `eliminatedCivLabel`; `None` outside an elimination.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub eliminated_civ_label: Option<String>,
-    /// Wiersze z perspektywy ZDOBYWCY (web `buildCityCaptureReportRows`).
+    /// Rows from the CAPTOR's perspective (web `buildCityCaptureReportRows`).
     pub rows: Vec<CaptureReportRowDto>,
-    /// Wiersze z perspektywy OFIARY (web `mirrorCaptureReportRowsForVictim`): ten sam bilans, zyski jako straty.
+    /// Rows from the VICTIM's perspective (web `mirrorCaptureReportRowsForVictim`): same balance, gains shown as losses.
     pub victim_rows: Vec<CaptureReportRowDto>,
 }
 

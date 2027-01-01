@@ -18,9 +18,9 @@ export interface CityCaptureReportView {
   /** Hex for the camera; the "Enter city" UI consumer is outside this topic. */
   hex: { q: number; r: number };
   eliminatedCivLabel?: string;
-  /** Wiersze z perspektywy zdobywcy. */
+  /** Rows from the captor's perspective. */
   rows: CaptureReportRow[];
-  /** Wiersze z ofiary (zyski jako straty). */
+  /** Rows from the victim's perspective (gains shown as losses). */
   victimRows: CaptureReportRow[];
 }
 
