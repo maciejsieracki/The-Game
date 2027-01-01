@@ -56,7 +56,10 @@ i timery są wstrzykiwane, a błąd przy tworzeniu kontekstu daje ciszę.
 - R4. Port nie montuje menu pauzy ani suwaka w menu głównym, więc przełącznik i suwak mają tylko API
   (`MarchAudioControls`); gracz nie ma jeszcze kontrolki.
 - R5. Istniejące zachowanie okna: każde przeładowanie w trakcie animacji (np. zmiana zaznaczenia w `main`)
-  ucina animację; marsz milknie razem z nią.
+  ucina animację; marsz milknie razem z nią. Po scaleniu z wip (partia 20) tak samo działa puszczenie
+  prawego przycisku w oknie 3D w trakcie marszu: zaznaczenie znika, animacja jest ucinana, `main` dostaje jedno
+  `Stop` (zmierzone tymczasowym testem). Web przy prawym kliku tylko czyści zaznaczenie (`main:32354-32356` →
+  `:7138` → `:7090`) i nie woła `stopMarch()`.
 
 ## NIE_ZMIERZONO
 
