@@ -26,7 +26,14 @@ import type { AvailabilityContext, BuildingDef, BuildingReqChip, City, GameData 
 // REPIN UI-3-E: web `RIVER_ONLY_BUILDING_IDS` (game/production.ts:172) — kopia w adapterze k-ui3e-web.
 import { RIVER_ONLY_BUILDING_IDS } from './k-ui3e-web';
 import { t as tx } from '../../i18n'; // i18n-overlay
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:6921-6928
+/** Copy of pin `gra/src/game/text-names.ts:62-67` (humanizeId): fallback for an unknown id, never snake_case. */
+export function humanizeId(id: string): string {
+  const s = String(id ?? '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  return s.charAt(0).toLocaleUpperCase('pl-PL') + s.slice(1);
+}
+
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:7025-7032
 export function buildingLocationRequirementMet(
   lokalizacja: 'stolica' | 'region' | undefined,
   isCapital: boolean | undefined,
@@ -36,7 +43,7 @@ export function buildingLocationRequirementMet(
   return true;
 }
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:6930-7038
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:7034-7142
 /** Warunki budowy z oceną spełnienia (niebieski = OK, czerwony = brak). */
 export function buildingRequirementChips(
   def: BuildingDef,
@@ -76,7 +83,7 @@ export function buildingRequirementChips(
   const cityPrereq = CITY_BUILDING_PREREQ[def.id];
   if (cityPrereq) {
     const ids = typeof cityPrereq === 'string' ? [cityPrereq] : [...cityPrereq];
-    const names = ids.map(id => findBuildingDef(data, id)?.nazwa ?? id);
+    const names = ids.map(id => findBuildingDef(data, id)?.nazwa ?? humanizeId(id));
     const met = cityBuildingPrereqMet(
       cityPrereq, built, buildings, isBuildingSupersededByUpgrade,
     );
@@ -147,13 +154,13 @@ export function buildingRequirementChips(
   return chips;
 }
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:8819-8822
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:9020-9023
 export function missingTechSteps(data: GameData, techName: string, unlocked: ReadonlySet<string>): string[] {
   const chain = techPrereqChain(data, techName);
   return chain.filter(t => !unlocked.has(t));
 }
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:6709-6733
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:6798-6822
 /**
  * TEMAT #6 / SUROW-CIV-01: chip(y) kosztu surowcowego budynku (koszt_surowce w
  * buildings.json, np. cegła/ceramika) obok kosztów Pracy/Pieniądza — czerwony gdy

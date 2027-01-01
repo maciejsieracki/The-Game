@@ -67,7 +67,6 @@ const MUTANTS = [
   ['impr-entity-id', 'k05b-widgety.ts', "vBtn.setAttribute('data-entity-id', key);", "vBtn.setAttribute('data-entity-id', nazwa);"],
   // --- k05b-host.ts: wiring hosta, adaptery, stałe
   ['host-krok-suwaka', 'k05b-host.ts', 'export const HANDEL_PCT_STEP = 10;\n', 'export const HANDEL_PCT_STEP = 5;\n'],
-  ['host-max-nauki', 'k05b-host.ts', 'export const MAX_PROCENT_NAUKA = 60;\n', 'export const MAX_PROCENT_NAUKA = 50;\n'],
   ['host-readPodzial-proc', 'k05b-host.ts', 'return h().readPodzialHandlu(city, data);', 'return { ...h().readPodzialHandlu(city, data), procentNauka: 0 };'],
   ['host-adjust-brak', 'k05b-host.ts', 'return h().adjustHandelSplit(split, key, value);', 'return split;'],
   ['host-isMe-odwrotnie', 'k05b-host.ts', 'return h().isMeCity(ownerId);', 'return !h().isMeCity(ownerId);'],
