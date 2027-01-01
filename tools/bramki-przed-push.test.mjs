@@ -831,7 +831,7 @@ test('D5-BSKR summary: --wszystkie with all gates green and only CI-only entries
   assert.ok(plain.lines.join('\n').includes('dlugie i tylko-CI bramki NIE URUCHOMIONO'), plain.lines.join('\n'));
 });
 
-test('D5-BSKR mutation: --wszystkie with a red gate exits 1, never 0 or 2', () => {
+test('D5-BSKR: --wszystkie z czerwona bramka daje exit 1 (nie 0, nie 2)', () => {
   const red = summarize([{ nazwa: 'x', status: 'CZERWONA' }, { nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO' }], { wszystkie: true });
   assert.equal(red.exitCode, 1);
   assert.ok(red.lines.join('\n').includes('WYNIK: CZERWONA'), red.lines.join('\n'));
