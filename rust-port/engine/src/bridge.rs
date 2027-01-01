@@ -318,9 +318,13 @@ pub enum EngineCommand {
     /// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: web `toggleDevFogFull` (`main.ts:13577`, F key).
     /// `fogOn = !fogOn`; turning the fog off also clears `revealAllLand`. Answer: `fogToggle`; no `StateChanged`
     /// (the fog state lives in the session, outside `EngineState`). Requires `sessionGeneration`.
+    /// The web guard `if (galleryOn) return;` (`main.ts:13578`) is NOT modelled here: it is UI-side (D2), and the UI
+    /// must not send this command while the gallery is open. The engine switches unconditionally.
     ToggleDevFogFull,
     /// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: web `toggleDevRevealAllLand` (`main.ts:13592`, M key).
     /// `revealAllLand = !revealAllLand`; turning it on forces `fogOn = true`. Answer: `fogToggle`; no `StateChanged`.
+    /// The web guard `if (galleryOn) return;` (`main.ts:13593`) is NOT modelled here: it is UI-side (D2), and the UI
+    /// must not send this command while the gallery is open. The engine switches unconditionally.
     ToggleDevRevealAllLand,
 }
 
@@ -1311,8 +1315,6 @@ pub trait EnginePort {
         ))
     }
 
-    /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: [`EngineCommand::GetDiploList`]: the unchanged state and the
-    /// diplomacy list. Adapters without a game session reject it.
     /// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: flip one of the session fog switches (`command` is
     /// [`EngineCommand::ToggleDevFogFull`] or [`EngineCommand::ToggleDevRevealAllLand`]) and answer the new flags.
     /// Adapters without a session fog state reject it.
@@ -1326,6 +1328,8 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: [`EngineCommand::GetDiploList`]: the unchanged state and the
+    /// diplomacy list. Adapters without a game session reject it.
     fn diplo_list(&mut self) -> Result<(EngineState, DiploListDto), BridgeError> {
         Err(BridgeError::engine_rejected(
             "get_diplo_list: this adapter does not provide a game session",
@@ -2564,7 +2568,11 @@ impl EnginePort for CivEngineAdapter {
                 self.diplo_list()?;
             }
             EngineCommand::ToggleDevFogFull | EngineCommand::ToggleDevRevealAllLand => {
-                self.toggle_dev_fog(&command)?;
+                // Answered by `handle` (with `fogToggle` and `sessionGeneration`) before `execute` is reached; a
+                // direct call here would mutate the fog state without the answer, so it is rejected.
+                return Err(BridgeError::engine_rejected(
+                    "toggle_dev_fog: handled before execute",
+                ));
             }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;

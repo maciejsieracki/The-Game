@@ -5,6 +5,8 @@
  * This module only sends the bridge command and reads the new flags from the `fogToggle` answer. The switching
  * rules (F-off clears the land reveal, M-on forces the fog) live in the engine (`PlayableFogSession`), not here.
  * The F/M keys and the toast belong to the UI layer (D2); this file neither draws nor reads the DOM.
+ * The web guard `if (galleryOn) return;` (`main.ts:13578`, `:13593`) is UI-side (D2): the engine has no gallery
+ * state and switches unconditionally, so the UI must not call `sendFogToggle` while the gallery is open.
  */
 import type { EngineCommand, FogToggleDto } from './bridgeTypes';
 import { fogToggleCommand } from './bridgeTypes';
