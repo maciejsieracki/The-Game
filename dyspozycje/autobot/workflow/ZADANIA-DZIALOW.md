@@ -74,7 +74,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 65. SCENA-BITWA-POCISKI — [OPUS/low] strzała, oszczep, kamień i pocisk machiny w locie w ustalonej chwili: tor, obrót i model jak w webie; po poz. 42; web gra/src/battle/battleScene.ts:9326. Parytet z webem, pin 07d2fbd72.  ✅ GOTOWE DO INTEGRACJI 2026-12-31: rust-port-wip/claude-d1-bitwa-wylom-fc@ef533a497 (stos poz. 64+65+66, FC PASS-WITH-NOTES r3)
 66. SCENA-BITWA-WYLOM — [OPUS/low] wyłom w murze i rozbita brama (gruz, panele, brakujący odcinek) wyglądają jak w webie; po poz. 41; web gra/src/battle/battleScene.ts:7638, 7757. Parytet z webem, pin 07d2fbd72.  ✅ GOTOWE DO INTEGRACJI 2026-12-31: rust-port-wip/claude-d1-bitwa-wylom-fc@ef533a497 (stos poz. 64+65+66, FC PASS-WITH-NOTES r3)
 67. SCENA-BITWA-MACHINY-RUCH — [OPUS/low] taran w uderzeniu i głaz katapulty w locie w ustalonych chwilach wyglądają jak w webie; po poz. 42; web gra/src/battle/battleScene.ts:7339, 7571. Parytet z webem, pin 07d2fbd72.  ▶ PO FC 2026-12-31 (PASS-WITH-NOTES, a9c544409), czeka na scalenie ze stosem poz. 64-66; R-CLAUDE-R3D-D1-BITWA-MACHINY-20261231
-68. SCENA-BITWA-WIEZE — [OPUS/low] wieże na murze: ustawienie, zniszczenie i salwa wyglądają jak w webie; po poz. 41; web gra/src/battle/battleScene.ts:4158, 4194, 4208. Parytet z webem, pin 07d2fbd72.  ▶ W TOKU 2026-12-31 runda 1 R-CLAUDE-R3D-D1-BITWA-WIEZE-20261231
+68. SCENA-BITWA-WIEZE — [OPUS/low] wieże na murze: ustawienie, zniszczenie i salwa wyglądają jak w webie; po poz. 41; web gra/src/battle/battleScene.ts:4158, 4194, 4208. Parytet z webem, pin 07d2fbd72.  ▶ PO FC 2026-12-31 (PASS-WITH-NOTES, d8fc4a7f8), scalanie z poz. 67 (runda 2) R-CLAUDE-R3D-D1-BITWA-WIEZE-20261231
 69. SCENA-BITWA-ROZKAZY — [OPUS/low] strzałki rozkazów ruchu i ataku, zakolejkowane oraz podgląd, mają kształt, kolor i kolejność rysowania jak w webie; po poz. 42; web gra/src/battle/battleScene.ts:11374, 11520. Parytet z webem, pin 07d2fbd72.  ▶ W TOKU 2026-12-31 runda 1 R-CLAUDE-R3D-D1-BITWA-ROZKAZY-20261231
 70. SCENA-BITWA-ROZSTAWIANIE — [OPUS/low] strefa rozstawiania i duchy oddziałów pod kursorem wyglądają jak w webie; po poz. 42; web gra/src/battle/battleScene.ts:12462, 16750. Parytet z webem, pin 07d2fbd72.  ⏸ w kolejce (2026-12-24)
 71. SCENA-BITWA-ZNAKI — [OPUS/low] pierścień zaznaczenia oddziału i ramka z numerem grupy wyglądają jak w webie z bliska i z daleka; po poz. 42; web gra/src/battle/battleScene.ts:18876, 19950. Parytet z webem, pin 07d2fbd72.  ⏸ w kolejce (2026-12-24)
@@ -500,7 +500,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 142. SYMULACJA-100-TUR — [HAIKU/high] test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki. (przejęte z D6-20, orkiestrator 2026-12-31) ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-sym100-fc
 143. PROFIL-SILNIKA-K5LOOP — [HAIKU/high] profilowanie obliczeń silnika w p6_k5loop_wiring_a_pin (165–178 s CPU) i przyspieszenie bez zmiany wyników (z D5-2). (przejęte z D6-22, orkiestrator 2026-12-31)
 144. HARNESS-CZERWONE-K-A — [HAIKU/medium] naprawić czerwone harnessy run-k01a…k05b z tools/dom-harness-ci-exceptions.json (poz. 124: 10 poza CI), wpiąć i usunąć wyjątki; po scaleniu 124. (dopisane 2026-12-31, orkiestrator) ✅ FC 2026-12-31 (3 z 10 naprawione), czeka na scalenie: -fc rust-port-wip/claude-d5-hka-fc
-145. HARNESS-CZERWONE-K-B — [HAIKU/medium] to samo dla run-k06a…k09b i run-tile-yield (poz. 125: 15 czerwonych w wyjątkach); po scaleniu 125. (dopisane 2026-12-31, orkiestrator)
+145. HARNESS-CZERWONE-K-B — [HAIKU/medium] to samo dla run-k06a…k09b i run-tile-yield (poz. 125: 15 czerwonych w wyjątkach); po scaleniu 125. (dopisane 2026-12-31, orkiestrator) ✅ FC 2027-01-01, czeka na scalenie: -fc rust-port-wip/claude-d5-hkb-fc
 146. CI-ODCZYT-PARTIA2 — [HAIKU/medium] po wypchnięciu partii 2 odczytać wszystkie przebiegi GitHub na wip (gh api, tylko odczyt), czerwone opisać z przyczyną i właścicielem działu. (dopisane 2026-12-31, orkiestrator)
 147. CI-WINDOWS-CHUNKS — [HAIKU/medium] po integracji D5-59 sprawdzić w CI Windows gałęzie cfg(windows), niezmierzone w D5-59. (dopisane 2026-12-31, orkiestrator) ✅ FC 2026-12-31 (raport: Windows zielony): -fc rust-port-wip/claude-d5-winch-fc
 148. AUDYT-PO-PODBICIACH — [HAIKU/medium] po tematach DEP-* powtórzyć cargo audit i npm audit, raport co zostało; bez zmian kodu. (dopisane 2026-12-31, orkiestrator) ✅ FC 2026-12-31 (raport): -fc rust-port-wip/claude-d5-audyt2-fc
@@ -533,6 +533,15 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 175. BRAMKI-SKRYPT — [HAIKU/medium] jeden skrypt w tools/ uruchamiający wszystkie lokalne bramki integracji, z czytelnym podsumowaniem i kodem wyjścia. ▶ W TOKU 2026-12-31
 176. TESTY-CZAS-SILNIKA — [HAIKU/medium] 10 najwolniejszych testów silnika i skrócenie bez #[ignore]. ▶ W TOKU 2026-12-31
 177. EN-PARYTET-RAPORT — [HAIKU/medium] 362 klucze tylko-en w data.ftl: potwierdzić, że wyjątek jest opisany i pilnowany testem. ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-enpar-fc
+186. CI-KOLEJKA-GALEZIE — [HAIKU/medium] przyczyna kolejki CI (2027-01-01: 21 jobów w toku, 228 czeka; 65 z 86 czekających przebiegów z gałęzi claude-*): propozycja ograniczenia przebiegów na -fc bez utraty pokrycia na wip; zmiana wyzwalaczy tylko po decyzji. ▶ W TOKU 2026-12-31
+187. BRAMKI-SONDY — [HAIKU/medium] lokalna bramka frontend-v2-harnesy-kb odtwarza sondy NODE_OPTIONS z CI (uwaga Evaluatora z P10).
+188. BRAMKI-KROK-BEZ-PINU — [HAIKU/medium] usunięcie z łańcucha bramki kroku CI bez --pin-dir (np. k09a) ma czerwienić test (mutacja C z FC P10).
+189. HARNESS-K08C-MUTANTY — [HAIKU/medium] 21 przeżytych mutantów k08b-owned/k08b-purchase: dopisać wektory albo udowodnić równoważność. ▶ W TOKU 2026-12-31
+190. HARNESS-K06B-OKOLICA — [HAIKU/medium] TypeError "trim" w karcie okolicy po obu stronach porównania: harness ma porównywać kartę w całości.
+191. CI-LOGI-NAZWY — [HAIKU/medium] strażnik logów: unikalność nazw logów składanych w czasie działania (pętle harnessów).
+192. CI-LOGI-PROBA — [HAIKU/medium] po wejściu logów na wip: czy czerwony job naprawdę zapisuje artefakt, także na Windows.
+193. CI-WOLNE-JOBY-POMIAR — [HAIKU/medium] po wejściu poz. 164: czasy i minuty linux-slow/windows-slow na prawdziwym CI.
+194. KOD-EN-ZAKRES-PUSHU — [HAIKU/medium] bramka języka na pushu wip sprawdza cały zakres before..after, także linie wniesione scaleniami z claude-* (luka z FC D5-186; decyzja orkiestratora; bez pilności).
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
@@ -651,7 +660,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 110. ZLOZEGRANTS-SEJW — [HAIKU/medium] od orkiestratora 2026-12-31: sprawdzić, czy zlozeGrants jest zapisywane, i naprawić, jeśli nie (jak web, pin 07d2fbd72); zdjąć #[ignore].
 111. WIOSKI-NAGRODY (od orkiestratora): port nie wykonuje nagród z wiosek (brak checkVillageRewardAt i pick/gold/spawn/exclude; playable.rs NOT_IMPLEMENTED); 1:1 jak web (villageRewards.ts, main.ts 31794-31972); wektory testowe D5 po ich FC
 38-B=✅ claude-d6-marsz-bitwa-fc@52bbb3d945 (razem z 38A) — okno bitwy w polu, FC PASS
-112. MARSZ-ATAK-NA-HEKS: marsz z atakiem z sąsiedniego heksu przesuwa atakującego na heks wroga; sprawdzić wobec web i poprawić 1:1
+112. MARSZ-ATAK-NA-HEKS: marsz z atakiem z sąsiedniego heksu przesuwa atakującego na heks wroga; sprawdzić wobec web i poprawić 1:1  ✅ claude-d6-marsz-heks-fc — web robi to samo (wejście na heks wroga), bez zmiany kodu, dodane testy
 113. ZAJECIE-MIASTA-LUKI-2: luki z tabeli K1 poz. 53 (wiersze 21-28): foundedByOwner, wonderGateOk w kolejce przy zdobyciu, naukaPool i Spichlerz w łupie stolicy, komunikat o zjednoczeniu miast-państw
 114. OBOZY-BARBARZYNCOW-PARYTET (z testów D5-152, claude-d5-obozy-fc@00a6fc2d8): tundra w porcie nieprzechodnia (barbarians.rs:76, web :781); inna kolejność wyboru heksu w pierścieniu 2 (port :481-505, web :1481); web zależy od kolejności wstawiania heksów mapy (sprawdzić na realnej mapie). 1:1 jak web; linie potwierdzić na pinie 07d2fbd72; obozy prowadzi też D4 (D6-8) — przed startem uzgodnić pliki  ➡ przekazane do D4 (D4-45), decyzja orkiestratora
 115. ZAKLADANIE-MIAST (od orkiestratora, odblokowuje D2-68): komenda mostu i reguła zakładania kolejnych miast 1:1 web main.ts:16451-16530 (pin 07d2fbd72); w bridge.rs tylko dodawać (D3 tam pracuje)
