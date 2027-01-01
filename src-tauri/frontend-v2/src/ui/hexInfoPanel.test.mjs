@@ -208,6 +208,32 @@ test('hexInfoSlot: right click puts the hint back and a late answer for the drop
   assert.equal(container.textContent, 'filled 2,1');
 });
 
+test('hexInfoSlot: pick fills the panel for the hex but does not call onPicked (the found-city target stays); a click does', async () => {
+  const dom = new JSDOM('<!doctype html><body><svg viewBox="0 0 100 100"></svg></body>');
+  const doc = dom.window.document;
+  const svg = doc.querySelector('svg');
+  svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 });
+  const hint = doc.createElement('p');
+  hint.textContent = 'session-click-hex';
+  const container = doc.createElement('div');
+  container.append(hint);
+  const fill = (hex, target) => {
+    target.replaceChildren(doc.createTextNode(`filled ${hex.q},${hex.r}`));
+    return Promise.resolve();
+  };
+  const picks = [];
+  const slot = attachHexInfoSlot(svg, {
+    width: W, height: fixture.map.height, container, hint, fill, onPicked: (hex) => picks.push(hex),
+  });
+  slot.pick({ q: 3, r: 1 });
+  assert.deepEqual(slot.picked(), { q: 3, r: 1 });
+  assert.equal(container.textContent, 'filled 3,1');
+  assert.deepEqual(picks, [], 'pick does not call onPicked');
+  const [cx, cy] = [Math.sqrt(3) * 18 * (2 + 0.5), 1.5 * 18];
+  svg.dispatchEvent(new dom.window.MouseEvent('click', { clientX: cx, clientY: cy, bubbles: true }));
+  assert.deepEqual(picks, [{ q: 2, r: 1 }], 'a map click calls onPicked');
+});
+
 import { loadHexFieldPower, unitIdsOnHex } from '../controller/hexFieldPower.ts';
 
 const powerEngine = (known, log) => ({

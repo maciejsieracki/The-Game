@@ -1,5 +1,5 @@
 //! Click on a visible foreign city with no unit selected: the choice
-//! "information or diplomacy?" (R-CLAUDE-R3D-D2-OBCE-MIASTO-KLIK-20270101;
+//! "information or diplomacy?" (R-CLAUDE-R3D-D2-FOREIGN-CITY-CLICK-20270101;
 //! web `main.ts:13289-13305` and `:32613-32623` @07d2fbd72, window
 //! `gra/src/ui/cityForeignPick.ts`).
 //!

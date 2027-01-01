@@ -28,8 +28,9 @@ export type HexInfoSlot = {
   /** Fills the panel again for the picked hex; the old panel stays until the new one is complete. */
   refill(): void;
   /**
-   * Picks `hex` as a map click does: the outline moves and the panel fills. Used by the "information" choice at a
-   * foreign city (web `showForeignCityHexContext`, `main.ts:13284`).
+   * Picks `hex` as a map click does, except that `onPicked` is not called: the panel fills, but the found-city target
+   * stays as it was. Used by the "information" choice at a foreign city (web `showForeignCityHexContext`,
+   * `main.ts:13284`, which only shows the hex panel).
    */
   pick(hex: MapCoord): void;
 };
@@ -39,9 +40,14 @@ export function attachHexInfoSlot(svg: SVGSVGElement, options: HexInfoSlotOption
   let picked: MapCoord | null = null;
   const isCurrentFor = (hex: MapCoord) => () => picked === hex;
 
-  const pickAt = (hex: MapCoord) => {
+  // Shows the hex in the panel only; `onPicked` is not called here (see `pick`).
+  const showAt = (hex: MapCoord) => {
     picked = hex;
     void fill(hex, container, isCurrentFor(hex));
+  };
+
+  const pickAt = (hex: MapCoord) => {
+    showAt(hex);
     options.onPicked?.(hex);
   };
 
@@ -71,7 +77,7 @@ export function attachHexInfoSlot(svg: SVGSVGElement, options: HexInfoSlotOption
     },
     pick: (hex) => {
       selection.select(hex);
-      pickAt(hex);
+      showAt(hex);
     },
   };
 }
