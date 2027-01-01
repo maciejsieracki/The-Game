@@ -20,8 +20,8 @@ GOAL: W każdym istniejącym w porcie trybie okno map3d pokazuje ten sam kursor 
 3. PRZYJMUJĘ. src-tauri/frontend-v2/public/map3d/input.js:172 wskazuje teraz: „The test src/map3d/map3dCursor.test.mjs (in frontend-v2) compares them with the web constants.” Plik testu istnieje: src-tauri/frontend-v2/src/map3d/map3dCursor.test.mjs.
 
 4. PRZYJMUJĘ. Próbne scalenia (git merge-tree --write-tree, drzewo obrony jako `git stash create`, potem ponownie na commicie — wynik identyczny):
-   - D2-17 EKRAN-LADOWANIA-3D = claude-wip/d2-ladowanie: BRAK KONFLIKTU (exit 0), wynik drzewa cb97d3b694b65712393336d75a391d49e6551413.
-   - D2-81 BITWA-DZWIEKI-M = origin/rust-port-wip/claude-d2-bitwa-dzwieki-fc (przyjęte mapowanie numeru pozycji na gałąź; jeśli właściciel ma inną gałąź D2-81, próbę trzeba powtórzyć): BRAK KONFLIKTU (exit 0), wynik drzewa 43962a2d455db7cf312a89aa0b707e58185a1b75.
+   - D2-17 EKRAN-LADOWANIA-3D = claude-wip/d2-ladowanie: BRAK KONFLIKTU (exit 0), wynik drzewa da6d37f546360a12f726dd4f5f3e6c4200ca9ea2 (korekta rundy 3; poprzednio błędnie cb97d3b694b65712393336d75a391d49e6551413, który nie jest wynikiem tego scalenia).
+   - D2-81 BITWA-DZWIEKI-M = origin/rust-port-wip/claude-d2-bitwa-dzwieki-fc (przyjęte mapowanie numeru pozycji na gałąź; jeśli właściciel ma inną gałąź D2-81, próbę trzeba powtórzyć): BRAK KONFLIKTU (exit 0), wynik drzewa 4c57b78465065233eaf4d813f5269f9065bcf3ec (korekta rundy 3; poprzednio błędnie 43962a2d455db7cf312a89aa0b707e58185a1b75).
 
 5. PRZYJMUJĘ. Wdrożony cache per heks, jak web (main.ts:32318, `if (k === hoverKey) return;`):
    - src-tauri/src/gpu3d/runtime.rs:377 pole `cursor_at: Option<(HexCoord, MapCursor)>`.
