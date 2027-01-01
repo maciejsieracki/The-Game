@@ -46,15 +46,15 @@ pub struct ConverterRecipe {
     pub output_amount: f64,
     pub throughput_param_key: &'static str,
     pub throughput_fallback: f64,
-    /// Web `throughputEraParamKeys` (`converters.ts`): `(epoka, klucz)` jawnych wierszy przepustowosci
-    /// wg epoki WLASCICIELA; pusta tablica = brak (wtedy `throughput_param_key` + skalowanie epoka).
+    /// Web `throughputEraParamKeys` (`converters.ts`): `(era, key)` of explicit throughput rows
+    /// by the OWNER's era; an empty slice means none (then `throughput_param_key` plus era scaling).
     pub throughput_era_param_keys: &'static [(u32, &'static str)],
 }
 
-/// Brak jawnych wierszy per epoka (web: pole `throughputEraParamKeys` nieobecne).
+/// No explicit per-era rows (web: the `throughputEraParamKeys` field is absent).
 pub const NO_ERA_PARAM_KEYS: &[(u32, &str)] = &[];
 
-/// Brąz: jawne przepustowosci per epoka (R-WEB-BRONZE-OUTPUT-50-75-Q1; web `converters.ts:99-102`).
+/// Bronze: explicit per-era throughputs (R-WEB-BRONZE-OUTPUT-50-75-Q1; web `converters.ts:99-102`).
 pub const BRAZ_ERA_PARAM_KEYS: &[(u32, &str)] = &[
     (2, "budynek_huta_braz_epoka2_przepustowosc"),
     (3, "budynek_huta_braz_epoka3_przepustowosc"),
@@ -162,9 +162,9 @@ pub fn default_converter_recipes() -> &'static [ConverterRecipe] {
 /// Web `CONVERTER_ERA_SCALING_PCT`.
 pub const CONVERTER_ERA_SCALING_PCT: f64 = 0.10;
 
-/// Web `converterThroughputEraParamKey` (`converters.ts:177-185`): wiersz z najwyzsza konfigurowana
-/// epoka `<= e` (e = floor(era) gdy era > 1, inaczej 1); gdy zadnej nie ma, pierwsza konfigurowana.
-/// `None` = receptura bez jawnych wierszy.
+/// Web `converterThroughputEraParamKey` (`converters.ts:177-185`): the row with the highest configured
+/// era `<= e` (e = floor(era) when era > 1, else 1); when there is none, the first configured one.
+/// `None` means the recipe has no explicit rows.
 pub fn converter_throughput_era_param_key(
     recipe: &ConverterRecipe,
     era: f64,
@@ -190,10 +190,10 @@ pub fn converter_building_id_for_recipe(recipe: &ConverterRecipe) -> &'static st
     recipe.building_id.unwrap_or(recipe.id)
 }
 
-/// Web `CONVERTER_FOUNDRY_ERA_RECIPE_IDS` (`converters.ts:148-152`, pin 07d2fbd72): odlewnie zelaza/stali
-/// skaluja cykle mnoznikiem m(e) (R-WEB-FOUNDRY-THROUGHPUT-X2-ERA-MULT-Q1). Odlewnie BRAZU NIE naleza do
-/// zbioru: ich przepustowosc idzie wprost z jawnych wierszy per epoka (`throughput_era_param_keys`,
-/// R-WEB-BRONZE-OUTPUT-50-75-Q1). `huta` tez plaska.
+/// Web `CONVERTER_FOUNDRY_ERA_RECIPE_IDS` (`converters.ts:148-152`, pin 07d2fbd72): iron and steel foundries
+/// scale their cycles by the multiplier m(e) (R-WEB-FOUNDRY-THROUGHPUT-X2-ERA-MULT-Q1). BRONZE foundries are NOT
+/// in the set: their throughput comes straight from the explicit per-era rows (`throughput_era_param_keys`,
+/// R-WEB-BRONZE-OUTPUT-50-75-Q1). `huta` is flat too.
 pub const CONVERTER_FOUNDRY_ERA_RECIPE_IDS: [&str; 3] = [
     "odlewnia_zelaza__zelazo",
     "wielka_odlewnia__zelazo",
@@ -389,8 +389,8 @@ pub fn run_converters(
     cur
 }
 
-/// Ścieżka ADVANCE (web `advanceCityEconomy`, `turn-economy.ts:2464-2500`): fallback brakującego
-/// wiersza epoki = już wczytana bazowa przepustowość receptury.
+/// ADVANCE path (web `advanceCityEconomy`, `turn-economy.ts:2464-2500`): the fallback for a missing
+/// era row is the recipe's base throughput that was already loaded.
 pub fn converter_throughputs_for_era(
     raw: &Value,
     difficulty: &str,
@@ -399,8 +399,8 @@ pub fn converter_throughputs_for_era(
     converter_throughputs_with_fallback(raw, difficulty, era, false)
 }
 
-/// Ścieżka PODGLĄDU (web `simulateResourcePipelineForPreview`, `turn-economy.ts:1500-1510`):
-/// fallback brakującego wiersza epoki = `recipe.throughputFallback`, nie bazowa przepustowość.
+/// PREVIEW path (web `simulateResourcePipelineForPreview`, `turn-economy.ts:1500-1510`):
+/// the fallback for a missing era row is `recipe.throughputFallback`, not the base throughput.
 pub fn converter_throughputs_for_era_preview(
     raw: &Value,
     difficulty: &str,
@@ -417,9 +417,9 @@ fn converter_throughputs_with_fallback(
 ) -> BTreeMap<String, f64> {
     let mut out = BTreeMap::new();
     for recipe in default_converter_recipes() {
-        // Web `converterThroughputEraParamKey` + ramka z `converterThroughputsForEra`: gdy receptura ma
-        // jawne wiersze per epoka, bierzemy je wprost (bez mnoznika epoki); inaczej skalowanie epoka.
-        // Fallback wiersza epoki zalezy od sciezki (patrz dwie funkcje wyzej).
+        // Web `converterThroughputEraParamKey` plus the frame of `converterThroughputsForEra`: when the recipe has
+        // explicit per-era rows, take them as they are (no era multiplier); otherwise scale by era.
+        // The fallback for the era row depends on the path (see the two functions above).
         let base_param = load_throughput(
             raw,
             recipe.throughput_param_key,
@@ -807,8 +807,8 @@ pub fn run_city_economy_resource_phase<T: StockCitySource>(
 mod preview_vs_advance_tests {
     use super::*;
 
-    /// Bez wiersza epoki brazu: advance bierze baze receptury, podglad `throughputFallback`
-    /// (web `turn-economy.ts:2484` i `:1503`).
+    /// Without a bronze era row: advance takes the recipe base, preview takes `throughputFallback`
+    /// (web `turn-economy.ts:2484` and `:1503`).
     #[test]
     fn missing_era_row_fallback_differs_between_preview_and_advance() {
         let recipe = default_converter_recipes()

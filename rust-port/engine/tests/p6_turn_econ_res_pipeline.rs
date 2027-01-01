@@ -95,8 +95,8 @@ fn run_converter_matches_running_web() {
             &stores,
             num(&c["tput"]),
             num(&c["outCap"]),
-            // Wektory z pinu 07d2fbd72 (generator w repo) nie maja osi outMult: web `runConverter`
-            // bez mnoznika wyjscia = 1 (domyslny argument), wiec brak pola = 1.0.
+            // Vectors from pin 07d2fbd72 (generator in the repo) have no outMult axis: web `runConverter`
+            // without an output multiplier uses 1 (default argument), so a missing field means 1.0.
             c.get("outMult").map_or(1.0, num),
         );
         let want = &c["out"];
@@ -131,9 +131,9 @@ fn throughput_for_era_and_stolarnia_inflow_match_web() {
         );
         same(&format!("era #{i}"), &enc(got), &c["out"]);
     }
-    // Wektory pinu 07d2fbd72 nie maja `outMultCases` (generator w repo ich nie emituje). Regula web
-    // `converterOutputMultiplierForEra` (converters.ts): tylko cegielnia skaluje wyjscie, 1+0,5*(floor(e)-1)
-    // dla skonczonego e>1, inaczej 1.
+    // Vectors of pin 07d2fbd72 have no `outMultCases` (the generator in the repo does not emit them). Web rule
+    // `converterOutputMultiplierForEra` (converters.ts): only `cegielnia` scales output, 1+0.5*(floor(e)-1)
+    // for a finite e>1, else 1.
     for era in [0.0, 1.0, 2.0, 2.5, 3.0, 4.5, f64::NAN, f64::INFINITY, -1.0] {
         let e = if era.is_finite() && era > 1.0 {
             era.floor()
@@ -529,12 +529,12 @@ fn tick_direct_edges_n_minus_1_n_plus_1() {
     }
 }
 
-/// Zarzut Evaluatora R1 nr 2: `converter_throughputs_for_era` (web `turn-economy.ts:1428-1435`) ma wlasny test.
-/// Pin 07d2fbd72: wektory `eraCases` obejmuja `cegielnia`, `garncarnia`, `huta`, `wielka_odlewnia__stal`,
-/// `nieznany` (przy baz 50). Odlewnie zelaza/stali (`odlewnia_zelaza__zelazo`, `wielka_odlewnia__zelazo`)
-/// dostaja ten sam mnoznik m(e) co `wielka_odlewnia__stal` (`converters.ts:148-152`), wiec ich oczekiwanie
-/// wyprowadzamy z wektora stali. Odlewnie BRAZU: jawne wiersze per epoka (`converters.ts:99-102`):
-/// epoka <=2 -> 50, epoka >=3 -> 75 (bez mnoznika foundry).
+/// Evaluator R1 finding 2: `converter_throughputs_for_era` (web `turn-economy.ts:1428-1435`) has its own test.
+/// Pin 07d2fbd72: the `eraCases` vectors cover `cegielnia`, `garncarnia`, `huta`, `wielka_odlewnia__stal`
+/// and `nieznany` (with base 50). Iron and steel foundries (`odlewnia_zelaza__zelazo`, `wielka_odlewnia__zelazo`)
+/// get the same multiplier m(e) as `wielka_odlewnia__stal` (`converters.ts:148-152`), so their expectation
+/// is derived from the steel vector. BRONZE foundries: explicit per-era rows (`converters.ts:99-102`):
+/// era <=2 -> 50, era >=3 -> 75 (no foundry multiplier).
 #[test]
 fn converter_throughputs_for_era_match_web_vectors() {
     use civ_engine::domain::turn_economy_resources::converter_throughputs_for_era;
@@ -594,13 +594,13 @@ fn converter_throughputs_for_era_match_web_vectors() {
                     );
                 }
                 "odlewnia_brazu" | "odlewnia_zelaza__braz" | "wielka_odlewnia__braz" => {
-                    // Jawne wiersze: epoka 2 -> 50, epoka 3+ -> 75 (carry-forward, `converterThroughputEraParamKey`).
+                    // Explicit rows: era 2 -> 50, era 3+ -> 75 (carry-forward, `converterThroughputEraParamKey`).
                     let want = if era.is_finite() && era >= 3.0 {
                         75.0
                     } else {
                         50.0
                     };
-                    assert_eq!(got[r.id], want, "brąz per epoka {}@{}", r.id, era);
+                    assert_eq!(got[r.id], want, "bronze per era {}@{}", r.id, era);
                     braz_checked += 1;
                 }
                 other => panic!("nieobjeta receptura {other}"),
@@ -644,9 +644,9 @@ fn ceramika_happiness_bonus_public_edges() {
     assert_eq!(ceramika_happiness_bonus(5.0, false), 0.0);
 }
 
-/// Produkcja brazu per epoka wlasciciela (pin 07d2fbd72, `converters.ts:99-102`, R-WEB-BRONZE-OUTPUT-50-75-Q1):
-/// epoka 2 -> 50 szt./ture, epoka 3 -> 75 szt./ture. Pelny zapas wejsc i magazynu, wiec cykle = przepustowosc.
-/// Odlewnia brazu (`odlewnia_brazu`) przy epoce 1 uzywa fallbacku wiersza epoki 2 (carry-forward).
+/// Bronze production by owner era (pin 07d2fbd72, `converters.ts:99-102`, R-WEB-BRONZE-OUTPUT-50-75-Q1):
+/// era 2 -> 50 units per turn, era 3 -> 75 units per turn. Inputs and storage are full, so cycles = throughput.
+/// The bronze foundry (`odlewnia_brazu`) in era 1 uses the era 2 row as fallback (carry-forward).
 #[test]
 fn braz_production_follows_owner_era_rows() {
     use civ_engine::domain::turn_economy_resources::{

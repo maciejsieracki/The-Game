@@ -26,8 +26,8 @@ use serde_json::{json, Value};
 const VECTORS: &str = include_str!("p6_adv_city_econ_vectors/advance.json");
 const PIN_ECON: &str = include_str!("../data/econ-params.json");
 
-/// Web `webData(econ)` (generator): klucze `ECON_KEYS` biora sie ze scenariusza, a wiersze brazu per epoka
-/// (`budynek_huta_braz_epoka2/3_przepustowosc`, poza `ECON_KEYS`) zostaja z pinu 07d2fbd72.
+/// Web `webData(econ)` (generator): the `ECON_KEYS` keys come from the scenario, while the per-era bronze rows
+/// (`budynek_huta_braz_epoka2/3_przepustowosc`, outside `ECON_KEYS`) stay as in pin 07d2fbd72.
 fn econ_with_pin_braz_rows(scenario_econ: &Value) -> Value {
     let pin: Value = serde_json::from_str(PIN_ECON).expect("econ-params.json");
     let mut out = scenario_econ.clone();
@@ -331,8 +331,8 @@ fn converter_throughputs_for_era_match_running_web() {
         // econ w wektorze ma ksztalt {globalne, budynki}; `converter_throughputs_for_era` czyta `raw.budynki`
         let got =
             converter_throughputs_for_era(&c["econ"], &text(&c["difficulty"]), num(&c["era"]));
-        // Wektor `thrCases` nie niesie kluczy `<id>#outMult` (mnoznik wyjscia jest sprawdzany osobno,
-        // patrz p6_turn_econ_res_pipeline); porownujemy przepustowosci receptur.
+        // The `thrCases` vector carries no `<id>#outMult` keys (the output multiplier is verified separately,
+        // see p6_turn_econ_res_pipeline); compare the recipe throughputs.
         let mut rec = got.clone();
         rec.retain(|k, _| !k.contains('#'));
         assert_values(&format!("thr #{i}"), &rec_enc(&rec), &c["out"]);

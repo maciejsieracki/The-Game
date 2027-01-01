@@ -1777,8 +1777,8 @@ pub fn apply_outcome(
         .flat_map(|v| v.iter().map(String::as_str))
         .collect();
     // R-WEB-CITY-MILITIA-REGEN-COOLDOWN-Q1 (`applyMilitiaDestroyedCooldown`, `siegeDefenders.ts:74-85`,
-    // `main.ts:34553-34574`): cala Milicja polegla (kazdy milicjant w dzienniku bitwy i zaden wsrod ocalalych)
-    // => odnowa po `militia_regen_turns` turach. Czesciowe straty nie uruchamiaja odnowy.
+    // `main.ts:34553-34574`): the whole militia has fallen (every militiaman in the battle log, none among
+    // the survivors) => it regenerates after `militia_regen_turns` turns. Partial losses do not start regeneration.
     let militia: Vec<&RosterUnit> = battle
         .def_roster
         .iter()

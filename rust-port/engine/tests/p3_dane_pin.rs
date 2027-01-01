@@ -1,9 +1,9 @@
-//! R-CLAUDE-P3-DANE-PIN: dane `data/*.json` nie moga rozjechac sie z pinem weba `07d2fbd72` poza lista wyjatkow.
+//! R-CLAUDE-P3-DANE-PIN: the `data/*.json` files must not drift from web pin `07d2fbd72` beyond the exception list.
 //!
-//! Manifest (`p3_dane_pin/manifest.json`) powstaje z `git show` pinu przez `p3_dane_pin/gen_manifest.py`
-//! (`--check` sprawdza, czy manifest odpowiada pinowi i plikom). Wyjatki: warstwa `id` w `resources`,
-//! `society-params` i `tech` (sciezki pol w manifescie) oraz 12 plikow bez odpowiednika w `data/` (`missing`);
-//! piec z nich ma tabele w `data/derived/` i te sprawdzamy po wartosciach (`derived`).
+//! The manifest (`p3_dane_pin/manifest.json`) is built from `git show` of the pin by `p3_dane_pin/gen_manifest.py`
+//! (`--check` verifies that the manifest matches the pin and the files). Exceptions: the `id` layer in `resources`,
+//! `society-params` and `tech` (field paths are in the manifest) and 12 files with no counterpart in `data/` (`missing`);
+//! five of them have tables in `data/derived/`, and those are compared value by value (`derived`).
 
 use serde_json::Value;
 use std::path::Path;
@@ -17,7 +17,7 @@ fn fnv1a(data: &[u8]) -> String {
     format!("{h:016x}")
 }
 
-/// Postac kanoniczna jak w generatorze: klucze posortowane, bez spacji.
+/// Canonical form as in the generator: sorted keys, no spaces.
 fn canonical(v: &Value, out: &mut String) {
     match v {
         Value::Object(map) => {
@@ -48,7 +48,7 @@ fn canonical(v: &Value, out: &mut String) {
     }
 }
 
-/// Usuwa pole portu `.../klucz` wskazane sciezka JSON Pointer; brak pola to blad.
+/// Removes the port field `.../key` given by a JSON Pointer path; a missing field is an error.
 fn remove_port_id(root: &mut Value, pointer: &str) {
     let (parent, key) = pointer.rsplit_once('/').expect("sciezka");
     let target = root

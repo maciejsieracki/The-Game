@@ -64,7 +64,7 @@ pub fn build_trade_tick_inputs(
         SeaTradeBonusParams::default(), // web `PORT_SEA_TRADE_BONUS_PIENIADZ` (`:1771`) = tabela derived
     );
     // Web `computeSeaTradeBonusIncomeByCity` (pin `07d2fbd72`, R-WEB-TRADE-SEA-BONUS-REQUIRES-PORT-Q1):
-    // bonus ponad pierwszą trasę morską należy się tylko miastu z Portem (`port`/`port_wielki`).
+    // the bonus beyond the first sea route goes only to a city with a harbor (`port`/`port_wielki`).
     sea_bonus.retain(|city, _| city_has_port(city));
     for (city, bonus) in &sea_bonus {
         *b.total_by_city.entry(city.clone()).or_insert(0.0) += bonus;
