@@ -6,16 +6,15 @@ GOAL: Poz. 214: podział joba bridge contract (silnik / Tauri probe) i cache car
 ZMIANY/COMMIT:
 - Runda 2 dotyczy wyłącznie punktów 2 i 5 Final Control (punkt 1 i 3 nie są w zakresie Operatora; punkt 4 odłożony, patrz BLOKADY).
 - Punkt 5 (uwaga orkiestratora): potwierdzam, że zlecenie wskazuje SHA 309b45597b6a16631ad6675d4b86eb201d856400 (tip claude-wip/d5-cbpc, `git rev-parse`). Wpis „309b45597b9a4d8e6d3d0b4f4a2c0d5e1f6a7b8c” nie istnieje w repo; pomiary z rundy 1 wykonano na tipie 309b45597b6a16631ad6675d4b86eb201d856400 (zgodnie z uwagą).
-- Punkt 2 (stare nazwy joba): odnotowane w STAN-CI.md, nie przepisano fixtur historycznych.
-  - dyspozycje/autobot/workflow/STAN-CI.md: dopisana uwaga pod nagłówkiem „## (a) Tabela stanu” (linia 30) wyjaśniająca, że wiersze (a), punkt (c) i tabela z linii 92 to migawki sprzed podziału, z nazwą „bridge contract (handler list, engine test, Tauri shell probe)”, oraz podająca nowe nazwy na gałęzi claude-wip/d5-cbpc. Tabel nie przeliczono (generowane przez tools/ci-raport.mjs z odczytu GitHub).
+- Punkt 2 (stare nazwy joba): nie przepisano fixtur historycznych. KOREKTA (runda 2, obrona): uwaga w STAN-CI.md z pierwotnego commita e2af550759 została cofnięta do stanu bazy 3005c2cc2c (`git checkout 3005c2cc2c516b33eb7febd418dc754b6d2b2ce5 -- dyspozycje/autobot/workflow/STAN-CI.md`); STAN-CI.md jest poza allowlistą dispatchu. Wpis o nowych nazwach jobów ma trafić do osobnego tematu dokumentacyjnego.
   - tools/ci-raport.test.mjs:141 (`startsWith('bridge contract')`) działa na obu nazwach; :166 i tools/ci-raport-fixtures/jobs.json:139, :960 NIE zmienione: fixtury są zapisem historycznego przebiegu 51510160030 (stara nazwa jest jego prawdziwą nazwą). Zmiana fixtury fałszowałaby dane; test z :166 pozostaje zielony.
-- Allowlista: dyspozycje/autobot/workflow/STAN-CI.md oraz katalog runu. Kod CI (.github/**, tests/bridge_contract.cjs, tools/bramki-przed-push.map.json) nie zmieniany w tej rundzie. gra/ nietknięte.
+- Allowlista: katalog runu (KOREKTA: poprzednie sformułowanie z udziałem STAN-CI.md było błędne; STAN-CI.md nie należy do allowlisty dispatchu i został przywrócony do bazy). Kod CI (.github/**, tests/bridge_contract.cjs, tools/bramki-przed-push.map.json) nie zmieniany w tej rundzie. gra/ nietknięte.
 - Commit: w worktree tematu, `git add` konkretnych plików, SHA końcowego podany w polu commit raportu strukturalnego.
 
 TESTY:
 - git diff --check: czysto (exit 0).
 - node --test tools/ci-raport.test.mjs: 24 pass, 0 fail.
-- node tools/i18n/check-new-code-en.mjs --mode error --base 3005c2cc2c516b33eb7febd418dc754b6d2b2ce5 --own-branch claude-wip/d5-cbpc (przed commitem nowej linii): 0 trafień, 85 linii w 1 pliku (nowa uwaga w STAN-CI.md nie była jeszcze w zakresie własnych commitów; ponowna bramka po commicie: patrz sekcja NASTĘPNY KROK / wynik w summary).
+- node tools/i18n/check-new-code-en.mjs --mode error --base 3005c2cc2c516b33eb7febd418dc754b6d2b2ce5 --own-branch claude-wip/d5-cbpc (przed commitem nowej linii): 0 trafień, 85 linii w 1 pliku (wynik z rundy 2 przed obroną, gdy uwaga w STAN-CI.md była jeszcze obecna; po cofnięciu STAN-CI.md patrz sekcja TESTY w raporcie 16-obrona-r2.md).
 - Cargo: nie uruchamiano (brak bramek cargo w tej rundzie); CARGO_TARGET_DIR nie powstał, nic do usunięcia.
 - Runda 1 (bez zmian): actionlint 0, strażnicy tools/*.mjs 0, node --test tools/*.test.mjs 805/805 pass.
 
