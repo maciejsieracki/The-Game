@@ -20,9 +20,10 @@
 //! second human seat (D6-33 HOT-SEAT): the player-path hook (`playable_movement`) gates the owner with
 //! [`is_primary_human_owner`], because research (`current_research`, `grant_village_science`) works only on the
 //! primary seat. Village rewards are not executed for the second human seat (explicit gap).
-//! AI hook in the harness without a session (`ai_turn_exec::execute_ai_commands_with`, `run_phase_with`) passes an
-//! empty set of explored hexes (the game path passes the real set, `playable.rs`): only the spawn-hex choice of the
-//! AI reward is affected (explicit gap, 22-operator-r4.md item 8).
+//! AI hook in the harness without a session (`ai_turn_exec::execute_ai_commands`, `execute_ai_commands_with`,
+//! `run_ai_phase_after_research`, `run_phase_with`) passes an empty set of explored hexes (the game path passes the
+//! real set, `playable.rs`): only the spawn-hex choice of the AI reward is affected (explicit gap,
+//! 22-operator-r4.md item 8).
 //! Reward errors (`Err`) restore the village removed from the map; the caller gets `Err` and may report it.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -364,7 +365,7 @@ mod tests {
 
     fn plains_corridor(n: u16) -> PlayableState {
         let mut state = PlayableGame::new(StartGameParams::default())
-            .expect("scenariusz startowy")
+            .expect("start scenario")
             .state()
             .clone();
         state.map = PlayableMap {
@@ -457,7 +458,7 @@ mod tests {
             PlayerId::new(HUMAN),
             &mut rolls,
         )
-        .expect("pierwsza wizyta");
+        .expect("first visit");
         let after_first = state.clone();
         let mut never = || -> f64 { panic!("second visit does not roll") };
         let outcome = check_village_reward_at(
@@ -468,7 +469,7 @@ mod tests {
             PlayerId::new(HUMAN),
             &mut never,
         )
-        .expect("druga wizyta");
+        .expect("second visit");
         assert_eq!(outcome, VillageRewardOutcome::NoVillage);
         assert_eq!(state, after_first, "second visit does not change state");
     }
@@ -510,7 +511,7 @@ mod tests {
                     0.0,
                     "reward unit does not move in the turn it appears (web ruchLeft: 0)"
                 );
-                assert!(spawned.movement_max.get() > 0.0, "ruch maksymalny zostaje");
+                assert!(spawned.movement_max.get() > 0.0, "maximum movement is kept");
             }
             None => {
                 // Era >= 3: no reward unit -> gold fallback (web: no space/unit).
@@ -679,7 +680,7 @@ mod tests {
             to_r: 0,
         }];
         let report = execute_ai_commands_explored(&mut state, ai, &commands, None, &HashSet::new());
-        assert_eq!(report.moved, 1, "ruch AI wykonany");
+        assert_eq!(report.moved, 1, "AI move executed");
         assert!(
             !has_village(&state, 2),
             "AI move through the village collects it"
@@ -721,7 +722,7 @@ mod tests {
             selected: false,
         });
         let mut game = PlayableGame::from_state(state);
-        game.select_unit(900).expect("zaznaczenie");
+        game.select_unit(900).expect("unit selection");
         game.move_unit(900, PositionDto::new(3, 0))
             .expect("move through the village");
         assert!(

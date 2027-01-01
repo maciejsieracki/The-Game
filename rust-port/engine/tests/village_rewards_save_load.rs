@@ -36,14 +36,14 @@ fn send(
 fn state_of(d: &BridgeDispatch) -> &PlayableState {
     match &d.response.result {
         BridgeResult::State { state } => state,
-        _ => panic!("odpowiedz State"),
+        _ => panic!("expected a State response"),
     }
 }
 
 /// Corridor of 5 plain hexes with villages on (2, 0) and (4, 0); unit of HUMAN on (0, 0) with 5 movement points.
 fn corridor_with_two_villages() -> PlayableState {
     let mut state = PlayableGame::new(PlayableStart::default())
-        .expect("scenariusz startowy")
+        .expect("start scenario")
         .state()
         .clone();
     state.map = PlayableMap {
@@ -101,7 +101,7 @@ fn village_on(state: &PlayableState, x: u16) -> bool {
 fn looted_village_stays_looted_after_save_and_load_through_bridge() {
     // Collect the village on (2, 0) by moving a unit (as in the game); the village on (4, 0) stays untouched.
     let mut game = PlayableGame::from_state(corridor_with_two_villages());
-    game.select_unit(900).expect("zaznaczenie");
+    game.select_unit(900).expect("unit selection");
     game.move_unit(900, PositionDto::new(3, 0))
         .expect("move through the village");
     assert!(
@@ -117,7 +117,7 @@ fn looted_village_stays_looted_after_save_and_load_through_bridge() {
         .response
         .save_game
         .clone()
-        .expect("odpowiedz niesie saveGame");
+        .expect("response carries saveGame");
 
     // Load through the bridge into a different start session.
     let mut loader = EngineBridge::new(CivEngineAdapter::with_fixture_map());
@@ -130,7 +130,7 @@ fn looted_village_stays_looted_after_save_and_load_through_bridge() {
             },
         },
     )
-    .expect("inna sesja startowa");
+    .expect("different start session");
     let loaded = send(&mut loader, EngineCommand::LoadGame { save }).expect("LoadGame");
     let state = state_of(&loaded);
 
