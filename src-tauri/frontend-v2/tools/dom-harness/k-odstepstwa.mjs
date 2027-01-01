@@ -1,7 +1,7 @@
 /**
  * k-odstepstwa.mjs — JAWNA TABELA ODSTĘPSTW harnessów K-series (R-CLAUDE-D5-HARNESS-CZERWONE-K-B-20261231, runda 4).
  *
- * Harness porównuje wyjście pinu (`gra/src/ui/cityPanel.ts`, pin 9b019a7d8) z portem. Różnice tekstu dla gracza,
+ * Harness porównuje wyjście pinu (`gra/src/ui/cityPanel.ts`, pin 07d2fbd72) z portem. Różnice tekstu dla gracza,
  * które są ZAREJESTROWANYM odstępstwem (`tools/i18n-web-divergence.json`, decyzja właściciela 2026-12-23, REJESTR-RUST.md:4233 pozycja 4 = D5-41 → D5-44),
  * są tu jawnie zapisane jako para pin → port. Przed porównaniem `applyOdstepstwa` podstawia w wyjściu PINU tekst portu.
  *
@@ -39,6 +39,17 @@ export const ODSTEPSTWA = {
   ],
   'run-k09a-pin': [
     { key: 'k09a-tabs-podzial-pracy-niedostepny-brak', pin: 'Podział pracy niedostępny (brak hooka silnika).', port: 'Podział pracy niedostępny (silnik jeszcze tego nie obsługuje).', loc: 'src/ui/cityPanel/k09a-tabs.ts (exec.right.praca.noHook; k09a-paint.ts:141 showCityPanel)' },
+  ],
+  // R-CLAUDE-D5-TEKSTY-K04CD-20261231 (runda 2): pozycja 4 rejestru (REJESTR-RUST.md:4233, D5-41 → D5-44) i odmiana liczebników.
+  // Wpisy szablonowe: pin = webValue rejestru, port = renderowanie value (w tym selektor liczebnika).
+  'run-k04c-units': [
+    { key: 'k04c-kultura-borderradius-pierscieni', loc: 'locales/pl/ui-city.ftl (k04c-kultura-borderradius-pierscieni; odmiana liczebnika); k04c-kultura.ts' },
+    { key: 'k04c-kultura-brak-danych-silnika-hak', loc: 'locales/pl/ui-city.ftl (k04c-kultura-brak-danych-silnika-hak); k04c-kultura.ts' },
+    { key: 'k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w', loc: 'locales/pl/ui-city.ftl (k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w); k04c-zamoznosc.ts' },
+    { key: 'k04c-zamoznosc-w-0-karazero-dalej', loc: 'locales/pl/ui-city.ftl (k04c-zamoznosc-w-0-karazero-dalej); k04c-zamoznosc.ts' },
+  ],
+  'run-k04d-units': [
+    { key: 'k04d-kultura-borderradius-pierscieni-wokol', loc: 'locales/pl/ui-city.ftl (k04d-kultura-borderradius-pierscieni-wokol); k04d-kultura.ts' },
   ],
   // R5: odstępstwa z szablonami Fluent (pin = webValue rejestru z polami { $x } wolnymi i równymi po obu stronach; port = value).
   'run-k07b-units': [

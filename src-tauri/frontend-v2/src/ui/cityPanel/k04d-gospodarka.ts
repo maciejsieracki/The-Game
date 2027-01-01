@@ -1,15 +1,15 @@
 /**
  * K04D (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04D-Q1, runda 1): karty paska gornego — Praca, Pieniądz (Złoto), Nauka.
  *
- * Pin `gra/src/ui/cityPanel.ts` (edb8fb56): `buildTopBarPracaDetailCard` :5770-5822,
- * `buildTopBarZlotoDetailCard` :5824-5902, `buildTopBarNaukaDetailCard` :5904-5947. 1:1 DOM i tekst.
+ * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72): `buildTopBarPracaDetailCard` :5959-6011,
+ * `buildTopBarZlotoDetailCard` :6013-6091, `buildTopBarNaukaDetailCard` :6093-6136. 1:1 DOM i tekst.
  *
  * ZALOZENIA K04D (rozstrzygniete w P5-8-K04D.md):
  * - K04D-Z1: podzial handlu (`readPodzialHandlu`) z `CityPanelK04DDto.podzialHandlu` (silnik).
  * - K04D-Z2: podzial pracy (`cityPracaSplit`, `readPodzialPracy`) z `CityPanelK04DDto.praca` (silnik; K04B
- *   nie jest zintegrowany). Zmienna `pctCfg` pina (:5772) nieczytana — nie portowana.
+ *   nie jest zintegrowany). Zmienna `pctCfg` pina (:5961) nieczytana — nie portowana.
  * - K04D-Z3: snapshot pieniadza miasta z `CityPanelK04DDto.moneySnap` (null = galaz „Wpływ do skarbca”).
- * - K04D-Z4: `freshWealthState()` (pin :5831) -> `wealthPoziom` z silnika (domyslnie W0).
+ * - K04D-Z4: `freshWealthState()` (pin :6020) -> `wealthPoziom` z silnika (domyslnie W0).
  * - Estymaty handlu (`estimateHandelChips`) — prezentacja jak w pinie (K01B).
  */
 import type { CityView } from './k01b-t';
@@ -23,14 +23,14 @@ import { formatResourceUpkeepSummary } from './k04-stock';
 import { t } from '../../i18n'; // i18n-overlay
 import { valueLabel } from '../i18nValues'; // i18n-overlay
 
-/** Wejscia karty Praca (pin :5770). */
+/** Wejscia karty Praca (pin :5959). */
 export interface PracaCardInputK {
   view: CityView;
   empire: EmpireHudSnap;
   praca: PracaSplitDto;
 }
 
-/** Pin :5770-5822 `buildTopBarPracaDetailCard`. */
+/** Pin :5959-6011 `buildTopBarPracaDetailCard`. */
 export function buildTopBarPracaDetailCardK(i: PracaCardInputK): HTMLDivElement {
   const { praca, empire } = i;
   const pctB = praca.pctBudynki;
@@ -69,7 +69,7 @@ export function buildTopBarPracaDetailCardK(i: PracaCardInputK): HTMLDivElement 
   return card;
 }
 
-/** Wejscia karty Zloto / Pieniadz (pin :5824). */
+/** Wejscia karty Zloto / Pieniadz (pin :6013). */
 export interface ZlotoCardInputK {
   view: CityView;
   empire: EmpireHudSnap;
@@ -82,7 +82,7 @@ export interface ZlotoCardInputK {
   stockLabels: Readonly<Record<string, string>>;
 }
 
-/** Pin :5824-5902 `buildTopBarZlotoDetailCard`. */
+/** Pin :6013-6091 `buildTopBarZlotoDetailCard`. */
 export function buildTopBarZlotoDetailCardK(i: ZlotoCardInputK): HTMLDivElement {
   const { view, empire, moneySnap, daninaLbl, daninaLblGen, stockLabels } = i;
   const skarb = Math.round(empire.zloto ?? 0);
@@ -154,7 +154,7 @@ export function buildTopBarZlotoDetailCardK(i: ZlotoCardInputK): HTMLDivElement 
   return card;
 }
 
-/** Wejscia karty Nauka (pin :5904). */
+/** Wejscia karty Nauka (pin :6093). */
 export interface NaukaCardInputK {
   view: CityView;
   empire: EmpireHudSnap;
@@ -163,7 +163,7 @@ export interface NaukaCardInputK {
   maBiblioteka: boolean;
 }
 
-/** Pin :5904-5947 `buildTopBarNaukaDetailCard`. */
+/** Pin :6093-6136 `buildTopBarNaukaDetailCard`. */
 export function buildTopBarNaukaDetailCardK(i: NaukaCardInputK): HTMLDivElement {
   const { view, empire, podzialHandlu: split } = i;
   const isBank = empire.nauka != null;
