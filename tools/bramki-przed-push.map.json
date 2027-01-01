@@ -888,7 +888,7 @@
         },
         {
           "wzorzec": "web-compare-podsumowanie.mjs --baseline",
-          "powod": "The Web compare summary step of CI (rust-renderer.yml, lines 486-489) passes the trend baseline directory (artifact of the last green wip run; without one the summary says 'No baseline' with the reason). The local gate web-compare-podsumowanie-skrypt runs the script without a baseline; the trend is covered by the samples of web-compare-podsumowanie-testy."
+          "powod": "The Web compare summary step of CI (rust-renderer.yml, lines 943-946) passes the trend baseline directory (artifact of the last green wip run; without one the summary says 'No baseline' with the reason). The local gate web-compare-podsumowanie-skrypt runs the script without a baseline; the trend is covered by the samples of web-compare-podsumowanie-testy."
         }
       ],
       "tylkoCI": "Pelny zestaw web_compare (wszystkie sceny, high wg listy, check-reference.sh; tools/web_compare/build-web.sh) robi CI. Lokalnie tylko wybrane sceny: bramka web-compare-lokalnie (--pelne, tools/web-compare-lokalnie.mjs)."
