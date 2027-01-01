@@ -345,7 +345,7 @@ pub fn check_village_rewards_along_path(
 mod tests {
     //! Testy rundy 2 (R-CLAUDE-D6-WIOSKI-NAGRODY-20270101). Oczekiwania liczone z pinu `07d2fbd72`:
     //! `villageGoldAmount(era)` = `round((20 + floor(rand * 31)) * era)` (era >= 1, mnoznik 1 za epoke),
-//! `pickVillageReward(roll)`: roll < 0.5 gold, < 0.8 science, the rest unit (`villageRewards.ts:79-88`).
+    //! `pickVillageReward(roll)`: roll < 0.5 gold, < 0.8 science, the rest unit (`villageRewards.ts:79-88`).
     use super::*;
     use crate::domain::ai_turn_core::owner_epoch;
     use crate::domain::playable::{MovementPoints, PlayableUnitKind};
