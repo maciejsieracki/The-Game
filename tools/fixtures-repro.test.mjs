@@ -540,6 +540,30 @@ test('pin cache: a cached tarball of the SHA is reused without a fetch; an empty
   }
 });
 
+test('pin cache: a non-empty cache file that is not a tar is fetched again and repaired', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'pin-cache-bad-'));
+  try {
+    const { served, pinSha } = await makeOrigin(root);
+    const cacheDir = join(root, 'pin-cache');
+    const cachedFile = join(cacheDir, `pin-${pinSha}.tar`);
+    await mkdir(cacheDir, { recursive: true });
+    await writeFile(cachedFile, 'truncated, not a tar archive');
+    const origin = await startOrigin(served, null);
+    try {
+      const consumer = await consumerFor(root, origin.url);
+      const work = join(root, 'work-bad');
+      await mkdir(work, { recursive: true });
+      const { result: tars } = await captureOutput(() => withToken(undefined, () => fetchPins([pinSha], work, consumer, cacheDir)));
+      assert.ok(origin.seen.length > 0, 'a cache file that tar cannot list must not be used');
+      assert.deepEqual(await readFile(cachedFile), await readFile(tars.get(pinSha)), 'the cache file is replaced by the archive');
+    } finally {
+      origin.server.close();
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('private origin with a token: the token is sent and the pin is fetched', async () => {
   const root = await mkdtemp(join(tmpdir(), 'pin-token-'));
   const token = 'tok-good-7f3a';

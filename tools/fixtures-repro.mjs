@@ -19,7 +19,7 @@
 // Patches are applied only to scratch copies (battle3d/dynamics_a5_gen.patch).
 
 import { execFile } from 'node:child_process';
-import { appendFile, copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -389,6 +389,10 @@ export function pinFetchError(sha, err, token = process.env[PIN_TOKEN_ENV]) {
 // SHA, so a later run reuses it without the network fetch. A SHA is immutable and the file name is the
 // SHA, so a cached tarball is the archive of that commit; an empty or missing file is fetched again.
 // Nothing of the pin token goes into the cache (the archive runs without it).
+// A hit is a non-empty file that `tar -tf` can list (a truncated file is fetched again). A hit skips the
+// `git cat-file -e <sha>^{commit}` check: that check ran before the archive was written into the cache, and
+// a cache file is written only after `git archive` of that SHA succeeded. The cache file is written to a
+// `.partial` name first and renamed, so an interrupted copy never leaves a file under the final name.
 export async function fetchPins(shas, work, repoRoot = REPO_ROOT, pinCacheDir = undefined) {
   const pinRepo = join(work, 'pins');
   await mkdir(pinRepo, { recursive: true });
@@ -399,7 +403,7 @@ export async function fetchPins(shas, work, repoRoot = REPO_ROOT, pinCacheDir = 
   for (const sha of shas) {
     const tar = join(work, `pin-${sha}.tar`);
     const cached = pinCacheDir ? join(pinCacheDir, `pin-${sha}.tar`) : undefined;
-    if (cached && (await isNonEmptyFile(cached))) {
+    if (cached && (await isNonEmptyFile(cached)) && (await isReadableTar(cached))) {
       await copyFile(cached, tar);
       tars.set(sha, tar);
       continue;
@@ -413,11 +417,22 @@ export async function fetchPins(shas, work, repoRoot = REPO_ROOT, pinCacheDir = 
     await execFileP('bash', ['-c', `git -C "$1" archive --format=tar "$2" gra/src gra/data > "$3"`, 'bash', pinRepo, sha, tar], { timeout: 600000, env: withoutPinToken(process.env) });
     if (cached) {
       await mkdir(pinCacheDir, { recursive: true });
-      await copyFile(tar, cached);
+      const partial = `${cached}.partial`;
+      await copyFile(tar, partial);
+      await rename(partial, cached);
     }
     tars.set(sha, tar);
   }
   return tars;
+}
+
+async function isReadableTar(path) {
+  try {
+    await execFileP('tar', ['-tf', path], { timeout: 60000, env: withoutPinToken(process.env) });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function isNonEmptyFile(path) {
