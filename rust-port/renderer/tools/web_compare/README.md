@@ -3041,7 +3041,8 @@ matrix) and the draw order are compared as in the other battle scenes.
 (`gpu/battle.rs`) draws them; a dashed line is cut into the dashes of the three
 `linedashed` fragment shader. `tests/battle3d_deploy_lines.rs` checks the
 batches without a GPU. With the old renderer the four scenes with a ghost fail:
-every edge ROI (SSIM 0.60–0.87) and, in the page, the draw order (`webOnly: 1`).
+every edge ROI (SSIM 0.64–0.88 medium, 0.64–0.89 high) and, in the page, the
+draw order (`webOnly: 1`).
 The whole frame passes, so only the ROIs and the data see it.
 
 **ROIs.** One per drawn part: `zone-light`, `zone-tiles`, `zone-enemy-dark`,
