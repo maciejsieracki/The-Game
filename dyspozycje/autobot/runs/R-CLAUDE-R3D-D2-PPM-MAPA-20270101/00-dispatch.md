@@ -60,3 +60,6 @@ Po D1-26 (claude-d1-okno-lista-fc@918de8e55, info D1 dot. D2-49): lista okna trz
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control, ten sam ID. Bez push, PR i deployu.
+
+## DOPISEK, RUNDA 1/10 (po raporcie Operatora)
+Czerwony test daty (perf-report-pl-en) to znany błąd niezwiązany z tematem, poprawiony już w wip; wip scalono do gałęzi. To nie jest blokada ani decyzja właściciela. Evaluator ocenia stan po scaleniu, także okno main (drugie okno z GOAL) i bramki web: galeria, animacja, podsumowanie bitwy, panel miasta (main.ts:32218-32232, :32354-32370).
