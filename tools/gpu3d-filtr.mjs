@@ -41,8 +41,8 @@
 // Tests: node --test tools/gpu3d-filtr.test.mjs
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import os from 'node:os';
+import { readdirSync, readFileSync } from 'node:fs';
+import { createRunTracker, installAbortCleanup } from './sprzatanie-biegu.mjs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { changedFiles } from './bramki-przed-push.mjs';
@@ -351,11 +351,13 @@ export function main(argv) {
     process.stdout.write('(--plan: nothing run)\n');
     return EXIT_GREEN;
   }
+  const tracker = createRunTracker();
   const target = chooseCargoTarget({
     option: opts.cargoTarget,
     env: process.env.CARGO_TARGET_DIR,
-    makeTemp: () => mkdtempSync(path.join(os.tmpdir(), 'gpu3d-filtr-cargo-')),
+    makeTemp: () => tracker.mkTemp('gpu3d-filtr-cargo-'),
   });
+  const uninstallAbort = installAbortCleanup(tracker);
   process.stdout.write(`gpu3d-filtr: CARGO_TARGET_DIR: ${target.dir}\n`);
   try {
     // cargo test takes one test filter, so each selected module is one run (the binary is built once).
@@ -388,9 +390,9 @@ export function main(argv) {
     process.stdout.write(`gpu3d-filtr: ${LABELS[result.status]}: ${result.reason}\n`);
     return result.code;
   } finally {
-    if (target.own) {
-      rmSync(target.dir, { recursive: true, force: true });
-    }
+    // Only a directory this run created is registered, so this removes nothing for a given CARGO_TARGET_DIR.
+    tracker.cleanup();
+    uninstallAbort();
   }
 }
 
