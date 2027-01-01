@@ -537,6 +537,12 @@
       "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-repin-render3", "frontend-v2-testy-node"]
     },
     {
+      "opis": "odczyty weryfikatora repin render-3 (frontend-v2.yml, krok Weryfikator repin render-3, tools/verify-repin-render3-scope.mjs): katalogi renderer/client/i18n/view-model/spike-gpu-embed i src-tauri/src; straznik paths frontend-v2.yml (CI-sciezki) jest uruchamiany dla kazdej sciezki paths",
+      "ogolna": true,
+      "wzorce": ["rust-port/renderer/src/**", "rust-port/client/src/**", "rust-port/i18n/src/**", "rust-port/view-model/src/**", "rust-port/spike-gpu-embed/src/**", "src-tauri/src/**"],
+      "bramki": ["frontend-v2-repin-render3", "frontend-ci-sciezki-testy"]
+    },
+    {
       "opis": "kontrakt mostu w JS (bridge-contract.yml)",
       "wzorce": ["tests/bridge_contract.cjs", "tests/frontend_contract.cjs"],
       "bramki": ["bridge-contract-cjs"]
