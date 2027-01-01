@@ -6,7 +6,7 @@ import test, { after } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { bundle } from '../../tools/dom-harness/build.mjs';
 
-// Moduły są pakowane jak w grze (bez przeglądarki: zapytania koszyka nie dotykają DOM).
+// Modules are bundled as in the game (no browser: basket queries do not touch the DOM).
 const SRC = fileURLToPath(new URL('..', import.meta.url));
 const OUT = mkdtempSync(join(tmpdir(), 'diplo-queries-'));
 after(() => rmSync(OUT, { recursive: true, force: true }));

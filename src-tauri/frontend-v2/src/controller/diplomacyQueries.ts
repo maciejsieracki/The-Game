@@ -70,21 +70,21 @@ export function diplomacyQueries(): DiplomacyQueriesProvider {
 }
 
 /**
- * Atrapa MOCK: stałe wartości oznaczone „MOCK” — niczego nie liczy (P5.13). Wycena = `null` (koszyk pokazuje
- * „Nieznana wartość PW”), krok 1, normalizacja = `Math.floor` bez reguł kroku.
- * Zapytania, których nie da się jeszcze podłączyć (transport mostu nierozstrzygnięty: LUKA-D3-41-03; wycena
- * i podsumowanie: LUKA-D3-41-01), NIE zwracają wyniku z wartością domyślną — rzucają jawny błąd „brak”.
+ * MOCK stub: constant values marked "MOCK" — computes nothing (P5.13). Valuation = `null` (the basket shows
+ * "Unknown PW value"), step 1, normalization = `Math.floor` without step rules.
+ * Queries that cannot be connected yet (bridge transport undecided: LUKA-D3-41-03; valuation
+ * and summary: LUKA-D3-41-01) do NOT return a value with a default — they throw an explicit "missing" error.
  */
 export function createMockDiplomacyQueries(): DiplomacyQueriesProvider {
   return {
     basketSumPn: () => null,
     basketSummary: () => {
-      throw new Error('frontend-v2: basketSummary = brak (LUKA-D3-41-01: podsumowanie koszyka nie ma zapytania mostu)');
+      throw new Error('frontend-v2: basketSummary = not available (LUKA-D3-41-01: basket summary has no bridge query)');
     },
     treatyBasketSummary: () => ({ bilateralPw: null, myPw: 0, theirPw: 0, treatyPreview: null, basketPreview: null }),
     validateTradeBasketSides: () => {
       throw new Error(
-        'frontend-v2: validateTradeBasketSides = brak (LUKA-D3-41-03, DECISION_REQUIRED: synchroniczne zapytanie vs asynchroniczny invoke mostu)',
+        'frontend-v2: validateTradeBasketSides = not available (LUKA-D3-41-03, DECISION_REQUIRED: synchronous query vs asynchronous bridge invoke)',
       );
     },
     currencyForbiddenDuringWar: () => false,

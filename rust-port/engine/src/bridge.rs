@@ -213,9 +213,9 @@ pub enum EngineCommand {
     /// oraz pole `diploList`; bez `StateChanged`. Fotel: `fog_session().active_seat` (jak `GetCityPanel`). Luki w `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetDiploList,
-    /// R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101: walidacja stron koszyka wymiany (web
-    /// `validateTradeBasketSides`, `gra/src/game/diplomacy-trade-validation.ts:15-36` @ pin `07d2fbd72`). Odpowiedź:
-    /// `State` (stan bez zmian) oraz pole `basketValidation`; bez `StateChanged`. Read-only, bez fotela.
+    /// R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101: validation of the trade basket sides (web
+    /// `validateTradeBasketSides`, `gra/src/game/diplomacy-trade-validation.ts:15-36` @ pin `07d2fbd72`). Answer:
+    /// `State` (state unchanged) and the `basketValidation` field; no `StateChanged`. Read-only, no seat change.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     ValidateTradeBasketSides {
         mode: BasketTradeMode,

@@ -34,11 +34,11 @@ fn invalid_answer_requires_a_known_reason_key() {
     assert!(validate_basket_validation(&missing).is_err());
     let unknown = BasketSidesValidationDto {
         valid: false,
-        reason: Some("Dodaj co najmniej jedną pozycję".to_owned()),
+        reason: Some("Add at least one item to the gift".to_owned()),
     };
     assert!(
         validate_basket_validation(&unknown).is_err(),
-        "Polish text is not a key"
+        "display text is not a key"
     );
 }
 

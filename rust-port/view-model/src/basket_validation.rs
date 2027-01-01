@@ -1,34 +1,34 @@
-//! R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101: odpowiedź `ValidateTradeBasketSides` (web
+//! R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101: answer of `ValidateTradeBasketSides` (web
 //! `validateTradeBasketSides`, `gra/src/game/diplomacy-trade-validation.ts:15-36` @ pin `07d2fbd72`).
 //!
-//! DTO niesie wynik (`valid`) i stabilny klucz i18n powodu (`reason`, tylko gdy `valid` jest `false`).
-//! Tekst powodu formatuje front.
+//! The DTO carries the result (`valid`) and a stable i18n key of the reason (`reason`, only when `valid` is `false`).
+//! The front formats the reason text.
 
 use serde::{Deserialize, Serialize};
 
-/// Klucze i18n powodów, które silnik może zwrócić. Zbiór zamknięty: walidator odrzuca inne.
+/// i18n keys of the reasons the engine may return. Closed set: the validator rejects any other.
 pub const KNOWN_BASKET_VALIDATION_REASONS: [&str; 2] = [
     "diplomacy.basket.gift_needs_give_item",
     "diplomacy.basket.trade_needs_any_item",
 ];
 
-/// Odpowiedź `ValidateTradeBasketSides` (klucz JSON `basketValidation`).
+/// Answer of `ValidateTradeBasketSides` (JSON key `basketValidation`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BasketSidesValidationDto {
-    /// `true` gdy strony koszyka są poprawne (web `valid`).
+    /// `true` when the basket sides are valid (web `valid`).
     pub valid: bool,
-    /// Klucz i18n powodu; obecny wyłącznie przy `valid: false`.
+    /// i18n key of the reason; present only when `valid` is `false`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }
 
-/// Błąd walidacji odpowiedzi koszyka: pole i reguła.
+/// Error of validating a basket answer: field and rule.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BasketValidationInvalid {
-    /// Ścieżka pola w JSON, np. `reason`.
+    /// Path of the field in the JSON, e.g. `reason`.
     pub field: String,
-    /// Reguła, którą pole łamie.
+    /// Rule the field breaks.
     pub reason: &'static str,
 }
 
@@ -40,10 +40,10 @@ impl std::fmt::Display for BasketValidationInvalid {
 
 impl std::error::Error for BasketValidationInvalid {}
 
-/// Sprawdza odpowiedź: `valid: false` wymaga znanego klucza powodu, `valid: true` zakazuje powodu.
+/// Checks the answer: `valid: false` requires a known reason key, `valid: true` forbids a reason.
 ///
 /// # Errors
-/// Zwraca [`BasketValidationInvalid`] przy naruszeniu reguły.
+/// Returns [`BasketValidationInvalid`] when a rule is broken.
 pub fn validate_basket_validation(
     dto: &BasketSidesValidationDto,
 ) -> Result<(), BasketValidationInvalid> {

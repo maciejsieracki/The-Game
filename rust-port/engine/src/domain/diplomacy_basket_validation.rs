@@ -1,13 +1,13 @@
-//! R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101: walidacja stron koszyka wymiany (web
+//! R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101: validation of the trade basket sides (web
 //! `validateTradeBasketSides`, `gra/src/game/diplomacy-trade-validation.ts:15-36` @ pin `07d2fbd72`).
 //!
-//! Reguła jest dokładnie webowa:
-//! * `gift` (dar): wymagana jest co najmniej jedna pozycja w „Co oddaję” (`giveItems`);
-//! * `trade` (handel): wymagana jest co najmniej jedna pozycja po którejkolwiek stronie;
-//! * `treaty` (traktat): zawsze poprawna (web zwraca `valid: true` bez warunków).
+//! The rule is exactly the web one:
+//! * `gift` (gift): at least one item in "I give" (`giveItems`) is required;
+//! * `trade` (trade): at least one item on either side is required;
+//! * `treaty` (treaty): always valid (web returns `valid: true` without conditions).
 //!
-//! Zamiast tekstu web (`reason`) port zwraca stabilny klucz i18n ([`BasketSidesReason::key`]); tekst
-//! wyświetla front. Klucze nie są jeszcze w słowniku i18n: to luka `KLUCZE_I18N_KOSZYKA` w raporcie tematu.
+//! Instead of the web text (`reason`) the port returns a stable i18n key ([`BasketSidesReason::key`]); the text
+//! is displayed by the front. The keys are not in the i18n dictionary yet: gap `KLUCZE_I18N_KOSZYKA` in the topic report.
 
 use serde::{Deserialize, Serialize};
 
@@ -22,7 +22,7 @@ pub enum BasketTradeMode {
     Treaty,
 }
 
-/// Powód odrzucenia stron koszyka (web `reason`, zastąpiony kluczem i18n).
+/// Reason for rejecting the basket sides (web `reason`, replaced by an i18n key).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BasketSidesReason {
     /// Web: `'Dodaj co najmniej jedną pozycję do daru'`.
@@ -49,7 +49,7 @@ pub struct BasketSidesValidation {
 }
 
 /// Port `validateTradeBasketSides` (pin `gra/src/game/diplomacy-trade-validation.ts:15-36`).
-/// Czysta funkcja: liczy tylko, czy strona jest pusta; treść pozycji nie wpływa na wynik (jak na pinie).
+/// Pure function: only checks whether a side is empty; the content of items does not affect the result (as on the pin).
 pub fn validate_trade_basket_sides(
     mode: BasketTradeMode,
     give_items: &[BasketItem],

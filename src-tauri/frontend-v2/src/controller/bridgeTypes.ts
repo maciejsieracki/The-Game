@@ -142,8 +142,8 @@ export type EngineCommand =
   | { kind: 'get_diplo_list' }
   /**
    * `ValidateTradeBasketSides { mode, give_items, receive_items }` (R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101;
-   * web `validateTradeBasketSides`, `gra/src/game/diplomacy-trade-validation.ts:15-36` @ pin `07d2fbd72`). Odpowiedź:
-   * `State` (stan bez zmian) + `basketValidation`; bez `StateChanged`. Read-only, bez fotela.
+   * web `validateTradeBasketSides`, `gra/src/game/diplomacy-trade-validation.ts:15-36` @ pin `07d2fbd72`). Answer:
+   * `State` (state unchanged) + `basketValidation`; without `StateChanged`. Read-only, without seat change.
    */
   | {
       kind: 'validate_trade_basket_sides';
@@ -630,7 +630,7 @@ export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' 
 }
 
 /**
- * `ValidateTradeBasketSides` (R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101). Pola stron przechodzą bez zmiany;
+ * `ValidateTradeBasketSides` (R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101). Side fields pass through unchanged;
  * silnik liczy tylko, czy strona jest pusta (`BasketItem` nie jest czytany poza tym).
  */
 export function validateTradeBasketSides(
