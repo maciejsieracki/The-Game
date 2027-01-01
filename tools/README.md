@@ -52,7 +52,7 @@ Windows, kompilacja na Rust 1.88, Playwright w przeglądarce) robi tylko CI.
 | `rust-engine.yml` | `engine-clippy`, `engine-testy`, `engine-slow-clippy`, `engine-slow-testy`, `engine-grupy-testy`, `i18n-clippy`, `i18n-testy`, `rust-testy-po-lint` | 5 | tak |
 | `rust-lint.yml` | `view-model-clippy`, `view-model-testy`, `client-clippy`, `client-testy`, `engine-inputs-clippy`, `src-tauri-clippy`, `rust-lint-coverage`, `apt-install-test` | 0 | nie |
 | `rust-renderer.yml` | `renderer-clippy`, `renderer-testy`, `apt-install-test`, `rust-testy-po-lint`, `web-compare-high-straznik`, `web-compare-podsumowanie-testy`, `web-compare-podsumowanie-skrypt`, `web-compare-pin-testy`, `web-pins-testy` | 2 | tak |
-| `tools-testy.yml` | `tools-testy-wszystkie` | 2 | tak (liczniki pominiętych i todo testów, zgodność z indeksem git, logi, artefakty; testy `clean-test-binaries.sh` jako root, SKIP = czerwono) |
+| `tools-testy.yml` | `tools-testy-wszystkie`, `clean-test-binaries-testy` | 2 | tak (liczniki pominiętych i todo testów, zgodność z indeksem git, logi, artefakty; testy `clean-test-binaries.sh` jako root, SKIP = czerwono) |
 | `tauri-gpu3d.yml` | `ignorowane-testy`, `gpu3d-czasy-testy` | 1 | tak (pełne gpu3d na Mesa lavapipe) |
 | `tauri-windows.yml` | — | 0 | tak (budowa MSI/NSIS na Windows) |
 | `msrv.yml` | `msrv-spojnosc`, `apt-install-test` | 1 | tak (Rust 1.88) |
