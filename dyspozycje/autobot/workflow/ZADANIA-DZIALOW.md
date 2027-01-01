@@ -547,7 +547,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 195. CI-PIERWSZY-PRZEBIEG — [HAIKU/medium] po wejściu partii 14/15 na wip: odczyt przebiegów na prawdziwym CI (k04c/k04d, ren3, kbp, okol, logi, wyzwalacze); każda czerwień z przyczyną plik:linia.
 196. HARNESS-K04-RESZTA — [HAIKU/medium] pozostałe harnessy k04*: stan, naprawa i wpięcie w CI albo nazwana przeszkoda. ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-k04r-fc
 197. BRAMKI-PELNY-BIEG — [HAIKU/medium] jeden pełny zielony bieg bramki-przed-push --wszystkie z pomiarem czasu per bramka (po npm ci i pobraniu pinów). ▶ W TOKU 2026-12-31
-198. TESTY-DATA-STREFA — [HAIKU/medium] przegląd testów zależnych od daty, strefy czasowej i locale (jak perf-report w dniach 1–9): uruchomienie pod sztuczną datą i TZ, naprawa. ▶ W TOKU 2026-12-31
+198. TESTY-DATA-STREFA — [HAIKU/medium] przegląd testów zależnych od daty, strefy czasowej i locale (jak perf-report w dniach 1–9): uruchomienie pod sztuczną datą i TZ, naprawa. ✅ FC 2027-01-01 (pomiar, bez zmian kodu), -fc rust-port-wip/claude-d5-tdat-fc
 199. BRAMKI-DYSK — [HAIKU/medium] zużycie dysku przez bramki (cargo target, node_modules, katalogi /tmp/civ-*): pomiar i automatyczne sprzątanie własnych plików.
 200. CI-NAJWOLNIEJSZY-JOB — [HAIKU/medium] skrócenie najwolniejszego joba CI bez wyłączania testów, z pomiarem przed i po.
 
