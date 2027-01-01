@@ -1,6 +1,8 @@
 name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 
 # Testy cechy `gpu3d` crate src-tauri (R-CLAUDE-D5-CI-GPU3D-E2E-20261223).
+# Since 2026-12-31 (R-CLAUDE-P4-3D-DOMYSLNIE) `gpu3d` is a default feature;
+# `--features gpu3d` stays explicit, so the run does not depend on `default`.
 # Do tej pory żaden workflow nie uruchamiał testów src-tauri ani z cechą,
 # ani bez niej (tauri-windows.yml tylko buduje instalatory). Test
 # gpu3d::e2e_tests::new_game_move_end_turn_frames potrzebuje adaptera wgpu.
@@ -92,6 +94,8 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
       - ".github/scripts/apt-install.sh"
+      - "tools/ignorowane-testy*.mjs"
+      - "tools/ignorowane-testy-lista.json"
       - "tools/gpu3d-czasy.mjs"
   push:
     paths:
@@ -103,15 +107,34 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "rust-port/i18n/**"
       - ".github/workflows/tauri-gpu3d.yml"
       - ".github/scripts/apt-install.sh"
+      - "tools/ignorowane-testy*.mjs"
+      - "tools/ignorowane-testy-lista.json"
       - "tools/gpu3d-czasy.mjs"
   workflow_dispatch:
+    inputs:
+      testy_ignorowane:
+        description: "Run every #[ignore] test of gpu3d and the renderer, one by one (job ignorowane)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# The manual run (testy_ignorowane=true, job ignorowane, up to 360 min, the job timeout) gets its own
+# group. Otherwise a push to the same branch would cancel it, and a manual run would
+# cancel a running push gate. On push and pull_request `inputs` is empty, so their
+# group is the "auto" one, as before. A manual run without the flag also joins "auto".
+# Two manual runs with the flag share the "reczny" group. On every ref except
+# rust-port-wip/civ3-claude-20261220 cancel-in-progress is true, so the second one
+# cancels the first one still running. On that ref it is false and the second one
+# waits instead. Start a manual run only when no other one runs on the same ref.
+# GitHub keeps at most one pending (queued) run per concurrency group. On rust-port-wip/civ3-claude-20261220
+# (cancel-in-progress false) the running run finishes, but if several pushes arrive meanwhile only the newest
+# one stays queued, so intermediate SHAs may never get a run. This is GitHub's queue behaviour, not a setting here.
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
-  group: tauri-gpu3d-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: tauri-gpu3d-${{ github.workflow }}-${{ github.ref }}-${{ inputs.testy_ignorowane && 'reczny' || 'auto' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:
   gpu3d:
@@ -146,7 +169,20 @@ jobs:
         run: echo "GPU3D_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      # Guard for the #[ignore] tests of gpu3d and the renderer: every ignore has
+      # a reason and an entry in tools/ignorowane-testy-lista.json, and every entry
+      # still exists in the source. It needs no build, so it runs first.
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+
+      - name: Guard list of #[ignore] tests
+        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --straznik
 
       - name: Install Tauri system libraries and Mesa lavapipe
         run: |
@@ -154,12 +190,14 @@ jobs:
 
       - name: Install Rust 1.100.1
         id: rust
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
 
       # The timing stage (tools/gpu3d-czasy.mjs) runs on node, so node is pinned
       # like in bridge-contract.yml and msrv.yml instead of relying on the runner image.
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
@@ -238,3 +276,72 @@ jobs:
             exit 0
           fi
           node "$SCRIPT" podsumuj --czasy "$TIMES" --start-s "$GPU3D_JOB_START" --limit-min 30 --prog-s 30 --md "$GITHUB_STEP_SUMMARY"
+
+  # Manual run only (workflow_dispatch with testy_ignorowane=true). Every
+  # #[ignore] test of the gpu3d feature and of the renderer runs alone, with a
+  # time limit, and all of them run even after a red one. A test is green only
+  # with its own "running 1 test" and "ok. 1 passed" lines and without SKIPPED.
+  # Each test adds its own section to the Step Summary (row, measurements, no
+  # thresholds) as soon as it ends, and a "running now" line before it starts.
+  # The job does not run on push or pull_request, so it blocks no push.
+  # One matrix job per build group (cargo builds that group's test binary once). The
+  # groups run in parallel, so each job has its own 360 min limit and its own summary.
+  # The matrix is a static list of the build groups (node tools/ignorowane-testy.mjs
+  # --grupy prints the same list); the guard checks that both lists are equal, so a
+  # group cannot be left out of the matrix. The budget of each group is checked by the
+  # guard too: the sum of its tests' limits (900 s each) plus one 3600 s build cap plus
+  # the setup reserve must fit in timeout-minutes. The largest group (src-tauri gpu3d lib
+  # dev, 9 tests) is 255 min of build, tests and setup reserve, so 360 min holds it.
+  # Every finished test writes its section to the Step Summary, so a run cut off by
+  # the limit keeps every finished test and names the one that was running.
+  ignorowane:
+    name: Ignored tests ${{ matrix.grupa }} (manual)
+    if: github.event_name == 'workflow_dispatch' && inputs.testy_ignorowane
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        grupa:
+          ["src-tauri|gpu3d|lib|dev", "src-tauri|gpu3d|lib|release", "rust-port/renderer|-|test:pick_terrain_accel|release", "rust-port/renderer|-|test:view_frame_objects|release", "rust-port/renderer|gpu|test:view_frame_objects|dev"]
+    timeout-minutes: 360
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_BUILD_JOBS: 2
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_PROFILE_TEST_OPT_LEVEL: 1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+
+      # Every job checks the list, the static matrix above (it must name each build
+      # group once) and the time budget of each group against timeout-minutes.
+      - name: Guard list, matrix and time budgets
+        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --straznik
+
+      - name: Install Tauri system libraries and Mesa lavapipe
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev mesa-vulkan-drivers libvulkan1
+
+      - name: Install Rust 1.100.1
+        id: rust
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
+
+      # REQUIRE_GPU=1 is set by the runner for every test. Exit 1 when a test of this
+      # group is red (it is named in the log and in the Step Summary); the summary is
+      # written even then. The group comes from the matrix (one build per group).
+      - name: Run the listed #[ignore] tests of this group alone (Step Summary)
+        if: steps.rust.outcome == 'success'
+        env:
+          GRUPA: ${{ matrix.grupa }}
+        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom --grupa "$GRUPA"

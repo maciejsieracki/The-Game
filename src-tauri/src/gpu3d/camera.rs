@@ -12,11 +12,12 @@
 //! the sender-checked command `gpu3d_input` with one serialised [`WindowInput`]
 //! (Tauri has no pointer/keyboard window events: they belong to the webview).
 //!
-//! Gate: the native window has no HTML overlays, so only the placement of
-//! the first city blocks the pointer ([`MapGate`]) and nothing blocks the
-//! wheel; edge-pan is off as in the web outside the
-//! unit-command mode (`edgePanActive: () => isWorldMapUnitMode()`,
-//! `main.ts:2219` @07d2fbd72) - the 3D window has no unit mode yet.
+//! Gate ([`MapGate`], web `cameraControllerOpts`, `main.ts:2201-2219`
+//! @07d2fbd72): placing something on the map (the first city, a chosen
+//! improvement or wonder) blocks the pointer; edge-pan runs while the map is in
+//! the unit mode (`isWorldMapUnitMode()`, `:6733-6753`): no city panel, no
+//! "city or unit?" choice, no battle. Nothing blocks the wheel here: the web
+//! blocks it only over the city panel, which is in the other window.
 
 use std::cell::Cell;
 
@@ -26,6 +27,7 @@ use civ_renderer::pick::hex::ClientRect;
 use serde::Deserialize;
 
 use super::map_ui::MapUi;
+use super::minimap_view::{compute_viewport, MinimapView};
 use super::siege_lead::BattleKey;
 
 /// Former app event of the input (KAMERA-C); now only the name used in
@@ -311,18 +313,27 @@ pub fn release_pan_keys() -> impl Iterator<Item = WindowInput> {
 /// (`main.ts:16422`, `camCtrl.focusAt(focusPos.x, focusPos.z, 22)`).
 pub const START_FOCUS_DIST: f64 = 22.0;
 
-/// `cameraControllerOpts` of the web map (`main.ts:2201-2217` @07d2fbd72).
+/// `cameraControllerOpts` of the web map (`main.ts:2201-2219` @07d2fbd72).
 struct MapGate {
-    /// `foundCityMode`.
-    founding: bool,
+    /// `foundCityMode || (buildModeOpen && (activeImprovementKey ||
+    /// activeWonderId))`.
+    placing: bool,
+    /// `isWorldMapUnitMode()`.
+    unit_mode: bool,
 }
 
 impl InputGate for MapGate {
-    /// `blockPointerAt`: while the first city is placed a press starts no
-    /// drag (`_onMouseDown`, `render/camera.ts:164-166`), so the map stands
-    /// still and the release founds the city under the cursor.
+    /// `blockPointerAt`: while something is placed a press starts no drag
+    /// (`_onMouseDown`, `render/camera.ts:164-166`), so the map stands still
+    /// and the release founds or builds under the cursor; no edge-pan either
+    /// (`_edgePanDelta`, `:255`).
     fn block_pointer_at(&self, _client_x: f64, _client_y: f64) -> bool {
-        self.founding
+        self.placing
+    }
+
+    /// `edgePanActive` (`main.ts:2219`).
+    fn edge_pan_active(&self) -> bool {
+        self.unit_mode
     }
 
     /// `blockWheelAt`: only the city panel, which this window does not have.
@@ -336,6 +347,8 @@ impl InputGate for MapGate {
 #[derive(Clone, Debug)]
 pub struct CameraRig {
     controller: Option<CameraController>,
+    /// The last view told to the minimap of `main`.
+    minimap_view: Option<MinimapView>,
     map_size: Option<(u32, u32)>,
     session: Option<u64>,
     size: (u32, u32),
@@ -345,6 +358,12 @@ pub struct CameraRig {
     /// The player places the first city (web `foundCityMode`). A cell,
     /// because the click that founds the city only reads the camera.
     founding: Cell<bool>,
+    /// A build mode that places something (web `activeImprovementKey`,
+    /// `activeWonderId` or `foundCityMode`), from the interface state of
+    /// `main`.
+    placing: Cell<bool>,
+    /// The choice "city or unit?" is open (web `isCityUnitPickOpen`).
+    choosing: Cell<bool>,
     /// What each physical key typed since it was pressed: (`code`, `key`).
     held: Vec<(String, String)>,
 }
@@ -355,12 +374,15 @@ impl CameraRig {
     pub const fn new(width: u32, height: u32) -> Self {
         Self {
             controller: None,
+            minimap_view: None,
             map_size: None,
             session: None,
             size: (width, height),
             scale: 1.0,
             saved_focus: None,
             founding: Cell::new(false),
+            placing: Cell::new(false),
+            choosing: Cell::new(false),
             held: Vec::new(),
         }
     }
@@ -433,6 +455,7 @@ impl CameraRig {
             _ => {}
         }
         let typed = self.typed_by(input);
+        let gate = self.gate();
         let Some(controller) = self.controller.as_mut() else {
             return false;
         };
@@ -440,9 +463,6 @@ impl CameraRig {
             controller.apply(&CameraInput::KeyUp(key), &NoGate);
         }
         let before = controller.focus_state();
-        let gate = MapGate {
-            founding: self.founding.get(),
-        };
         for camera_input in to_camera_inputs(input, self.scale) {
             controller.apply(&camera_input, &gate);
         }
@@ -478,6 +498,23 @@ impl CameraRig {
     /// drag of the map ([`MapGate`]); wheel and keys work.
     pub fn set_founding(&self, founding: bool) {
         self.founding.set(founding);
+    }
+
+    /// What the loop knows besides the city panel of this rig: the choice
+    /// "city or unit?" and a build mode that places something. Set before the
+    /// inputs and the frames of the camera.
+    pub fn set_gate(&self, choosing: bool, placing: bool) {
+        self.choosing.set(choosing);
+        self.placing.set(placing);
+    }
+
+    /// The web predicates of the map at this moment. A battle is not one of
+    /// them: the loop does not update the camera of the map under it.
+    fn gate(&self) -> MapGate {
+        MapGate {
+            placing: self.founding.get() || self.placing.get(),
+            unit_mode: !(self.city_panel_open() || self.choosing.get()),
+        }
     }
 
     /// Whether the city panel is open: its camera is remembered
@@ -523,14 +560,15 @@ impl CameraRig {
         controller.focus_state() != before
     }
 
-    /// One frame of continuous pan (WASD/arrows) lasting `dt` seconds.
-    /// Returns `true` when the camera moved.
+    /// One frame of continuous pan (WASD/arrows and the screen edge) lasting
+    /// `dt` seconds. Returns `true` when the camera moved.
     pub fn tick(&mut self, dt: f64) -> bool {
+        let gate = self.gate();
         let Some(controller) = self.controller.as_mut() else {
             return false;
         };
         let before = controller.focus_state();
-        controller.apply(&CameraInput::Frame { dt }, &NoGate);
+        controller.apply(&CameraInput::Frame { dt }, &gate);
         controller.focus_state() != before
     }
 
@@ -538,6 +576,17 @@ impl CameraRig {
     #[must_use]
     pub fn focus_state(&self) -> Option<FocusState> {
         self.controller.as_ref().map(CameraController::focus_state)
+    }
+
+    /// The view for the minimap of `main` when it has changed since the last
+    /// call: other hexes in view or another game (`None` before a map is
+    /// bound, and for a camera that stands still).
+    pub fn take_minimap_view(&mut self) -> Option<MinimapView> {
+        let view = MinimapView {
+            session_generation: self.session?,
+            viewport: compute_viewport(self.map_size?, self.focus_state()?, &self.client_rect()),
+        };
+        (self.minimap_view.replace(view) != Some(view)).then_some(view)
     }
 
     /// The controller (tests, diagnostics).
@@ -652,6 +701,126 @@ mod tests {
             to_camera_inputs(&WindowInput::CursorLeft, 1.0),
             vec![CameraInput::MouseLeave]
         );
+    }
+
+    fn drag_rig_at_scale_1_5() -> CameraRig {
+        let mut rig = CameraRig::new(1280, 800);
+        rig.apply(&WindowInput::ScaleFactor { scale: 1.5 });
+        rig.set_map(40, 30, 1);
+        rig
+    }
+
+    /// Web dead zone (camera.ts:175-206 @07d2fbd72): `DRAG_THRESHOLD_PX` = 6 CSS px,
+    /// strict `<`, the drag starts from the threshold point. At DPI 1.5 the threshold
+    /// is 9 physical px: 8.9 physical px (5.93 CSS) is still a click, 9.0 (6.0 CSS) arms.
+    #[test]
+    fn drag_dead_zone_is_six_css_pixels_at_scale_1_5() {
+        let mut rig = drag_rig_at_scale_1_5();
+        let start = rig.view_proj();
+        rig.apply(&WindowInput::MouseDown {
+            button: 0,
+            x: 300.0,
+            y: 300.0,
+        });
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 308.9, y: 300.0 }));
+        rig.tick(1.0 / 60.0);
+        assert_eq!(rig.view_proj(), start, "a click-sized move does not pan");
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 309.0, y: 300.0 }));
+        rig.tick(1.0 / 60.0);
+        assert_eq!(
+            rig.view_proj(),
+            start,
+            "arming starts from the threshold point"
+        );
+        assert!(rig.apply(&WindowInput::MouseMove { x: 327.0, y: 300.0 }));
+        rig.tick(1.0 / 60.0);
+        assert_ne!(rig.view_proj(), start, "an armed drag pans the map");
+        rig.apply(&WindowInput::MouseUp);
+    }
+
+    /// Web `dblclick` (main.ts:32721) moves no camera: two presses in place with a
+    /// jitter under the dead zone leave the view unchanged. The 3D window has no
+    /// hex panel or world-map unit mode for the web action to open.
+    /// The name says "double click", but `WindowInput` has no `dblclick` variant:
+    /// the input page sends only the two press/release pairs of a double click
+    /// (see `map3dInput.test.mjs`), and this test sends exactly those pairs.
+    #[test]
+    fn double_click_in_place_does_not_move_the_camera() {
+        let mut rig = drag_rig_at_scale_1_5();
+        let start = rig.view_proj();
+        for _ in 0..2 {
+            assert!(!rig.apply(&WindowInput::MouseDown {
+                button: 0,
+                x: 300.0,
+                y: 300.0,
+            }));
+            assert!(!rig.apply(&WindowInput::MouseMove { x: 302.0, y: 301.0 }));
+            assert!(!rig.apply(&WindowInput::MouseUp));
+        }
+        rig.tick(1.0 / 60.0);
+        assert_eq!(rig.view_proj(), start);
+    }
+
+    /// Web: `mousedown` ignores buttons other than 0 (camera.ts:165) and a move
+    /// without a pressed button does nothing (camera.ts:181). Leaving the canvas
+    /// (`mouseleave`, camera.ts:213) does not end a drag; `mouseup` does.
+    #[test]
+    fn other_buttons_and_release_outside_follow_the_web_controller() {
+        let mut rig = drag_rig_at_scale_1_5();
+        let start = rig.view_proj();
+        rig.apply(&WindowInput::MouseDown {
+            button: 2,
+            x: 300.0,
+            y: 300.0,
+        });
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 400.0, y: 300.0 }));
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 420.0, y: 300.0 }));
+        rig.apply(&WindowInput::MouseUp);
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 500.0, y: 300.0 }));
+        assert_eq!(rig.view_proj(), start);
+        rig.apply(&WindowInput::MouseDown {
+            button: 0,
+            x: 300.0,
+            y: 300.0,
+        });
+        rig.apply(&WindowInput::MouseMove { x: 330.0, y: 300.0 });
+        rig.apply(&WindowInput::CursorLeft);
+        assert!(rig.apply(&WindowInput::MouseMove { x: 360.0, y: 300.0 }));
+        rig.apply(&WindowInput::MouseUp);
+        rig.tick(1.0 / 60.0);
+        let after_up = rig.view_proj();
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 420.0, y: 300.0 }));
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 440.0, y: 300.0 }));
+        rig.tick(1.0 / 60.0);
+        assert_eq!(rig.view_proj(), after_up, "no pan after mouseup");
+    }
+
+    /// Web: any button release ends a map drag, not only the one that started it
+    /// (D2-63, `tabela-web.md` in `R-CLAUDE-R3D-D2-MYSZ-I-PRZEWIJANIE-MAIN-20261224`,
+    /// the third-button row). The map's `ButtonUp` input must end the drag like
+    /// `MouseUp` does, so it is tested here on its own path.
+    #[test]
+    fn button_up_of_any_button_ends_the_map_drag() {
+        let mut rig = drag_rig_at_scale_1_5();
+        rig.apply(&WindowInput::ButtonDown {
+            button: 0,
+            x: 300.0,
+            y: 300.0,
+        });
+        // `apply` reports only a change of the view: the arming move (330) does
+        // not pan yet, the next one does.
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 330.0, y: 300.0 }));
+        assert!(rig.apply(&WindowInput::MouseMove { x: 360.0, y: 300.0 }));
+        rig.apply(&WindowInput::ButtonUp {
+            button: 2,
+            x: 360.0,
+            y: 300.0,
+        });
+        rig.tick(1.0 / 60.0);
+        let after_up = rig.view_proj();
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 420.0, y: 300.0 }));
+        rig.tick(1.0 / 60.0);
+        assert_eq!(rig.view_proj(), after_up, "no pan after a ButtonUp");
     }
 
     #[test]
@@ -790,7 +959,8 @@ mod tests {
     #[test]
     fn change_reports_drive_redraws() {
         let mut rig = rig();
-        assert!(!rig.apply(&WindowInput::MouseMove { x: 5.0, y: 5.0 }));
+        // In the middle: a cursor at the screen edge pans by itself.
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 640.0, y: 400.0 }));
         assert!(rig.apply(&WindowInput::Wheel {
             x: 5.0,
             y: 5.0,

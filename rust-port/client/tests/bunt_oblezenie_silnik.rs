@@ -150,6 +150,7 @@ fn base_state(population: u32) -> PlayableState {
             state.map.tiles.push(PlayableTile {
                 position: PositionDto::new(x, y),
                 terrain: PlayableTerrain::Plains,
+                forest: false,
                 passable: true,
             });
         }

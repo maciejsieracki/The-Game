@@ -117,7 +117,7 @@ fn inputs_of(game: &PlayableGame) -> Value {
         .tiles
         .iter()
         .filter(|t| near(t.position))
-        .map(|t| json!([t.position.x(), t.position.y(), format!("{:?}", t.terrain)]))
+        .map(|t| json!([t.position.x(), t.position.y(), format!("{:?}", t.terrain), t.forest]))
         .collect();
     let features: Vec<Value> = state
         .map
@@ -167,7 +167,15 @@ fn inputs_of(game: &PlayableGame) -> Value {
                 .collect()
         })
         .unwrap_or_default();
+    // Centres of the other cities: a city centre is never a worked tile, so the oracle has to know them too.
+    let neighbours: Vec<Value> = state
+        .cities
+        .iter()
+        .filter(|c| c.id != city.id && distance(xy(c.position), xy(city.position)) <= RADIUS)
+        .map(|c| json!({"q": c.position.x(), "r": c.position.y()}))
+        .collect();
     json!({
+        "neighbours": neighbours,
         "difficulty": state.params.difficulty,
         "civ": civ,
         "city": {"q": city.position.x(), "r": city.position.y(), "population": city.population},

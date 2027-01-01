@@ -26,6 +26,7 @@ use super::battle::{world_input_allowed, BattleOverlay};
 use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
+use super::hint::Hint;
 use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
 use super::map_ui::MapUi;
 use super::move_anim::{capture, detect, marching_unit, ActiveMove};
@@ -35,6 +36,7 @@ use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
 use super::recovery::{self, Attempts, Clock, DeviceWatch, Gpu, Recovered};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use super::siege_end::SiegeEndDesk;
+use super::siege_labels;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
 use super::state_event::{MainEvent, UnitArrived};
 use super::window_keys::BattleSignal;
@@ -123,6 +125,8 @@ pub struct ThreadArgs {
     pub to_main: Box<dyn Fn(MainEvent) -> bool + Send>,
     /// Tells `main` that a battle has covered or left the map.
     pub battle_to_main: Box<dyn Fn(bool) + Send>,
+    /// Shows the message of a click over the map.
+    pub show_hint: Box<dyn Fn(Hint) + Send>,
     /// A new surface after the graphics card was lost.
     pub renew: Renew,
     /// Called once when the 3D view cannot go on, with the reason.
@@ -362,6 +366,9 @@ pub(crate) struct World {
     arrival: Arrival,
     /// The last interface state sent by `main`; its session may come later.
     map_ui: Option<MapUi>,
+    /// The message of the last click, shown by the loop ([`send_to_main`]).
+    hint: Option<Hint>,
+    show_hint: Box<dyn Fn(Hint) + Send>,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -376,8 +383,16 @@ struct WorldDrawList {
     objects_at: usize,
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Draw lists built on this thread.
+    static LIST_BUILDS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+
 impl WorldDrawList {
     fn build(scene: &SessionScene, objects: &[SharedBatch]) -> Result<Self, String> {
+        #[cfg(test)]
+        LIST_BUILDS.with(|n| n.set(n.get() + 1));
         let (batches, clear) = scene.world_batches(objects)?;
         let sky = batches
             .iter()
@@ -650,11 +665,7 @@ impl World {
         // the cached draw list for the frame only, then taken out (the cached objects stay as built).
         let drawn = match (self.scene.as_mut(), camera) {
             (Some(scene), Some(camera)) => {
-                let mut extra = scene.label_batches(&camera, size.0, size.1)?;
-                extra.extend(scene.city_alert_batches(&camera, size.0, size.1)?);
-                // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
-                extra.extend(scene.route_label_batches(&camera, size.0, size.1)?);
-                extra.extend(scene.build_mode_batches());
+                let extra = frame_billboards(scene, rig, &camera, size)?;
                 let effects = scene.frame_effects()?;
                 let clear = self.draw.clear;
                 let cache = &mut self.gpu_cache;
@@ -721,7 +732,10 @@ impl World {
             }
             return Ok(ghost || route);
         }
-        let hex = if scene.selected_unit().is_some() && self.move_anim.is_none() {
+        // Under the city panel the route preview goes (`!isWorldMapUnitMode()`,
+        // `main.ts:32288-32292`).
+        let selected = scene.selected_unit().is_some() && !rig.city_panel_open();
+        let hex = if selected && self.move_anim.is_none() {
             map_target(scene, &camera, &rig.client_rect(), cx, cy)?
         } else {
             None
@@ -760,7 +774,7 @@ impl World {
             return Ok(ClickEffect::None);
         }
         let id = self.city_pick_seq + 1;
-        let effect = run_click(scene, engine, rig, click, id)?;
+        let effect = run_click(scene, engine, rig, click, id, &mut self.hint)?;
         self.march_sent = effect == ClickEffect::Changed { moved: true };
         if let ClickEffect::Changed { moved } = effect {
             // `run_click` gives orders to this session only.
@@ -854,6 +868,27 @@ pub(super) fn publish_guards(world: &World, rig: &CameraRig, stats: &mut LoopSta
     stats.city_panel_open = rig.city_panel_open();
 }
 
+/// The quads of one frame of `camera` at `size` pixels, the ones
+/// [`World::render`] draws over the cached list: city badges, revolt and siege
+/// icons, turn numbers of the route, the build mode and the siege labels.
+pub(super) fn frame_billboards(
+    scene: &mut SessionScene,
+    rig: &CameraRig,
+    camera: &civ_renderer::pick::camera::PickCamera,
+    size: (u32, u32),
+) -> Result<Vec<SharedBatch>, String> {
+    let mut extra = scene.label_batches(camera, size.0, size.1)?;
+    extra.extend(scene.city_alert_batches(camera, size.0, size.1)?);
+    // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
+    extra.extend(scene.route_label_batches(camera, size.0, size.1)?);
+    extra.extend(scene.build_mode_batches());
+    // Over everything: the web element is above the canvas (`main.ts:17583`).
+    let css = rig.client_rect();
+    let css = (css.width, css.height);
+    extra.extend(scene.siege_label_batches(camera, css, size, &siege_labels::title())?);
+    Ok(extra)
+}
+
 /// Sets the frame hover of `scene` to `hex` when it differs from the
 /// current one and rebuilds `objects` and the cached draw list `draw`;
 /// `true` when anything changed.
@@ -926,10 +961,11 @@ fn map_input(
         return;
     }
     let badge = match input {
-        // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle
-        // or the choice "city or unit?" (`main.ts:6742`, `:6748`).
+        // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle,
+        // the choice "city or unit?" or the city panel (`main.ts:6734`,
+        // `:6742`, `:6748`).
         WindowInput::MouseMove { .. } | WindowInput::CursorLeft
-            if world.battle.is_open() || world.city_pick.is_open() =>
+            if world.battle.is_open() || world.city_pick.is_open() || rig.city_panel_open() =>
         {
             hover_badge(world.scene.as_mut(), rig, None)
         }
@@ -1010,20 +1046,31 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         to_main: Vec::new(),
         arrival: Arrival::default(),
         map_ui: None,
+        hint: None,
+        show_hint: Box::new(drop),
     }
 }
 
 /// The events of a test world for `main`; its choice "city or unit?" shares
-/// `gate` from now on.
+/// `gate` from now on. The view of the camera for the minimap is left out: it
+/// follows any camera move and `minimap_view_tests` checks it.
 #[cfg(test)]
 pub(crate) fn test_to_main(world: &mut World, gate: &CityPickGate) -> Vec<MainEvent> {
     world.city_pick = gate.clone();
     let sent = std::cell::RefCell::new(Vec::new());
     send_to_main(world, &|event| {
-        sent.borrow_mut().push(event);
+        if !matches!(event, MainEvent::Minimap(_)) {
+            sent.borrow_mut().push(event);
+        }
         true
     });
     sent.into_inner()
+}
+
+/// Where a test world shows the messages of its clicks.
+#[cfg(test)]
+pub(crate) fn test_show_hint(world: &mut World, show: Box<dyn Fn(Hint) + Send>) {
+    world.show_hint = show;
 }
 
 /// [`map_input`] for tests (errors panic).
@@ -1142,6 +1189,14 @@ pub fn tick_battle(
     wall_ms: f64,
     report: impl FnOnce(String),
 ) {
+    // The web playback runs in `requestAnimationFrame` (`battleScene.ts:9247`,
+    // `:9293`), which stands still in a hidden window: a minimised window
+    // advances no time of this plain battle clock. The siege battle is held
+    // back the same way in `tick_frame`. The first frame back counts at most
+    // 100 ms (`BattleClock`, `_scaledWallDelta`).
+    if !state.drawable() {
+        return;
+    }
     match battle.tick(wall_ms + 1.0) {
         Ok(true) => state.camera_changed(),
         Ok(false) => {}
@@ -1301,9 +1356,13 @@ pub(super) fn test_render_window(
 /// One frame of continuous camera pan (held keys) lasting `dt` seconds;
 /// a move marks a redraw. Web `main.ts:44285`
 /// `if (!isBattleSceneOpen()) camCtrl.update();`: nothing while a battle is
-/// open (`update_allowed = false`).
+/// open (`update_allowed = false`). The web runs this inside its
+/// `requestAnimationFrame` loop (`main.ts:44052`), which stops in a hidden
+/// window: a minimised window (no area) does not pan either, so the first
+/// frame after it is back starts from the same camera (`dt` is capped in the
+/// controller, as the web caps its `dt` at 0.1 s).
 pub fn tick_camera(state: &mut LoopState, rig: &mut CameraRig, dt: f64, update_allowed: bool) {
-    if update_allowed && rig.tick(dt) {
+    if update_allowed && state.drawable() && rig.tick(dt) {
         state.camera_changed();
     }
 }
@@ -1325,15 +1384,27 @@ pub(super) fn handle_cmd(
         siege.session_changed(*generation, &mut world.battle);
     }
     let covered = world.battle.is_open() || world.city_pick.is_open();
+    set_camera_gate(world, rig);
     route_cmd(state, rig, cmd, covered);
     if let Some(input) = input {
         map_input(world, engine, rig, state, &input, report);
     }
 }
 
+/// What the camera of the map may do besides its own inputs
+/// ([`CameraRig::set_gate`]).
+fn set_camera_gate(world: &World, rig: &CameraRig) {
+    let placing = |scene: &SessionScene| scene.build_view().mode().places();
+    let placing = world.scene.as_ref().is_some_and(placing);
+    rig.set_gate(world.city_pick.is_open(), placing);
+}
+
 /// Sends the waiting events to `main`; `to_main` gives `false` when the event
-/// was not sent.
+/// was not sent. A waiting message of the map is shown with them.
 pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> bool) {
+    if let Some(hint) = world.hint.take() {
+        (world.show_hint)(hint);
+    }
     for event in world.to_main.drain(..) {
         let asks = matches!(event, MainEvent::CityPick(_));
         let ends = matches!(event, MainEvent::SiegeEnd(_));
@@ -1441,10 +1512,14 @@ pub(super) fn tick_frame(
     shown: bool,
     report: &mut impl FnMut(String),
 ) {
+    set_camera_gate(world, rig);
     tick_camera(state, rig, dt, world.battle.world_camera_update_allowed());
     tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
     if let Some(siege) = world.siege.as_mut() {
-        siege.frame(state, &mut world.battle, dt * 1000.0, report);
+        // The siege battle plays on the window frames like the plain battle
+        // (`tick_battle`): a window without an area advances no battle time.
+        let wall_ms = if state.drawable() { dt * 1000.0 } else { 0.0 };
+        siege.frame(state, &mut world.battle, wall_ms, report);
         let saved = siege.take_saved().map(MainEvent::state_changed);
         world.to_main.extend(saved);
         let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
@@ -1474,6 +1549,10 @@ pub(super) fn tick_frame(
     world
         .arrival
         .release(glide, loading, now, &mut world.to_main);
+    // Web `renderLoop`: the frame of the minimap follows the camera (`main.ts:44324`).
+    world
+        .to_main
+        .extend(rig.take_minimap_view().map(MainEvent::Minimap));
 }
 
 /// Puts the open GPU into the stats.
@@ -1498,6 +1577,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         autopilot,
         to_main,
         battle_to_main,
+        show_hint,
         renew,
         on_failed: _,
         on_done,
@@ -1535,6 +1615,8 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         to_main: Vec::new(),
         arrival: Arrival::default(),
         map_ui: None,
+        hint: None,
+        show_hint,
     };
     let mut world = LastEvents::of_loop(&mut world, &engine, &to_main);
     let mut battle_signal = BattleSignal::new(battle_to_main);
@@ -2585,6 +2667,286 @@ mod tests {
         assert_eq!(rig.view_proj(), start, "released key still pans");
     }
 
+    /// The window loop over a scene with mountains, hills and a shore
+    /// (`test_relief_and_shore`), rendering into a window frame.
+    struct LodLoop {
+        lp: SelectionLoop,
+        ctx: GpuContext,
+        out: WindowFrame,
+        map: civ_client::MapStatic,
+        dto: civ_view_model::RenderLayersDto,
+        painted: Vec<civ_view_model::HexCoord>,
+    }
+
+    impl LodLoop {
+        fn new() -> Option<Self> {
+            let ctx = match GpuContext::new_headless() {
+                Ok(ctx) => ctx,
+                Err(err) => {
+                    eprintln!("SKIPPED [gpu3d lod window]: {err}");
+                    return None;
+                }
+            };
+            let mut lp = SelectionLoop::new();
+            let scene = test_scene_mut(&mut lp.world);
+            let (map, dto, painted) = scene.test_relief_and_shore();
+            let map = scene.test_show(&map, &dto);
+            let format = wgpu::TextureFormat::Rgba8Unorm;
+            let out = WindowFrame::new(&ctx.device, format, TEST_WINDOW_USAGES);
+            let mut w = Self {
+                lp,
+                ctx,
+                out,
+                map,
+                dto,
+                painted,
+            };
+            w.recompose();
+            w.render();
+            // Start close: the camera of a loaded session is over the whole
+            // map.
+            let at = w.painted[0];
+            w.lp.rig.apply(&WindowInput::FocusHex {
+                q: at.q,
+                r: at.r,
+                dist: None,
+            });
+            for _ in 0..200 {
+                if w.level() == 0 {
+                    break;
+                }
+                w.wheel(-120.0);
+            }
+            Some(w)
+        }
+
+        /// The list of a new state (`World::reload`, without the engine,
+        /// which knows no mountains).
+        fn recompose(&mut self) {
+            let world = &mut self.lp.world;
+            let scene = world.scene.as_ref().expect("scene");
+            world.objects = scene.object_batches(&world.zoom).expect("objects");
+            world.draw = WorldDrawList::build(scene, &world.objects).expect("draw");
+        }
+
+        fn render(&mut self) {
+            self.lp
+                .world
+                .render(&self.ctx, (192, 108), &mut self.out, &self.lp.rig)
+                .expect("render");
+        }
+
+        /// One frame of the window loop after `input`.
+        fn step(&mut self, input: WindowInput) {
+            let lp = &mut self.lp;
+            route_cmd(&mut lp.state, &mut lp.rig, LoopCmd::Input(input), false);
+            tick_camera(&mut lp.state, &mut lp.rig, 1.0 / 60.0, true);
+            self.render();
+        }
+
+        fn wheel(&mut self, delta_y: f64) {
+            let (x, y) = (640.0, 400.0);
+            self.step(WindowInput::Wheel { x, y, delta_y });
+        }
+
+        fn level(&self) -> u8 {
+            use civ_renderer::core::zoom_lod::{normalized_zoom_t, resolve_zoom_lod_level};
+            let dist = self.lp.rig.focus_state().expect("focus").dist;
+            let (min, max) = self.lp.rig.controller().expect("camera").dist_limits();
+            resolve_zoom_lod_level(normalized_zoom_t(dist, min, max)).as_u8()
+        }
+
+        fn drawn(&self) -> &[SharedBatch] {
+            &self.lp.world.draw.batches
+        }
+
+        /// The drawn batches labelled `prefix…`.
+        fn of(&self, prefix: &str) -> Vec<SharedBatch> {
+            let hit = |b: &&SharedBatch| b.label.starts_with(prefix);
+            self.drawn().iter().filter(hit).cloned().collect()
+        }
+
+        /// Colours of the drawn (non-zero matrix) instances of the batches
+        /// `prefix…` on `hex`.
+        fn on(&self, prefix: &str, hex: civ_view_model::HexCoord) -> Vec<f32> {
+            use civ_renderer::pick::hex::{axial_to_world, HEX_R};
+            let (x, z) = axial_to_world(HexCoord::new(hex.q, hex.r), HEX_R);
+            self.of(prefix)
+                .iter()
+                .flat_map(|b| b.matrices.iter().zip(&b.colors))
+                .filter(|(m, _)| m[0] != 0.0 || m[2] != 0.0 || m[5] != 0.0)
+                .filter(|(m, _)| (f64::from(m[12]) - x).hypot(f64::from(m[14]) - z) < 0.5 * HEX_R)
+                .map(|(_, c)| c[0])
+                .collect()
+        }
+
+        /// The web rule of `applyZoomLodDecor`: `styledDecor` on levels 0
+        /// and 1 alone; returns the level of the frame.
+        fn check_level(&self) -> u8 {
+            let level = self.level();
+            let styled = level < 2;
+            for part in ["solid:gora", "solid:wzgorze", "coast:"] {
+                assert_eq!(!self.of(part).is_empty(), styled, "level {level}: {part}");
+            }
+            assert!(!self.of("prism:").is_empty(), "level {level}: prisms");
+            assert!(test_draw_is_fresh(&self.lp.world), "level {level}: stale");
+            level
+        }
+    }
+
+    fn list_builds() -> u64 {
+        LIST_BUILDS.with(std::cell::Cell::get)
+    }
+
+    /// R-CLAUDE-R3D-D2-LOD-OKNO-BRYLY-20261230: through the window loop
+    /// (wheel, camera, `World::render`) the list the window draws holds the
+    /// mountain / hill solids and the shore on zoom levels 0 and 1 alone,
+    /// like the web (`scene.ts:3373-3396`); they come back on the way in, as
+    /// the very batches, under the fog of war of then; standing, panning and
+    /// zooming inside one level build no list.
+    #[test]
+    fn window_loop_drops_solids_and_shore_from_level_2_like_the_web() {
+        use civ_view_model::FogState;
+        let Some(mut w) = LodLoop::new() else {
+            return;
+        };
+        assert_eq!(w.check_level(), 0, "start");
+        let near = w.drawn().to_vec();
+        let near_prisms = w.of("prism:");
+        for hex in &w.painted {
+            let relief = !w.on("solid:", *hex).is_empty();
+            let i = w
+                .map
+                .map()
+                .hexes
+                .iter()
+                .position(|h| h.coord == *hex)
+                .expect("hex");
+            let terrain = w.map.map().hexes[i].teren_bazowy;
+            let has = matches!(
+                terrain,
+                civ_view_model::Terrain::Gory | civ_view_model::Terrain::Wzgorza
+            );
+            assert_eq!(relief, has, "{hex:?} {terrain:?}");
+        }
+
+        // Zoom out to the limit: every level, one new list per level.
+        let mut seen = vec![0];
+        let mut dist = 0.0;
+        for _ in 0..200 {
+            let before = (w.level(), list_builds(), w.drawn().to_vec());
+            w.wheel(120.0);
+            let level = w.check_level();
+            if level == before.0 {
+                assert_eq!(list_builds(), before.1, "zoom inside level {level}");
+                assert_eq!(w.drawn().len(), before.2.len());
+            } else {
+                assert_eq!(level, before.0 + 1);
+                assert_eq!(list_builds(), before.1 + 1, "one build at {level}");
+                seen.push(level);
+            }
+            let now = w.lp.rig.focus_state().expect("focus").dist;
+            if now == dist {
+                break;
+            }
+            dist = now;
+        }
+        assert_eq!(seen, [0, 1, 2, 3, 4], "every level");
+        // The hex without its solid is the prism of the near frame.
+        let far_prisms = w.of("prism:");
+        assert_eq!(far_prisms.len(), near_prisms.len());
+        let kept = far_prisms.iter().zip(&near_prisms);
+        assert!(kept.into_iter().all(|(a, b)| Arc::ptr_eq(a, b)));
+
+        // Standing and panning far out: no list is built.
+        let builds = list_builds();
+        for _ in 0..3 {
+            w.render();
+        }
+        for key in ["ArrowLeft", "ArrowUp"] {
+            w.step(WindowInput::KeyDown { key: key.into() });
+            w.step(WindowInput::KeyUp { key: key.into() });
+        }
+        assert_eq!(list_builds(), builds, "standing / panning");
+
+        // Back in: the solids and the shore return as the very batches.
+        for _ in 0..200 {
+            if w.level() == 0 {
+                break;
+            }
+            w.wheel(-120.0);
+            w.check_level();
+        }
+        assert_eq!(w.level(), 0);
+        for b in &near {
+            if ["solid:", "coast:", "prism:"]
+                .iter()
+                .any(|p| b.label.starts_with(p))
+            {
+                let same = w.drawn().iter().any(|a| Arc::ptr_eq(a, b));
+                assert!(same, "{} built again", b.label);
+            }
+        }
+
+        // The fog changes while far out, then while near: the layers come
+        // back under the new fog.
+        let solid_hexes: Vec<_> = w
+            .painted
+            .iter()
+            .copied()
+            .filter(|h| !w.on("solid:", *h).is_empty())
+            .collect();
+        assert!(solid_hexes.len() >= 3, "{solid_hexes:?}");
+        let [seen_hex, gone_hex, lit_hex] = [solid_hexes[0], solid_hexes[1], solid_hexes[2]];
+        #[allow(clippy::cast_possible_truncation)]
+        let dim = civ_renderer::terrain::FOG_EXPLORED_BRIGHTNESS as f32;
+        for far_first in [true, false] {
+            if far_first {
+                while w.level() < 4 {
+                    w.wheel(120.0);
+                }
+            }
+            for (i, h) in w.map.map().hexes.iter().enumerate() {
+                let (explored, unknown) = if far_first {
+                    (h.coord == seen_hex, h.coord == gone_hex)
+                } else {
+                    (h.coord == gone_hex, h.coord == seen_hex)
+                };
+                w.dto.fog.state[i] = if explored {
+                    FogState::Explored
+                } else if unknown {
+                    FogState::Unexplored
+                } else {
+                    FogState::Visible
+                };
+            }
+            let (map, dto) = (&w.map, &w.dto);
+            test_scene_mut(&mut w.lp.world).test_apply(map, dto);
+            w.recompose();
+            w.render();
+            w.check_level();
+            if !far_first {
+                while w.level() < 4 {
+                    w.wheel(120.0);
+                    w.check_level();
+                }
+            }
+            assert!(!w.on("prism:", lit_hex).is_empty(), "prism of a lit hex");
+            while w.level() > 0 {
+                w.wheel(-120.0);
+                w.check_level();
+            }
+            let (explored, unknown) = if far_first {
+                (seen_hex, gone_hex)
+            } else {
+                (gone_hex, seen_hex)
+            };
+            assert_eq!(w.on("solid:", lit_hex), [1.0], "visible");
+            assert_eq!(w.on("solid:", explored), [dim], "explored");
+            assert!(w.on("solid:", unknown).is_empty(), "unknown");
+        }
+    }
+
     /// Engine with a fresh default (168x120) session after `FoundFirstCity`.
     fn engine_after_first_city() -> (SharedEngine, u64) {
         use crate::bridge::{BridgeRequest, EngineCommand};
@@ -2613,9 +2975,36 @@ mod tests {
         (engine, generation)
     }
 
+    /// Batches of the deposit overlays (`hex.nakladka`: clay, horses) in `batches`:
+    /// at most one (merged) batch per overlay hex of the frame.
+    fn overlay_deposit_batches(scene: &SessionScene, batches: &[SharedBatch]) -> usize {
+        use civ_view_model::Nakladka;
+        let width = scene.map_size().0 as usize;
+        let frame = scene.last_frame().expect("frame");
+        let overlays: std::collections::HashSet<String> = frame
+            .hex_state
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| !matches!(d.nakladka, Nakladka::Brak | Nakladka::Las))
+            .map(|(i, _)| format!("deposit:{},{}", i % width, i / width))
+            .collect();
+        let mut seen = std::collections::HashSet::new();
+        let mut count = 0;
+        for b in batches {
+            let hex = b.label.split('#').next().unwrap_or_default();
+            if overlays.contains(hex) {
+                assert!(seen.insert(hex.to_owned()), "{hex}: more than one batch");
+                count += 1;
+            }
+        }
+        count
+    }
+
     /// R-CLAUDE-R3D-WYDAJNOSC-DUZA-MAPA-20261222: the window draw list of a
     /// 168x120 session after `FoundFirstCity` (regression bound on batches /
-    /// draw calls: 538 at the time of the change), and the cached GPU path
+    /// draw calls: 538 at the time of the change; the deposit overlays added by
+    /// R-CLAUDE-D4-ZLOZA-NAKLADKA-STAN-20261231 are counted apart, one batch
+    /// per hex), and the cached GPU path
     /// gives the frame of the uncached one while re-uploading only the
     /// per-frame billboards.
     #[test]
@@ -2631,9 +3020,12 @@ mod tests {
         let mut draw = WorldDrawList::build(&scene, &objects).expect("draw");
         let total = draw.batches.len();
         let (batches, draws, _) = perf_counts(&draw.batches);
+        let overlays = overlay_deposit_batches(&scene, &draw.batches);
+        eprintln!("168x120 draw list: {batches} batches, of them {overlays} deposit overlays");
+        assert!(overlays > 0, "the start area has deposit overlays");
         assert!(
-            (400..=600).contains(&batches) && draws <= batches,
-            "168x120 draw list: {batches} batches, {draws} draw calls"
+            (400..=600).contains(&(batches - overlays)) && draws <= batches,
+            "168x120 draw list: {batches} batches ({overlays} deposit overlays), {draws} draw calls"
         );
         assert!(draw.batches[draw.frame_slot..]
             .iter()
@@ -2721,6 +3113,7 @@ mod tests {
 
         /// `World::reload` / `set_hover` / `set_zoom_lod`.
         fn compose(&mut self) {
+            self.frames.scene.set_zoom_flags(&self.zoom);
             let scene = &self.frames.scene;
             let (objects, units) = scene.object_batches_with_units(&self.zoom).expect("list");
             self.draw = WorldDrawList::build(scene, &objects).expect("draw");
@@ -2864,7 +3257,17 @@ mod tests {
             let made = w.new_batches(&last, "fog");
             let hex = w.frames.land[2000];
             let deposit = format!("deposit:{},{}#", hex.q, hex.r);
-            let parts = ["prism:", "backdrop:", "las:", "solid:", "river:", &deposit];
+            // `coast:` and `djungla:`: hex 2000 of the generated session map is a jungle on a shore.
+            let parts = [
+                "prism:",
+                "backdrop:",
+                "las:",
+                "solid:",
+                "river:",
+                "coast:",
+                "djungla:",
+                &deposit,
+            ];
             of(&made, &parts);
             assert!(made.len() < last.len() / 10, "{state:?}: {made:?}");
         }
@@ -3271,7 +3674,7 @@ mod tests {
                 scene
                     .set_quality(tier, QualityTier::Medium)
                     .expect("quality");
-                scene.set_zoom_shadows(zoom.shadows);
+                scene.set_zoom_flags(&zoom);
                 ctx.set_antialias(tier == QualityTier::High);
                 let mut objects = scene.object_batches(&zoom).expect("objects");
                 for path in perf_paths() {
@@ -3677,7 +4080,7 @@ mod tests {
                     assert_eq!((last.width, last.height), target, "{what}");
                     let first = &last.data[..4];
                     assert!(
-                        last.data.chunks_exact(4).any(|p| p != first),
+                        last.data.as_chunks::<4>().0.iter().any(|p| p != first),
                         "{what}: blank frame"
                     );
                     if target == window {

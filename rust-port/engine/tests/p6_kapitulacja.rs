@@ -734,7 +734,7 @@ fn map_inputs() -> Value {
     let near = |p: PositionDto| p.x() <= 12 && p.y() <= 12;
     serde_json::json!({
         "tiles": state.map.tiles.iter().filter(|t| near(t.position))
-            .map(|t| serde_json::json!([t.position.x(), t.position.y(), format!("{:?}", t.terrain)]))
+            .map(|t| serde_json::json!([t.position.x(), t.position.y(), format!("{:?}", t.terrain), t.forest]))
             .collect::<Vec<_>>(),
         "features": state.map.features.hexes.iter().filter(|f| near(f.position))
             .map(|f| serde_json::json!([f.position.x(), f.position.y(), f.river, f.deposit]))

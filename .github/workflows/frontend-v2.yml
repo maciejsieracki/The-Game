@@ -72,9 +72,10 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
 permissions:
   contents: read
 
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: frontend-v2-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 # Playwright NIE jest zaleznoscia frontend-v2 (brak w package.json/package-lock.json),
 # harness czyta go z PLAYWRIGHT_DIR (domyslnie lokalne /opt/node-tools). Dlatego wersja
@@ -85,16 +86,16 @@ jobs:
   frontend-v2:
     name: Typecheck i harness:mapa-duza
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: src-tauri/frontend-v2
     env:
       PLAYWRIGHT_VERSION: "1.63.0"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
           cache: npm
@@ -161,6 +162,22 @@ jobs:
           NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
         run: npm run check
 
+      # Selftest weryfikatora repin ui3d (R-CLAUDE-D5-CI-BRAMKI-REPIN-20261231): 10 mutacji (PORT-D/DISJ/DUP/DEPS/SHA) musi
+      # czerwienić weryfikator tools/verify-repin-ui3-copies.mjs; kontrola bez naruszenia musi dać EXIT 0. Pin: repin-ui3-9b019a7d
+      # (eksport git archive, jak w kroku harnesów repin). Poza `npm run check`, bo selftest wymaga --web-dir.
+      - name: Selftest weryfikatora repin ui3d (mutacje)
+        timeout-minutes: 5
+        shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha repin-ui3-9b019a7d)"
+          pin_dir="$RUNNER_TEMP/pin-selftest-ui3d"
+          rm -rf "$pin_dir"
+          mkdir -p "$pin_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          npm run verify:repin-ui3d:self-test -- --web-dir "$pin_dir"
+
       # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
       # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
       - name: Harness i18n (PL <-> EN, jsdom)
@@ -195,6 +212,53 @@ jobs:
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
           npm run harness:newgame-rust-path -- --pin-dir "$pin_dir"
 
+      # K-series harnesses that pass at pin edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A): jsdom, no browser. The pin is pin-manifest,
+      # exported with git archive as in the step above. Red harnesses stay out of CI, with a reason and the error line in
+      # tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails; the step fails at the end.
+      - name: K-series harnesses (jsdom, pin-manifest)
+        timeout-minutes: 3
+        shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha pin-manifest)"
+          pin_dir="$RUNNER_TEMP/pin-k-series"
+          rm -rf "$pin_dir"
+          mkdir -p "$pin_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          k_rc=0
+          node tools/dom-harness/run-k03.mjs || { echo "::error::run-k03 exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k02-breakdown.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-breakdown exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k02-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-units exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k04-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k04-units-b2.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units-b2 exited with code $?"; k_rc=1; }
+          exit "$k_rc"
+
+      # K-series harnesses, batch B (R-CLAUDE-D5-HARNESS-K-CI-B): jsdom, no browser. Wiring harnesses take no pin; the two
+      # pin harnesses run at pin repin-ui3-9b019a7d (listed for this job in web-pins.tsv). Red harnesses stay out of CI, with a
+      # reason and the error line in tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails.
+      - name: K-series harnesses B (jsdom, pin repin-ui3-9b019a7d)
+        timeout-minutes: 3
+        shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha repin-ui3-9b019a7d)"
+          pin_dir="$RUNNER_TEMP/pin-k-series-b"
+          rm -rf "$pin_dir"
+          mkdir -p "$pin_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          k_rc=0
+          node tools/dom-harness/run-k08a-units.mjs || { echo "::error::run-k08a-units exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k08c-wiring.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-wiring exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k08c-podzial-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-podzial-pin exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k08d-wiring.mjs || { echo "::error::run-k08d-wiring exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k08e-wiring.mjs || { echo "::error::run-k08e-wiring exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k09a-deps.mjs || { echo "::error::run-k09a-deps exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k09a-wiring.mjs || { echo "::error::run-k09a-wiring exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k09b-wiring.mjs || { echo "::error::run-k09b-wiring exited with code $?"; k_rc=1; }
+          exit "$k_rc"
+
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}
         env:
@@ -213,6 +277,15 @@ jobs:
           sudo timeout --kill-after=10 120 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update || echo "::warning::apt-get update did not finish in 120 s, the package lists may be stale"
           bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$PWD/node_modules/playwright/cli.js"
           node "$PWD/node_modules/playwright/cli.js" install chromium
+
+      # Tile-yield DOM harness (R-CLAUDE-TILE-YIELD-B-20261222) in CI since R-CLAUDE-D5-HARNESS-K-CI-B: headless Chromium of the
+      # Playwright installed by the step above (PLAYWRIGHT_BROWSERS_PATH is the chromium it finds; no --chromium argument).
+      - name: Harness tile-yield (Chromium)
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
+        run: node tools/dom-harness/run-tile-yield.mjs
 
       # Test data generators that need three.js 0.169.0 and Chromium (testdata-gen.test.mjs, R-CLAUDE-D5-TESTDATA-GENERATORY-GPU3D).
       # The step above installed both outside the repository. The node step "Testy frontend-v2" runs the same file without
@@ -254,10 +327,67 @@ jobs:
       # (failure() = porazka kroku poprzedzajacego go; ostatni krok wezla node to harness nowej gry). Web/port/diff PNG + JSON; retencja 7 dni.
       - name: Dowod rozbieznosci zrzutu nowej gry (tylko przy porazce)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: newgame-pix-diag-${{ github.run_id }}-${{ github.run_attempt }}
           path: src-tauri/frontend-v2/newgame-diag/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # Repin harnesses (R-CLAUDE-D5-HARNESS-REPIN-CI-20261230): ui2c, ui3b, ui3c, ui3d (Chromium). Web = pin
+      # repin-ui3-9b019a7d8 (web-pins.tsv), exported with git archive. Exit 0 = no difference outside the baseline
+      # (ui3b: expected-repin-ui3b-diffs.json). DOM, VEC, ERR and COVER stay gated in all four harnesses.
+      # PNG (PIX) is report-only in all four, with one reason (pix_reason in the run block). Measured on run 52827421726
+      # (ui3b): the DOM/VEC part matched the baseline (26 of 26 matched); 10 PNG pairs differed on the runner
+      # (PIX_differing=10, unexpected=10). Locally the same harness gives 9 PNG differences, all in the baseline.
+      # The cause is NOT established. Hypothesis (narrowed in round 3): PNG bytes depend on the system fonts or the
+      # rendering stack of the runner. Refuted: the browser build alone. Local Chrome for Testing 153.0.8010.12 gives the
+      # same web PNG bytes as local HeadlessChrome 159.0.0.0 (settings scene @1280x720 web 06f13494, 808392 B;
+      # settings scene @360x640 web 33ea7818, 186471 B, identical in both), while the runner gave 09af7290 (609567 B)
+      # and bfe9c89e (143659 B) for the same scenes. The PNG pairs of all four harnesses are uploaded as artifact
+      # repin-pix-<run>, so the next CI run gives the evidence for the cause.
+      # Why report-only also for ui2c, ui3c and ui3d: same runner, same PNG pipeline. ui3c and ui3d have not run on CI
+      # yet; ui2c is red on its old pin 86d510c66 (557 differences, measured) and gives 0 differences on 9b019a7d8
+      # (measured, EXIT 0). Gating PNG again for any of them is an owner decision once the cause is established.
+      # All four harnesses run even when one of them fails (no fail-fast): the exit codes are collected and the step
+      # fails at the end, so the PNG evidence of every harness reaches the artifact.
+      # Timing: measured on the 4-core dev box, job with other topics running: ~5.2 min real, ~48 s CPU in all four.
+      # The 12-minute step timeout and the 25-minute job timeout are set from that measurement. They are NOT verified
+      # on the ubuntu-latest runner (2 vCPU): correct them from the wall time in the first CI run log.
+      - name: Harnesy repin (ui2c, ui3b, ui3c, ui3d; Chromium)
+        timeout-minutes: 12
+        shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
+        run: |
+          pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha repin-ui3-9b019a7d)"
+          pin_dir="$RUNNER_TEMP/pin-repin-ui3"
+          rm -rf "$pin_dir"
+          mkdir -p "$pin_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          pix_reason="hypothesis, not established: PNG bytes depend on the runner system fonts or rendering stack (browser build alone refuted: local Chrome for Testing 153 equals local HeadlessChrome 159); measured on run 52827421726 ui3b: 10 PNG pairs differed on the runner"
+          repin_rc=0
+          for h in run-repin-ui2c run-repin-ui3b run-repin-ui3c run-repin-ui3d; do
+            node "tools/dom-harness/$h.mjs" --web-dir "$pin_dir" --playwright "$PLAYWRIGHT_DIR" --png-dir "$RUNNER_TEMP/repin-pix/$h" --pix-report-only "$pix_reason" || {
+              echo "::error::$h exited with code $?"
+              repin_rc=1
+            }
+          done
+          exit "$repin_rc"
+
+      # PNG evidence of the repin step (R-CLAUDE-D5-CI-REPIN-PNG-ARTEFAKT-20261231): --png-dir writes a web/port pair only
+      # when the two PNG differ (tools/dom-harness/png-evidence.mjs), with a bound of 40 pairs and 16 MiB per harness. A run
+      # without differences leaves the directory absent, so the upload finds no files and creates no artifact. Uploaded on
+      # every run (pass or fail) so a difference on the runner can be read from the artifact. Retention 7 days.
+      # upload-artifact v6 runs on Node 24 (v4 and v5 run on Node 20).
+      - name: Upload the PNG evidence of the repin harnesses
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: repin-pix-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/repin-pix/
           retention-days: 7
           if-no-files-found: ignore
 

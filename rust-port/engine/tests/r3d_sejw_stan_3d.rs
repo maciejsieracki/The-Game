@@ -659,14 +659,18 @@ fn scena() -> Scena {
 
     // Mapa zmieniona w grze (wyciety las, wyrownane wzgorze, zlupiona wioska): zapis musi niesc mape,
     // a nie odtwarzac jej z ziarna.
-    for teren in [PlayableTerrain::Forest, PlayableTerrain::Hills] {
-        st.map
-            .tiles
-            .iter_mut()
-            .find(|t| t.terrain == teren)
-            .expect("teren do zmiany")
-            .terrain = PlayableTerrain::Plains;
-    }
+    st.map
+        .tiles
+        .iter_mut()
+        .find(|t| t.forest)
+        .expect("las do wyciecia")
+        .forest = false;
+    st.map
+        .tiles
+        .iter_mut()
+        .find(|t| t.terrain == PlayableTerrain::Hills)
+        .expect("wzgorze do wyrownania")
+        .terrain = PlayableTerrain::Plains;
     let wioska = st
         .map
         .features

@@ -200,8 +200,11 @@ fn check_map(case: &Value) {
         let key = format!("{},{}", tile.position.x(), tile.position.y());
         let hex = world.hexes.get(&key).expect("hex");
         assert_eq!(
-            tile.terrain,
-            playable_terrain_of(hex.terrain, hex.overlay == Nakladka::Las),
+            (tile.terrain, tile.forest),
+            (
+                playable_terrain_of(hex.terrain),
+                hex.overlay == Nakladka::Las
+            ),
             "{name}: session tile {key}"
         );
     }

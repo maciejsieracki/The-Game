@@ -15,6 +15,9 @@ use civ_engine::domain::war_turn_state::WarTurnState;
 use civ_engine::domain::{CityId, PlayableCity, PlayerId, PositionDto};
 
 /// Zapis sprzed WIRE-WAR-STORES: stan sesji bez pola `stores` (fixture z kodu bazy d11c995e6).
+#[path = "p6_d4_terrain8_vectors/old_forest.rs"]
+mod old_forest;
+
 const SAVE_PRE_STORES: &str = include_str!("p6_wire_war_stores_vectors/save_pre_stores.json");
 
 fn state_with_ai() -> PlayableState {
@@ -54,8 +57,7 @@ fn pre_stores_save_loads_with_default_stores() {
     // Pusty magazyn nie trafia do zapisu: format zapisu bez zmian dla starych stanow.
     let again = serde_json::to_value(&state).expect("serialize");
     assert!(again.get("stores").is_none());
-    let old: serde_json::Value = serde_json::from_str(SAVE_PRE_STORES).expect("json");
-    assert_eq!(again, old);
+    assert_eq!(again, old_forest::migrated(SAVE_PRE_STORES));
 }
 
 #[test]

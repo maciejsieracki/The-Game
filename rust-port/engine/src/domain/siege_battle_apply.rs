@@ -80,8 +80,9 @@ use crate::domain::city_view::ikona_id_to_bronze_civ;
 use crate::domain::civ_bonuses::civ_matrix_bonusy_for_civ_key;
 use crate::domain::diplomacy::RelationStatus;
 use crate::domain::playable::{
-    MovementPoints, PlayableReplaceUnit, PlayableSiegeMachineKind, PlayableState, PlayableTerrain,
+    MovementPoints, PlayableReplaceUnit, PlayableSiegeMachineKind, PlayableState,
 };
+use crate::domain::playable_movement::teren_of;
 use crate::domain::siege_battle_adapter::{
     collect_atk_roster_near_city, collect_siege_rosters, is_civilian_unit, unit_def_index,
     AdapterError, RosterUnit, SiegeRosterInput, BATTLE_MAX_PER_SIDE,
@@ -821,20 +822,12 @@ pub fn siege_inputs_with_deals(
     Ok(inp)
 }
 
-/// Teren heksa jako `terenBazowy` + `worldTerrainFromHex` (`main.ts:1934-1943`); mapowanie terenu stanu jak
-/// `render_frame::terrain_labels` (las = nakładka na równinie, brak rzek w stanie).
-fn hex_terrain(t: PlayableTerrain) -> (&'static str, bool) {
-    match t {
-        PlayableTerrain::Plains => ("rownina", false),
-        PlayableTerrain::Hills => ("wzgorza", false),
-        PlayableTerrain::Forest => ("rownina", true),
-        PlayableTerrain::Water => ("morze", false),
-    }
-}
-
 /// Web `difficultyCombatMultForOwner(ownerId)` (`main.ts:9523-9527`) w modelu stanu jak `render_frame`
 /// (`render_frame.rs:644-663`): fotel główny = 1, AI = `1 + bonusWalka` poziomu trudności gry.
-fn difficulty_combat_mult(state: &PlayableState, owner: i64) -> Result<f64, SiegeBattleError> {
+pub(crate) fn difficulty_combat_mult(
+    state: &PlayableState,
+    owner: i64,
+) -> Result<f64, SiegeBattleError> {
     if owner == HUMAN_OWNER_ID {
         return Ok(1.0);
     }
@@ -1002,7 +995,8 @@ pub fn prepare_storm_with_eras(
         .map
         .tile(city.position)
         .ok_or(SiegeBattleError::CityTileMissing(city_id))?;
-    let (teren, las) = hex_terrain(tile.terrain);
+    // `terenBazowy` + `worldTerrainFromHex` (`main.ts:1934-1943`).
+    let (teren, las) = (teren_of(tile.terrain).web_value(), tile.forest);
     let era = |owner: i64| {
         empire_epoch_for_owner(owner, facts, start_era)
             .map(|(e, _)| e)
@@ -1582,7 +1576,7 @@ fn pos_of(u: &RosterUnit) -> (i32, i32) {
 }
 
 /// `mapHexPassableForUnit && !besiegedCityAtHex` (`retreatHexPassable`, `main.ts:33765-33775`).
-fn retreat_hex_passable(state: &PlayableState, q: i32, r: i32) -> bool {
+pub(crate) fn retreat_hex_passable(state: &PlayableState, q: i32, r: i32) -> bool {
     let (Ok(x), Ok(y)) = (u16::try_from(q), u16::try_from(r)) else {
         return false;
     };
@@ -1590,8 +1584,7 @@ fn retreat_hex_passable(state: &PlayableState, q: i32, r: i32) -> bool {
     let Some(tile) = state.map.tile(p) else {
         return false;
     };
-    // Teren stanu nie ma gór; woda = `isWaterTerrain`.
-    if matches!(tile.terrain, PlayableTerrain::Water) {
+    if !tile.terrain.is_open_land() {
         return false;
     }
     !state
@@ -1610,11 +1603,53 @@ fn is_unit_at(state: &PlayableState, q: i32, r: i32, except: Option<u64>) -> boo
 }
 
 /// Pozycje rosteru (obiekty `RuntimeUnit` pinu: zachowują ostatnią pozycję także po usunięciu z `units`).
-struct RosterPos {
+pub(crate) struct RosterPos {
     pos: BTreeMap<String, (i32, i32)>,
 }
 
 impl RosterPos {
+    /// Positions of both rosters at the moment of resolution (unit ids of the state, `u64`); used by the field battle
+    /// (`field_battle`), the same structure as the siege battle.
+    pub(crate) fn from_positions(state: &PlayableState, atk_ids: &[u64], def_ids: &[u64]) -> Self {
+        let pos = atk_ids
+            .iter()
+            .chain(def_ids.iter())
+            .filter_map(|id| {
+                state.units.iter().find(|u| u.id.get() == *id).map(|u| {
+                    (
+                        id.to_string(),
+                        (i32::from(u.position.x()), i32::from(u.position.y())),
+                    )
+                })
+            })
+            .collect();
+        Self { pos }
+    }
+
+    /// Centroid by identifiers (dead units keep their positions, as `RuntimeUnit` in the pin).
+    pub(crate) fn centroid_ids(&self, ids: &[String]) -> (f64, f64) {
+        let known: Vec<(i32, i32)> = ids
+            .iter()
+            .filter_map(|id| self.pos.get(id).copied())
+            .collect();
+        if known.is_empty() {
+            return (0.0, 0.0);
+        }
+        let (mut sq, mut sr) = (0.0, 0.0);
+        for (q, r) in &known {
+            sq += f64::from(*q);
+            sr += f64::from(*r);
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let n = known.len() as f64;
+        (sq / n, sr / n)
+    }
+
+    /// Sets the unit position after a move (`post-battle-map.ts` changes `u.q`, `u.r`).
+    pub(crate) fn set(&mut self, id: &str, pos: (i32, i32)) {
+        self.pos.insert(id.to_owned(), pos);
+    }
+
     fn centroid(&self, roster: &[RosterUnit]) -> (f64, f64) {
         if roster.is_empty() {
             return (0.0, 0.0);
@@ -1632,7 +1667,7 @@ impl RosterPos {
 }
 
 /// `pickRetreatTargetAwayFromAttacker` / `pickRetreatTargetTowardAttackerSide` (`post-battle-map.ts:213-240`).
-fn pick_retreat_target(
+pub(crate) fn pick_retreat_target(
     state: &PlayableState,
     battle: (i32, i32),
     atk_centroid: (f64, f64),
@@ -1665,10 +1700,10 @@ fn pick_retreat_target(
 /// `placeFanOutGroup` (`post-battle-map.ts:281-319`). `defLossesThisTurn` przy braku miejsca: pola brak w stanie
 /// (poza zakresem, raport).
 #[allow(clippy::too_many_arguments)]
-fn place_fan_out_group(
+pub(crate) fn place_fan_out_group(
     state: &mut PlayableState,
     rp: &mut RosterPos,
-    alive: &[RosterUnit],
+    alive_ids: &[String],
     lead_id: &str,
     battle: (i32, i32),
     direction: (i32, i32),
@@ -1677,9 +1712,9 @@ fn place_fan_out_group(
     let (dq, dr) = (direction.0 - battle.0, direction.1 - battle.1);
     let mut order: Vec<&str> = vec![lead_id];
     order.extend(
-        alive
+        alive_ids
             .iter()
-            .map(|u| u.id.as_str())
+            .map(String::as_str)
             .filter(|id| *id != lead_id),
     );
     for id in order {
@@ -1883,10 +1918,11 @@ pub fn apply_outcome(
                 .cloned()
                 .collect();
             if !atk_alive.is_empty() {
+                let atk_alive_ids: Vec<String> = atk_alive.iter().map(|u| u.id.clone()).collect();
                 place_fan_out_group(
                     state,
                     &mut rp,
-                    &atk_alive,
+                    &atk_alive_ids,
                     &anchor_id,
                     battle_hex,
                     atk_dir,
@@ -1913,10 +1949,11 @@ pub fn apply_outcome(
             if let Some(lead) = lead {
                 let dir =
                     pick_retreat_target(state, battle_hex, rp.centroid(battle.atk_roster), true);
+                let def_alive_ids: Vec<String> = def_alive.iter().map(|u| u.id.clone()).collect();
                 place_fan_out_group(
                     state,
                     &mut rp,
-                    &def_alive,
+                    &def_alive_ids,
                     &lead,
                     battle_hex,
                     dir,
@@ -2076,7 +2113,8 @@ pub(crate) fn enter_city_hex_after_atk_win(
         .map(|u| u.id.clone());
     if let Some(lead) = lead {
         let dir = pick_retreat_target(state, hex, rp.centroid(battle.atk_roster), true);
-        place_fan_out_group(state, &mut rp, &def_alive, &lead, hex, dir, Some(hex));
+        let def_alive_ids: Vec<String> = def_alive.iter().map(|u| u.id.clone()).collect();
+        place_fan_out_group(state, &mut rp, &def_alive_ids, &lead, hex, dir, Some(hex));
     }
     // `moveAtkRosterOntoBattleHex`: kotwica i jednostki ze startowego heksu kotwicy (bez cywilów poza kotwicą).
     let anchor_id = battle.anchor_unit_id.to_string();

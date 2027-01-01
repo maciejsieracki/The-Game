@@ -55,8 +55,11 @@ writeFileSync(bundleFile, built.outputFiles[0].text);
 const web = await import(pathToFileURL(bundleFile).href);
 const data = web.loadGameData();
 
-// Terrain of the port's four playable tiles, as `render_frame::build_terrain` maps them.
-const TERRAIN = { Plains: ['rownina', 'brak'], Hills: ['wzgorza', 'brak'], Forest: ['rownina', 'las'], Water: ['morze', 'brak'] };
+// Web terrain of the port's playable tiles, as `render_frame::terrain_labels` maps them.
+const TERRAIN = {
+  Grassland: 'laka', Plains: 'rownina', Hills: 'wzgorza', Mountains: 'gory', // i18n-allow: web terrain keys
+  Desert: 'pustynia', Polar: 'polarny', ShallowWater: 'plytkie_morze', Water: 'morze', // i18n-allow: web terrain keys
+};
 const DIFFICULTY = { 'Łatwy': 'easy', Normalny: 'normal', Trudny: 'hard' };
 // The port's start unit kind is the web unit "Wojownik".
 const UNIT_TYPE = { Warrior: 'Wojownik' };
@@ -64,8 +67,9 @@ const OWNER = 0; // the web human seat
 
 function webMap(s) {
   const hexes = {};
-  for (const [q, r, terrain] of s.tiles) {
-    const [terenBazowy, nakladka] = TERRAIN[terrain];
+  for (const [q, r, terrain, forest] of s.tiles) {
+    const terenBazowy = TERRAIN[terrain];
+    const nakladka = forest ? 'las' : 'brak';
     hexes[`${q},${r}`] = { coords: { q, r }, terenBazowy, nakladka, rzeka: { obecna: false } };
   }
   for (const [q, r, river, deposit] of s.features) {
@@ -96,6 +100,12 @@ function runScenario(name, s) {
   city.population = s.city.population;
   if (Object.keys(s.stock).length) city.surowce = { ...s.stock };
   const cities = [city];
+  // Other cities only claim their centres and territory; all assertions read the human seat.
+  const others = (s.neighbours ?? []).map((n, i) => {
+    const other = web.foundCityAt(n.q, n.r, 100 + i, [], map, `other-${i}`);
+    if (!other) throw new Error(`${name}: the web refuses a neighbour at ${n.q},${n.r}`);
+    return other;
+  });
   const cityBuilt = new Map([['1', []]]);
   let prod = {
     kolejka: s.queue.map((item) => ({ kind: item.kind, id: item.id, koszt: item.cost, nazwa: item.id })),
@@ -120,7 +130,7 @@ function runScenario(name, s) {
     }));
     // main.ts:38356-38394
     const econ = web.advanceCityEconomy(
-      cities, map, data, difficulty, econUnits, new Map(), cityBuilt, 1, techs, civs, new Map(),
+      [...cities, ...others], map, data, difficulty, econUnits, new Map(), cityBuilt, 1, techs, civs, new Map(),
       () => 1, () => techs, 'wysoki', new Map(), new Map(), new Map(), new Map(),
       () => false, () => [], () => ({}), handel, undefined, pracy, new Map(), new Map(), () => difficulty,
     );
@@ -200,7 +210,7 @@ function runScenario(name, s) {
       if (!c || c.ownerId !== OWNER || !web.isCityAutoWyzywienieEnabled(c)) continue;
       web.ensureCityRationDefaults(c);
       const playerCities = cities.filter((x) => x.ownerId === OWNER && !x.oblegane);
-      const nodesNow = cities.map((x) => ({ q: x.q, r: x.r, pop: x.population, level: 1, ownerId: x.ownerId }));
+      const nodesNow = [...cities, ...others].map((x) => ({ q: x.q, r: x.r, pop: x.population, level: 1, ownerId: x.ownerId }));
       const preview = web.previewCityEconomy(
         playerCities, map, data, difficulty, cityBuilt, 1, techs, civs, new Map(), () => 1, () => techs,
         new Map(), new Map(), nodesNow, new Map(), new Map(), () => false, () => [], () => ({}), handel, pracy,

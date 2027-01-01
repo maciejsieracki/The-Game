@@ -509,7 +509,13 @@ mod tests {
 
     fn assert_a_picture(image: &RgbaImage) {
         let first = &image.data[..4];
-        let other = image.data.chunks_exact(4).filter(|p| *p != first).count();
+        let other = image
+            .data
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .filter(|p| *p != first)
+            .count();
         assert!(other > 1000, "an empty picture proves nothing");
     }
 

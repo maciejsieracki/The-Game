@@ -118,18 +118,37 @@ test('the page tells where the panels are and that the mouse goes through them',
   assert.deepEqual([...new Set(rust.calls.map(([command]) => command))], ['battle_panels']);
 });
 
+test('a button inside a panel that does not take the mouse takes it, and the other parts do not', () => {
+  send(state);
+  const panel = port().querySelector('[data-siege-panel="right"]');
+  const button = W.document.createElement('button');
+  Object.assign(button.style, { position: 'absolute', left: '20px', top: '30px', width: '40px', pointerEvents: 'auto' });
+  panel.appendChild(button);
+  const plain = W.document.createElement('span');
+  Object.assign(plain.style, { position: 'absolute', left: '70px', top: '30px', width: '40px' });
+  panel.appendChild(plain);
+  W.dispatchEvent(new W.Event('resize'));
+  const rects = rust.calls.at(-1)[1].input.rects;
+  assert.deepEqual(rects.map((r) => [r.x, r.input]), [[16, false], [W.innerWidth - 88 - 236, false], [20, true]]);
+  assert.deepEqual(rects[2], { x: 20, y: 30, width: 40, height: 170.5, input: true });
+});
+
 test('the language of the player, at once', () => {
   const left = () => port().querySelector('[data-siege-panel="left"]').textContent;
   send({ ...state, catapults: 0 }, 'en');
+  assert.equal(W.document.documentElement.lang, 'en', 'page language follows the choice');
   assert.match(left(), /Wall integrity.*Wall segment damaged.*catapults are needed/s);
   assert.doesNotMatch(port().textContent, /[ąćęłńóśźż]|\[bpan/i);
   send({ ...state, gateOpen: true }, 'en');
   assert.match(port().textContent, /Storm points.*Gate breach open.*Defenders on the walls2 units/s);
   assert.doesNotMatch(port().textContent, /[ąćęłńóśźż]|\[bpan/i);
   send({ ...state, catapults: 0 }, 'pl');
+  assert.equal(W.document.documentElement.lang, 'pl', 'page language follows the choice');
   assert.match(left(), /Integralność murów.*potrzebne katapulty/s);
   send(state, 'en');
+  assert.equal(W.document.documentElement.lang, 'en');
   send(state, null);
+  assert.equal(W.document.documentElement.lang, 'pl', 'no choice: language of the system');
   assert.match(left(), /Integralność murów/, 'no choice: language of the system');
 });
 

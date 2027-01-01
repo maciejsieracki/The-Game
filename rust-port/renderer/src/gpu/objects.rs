@@ -120,7 +120,11 @@ fn vertex_colors(mesh: &GpuMesh, material: &Material) -> Vec<f32> {
     if c.len() == n * 3 {
         c.clone()
     } else if c.len() == n * 4 {
-        c.chunks_exact(4).flat_map(|p| [p[0], p[1], p[2]]).collect()
+        c.as_chunks::<4>()
+            .0
+            .iter()
+            .flat_map(|p| [p[0], p[1], p[2]])
+            .collect()
     } else {
         white()
     }

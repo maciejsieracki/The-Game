@@ -533,7 +533,7 @@ fn cow_and_pig(herd: &[MeshBatch]) -> [MeshBatch; 2] {
     };
     let pig = part(&herd.indices[cut..]);
     // Pink (`0xf2a7b3`, `0xd9808f`, `0xb3596b`): blue over green, but the eyes.
-    let pink = (pig.vertex_colors.chunks_exact(3))
+    let pink = (pig.vertex_colors.as_chunks::<3>().0.iter())
         .filter(|c| c[0] > c[2] && c[2] > c[1])
         .count();
     assert!(pink * 100 > pig.indices.len() * 80, "the pig comes last");

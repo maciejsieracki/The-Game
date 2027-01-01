@@ -460,6 +460,7 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             render_session,
             settings::get_language_setting,
             settings::set_language_setting,
+            settings::set_system_language,
             get_map_view,
             set_map_view,
             focus_map3d,
@@ -694,8 +695,15 @@ mod tests {
             .filter(|hex| **hex != render_payload::default_hex())
             .count();
         assert!(non_default >= 4, "the test hexes above are non-default");
+        let overlay_only: usize = packed
+            .frame
+            .hex_overlays
+            .iter()
+            .map(|(_, indices)| indices.len())
+            .sum();
+        assert!(overlay_only > 0, "the session has overlay deposits");
         assert_eq!(
-            packed.frame.hex_state.len(),
+            packed.frame.hex_state.len() + overlay_only,
             non_default,
             "exactly the non-default hexes are sent"
         );
@@ -737,6 +745,14 @@ mod tests {
             rejected.is_err(),
             "unknown format is refused before any work"
         );
+    }
+
+    /// Owner decision 2026-12-31: a plain build and the Windows installers of CI
+    /// (no feature flags) contain the 3D window.
+    #[test]
+    fn the_3d_window_is_a_default_feature() {
+        let manifest = include_str!("../Cargo.toml").replace("\r\n", "\n");
+        assert!(manifest.contains("\ndefault = [\"gpu3d\"]\n"));
     }
 
     #[test]

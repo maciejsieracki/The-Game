@@ -53,14 +53,18 @@ writeFileSync(bundleFile, built.outputFiles[0].text);
 const web = await import(pathToFileURL(bundleFile).href);
 const data = web.loadGameData();
 
-const TERRAIN = { Plains: ['rownina', 'brak'], Hills: ['wzgorza', 'brak'], Forest: ['rownina', 'las'], Water: ['morze', 'brak'] };
+const TERRAIN = {
+  Grassland: 'laka', Plains: 'rownina', Hills: 'wzgorza', Mountains: 'gory', // i18n-allow: web terrain keys
+  Desert: 'pustynia', Polar: 'polarny', ShallowWater: 'plytkie_morze', Water: 'morze', // i18n-allow: web terrain keys
+};
 const inputs = JSON.parse(readFileSync(join(here, 'kapitulacja-inputs.json'), 'utf8'));
 const vectors = JSON.parse(readFileSync(join(here, '../p6_kapitulacja_vectors/vectors.json'), 'utf8'));
 const scenario = vectors.tickCases.find((c) => c.name === 'legacy_gracz');
 
 const hexes = {};
-for (const [q, r, terrain] of inputs.tiles) {
-  const [terenBazowy, nakladka] = TERRAIN[terrain];
+for (const [q, r, terrain, forest] of inputs.tiles) {
+  const terenBazowy = TERRAIN[terrain];
+  const nakladka = forest ? 'las' : 'brak';
   hexes[`${q},${r}`] = { coords: { q, r }, terenBazowy, nakladka, rzeka: { obecna: false } };
 }
 for (const [q, r, river, deposit] of inputs.features) {

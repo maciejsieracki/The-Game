@@ -73,6 +73,17 @@ export type EngineCommand =
   | { kind: 'move_unit'; unit_id: number; destination: PositionDto; attack_unit_id?: number }
   /** `CancelPlannedMarch { unit_id: u64, force: bool }` (oba wymagane). */
   | { kind: 'cancel_planned_march'; unit_id: number; force: boolean }
+  /** `DisbandUnit { unit_id: u64 }` (R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231): disband one human unit. */
+  | { kind: 'disband_unit'; unit_id: number }
+  /**
+      * `ResolveFieldBattle` (R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224; web `onAuto` -> `doMapAutoResolve`): resolves the
+      * field battle waiting after a march attack. Answer: `State` + `fieldBattle`. Without an open window: `engine_rejected`.
+   */
+  | { kind: 'resolve_field_battle' }
+  /**
+   * `CancelFieldBattle` (web `onCancel` -> `hidePreBattle()`): closes the pre-battle window without resolving it.
+   */
+  | { kind: 'cancel_field_battle' }
   /**
    * `FoundFirstCity { #[serde(default, skip_serializing_if)] position }` (R-CLAUDE-SESJA-AI-B-20261220): pierwsze miasto
    * człowieka (web `tryFoundPlayerCityAt`). Brak `position` = `start_plan.playerStartHex`; klucz pomijany, gdy brak.
@@ -419,6 +430,60 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_diplo_list`.
    */
   diploList?: DiploListBridgeDto;
+  /**
+      * R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: Rust `BridgeResponse.field_battle: Option<FieldBattleOutcome>`
+      * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Only the `resolve_field_battle` answer.
+   */
+  fieldBattle?: FieldBattleOutcomeDto;
+}
+
+/** Rust `FieldBattleWinner` (`snake_case`): result of the automatic field battle resolution. */
+export type FieldBattleWinnerDto = 'none' | 'tie' | 'attacker' | 'defender';
+
+/**
+ * Rust `FieldBattleOutcome` (`field_battle.rs`, camelCase): result of `resolve_field_battle`. `mAtk` / `mDef` = combat
+ * strength of the sides (`rosterFieldPowerM` / `effectiveDefenderM`), straty w procentach (`resolveAutoBattleByPower`),
+    * deaths by unit id.
+ */
+export interface FieldBattleOutcomeDto {
+  winner: FieldBattleWinnerDto;
+  mAtk: number;
+  mDef: number;
+  lossAtkPct: number;
+  lossDefPct: number;
+  deadAttackerIds: number[];
+  deadDefenderIds: number[];
+}
+
+/**
+    * Rust `PlayableFieldBattle` (`field_battle.rs`, camelCase): the `fieldBattle` field of the game STATE (field battle pre-battle
+    * window waiting after a march with attack). Present only while the window is open (`skip_serializing_if`). `atkStart` = positions of
+    * the attackers at the moment of opening, `[id, q, r]`. `structBonusPct` = fort 100 / outpost 50 / 0 (web `dStructBonus4`);
+    * `preBattleSzanseAtkPct` = the attacker's odds in percent (web `szanse4`).
+ */
+export interface FieldBattleWindowDto {
+  attackerUnitId: number;
+  defenderUnitId: number;
+  battleQ: number;
+  battleR: number;
+  atkRosterIds: number[];
+  defRosterIds: number[];
+  atkStart: [number, number, number][];
+  terrain: string;
+  canRetreat: boolean;
+  structBonusPct: number;
+  preBattleSzanseAtkPct: number;
+}
+
+/**
+ * Game state fields for the field battle (additive): `fieldBattle` only while the window is open, the counter whenever > 0.
+ * Not intersected into a `PlayableState` type: the state shape is outside #411 and this repo has no such TS type
+ * (`EngineBridgeResult<S = unknown>` above, `S` = `PlayableState`). The shape is pinned by
+ * `FIELD_BATTLE_STATE_FIELDS` in `bridgeTypes.typetest.ts`; attach it where the state type is declared.
+ */
+export interface FieldBattleStateFieldsDto {
+  fieldBattle?: FieldBattleWindowDto;
+  fieldBattlesResolved?: number;
 }
 
 // ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────

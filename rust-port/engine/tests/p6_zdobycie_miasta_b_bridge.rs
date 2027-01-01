@@ -59,6 +59,7 @@ fn state(seed: u32, enemy_extra_city: bool) -> PlayableState {
     .clone();
     for t in &mut st.map.tiles {
         t.terrain = PlayableTerrain::Plains;
+        t.forest = false;
         t.passable = true;
     }
     st.units.clear();

@@ -85,9 +85,11 @@ path = "tests/p6_d4_biome_stats.rs"
 name = "p6_d4_deposit_stats"
 path = "tests/p6_d4_deposit_stats.rs"
 
+# slow target: test = false, so `cargo test --all-targets` skips it; own CI step
 [[test]]
 name = "p6_d4_relief_seeds"
 path = "tests/p6_d4_relief_seeds.rs"
+test = false
 
 [[test]]
 name = "p6_m07a_grow"
@@ -232,5 +234,11 @@ path = "tests/suites/g11.rs"
 [[test]]
 name = "suite_g12"
 path = "tests/suites/g12.rs"
+
+# slow group: test = false, so `cargo test --all-targets` skips it; own CI step (suite_slow)
+[[test]]
+name = "suite_slow"
+path = "tests/suites/slow.rs"
+test = false
 
 # END GENERATED TEST TARGETS

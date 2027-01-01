@@ -7,6 +7,7 @@
  * The event says only which session has changed; the values are read from the engine. Orders of this window give no
  * such event, their callers refresh the view themselves.
  */
+import type { MinimapData } from '../ui/minimapHud';
 import type { FinishedMarch } from './cameraFocus.ts';
 import type { Transport } from './transport.ts';
 
@@ -15,6 +16,15 @@ export const EVENT_MAP_STATE = 'map3d://state-changed';
 
 /** `ARRIVED_EVENT` in `state_event.rs`. */
 export const EVENT_UNIT_ARRIVED = 'map3d://unit-arrived';
+
+/** `VIEWPORT_EVENT` in `minimap_view.rs`. */
+export const EVENT_MINIMAP_VIEW = 'map3d://minimap-view';
+
+/** `MinimapView` in `minimap_view.rs`: the hexes the 3D camera sees, `null` = none (web `computeViewport`). */
+export interface MinimapView {
+  sessionGeneration: number;
+  viewport: NonNullable<MinimapData['viewport']> | null;
+}
 
 /** `UnitArrived` in `state_event.rs`. */
 interface UnitArrived extends FinishedMarch {
@@ -92,4 +102,14 @@ export function listenUnitArrived(deps: UnitArrivedDeps): void {
   deps.transport.listen<UnitArrived>(EVENT_UNIT_ARRIVED, ({ sessionGeneration, unitId, turn }) => {
     if (sessionGeneration === deps.sessionGeneration() && !deps.isBusy()) deps.arrived({ unitId, turn });
   }).catch(() => {});
+}
+
+/**
+ * Call once per window, before any game: the map window sends the view only when it changes. The web computes it in
+ * `renderLoop` (`gra/src/main.ts:44321-44324` @07d2fbd72), here the camera is in the 3D window.
+ */
+export function listenMinimapView(
+  transport: Pick<Transport, 'listen'>, show: (view: MinimapView) => void,
+): void {
+  transport.listen<MinimapView>(EVENT_MINIMAP_VIEW, show).catch(() => {});
 }

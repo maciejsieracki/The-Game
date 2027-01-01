@@ -147,12 +147,7 @@ fn snapshot(game: &PlayableGame) -> Snap {
             .get(&HUMAN_OWNER)
             .copied()
             .unwrap_or(0.0),
-        forest: state
-            .map
-            .tiles
-            .iter()
-            .filter(|t| t.terrain == PlayableTerrain::Forest)
-            .count(),
+        forest: state.map.tiles.iter().filter(|t| t.forest).count(),
         wood,
     }
 }
@@ -178,13 +173,14 @@ fn candidates_near_capital(game: &PlayableGame) -> Vec<(i32, i32)> {
         .collect()
 }
 
-fn tile_terrain(game: &PlayableGame, q: i32, r: i32) -> PlayableTerrain {
+/// Base terrain and forest overlay of a hex.
+fn tile_terrain(game: &PlayableGame, q: i32, r: i32) -> (PlayableTerrain, bool) {
     game.state()
         .map
         .tiles
         .iter()
         .find(|t| i32::from(t.position.x()) == q && i32::from(t.position.y()) == r)
-        .map(|t| t.terrain)
+        .map(|t| (t.terrain, t.forest))
         .expect("heks na mapie")
 }
 
@@ -197,7 +193,8 @@ fn game_with_forest_at(game: &PlayableGame, q: i32, r: i32) -> PlayableGame {
         .iter_mut()
         .find(|t| i32::from(t.position.x()) == q && i32::from(t.position.y()) == r)
         .expect("heks na mapie");
-    tile.terrain = PlayableTerrain::Forest;
+    tile.terrain = PlayableTerrain::Grassland;
+    tile.forest = true;
     let mut forest_game = PlayableGame::from_state(state);
     forest_game
         .set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
@@ -264,9 +261,7 @@ fn k1_wycinka_odrzucona_poza_lasem() {
         .expect("pula");
     let (q, r) = candidates_near_capital(&game)
         .into_iter()
-        .find(|&(q, r)| {
-            tile_terrain(&game, q, r) != PlayableTerrain::Forest && (q, r) != capital(&game)
-        })
+        .find(|&(q, r)| !tile_terrain(&game, q, r).1 && (q, r) != capital(&game))
         .expect("heks bez lasu w poblizu stolicy");
     assert_rejected_unchanged(
         &mut game,
@@ -313,9 +308,7 @@ fn k1_ulepszenie_niedostepne_dla_cywilizacji() {
         .expect("pula");
     let (q, r) = candidates_near_capital(&game)
         .into_iter()
-        .find(|&(q, r)| {
-            tile_terrain(&game, q, r) != PlayableTerrain::Forest && (q, r) != capital(&game)
-        })
+        .find(|&(q, r)| !tile_terrain(&game, q, r).1 && (q, r) != capital(&game))
         .expect("heks w poblizu stolicy");
     // Lama wymaga cywilizacji inkaskiej; domyslna cywilizacja sesji tego nie spelnia.
     assert_rejected_unchanged(
@@ -505,7 +498,10 @@ fn k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu() {
         before.forest - 1,
         "las nie zniknal po wycince"
     );
-    assert_eq!(tile_terrain(&game, q, r), PlayableTerrain::Plains);
+    assert_eq!(
+        tile_terrain(&game, q, r),
+        (PlayableTerrain::Grassland, false)
+    );
 
     // Po koncu tury cofniecie wycinki jest odrzucane i nie zmienia stanu.
     assert!(game.undo_improvement("wyrab", q, r).is_err());
@@ -815,10 +811,8 @@ fn k1_bydlo_na_lesie_odrzucone_przez_kwalifikacje() {
         .find(|&p| p != capital(&base))
         .expect("heks w poblizu stolicy");
     // Kontrola: ten sam heks bez lasu przyjmuje bydlo, wiec odmowa wynika z lasu.
-    let mut plain = new_game();
-    plain
-        .set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
-        .expect("pula");
+    // Same terrain as in `game_with_forest_at`: cattle need grassland or plains (`FLAT_FARM`).
+    let mut plain = game_with_terrain(&base, q, r, PlayableTerrain::Grassland);
     plain
         .build_improvement("bydlo", q, r)
         .expect("bydlo na heksie bez lasu");
@@ -1208,6 +1202,7 @@ fn game_with_terrain(
         .find(|t| i32::from(t.position.x()) == q && i32::from(t.position.y()) == r)
         .expect("heks na mapie");
     tile.terrain = terrain;
+    tile.forest = false;
     let mut game = PlayableGame::from_state(state);
     game.set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
         .expect("pula");

@@ -1,0 +1,13 @@
+@mdn/browser-compat-data 6.1.0; cechy: 6
+
+cecha | chrome | edge | firefox | safari | safari_ios
+nullish coalescing (??) | 80 | 80 | 72 | 13.1 | 13.4
+optional chaining (?.) | 80 | 80 | 74 | 13.1 | 13.4
+dynamic import()  | 63 | 79 | 67 | 11.1 | 11.3
+import.meta | 64 | 79 | 62 | 11.1 | 12
+export * as ns | 72 | 79 | 80 | 14.1 | 14.5
+BigInt (literały i builtin) | 67 | 79 | 68 | 14 | 14
+
+Minimum dla ES2020 (maksimum po cechach): chrome 80, edge 80, firefox 80, safari 14.1, safari_ios 14.5
+Braki (brak wpisu lub brak wsparcia w danych): brak
+Uwaga: MDN nie opisuje wersji WebKitGTK ani WebView2 osobno; WebView2 = Chromium (kolumna chrome/edge), WKWebView i WebKitGTK = kolumna safari (przybliżenie).

@@ -82,6 +82,7 @@ fn state_for(s: &Scn) -> PlayableState {
     .clone();
     for t in &mut st.map.tiles {
         t.terrain = PlayableTerrain::Plains;
+        t.forest = false;
         t.passable = true;
     }
     st.units.clear();
@@ -1021,7 +1022,7 @@ fn producent_wejscia_sesji_wg_pinu() {
         .iter_mut()
         .find(|t| t.position == pos)
         .expect("heks miasta")
-        .terrain = PlayableTerrain::Forest;
+        .forest = true;
     let w = input(&forest).world_terrain.expect("teren");
     assert_eq!((w.baza.as_str(), w.las, w.rzeka), ("rownina", true, false));
     let w = input(&st).world_terrain.expect("teren");

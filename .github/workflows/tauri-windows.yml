@@ -12,26 +12,33 @@ on:
 permissions:
   contents: read
 
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: tauri-windows-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:
   bundle:
     name: Unsigned MSI and NSIS installers
     runs-on: windows-2022
-    timeout-minutes: 30
+    # 45, not 30: since 2026-12-31 the default features include `gpu3d` (wgpu and
+    # the renderer are part of the installer build). Runs without it took 23-24
+    # minutes (tauri-cli install ~11, installer build ~11).
+    timeout-minutes: 45
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
       CARGO_BUILD_JOBS: 2
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
       - name: Install Rust 1.100.1
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
         with:
+          toolchain: 1.100.1
           target: x86_64-pc-windows-msvc
 
       - name: Read back native toolchain
@@ -44,7 +51,7 @@ jobs:
           rustup show active-toolchain
 
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
           cache: npm
@@ -62,7 +69,7 @@ jobs:
         run: cargo tauri build --bundles msi,nsis --ci -- --locked
 
       - name: Upload unsigned MSI and NSIS artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: civ-the-game-windows-x64-installers
           path: |
