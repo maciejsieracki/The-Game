@@ -176,6 +176,45 @@ fn mesh_batch(
     })
 }
 
+/// One batch of line segments (`positions` in the local space of `node`,
+/// `indices` as pairs) for a `THREE.Line` that the scene tree only carries as
+/// a placeholder node (the deploy-cell outlines). `sort_center` is the
+/// bounding-box centre of the source geometry, as three sorts a line.
+pub(super) fn segment_batch(
+    label: String,
+    scene: &Scene,
+    node: NodeId,
+    material: &Material,
+    positions: Vec<f32>,
+    indices: Vec<u32>,
+    sort_center: Option<[f64; 3]>,
+) -> Option<MeshBatch> {
+    let bm = batch_material(material)?;
+    if indices.is_empty() {
+        return None;
+    }
+    let world = scene.world_matrices(None)[node].e;
+    #[allow(clippy::cast_possible_truncation)]
+    let matrix = world.map(|v| v as f32);
+    Some(MeshBatch {
+        label,
+        vertex_colors: vec![1.0; positions.len()],
+        positions,
+        normals: Vec::new(),
+        uvs: Vec::new(),
+        indices,
+        topology: BatchTopology::Lines,
+        texture: None,
+        matrices: vec![matrix],
+        colors: vec![material.linear_color().to_f32()],
+        material: bm,
+        render_order: scene.nodes[node].render_order,
+        group_order: group_order(scene, node),
+        sort_center,
+        sort_point: Some(world_sort_point(&world, sort_center)),
+    })
+}
+
 /// `groupOrder` of `node` in three r169 `projectObject`: the `renderOrder` of the
 /// nearest group over it (`if (object.isGroup) groupOrder = object.renderOrder`).
 pub(super) fn group_order(scene: &Scene, node: NodeId) -> i32 {

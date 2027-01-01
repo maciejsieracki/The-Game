@@ -88,8 +88,8 @@ pub mod map_overlays;
 
 pub use battle::{
     battle_batches, battle_clear_color, battle_effects, battle_instanced_batches, battle_lights,
-    battle_overview_camera, battle_shadow, render_battle_field, render_battle_field_texture,
-    ACES_FILMIC_TONE_MAPPING,
+    battle_line_batches, battle_overview_camera, battle_shadow, render_battle_field,
+    render_battle_field_texture, ACES_FILMIC_TONE_MAPPING,
 };
 pub use context::{msaa_support, GpuContext, MSAA_SAMPLES};
 pub use decor::{
