@@ -12,7 +12,7 @@ ZMIANY/COMMIT:
 - Zakres scalenia 26bce9357b..baeda8e296 (poza samym wnoszeniem wip): zmiany w `.github/`, `tools/`, `locales/`, `gra/`-zależnych katalogach wip oraz `dyspozycje/` — to treść wip, dopuszczona dispatchem. `gra/` bez zmian względem wip (`git diff --stat 042b459c79 baeda8e296 -- gra/` puste). WERSJE.md nietknięte. Tests/suites: `generate.py --check` → OK (zero zmian).
 - Rozstrzygnięcia konfliktów zweryfikowane czytaniem diffu względem obu rodziców: `bridge.rs` ma oba ramiona (ToggleDevFogFull/ToggleDevRevealAllLand z odrzuceniem „handled before execute” i GetGameEnd => game_end()); `bridge_contract.rs` COMMAND_KINDS [&str; 45] z get_game_end na indeksie 44, command_index i every_command spójne; `bridgeTypes.typetest.ts` RUST_COMMAND_KINDS 32 wpisy + `_ThirtyTwoKinds`. Brak markerów konfliktu w drzewie (`git grep` pusty).
 - Dopisane `game_end: None` / `fog_toggle: None` w konstrukcjach BridgeResponse: poprawne (bez nich E0063).
-- Uwaga do trailera: commit baeda8e296 ma `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`, a dispatch r2 wymaga stopki `Co-Authored-By: Claude <noreply@anthropic.com>` BEZ nazwy modelu („rozstrzygnięte”). Operator sam to zgłosił; rozbieżność jest realna.
+- Uwaga do trailera: commit baeda8e296 ma `Co-Authored-By: Claude <model> <noreply@anthropic.com>`, a dispatch r2 wymaga stopki `Co-Authored-By: Claude <noreply@anthropic.com>` BEZ nazwy modelu („rozstrzygnięte”). Operator sam to zgłosił; rozbieżność jest realna.
 
 TESTY (świeży worktree na 14f4874eb8, usunięty po bramkach; CARGO_INCREMENTAL=0, prywatny target usunięty):
 - `cargo test -j2 --test bridge_contract` (engine): 72 passed, 0 failed. ZGODNE z raportem operatora.
