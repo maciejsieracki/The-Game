@@ -18,13 +18,14 @@ ZMIANY/COMMIT: allowlista = katalog runu. Jedyny nowy plik: dyspozycje/autobot/r
 - Zapisane dane: scratchpad /tmp/claude-0/s/978716030049/scratchpad/cwin-r2/ (runs-all.json, nonsuccess.txt, jobs/<run>.json, flogs/<job>.txt, failjobs.txt, classify.txt).
 
 ### K1c. Job „Native Windows parity, tests, clippy and benchmarks” (czas started_at -> completed_at, sukces jobu)
+Zbiór PRZED: WSZYSTKIE joby o tej nazwie z conclusion=success we wszystkich przebiegach rust-engine.yml na wip z wynikiem innym niż 53128574601 (tj. 43 przebiegi, 43 unikalne run ID; źródło: gh api .../actions/runs/<id>/jobs, bez dodatkowego doboru). Zbiór PO: tylko 53128574601. Przebiegi PO-przed-zmianą z jobem zielonym w czerwonym runie są wliczone (np. 53102623723, 53110145066).
 | grupa | n | mediana | min | max | średnia |
 |---|---|---|---|---|---|
-| PRZED (CARGO_BUILD_JOBS 2) | 26 | 3940,5 s | 2396 s | 4904 s | 3770 s |
+| PRZED (CARGO_BUILD_JOBS 2) | 43 | 3921,0 s | 2396 s | 5033 s | 3810 s |
 | PO (CARGO_BUILD_JOBS 4) | 1 | 3559 s (run 53128574601, SHA 570ef9bed) | | | |
 Przebieg 51737137211 (SHA 830f72046, cancelled, 1150 s) wyłączony ze statystyk.
 
-Kroki tego jobu (mediana PRZED n=26 / PO n=1): Checkout 43 s / 27 s; Fetch web pin object 23 / 23; Install Rust 13 / 14; Format check 19 / 20; Public parity and golden vectors 308 / 254; All engine targets 2756 / 2835; Clippy 101 / 92; Benchmark profile compile 286 / 285.
+Kroki tego jobu (mediana PRZED n=43 / PO n=1; krok Install Rust występuje w 31 z 43 przebiegów PRZED, krok Install stable Rust w 12 — różne ścieżki instalacji, mediana 6 s): Checkout 46 s / 27 s; Fetch web pin object 22 / 23; Install Rust 13 / 14; Format check 18 / 20; Public parity and golden vectors 306 / 254; All engine targets 3018 / 2835; Clippy 103 / 92; Benchmark profile compile 287 / 285.
 
 ### K1d. Krok „Slow engine targets” w jobie parity (ustalenie 1a)
 - Dotyczy WYŁĄCZNIE kroku „Slow engine targets (suite_slow, p6_d4_relief_seeds)” wewnątrz jobu „Native Windows parity, tests, clippy and benchmarks”.
@@ -38,7 +39,7 @@ Kroki tego jobu (mediana PRZED n=26 / PO n=1): Checkout 43 s / 27 s; Fetch web p
 - Wartości potwierdzone ponownie z zapisanych danych API (run-<id>.json) przez skrypt liczący completed_at - started_at.
 
 ### K1f. Czerwone przebiegi (43 runy failure) i anulowane (39 runów cancelled)
-Poziom jobu, 88 rekordów failed job w 82 przebiegach niezielonych (źródło: jobs/<run>.json i flogs/<job>.txt):
+Poziom jobu: 88 rekordów failed job w 46 przebiegach; 82 przebiegi niezielone (43 failure + 39 cancelled), w tym 36 bez failed jobu (źródło: jobs/<run>.json i flogs/<job>.txt; liczenie: `failrecs` 88, `failruns` 46, niezielone 82 z runs-all.json):
 
 Czerwone, przyczyna z logu (plik:linia z logu, sygnatury):
 - Disable autocrlf (LF jak na Linuksie), job Windows: 9 jobów w 9 runach (5 runów z równoległym PANIC p6_1d_civ_bonuses.rs:190 w Public parity, 3 runy tylko Windows, 1 run z PANIC w Public parity i autocrlf w Windows). Przyczyna: „An error occurred trying to start process 'C:\Program Files\Git\bin\bash.EXE' with working directory 'D:\a\The-Game\The-Game\rust-port/engine'. The directory name is invalid.” Krok: rust-engine.yml:203 (job parity) i :355 (windows-slow) w a15528ad. Błąd runnera/ścieżki roboczej Windows, nie testu.
@@ -65,7 +66,7 @@ Anulowane (39 runów):
 
 Werdykt: ZA MAŁO DANYCH, BRAK WYKAZANEGO ZYSKU (n=1 po zmianie).
 
-1. Job parity (ta sama kompozycja, z krokiem All engine targets, gdzie działa CARGO_BUILD_JOBS 4): PO 3559 s mieści się w zakresie PRZED (min 2396 s, max 4904 s; mediana 3940,5 s). Różnica -9,7 % nie jest istotna przy n=1 i tym rozrzucie.
+1. Job parity (ta sama kompozycja, z krokiem All engine targets, gdzie działa CARGO_BUILD_JOBS 4): PO 3559 s mieści się w zakresie PRZED (min 2396 s, max 5033 s; mediana 3921,0 s, n=43). Różnica -9,2 % nie jest istotna przy n=1 i tym rozrzucie.
 2. Krok traktowany „All engine targets” (tu działa CARGO_BUILD_JOBS 4): PO n=1 2835 s. PRZED n=6 (przebiegi bez kroku Slow engine targets: 53073416824 2806 s, 53088221780 3120 s, 53095596848 3180 s, 53102623723 3105 s, 53110145066 3424 s, 53120218299 3350 s). Mediana PRZED 3150 s, zakres 2806-3424 s. PO mieści się w zakresie PRZED. Brak wykazanego zysku, n=1.
    Całe joby parity dla tej samej kompozycji: PRZED 3648, 3960, 4033, 3917, 4280, 4223 s (mediana 3996,5 s); PO 3559 s.
 3. Job windows-slow, CARGO_BUILD_JOBS 2 bez zmiany konfiguracji (kontrola): PO 1384 s vs PRZED mediana 859,5 s (n=4). Job w PO jest o ok. 61 % dłuższy od mediany PRZED. Kontrola jest dwumodalna: przebieg 53120218299 (09:36Z, CARGO_BUILD_JOBS 2, SHA 6a3be04a5) ma 851 s, czyli tę samą konfigurację co PRZED, a przebiegi czerwone mają 1395 i 1463 s. Zmiana czasu kontroli o ok. 60 % bez zmiany konfiguracji pokazuje, że szum runnera jest co najmniej tej samej skali co ewentualny efekt zmiany. Porównanie jest możliwe, ale n jest za małe, żeby je rozstrzygnąć. Możliwe przyczyny szumu (dispatch: równoległe tematy na 4 rdzeniach) nie są potwierdzone danymi.
