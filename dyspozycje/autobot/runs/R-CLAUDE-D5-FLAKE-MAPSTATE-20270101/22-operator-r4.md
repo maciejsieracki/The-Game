@@ -13,17 +13,17 @@ Zmienione pliki (allowlista: katalog runu; `git add` po nazwie, bez `git add -A`
 - `dyspozycje/autobot/runs/R-CLAUDE-D5-FLAKE-MAPSTATE-20270101/10-operator-r1.md`: tabela K1 (nowy wiersz „tdat + 6 pętli obciążających”, Operator r4), akapit o wariancie tdat, BLOKADY (liczba przebiegów 126, zakres zamknięcia, ograniczenia środowiskowe).
 - `dyspozycje/autobot/runs/R-CLAUDE-D5-FLAKE-MAPSTATE-20270101/22-operator-r4.md`: ten raport.
 
-Baza tematu: `5018a5b10b1cd78d7a332805e673d8b38171631d`. Worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-flms`, gałąź `claude-wip/d5-flms`, nie usunięty. Commit rundy 4: w polu `commit` odpowiedzi.
+Baza tematu: `5018a5b10b1cd78d7a332805e673d8b38171631d`. Worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-flms`, gałąź `claude-wip/d5-flms`, nie usunięty. Commit rundy Operatora 4: `f3ab2e05496818bddfb1c08a48d9c3e48e3279af` (`D5 flms operator r4: …`).
 
 ## TESTY
 
-Ustalenie 1 (rekord K1, wariant tdat): wykonano brakujący pomiar pod obciążeniem (wariant z raportu FC r3: `TZ=UTC`, `FAKE_NOW_ISO=2027-01-28T23:59:00Z`, `LANG=pl_PL.UTF-8`, `LC_ALL=pl_PL.UTF-8`, preload `scratchpad/flms/fakedate.mjs`, 6 pętli obciążających):
+Ustalenie 1 (rekord K1, wariant tdat): wykonano brakujący pomiar pod obciążeniem (wariant tdat: `TZ=UTC`, `FAKE_NOW_ISO=2027-01-28T23:59:00Z`, `LANG=pl_PL.UTF-8`, `LC_ALL=pl_PL.UTF-8`, preload `scratchpad/flms/fakedate.mjs`, 6 pętli obciążających):
 
 | warunki | przebiegi | wynik | wall (s) |
 |---|---|---|---|
 | tdat + 6 pętli obciążających, locale C (pl_PL niezainstalowany) | 20 | 20/20 rc 0, 0 fail, 23 pass, 1 skipped | 21,1–28,4 |
 
-Wiersz tdat bez obciążenia (20/20) jest pomiarem Obrony r3 (`scratchpad/flms/tdatUTC/`, ponownie zweryfikowany: 20 wierszy rc 0 fail 0, `DONE`). Wynik 20/20 pod obciążeniem z raportu FC r3 został potwierdzony własnym pomiarem Operatora r4; raportu FC r3 nie ma w tym worktree i nie został przypisany do żadnego pliku runu. Ograniczenia: `locale -a` nie zawiera pl; `setlocale: cannot change locale (pl_PL.UTF-8)`; data emulowana preloadem, zegar systemu nie zmieniony.
+Wiersz tdat bez obciążenia (20/20) jest pomiarem Obrony r3 (`scratchpad/flms/tdatUTC/`, ponownie zweryfikowany: 20 wierszy rc 0 fail 0, `DONE`). Wiersz tdat pod obciążeniem (20/20) to wyłącznie pomiar Operatora r4 (`scratchpad/flms/tdatUTCload/`, `summary.txt`, `DONE`). Ograniczenia: `locale -a` nie zawiera pl; `setlocale: cannot change locale (pl_PL.UTF-8)`; data emulowana preloadem, zegar systemu nie zmieniony.
 
 Ustalenie 2 (zakres zamknięcia poz. 217): zapisano w BLOKADACH `10-operator-r1.md`: K1 zamknięte dla obu definicji kD w pomiarze emulowanym; opis błędu z poz. 198 nie został porównany z raportem 198 (poza zakresem Operatora). Zapis w rejestrze pozostaje po stronie orkiestratora; ten temat nie zmienia `dyspozycje/PYTANIA-OTWARTE.md` (poza allowlistą).
 

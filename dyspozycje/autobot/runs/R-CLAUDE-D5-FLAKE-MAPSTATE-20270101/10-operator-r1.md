@@ -30,7 +30,7 @@ Mutacja diagnostyczna (sekcja „Wrażliwość”) wykonana na KOPII testu `src/
 
 ## TESTY: wyniki (K1)
 
-Źródło danych: wszystkie wiersze poniżej są pomiarem Operatora w tym temacie. Ewaluator nie powtórzył tych przebiegów (ani wariantu 40-przebiegowego, ani mutacji 60 ms); w Obronie r1 również nie powtórzono. Bramka języka: `node tools/i18n/check-new-code-en.mjs --base 5018a5b10b --head b996f673b7` daje 0 trafień, ale 0 plików i 0 linii w zakresie (zakres to wyłącznie pliki `.md` runu); wynik nie dowodzi czystości kodu, bo kodu w zakresie nie ma.
+Źródło danych: wszystkie wiersze poniżej są pomiarem Operatora w tym temacie, z jednym wyjątkiem: wiersz „tdat” bez obciążenia (20/20, tabela, wiersz pod nagłówkiem `tdat: 2027-01-28T23:59Z`, bez „+ pętli obciążających”) to pomiar Obrony r3 (artefakty `scratchpad/flms/tdatUTC/`). Ewaluator nie powtórzył tych przebiegów (ani wariantu 40-przebiegowego, ani mutacji 60 ms); w Obronie r1 również nie powtórzono. Bramka języka: `node tools/i18n/check-new-code-en.mjs --base 5018a5b10b --head b996f673b7` daje 0 trafień, ale 0 plików i 0 linii w zakresie (zakres to wyłącznie pliki `.md` runu); wynik nie dowodzi czystości kodu, bo kodu w zakresie nie ma.
 
 | warunki | przebiegi | wynik | czas wall (s) |
 |---|---|---|---|
