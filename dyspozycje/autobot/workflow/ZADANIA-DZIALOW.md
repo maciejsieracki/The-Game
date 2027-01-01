@@ -205,7 +205,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 99. ZNACZKI-ZETONU-GWIAZDKI — [SONNET/high] okno map3d rysuje znaczki żetonu (gwiazdki weterana, unit_sign_batches w gpu3d/scene.rs exported_batches) 1:1 jak web (pin 07d2fbd72); zmiana w rendererze po uzgodnieniu z D1; odblokowuje poz. 71 (od orkiestratora). ✅ -fc d83920904f
 100. BITWA-ROZSTAWIANIE — [SONNET/high] okno 3D nie uruchamia fazy rozstawiania przed bitwą (src-tauri/src/gpu3d/battle.rs:203 zeruje setup.deploy; rust-port/engine render_frame.rs nie wypełnia battle, strona D3); ma działać jak web (pin 07d2fbd72, gra/src/battle/battleScene.ts); kolejność uzgodnić z D3 (z D1-70, od orkiestratora). ⏸ W KOLEJCE
 101. KOSZYK-HANDLU-TRANSPORT — [HAIKU/medium] brak transportu z frontu do mostu dla validateTradeBasketSides; podłączyć jak web (pin 07d2fbd72); start po integracji claude-d3-dyplomacja-koszyk-fc (z D3-41, od orkiestratora). ⏸ W KOLEJCE
-102. PPM-W-MARSZU — [SONNET/high] prawy klik w oknie 3D w trakcie marszu nie przerywa animacji ani dźwięku, tylko czyści zaznaczenie jak web (pin 07d2fbd72, gra/src/main.ts:32354-32356, :7138, :7090); dziś przeładowanie po Dismiss ucina animację i daje Stop (z FC D2-96, od orkiestratora). ⏸ W KOLEJCE
+102. PPM-W-MARSZU — [SONNET/high] prawy klik w oknie 3D w trakcie marszu nie przerywa animacji ani dźwięku, tylko czyści zaznaczenie jak web (pin 07d2fbd72, gra/src/main.ts:32354-32356, :7138, :7090); dziś przeładowanie po Dismiss ucina animację i daje Stop (z FC D2-96, od orkiestratora). ▶ w toku
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
