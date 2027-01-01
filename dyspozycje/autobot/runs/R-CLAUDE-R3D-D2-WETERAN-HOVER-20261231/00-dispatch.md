@@ -64,3 +64,6 @@ Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/
 
 ## DOPISEK, RUNDA 2/10
 Runda 1 to sam pomiar (BLOCK) — teraz WDRÓŻ całość wg planu A-E z 10-operator-r1.md: pick gwiazdek w gpu3d, tekst jak gra/src/game/veteran.ts (ustal wins vs stars i pokaż plik:linia; czego ramka nie daje dla obcych, sprawdź, czy da się to dodać w src-tauri, inaczej RÓŻNICA), dymek przy kursorze w warstwie nad mapą (battlePanels, jak podpowiedzi D2-70), test przez prawdziwą pętlę okna, bramki. Możesz wywoływać publiczne funkcje rust-port/renderer; gdy naprawdę potrzebne jest udostępnienie istniejącej funkcji, rust-port/renderer/src/** jest w allowliście (tylko udostępnienie). Sam pomiar nie jest wynikiem rundy.
+
+## DOPISEK, RUNDA 3/10 (blokada usunięta)
+D2-99 jest na wip: gwiazdki weterana rysuje gpu3d/sign_list.rs. Wip scalono do gałęzi; wdróż podpowiedź wg kryteriów końca (test przez prawdziwy ruch myszy w oknie, własne i obce widoczne jednostki, nic we mgle i przy gwiazdkach odciętych przez LOD, tekst z locales). Bramka diff-check liczy się dla zmian tematu względem wip (3 kropki).
