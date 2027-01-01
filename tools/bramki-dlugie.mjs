@@ -22,6 +22,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cargoTargetProvider, loadMap, runGate, MAP_PATH } from './bramki-przed-push.mjs';
+import { installAbortCleanup } from './sprzatanie-biegu.mjs';
 
 export const USAGE = `Uzycie: node tools/bramki-dlugie.mjs [--lista] [--tylko <prefiks>[,<prefiks>...]] [--bramka <nazwa>] [--cel-cargo <dir>]
   --lista             wypisz wybrane dlugie bramki i nic nie uruchamiaj
@@ -171,11 +172,13 @@ export function main(argv, { map = loadMap(MAP_PATH), root = process.cwd(), base
   const cargo = cargoTargetProvider(opts.celCargo);
   const ctx = { root, baseSha, cargoTarget: () => cargo.get() };
   const started = Date.now();
+  const uninstallAbort = installAbortCleanup(cargo);
   let summary;
   try {
     summary = runLongGates(gates, ctx);
   } finally {
     cargo.cleanup();
+    uninstallAbort();
   }
   process.stdout.write(`Czas calego biegu (zegar): ${fmt((Date.now() - started) / 1000)}\n`);
   process.stdout.write(`${summary.lines.join('\n')}\n`);

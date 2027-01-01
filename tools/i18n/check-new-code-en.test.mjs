@@ -4,8 +4,8 @@
 
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1908,6 +1908,64 @@ test('D5-194 manual run on an unlinted branch (zero base): a wip candidate that 
   assert.equal(json.base, root, JSON.stringify(json.notes));
   assert.equal(json.exitCode, 1, JSON.stringify(json.notes));
   assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/c.mjs'], JSON.stringify(json.hits));
+});
+
+// Abort test (K2): a SIGTERM sent to the real CLI entry while it holds a work directory must not
+// leave that directory behind. A directory that existed before the run is a control and must
+// survive. TMPDIR points at a throwaway root, so the test never touches the real temporary
+// directory. The run is held inside git diff by a textconv driver configured in the test
+// repository, so the work directory exists when SIGTERM arrives.
+// The run is synchronous (spawnSync), and Node does not dispatch signal handlers while it is busy,
+// so the CLI finishes its own run and the exit listener removes the directory. Without the cleanup
+// hook in the CLI entry the process dies from the signal at once and the directory survives, so
+// the assertions below go red when the hook is removed.
+const ABORT_TEXTCONV = 'sh -c \'sleep 2; cat "$0"\'';
+const ABORT_SCOPE_FILE = 'rust-port/engine/src/lib.rs';
+
+test('abort: SIGTERM during a real CLI run removes its work directory; a pre-existing control directory survives', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'gate-abort-root-'));
+  const control = mkdtempSync(path.join(root, 'gate-abort-control-'));
+  const isWorkDir = (name) => name.startsWith('new-code-en-');
+  try {
+    const repo = makeRepo();
+    const base = commit(repo, { [ABORT_SCOPE_FILE]: CLEAN_RS }, 'base');
+    commit(repo, { [ABORT_SCOPE_FILE]: CLEAN_RS + PL_COMMENT }, 'add comment');
+    writeFileSync(path.join(repo, '.gitattributes'), `${ABORT_SCOPE_FILE} diff=slowconv\n`);
+    git(repo, ['config', 'diff.slowconv.textconv', ABORT_TEXTCONV]);
+    commit(repo, {}, 'attributes');
+    const child = spawn(process.execPath, [SCRIPT, '--repo', repo, '--base', base, '--mode', 'error'], {
+      env: { ...process.env, TMPDIR: root }, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const exited = new Promise((resolve) => child.on('exit', (code, signal) => resolve({ code, signal })));
+    let workDirs = [];
+    for (let waited = 0; waited < 20000 && workDirs.length === 0; waited += 50) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      workDirs = readdirSync(root).filter(isWorkDir);
+    }
+    assert.equal(workDirs.length, 1, 'exactly one work directory exists while the run is held in git diff');
+    const workDir = path.join(root, workDirs[0]);
+    child.kill('SIGTERM');
+    const { code, signal } = await exited;
+    assert.equal(signal, null, 'the process ends through its own exit path, not by the signal');
+    assert.notEqual(code, null, 'the process reports an exit code');
+    assert.equal(existsSync(workDir), false, 'work directory removed after SIGTERM');
+    assert.deepEqual(readdirSync(root).filter(isWorkDir), [], 'no work directory of the run is left');
+    assert.equal(existsSync(control), true, 'directory that existed before the run survives');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// Source guard (K2): makeWorkDir must create its directory through runTracker.mkTemp, so an
+// interrupted run removes it. The abort test above cannot see a plain fs.mkdtempSync here: the run
+// is synchronous, so the exit listener only runs after the directory is already gone. This test
+// reads the CLI source and goes red when the registration is replaced by a plain mkdtemp.
+test('source guard: makeWorkDir registers its directory in runTracker (a plain mkdtemp goes red)', () => {
+  const source = readFileSync(SCRIPT, 'utf8');
+  const match = /export function makeWorkDir\(\) \{([\s\S]*?)\n\}/.exec(source);
+  assert.ok(match, 'makeWorkDir is defined in the CLI source');
+  assert.match(match[1], /runTracker\.mkTemp\('new-code-en-'\)/);
+  assert.doesNotMatch(match[1], /mkdtemp/);
 });
 
 // Report mode (--report): the whole tracked tree, nothing blocks (D5-210).
