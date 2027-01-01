@@ -39,7 +39,7 @@ use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene
 use super::siege_end::SiegeEndDesk;
 use super::siege_labels;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
-use super::sign_list::{replace_signs, shows_signs};
+use super::sign_list::{replace_signs, shows_signs, SignList};
 use super::state_event::{MainEvent, UnitArrived};
 use super::window_keys::BattleSignal;
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
@@ -405,6 +405,8 @@ pub(crate) struct World {
     show_hint: Box<dyn Fn(Hint) + Send>,
     /// The veteran tooltip last sent to the window over the map.
     veteran_tip: Option<VeteranTip>,
+    /// The signs the veteran stars are picked from: without the camera LOD.
+    hover_signs: SignList,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -865,8 +867,8 @@ impl World {
     /// The veteran stars part of the canvas `mousemove` / `mouseleave`
     /// (`main.ts:32242-32260`, `:32345` @07d2fbd72): a star under the cursor
     /// gives the tooltip of its unit, anything else takes it away. Own and
-    /// foreign units alike, but only drawn ones (none in the fog or cut by the
-    /// LOD). Not `isWorldMapUnitMode()` (battle, choice, city panel) = none.
+    /// foreign units alike, none in the fog; stars hidden by the small-part
+    /// LOD stay targets, as the web raycaster ignores `visible`. Not `isWorldMapUnitMode()` (battle, choice, city panel) = none.
     fn hover_veteran(&mut self, rig: &CameraRig, point: Option<(f64, f64)>) {
         let covered = self.battle.is_open() || self.city_pick.is_open() || rig.city_panel_open();
         let tip = point
@@ -878,11 +880,12 @@ impl World {
         }
     }
 
-    fn veteran_tip_at(&self, rig: &CameraRig, css: (f64, f64)) -> Option<VeteranTip> {
+    fn veteran_tip_at(&mut self, rig: &CameraRig, css: (f64, f64)) -> Option<VeteranTip> {
         let scene = self.scene.as_ref()?;
         let camera = rig.pick_camera()?;
-        // No scene yet: nothing is drawn, so nothing is hit.
-        let signs = scene.sign_batches().ok()?;
+        // Hidden tokens are left out; no cut-off, unlike the drawn list.
+        let mut signs = Vec::new();
+        self.hover_signs.extend(scene.units()?, None, &mut signs);
         let id = veteran_stars_unit_at(&signs, &camera, &rig.client_rect(), css)?;
         let units = &scene.last_frame()?.units;
         let unit = units.iter().find(|u| u.id.get() == id)?;
@@ -1155,6 +1158,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         hint: None,
         show_hint: Box::new(drop),
         veteran_tip: None,
+        hover_signs: SignList::default(),
     }
 }
 
@@ -1743,6 +1747,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         hint: None,
         show_hint,
         veteran_tip: None,
+        hover_signs: SignList::default(),
     };
     let mut world = LastEvents::of_loop(&mut world, &engine, &to_main);
     let mut battle_signal = BattleSignal::new(battle_to_main);
@@ -4853,9 +4858,13 @@ mod tests {
     /// Screen points (physical px) of the centres of the star triangles of
     /// `unit` in the signs of the window.
     fn star_points(lp: &SelectionLoop, unit: u64) -> Vec<(f64, f64)> {
+        let signs = test_scene(&lp.world).sign_batches().expect("signs");
+        points_of(lp, &signs, unit)
+    }
+
+    fn points_of(lp: &SelectionLoop, signs: &[SharedBatch], unit: u64) -> Vec<(f64, f64)> {
         let label = format!("{}{unit}/", civ_renderer::gpu::STARS_LABEL);
         let vp = lp.rig.view_proj().expect("camera");
-        let signs = test_scene(&lp.world).sign_batches().expect("signs");
         let mut out = Vec::new();
         for batch in signs.iter().filter(|b| b.label.starts_with(&label)) {
             for m in &batch.matrices {
@@ -5051,10 +5060,10 @@ mod tests {
         }
     }
 
-    /// A unit in the fog, stars cut off by the camera LOD and a covered map
-    /// give no tooltip.
+    /// A unit in the fog and a covered map give no tooltip; stars the camera
+    /// LOD no longer draws stay a target, as in the web.
     #[test]
-    fn hidden_cut_and_covered_stars_give_no_tooltip() {
+    fn hidden_and_covered_stars_give_no_tooltip_but_lod_cut_ones_do() {
         let (mut lp, _, (far, hidden)) = veteran_loop();
         let ids: Vec<u64> = lp.frame().units.iter().map(|u| u.id.get()).collect();
         assert!(!ids.contains(&far), "the far unit is in the fog");
@@ -5073,11 +5082,78 @@ mod tests {
         lp.world.city_pick.take();
         lp.input(&WindowInput::MouseMove { x, y });
         assert_eq!(veteran_tips(&mut lp).len(), 1);
-        // Far away the stars are too small to be drawn, so they are no target.
+        // Far away the stars are too small to be drawn; the web raycaster
+        // ignores `visible`, so they are still a target.
         look_at(&mut lp, hex, 200.0);
         assert!(star_points(&lp, own).is_empty(), "cut by the LOD");
+        lp.input(&WindowInput::MouseMove { x: 5.0, y: 5.0 });
+        veteran_tips(&mut lp);
+        // The points the same stars would have without the LOD.
+        let full = test_scene(&lp.world).units().expect("units");
+        let mut signs = Vec::new();
+        SignList::default().extend(full, None, &mut signs);
+        let (x, y) = points_of(&lp, &signs, own)[0];
         lp.input(&WindowInput::MouseMove { x, y });
-        assert_eq!(veteran_tips(&mut lp), [None], "cut stars");
-        assert_eq!(sweep(&mut lp), [], "no star to hit");
+        let tips = veteran_tips(&mut lp);
+        assert!(matches!(tips[..], [Some(_)]), "cut stars: {tips:?}");
+    }
+
+    /// An open battle and the city panel take the tooltip away and keep it
+    /// away; once the battle is gone the same point shows it again.
+    #[test]
+    fn a_battle_and_the_city_panel_block_the_veteran_tooltip() {
+        let (mut lp, _, _) = veteran_loop();
+        let own = own_veteran(&mut lp);
+        let hex = lp.unit_hex(own);
+        look_at(&mut lp, hex, 10.0);
+        let (_, (x, y)) = hover_stars(&mut lp, own).expect("tooltip");
+        let battle = crate::gpu3d::battle::tests::setup(civ_view_model::BattleSide::Atk);
+        let frame = |lp: &mut SelectionLoop| {
+            let (state, world, rig) = (&mut lp.state, &mut lp.world, &mut lp.rig);
+            tick_frame(state, world, rig, (0.05, lp.now), true, &mut |e| {
+                panic!("{e}")
+            });
+        };
+
+        // A move under the battle takes it away and brings none.
+        test_open_battle(&mut lp.world, &battle);
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert_eq!(veteran_tips(&mut lp), [None], "under the battle");
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert_eq!(veteran_tips(&mut lp), [], "blocked by the battle");
+        assert_eq!(lp.world.battle.sync(None), Ok(true));
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert!(matches!(veteran_tips(&mut lp)[..], [Some(_)]), "after it");
+
+        // A battle without any mouse move: the frame forgets the tooltip, so
+        // the same point tells it again afterwards.
+        test_open_battle(&mut lp.world, &battle);
+        frame(&mut lp);
+        assert_eq!(lp.world.battle.sync(None), Ok(true));
+        look_at(&mut lp, hex, 10.0);
+        veteran_tips(&mut lp);
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert!(
+            matches!(veteran_tips(&mut lp)[..], [Some(_)]),
+            "shown again"
+        );
+
+        // The city panel, as `main` opens it; a tooltip is on the screen.
+        assert!(lp.world.veteran_tip.is_some());
+        let text = include_str!("testdata/city-panel.json");
+        let cases: serde_json::Value = serde_json::from_str(text).expect("fixture");
+        for payload in cases[0]["inputs"].as_array().expect("payloads") {
+            let input = crate::gpu3d::parse_input(crate::gpu3d::UI_WINDOW_LABEL, payload.clone());
+            lp.input(&input.expect("payload"));
+        }
+        assert!(lp.rig.city_panel_open());
+        veteran_tips(&mut lp);
+        look_at(&mut lp, hex, 10.0);
+        assert!(!star_points(&lp, own).is_empty(), "stars still drawn");
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert_eq!(veteran_tips(&mut lp), [None], "taken by the panel");
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert_eq!(veteran_tips(&mut lp), [], "nothing under the panel");
+        assert!(hover_stars(&mut lp, own).is_none(), "blocked by the panel");
     }
 }

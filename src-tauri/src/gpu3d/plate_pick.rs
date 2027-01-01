@@ -177,8 +177,9 @@ fn stars_hit(batches: &[SharedBatch], ray: &Ray) -> Option<u64> {
 
 /// The unit whose veteran stars are under the CSS-pixel point, the hover
 /// target of `UnitRenderer.pickVeteranBadgeUnitIdAt` (`units.ts:5952-5980`):
-/// the stars are the triangles of `batches` (the sign batches of the window
-/// list), so a star cut off by the LOD or hidden with its unit is no target.
+/// the stars are the triangles of `batches` (sign batches of the visible
+/// tokens); the caller leaves the small-part LOD out (the web raycaster ignores
+/// `visible`).
 #[must_use]
 pub fn veteran_stars_unit_at(
     batches: &[SharedBatch],
