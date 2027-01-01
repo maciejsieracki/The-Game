@@ -44,8 +44,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createRunTracker, installAbortCleanup } from './sprzatanie-biegu.mjs';
 import { changedFiles } from './bramki-przed-push.mjs';
+import { createRunTracker, installAbortCleanup } from './sprzatanie-biegu.mjs';
 
 export const GPU3D_DIR = 'src-tauri/src/gpu3d';
 export const TESTDATA_DIR = `${GPU3D_DIR}/testdata`;
