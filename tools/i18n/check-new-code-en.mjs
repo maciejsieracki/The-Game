@@ -147,6 +147,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createRunTracker, installAbortCleanup } from '../sprzatanie-biegu.mjs';
 
 export const SCOPE_DIRS = ['rust-port/', 'src-tauri/', 'tools/', '.github/'];
 export const SCOPE_EXTENSIONS = ['.rs', '.ts', '.tsx', '.mjs', '.js', '.sh', '.yml'];
@@ -890,12 +891,21 @@ export function rangeDiffArgs({
   ];
 }
 
-function makeWorkDir() {
+// Every work directory of this run is registered here, so an interrupted run (SIGINT, SIGTERM)
+// removes it too. Only paths created by this process are registered (see sprzatanie-biegu.mjs).
+const runTracker = createRunTracker();
+
+export function makeWorkDir() {
   try {
-    return fs.mkdtempSync(path.join(os.tmpdir(), 'new-code-en-'));
+    return runTracker.mkTemp('new-code-en-');
   } catch (err) {
     throw new LintError(`nie mo\u017Cna utworzy\u0107 katalogu tymczasowego dla diffa w ${os.tmpdir()}: ${err.message}`);
   }
+}
+
+// Removes the work directories of this run on normal exit and on SIGINT / SIGTERM.
+export function installGateAbortCleanup() {
+  return installAbortCleanup(runTracker);
 }
 
 // The dispensation list at the head revision. A missing file means no entries.
@@ -1767,6 +1777,7 @@ const isMain = process.argv[1] !== undefined
   && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 
 if (isMain) {
+  installGateAbortCleanup();
   const outcome = runCli(process.argv.slice(2));
   process.stdout.write(outcome.stdout);
   process.stderr.write(outcome.stderr);

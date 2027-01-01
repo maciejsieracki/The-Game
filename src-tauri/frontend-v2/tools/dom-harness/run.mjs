@@ -170,10 +170,10 @@ try {
     return [...t.content.childNodes].map(ser).join('');
   };
   const canon = (v) => (typeof v === 'string' && /<[a-zA-Z!]/.test(v) ? 'HTML:' + htmlSer(v) : 'JSON:' + JSON.stringify(v));
-  // Zatwierdzone odstępstwa tekstu od weba: rejestr tools/i18n-web-divergence.json (decyzje właściciela, pl).
-  // Różnica jest zatwierdzona, gdy po podmianie webValue→value (ta sama postać JSON co w kanonicznej
-  // serializacji) obie strony są identyczne, czyli nie ma innej różnicy w tym porównaniu.
-  // Ograniczenie: zwalnia wyłącznie dosłowne dopasowanie z pary webValue→value (tools/dom-harness/approved-text.mjs).
+  // Approved text divergences from the web: registry tools/i18n-web-divergence.json (owner decisions, pl).
+  // A difference is approved when, after replacing webValue→value (the same JSON form as in the canonical
+  // serialization), both sides are identical, i.e. there is no other difference in this comparison.
+  // Limitation: it approves only the literal match of the webValue→value pair (tools/dom-harness/approved-text.mjs).
   const APPROVED_TEXT = loadApprovedTextPairs(join(V2_ROOT, 'tools/i18n-web-divergence.json'));
   function record(mod, label, a, b) {
     const r = R(mod);
@@ -755,7 +755,7 @@ try {
     for (const ex of r.examples) console.log(`   RÓŻNICA ${ex.label} @${ex.at}\n     pin: ${ex.pin}\n     v2 : ${ex.v2}`);
     for (const nm of r.notMeasured) console.log(`   NIE_ZMIERZONO: ${nm}`);
   }
-  console.log(`dom-harness: pin=${PIN_LABEL} modułów=${rows.length} przypadków=${totalCases} różnic=${totalDiffs} kolizji_kategorii=${catCollisions.length} jsdomErrors=${jsdomErrors.length}`);
+  console.log(`dom-harness: pin=${PIN_LABEL} modules=${rows.length} cases=${totalCases} diffs=${totalDiffs} category_collisions=${catCollisions.length} jsdomErrors=${jsdomErrors.length}`);
   if (jsdomErrors.length) console.log('jsdomErrors (unikalne): ' + [...new Set(jsdomErrors)].slice(0, 5).join(' | '));
   if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ pin: PIN_LABEL, totalCases, totalDiffs, modules: rows }, null, 2) + '\n');
   exitCode = totalDiffs === 0 ? 0 : 1;

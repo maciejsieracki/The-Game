@@ -271,6 +271,8 @@ jobs:
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04-units node tools/dom-harness/run-k04-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04-units-b2 node tools/dom-harness/run-k04-units-b2.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units-b2 exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04b-units node tools/dom-harness/run-k04b-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04b-units exited with code $?"; k_rc=1; }
+          # run-cityux (R-CLAUDE-D5-HARNESS-P5-CI-20270101): green at pin-manifest edb8fb56 (cityUxFrame.ts, 164 cases, 0 diffs).
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-cityux node tools/dom-harness/run-cityux.mjs --pin-dir "$pin_dir" || { echo "::error::run-cityux exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
       # K-series harnesses, batch B (R-CLAUDE-D5-HARNESS-K-CI-B): jsdom, no browser. Five pin harnesses run at pin
@@ -278,6 +280,8 @@ jobs:
       # run-k02-styles, run-k05a-units (K-A: pin edb8fb56 is no longer their reference). The other harnesses in this step
       # take no pin. Red harnesses stay out of CI, with a reason and the error line in
       # tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails.
+      # The four batches of verify-k08b-copies.mjs (rail, title, owned, purchase) run at the same pin: a copy that drifts
+      # from the pin turns this step red (R-CLAUDE-D5-CI-VERIFY-K08B-20270101).
       - name: K-series harnesses B (jsdom, pin repin-ui3-9b019a7d)
         timeout-minutes: 3
         shell: bash
@@ -316,6 +320,10 @@ jobs:
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k09a-pin node tools/dom-harness/run-k09a-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k09a-pin exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08c-praca-pin node tools/dom-harness/run-k08c-praca-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-praca-pin exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08c-owned-purchase-pin node tools/dom-harness/run-k08c-owned-purchase-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-owned-purchase-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-k08b-copies-rail node tools/dom-harness/verify-k08b-copies.mjs --pin-dir "$pin_dir" --batch rail || { echo "::error::verify-k08b-copies rail exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-k08b-copies-title node tools/dom-harness/verify-k08b-copies.mjs --pin-dir "$pin_dir" --batch title || { echo "::error::verify-k08b-copies title exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-k08b-copies-owned node tools/dom-harness/verify-k08b-copies.mjs --pin-dir "$pin_dir" --batch owned || { echo "::error::verify-k08b-copies owned exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-k08b-copies-purchase node tools/dom-harness/verify-k08b-copies.mjs --pin-dir "$pin_dir" --batch purchase || { echo "::error::verify-k08b-copies purchase exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04c-units node tools/dom-harness/run-k04c-units.mjs || { echo "::error::run-k04c-units exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04d-units node tools/dom-harness/run-k04d-units.mjs || { echo "::error::run-k04d-units exited with code $?"; k_rc=1; }
           exit "$k_rc"
@@ -442,6 +450,52 @@ jobs:
             repin_pid[$h]=$!
           done
           for h in run-repin-ui2c run-repin-ui3b run-repin-ui3c run-repin-ui3d; do
+            wait "${repin_pid[$h]}" || {
+              echo "::error::$h exited with code $?"
+              repin_rc=1
+            }
+          done
+          exit "$repin_rc"
+
+      # Repin harnesses green on their pins (R-CLAUDE-D5-HARNESS-REPIN-CI-RESZTA-20270101): ui2a, ui2e, ui2g on pin
+      # newgame-86d510c (web 86d510c66, the reference of UI-2); ui3a, ui3e on pin repin-ui3-9b019a7d (web 9b019a7d8).
+      # Measured locally on these pins before wiring: all five EXIT 0, 0 differences (DOM, VEC, ERR, COVER).
+      # Red harnesses stay out of CI with their reason in tools/dom-harness-ci-exceptions.json: run-repin-ui2b (703 differences),
+      # run-repin-ui2d (326), run-repin-ui2e-cycles (396), all on web 86d510c66.
+      # PIX (PNG) is report-only in these five, as in the step above (pix-gate.mjs, same reason: the PNG bytes differ on the
+      # runner, cause not established). DOM, VEC, ERR and COVER stay gated. ui2a has no --png-dir, so it writes no PNG evidence.
+      - name: Harnesy repin (ui2a, ui2e, ui2g na 86d510c; ui3a, ui3e na 9b019a7d; Chromium)
+        timeout-minutes: 12
+        shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
+        run: |
+          pin86_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha newgame-86d510c)"
+          pin86_dir="$RUNNER_TEMP/pin-repin-ui2"
+          rm -rf "$pin86_dir"
+          mkdir -p "$pin86_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$pin86_sha" gra/src gra/data | tar -x -C "$pin86_dir"
+          pin9_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha repin-ui3-9b019a7d)"
+          pin9_dir="$RUNNER_TEMP/pin-repin-ui3-b"
+          rm -rf "$pin9_dir"
+          mkdir -p "$pin9_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$pin9_sha" gra/src gra/data | tar -x -C "$pin9_dir"
+          pix_reason="hypothesis, not established: PNG bytes depend on the runner system fonts or rendering stack (same as the step above; pix-gate.mjs)"
+          repin_rc=0
+          declare -A repin_pid=()
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-repin-run-repin-ui2a node tools/dom-harness/run-repin-ui2a.mjs --web-dir "$pin86_dir" --playwright "$PLAYWRIGHT_DIR" --pix-report-only "$pix_reason" &
+          repin_pid[run-repin-ui2a]=$!
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-repin-run-repin-ui2e node tools/dom-harness/run-repin-ui2e.mjs --web-dir "$pin86_dir" --playwright "$PLAYWRIGHT_DIR" --png-dir "$RUNNER_TEMP/repin-pix/run-repin-ui2e" --pix-report-only "$pix_reason" &
+          repin_pid[run-repin-ui2e]=$!
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-repin-run-repin-ui2g node tools/dom-harness/run-repin-ui2g.mjs --web-dir "$pin86_dir" --playwright "$PLAYWRIGHT_DIR" --png-dir "$RUNNER_TEMP/repin-pix/run-repin-ui2g" --pix-report-only "$pix_reason" &
+          repin_pid[run-repin-ui2g]=$!
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-repin-run-repin-ui3a node tools/dom-harness/run-repin-ui3a.mjs --web-dir "$pin9_dir" --playwright "$PLAYWRIGHT_DIR" --png-dir "$RUNNER_TEMP/repin-pix/run-repin-ui3a" --pix-report-only "$pix_reason" &
+          repin_pid[run-repin-ui3a]=$!
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-repin-run-repin-ui3e node tools/dom-harness/run-repin-ui3e.mjs --web-dir "$pin9_dir" --playwright "$PLAYWRIGHT_DIR" --png-dir "$RUNNER_TEMP/repin-pix/run-repin-ui3e" --pix-report-only "$pix_reason" &
+          repin_pid[run-repin-ui3e]=$!
+          for h in run-repin-ui2a run-repin-ui2e run-repin-ui2g run-repin-ui3a run-repin-ui3e; do
             wait "${repin_pid[$h]}" || {
               echo "::error::$h exited with code $?"
               repin_rc=1

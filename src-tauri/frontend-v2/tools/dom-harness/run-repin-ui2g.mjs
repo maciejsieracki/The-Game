@@ -33,15 +33,25 @@
  */
 import { detectChromium } from './chromium-path.mjs';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
+import { pixGate } from './pix-gate.mjs';
 
 const args = process.argv.slice(2);
+const PIX_GATE = (() => {
+  try {
+    return pixGate(args);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(2);
+  }
+})();
+if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): reason: ${PIX_GATE.reason}`);
 const argOf = (k) => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
@@ -295,7 +305,10 @@ try {
       }, [side, res.out, res.scene]);
       await sp.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       shots[side] = await sp.screenshot({ fullPage: false });
-      if (PNG_DIR) writeFileSync(join(PNG_DIR, `repin_ui2g-${side}-${vw}x${vh}.png`), shots[side]);
+      if (PNG_DIR) {
+        mkdirSync(PNG_DIR, { recursive: true });
+        writeFileSync(join(PNG_DIR, `repin_ui2g-${side}-${vw}x${vh}.png`), shots[side]);
+      }
       await sp.close();
     }
     const sameDom = JSON.stringify(doms.web) === JSON.stringify(doms.port);
@@ -311,7 +324,7 @@ try {
       return { n, box: [x0, y0, x1, y1] };
     }, [shots.web.toString('base64'), shots.port.toString('base64')]);
     pix.push({ size: `${vw}x${vh}`, eq, pxDiff, bytes: shots.web.length, sha: createHash('sha256').update(shots.web).digest('hex'), domNodes: doms.web.length });
-    if (!eq) diffs++;
+    if (!eq && !PIX_GATE.reportOnly) diffs++;
   }
   diffs += domDiff;
   if (errors.length) diffs++;

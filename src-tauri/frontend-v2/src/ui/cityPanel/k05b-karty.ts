@@ -79,7 +79,7 @@ function makeBuildingThumb(def: BuildingDef | undefined): HTMLDivElement {
 function buildingAdapter(def: BuildingDef, ctx: { city: BuildingCardCityState }) {
   return buildingAdapterDto(def as unknown as BuildingDefDto, ctx as unknown as Parameters<typeof buildingAdapterDto>[1]);
 }
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:7103-7113
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:7207-7217
 export function appendBuildingRequirementsBlock(
   parent: HTMLElement,
   def: BuildingDef,
@@ -92,7 +92,7 @@ export function appendBuildingRequirementsBlock(
   return appendBuildingRequirementChipSections(parent, chips);
 }
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:7121-7243
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:7225-7347
 /** Karta infografiki budynku (Design Poziom B · 2026-07-05). */
 export function buildBuildingInfocard(
   def: BuildingDef,
@@ -217,7 +217,7 @@ export function buildBuildingInfocard(
   return card;
 }
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:7506-7572
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:7610-7676
 export function appendTechDetailBlock(parent: HTMLElement, data: GameData, techName: string | null | undefined): void {
   if (!techName || isEmptyDataVal(techName)) {
     const g = appendDetailGridIn(parent);
@@ -286,7 +286,7 @@ export function appendTechDetailBlock(parent: HTMLElement, data: GameData, techN
   }
 }
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:7576-7637
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:7679-7740
 /** Wstrzykuje `ENTITY_CARD_CSS` (bazowe style `.entity-card*` z `entityCards/renderer.ts`)
  * raz do dokumentu, plus lokalne dopasowanie szerokości karty (434px domyślnie) do
  * hover-docku panelu miasta (`HOVER_DETAIL_DOCK_W`=400px, `hoverDetailDock.ts`) i
@@ -350,7 +350,7 @@ export function ensureEntityCardBuildingStyles(): void {
   document.head.appendChild(style);
 }
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:7639-7667
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:7742-7770
 /** Buduje kartę budynku przez `buildingAdapter` + wspólny `renderEntityCard`
  * (T5 MIGRACJA-KARTA-BUDYNKU-PANEL-MIASTA), zamiast własnego DOM-buildera — wzorem T3/T4.
  * Sekcje „Technologie"/„Uwagi" dopełnione TU (host), bo zależą od `data: GameData`/
@@ -381,7 +381,7 @@ export function buildBuildingDetailCardViaEntityCard(def: BuildingDef, data: Gam
   return card;
 }
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:7669-7680
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:7772-7783
 /** Publiczna sygnatura BEZ ZMIAN. Próbuje ścieżkę entityCards (T5), fallback do starej
  * implementacji (`_legacyBuildBuildingDetailCard`) w razie wyjątku — wzorem T3/T4, dopóki
  * Final Control nie potwierdzi parytetu. */
@@ -395,7 +395,7 @@ export function buildBuildingDetailCard(def: BuildingDef, data: GameData, city?:
   }
 }
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:7682-7808
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:7785-7911
 /** Stara implementacja (DOM-builder własny) — zachowana pod prywatną nazwą jako fallback
  * (wzorem `_legacyBuildUnitInfoCard`/`_legacyShowTechDiscoveryNotice`). ZERO zmian treści. */
 export function _legacyBuildBuildingDetailCard(def: BuildingDef, data: GameData, city?: City): HTMLDivElement {
@@ -524,7 +524,7 @@ export function _legacyBuildBuildingDetailCard(def: BuildingDef, data: GameData,
   return card;
 }
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:7810-7917
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:7913-8020
 /**
  * Karta szczegółów budynku w zakładce Budowa — pełne info (bonusy, koszty,
  * utrzymanie, wymagania, epoka) w panelu bocznym po najechaniu / kliknięciu.

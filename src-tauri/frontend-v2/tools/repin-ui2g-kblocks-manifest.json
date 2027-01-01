@@ -51,30 +51,40 @@
     {
       "path": "src/ui/cityPanel/k05b-chipy.ts",
       "partition": "K05B",
+      "rev": "07d2fbd72",
+      "revFull": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
       "markers": 4,
       "runda": 2
     },
     {
       "path": "src/ui/cityPanel/k05b-jednostki.ts",
       "partition": "K05B",
+      "rev": "07d2fbd72",
+      "revFull": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
       "markers": 3,
       "runda": 2
     },
     {
       "path": "src/ui/cityPanel/k05b-karty.ts",
       "partition": "K05B",
+      "rev": "07d2fbd72",
+      "revFull": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
       "markers": 8,
       "runda": 2
     },
     {
       "path": "src/ui/cityPanel/k05b-podzial.ts",
       "partition": "K05B",
+      "rev": "07d2fbd72",
+      "revFull": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
       "markers": 5,
       "runda": 2
     },
     {
       "path": "src/ui/cityPanel/k05b-widgety.ts",
       "partition": "K05B",
+      "rev": "07d2fbd72",
+      "revFull": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
       "markers": 3,
       "runda": 2
     },
@@ -264,7 +274,8 @@
       "args": [
         "--pin-dir",
         "{WEB}"
-      ]
+      ],
+      "revFull": "07d2fbd72f758705f8e1d59cc4968027ffbafe75"
     },
     {
       "id": "k06a",
