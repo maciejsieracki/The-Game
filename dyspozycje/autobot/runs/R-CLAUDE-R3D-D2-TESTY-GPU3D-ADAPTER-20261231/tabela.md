@@ -1,6 +1,6 @@
 # Tabela: test gpu3d bez adaptera, sposób pomijania PRZED i PO
 
-Stan aktualny (runda 6, po scaleniu `2aed559019`): 47 testów kończy się błędem przy `REQUIRE_GPU=1` bez adaptera, 5 testów siege zostaje jako BRAK (D6). Liczby z rund 1-5 niżej są historyczne; aktualny pomiar w sekcji „Runda 6” na końcu pliku.
+Stan aktualny (runda 6, Obrona, po scaleniu wip `3406c5b98d`): 52 testy kończą się błędem przy `REQUIRE_GPU=1` bez adaptera (42 z grupy A, 10 z grupy B), 0 pozycji BRAK, 0 linii `SKIPPED`. Liczby z rund 1-5 i pomiar Operatora rundy 6 niżej są historyczne; aktualny pomiar w sekcji „Runda 6, Obrona” na końcu pliku.
 
 Pomiar PRZED: `REQUIRE_GPU=1`, wymuszony brak adaptera (`WGPU_BACKEND=vulkan VK_ICD_FILENAMES=/nonexistent/icd.json`), baza `5173292df`, `cargo test --features gpu3d --lib gpu3d` (log: `log-…/before-forced-require.log`): 304 zdanych, 10 niezdanych, 14 ignorowanych. 39 testów przechodzi CICHO (linia `SKIPPED` na stderr, wynik `ok`).
 
@@ -12,7 +12,7 @@ Runda 3 (dopisek właściciela, RUNDA 3/10): scalono wip `3b3a0c000a` (`git merg
 
 Pomocnik: `src-tauri/src/gpu3d/test_gpu.rs`, funkcja `no_adapter(what, err)`. Bez `REQUIRE_GPU=1`: wiersz `SKIPPED [what]: no GPU adapter (err)` na prawdziwym stderr (przed zmianą część linii szła przez `eprintln!`, którego libtest nie pokazuje dla testu zdanego, więc CI nie widziało pominięcia). Z `REQUIRE_GPU=1`: panika `GPU adapter required [what]`.
 
-## Grupa A: pominięcie CICHE przed (39 testów w pierwotnym pomiarze, plus LOD i 2 testy napisu oblężenia z wip): 37 błąd PO, 5 BRAK (siege, czeka na D6)
+## Grupa A: pominięcie CICHE przed (39 testów w pierwotnym pomiarze, plus LOD i 2 testy napisu oblężenia z wip): 42 błąd PO, 0 BRAK
 
 | Test | Plik:linia PRZED | PRZED przy REQUIRE_GPU=1 | PO |
 |---|---|---|---|
@@ -53,11 +53,11 @@ Pomocnik: `src-tauri/src/gpu3d/test_gpu.rs`, funkcja `no_adapter(what, err)`. Be
 | build_ghost::tests::window_picture_shows_the_build_mode (helper `headless`) | build_ghost.rs:967 | ok (SKIPPED) | błąd |
 | build_ghost::tests::window_picture_shows_the_city_ghosts (helper `headless`) | build_ghost.rs:967 | ok (SKIPPED) | błąd |
 | build_ghost::tests::window_picture_shows_the_siege_pulse (helper `headless`) | build_ghost.rs:967 | ok (SKIPPED) | błąd |
-| siege_tests::a_storm_over_a_distant_map_is_drawn_at_the_scale_of_the_screen (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | BRAK (czeka na D6): ciche pominięcie zostaje, plik nie jest edytowany w D2 |
-| siege_tests::bars_face_the_camera_through_a_whole_storm (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | BRAK (czeka na D6): ciche pominięcie zostaje, plik nie jest edytowany w D2 |
-| siege_tests::storm_with_a_catapult_runs_from_the_start_to_the_map (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | BRAK (czeka na D6): ciche pominięcie zostaje, plik nie jest edytowany w D2 |
-| siege_tests::storm_with_a_ram_and_towers_runs_from_the_start_to_the_map (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | BRAK (czeka na D6): ciche pominięcie zostaje, plik nie jest edytowany w D2 |
-| siege_tests::the_city_panel_over_a_storm_changes_only_the_map_under_it (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | BRAK (czeka na D6): ciche pominięcie zostaje, plik nie jest edytowany w D2 |
+| siege_tests::a_storm_over_a_distant_map_is_drawn_at_the_scale_of_the_screen (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd (`no_adapter`, runda 6 Obrona) |
+| siege_tests::bars_face_the_camera_through_a_whole_storm (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd (`no_adapter`, runda 6 Obrona) |
+| siege_tests::storm_with_a_catapult_runs_from_the_start_to_the_map (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd (`no_adapter`, runda 6 Obrona) |
+| siege_tests::storm_with_a_ram_and_towers_runs_from_the_start_to_the_map (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd (`no_adapter`, runda 6 Obrona) |
+| siege_tests::the_city_panel_over_a_storm_changes_only_the_map_under_it (helper `Screen::new`) | siege_tests.rs:521 | ok (SKIPPED) | błąd (`no_adapter`, runda 6 Obrona) |
 
 Wiersze z helperami wskazują miejsce wywołania pomocnika (`Gpu::new`, `headless`, `Screen::new`), z którego test korzysta.
 
@@ -145,3 +145,18 @@ D6 53+54 nie jest w `2aed559019` (`253fc75b49` nie jest przodkiem), więc nazwan
 | poza `gpu3d::`, normalnie | 92 zdanych, 0 niezdanych |
 
 Mutacja: przywrócenie `eprintln!` w `siege_label_tests.rs:359` daje czerwień `skips_go_through_the_one_helper` i `every_adapter_request_is_a_skip_site_or_fails_loudly` (5 pozostałych zielonych); plik przywrócony z kopii.
+
+## Runda 6, Obrona: scalenie z wip `3406c5b98d`, siege_tests przez test_gpu::no_adapter (commit kodu `0f48cabde0`)
+
+D6 53+54 (`253fc75b49`) jest na wip, więc nazwany wyjątek z rund 2-6 nie obowiązuje. `siege_tests.rs` (`Screen::new`) wywołuje `test_gpu::no_adapter("siege battle picture", &err)`; z `test_gpu.rs` usunięto `UNMIGRATED_SITE`, `is_unmigrated_site` i test `unmigrated_site_occurs_once`. Strażników jest 6. Wzmianki o wyjątku w sekcjach rund 2-6 wyżej są historyczne.
+
+Nowa baza zakresu: `3406c5b98de983cde91e56c3348deadf94f8b7ef`.
+
+| Przebieg `cargo test --locked --features gpu3d --lib` (toolchain 1.100.1) | Wynik |
+|---|---|
+| `gpu3d::`, wymuszony brak adaptera, `REQUIRE_GPU=1` | 319 zdanych, 52 niezdane, 14 ignorowanych; 52 paniki `GPU adapter required [...]`, 0 linii `SKIPPED` |
+| `gpu3d::`, wymuszony brak adaptera, bez `REQUIRE_GPU` | 371 zdanych, 0 niezdanych, 14 ignorowanych; 52 linie `SKIPPED [...]: no GPU adapter` (w tym 5 `siege battle picture`) |
+| całość bez `siege_tests`, normalnie | 408 zdanych (316 z gpu3d i 92 spoza), 0 niezdanych, 10 ignorowanych |
+| `gpu3d::siege_tests`, normalnie | 55 zdanych, 0 niezdanych, 4 ignorowane |
+
+Mutacja: przywrócenie `eprintln!` w `siege_tests.rs` daje czerwień `skips_go_through_the_one_helper` i `every_adapter_request_is_a_skip_site_or_fails_loudly` (4 pozostałe zielone); plik przywrócony z kopii.
