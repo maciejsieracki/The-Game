@@ -45,6 +45,7 @@ import type {
   TurnEventsBridgeDto as TurnEventsBridgeDtoT,
   DiploListBridgeDto as DiploListBridgeDtoT,
   FieldBattleOutcomeDto as FieldBattleOutcomeDtoT,
+  FogToggleDto as FogToggleDtoT,
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
 export type {
@@ -158,6 +159,8 @@ export interface BridgeResponse<S = unknown> {
   diploList?: DiploListBridgeDtoT;
   /** `ResolveFieldBattle` → `field_battle: Option<FieldBattleOutcome>` (`skip_serializing_if`, so optional). */
   fieldBattle?: FieldBattleOutcomeDtoT;
+  /** R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: answer of `toggle_dev_fog_full` / `toggle_dev_reveal_all_land`. */
+  fogToggle?: FogToggleDtoT;
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */

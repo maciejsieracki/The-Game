@@ -27,6 +27,7 @@
  */
 import type {
   BattleNestedDto,
+  FogToggleDto,
   BattleWinnerDto,
   CityCaptureRequestedDto,
   EngineBridgeResponse,
@@ -118,9 +119,11 @@ const RUST_COMMAND_KINDS = [
   'disband_unit',
   'resolve_field_battle',
   'cancel_field_battle',
+  'toggle_dev_fog_full',
+  'toggle_dev_reveal_all_land',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentyNineKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 29>>;
+export type _ThirtyOneKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 31>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -155,6 +158,9 @@ export const COMMAND_FIXTURES = {
   disband_unit: [{ kind: 'disband_unit', unit_id: 1 }],
   resolve_field_battle: [{ kind: 'resolve_field_battle' }],
   cancel_field_battle: [{ kind: 'cancel_field_battle' }],
+  // bridge_contract.rs `fog_switches_flip_through_the_bridge_and_answer_the_flags` (wire kinds of the two F/M switches)
+  toggle_dev_fog_full: [{ kind: 'toggle_dev_fog_full' }],
+  toggle_dev_reveal_all_land: [{ kind: 'toggle_dev_reveal_all_land' }],
   // bridge_contract.rs:163 i 1394 (`{"kind":"found_first_city"}`); `position` opcjonalne, klucz pomijany
   found_first_city: [{ kind: 'found_first_city' }, { kind: 'found_first_city', position: { x: 3, y: 1 } }],
   // bridge.rs `GetFieldPower { unit_ids }` (A1): lista id w kolejności żądania; pusta dozwolona
@@ -656,6 +662,7 @@ export type _EngineResponse = Expect<
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
       fieldBattle?: FieldBattleOutcomeDto;
+      fogToggle?: FogToggleDto;
     }
   >
 >;
@@ -677,6 +684,7 @@ export type _NarrowResponse = Expect<
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
       fieldBattle?: FieldBattleOutcomeDto;
+      fogToggle?: FogToggleDto;
     }
   >
 >;

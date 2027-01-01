@@ -315,6 +315,13 @@ pub enum EngineCommand {
     /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: closing the pre-battle window without a resolution (web `onCancel`,
     /// `hidePreBattle()`, `main.ts:33630`); the state is unchanged apart from the battle session.
     CancelFieldBattle,
+    /// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: web `toggleDevFogFull` (`main.ts:13577`, F key).
+    /// `fogOn = !fogOn`; turning the fog off also clears `revealAllLand`. Answer: `fogToggle`; no `StateChanged`
+    /// (the fog state lives in the session, outside `EngineState`). Requires `sessionGeneration`.
+    ToggleDevFogFull,
+    /// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: web `toggleDevRevealAllLand` (`main.ts:13592`, M key).
+    /// `revealAllLand = !revealAllLand`; turning it on forces `fogOn = true`. Answer: `fogToggle`; no `StateChanged`.
+    ToggleDevRevealAllLand,
 }
 
 impl EngineCommand {
@@ -1009,6 +1016,18 @@ pub struct BridgeResponse {
     /// the other commands, so their JSON is unchanged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub field_battle: Option<FieldBattleOutcome>,
+    /// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: the fog flags after `ToggleDevFogFull` /
+    /// `ToggleDevRevealAllLand` next to `result` (`State`); absent for the other commands.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fog_toggle: Option<FogToggleDto>,
+}
+
+/// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: state of the two session fog switches (web `fogOn`, `revealAllLand`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FogToggleDto {
+    pub fog_on: bool,
+    pub reveal_all_land: bool,
 }
 
 /// Events produced by a successful mutating command.
@@ -1294,6 +1313,19 @@ pub trait EnginePort {
 
     /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: [`EngineCommand::GetDiploList`]: the unchanged state and the
     /// diplomacy list. Adapters without a game session reject it.
+    /// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: flip one of the session fog switches (`command` is
+    /// [`EngineCommand::ToggleDevFogFull`] or [`EngineCommand::ToggleDevRevealAllLand`]) and answer the new flags.
+    /// Adapters without a session fog state reject it.
+    fn toggle_dev_fog(
+        &mut self,
+        command: &EngineCommand,
+    ) -> Result<(EngineState, FogToggleDto), BridgeError> {
+        let _ = command;
+        Err(BridgeError::engine_rejected(
+            "toggle_dev_fog: this adapter does not provide a fog session",
+        ))
+    }
+
     fn diplo_list(&mut self) -> Result<(EngineState, DiploListDto), BridgeError> {
         Err(BridgeError::engine_rejected(
             "get_diplo_list: this adapter does not provide a game session",
@@ -1800,6 +1832,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events: Vec::new(),
             });
@@ -1829,6 +1862,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events: Vec::new(),
             });
@@ -1858,6 +1892,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events: Vec::new(),
             });
@@ -1882,6 +1917,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events: Vec::new(),
             });
@@ -1906,6 +1942,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events: Vec::new(),
             });
@@ -1930,6 +1967,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events: Vec::new(),
             });
@@ -1954,6 +1992,7 @@ where
                     turn_events: Some(turn_events),
                     diplo_list: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events: Vec::new(),
             });
@@ -1978,6 +2017,41 @@ where
                     turn_events: None,
                     diplo_list: Some(diplo_list),
                     field_battle: None,
+                    fog_toggle: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if matches!(
+            command,
+            EngineCommand::ToggleDevFogFull | EngineCommand::ToggleDevRevealAllLand
+        ) {
+            // Session-only switch (web `toggleDevFogFull` / `toggleDevRevealAllLand`): the state is unchanged and
+            // no `StateChanged` is emitted; the flags travel in `fogToggle`.
+            let requested_session_generation = require_session_generation(
+                requested_session_generation,
+                self.session_generation,
+                "toggle_dev_fog",
+            )?;
+            let (state, fog_toggle) = self.adapter.toggle_dev_fog(&command)?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: Some(requested_session_generation),
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    human_research: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
+                    field_battle: None,
+                    fog_toggle: Some(fog_toggle),
                 },
                 events: Vec::new(),
             });
@@ -2002,6 +2076,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events: Vec::new(),
             });
@@ -2026,6 +2101,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events: Vec::new(),
             });
@@ -2155,6 +2231,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events: Vec::new(),
             });
@@ -2179,6 +2256,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events: Vec::new(),
             });
@@ -2214,6 +2292,7 @@ where
                     turn_events: None,
                     diplo_list: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events,
             });
@@ -2257,6 +2336,7 @@ where
             turn_events: None,
             diplo_list: None,
             field_battle,
+            fog_toggle: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -2483,6 +2563,9 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetDiploList => {
                 self.diplo_list()?;
             }
+            EngineCommand::ToggleDevFogFull | EngineCommand::ToggleDevRevealAllLand => {
+                self.toggle_dev_fog(&command)?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -2544,6 +2627,27 @@ impl EnginePort for CivEngineAdapter {
     ) -> Result<(EngineState, FieldPowerQueryDto), BridgeError> {
         let power = field_power_for_units(self.game.state(), unit_ids)?;
         Ok((self.game.state().clone(), power))
+    }
+
+    fn toggle_dev_fog(
+        &mut self,
+        command: &EngineCommand,
+    ) -> Result<(EngineState, FogToggleDto), BridgeError> {
+        match command {
+            EngineCommand::ToggleDevFogFull => self.game.toggle_dev_fog_full(),
+            EngineCommand::ToggleDevRevealAllLand => self.game.toggle_dev_reveal_all_land(),
+            _ => {
+                return Err(BridgeError::engine_rejected(
+                    "toggle_dev_fog: not a fog switch command",
+                ));
+            }
+        }
+        let fog = self.game.fog_session();
+        let toggle = FogToggleDto {
+            fog_on: fog.fog_on,
+            reveal_all_land: fog.reveal_all_land,
+        };
+        Ok((self.game.state().clone(), toggle))
     }
 
     fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
@@ -2881,6 +2985,11 @@ impl EnginePort for MockEngineAdapter {
             }
             EngineCommand::GetDiploList => {
                 return self.diplo_list().map(|(state, _)| state);
+            }
+            EngineCommand::ToggleDevFogFull | EngineCommand::ToggleDevRevealAllLand => {
+                return Err(BridgeError::engine_rejected(
+                    "toggle_dev_fog: mock adapter has no fog session",
+                ));
             }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());

@@ -2110,6 +2110,25 @@ impl PlayableFogSession {
         self.explored_by_human.entry(HUMAN_PLAYER_ID).or_default();
         self.reveal_all_land = false;
     }
+
+    /// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: web `toggleDevFogFull` (`main.ts:13577-13588`, pin 07d2fbd72,
+    /// F key). `fogOn = !fogOn`; turning the fog off also clears `revealAllLand`. Web `refreshFog` and the toast are
+    /// UI; the fog state lives only in this session (not in the save; the web does not save it either).
+    pub fn toggle_dev_fog_full(&mut self) {
+        self.fog_on = !self.fog_on;
+        if !self.fog_on {
+            self.reveal_all_land = false;
+        }
+    }
+
+    /// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: web `toggleDevRevealAllLand` (`main.ts:13592-13603`, M key).
+    /// `revealAllLand = !revealAllLand`; turning the land reveal on forces `fogOn = true`.
+    pub fn toggle_dev_reveal_all_land(&mut self) {
+        self.reveal_all_land = !self.reveal_all_land;
+        if self.reveal_all_land {
+            self.fog_on = true;
+        }
+    }
 }
 
 /// Mutable first-slice game with a deterministic phase queue.
@@ -2462,6 +2481,16 @@ impl PlayableGame {
     /// R-RUSTPORT-P4-364-BRIDGE-LAYERS-R2: stan mgly sesji (odczyt).
     pub fn fog_session(&self) -> &PlayableFogSession {
         &self.fog
+    }
+
+    /// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: command `toggle_dev_fog_full` (web F, `toggleDevFogFull`).
+    pub fn toggle_dev_fog_full(&mut self) {
+        self.fog.toggle_dev_fog_full();
+    }
+
+    /// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: command `toggle_dev_reveal_all_land` (web M, `toggleDevRevealAllLand`).
+    pub fn toggle_dev_reveal_all_land(&mut self) {
+        self.fog.toggle_dev_reveal_all_land();
     }
 
     /// R-RUSTPORT-P4-364-BRIDGE-LAYERS-R2: stan gry (odczyt) i stan mgly sesji (zapis) naraz - zapytanie
