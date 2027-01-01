@@ -20,6 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
+import { relocateRange } from './pin-relocate.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -42,20 +43,20 @@ const check = (id, pin, ok) => results.push({ id, pin, ok: ok === true });
 let exitCode = 0;
 try {
   // ─── zakres pinu i kotwice ───────────────────────────────────────────────────────────────────────────────────────
-  const A = 5212; // UI-3-E: web 9b019a7d8 (86d510c66: 5183; pin edb8fb56: 5112)
-  const B = 5288; // UI-3-E: web 9b019a7d8 (86d510c66: 5259; pin edb8fb56: 5188)
-  const okStart = PIN_LINES[A - 1]?.includes('function renderPodzialPracy(') ?? false;
-  const okEnd = PIN_LINES[B - 1] === '}';
-  check('pin.range.renderPodzialPracy', `cityPanel.ts:${A}-${B}`, okStart && okEnd);
-  if (!okStart || !okEnd) throw new Error(`zakres renderPodzialPracy ${A}-${B} nie pasuje do pinu`);
-  const pinText = PIN_LINES.slice(A - 1, B);
+  // UI-3-E: web 9b019a7d8 (86d510c66: 5183; pin edb8fb56: 5112). Range located by content (pin-relocate.mjs).
+  const R = relocateRange(PIN_LINES, 5212, 5288, 'function renderPodzialPracy(', '}');
+  check('pin.range.renderPodzialPracy', `cityPanel.ts:${R.a}-${R.b}`, R.okStart && R.okEnd);
+  if (!R.okStart || !R.okEnd) throw new Error(`zakres renderPodzialPracy ${R.origA}-${R.origB} nie pasuje do pinu`);
+  const pinText = PIN_LINES.slice(R.a - 1, R.b);
   const ANCHORS = [
     [5218, 'if (!cfg.onPodzialPracyChange) return;'],
     [5263, "inp.setAttribute('aria-label', 'Podział przyrostu Pracy tego miasta: budynki versus ulepszenia (pula imperium)');"],
     [5287, 'appendPodzialPracyInfo(mount, city, view, data);'],
   ];
-  ANCHORS.forEach(([line, lit], i) => check(`pin.anchor.${i + 1}`, `cityPanel.ts:${line} ${lit}`,
-    PIN_LINES[line - 1]?.includes(lit) ?? false));
+  ANCHORS.forEach(([line, lit], i) => {
+    const at = line + R.delta;
+    check(`pin.anchor.${i + 1}`, `cityPanel.ts:${at} ${lit}`, PIN_LINES[at - 1]?.includes(lit) ?? false);
+  });
 
   // ─── bundle ──────────────────────────────────────────────────────────────────────────────────────────────────────
   const setup = join(TMP, 'setup.js');

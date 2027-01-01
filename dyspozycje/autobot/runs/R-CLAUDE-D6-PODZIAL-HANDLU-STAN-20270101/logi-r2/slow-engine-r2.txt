@@ -1,0 +1,13 @@
+# Cele slow (test = false, poza zwyklym cargo test): cd rust-port/engine && cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast; SHA f9cb541956 + zmiany obrony r2; odfiltrowane: Running/test result/FAILED/panicked/EXIT
+     Running tests/p6_d4_relief_seeds.rs
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 167.65s
+     Running tests/suites/slow.rs
+test p6_d4_start_city_names::session_start_city_names_match_web ... FAILED
+thread 'p6_d4_start_city_names::session_start_city_names_match_web' (31246) panicked at tests/suites/../p6_d4_start_city_names.rs:293:9:
+test result: FAILED. 226 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 756.92s
+EXIT=101
+# Ten sam test na bazie 1e1dcfc23f (przed D6-105), worktree tymczasowy:
+     Running tests/suites/slow.rs
+thread 'p6_d4_start_city_names::session_start_city_names_match_web' (4663) panicked at tests/suites/../p6_d4_start_city_names.rs:293:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 5.88s
+EXIT=101

@@ -140,6 +140,11 @@ pub enum EngineCommand {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         position: Option<PositionDto>,
     },
+    /// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K2): found a later city of the human player at `position` (web
+    /// `tryFoundPlayerCityAt`, `main.ts:16451-16530` @ `07d2fbd72`). Work and population cost as in the web.
+    /// A refusal (`canFoundCity`, Work, source city, no first city) returns `refusal` (machine code) and the reason
+    /// text, with no state change. Additive: `CONTRACT_VERSION` stays 1.
+    FoundCity { position: PositionDto },
     /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K1-K2): budowa ulepszenia `key` na heksie `(q, r)` (web
     /// `applyBuildRequest`, `main.ts:16637` @ `07d2fbd72`). Wpis tej samej tury oznacza cofniecie (web toggle).
     /// Odmowa (kwalifikacja, technologia, pula Pracy, warstwy) nie zmienia stanu.
@@ -1097,6 +1102,20 @@ fn playable_rejected(error: civ_engine::domain::playable::PlayableError) -> Brid
     }
 }
 
+/// D6-115: a refused `found_city` keeps the `engine_rejected` text and adds its machine code in `refusal`.
+fn found_city_rejected(error: civ_engine::domain::playable::PlayableError) -> BridgeError {
+    let refusal = match &error {
+        civ_engine::domain::playable::PlayableError::FoundCityRejected { code, .. } => {
+            Some(BridgeRefusal::of_found_city(code))
+        }
+        _ => None,
+    };
+    BridgeError {
+        refusal,
+        ..BridgeError::engine_rejected(error.to_string())
+    }
+}
+
 /// Stable, serializable error returned when the command cannot be completed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -1140,6 +1159,40 @@ pub enum BridgeRefusal {
     NoContact,
     /// The pair is already at war; the command changes no state.
     AlreadyAtWar,
+    /// D6-115 `found_city` refusals; the wire value equals the engine code of `FoundCityRejected`.
+    OutOfMap,
+    Sea,
+    Mountains,
+    TooClose,
+    OutsideTerritory,
+    CityLimit,
+    FirstCityStartRevealDenied,
+    FirstCityMissing,
+    NoStartPlan,
+    NoWork,
+    NoSourceCity,
+    /// A `canFoundCity` reason without a code of its own.
+    Refused,
+}
+
+impl BridgeRefusal {
+    /// D6-115: the variant of a `FoundCityRejected` code (`domain/playable/found_city.rs`).
+    fn of_found_city(code: &str) -> Self {
+        match code {
+            "out_of_map" => Self::OutOfMap,
+            "sea" => Self::Sea,
+            "mountains" => Self::Mountains,
+            "too_close" => Self::TooClose,
+            "outside_territory" => Self::OutsideTerritory,
+            "city_limit" => Self::CityLimit,
+            "first_city_start_reveal_denied" => Self::FirstCityStartRevealDenied,
+            "first_city_missing" => Self::FirstCityMissing,
+            "no_start_plan" => Self::NoStartPlan,
+            "no_work" => Self::NoWork,
+            "no_source_city" => Self::NoSourceCity,
+            _ => Self::Refused,
+        }
+    }
 }
 
 impl From<civ_engine::domain::player_war_session::PlayerWarError> for BridgeError {
@@ -2669,6 +2722,10 @@ impl EnginePort for CivEngineAdapter {
                 .game
                 .found_first_city(position)
                 .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::FoundCity { position } => self
+                .game
+                .found_city(position)
+                .map_err(found_city_rejected)?,
             EngineCommand::BuildImprovement { key, q, r } => self
                 .game
                 .build_improvement(&key, q, r)
@@ -3086,6 +3143,13 @@ impl EnginePort for MockEngineAdapter {
                 })?;
                 game.found_first_city(position)
                     .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::FoundCity { position } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before founding a city")
+                })?;
+                game.found_city(position).map_err(found_city_rejected)?;
                 self.state = game.state().clone();
             }
             EngineCommand::BuildImprovement { key, q, r } => {

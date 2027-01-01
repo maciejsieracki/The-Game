@@ -42,8 +42,18 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
+import { pixGate } from './pix-gate.mjs';
 
 const args = process.argv.slice(2);
+const PIX_GATE = (() => {
+  try {
+    return pixGate(args);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(2);
+  }
+})();
+if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): reason: ${PIX_GATE.reason}`);
 const argOf = (k) => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
@@ -525,7 +535,7 @@ try {
       if (ps && !eq) writeFileSync(join(PNG_DIR, `port-${ws.key.replace(/[^\w.-]+/g, '_')}.png`), ps.png);
     }
   }
-  diffs += pixDiff;
+  if (!PIX_GATE.reportOnly) diffs += pixDiff;
   const checks = coverage(web);
   const coverFail = checks.filter(([, ok]) => !ok);
   for (const [n] of coverFail) console.log(`COVER-FAIL ${n}`);

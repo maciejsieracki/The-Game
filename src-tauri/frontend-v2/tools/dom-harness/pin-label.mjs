@@ -1,8 +1,8 @@
-// Etykieta pinu weba dla run.mjs (poprawka zarzutu Evaluatora nr 2).
+// Web pin label for run.mjs (fix for Evaluator objection no. 2).
 //
-// Etykieta NIE jest literałem: to `--pin-label`, a gdy go nie podano, nazwa katalogu pinu (`--pin-dir`).
-// Etykieta trafia do podsumowania (`dom-harness: pin=…`), do pola `pin` w JSON i do contentHash katalogu
-// (`harness-pin-<etykieta>`), więc wynik dla pinu 07d2fbd72 nie mówi już „edb8fb56”.
+// The label is NOT a literal: it is `--pin-label`, and when it is not given, the pin directory name (`--pin-dir`).
+// The label goes to the summary (`dom-harness: pin=…`), to the `pin` field in the JSON and to the directory contentHash
+// (`harness-pin-<label>`), so a result for pin 07d2fbd72 no longer says "edb8fb56".
 
 import { basename, resolve } from 'node:path';
 

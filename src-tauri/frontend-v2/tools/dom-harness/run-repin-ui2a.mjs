@@ -35,8 +35,18 @@ import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
+import { pixGate } from './pix-gate.mjs';
 
 const args = process.argv.slice(2);
+const PIX_GATE = (() => {
+  try {
+    return pixGate(args);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(2);
+  }
+})();
+if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): reason: ${PIX_GATE.reason}`);
 const argOf = (k) => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
@@ -249,7 +259,7 @@ try {
     results.push({ key, n: w.length, distinct, diffs: d, coverOk, first });
   }
   const pixEq = Buffer.compare(res.web.png, res.port.png) === 0;
-  if (!pixEq) diffs++;
+  if (!pixEq && !PIX_GATE.reportOnly) diffs++;
   if (consoleErrors.length) diffs++;
   for (const r of results) {
     console.log(`${r.key.padEnd(24)} wektory=${String(r.n).padStart(5)} różne_wyniki=${String(r.distinct).padStart(5)} różnice=${r.diffs}${r.coverOk ? '' : ' COVER-FAIL'}${r.first ? ' ' + r.first : ''}`);

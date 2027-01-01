@@ -55,9 +55,12 @@ try {
   const units = JSON.parse(readFileSync(join(resolve(PIN_DIR), 'gra/data/units.json'), 'utf8'));
   const pinCitiesLines = readFileSync(join(resolve(PIN_DIR), 'gra/src/game/cities.ts'), 'utf8').split(/\r?\n/);
   // R-RUSTPORT-REPIN-WEB-UI-3-E-Q1: web 9b019a7d8 — game/cities.ts 456-457 → 430-431 (zmierzone grep).
-  const boundsOk = pinCitiesLines[429] === 'export const MIN_PODZIAL_PRACY_BUDYNKI_PERCENT = 50;'
-    && pinCitiesLines[430] === 'export const MAX_PODZIAL_PRACY_BUDYNKI_PERCENT = 100;';
-  check('pin.bounds.cities', 'pin game/cities.ts:430-431 = MIN 50 / MAX 100 (cytowane w K08C-Z5)', boundsOk);
+  // Located by content: the constants move between pins (07d2fbd72: 432-433, 9b019a7d8: 430-431).
+  const MIN_LINE = 'export const MIN_PODZIAL_PRACY_BUDYNKI_PERCENT = 50;';
+  const minHits = pinCitiesLines.filter((l) => l === MIN_LINE).length;
+  const minIdx = minHits === 1 ? pinCitiesLines.indexOf(MIN_LINE) : -1; // exactly one occurrence required (evaluator nit)
+  const boundsOk = minIdx >= 0 && pinCitiesLines[minIdx + 1] === 'export const MAX_PODZIAL_PRACY_BUDYNKI_PERCENT = 100;';
+  check('pin.bounds.cities', `pin game/cities.ts:${minIdx + 1}-${minIdx + 2} = MIN 50 / MAX 100 (cytowane w K08C-Z5)`, boundsOk);
 
   // ─── bundle ─────────────────────────────────────────────────────────────────────────────────────────────────────
   const dataFile = join(TMP, 'units.json');

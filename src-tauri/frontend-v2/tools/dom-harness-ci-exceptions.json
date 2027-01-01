@@ -1,19 +1,11 @@
 {
-  "run-c4.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-cityux.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-cycles.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-hud-empire.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-k05b-dto.mjs": "K05B dto EXIT 2 przy pinie edb8fb56: BLAD HARNESSU TypeError: Cannot read properties of undefined (reading \"font_scale\").",
-  "run-k05b-units.mjs": "K05B units czerwone przy pinie edb8fb56: Error pin cities.ts:552 != HANDEL_PCT_STEP (wzorzec stalej nie pasuje do pinu), EXIT 1.",
-  "run-level1a.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-level2.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
+  "run-c4.mjs": "P5.4 cykl C4 (10 modulow) czerwony przy pinie edb8fb56 (EXIT 1, 22 roznice, jsdomErrors 75): entityCards/renderer.ts 12, entityCards/buildingAdapter.ts 10 (etykieta naglowka headerChips: pin \"Epoka Epoka 4\", v2 \"Epoka 4\") (R-CLAUDE-D5-HARNESS-P5-CI-20270101 r1).",
+  "run-cycles.mjs": "P5.6 cykle C2/C5 (7 modulow) czerwony przy pinie edb8fb56 (EXIT 1, 2735 roznic): hexContextTooltip.ts 920, diplomacyTradeBasket.ts 1592, diplomacyAudience.ts 162, sidePanelHud.ts 56, preBattle.ts 4, sidePanelEventFilter.ts 1 (R-CLAUDE-D5-HARNESS-P5-CI-20270101 r1).",
+  "run-hud-empire.mjs": "P5.7 r1 cykl C3 (4 moduly) czerwony przy pinie edb8fb56 (EXIT 1, 842 roznice): empireDetailPanel.ts 720, hud.ts 112, empireDetailTypes.ts 10 (R-CLAUDE-D5-HARNESS-P5-CI-20270101 r1).",
+  "run-level1a.mjs": "P5.3 poziom 1 (17 modulow) czerwony przy pinie edb8fb56 (EXIT 1, 496 roznic, jsdomErrors 0): unitCardStatus.ts 282, unitRecruitCard.ts 79, siegeMapPanel.ts 114, diplomacyDealDisplay.ts 4, armyMergePanel.ts 12, powerOverlayHud.ts 4, empireOverlayHud.ts 1 (suma 496; R-CLAUDE-D5-HARNESS-P5-CI-20270101 r1, pomiar 2027-01-01). Naprawa bez oslabiania asercji poza zakresem rundy.",
+  "run-level2.mjs": "P5.5 poziom 2 (26 modulow) czerwony przy pinie edb8fb56 (EXIT 1, 485 roznic, jsdomErrors 354, consoleErrors 150): armyStackHud.ts 237, buildModeHud.ts 138, armySplitPanel.ts 23, armyMergePickPanel.ts 20, diploListHud.ts 49, unitPanelHud.ts 12, unitActionBarHtml.ts 4, techTreeView.ts 2 (R-CLAUDE-D5-HARNESS-P5-CI-20270101 r1).",
   "run-newgame.mjs": "Historical new-game harness against pin edb8fb56 (npm run harness:newgame:edb8fb56); CI runs run-newgame-current.mjs instead.",
-  "run-repin-ui2a.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-repin-ui2b.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-repin-ui2d.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-repin-ui2e-cycles.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-repin-ui2e.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-repin-ui2g.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-repin-ui3a.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-repin-ui3e.mjs": "REPIN UI DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic."
+  "run-repin-ui2b.mjs": "REPIN UI DOM harness, CZERWONY na swoim pinie (pomiar 2027-01-01, --web-dir z git archive): web 86d510c66, EXIT 1, różnic=703 (pin newgame-86d510c). Bez naprawy w allowliście nie wpinany.",
+  "run-repin-ui2d.mjs": "REPIN UI DOM harness, CZERWONY na swoim pinie (pomiar 2027-01-01, --web-dir z git archive): web 86d510c66, EXIT 1, różnic=326 (pin newgame-86d510c). Bez naprawy w allowliście nie wpinany.",
+  "run-repin-ui2e-cycles.mjs": "REPIN UI DOM harness, CZERWONY na swoim pinie (pomiar 2027-01-01, --web-dir z git archive): web 86d510c66, EXIT 1, różnic=396 (pin newgame-86d510c). Bez naprawy w allowliście nie wpinany."
 }

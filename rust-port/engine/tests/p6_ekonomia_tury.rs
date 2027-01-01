@@ -31,15 +31,64 @@ const QUEUE_CANDIDATES: [&str; 8] = [
 /// The start of `p6_unit_replace_l3_state` (fixture map, unit 1 moved one hex right before the turn).
 const FIXTURE_START: &str = "fixture-start";
 
-/// `(name, civilization, difficulty, seed, queue a building)`.
-const GAMES: [(&str, &str, &str, u32, bool); 5] = [
+/// `(name, civilization, difficulty, seed, queue a building)`. The three `split-*` games are `default-build` with the
+/// split of Handel changed in the save (D6-105, see [`podzial_patch`]).
+const GAMES: [(&str, &str, &str, u32, bool); 8] = [
     ("normal-rzymianie-build", "rzymianie", "Normalny", 11, true),
     ("easy-grecy-idle", "grecy", "Łatwy", 7, false), // i18n-allow: difficulty label of the start params
     ("hard-egipt-build", "egipt", "Trudny", 3, true), // i18n-allow: difficulty label of the start params
     (FIXTURE_START, "rzymianie", "Normalny", 7, false),
     // `StartGameParams::default()` (seed 42): the ordinary new game of `p6_produkcja_kolejka`.
     ("default-build", "rzymianie", "Normalny", 42, true),
+    ("split-empire-changed", "rzymianie", "Normalny", 42, true),
+    ("split-city-on", "rzymianie", "Normalny", 42, true),
+    ("split-city-off", "rzymianie", "Normalny", 42, true),
 ];
+
+/// Podzial Handlu as the save writes it (`PlayablePodzialHandlu`, camelCase like the web `CityPodzialHandlu`).
+fn podzial(pieniadz: f64, nauka: f64, luksus: f64) -> Value {
+    json!({"procentPieniadz": pieniadz, "procentNauka": nauka, "procentLuksus": luksus})
+}
+
+/// D6-105 scenarios: the economy part of the save that changes the split of Handel. The web default is 60/20/20
+/// (`DEFAULT_PODZIAL_HANDLU`); the changed split is 10/20/70.
+fn podzial_patch(name: &str, city: u64) -> Option<Value> {
+    let changed = podzial(10.0, 20.0, 70.0);
+    match name {
+        // Web `ownerDefaultPodzialHandlu` of the human seat.
+        "split-empire-changed" => Some(json!({"ownerDefaultPodzialHandlu": {"1": changed}})),
+        // Web `City.podzialHandluOverride = true` over the default empire split.
+        "split-city-on" => Some(json!({
+            "cityPodzialHandlu": {city.to_string(): {"override": true, "podzial": changed}}
+        })),
+        // Web `City.podzialHandluOverride = false`: the local split is kept on the city but ignored by the tick.
+        "split-city-off" => Some(json!({
+            "ownerDefaultPodzialHandlu": {"1": changed},
+            "cityPodzialHandlu": {city.to_string(): {"override": false, "podzial": podzial(60.0, 20.0, 20.0)}}
+        })),
+        _ => None,
+    }
+}
+
+/// Puts [`podzial_patch`] into the economy of the game through a save and a load (the public way into the state).
+fn with_podzial(name: &str, game: PlayableGame) -> PlayableGame {
+    let city = human_city_id(game.state());
+    let Some(patch) = podzial_patch(name, city) else {
+        return game;
+    };
+    let mut doc: Value = serde_json::from_str(&game.save_json().expect("save")).expect("save json");
+    let mut economy = doc["playable"]["state"]["economy"].take();
+    if economy.is_null() {
+        economy = json!({});
+    }
+    for (key, value) in patch.as_object().expect("patch object") {
+        economy[key.as_str()] = value.clone();
+    }
+    doc["playable"]["state"]["economy"] = economy;
+    PlayableGame::load_json(&doc.to_string())
+        .expect("load with podzial")
+        .0
+}
 
 fn params(civ_id: &str, difficulty: &str, seed: u32) -> StartGameParams {
     StartGameParams {
@@ -91,7 +140,7 @@ fn start(
             .map(|id| (*id).to_owned());
         assert!(queued.is_some(), "no candidate building can be queued");
     }
-    (game, queued)
+    (with_podzial(name, game), queued)
 }
 
 fn xy(position: PositionDto) -> (i32, i32) {
@@ -193,6 +242,10 @@ fn inputs_of(game: &PlayableGame) -> Value {
         "improvements": improvements,
         "treasury": state.economy.treasury,
         "stock": state.economy.city_stock.get(&city.id.get()).cloned().unwrap_or_default(),
+        "podzial": {
+            "ownerDefault": serde_json::to_value(&state.economy.owner_default_podzial_handlu).expect("json"),
+            "city": serde_json::to_value(&state.economy.city_podzial_handlu).expect("json"),
+        },
     })
 }
 

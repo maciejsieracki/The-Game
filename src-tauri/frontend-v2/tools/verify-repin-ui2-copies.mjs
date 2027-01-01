@@ -209,19 +209,20 @@ if (existsSync(kManPath)) {
   const MARK = /^\/\/ (?:kopia typu \([^)]*\) )?pin(?:-adapter)? (\S+) (gra\/src\/[^:\s]+):(\d+)-(\d+)/;
   const DECLN = /^(?:export\s+)?(?:declare\s+)?(?:async\s+)?(?:function\s*\*?\s*|const\s+|let\s+|var\s+|interface\s+|type\s+|class\s+|enum\s+)([A-Za-z_$][\w$]*)/;
   const srcCache = new Map();
-  const srcLines = (rel) => {
-    if (srcCache.has(rel)) return srcCache.get(rel);
+  const srcLines = (rel, rev = km.rev, revFull = km.revFull) => {
+    const key = `${revFull}:${rel}`;
+    if (srcCache.has(key)) return srcCache.get(key);
     let txt = null;
-    if (kWebDir) txt = existsSync(join(kWebDir, rel)) ? readFileSync(join(kWebDir, rel), 'utf8') : null;
+    if (kWebDir && rev === km.rev) txt = existsSync(join(kWebDir, rel)) ? readFileSync(join(kWebDir, rel), 'utf8') : null;
     else if (!noGit) {
       try {
-        txt = execFileSync('git', ['show', `${km.revFull}:${rel}`], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 }).toString('utf8');
+        txt = execFileSync('git', ['show', `${revFull}:${rel}`], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 }).toString('utf8');
       } catch {
         txt = null;
       }
     }
     const v = txt === null ? null : txt.split(/\r?\n/);
-    srcCache.set(rel, v);
+    srcCache.set(key, v);
     return v;
   };
   for (const f of km.files) {
@@ -240,9 +241,11 @@ if (existsSync(kManPath)) {
       if (m) marks.push({ i, rev: m[1], rel: m[2], a: +m[3], b: +m[4] });
     });
     if (marks.length !== f.markers) fail(`KBLOK REV ${f.path}: markerów ${marks.length}, manifest ${f.markers}`);
-    for (const mk of marks) if (mk.rev !== km.rev) fail(`KBLOK REV ${f.path}:${mk.i + 1} rewizja ${mk.rev} != ${km.rev}`);
+    const fRev = f.rev ?? km.rev;
+    const fRevFull = f.revFull ?? km.revFull;
+    for (const mk of marks) if (mk.rev !== fRev) fail(`KBLOK REV ${f.path}:${mk.i + 1} rewizja ${mk.rev} != ${fRev}`);
     marks.forEach((mk, k) => {
-      const ref = srcLines(mk.rel);
+      const ref = srcLines(mk.rel, fRev, fRevFull);
       if (ref === null) return;
       kChecked++;
       if (mk.b > ref.length || mk.a < 1 || mk.a > mk.b) {
@@ -279,17 +282,26 @@ if (existsSync(kManPath)) {
   };
   try {
     let web = resolveKWebDir(km);
-    if (!web && !noGit && gates.length) {
+    if (!web && !noGit && gates.some((g) => !g.revFull)) {
       try { web = archive(km.revFull); } catch (e) { fail(`KBLOK CONTENT git archive ${km.rev}: ${String(e.message ?? e).split('\n')[0]}`); }
     }
+    const webByRev = new Map();
+    const webFor = (g) => {
+      if (!g.revFull) return web;
+      if (!webByRev.has(g.revFull)) {
+        try { webByRev.set(g.revFull, noGit ? null : archive(g.revFull)); } catch (e) { fail(`KBLOK CONTENT git archive ${g.revFull.slice(0, 9)}: ${String(e.message ?? e).split('\n')[0]}`); webByRev.set(g.revFull, null); }
+      }
+      return webByRev.get(g.revFull);
+    };
     let pin = argOf('--k-pin-dir') ?? null;
     const needPin = gates.some((g) => g.args.some((a) => a.includes('{PIN}')));
     if (!pin && needPin && !noGit && !kWebDirArg) {
       try { pin = archive(km.pinFull); } catch (e) { fail(`KBLOK CONTENT git archive ${km.pin}: ${String(e.message ?? e).split('\n')[0]}`); }
     }
     for (const g of gates) {
-      if (!web || (g.args.some((a) => a.includes('{PIN}')) && !pin)) { kContentSkipped++; continue; }
-      const a = g.args.map((s) => s.replaceAll('{WEB}', web).replaceAll('{PIN}', pin ?? ''));
+      const gWeb = webFor(g);
+      if (!gWeb || (g.args.some((a) => a.includes('{PIN}')) && !pin)) { kContentSkipped++; continue; }
+      const a = g.args.map((s) => s.replaceAll('{WEB}', gWeb).replaceAll('{PIN}', pin ?? ''));
       const r = spawnSync(process.execPath, [g.script, ...a], { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
       kContent++;
       if (r.status !== 0) {

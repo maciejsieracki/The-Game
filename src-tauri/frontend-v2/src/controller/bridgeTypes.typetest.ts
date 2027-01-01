@@ -91,12 +91,12 @@ type Expect<T extends true> = T;
 // ─── 1. Komplet wariantów EngineCommand ──────────────────────────────────────
 
 /**
- * Podzbiór `COMMAND_KINDS` z `rust-port/engine/tests/bridge_contract.rs:34` (46 rodzajów po stronie Rust).
- * Ta lista obejmuje 33 z 46 rodzajów. Brakujące 13 (dług sprzed tematu, nie regresja):
+ * Subset of `COMMAND_KINDS` from `rust-port/engine/tests/bridge_contract.rs:34` (47 kinds on the Rust side).
+ * This list covers 34 of the 47 kinds. The 13 missing ones (debt from before this topic, not a regression):
  * build_improvement, clear_selection, dequeue_research_target, enqueue_city_production,
  * enqueue_research_target, get_human_research, get_new_game_catalog, promote_city_production,
  * remove_city_production, reorder_research_plan, set_city_production_paused, set_research_target,
- * undo_improvement. Kolejność jak w tablicy poniżej.
+ * undo_improvement. Order as in the array below.
  */
 const RUST_COMMAND_KINDS = [
   'create_session',
@@ -105,6 +105,7 @@ const RUST_COMMAND_KINDS = [
   'move_unit',
   'cancel_planned_march',
   'found_first_city',
+  'found_city',
   'advance_turn',
   'get_state',
   'declare_war',
@@ -134,7 +135,7 @@ const RUST_COMMAND_KINDS = [
   'get_game_end',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _ThirtyThreeKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 33>>;
+export type _ThirtyFourKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 34>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -174,6 +175,8 @@ export const COMMAND_FIXTURES = {
   toggle_dev_reveal_all_land: [{ kind: 'toggle_dev_reveal_all_land' }],
   // bridge_contract.rs:163 i 1394 (`{"kind":"found_first_city"}`); `position` opcjonalne, klucz pomijany
   found_first_city: [{ kind: 'found_first_city' }, { kind: 'found_first_city', position: { x: 3, y: 1 } }],
+  // bridge_contract.rs (`FoundCity { position }`, D6-115): `position` wymagane, JSON `{"kind":"found_city","position":{x,y}}`
+  found_city: [{ kind: 'found_city', position: { x: 4, y: 2 } }],
   // bridge.rs `GetFieldPower { unit_ids }` (A1): lista id w kolejności żądania; pusta dozwolona
   get_field_power: [{ kind: 'get_field_power', unit_ids: [1, 2] }, { kind: 'get_field_power', unit_ids: [] }],
   // bridge_contract.rs `get_tile_yield_command_wire_shape_and_response`: `{"kind":"get_tile_yield","q":2,"r":3}`
@@ -522,6 +525,7 @@ export type _CmdCancelFieldBattle = Expect<Equal<Cmd<'cancel_field_battle'>, { k
 export type _CmdFoundFirstCity = Expect<
   Equal<Cmd<'found_first_city'>, { kind: 'found_first_city'; position?: PositionDto }>
 >;
+export type _CmdFoundCity = Expect<Equal<Cmd<'found_city'>, { kind: 'found_city'; position: PositionDto }>>;
 export type _CmdFieldPower = Expect<Equal<Cmd<'get_field_power'>, { kind: 'get_field_power'; unit_ids: number[] }>>;
 export type _CmdTileYield = Expect<Equal<Cmd<'get_tile_yield'>, { kind: 'get_tile_yield'; q: number; r: number }>>;
 export type _CmdUnitCard = Expect<Equal<Cmd<'get_unit_card'>, { kind: 'get_unit_card'; unit_id: number }>>;

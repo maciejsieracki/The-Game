@@ -31,7 +31,7 @@ import type { BuildingDef, City, GameData, UnitDef } from './k05b-host';
 import { formatManpowerCompact } from './k-ui3e-web';
 import { t } from '../../i18n'; // i18n-overlay
 import { valueLabel } from '../i18nValues'; // i18n-overlay
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:9294-9345
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:9499-9550
 export function buildUpgradeBonusDetailCard(
   def: BuildingDef,
   data: GameData,
@@ -85,7 +85,7 @@ export function buildUpgradeBonusDetailCard(
   return card;
 }
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:8008-8087
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:8112-8191
 /** Stara implementacja (DOM-builder własny) — zachowana pod prywatną nazwą jako fallback
  * (wzorem `_legacyBuildBuildingDetailCard`/`_legacyBuildUnitInfoCard`). ZERO zmian treści. */
 export function _legacyBuildUnitDetailCard(u: UnitDef, data: GameData): HTMLDivElement {
@@ -167,7 +167,7 @@ export function _legacyBuildUnitDetailCard(u: UnitDef, data: GameData): HTMLDivE
   return card;
 }
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:9163-9193
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:9364-9394
 export function buildRecruitTabDetailCard(city: City, unitCount: number, skarb: number | undefined): HTMLDivElement {
   const epoch = cfg.getEpoch?.(city.ownerId) ?? 1;
   const mpSnap = cfg.getManpowerSnapshot?.(city.id);

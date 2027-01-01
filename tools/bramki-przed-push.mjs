@@ -25,10 +25,11 @@
 // Tests: node --test tools/bramki-przed-push.test.mjs
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createRunTracker, installAbortCleanup } from './sprzatanie-biegu.mjs';
 
 export const DEFAULT_BASE_REF = 'origin/rust-port-wip/civ3-claude-20261220';
 // Prefix of a line a gate prints to say what its green result does not cover (see runGate).
@@ -447,21 +448,23 @@ export function lastNonEmptyLine(text) {
 }
 
 // Private Cargo target directory for one run. With --cel-cargo the given directory is used and kept;
-// otherwise a temporary directory is created on first use and removed by cleanup().
-export function cargoTargetProvider(celCargo, makeTemp = () => mkdtempSync(path.join(os.tmpdir(), 'bramki-cargo-'))) {
+// otherwise a temporary directory is created on first use and removed by cleanup(). Only the
+// directory this run created is registered with the tracker, so cleanup() never touches others.
+export function cargoTargetProvider(celCargo, makeTemp = null, tracker = createRunTracker()) {
+  const createTemp = makeTemp ?? (() => tracker.mkTemp('bramki-cargo-'));
   let dir = null;
   let own = false;
   return {
     get() {
       if (dir === null) {
         own = celCargo === null;
-        dir = own ? makeTemp() : celCargo;
+        dir = own ? tracker.adopt(createTemp()) : celCargo;
       }
       return dir;
     },
     cleanup() {
       if (own && dir !== null) {
-        rmSync(dir, { recursive: true, force: true });
+        tracker.cleanup();
       }
       own = false;
       dir = null;
@@ -705,6 +708,7 @@ export function main(argv) {
   const cargo = cargoTargetProvider(opts.celCargo);
   const ctx = { root, baseSha, cargoTarget: () => cargo.get() };
   const results = [];
+  const uninstallAbort = installAbortCleanup(cargo);
   try {
     for (const gate of toRun) {
       process.stdout.write(`== ${gate.nazwa}\n`);
@@ -720,6 +724,7 @@ export function main(argv) {
     }
   } finally {
     cargo.cleanup();
+    uninstallAbort();
   }
   for (const gate of toSkip) {
     results.push({ nazwa: gate.nazwa, status: skipStatus, ...(skipPowod ? { powod: skipPowod } : {}) });

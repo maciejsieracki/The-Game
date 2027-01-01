@@ -6,7 +6,7 @@
  * esbuildem i wywoływany w jsdom. Prawdziwe `el` z `k01b-dom` (bez stubów). Moduł UI `ui/hoverDetailDock`
  * jest zastąpiony rejestratorem wywołań `attachInteractiveDetail` (kontrakt wywołania, nie zachowanie docku —
  * NIE_ZMIERZONO: realne okno szczegółów/dokowanie w przeglądarce).
- * Oczekiwane wartości = semantyka pinu `edb8fb56` (linia w opisie wektora), NIE wynik portu.
+ * Expected values = semantics of pin `9b019a7d8` (line cited in each vector description), NOT the port output.
  * PIN-ANCHOR: każdy literał oczekiwania musi występować w cytowanej linii pinu (jak w run-k08b-rail.mjs).
  *
  * Użycie (z katalogu `src-tauri/frontend-v2/`):
