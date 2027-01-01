@@ -61,3 +61,6 @@ Po D1-26 (claude-d1-okno-lista-fc@918de8e55, info D1 dot. D2-49): lista okna trz
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control, ten sam ID. Bez push, PR i deployu.
+
+## DOPISEK, RUNDA 2/10 (konflikt z wip po partii 20)
+Partia 20 jest na wip (1648002572; zawiera D2-11 kursory). Scal bieżący origin/rust-port-wip/civ3-claude-20261220 przez merge --no-ff (bez rebase), rozwiąż konflikt importu map_click w src-tauri/src/gpu3d/runtime.rs (suma importów: hex_visible obok map_cursor_at i MapCursor) i ewentualne inne tak, by zachować obie funkcje i wszystkie testy obu stron; pełne bramki na scalonym drzewie. Bez nowych funkcji. Zakres tematu i git diff --check licz względem wip (3 kropki).
