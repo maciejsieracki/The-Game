@@ -2,7 +2,7 @@ STATUS: DECISION_REQUIRED
 DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-HARNESS-K08C-MUTANTY-20261231
 GOAL: Poz. 189: 19 przeżytych mutantów k08b-owned/k08b-purchase zabić nowymi wektorami harnessu albo udowodnić równoważność (K1); mutate-k08c-literals --batch owned bez nieuzasadnionych przeżyć i run-k08c-owned-purchase-pin EXIT 0, praca bez regresu (K2); tools/*.test.mjs, npm run check, check-dom-harness-ci zielone (K3).
-ZMIANY/COMMIT: gałąź claude-wip/d5-mut, worktree /tmp/claude-0/s/978716030049/scratchpad/wt-mut. Zmienione pliki (allowlista tools/**): 
+ZMIANY/COMMIT: gałąź claude-wip/d5-mut, worktree /tmp/claude-0/s/978716030049/scratchpad/wt-mut. Zmienione pliki (allowlista tools/**):
   - src-tauri/frontend-v2/tools/dom-harness/mutate-k08c-literals.mjs (+7: mapa NZ z mutate-k08c-przezycia.json → nieZmierzoneNazwaZnacznika; ID NZ nie są już mierzone podstawionym literałem, status NIEZMIERZONO, bramka exit 1)
   - src-tauri/frontend-v2/tools/dom-harness/mutate-k08c-przezycia.json (+6: klucz nieZmierzoneNazwaZnacznika.owned dla k08b-owned.ts:78 i :80, z uzasadnieniem)
   - dyspozycje/autobot/runs/R-CLAUDE-D5-HARNESS-K08C-MUTANTY-20261231/12-obrona-r1.md (ten raport)
@@ -30,7 +30,7 @@ DEPLOY/PUSH: NIE WYKONANO
 
 ODPOWIEDZI NA ZARZUTY EVALUATORA:
 
-1. PRZYJMUJĘ — owned:78 (`el('details', …)`) i owned:80 (`el('summary', …)`) nie były ani zabite, ani udowodnione równoważne; podstawienie przez TAGI += 'details','summary' mierzyło inne literały i liczyło je jako zabicie ID 78/80. Poprawka (wariant a z zarzutu): 
+1. PRZYJMUJĘ — owned:78 (`el('details', …)`) i owned:80 (`el('summary', …)`) nie były ani zabite, ani udowodnione równoważne; podstawienie przez TAGI += 'details','summary' mierzyło inne literały i liczyło je jako zabicie ID 78/80. Poprawka (wariant a z zarzutu):
    - mutate-k08c-literals.mjs, linie 44-50: mapa NZ = PRZEZYCIA.nieZmierzoneNazwaZnacznika[BATCH]; w pętli (linia ~70) ID z NZ dostaje status NIEZMIERZONO z powodem i jest pomijany (bez mutacji i bez uruchomienia harnessu). Dzięki temu nie ma podstawienia.
    - mutate-k08c-przezycia.json: nowy klucz nieZmierzoneNazwaZnacznika.owned z wpisami "k08b-owned.ts:78" i "k08b-owned.ts:80" (uzasadnienie R4: 'details~'/'summary~' → InvalidCharacterError w el() → EXIT 2).
    - Dowód: mutate-k08c-literals --batch owned → wyniki "k08b-owned.ts:78" i "k08b-owned.ts:80" = NIEZMIERZONO; zabite 36 (nie 38), nieZmierzone 2, mutacji 39; plik scratchpad/mut-r2-owned.json. Liczby w R1 (38 zabitych) były zawyżone o te 2 podstawienia.

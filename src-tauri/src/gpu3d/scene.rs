@@ -65,6 +65,7 @@ use civ_renderer::view::{FogSets, MapUiState};
 
 use super::build_ghost::BuildView;
 use super::map_ui::{BuildMode, MapUi};
+use super::march_audio::UnitsSeen;
 use super::siege_labels::{SiegeLabels, Viewport};
 use super::sign_list::SignList;
 use crate::bridge::{CivEngineAdapter, EngineBridge};
@@ -1026,6 +1027,17 @@ impl SessionScene {
     #[must_use]
     pub fn selected_unit(&self) -> Option<u64> {
         self.client.ui().frame_ui.selected_unit_id
+    }
+
+    /// Owner and hex of every unit of the engine, for the march sounds of the end of a turn.
+    pub fn units_seen(&self) -> Result<UnitsSeen, String> {
+        let engine = self
+            .engine
+            .lock()
+            .map_err(|_| "engine lock poisoned".to_owned())?;
+        let adapter = engine.adapter();
+        let viewer = adapter.fog_session().active_seat.get();
+        Ok(UnitsSeen::of(self.generation, viewer, adapter.state()))
     }
 
     /// The hover hex the last frame was asked with (`hoverKey`).

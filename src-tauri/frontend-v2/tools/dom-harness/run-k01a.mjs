@@ -108,7 +108,7 @@ const PIN_ID = partitionRev([v2Lines.join('\n')]);
 // R-RUSTPORT-REPIN-WEB-UI-3-E-Q1: także web 9b019a7d8 (K_REV_WEB3) — wybór S z pinu edb8fb56 przeniesiony mapą Myersa.
 const REPINNED = PIN_ID === K_REV_WEB || PIN_ID === K_REV_WEB3;
 if (REPINNED && SEL_DIR === PIN_DIR) {
-  console.error('run-k01a: markery 86d510c66 — wymagane --sel-pin-dir <katalog pinu edb8fb56> (wybór S z pomiaru pinu)');
+  console.error('run-k01a: markers 86d510c66 or 9b019a7d8 — --sel-pin-dir <pin dir of edb8fb56> is required (selection S from the pin measurement)');
   process.exit(2);
 }
 const cpMap = REPINNED

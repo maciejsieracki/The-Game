@@ -2,6 +2,8 @@
 // target and time limit, result classification (green, red, not checked) and the link to the gate map.
 // Run: node --test tools/gpu3d-filtr.test.mjs
 import assert from 'node:assert/strict';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import test from 'node:test';
@@ -228,4 +230,52 @@ test('gate map: the local gpu3d gate runs only with --pelne and classifies not c
   const quick = map.bramki['gpu3d-filtr-testy'];
   assert.equal(quick.szybka, true);
   assert.deepEqual(quick.polecenia, [['node', '--test', 'tools/gpu3d-filtr.test.mjs']]);
+});
+
+// Control for the cleanup in main(): the run makes its own temporary cargo target (no --cel-cargo,
+// no CARGO_TARGET_DIR) and must remove it on the way out, while a foreign directory in the same
+// temporary root survives. A fake cargo on PATH answers at once, so no build runs.
+const GPU3D_TOOL = path.join(REPO_ROOT, 'tools', 'gpu3d-filtr.mjs');
+
+// The last commit that changed a gpu3d Rust file, and its parent: the diff base.
+function baseBeforeLastGpu3dChange() {
+  const last = spawnSync('git', ['log', '-n1', '--format=%H', '--', `${G}/*.rs`], { cwd: REPO_ROOT, encoding: 'utf8' });
+  const sha = last.stdout.trim();
+  if (last.status !== 0 || sha === '') return null;
+  const parent = spawnSync('git', ['rev-parse', '--verify', '--quiet', `${sha}^`], { cwd: REPO_ROOT, encoding: 'utf8' });
+  return parent.status === 0 ? parent.stdout.trim() : null;
+}
+
+test('main: the temporary cargo target of the run is removed at the end, a foreign directory survives', (t) => {
+  if (process.platform === 'win32') {
+    return t.skip('the fake cargo is a sh script');
+  }
+  const base = baseBeforeLastGpu3dChange();
+  if (base === null) {
+    return t.skip('no commit before the last gpu3d Rust change in this checkout');
+  }
+  const sandbox = mkdtempSync(path.join(os.tmpdir(), 'gpu3d-filtr-sandbox-'));
+  try {
+    const tmp = path.join(sandbox, 'tmp');
+    const bin = path.join(sandbox, 'bin');
+    const foreign = path.join(tmp, 'foreign-keep');
+    mkdirSync(foreign, { recursive: true });
+    writeFileSync(path.join(foreign, 'keep.txt'), 'not ours');
+    mkdirSync(bin);
+    writeFileSync(path.join(bin, 'cargo'), '#!/bin/sh\nexit 0\n');
+    chmodSync(path.join(bin, 'cargo'), 0o755);
+    const env = { ...process.env, TMPDIR: tmp, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ''}` };
+    delete env.CARGO_TARGET_DIR;
+    const run = spawnSync(process.execPath, [GPU3D_TOOL, '--baza', base], { cwd: REPO_ROOT, env, encoding: 'utf8', timeout: 120000 });
+    assert.equal(run.error, undefined, 'the gate ran');
+    const printed = /gpu3d-filtr: CARGO_TARGET_DIR: (.+)/.exec(run.stdout ?? '');
+    assert.ok(printed, `the run reached cargo with a temporary target; output: ${run.stdout} ${run.stderr}`);
+    const own = path.resolve(printed[1].trim());
+    assert.equal(path.dirname(own), path.resolve(tmp), 'the target is a directory of this run, in the sandbox temporary root');
+    assert.ok(path.basename(own).startsWith('gpu3d-filtr-cargo-'));
+    assert.equal(existsSync(own), false, 'the run removes the temporary target it created');
+    assert.equal(existsSync(path.join(foreign, 'keep.txt')), true, 'a foreign directory in the same temporary root survives');
+  } finally {
+    rmSync(sandbox, { recursive: true, force: true });
+  }
 });

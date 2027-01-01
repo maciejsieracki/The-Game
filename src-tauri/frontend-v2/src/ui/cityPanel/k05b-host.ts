@@ -415,8 +415,7 @@ export function appendIndywidualneToggle(
 
 /** K05B-Z2: stała pinu `game/cities.ts:578` (`export const HANDEL_PCT_STEP = 10;`), bramka verify-k05b-copies. */
 export const HANDEL_PCT_STEP = 10;
-/** K05B-Z2: stała pinu `game/cities.ts:581` (`export const MAX_PROCENT_NAUKA = 60;`), bramka verify-k05b-copies. */
-export const MAX_PROCENT_NAUKA = 60;
+// MAX_PROCENT_NAUKA removed (pin 07d2fbd72: the Science slider in the tax split gets no max; the appendPodzialHandlu copy takes no such argument).
 
 // ─── K05B-Z8: delegatory reguł i pomocników pinu (nazwy i sygnatury jak w pinie) ──────────────────────────────────────
 

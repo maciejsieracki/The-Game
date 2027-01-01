@@ -1,0 +1,31 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231 (D2-11), Evaluator, runda 4/10
+GOAL: Ocenić commit 4b4ab6f4a1a822de9d14a52803f932bafbc086d4 (gałąź claude-wip/d2-kursor): zakres względem allowlisty, kryteria końca z dispatchu i dopisków, zgodność raportów z kodem.
+ZMIANY/COMMIT: Oceniany commit 4b4ab6f4a1 jest wyłącznie dokumentacyjny względem b12731c329 (3 pliki w allowlisty runs/: 20-obrona-r3.md, 22-operator-r4.md, tabela.md). Cały temat względem tipu wip 042b459c79 (baza scalenia z dopisku rundy 3): 22 pliki, wszystkie w allowlisty (src-tauri/src/gpu3d/{map_click,mod,runtime,siege_lead,siege_window_tests}.rs, src-tauri/frontend-v2/public/map3d/input.js, src-tauri/frontend-v2/src/map3d/map3dCursor.test.mjs, dyspozycje/autobot/runs/R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231/**). Brak zmian w gra/, rust-port/, .github/, scene.rs, siege_tests.rs, lib.rs. Kod w src-tauri: 676 dodanych, 5 usuniętych linii; usunięcia to przeformatowania i przeniesienia importów oraz zmiana `if let Err(e) = badge` na `badge.err().or(cursor)`, bez usuwania testów.
+TESTY:
+- Świeży worktree na 4b4ab6f4a1 (usunięty po ocenie). `git diff --check` na src-tauri: czysto.
+- `node --test src/map3d/map3dCursor.test.mjs` (frontend-v2): 6/6 pass.
+- `cargo fmt --check` (src-tauri): exit 0.
+- `RUSTUP_TOOLCHAIN=1.100.1 flock cargo.lock timeout 900 cargo test --features gpu3d --lib cursor`: 16 passed, 0 failed (w tym map_cursor_* x4, window_cursor_is_sent_once_per_change, cursor_over_a_hex_* x2, a_press_drops_the_cursor_kept_for_a_hex, a_placing_build_mode_gives_the_default_cursor, a_siege_command_of_the_window_drops_the_cursor_kept_for_a_hex, cursor_script_names_each_kind_for_set_cursor). Log: /tmp/claude-0/s/463370339795/scratchpad/log-R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231/eval-r4-cursor-tests.log
+- `tools/i18n/check-new-code-en.mjs --base 042b459c79 --head HEAD`: 0 trafień, 676 linii sprawdzonych, kod 0. Brak polskich znaków w dodanym kodzie.
+- NIE_ZMIERZONO przez Evaluatora: pełne bramki (cargo test --lib bez filtra, clippy z cechą i bez, bridge_contract, pełne node --test, tsc, npm run check, harness i18n, tools/bramki-przed-push.mjs); okno natywne i Windows (dispatch: bez natywnego uruchamiania). Mutacja runtime.rs:795 (gałąź build): uruchomienie zaczęte, ale czekało na blokadę cargo.lock zajętą przez inny temat i zostało anulowane; plik przywrócony (cmp identyczny, git status czysty). Dowód mutacji pozostaje w 25-final-control-r4.md (FC zmierzył czerwony test).
+BLOKADY: brak blokad po stronie Evaluatora.
+RUNDY: 4/10 (ocena rundy 4 na commicie 4b4ab6f4a1).
+NASTĘPNY KROK: Obrona (poprawka ustalenia 1 w tabela.md) → Final Control → integracja przez orkiestratora. Bez integracji, bez push, bez PR.
+DEPLOY/PUSH: NIE WYKONANO
+
+Ocena kryteriów dispatchu:
+- Kryterium 1 (tabela stan → web plik:linia → port przed/po → wynik): spełnione; wiersze i cytaty web zgodne z gra/ @07d2fbd72 (zweryfikowane: ui/mapUnitCursor.ts resolveMapUnitCursor, main.ts:32272-32344). Z zastrzeżeniem ustalenia 1.
+- Kryterium 2 (test przez prawdziwą pętlę okna / input.js, czerwieniejący po cofnięciu): testy pętli okna (window_cursor_is_sent_once_per_change, cursor_over_a_hex_*, a_press_drops_*, a_siege_command_*) przechodzą; test składni input.js (map3dCursor.test.mjs) przechodzi; mutację cofnięcia zmierzyła tylko FC rundy 4 (nie ja, patrz NIE_ZMIERZONO).
+- Kryterium 3 (istniejące testy nie usunięte/osłabione; bramki zielone): zakres diffu nie usuwa testów; pełnych bramek nie powtarzałem (NIE_ZMIERZONO, patrz wyżej).
+- Kryterium 4 (wdrożenie, nie sam pomiar): kod kursora wpięty w okno (send_cursor w runtime.rs, cursor_to_window w mod.rs, setCursor w input.js) — spełnione na poziomie kodu; wizualne potwierdzenie NIE_ZMIERZONO.
+- Dopisek rundy 2 (miecz, domek, spinacz, ruch; akcje nie budowane): zgodne. Kolejność map_cursor (miecz > domek > spinacz > ruch > domyślny) i warunki (ruchLeft > 0, dist <= 1 dla obcego miasta, reachable przed domkiem/spinaczem) odpowiadają resolveMapUnitCursor.
+- Dopisek rundy 3 (scalenie z tipem wip, kursory + znaczki): scalenie 619baf2d19 obecne; testy obu stron (w tym siege_window_tests) przechodzą w przebiegu filtrowanym.
+- Reguła Kod-EN: zachowana (ustalenie nie występuje).
+
+Ustalenia:
+1. tabela.md:10 (wiersz „Budowa, tryb stawiający”, kolumna „Port po”): cytat `runtime.rs:736-746` jako miejsce gałęzi build w `hover_at` jest nieaktualny. W 4b4ab6f4a1 linie 736-746 to fragment renderowania klatki (`self.draw.with_frame(...)`). Gałąź `if scene.build_view().mode().places() {` jest w runtime.rs:795 (zweryfikowane `sed -n 795p`). Kolumna „Port przed” w tym samym wierszu (`runtime.rs:727`, `build_ghost.rs:58`) jest poprawna jako odniesienie do bazy e714cfb8 i nie wymaga zmiany. Oczekiwana poprawka: w kolumnie „Port po” zamienić `runtime.rs:736-746` na `runtime.rs:795` (zachowując opis „gałąź build w `hover_at`”). Pozostałe odniesienia w tym wierszu i w 20-obrona-r3.md zweryfikowane i zgodne z b12731c329 (w tym runtime.rs:1049, 3081, 3123, 503, 522, 531, 1700-1702, 928, 942, 1061, 868, 889, siege_lead.rs:389/391/457/463/482, mod.rs:653/1014, siege_window_tests.rs:215/225). Zarzut 22-operator-r4.md pkt 3 („wszystkie odniesienia przeliczone”) jest przez to przesadny; poprawka wiersza 10 go domyka.
+2. Nota dla integratora (bez zmiany kodu, nie blokuje): 23-evaluator-r4.md (ten plik, dawna wersja w gałęzi) i 25-final-control-r4.md podają różne liczniki rundy (3/10 vs 4/10) dla tych samych artefaktów r4; Operator wskazał to w 22-operator-r4.md pkt 4. Rozstrzyga integrator, nie Obrona kodu.
+3. Nota dla integratora (atrybucja): dispatch (00-dispatch.md, sekcja ŚRODOWISKO) wymaga stopki commita „dokładnie taką, jak podaje prompt (bez nazwy modelu)”, a commity 60b66eab77 i 619baf2d19 używają `Co-Authored-By: Claude <noreply@anthropic.com>`. Commit 4b4ab6f4a1 i raport 22-operator-r4.md przyjmują wariant `Claude Haiku 5.5`. Konflikt między dispatchem a instrukcją sesji rozstrzyga orkiestrator; nie wpływa na kod.
+4. Nota (nie wada): input.js `setCursor` ustawia `document.body.style.cursor`, web ustawia `canvas.style.cursor` (main.ts:14733). Operator oznaczył to jako NIE_ZMIERZONO (22-operator-r4.md, zarzut 2); zgadzam się, że wynik wizualny wymaga prawdziwego okna.

@@ -20,6 +20,7 @@ import { hideCityAttackChoice, showCityAttackChoice } from '../ui/cityAttackChoi
 import { showCaptureReportNotice } from '../ui/cityCaptureNotice';
 import type { EngineCommand, SiegeBattleErrorDto, SiegeBattlePayload } from './bridgeTypes.ts';
 import { startSiegeStorm } from './bridgeTypes.ts';
+import { decodeCityCaptureReport } from './cityCaptureReport.ts';
 import type { CameraFocusPanels } from './cameraFocusPanels.ts';
 import { EVENT_CITY_PICK } from './cityPick.ts';
 import { showHintMessage } from './hintToast.ts';
@@ -152,8 +153,11 @@ export function createCityAttack(deps: CityAttackDeps): CityAttack {
     }
     // No defenders and ready machines: the engine has taken the city at once, there is no scene (web:
     // `captureCityWithoutBattle`, `main.ts:36368`, and its notice `showCityCaptureNotice`). Nothing goes to the battle.
-    if ((sent as { siegeBattle?: SiegeBattlePayload } | undefined)?.siegeBattle?.noBattleCapture) {
-      showCaptureReportNotice({ title: t('ccn-city-captured'), cityName: attack.cityName, rows: [] });
+    const noBattle = (sent as { siegeBattle?: SiegeBattlePayload } | undefined)?.siegeBattle?.noBattleCapture;
+    if (noBattle) {
+      // The capture report comes from the engine (`CityCaptureResultDto.report`); a reply without it shows no rows.
+      const report = decodeCityCaptureReport(noBattle.capture);
+      showCaptureReportNotice({ title: t('ccn-city-captured'), cityName: attack.cityName, rows: report?.rows ?? [] });
       return;
     }
     // Now V, H and P go to the battle.

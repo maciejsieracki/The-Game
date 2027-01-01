@@ -2,7 +2,11 @@
 /**
  * run-k05b-units.mjs — harness DOM porównania jednostek K05B (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K05B-Q1, runda 2):
  * port (`src/ui/cityPanel/k05b-podzial.ts`, `k05b-widgety.ts`, `k05b-karty.ts`, `k05b-jednostki.ts`, `k05b-chipy.ts`,
- * `k05b-host.ts`) vs pin web `edb8fb56` (`gra/src/ui/cityPanel.ts`, jednostki wyciągane PO NAZWIE z tekstu pinu).
+ * `k05b-host.ts`) vs pin web `07d2fbd72` (`gra/src/ui/cityPanel.ts`; unit bodies are extracted BY NAME from the pin text).
+ * Reference pin of this harness: 07d2fbd72 (dispatch K2). The byte-copy gate `verify-k05b-copies.mjs` stays on its own
+ * copy pin edb8fb56 (a different question: whether the port is a copy of a pin); this harness does not read it.
+ * Deviations approved in `tools/i18n-web-divergence.json` (port `value` vs web `webValue`) are folded on the PORT side
+ * by `expandDivergence` (the same function the byte gates use on text) plus the plural `hex-liczba` entry; the pin is not changed.
  *
  * Obie strony dostają TEN SAM fixture wejść (host: cfg, reguły `rules`, readPodzialHandlu, isMeCity, rerender,
  * openEntityCard, stockResourceLabel, …) i TE SAME prymitywy UI z portu (`el`, `statChipBrand`, `appendDetailGrid`,
@@ -21,13 +25,13 @@
  * Użycie (z katalogu `src-tauri/frontend-v2/`):  node tools/dom-harness/run-k05b-units.mjs --pin-dir <PIN_DIR>
  * EXIT 0 <=> 0 różnic; 1 <=> >=1 różnica lub wektor trywialny; 2 <=> błąd harnessu.
  */
-import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { bundle } from './build.mjs';
-import { pinnedBytes } from '../i18n-overlay.mjs';
+import { pinnedBytes, expandDivergence } from '../i18n-overlay.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -36,7 +40,7 @@ const argOf = (k) => {
 };
 const PIN_DIR = argOf('--pin-dir');
 if (!PIN_DIR) {
-  console.error('Użycie: node tools/dom-harness/run-k05b-units.mjs --pin-dir <katalog z gra/src i gra/data z edb8fb56>');
+  console.error('Usage: node tools/dom-harness/run-k05b-units.mjs --pin-dir <directory with gra/src and gra/data from 07d2fbd72>');
   process.exit(2);
 }
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
@@ -46,6 +50,31 @@ const pinLines = readFileSync(join(PIN, 'gra/src/ui/cityPanel.ts'), 'utf8').spli
 const citiesLines = readFileSync(join(PIN, 'gra/src/game/cities.ts'), 'utf8').split('\n');
 const PIN_UI_PARAMS = JSON.parse(readFileSync(join(PIN, 'gra/data/ui-params.json'), 'utf8'));
 const MUT = process.env.K05B_MUTANT ? JSON.parse(process.env.K05B_MUTANT) : null;
+/** Approved web deviations (pl): `value` = port text, `webValue` = pin text. Applied to the port output only. */
+const DIVERGENCE = JSON.parse(readFileSync(join(V2_ROOT, 'tools/i18n-web-divergence.json'), 'utf8')).entries.filter((e) => e.lang === 'pl');
+let divergenceHits = 0;
+/**
+ * Folds approved deviations from the registry back to the web text in the port output (the pin is not changed):
+ * 1) text entries: `expandDivergence` (the same function the byte gates use);
+ * 2) plural entries (`kind: plural`, e.g. `hex-liczba`: web "N hex", port "1 heks / 2 heksy / 5 heksow"): each form
+ *    after `->` in `value` is replaced by the word of `webValue`; the number is kept, so a wrong count still differs.
+ */
+function expandPortText(text) {
+  let { out, n } = expandDivergence(String(text ?? ''), DIVERGENCE);
+  for (const d of DIVERGENCE.filter((e) => e.kind === 'plural')) {
+    const web = d.webValue.match(/^\{ \$count \} (\S+)$/);
+    const body = d.value.slice(d.value.indexOf('->') + 2);
+    const forms = [...body.matchAll(/\*?\[\w+\] (\S+)/g)].map((m) => m[1]);
+    if (!web || forms.length === 0) continue;
+    const re = new RegExp(`(\\d+) (${forms.join('|')})(?!\\p{L})`, 'gu');
+    out = out.replace(re, (_m, cnt) => {
+      n += 1;
+      return `${cnt} ${web[1]}`;
+    });
+  }
+  divergenceHits += n;
+  return out;
+}
 /** Technologia testowa (wiersz katalogu atrapy + prereq w fixture): uruchamia link „Pełna karta technologii”. */
 const PROBE_TECH = 'Rolnictwo';
 
@@ -64,11 +93,15 @@ function extractTop(name, lines = pinLines) {
 }
 const daninaLines = readFileSync(join(PIN, 'gra/src/game/danina-nazwa.ts'), 'utf8').split('\n');
 
-/** Stałe pinu z `game/cities.ts` (bez logiki): tekst linii deklaracji. */
-function extractCityConst(name, line) {
-  const t = citiesLines[line - 1];
-  if (!new RegExp(`^export const ${name} = \\d+;`).test(t)) throw new Error(`pin cities.ts:${line} != ${name}`);
-  return t.replace(/^export /, 'export ');
+/**
+ * Pin constants from `game/cities.ts` (no logic): text of the declaration line. Looked up by name, not by line number:
+ * line numbers drift between pins (HANDEL_PCT_STEP: line 552 in 9b019a7d8, line 554 in 07d2fbd72). Missing or duplicate = harness error.
+ */
+function extractCityConst(name) {
+  const re = new RegExp(`^export const ${name} = \\d+;`);
+  const hits = citiesLines.filter((l) => re.test(l));
+  if (hits.length !== 1) throw new Error(`pin cities.ts: oczekiwano 1 deklaracji ${name}, jest ${hits.length}`);
+  return hits[0].replace(/^export /, 'export ');
 }
 
 /** Jednostki K05B (pin-owe ciała, partie 1-3) + pin-owe zależności, które w porcie są adapterami/dopiskami. */
@@ -121,6 +154,17 @@ const probeSrc = [
   `import { ENTITY_CARD_CSS, renderEntityCard } from ${JSON.stringify(join(CITY, '..', 'entityCards', 'renderer'))};`,
   // Wejścia hosta (K05B-Z1): ten sam fixture co po stronie portu.
   // Leniwy dostęp do fixture (ustawiany per wariant po załadowaniu modułu sondy).
+  // Pin 07d2fbd72 dependencies: humanizeId (gra/src/game/text-names.ts:62) and filterDeadEffectText
+  // (gra/src/ui/entityCards/techDeadEffects.ts:54). Imported from the pin modules, not via extractTop: filterDeadEffectText
+  // uses hiddenTechEffectNames/deadBuildingNames (module-level helpers and JSON data), so a single extracted declaration would throw ReferenceError.
+  // A pin without the module (e.g. 9b019a7d8) gets a stub: its unit bodies do not reference the helper there; a reference
+  // that did exist would THROW and be caught by the trivial-vector check.
+  ...(existsSync(join(PIN, 'gra/src/game/text-names.ts'))
+    ? [`import { humanizeId } from ${JSON.stringify(join(PIN, 'gra/src/game/text-names.ts'))};`]
+    : ['const humanizeId = undefined;']),
+  ...(existsSync(join(PIN, 'gra/src/ui/entityCards/techDeadEffects.ts'))
+    ? [`import { filterDeadEffectText } from ${JSON.stringify(join(PIN, 'gra/src/ui/entityCards/techDeadEffects.ts'))};`]
+    : ['const filterDeadEffectText = undefined;']),
   `const F = new Proxy({}, { get: (_t, k) => globalThis.__K05B_FIX[k] });`,
   `const cfg = new Proxy({}, { get: (_t, k) => F.cfg[k] });`,
   `const rerender = () => F.rerender();`,
@@ -143,8 +187,8 @@ const probeSrc = [
   `const makeBuildingThumb = (def) => makeBuildingThumbK02(buildingIconHtml(def));`,
   `const buildingAdapter = (def, ctx) => buildingAdapterDto(def, ctx);`,
   // R-RUSTPORT-REPIN-WEB-UI-3-E-Q1: web 9b019a7d8 — game/cities.ts 578→552, 581→555.
-  extractCityConst('HANDEL_PCT_STEP', 552),
-  extractCityConst('MAX_PROCENT_NAUKA', 555),
+  extractCityConst('HANDEL_PCT_STEP'),
+  extractCityConst('MAX_PROCENT_NAUKA'),
   ...PIN_UNITS.map((n) => extractTop(n)),
   '',
 ].join('\n');
@@ -635,7 +679,8 @@ try {
     pinScenes.forEach((sa, i) => {
       const sb = portScenes[i];
       const ja = JSON.stringify({ html: sa.html, after: sa.after, log: sa.log });
-      const jb = JSON.stringify({ html: sb.html, after: sb.after, log: sb.log });
+      // Port output folded through the deviation registry (expandPortText); pin unchanged.
+      const jb = JSON.stringify({ html: expandPortText(sb.html), after: expandPortText(sb.after), log: sb.log.map(expandPortText) });
       // Pusty wynik jest oczekiwany tylko tam, gdzie pin wychodzi wcześnie (brak `cityMoneySnap`, v=1).
       // Pusty wynik dozwolony tylko tam, gdzie wejście go wymusza: brak kosztu surowcowego (`buildingStockCostChipsHtml`)
       // albo brak `cityMoneySnap` (appendCitySkarbiecBalance, v=1). Wynik THROW nigdy nie jest dowodem.
@@ -680,7 +725,7 @@ try {
     if (!r.nonTrivial) trivial++;
     console.log(`${r.ok ? 'OK ' : 'ROZNICA'} ${r.name}${r.ok ? '' : `\n     pin=${r.pin.slice(0, 300)}\n     v2 =${r.port.slice(0, 300)}`}`);
   }
-  const summary = `porównań ${results.length}, różnic ${bad}, bez treści (trywialnych) ${trivial}`;
+  const summary = `comparisons ${results.length}, differences ${bad}, trivial ${trivial}, registry folds ${divergenceHits}`;
   console.log(summary);
   if (trivial > 0) {
     console.log('UWAGA: część wektorów ma pusty wynik lub THROW — wynik nie jest dowodem dla tych wektorów.');

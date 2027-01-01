@@ -24,6 +24,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import * as esbuild from 'esbuild';
 import { bundle } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs'; // R-CLAUDE-D5-HARNESS-K01A-K03-20270101: explicit deviation table
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -32,7 +33,7 @@ const argOf = (k) => {
 };
 const PIN_DIR = argOf('--pin-dir');
 if (!PIN_DIR) {
-  console.error('Uzycie: node tools/dom-harness/run-k03-units.mjs --pin-dir <katalog z gra/src i gra/data z edb8fb56>');
+  console.error('Uzycie: node tools/dom-harness/run-k03-units.mjs --pin-dir <katalog z gra/src i gra/data z 9b019a7d8>');
   process.exit(2);
 }
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
@@ -397,11 +398,21 @@ try {
   ];
 
   const results = [];
+  // R-CLAUDE-D5-HARNESS-K01A-K03-20270101: pin -> port only for registered deviations (k-odstepstwa.mjs).
+  const odsUzyte = new Set();
   for (const c of cases) {
-    const a = runIn((_d, doc) => c.pin(P, doc), P);
+    const aRaw = runIn((_d, doc) => c.pin(P, doc), P);
     const b = runIn((_d, doc) => c.v2(V, doc), V);
+    let a = aRaw;
+    if (typeof aRaw === 'string' && !aRaw.startsWith('THROW')) {
+      const ods = applyOdstepstwa('run-k03-units', aRaw);
+      for (const k of ods.uzyte) odsUzyte.add(k);
+      a = ods.text;
+    }
     results.push({ name: c.name, ok: a === b, pin: a, v2: b });
   }
+  const odsMartwe = martweWpisy('run-k03-units', odsUzyte);
+  if (odsMartwe.length) console.log(`run-k03-units: dead deviation entries (absent from the pin output): ${odsMartwe.join(', ')}`);
   for (const [name, ok] of adapterChecks) results.push({ name, ok: !!ok, pin: '(adapter)', v2: ok ? 'ok' : 'FAIL' });
 
   const throws = results.filter((r) => String(r.pin).startsWith('THROW') || String(r.v2).startsWith('THROW')).length;

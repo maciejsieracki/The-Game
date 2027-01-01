@@ -42,6 +42,7 @@ pub mod brake_power_rest;
 pub mod brake_war_effects;
 pub mod building_costs;
 pub mod city_capture_apply;
+pub mod city_capture_report_dto;
 pub mod city_growth;
 pub mod city_names;
 pub mod city_panel;
