@@ -117,7 +117,14 @@ fn inputs_of(game: &PlayableGame) -> Value {
         .tiles
         .iter()
         .filter(|t| near(t.position))
-        .map(|t| json!([t.position.x(), t.position.y(), format!("{:?}", t.terrain), t.forest]))
+        .map(|t| {
+            json!([
+                t.position.x(),
+                t.position.y(),
+                format!("{:?}", t.terrain),
+                t.forest
+            ])
+        })
         .collect();
     let features: Vec<Value> = state
         .map
