@@ -65,3 +65,6 @@ Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/
 
 ## DOPISEK, RUNDA 2/10
 Pozycja 11 wymaga kursorów wg trybu (ruch, atak, budowa), więc zakaz z rundy 1 „BRAK W PORCIE, nie buduj” NIE dotyczy samych kursorów. Wdróż: miecz, domek, spinacz, ruch — wpiąć istniejący src-tauri/frontend-v2/src/ui/mapUnitCursor.ts (albo ten sam obrazek jako kursor okna map3d), z akcją pod kursorem liczoną w src-tauri z danych, które sesja już ma (web main.ts:32276-32344). Nie budujesz samych akcji (atak, wejście do miasta), tylko kursor. Czego z danych sesji nie da się policzyć bez rust-port, oznacz BRAK z powodem. Kursory bitwy polowej poza zakresem. To nie wymaga decyzji właściciela.
+
+## DOPISEK, RUNDA 3/10 (konflikt z wip po Final Control rundy 2)
+Wip przyjął D2-99 (znaczki żetonu) i scalenie koliduje w src-tauri/src/gpu3d/runtime.rs oraz siege_lead.rs. Scal bieżący origin/rust-port-wip/civ3-claude-20261220 przez merge --no-ff (bez rebase), rozwiąż konflikty tak, by zachować obie funkcje (kursory i znaczki) i wszystkie testy obu stron, potem pełne bramki. Bez nowych funkcji.
