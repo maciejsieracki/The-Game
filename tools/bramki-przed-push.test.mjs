@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -1491,4 +1491,66 @@ test('D5-OPISY: the descriptions name the CI step of the web compare summary as 
   assert.ok(!mapText.includes('Step Summary'), 'no description names the step "Step Summary", which CI does not have');
   const cited = mapText.split('Web compare summary w rust-renderer.yml (linie 486-489)').length - 1;
   assert.equal(cited, 3, 'the three descriptions cite the step by its CI name and the lines of the step');
+});
+
+// Control for installAbortCleanup() in main(): SIGTERM during a gate run that makes a temporary cargo
+// target must leave no bramki-cargo-* directory, while a foreign directory in the same temporary root
+// survives. The run is a real child process with a fake cargo on PATH (sleeps, so SIGTERM lands while
+// the gate runs). The child also runs this file through its own gate, so it skips this test (guard).
+const SIGTERM_CHILD_ENV = 'BRAMKI_PRZED_PUSH_SIGTERM_CHILD';
+const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// The last commit that changed rust-port/engine, and its parent: the diff base that selects its cargo gate.
+function baseBeforeLastEngineChange() {
+  const last = spawnSync('git', ['log', '-n1', '--format=%H', '--', 'rust-port/engine'], { cwd: REPO_ROOT, encoding: 'utf8' });
+  const sha = last.stdout.trim();
+  if (last.status !== 0 || sha === '') return null;
+  const parent = spawnSync('git', ['rev-parse', '--verify', '--quiet', `${sha}^`], { cwd: REPO_ROOT, encoding: 'utf8' });
+  return parent.status === 0 ? parent.stdout.trim() : null;
+}
+
+test('main: SIGTERM during a cargo gate leaves no temporary cargo target; a foreign directory survives', async (t) => {
+  if (process.platform === 'win32') {
+    return t.skip('the fake cargo is a sh script');
+  }
+  if (process.env[SIGTERM_CHILD_ENV] === '1') {
+    return t.skip('nested run started by this test');
+  }
+  const base = baseBeforeLastEngineChange();
+  if (base === null) {
+    return t.skip('no commit before the last rust-port/engine change in this checkout');
+  }
+  const sandbox = mkdtempSync(path.join(tmpdir(), 'bramki-sigterm-'));
+  let child = null;
+  try {
+    const tmp = path.join(sandbox, 'tmp');
+    const bin = path.join(sandbox, 'bin');
+    const foreign = path.join(tmp, 'foreign-keep');
+    mkdirSync(foreign, { recursive: true });
+    writeFileSync(path.join(foreign, 'keep.txt'), 'not ours');
+    mkdirSync(bin);
+    writeFileSync(path.join(bin, 'cargo'), '#!/bin/sh\ncase "$1" in --version) echo "cargo 0.0"; exit 0;; esac\nsleep 3\nexit 0\n');
+    chmodSync(path.join(bin, 'cargo'), 0o755);
+    const env = { ...process.env, TMPDIR: tmp, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ''}`, [SIGTERM_CHILD_ENV]: '1' };
+    delete env.CARGO_TARGET_DIR;
+    let output = '';
+    child = spawn(process.execPath, [path.join(REPO_ROOT, 'tools', 'bramki-przed-push.mjs'), '--base', base], { cwd: REPO_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    child.stdout.on('data', (chunk) => { output += chunk; });
+    child.stderr.on('data', (chunk) => { output += chunk; });
+    const exited = new Promise((resolve) => child.on('exit', resolve));
+    let own = null;
+    const deadline = Date.now() + 120000;
+    while (own === null && child.exitCode === null && Date.now() < deadline) {
+      own = readdirSync(tmp).find((name) => name.startsWith('bramki-cargo-')) ?? null;
+      if (own === null) await sleepMs(50);
+    }
+    assert.ok(own, `the run made its temporary cargo target before the deadline; output tail: ${output.slice(-1500)}`);
+    child.kill('SIGTERM');
+    await exited;
+    assert.equal(existsSync(path.join(tmp, own)), false, 'the run removes its own temporary cargo target after SIGTERM');
+    assert.equal(existsSync(path.join(foreign, 'keep.txt')), true, 'a foreign directory in the same temporary root survives');
+  } finally {
+    if (child !== null && child.exitCode === null) child.kill('SIGKILL');
+    rmSync(sandbox, { recursive: true, force: true });
+  }
 });
