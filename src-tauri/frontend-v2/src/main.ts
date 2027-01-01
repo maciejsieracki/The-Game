@@ -17,6 +17,8 @@ import type { RenderSessionSnapshot } from './rendering/renderPayload.ts';
 import { renderVisibleMapSvg } from './rendering/visibleMapSvg.ts';
 import { attachHexSelection } from './controller/hexSelection.ts';
 import { createFoundFirstCityAction, foundFirstCityAvailability } from './controller/foundFirstCity.ts';
+import { showHintMessage } from './controller/hintToast.ts';
+import { createUnplacedCivsNotice } from './controller/unplacedCivsNotice.ts';
 import { renderFoundFirstCityPanel, setFoundCityTarget } from './ui/foundFirstCityPanel.ts';
 import { presentHexInfo } from './controller/hexInfoPresenter.ts';
 import { tileIcon } from './ui/hexTileYieldIcons.ts';
@@ -27,7 +29,6 @@ import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts
 import type { LoadOutcome } from './controller/saveLoad.ts';
 import { createSaveKeys } from './controller/saveKeys.ts';
 import { createTauriSaveSlotsService } from './controller/saveSlots.ts';
-import { showHintMessage } from './controller/hintToast.ts';
 import { hideSaveLoadDialog } from './ui/saveLoadDialog';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
@@ -173,6 +174,7 @@ async function boot(): Promise<void> {
   // After the catalog: a module of the panel reads it when it is evaluated (`ui/leaderPortraits.ts`).
   const { createDiploListPanel } = await import('./controller/diploListMount.ts');
   const { createCityListPanel } = await import('./controller/cityListMount.ts');
+  const { createFieldBattle } = await import('./controller/fieldBattle.ts');
   const shell = node('section');
   shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:24px;min-width:320px;';
   // Ekran startowy jest `inert`, gdy otwarty jest kreator (nakładka zasłania przełącznik; Tab wraca pod spód).
@@ -215,12 +217,20 @@ async function boot(): Promise<void> {
 
   // Views built from `t()` are re-read in place on a language change; the session and its DOM stay.
   let refreshSessionView: () => void = () => {};
+  // The perf report chip (perfReport.ts) sets its labels at creation; refresh them here without changing the pinned file.
+  const refreshPerfReportChip = () => {
+    const chip = document.getElementById('civ-perf-chip');
+    if (!chip) return;
+    chip.textContent = t('prr-title-short');
+    chip.title = t('prr-chip-title');
+  };
   const refreshTranslatedViews = () => {
     document.documentElement.lang = getLanguage();
     for (const draw of startRedraws) draw();
     startLanguageSwitch.refresh();
     mapViewToggle.update(mapViewToggle.status());
     refreshSessionView();
+    refreshPerfReportChip();
   };
   refreshTranslatedViews();
   onLanguageChange(refreshTranslatedViews);
@@ -304,6 +314,10 @@ async function boot(): Promise<void> {
     renderSession: (sessionGeneration) => tauriTransport.invoke<unknown>('render_session', { sessionGeneration, format: 2 }),
     store: createSaveStore(saveStorage),
   });
+  // Civilisations that did not fit on the map: said once, after the first city (main button or 3D window).
+  const unplacedCivsNotice = createUnplacedCivsNotice((count) => {
+    showHintMessage(t('session-unplaced-civs', { count: String(count) }), 8000);
+  });
   // Kolory rywali: `kolorHex` cywilizacji z katalogu Rust (walidowane przez `safeKolorHex`).
   const civColors = civColorsFromCatalog(initialCatalog.civs);
 
@@ -350,7 +364,7 @@ async function boot(): Promise<void> {
     send: (command: FocusCommand) => controller.send(command as EngineCommand),
     renderSession,
     isTurnEnding: () => endTurn.busy,
-    isCityPickOpen: () => cityPick.active || siegeEnd.active || cityPanelHost.active,
+    isCityPickOpen: () => cityPick.active || siegeEnd.active || fieldBattle.active || cityPanelHost.active,
     closeCityPanel: () => cityPanelHost.close(false),
     isCityPanelOpen: () => cityPanelHost.active,
     diploList,
@@ -390,12 +404,12 @@ async function boot(): Promise<void> {
     quickSave: () => { void saveKeys.quickSave(); },
     openLoadList: (fromMap) => { void saveKeys.openLoadList(fromMap); },
     dismissSelection: () => {
-      if (siegeEnd.active) return; // `isBattleSceneOpen`
+      if (siegeEnd.active || fieldBattle.active) return; // `isBattleSceneOpen`
       // Pressed before the choice is on the screen; later the window itself takes Escape.
       if (cityPick.active) cityPick.close(true);
       else if (is3dGame()) focusPanels.dismissSelection();
     },
-    endTurn: () => { if (!siegeEnd.active) void endTurn.run(); },
+    endTurn: () => { if (!siegeEnd.active && !fieldBattle.active) void endTurn.run(); },
   });
   /** The frame of the session view on the screen. */
   let shownFrame: RenderSessionSnapshot | null = null;
@@ -404,7 +418,7 @@ async function boot(): Promise<void> {
   const cityPanelHost = createCityPanelHost({
     transport: tauriTransport,
     send: (command) => controller.send(command),
-    canUse: () => activeGeneration > 0 && !saveLoad.busy && !siegeEnd.active,
+    canUse: () => activeGeneration > 0 && !saveLoad.busy && !siegeEnd.active && !fieldBattle.active,
     turnEnd: () => endTurn.running,
     sessionGeneration: () => activeGeneration,
     rendered: () => shownFrame,
@@ -421,7 +435,7 @@ async function boot(): Promise<void> {
   // Click on an own city with units in the 3D window.
   const cityPick = createCityPick({
     transport: tauriTransport,
-    canUse: () => is3dGame() && !saveLoad.busy && !siegeEnd.active,
+    canUse: () => is3dGame() && !saveLoad.busy && !siegeEnd.active && !fieldBattle.active,
     turnEnd: () => endTurn.running,
     sessionGeneration: () => activeGeneration,
     panels: focusPanels,
@@ -435,7 +449,7 @@ async function boot(): Promise<void> {
       return controller.send(command);
     },
     mapView: mapViewClient,
-    canUse: () => is3dGame() && !saveLoad.busy && !siegeEnd.active,
+    canUse: () => is3dGame() && !saveLoad.busy && !siegeEnd.active && !fieldBattle.active,
     turnEnd: () => endTurn.running,
     sessionGeneration: () => activeGeneration,
     panels: focusPanels,
@@ -451,6 +465,22 @@ async function boot(): Promise<void> {
       cityPanelHost.close(false);
       focusPanels.hideLists(); // in the web no list is open over a battle
     },
+  });
+  // The field battle that waits after a march with an attack, in both views of the map.
+  const fieldBattle = createFieldBattle({
+    send: (command) => controller.send(command),
+    refresh: () => focusPanels.refresh((state, rendered) => refreshSession(state, rendered)),
+    closeChoices: () => {
+      cityPick.close(false);
+      cityAttack.close();
+      cityPanelHost.close(false);
+      focusPanels.hideLists();
+    },
+    opened: () => {
+      if (is3dGame()) tauriTransport.invoke<void>('gpu3d_input', { input: { kind: 'fieldBattleShown' } }).catch(() => {});
+    },
+    focusMap: () => { if (is3dGame()) mapViewClient.focus3d().catch(() => {}); },
+    save: () => saveKeys.quickSave(),
   });
   listenMapKeys(tauriTransport, is3dGame);
   listenMapPress({ transport: tauriTransport, sessionGeneration: () => activeGeneration, panels: focusPanels });
@@ -494,7 +524,9 @@ async function boot(): Promise<void> {
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
     shownFrame = rendered;
+    unplacedCivsNotice(state, sessionGeneration);
     focusPanels.unmount();
+    fieldBattle.sync(state, rendered);
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')
       : null;
@@ -525,6 +557,7 @@ async function boot(): Promise<void> {
       cityPanelHost.redraw();
       diploList.redraw();
       cityList.redraw();
+      fieldBattle.redraw();
     };
     result.append(settingsPanel.element);
     append('p', () => t('session-id', { id: String(state.sessionId) }));
@@ -669,6 +702,8 @@ async function boot(): Promise<void> {
       rendered = nextRendered;
       shownFrame = rendered;
       panelsDue = true;
+      fieldBattle.sync(state, rendered);
+      unplacedCivsNotice(state, activeGeneration);
       const availability = foundFirstCityAvailability(state);
       if (availability.available !== foundAvailability.available) {
         foundAvailability = availability;
@@ -739,6 +774,7 @@ async function boot(): Promise<void> {
     diploList.drop();
     cityList.drop();
     siegeEnd.drop();
+    fieldBattle.drop();
     focusPanels.unmount();
     const screen = createNewGameErrorScreen(document, {
       t,

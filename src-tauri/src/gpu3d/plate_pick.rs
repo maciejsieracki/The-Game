@@ -676,7 +676,7 @@ mod tests {
             .filter(|b| b.label.starts_with(&label))
         {
             let world = Mat4::from_f32(&b.matrices[0]);
-            for tri in b.indices.chunks_exact(3) {
+            for tri in b.indices.as_chunks::<3>().0 {
                 let mut mid = Vec3::new(0.0, 0.0, 0.0);
                 for &i in tri {
                     let i = usize::try_from(i).expect("index") * 3;

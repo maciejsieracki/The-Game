@@ -79,6 +79,7 @@ pub mod economy_yield;
 pub mod eliminacja;
 mod error;
 pub mod events;
+pub mod field_battle;
 pub mod formation_rules;
 pub mod fort_territory;
 pub mod freshwater;
@@ -119,6 +120,7 @@ pub mod production_units;
 pub mod recruitment;
 pub mod render_frame;
 pub mod tile_yield_view;
+pub mod unit_disband;
 // Wymagane: replay.rs używa `civ_engine::`, a tests/replay.rs włącza go przez #[path]; lib test nie ma tej ścieżki.
 #[cfg(not(test))]
 pub mod replay;

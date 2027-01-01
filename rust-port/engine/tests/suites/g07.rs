@@ -10,6 +10,8 @@
 mod assets_manifest;
 #[path = "../building_costs.rs"]
 mod building_costs;
+#[path = "../d5_sym100_tury.rs"]
+mod d5_sym100_tury;
 #[path = "../economy_city_vectors.rs"]
 mod economy_city_vectors;
 #[path = "../p4_364_fog_save.rs"]
@@ -36,6 +38,8 @@ mod p6_8j_order;
 mod p6_adv_q3_pipeline;
 #[path = "../p6_combat_melee.rs"]
 mod p6_combat_melee;
+#[path = "../p6_d4_player_first_start.rs"]
+mod p6_d4_player_first_start;
 #[path = "../p6_dyplo_multiwar2_peace_ai.rs"]
 mod p6_dyplo_multiwar2_peace_ai;
 #[path = "../p6_dyplo_multiwar_peace.rs"]

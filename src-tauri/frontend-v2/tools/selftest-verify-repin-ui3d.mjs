@@ -13,7 +13,7 @@
  *   node tools/selftest-verify-repin-ui3d.mjs --web-dir <WEB3 = git archive 9b019a7d8 gra/src gra/data> [--tmp-dir <dir>]
  * EXIT 0 <=> kontrola zaliczona i każde naruszenie wykryte właściwą regułą; 1 <=> ≥ 1 przeżyło; 2 <=> błąd/kontrola.
  */
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -36,6 +36,8 @@ const TOOL_FILES = [
   'pin-manifest.json',
   'repin-ui2-manifest.json',
   'repin-ui2f-ported.json',
+  'i18n-overlay.mjs', // import weryfikatora (pinnedBytes); bez niego kontrola pada na ERR_MODULE_NOT_FOUND
+  'port-web-diff.mjs', // import weryfikatora (badSigns, portMinusWeb, ...)
 ];
 const HU = 'src/ui/hud.ts';
 const MM = 'src/ui/minimapHud.ts';
@@ -72,13 +74,19 @@ const CASES = [
 const base = argOf('--tmp-dir') ? resolve(argOf('--tmp-dir')) : tmpdir();
 mkdirSync(base, { recursive: true });
 const work = mkdtempSync(join(base, 'selftest-ui3d-'));
+// Kopia ma głębokość repozytorium: <kopia>/src-tauri/frontend-v2 (= ROOT) oraz <kopia>/locales (= ../../../locales
+// z tools/, czytane przez i18n-overlay.mjs). node_modules i locales są dowiązaniami do prawdziwego repo (tylko odczyt).
 const mkCopy = (name) => {
   const dir = join(work, name);
-  cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true });
-  mkdirSync(join(dir, 'tools'), { recursive: true });
-  for (const f of TOOL_FILES) cpSync(join(ROOT, 'tools', f), join(dir, 'tools', f));
-  cpSync(join(ROOT, 'tools/repin-ui2-overlay-ports'), join(dir, 'tools/repin-ui2-overlay-ports'), { recursive: true });
-  return dir;
+  const fe = join(dir, 'src-tauri/frontend-v2');
+  cpSync(join(ROOT, 'src'), join(fe, 'src'), { recursive: true });
+  mkdirSync(join(fe, 'tools'), { recursive: true });
+  // Wszystkie pliki tools/ najwyższego poziomu (weryfikator importuje m.in. i18n-overlay.mjs, port-web-diff.mjs i ich JSON-y).
+  for (const f of readdirSync(join(ROOT, 'tools'))) if (statSync(join(ROOT, 'tools', f)).isFile()) cpSync(join(ROOT, 'tools', f), join(fe, 'tools', f));
+  cpSync(join(ROOT, 'tools/repin-ui2-overlay-ports'), join(fe, 'tools/repin-ui2-overlay-ports'), { recursive: true });
+  symlinkSync(join(ROOT, 'node_modules'), join(fe, 'node_modules'), 'dir');
+  symlinkSync(resolve(ROOT, '../../locales'), join(dir, 'locales'), 'dir');
+  return fe;
 };
 // R-RUSTPORT-REPIN-WEB-UI-3-INTEGRACJA-Q1: po scaleniu z UI-3-B weryfikator wymaga historii git (bramka WEB/DELTA
 // portDomUI3B: brak historii = błąd, obrona UI-3-B N3). Kopia robocza nie jest repozytorium — `git show <rev>:<ścieżka>`

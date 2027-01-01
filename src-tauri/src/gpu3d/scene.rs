@@ -65,6 +65,7 @@ use civ_renderer::view::{FogSets, MapUiState};
 
 use super::build_ghost::BuildView;
 use super::map_ui::{BuildMode, MapUi};
+use super::siege_labels::{SiegeLabels, Viewport};
 use crate::bridge::{CivEngineAdapter, EngineBridge};
 
 #[cfg(test)]
@@ -160,6 +161,7 @@ struct LabelCache {
     glyphs: GlyphTextures,
     route: BillboardCache,
     route_textures: HashMap<String, BatchTexture>,
+    sieges: SiegeLabels,
 }
 
 /// Selection, its hex and its planned march (destination, attack target).
@@ -873,6 +875,37 @@ impl SessionScene {
         let sprites = route_label_sprites_with(route, &mut labels.route_textures)
             .map_err(|e| format!("route turn label: {e:?}"))?;
         Ok(labels.route.batches(&sprites, camera, width, height))
+    }
+
+    /// The siege labels of the web over the besieged cities of the last frame
+    /// ([`super::siege_labels`]): screen-space quads for `camera` on a window of
+    /// `css` CSS pixels drawn at `target` pixels, with the title `title`. Empty
+    /// without a siege.
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn siege_label_batches(
+        &self,
+        camera: &PickCamera,
+        css: (f64, f64),
+        target: (u32, u32),
+        title: &str,
+    ) -> Result<Vec<SharedBatch>, String> {
+        let units = self.scene()?.units();
+        let Some(frame) = self.client.last_frame() else {
+            return Ok(Vec::new());
+        };
+        let view = Viewport {
+            camera,
+            css,
+            target,
+        };
+        let mut labels = self
+            .labels
+            .lock()
+            .map_err(|_| "label cache lock poisoned".to_owned())?;
+        Ok(labels.sieges.batches(frame, units, &view, title))
     }
 
     /// How many times the terrain pick index was built (cache diagnostics).
@@ -1938,7 +1971,7 @@ mod tests {
         assert_eq!((image.width, image.height), (320, 200));
         let first = image.pixel(0, 0).expect("pixel");
         assert!(
-            image.data.chunks_exact(4).any(|px| px != first),
+            image.data.as_chunks::<4>().0.iter().any(|px| *px != first),
             "the frame holds more than one colour (terrain is drawn)"
         );
         let again = scene
@@ -2032,9 +2065,9 @@ mod tests {
         // The old frame was ~97 % sea-coloured backdrop (0x3f6b80-ish);
         // now no pixel has the backdrop colour and the known land shows
         // green (g > r, g > b).
-        let sea = |px: &[u8]| px[0] < 0x50 && (0x60..0x78).contains(&px[1]) && px[2] > 0x78;
-        let green = |px: &[u8]| px[1] > px[0] + 10 && px[1] > px[2] + 10;
-        let px = image.data.chunks_exact(4);
+        let sea = |px: &[u8; 4]| px[0] < 0x50 && (0x60..0x78).contains(&px[1]) && px[2] > 0x78;
+        let green = |px: &[u8; 4]| px[1] > px[0] + 10 && px[1] > px[2] + 10;
+        let px = image.data.as_chunks::<4>().0.iter();
         let sea_n = px.clone().filter(|p| sea(p)).count();
         let green_n = px.filter(|p| green(p)).count();
         eprintln!("gpu3d window frame: sea-coloured px = {sea_n}, green land px = {green_n}");
@@ -2199,8 +2232,10 @@ mod tests {
         }
         let diff = image
             .data
-            .chunks_exact(4)
-            .zip(without.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(without.data.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         eprintln!("pixels changed by the badges: {diff}");
@@ -2329,8 +2364,10 @@ mod tests {
         }
         let diff = with
             .data
-            .chunks_exact(4)
-            .zip(without.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(without.data.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         eprintln!("gpu3d window rivers: px differing LOD0 vs LOD4 = {diff}");
@@ -2470,8 +2507,10 @@ mod tests {
         }
         let diff = |a: &RgbaImage, b: &RgbaImage| {
             a.data
-                .chunks_exact(4)
-                .zip(b.data.chunks_exact(4))
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .zip(b.data.as_chunks::<4>().0.iter())
                 .filter(|(x, y)| x != y)
                 .count()
         };
@@ -2528,7 +2567,7 @@ mod tests {
             let (mut lo, mut hi) = ([f32::MAX; 3], [f32::MIN; 3]);
             for b in &mine {
                 for m in &b.matrices {
-                    for v in b.positions.chunks_exact(3) {
+                    for v in b.positions.as_chunks::<3>().0 {
                         for k in 0..3 {
                             let w = m[k] * v[0] + m[4 + k] * v[1] + m[8 + k] * v[2] + m[12 + k];
                             lo[k] = lo[k].min(w);
@@ -2581,8 +2620,10 @@ mod tests {
         let mut all = 0;
         for (i, (a, b)) in with
             .data
-            .chunks_exact(4)
-            .zip(bare.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(bare.data.as_chunks::<4>().0.iter())
             .enumerate()
         {
             if a != b {
@@ -2720,8 +2761,10 @@ mod tests {
         }
         let diff = image
             .data
-            .chunks_exact(4)
-            .zip(bare.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(bare.data.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         eprintln!("pixels changed by the revolt / siege icons: {diff}");
@@ -2870,8 +2913,10 @@ mod tests {
         }
         let diff = img_before
             .data
-            .chunks_exact(4)
-            .zip(img_after.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(img_after.data.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         eprintln!("pixels changed by selection + range + route: {diff}");
@@ -3071,8 +3116,10 @@ mod tests {
         }
         let diff = img_turns
             .data
-            .chunks_exact(4)
-            .zip(img_cleared.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(img_cleared.data.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         eprintln!("pixels changed by the route + turn labels: {diff}");
@@ -3222,7 +3269,9 @@ mod tests {
             .expect("objects");
         let green = |img: &RgbaImage| {
             img.data
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .filter(|p| p[1] > p[0] + 10 && p[1] > p[2] + 10)
                 .count()
         };
@@ -3390,8 +3439,10 @@ mod tests {
         }
         let changed = with
             .data
-            .chunks_exact(4)
-            .zip(bare.data.chunks_exact(4))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(bare.data.as_chunks::<4>().0.iter())
             .filter(|(a, b)| a != b)
             .count();
         eprintln!("territory px changed: {changed}");
@@ -3875,8 +3926,10 @@ mod tests {
                 .expect("on screen");
             let near = with
                 .data
-                .chunks_exact(4)
-                .zip(bare.data.chunks_exact(4))
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .zip(bare.data.as_chunks::<4>().0.iter())
                 .enumerate()
                 .filter(|(i, (a, b))| {
                     #[allow(clippy::cast_precision_loss)]
@@ -3901,7 +3954,8 @@ mod tests {
         wonder: (i32, i32),
         /// A forest tile where a wonder is built later.
         site: (i32, i32),
-        /// The first city, its tile made a forest.
+        /// The first city, its tile made a forest in the save; the engine clears
+        /// a forest under a city on load (`enforceNoForestUnderCities`).
         city: (i32, i32),
     }
 
@@ -3926,7 +3980,9 @@ mod tests {
                             .iter_mut()
                             .find(|t| t["position"] == json!({ "x": q, "y": r }))
                             .expect("tile");
+                        // `"Forest"` of an old save loads as plains with the overlay.
                         t["terrain"] = json!(terrain);
+                        t["forest"] = json!(false);
                         n += 1;
                     }
                     n
@@ -4041,7 +4097,8 @@ mod tests {
         batches.iter().any(|b| b.label.starts_with(&label))
     }
 
-    /// [`SessionScene::test_show`].
+    /// [`SessionScene::test_show`]: a terrain arranged by the test, independent
+    /// of the generated session map.
     fn show_dto(
         scene: &mut SessionScene,
         map: &civ_view_model::MapViewDto,
@@ -4522,10 +4579,10 @@ mod tests {
         assert!(set(&new_game).is_empty(), "no city yet");
     }
 
-    /// The engine has no command that razes a city and knows no forest on a
-    /// hill (`Forest` = plains), so both come from its frame edited as a DTO:
-    /// hill and forest of one hex go with the city and do not come back. The
-    /// cursor meets the same solids as the eye.
+    /// The engine has no command that razes a city and clears the forest under
+    /// one, so both come from its frame edited as a DTO: hill and forest of one
+    /// hex go with the city and do not come back. The cursor meets the same
+    /// solids as the eye.
     #[test]
     fn window_keeps_hill_and_forest_hidden_when_the_city_is_gone() {
         let (_, _, mut scene, hex) = city_on_a_hill();
@@ -4888,7 +4945,12 @@ mod tests {
             }
             let px = civ_renderer::gpu::project_to_pixel(Vec3::new(x, 0.0, z), &camera, w, h)
                 .expect("on screen");
-            let pairs = with.data.chunks_exact(4).zip(bare.data.chunks_exact(4));
+            let pairs = with
+                .data
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .zip(bare.data.as_chunks::<4>().0.iter());
             let near = pairs
                 .enumerate()
                 .filter(|(i, (a, b))| {
@@ -5273,7 +5335,12 @@ mod tests {
                 let mut without = list.clone();
                 without.retain(|b| !b.label.starts_with(label));
                 let bare = render(&without);
-                let pairs = with.data.chunks_exact(4).zip(bare.data.chunks_exact(4));
+                let pairs = with
+                    .data
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .zip(bare.data.as_chunks::<4>().0.iter());
                 let changed = pairs.filter(|(a, b)| a != b).count();
                 eprintln!("{label} {changed} px changed");
                 assert!(changed > 100, "{label} is drawn: {changed} px");
@@ -5649,7 +5716,7 @@ mod tests {
                 let img = scene.render(&ctx, w, h, list, &camera).expect("render");
                 img.data
             });
-            let diff = (a.chunks_exact(4).zip(b.chunks_exact(4)))
+            let diff = (a.as_chunks::<4>().0.iter().zip(b.as_chunks::<4>().0.iter()))
                 .filter(|(a, b)| a != b)
                 .count();
             eprintln!("pixels changed by the war ring: {diff}");

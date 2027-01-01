@@ -1,0 +1,172 @@
+START 17:38:39 Duży pangea limit=3600 load=5.48
+[0 s] Przygotowanie siatki
+[0 s] Klimat i teren bazowy
+[1 s] Ląd i ocean
+[7 s] Relief (góry i wzgórza)
+[19 s] Płytkie morze
+[21 s] Rzeki — główne
+[99 s] Rzeki — uzupełnianie
+[112 s] Las i roślinność
+[112 s] Złoża mineralne
+[113 s] Pozycje startowe
+[116 s] Gotowe
+Duży pangea/4711: 116161 ms, full=deb5ae6c48fe301e, {"worldDensity":{"resources":"medium","rivers":"medium","desert":"medium","forest":"medium","relief":"medium"},"mapSizeMenuLabel":"Duży","landFraction":0.6,"difficulty":"normal","civTypesCount":6,"cityStatesCount":6,"villageRewardsEnabled":true}, {"hexes":40320,"riverHexes":5863,"deposits":3295,"villages":84,"riverPaths":121,"starts":819,"randCalls":4643502}
+END 17:40:37 rc=0 Duży pangea
+QUEUE-EMPTY
+START 17:45:31 Duży ziemia limit=7200 load=9.87
+[0 s] Przygotowanie siatki
+[0 s] Klimat i teren bazowy
+[1 s] Ląd i ocean
+[7 s] Relief (góry i wzgórza)
+[14 s] Płytkie morze
+[15 s] Rzeki — główne
+[38 s] Rzeki — uzupełnianie
+[647 s] Las i roślinność
+[647 s] Złoża mineralne
+[647 s] Pozycje startowe
+[652 s] Gotowe
+Duży ziemia/314159: 652085 ms, full=546ceff73b8e13f4, {"worldDensity":{"resources":"medium","rivers":"medium","desert":"medium","forest":"medium","relief":"medium"},"mapSizeMenuLabel":"Duży","landFraction":0.2,"difficulty":"normal","civTypesCount":6,"cityStatesCount":6,"villageRewardsEnabled":true}, {"hexes":40320,"riverHexes":2858,"deposits":2065,"villages":84,"riverPaths":141,"starts":319,"randCalls":1687086}
+END 17:56:28 rc=0 Duży ziemia
+START 17:56:28 Duży wyspy limit=7200 load=7.24
+[0 s] Przygotowanie siatki
+[0 s] Klimat i teren bazowy
+[0 s] Ląd i ocean
+[8 s] Relief (góry i wzgórza)
+[17 s] Płytkie morze
+[18 s] Rzeki — główne
+[284 s] Rzeki — uzupełnianie
+[965 s] Las i roślinność
+[965 s] Złoża mineralne
+[966 s] Pozycje startowe
+[969 s] Gotowe
+Duży wyspy/86420: 968839 ms, full=03b289099e1b1b46, {"worldDensity":{"resources":"medium","rivers":"medium","desert":"medium","forest":"medium","relief":"medium"},"mapSizeMenuLabel":"Duży","landFraction":0.5,"difficulty":"normal","civTypesCount":6,"cityStatesCount":6,"villageRewardsEnabled":true}, {"hexes":40320,"riverHexes":16946,"deposits":5590,"villages":84,"riverPaths":781,"starts":821,"randCalls":1126959}
+END 18:12:39 rc=0 Duży wyspy
+START 18:12:39 Duży kontynenty limit=7200 load=13.94
+[0 s] Przygotowanie siatki
+[0 s] Klimat i teren bazowy
+[0 s] Ląd i ocean
+[5 s] Relief (góry i wzgórza)
+[11 s] Płytkie morze
+[12 s] Rzeki — główne
+[51 s] Rzeki — uzupełnianie
+[659 s] Las i roślinność
+[659 s] Złoża mineralne
+[659 s] Pozycje startowe
+[662 s] Gotowe
+Duży kontynenty/17: 661598 ms, full=120b80ce16c5482b, {"worldDensity":{"resources":"medium","rivers":"medium","desert":"medium","forest":"medium","relief":"medium"},"mapSizeMenuLabel":"Duży","landFraction":0.3,"difficulty":"normal","civTypesCount":6,"cityStatesCount":6,"villageRewardsEnabled":true}, {"hexes":40320,"riverHexes":8880,"deposits":2744,"villages":84,"riverPaths":379,"starts":450,"randCalls":1345337}
+END 18:23:42 rc=0 Duży kontynenty
+QUEUE-EMPTY
+START 18:48:14 Ogromny pangea limit=10800 load=10.10
+[0 s] Przygotowanie siatki
+[0 s] Klimat i teren bazowy
+[1 s] Ląd i ocean
+[11 s] Relief (góry i wzgórza)
+[48 s] Płytkie morze
+[53 s] Rzeki — główne
+[269 s] Rzeki — uzupełnianie
+[290 s] Las i roślinność
+[290 s] Złoża mineralne
+[291 s] Pozycje startowe
+[297 s] Gotowe
+Ogromny pangea/4711: 297107 ms, full=362f443d51457fbf, {"worldDensity":{"resources":"medium","rivers":"medium","desert":"medium","forest":"medium","relief":"medium"},"mapSizeMenuLabel":"Ogromny","landFraction":0.6,"difficulty":"normal","civTypesCount":6,"cityStatesCount":8,"villageRewardsEnabled":true}, {"hexes":79968,"riverHexes":6623,"deposits":5320,"villages":108,"riverPaths":147,"starts":1613,"randCalls":19656116}
+END 18:53:13 rc=0 Ogromny pangea
+START 18:53:13 Ogromny ziemia limit=10800 load=7.96
+[0 s] Przygotowanie siatki
+[0 s] Klimat i teren bazowy
+[1 s] Ląd i ocean
+[10 s] Relief (góry i wzgórza)
+[23 s] Płytkie morze
+[24 s] Rzeki — główne
+[99 s] Rzeki — uzupełnianie
+[3998 s] Las i roślinność
+[3999 s] Złoża mineralne
+[4000 s] Pozycje startowe
+[4008 s] Gotowe
+Ogromny ziemia/314159: 4008409 ms, full=fccb36a255b964e5, {"worldDensity":{"resources":"medium","rivers":"medium","desert":"medium","forest":"medium","relief":"medium"},"mapSizeMenuLabel":"Ogromny","landFraction":0.2,"difficulty":"normal","civTypesCount":6,"cityStatesCount":8,"villageRewardsEnabled":true}, {"hexes":79968,"riverHexes":6563,"deposits":4673,"villages":108,"riverPaths":314,"starts":720,"randCalls":11573445}
+END 20:00:03 rc=0 Ogromny ziemia
+START 20:00:03 Ogromny kontynenty limit=10800 load=7.78
+[0 s] Przygotowanie siatki
+[0 s] Klimat i teren bazowy
+[1 s] Ląd i ocean
+[11 s] Relief (góry i wzgórza)
+[24 s] Płytkie morze
+[26 s] Rzeki — główne
+[146 s] Rzeki — uzupełnianie
+[2978 s] Las i roślinność
+[2979 s] Złoża mineralne
+[2980 s] Pozycje startowe
+[2986 s] Gotowe
+Ogromny kontynenty/17: 2985824 ms, full=8cf2335d06ebb229, {"worldDensity":{"resources":"medium","rivers":"medium","desert":"medium","forest":"medium","relief":"medium"},"mapSizeMenuLabel":"Ogromny","landFraction":0.3,"difficulty":"normal","civTypesCount":6,"cityStatesCount":8,"villageRewardsEnabled":true}, {"hexes":79968,"riverHexes":16291,"deposits":5300,"villages":108,"riverPaths":714,"starts":863,"randCalls":6708230}
+END 20:49:51 rc=0 Ogromny kontynenty
+START 20:49:51 Super Huge pangea limit=10800 load=7.22
+[0 s] Przygotowanie siatki
+[0 s] Klimat i teren bazowy
+[3 s] Ląd i ocean
+[69 s] Relief (góry i wzgórza)
+[939 s] Płytkie morze
+[973 s] Rzeki — główne
+[3589 s] Rzeki — uzupełnianie
+[3747 s] Las i roślinność
+[3749 s] Złoża mineralne
+[3753 s] Pozycje startowe
+[3783 s] Gotowe
+Super Huge pangea/4711: 3783382 ms, full=36e691857076dc92, {"worldDensity":{"resources":"medium","rivers":"medium","desert":"medium","forest":"medium","relief":"medium"},"mapSizeMenuLabel":"Super Huge","landFraction":0.6,"difficulty":"normal","civTypesCount":7,"cityStatesCount":8,"villageRewardsEnabled":true}, {"hexes":319872,"riverHexes":11157,"deposits":16758,"villages":126,"riverPaths":237,"starts":6101,"randCalls":272645327}
+END 21:52:59 rc=0 Super Huge pangea
+START 21:52:59 Ogromny wyspy limit=10800 load=11.53
+[0 s] Przygotowanie siatki
+[0 s] Klimat i teren bazowy
+[0 s] Ląd i ocean
+[8 s] Relief (góry i wzgórza)
+[19 s] Płytkie morze
+[21 s] Rzeki — główne
+[545 s] Rzeki — uzupełnianie
+[2275 s] Las i roślinność
+[2276 s] Złoża mineralne
+[2276 s] Pozycje startowe
+[2283 s] Gotowe
+Ogromny wyspy/86420: 2283207 ms, full=5385ab9f7120124d, {"worldDensity":{"resources":"medium","rivers":"medium","desert":"medium","forest":"medium","relief":"medium"},"mapSizeMenuLabel":"Ogromny","landFraction":0.5,"difficulty":"normal","civTypesCount":6,"cityStatesCount":8,"villageRewardsEnabled":true}, {"hexes":79968,"riverHexes":31613,"deposits":10747,"villages":108,"riverPaths":1379,"starts":1557,"randCalls":3435568}
+END 22:31:05 rc=0 Ogromny wyspy
+QUEUE-EMPTY
+START 23:59:33 Super Huge ziemia limit=14400 load=9.53
+[0 s] Przygotowanie siatki
+[0 s] Klimat i teren bazowy
+[2 s] Ląd i ocean
+[35 s] Relief (góry i wzgórza)
+[124 s] Płytkie morze
+[128 s] Rzeki — główne
+[776 s] Rzeki — uzupełnianie
+[996 s] Las i roślinność
+[998 s] Złoża mineralne
+[1000 s] Pozycje startowe
+[1040 s] Gotowe
+Super Huge ziemia/314159: 1039524 ms, full=d60d0861f4787c78, {"worldDensity":{"resources":"medium","rivers":"medium","desert":"medium","forest":"medium","relief":"medium"},"mapSizeMenuLabel":"Super Huge","landFraction":0.2,"difficulty":"normal","civTypesCount":7,"cityStatesCount":8,"villageRewardsEnabled":true}, {"hexes":319872,"riverHexes":16056,"deposits":11063,"villages":126,"riverPaths":513,"starts":2752,"randCalls":14311211}
+END 00:16:56 rc=0 Super Huge ziemia
+START 00:16:56 Super Huge kontynenty limit=14400 load=5.71
+[0 s] Przygotowanie siatki
+[0 s] Klimat i teren bazowy
+[3 s] Ląd i ocean
+[45 s] Relief (góry i wzgórza)
+[127 s] Płytkie morze
+[136 s] Rzeki — główne
+[957 s] Rzeki — uzupełnianie
+[1294 s] Las i roślinność
+[1296 s] Złoża mineralne
+[1299 s] Pozycje startowe
+[1327 s] Gotowe
+Super Huge kontynenty/17: 1326628 ms, full=cc64e55dfaf77172, {"worldDensity":{"resources":"medium","rivers":"medium","desert":"medium","forest":"medium","relief":"medium"},"mapSizeMenuLabel":"Super Huge","landFraction":0.3,"difficulty":"normal","civTypesCount":7,"cityStatesCount":8,"villageRewardsEnabled":true}, {"hexes":319872,"riverHexes":22749,"deposits":11425,"villages":126,"riverPaths":578,"starts":3282,"randCalls":18402391}
+END 00:39:07 rc=0 Super Huge kontynenty
+START 00:39:07 Super Huge wyspy limit=14400 load=10.35
+[0 s] Przygotowanie siatki
+[0 s] Klimat i teren bazowy
+[2 s] Ląd i ocean
+[43 s] Relief (góry i wzgórza)
+[118 s] Płytkie morze
+[129 s] Rzeki — główne
+[5293 s] Rzeki — uzupełnianie
+[6579 s] Las i roślinność
+[6582 s] Złoża mineralne
+[6586 s] Pozycje startowe
+[6621 s] Gotowe
+Super Huge wyspy/86420: 6620939 ms, full=a323ecec18465482, {"worldDensity":{"resources":"medium","rivers":"medium","desert":"medium","forest":"medium","relief":"medium"},"mapSizeMenuLabel":"Super Huge","landFraction":0.5,"difficulty":"normal","civTypesCount":7,"cityStatesCount":8,"villageRewardsEnabled":true}, {"hexes":319872,"riverHexes":49603,"deposits":26636,"villages":126,"riverPaths":1629,"starts":5744,"randCalls":8259364}
+END 02:29:31 rc=0 Super Huge wyspy
+QUEUE-EMPTY

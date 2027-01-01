@@ -590,7 +590,12 @@ pub(super) fn test_displayed(ctx: &GpuContext, window: &wgpu::Texture) -> RgbaIm
     let mut image =
         read_texture_rgba8(ctx, window, window.width(), window.height()).expect("readback");
     if window.format().remove_srgb_suffix() == wgpu::TextureFormat::Bgra8Unorm {
-        image.data.chunks_exact_mut(4).for_each(|p| p.swap(0, 2));
+        image
+            .data
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .for_each(|p| p.swap(0, 2));
     }
     image
 }
@@ -832,7 +837,7 @@ mod tests {
         for frame_size in [size, (32, 20)] {
             let first = gradient(frame_size.0, frame_size.1);
             let mut second = first.clone();
-            for p in second.data.chunks_exact_mut(4) {
+            for p in second.data.as_chunks_mut::<4>().0 {
                 p[..3].iter_mut().for_each(|c| *c = 255 - *c);
             }
             for format in FORMATS {
@@ -908,7 +913,7 @@ mod tests {
         // Hard edges: black / colour checks, where filters and the colour
         // space of the filtering differ most.
         let mut source = gradient(32, 20);
-        for (i, p) in source.data.chunks_exact_mut(4).enumerate() {
+        for (i, p) in source.data.as_chunks_mut::<4>().0.iter_mut().enumerate() {
             if (i % 32 / 3 + i / 32 / 3) % 2 == 0 {
                 p[..3].copy_from_slice(&[0, 0, 0]);
             } else {

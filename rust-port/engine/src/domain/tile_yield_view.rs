@@ -129,7 +129,8 @@ pub fn tile_yield_view(
         .map_err(|e| TileYieldError::Era(e.to_string()))?
         .0;
 
-    let (terrain, overlay) = build_terrain(tile.terrain);
+    let feature = state.map.features.hexes.iter().find(|f| f.position == hex);
+    let (terrain, overlay) = build_terrain(tile, feature);
     let mut build_hex = BuildHex::new(q, r, terrain, overlay);
     let layers = state.map.improvements.iter().find(|e| e.position == hex);
     build_hex.ulepszenie = Some(

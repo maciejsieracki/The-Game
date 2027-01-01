@@ -8,6 +8,12 @@
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/bramki-przed-push.test.mjs"]]
     },
+    "bramki-dlugie-testy": {
+      "opis": "Testy runnera dlugich bramek (tools/bramki-dlugie.mjs): wybor, lista, kod wyjscia, mutacja czerwieni na atrapach",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/bramki-dlugie.test.mjs"]]
+    },
     "web-pins-testy": {
       "opis": "Testy listy pinow weba (web-pins.sh na plytkim klonie) i straznika pinow CI (check-web-pins-ci.mjs, jego probe)",
       "szybka": true,
@@ -592,6 +598,11 @@
       "opis": "testy skryptu bramek i jego mapy",
       "wzorce": ["tools/bramki-przed-push*", ".github/scripts/web-pins.tsv"],
       "bramki": ["bramki-testy"]
+    },
+    {
+      "opis": "runner dlugich bramek (tools/bramki-dlugie.mjs) i jego testy",
+      "wzorce": ["tools/bramki-dlugie*"],
+      "bramki": ["bramki-dlugie-testy"]
     },
     {
       "opis": "lista pinow weba CI i straznik pinow (web-pins.tsv, web-pins.sh, check-web-pins-ci)",

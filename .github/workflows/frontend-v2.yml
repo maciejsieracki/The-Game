@@ -72,9 +72,10 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
 permissions:
   contents: read
 
+# Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
   group: frontend-v2-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 # Playwright NIE jest zaleznoscia frontend-v2 (brak w package.json/package-lock.json),
 # harness czyta go z PLAYWRIGHT_DIR (domyslnie lokalne /opt/node-tools). Dlatego wersja
@@ -92,9 +93,9 @@ jobs:
     env:
       PLAYWRIGHT_VERSION: "1.63.0"
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
           cache: npm
@@ -160,6 +161,22 @@ jobs:
         env:
           NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
         run: npm run check
+
+      # Selftest weryfikatora repin ui3d (R-CLAUDE-D5-CI-BRAMKI-REPIN-20261231): 10 mutacji (PORT-D/DISJ/DUP/DEPS/SHA) musi
+      # czerwienić weryfikator tools/verify-repin-ui3-copies.mjs; kontrola bez naruszenia musi dać EXIT 0. Pin: repin-ui3-9b019a7d
+      # (eksport git archive, jak w kroku harnesów repin). Poza `npm run check`, bo selftest wymaga --web-dir.
+      - name: Selftest weryfikatora repin ui3d (mutacje)
+        timeout-minutes: 5
+        shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha repin-ui3-9b019a7d)"
+          pin_dir="$RUNNER_TEMP/pin-selftest-ui3d"
+          rm -rf "$pin_dir"
+          mkdir -p "$pin_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          npm run verify:repin-ui3d:self-test -- --web-dir "$pin_dir"
 
       # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
       # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
@@ -310,7 +327,7 @@ jobs:
       # (failure() = porazka kroku poprzedzajacego go; ostatni krok wezla node to harness nowej gry). Web/port/diff PNG + JSON; retencja 7 dni.
       - name: Dowod rozbieznosci zrzutu nowej gry (tylko przy porazce)
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: newgame-pix-diag-${{ github.run_id }}-${{ github.run_attempt }}
           path: src-tauri/frontend-v2/newgame-diag/
@@ -367,7 +384,7 @@ jobs:
       # upload-artifact v6 runs on Node 24 (v4 and v5 run on Node 20).
       - name: Upload the PNG evidence of the repin harnesses
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: repin-pix-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/repin-pix/

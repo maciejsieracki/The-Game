@@ -23,6 +23,7 @@ use bridge::{
     BridgeDispatch, BridgeError, BridgeErrorCode, BridgeRequest, BridgeResult, CivEngineAdapter,
     EngineBridge, EngineCommand, EngineState, StartGameParams,
 };
+use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
 use civ_engine::domain::playable::{MovementPoints, PlayerMoveRecord};
 use civ_engine::{
     CityId, PlayableCity, PlayableGame, PlayableMap, PlayablePlayer, PlayableState,
@@ -80,6 +81,7 @@ fn scenario(width: u16, height: u16, water: &[PositionDto], movement: f64) -> Pl
             tiles.push(PlayableTile {
                 position: pos(x, y),
                 terrain,
+                forest: false,
                 passable: terrain.is_passable(),
             });
         }
@@ -305,9 +307,16 @@ fn marsz_na_wroga_zapisuje_wykonany_odcinek_i_zwieksza_seq() {
     // Wrog na celu (5,0), 2 punkty ruchu. Web: `attackUnitId` podane w rozkazie albo wykryte z obcej
     // jednostki na celu (`main.ts:31243-31247`); marsz idzie tym samym `startAnimatedMove`.
     // Wrog ma ruch 0, zeby faza AI nie zabrala go z celu miedzy odcinkami.
+    // R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: war with the enemy (web `withPlayerWarConsent`, `main.ts:33397`). The second
+    // segment ends at the target, so it opens a field battle (the attack plan is cleared, `tryLaunchMarchAttack`);
+    // the window is closed by the `cancel_field_battle` command (web `onCancel`) before the end of the turn.
     for attack in [Some(FOREIGN), None] {
         let mut state = scenario(6, 1, &[], 2.0);
         state.units.push(unit(FOREIGN, ENEMY, pos(5, 0), 0.0));
+        state.war.diplomacy.set_relation(
+            CivilizationPair::new(PlayerId::new(HUMAN), PlayerId::new(ENEMY)),
+            Relation::new(0.0, 0.0, RelationStatus::War),
+        );
         let mut bridge = bridge_of(state);
         let mut start = pos(0, 0);
         for (seq, path) in [
@@ -316,12 +325,17 @@ fn marsz_na_wroga_zapisuje_wykonany_odcinek_i_zwieksza_seq() {
         ] {
             select(&mut bridge);
             let moved = move_unit_attack(&mut bridge, MOVER, pos(5, 0), attack).expect("rozkaz");
-            // Bez tego scenariusz moglby po cichu stac sie zwyklym marszem.
-            assert_eq!(
-                state_of(&moved).planned_marches[0].attack_unit_id,
-                Some(UnitId::new(FOREIGN)),
-                "{attack:?}"
-            );
+            if seq == 1 {
+                // Without this the scenario could silently become an ordinary march.
+                assert_eq!(
+                    state_of(&moved).planned_marches[0].attack_unit_id,
+                    Some(UnitId::new(FOREIGN)),
+                    "{attack:?}"
+                );
+            } else {
+                assert!(state_of(&moved).field_battle.is_some(), "{attack:?}");
+                assert!(state_of(&moved).planned_marches.is_empty(), "{attack:?}");
+            }
             let rec = record(&bridge).expect("zapis odcinka");
             assert_eq!(
                 (rec.seq, rec.unit_id, rec.from, &rec.path),
@@ -330,6 +344,9 @@ fn marsz_na_wroga_zapisuje_wykonany_odcinek_i_zwieksza_seq() {
             );
             let end = position_in(&moved, MOVER);
             assert_eq!(rec.path.last(), Some(&end), "{attack:?}");
+            if state_of(&moved).field_battle.is_some() {
+                send(&mut bridge, EngineCommand::CancelFieldBattle).expect("zamkniecie okna");
+            }
             start = end;
             send(&mut bridge, EngineCommand::AdvanceTurn).expect("koniec tury");
         }
