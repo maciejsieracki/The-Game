@@ -493,8 +493,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 123. CI-INSTALATOR-GPU3D — [HAIKU/medium] instalator powstaje bez cechy gpu3d (src-tauri/Cargo.toml default = []), więc nie ma okna 3D, choć 3D jest domyślne (D2 poz. 7); sprawdzić najpierw, czy trwający temat 3D-domyślne tego nie zmienia. (dopisane 2026-12-31)
 124. HARNESS-K-CI-A — [HAIKU/medium] harnessy run-k01a…k05b poza CI (tools/dom-harness-ci-exceptions.json); wpiąć i usunąć wyjątki. (dopisane 2026-12-31) ✅ GOTOWE DO INTEGRACJI 2026-12-31: -fc rust-port-wip/claude-d5-harness-ka-fc (5 z 15 w CI; 10 czerwonych zostaje w wyjątkach z linią błędu)
 125. HARNESS-K-CI-B — [HAIKU/medium] run-k06a…k09b i run-tile-yield poza CI (ten sam plik wyjątków). (dopisane 2026-12-31) ✅ GOTOWE DO INTEGRACJI 2026-12-31: -fc rust-port-wip/claude-d5-harness-kb-fc (po 124; 9 w CI, 15 czerwonych w wyjątkach)
-126. HARNESS-P5-CI — [HAIKU/medium] run-level1a, run-level2, run-c4, run-cycles, run-hud-empire, run-cityux poza CI (ten sam plik). (dopisane 2026-12-31)
-127. HARNESS-REPIN-CI-RESZTA — [HAIKU/medium] run-repin-ui2a/2b/2d/2e/2e-cycles/2g/3a/3e poza CI (ten sam plik). (dopisane 2026-12-31)
+126. HARNESS-P5-CI — [HAIKU/medium] run-level1a, run-level2, run-c4, run-cycles, run-hud-empire, run-cityux poza CI (ten sam plik). (dopisane 2026-12-31) ✅ PO FC 2027-01-01 (claude-d5-p5ci-fc; wpięty run-cityux, 5 czerwonych z powodem)
+127. HARNESS-REPIN-CI-RESZTA — [HAIKU/medium] run-repin-ui2a/2b/2d/2e/2e-cycles/2g/3a/3e poza CI (ten sam plik). (dopisane 2026-12-31) ✅ PO FC 2027-01-01 (claude-d5-repr-fc; 5 wpiętych, 3 czerwone z powodem)
 128. STRAZNIK-HARNESS-PETLA — [HAIKU/medium] ui2c/3b/3c/3d biegną pętlą w frontend-v2.yml, a są na liście wyjątków: check-dom-harness-ci.mjs nie widzi takiego wywołania. (dopisane 2026-12-31) ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-petla-fc
 129. CI-BRAMKI-REPIN-WERYFIKACJE — [HAIKU/medium] verify-repin-render3-scope.mjs i selftest-verify-repin-ui3d.mjs nie są w npm run check ani w workflow. (dopisane 2026-12-31) ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-repinb-fc
 130. HARNESS-MUTACJE-CI — [HAIKU/medium] z mutacji dom-harness w CI biegnie tylko i18n-panels; dodać ręczny job dla pozostałych *:mutate (cykliczny tylko po decyzji o koszcie). (dopisane 2026-12-31)
@@ -583,6 +583,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 221. BRAMKI-POLACZENIE — [HAIKU/medium] (orkiestrator 2027-01-01) po integracji bdsm-fc i bsr-fc: pełny przebieg lokalnego skryptu bramek na wip, porównanie kroków z CI.
 222. BIALE-ZNAKI-WIP — [HAIKU/medium] (orkiestrator 2027-01-01) git diff --check czerwony na wip (zgłoszenie D3-41): usunąć w plikach D5, listę pozostałych przekazać orkiestratorowi.
 223. RAPORT-WYJATKOW-CI — [HAIKU/medium] (orkiestrator 2027-01-01) przegląd tools/dom-harness-ci-exceptions.json po poz. 124-128: co zostało poza CI i dlaczego.
+224. HARNESS-P5-CZERWONE — [HAIKU/medium] (orkiestrator 2027-01-01) harnessy level1a, level2, c4, cycles, hud-empire oraz run-repin-ui2b, ui2d, ui2e-cycles (pin 86d510c: 703/326/396 różnic): na pinie 07d2fbd72 ustalić, czy różnice to port czy harness; luki portu spisać z właścicielem (D3/D6).
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
