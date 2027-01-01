@@ -41,3 +41,32 @@ BLOKADY:
 RUNDY: 1/10
 NASTĘPNY KROK: Evaluator weryfikuje diff (allowlista, parytet, pomiar), Final Control zatwierdza. Operator nie integruje.
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+
+## KOREKTA PO ZARZUTACH EVALUATORA (Obrona R1, 12-obrona-r1.md)
+
+ZMIANY/COMMIT (pełne SHA): zmiana kodu operatora = `d1437bfdc93359d964a3d633d4f97ac4cb40367c` (tylko `rust-port/engine/src/domain/siege_tactics_pathstep.rs`). Obrona dodaje test determinizmu (`rust-port/engine/tests/p6_k5loop_wiring_a_pin.rs:487`, `determinizm_dwa_przebiegi_bit_w_bit`) w commicie, którego pełny SHA jest podany w 12-obrona-r1.md (pole `commit`). Kod pathstep w Obronie nie zmieniony.
+
+TEST DETERMINIZMU (K2, zarzut 1): w module `p6_k5loop_wiring_a_pin` poprzedni raport błędnie twierdził, że test determinizmu istnieje; nie istniał. Dodany test uruchamia ten sam wektor dwa razy w jednym procesie (pierwszy wektor `skip` i pierwszy `realtime`) i porównuje bity HP, stan jednostek, zwycięzcę, turę, wyłom, liczbę rzutów RNG oraz cały `SessionOutcome`. Wynik: 20/20 passed w module (`--test-threads=1`, debug=0, 114.28 s).
+
+PROFIL PO ZMIANIE (K1, zarzut 2): build testowy z `CARGO_PROFILE_TEST_DEBUG=line-tables-only` (tylko do profilowania; czasy pochodzą z osobnego buildu debug=0), gdb, 90 próbek wątku testu podczas `p6_k5loop_wiring_a_pin::` (bez determinizmu):
+- Udział BFS (`first_step_along_path_to_attack`) w stosach: 53/90 = 58,9 %. Przed zmianą (function-level, 30 próbek, operator): 23/30 = 77 %. Próby nie są identycznym pomiarem (inny poziom szczegółu i n), więc różnicy nie należy traktować jako miary zysku.
+- Najwyższe miejsca z plik:linia (udział próbek, gdzie to najgłębsza ramka projektu):
+  - `siege_tactics_pathstep.rs:104` `parent.contains_key(&nk)` (mapa z CellHasher): 15/90 = 16,7 %
+  - `siege_tactics_pathstep.rs:117` `parent.insert(nk, Some(cur))`: 9/90 = 10,0 %
+  - `siege_tactics_pathstep.rs:111` `st.board.occ.contains_key(&nk)` (nadal SipHash): 6/90 = 6,7 %
+  - `siege_tactics_pathstep.rs:48-49` `CellHasher::finish`: 2/90 = 2,2 %
+  - `siege_tactics_inputs_terrain.rs:47` `norm_terrain` (poza BFS, prepare_scene): 7/90 = 7,8 %
+  - `battle_setup_terrain.rs:489` `at_f` (wołane z `passable_for_unit` w BFS): 5/90 = 5,6 %
+- Wniosek: po zmianie koszt przesunął się z SipHash na same operacje na mapie; dalsze przyspieszenie wymagałoby zmiany struktury BFS (poza zakresem małego diffu).
+
+POMIAR PRZED/PO (K3, zarzut 3): powtórzony. Ten sam `suite_slow`, ten sam plik testowy (z filtrem `--skip determinizm_`, 19 testów), `--test-threads=1`, debug=0, dwie serie naprzemienne BASE (`6535a2ac7c`, pathstep z bazy) i NEW (`d1437bfdc9`), binaria skopiowane i uruchamiane w tej samej sesji; obciążenie (loadavg 1 min) przed każdym biegiem: BASE 13,93 / 6,14, NEW 6,66 / 8,62 (4 rdzenie, współdzielone z innymi tematami):
+- BASE run1: WALL 169,35 s, USER 160,28 s; run2: WALL 158,80 s, USER 153,48 s. Średnia WALL 164,07 s, USER 156,88 s.
+- NEW run1: WALL 123,76 s, USER 122,46 s; run2: WALL 123,31 s, USER 116,97 s. Średnia WALL 123,54 s, USER 119,72 s.
+- Redukcja: WALL −24,7 %, CPU (user) −23,7 %. Zakresy serii nie nakładają się (BASE min 158,8 s, NEW max 123,8 s).
+- Pomiar PRZED 163,68 s z poprzedniej wersji tej sekcji nie był izolowany i nie jest już podstawą wniosku.
+
+TESTY PO KOREKCIE: `cargo fmt -p civ-engine` (zastosowany tylko do pliku testowego; `cargo fmt --check` exit 0), `cargo clippy --all-targets -- -D warnings` exit 0, `p6_k5loop_wiring_a_pin::` 20/20 passed.
+
+RUNDY: 1/10 (poprawka Obrony w tej samej rundzie). DEPLOY/PUSH: NIE WYKONANO
