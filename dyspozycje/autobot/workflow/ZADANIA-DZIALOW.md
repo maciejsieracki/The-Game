@@ -199,6 +199,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 97. CUD-NA-HEKSIE-KLIK — [SONNET/high] po D6-49: wybór cudu w trybie budowy i klik heksu w oknie 3D (podgląd, odmowa, komenda); src-tauri/src/gpu3d/map_click.rs nie obsługuje cudów; web gra/src/main.ts:5193. (dopisane 2026-12-31)
 98. DIAGNOSTYKA-KOPIA-RAPORTU — [SONNET/high] po poz. 84: Ctrl+Shift+D kopiuje raport diagnostyczny z podpowiedzią o wyniku, z obu okien; web gra/src/main.ts:32141. (dopisane 2026-12-31)
 99. ZNACZKI-ZETONU-GWIAZDKI — [SONNET/high] okno map3d rysuje znaczki żetonu (gwiazdki weterana, unit_sign_batches w gpu3d/scene.rs exported_batches) 1:1 jak web (pin 07d2fbd72); zmiana w rendererze po uzgodnieniu z D1; odblokowuje poz. 71 (od orkiestratora). ✅ -fc d83920904f
+100. BITWA-ROZSTAWIANIE — [SONNET/high] okno 3D nie uruchamia fazy rozstawiania przed bitwą (src-tauri/src/gpu3d/battle.rs:203 zeruje setup.deploy; rust-port/engine render_frame.rs nie wypełnia battle, strona D3); ma działać jak web (pin 07d2fbd72, gra/src/battle/battleScene.ts); kolejność uzgodnić z D3 (z D1-70, od orkiestratora). ⏸ W KOLEJCE
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
