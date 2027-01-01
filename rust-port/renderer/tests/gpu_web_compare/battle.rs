@@ -16,6 +16,11 @@
 //! class of the web read the rest from their own `units.json` and place them
 //! themselves. Steps and blows go through [`BattlePlayback`] and the bars through
 //! [`billboard_all`], as in `BattleOverlay` (`src-tauri/src/gpu3d/battle.rs`).
+//! The order arrows (`battle_orders*`, R-CLAUDE-R3D-D1-BITWA-ROZKAZY-20261231) are
+//! made by the same functions on both sides (`refresh_queued_order_visuals` /
+//! `update_order_preview` against `_refreshQueuedOrderVisuals` / the pointer
+//! handler of the class); the window does not call them yet (the port runs no
+//! manual battle).
 //!
 //! `battle_towers_*` (R-CLAUDE-R3D-D1-BITWA-WIEZE-20261231): the wall towers
 //! standing, broken (`TowerDestroyed`) and firing (`TowerShot`, the volley of
@@ -50,6 +55,7 @@ use civ_renderer::battle::field::{
     cell_to_world, tile_top_y, BattleField, FieldGeo, LightKind, BF_COLS, DEPLOY_DEF_MIN_COL,
     DEPLOY_MID_COL, PLAY_COL0, PLAY_COL1, PLAY_MID_COL, PLAY_MID_ROW, PLAY_ROW0, PLAY_ROW1,
 };
+use civ_renderer::battle::orders::QueuedOrders;
 use civ_renderer::battle::picking::{
     handle_deploy_unit_pick, pick_ground_tile_at, DeploySelection, PickScene, PickUnit, RosterPick,
 };
@@ -60,13 +66,14 @@ use civ_renderer::battle::siege_towers::tower_projectile_kind;
 use civ_renderer::battle::siege_wall::{build_siege_wall_web_id, SiegeWallOpts};
 use civ_renderer::battle::units::UnitGeo;
 use civ_renderer::battle::units::{
-    build_battle_scene_with_units_fort, dir_yaw, update_deploy_placement_preview, BattleQueries,
+    build_battle_scene_with_units_fort, dir_yaw, refresh_queued_order_visuals, unit_world_pos,
+    update_deploy_placement_preview, update_order_preview, world_at_tile, BattleQueries,
     BattleScene3, BattleSide, DeployDrag, OrderUnit, PlacedUnit, PlayerOrder, PreviewState,
-    SelectionRings,
+    SelectionRings, ORDER_COLOR_ATTACK, ORDER_COLOR_MOVE, ORDER_LINE_Y,
 };
 use civ_renderer::battle::view::{BattleView, Canvas};
 use civ_renderer::gpu::{battle_batches, render_battle_field};
-use civ_renderer::scene::{MaterialKind, NodeKind};
+use civ_renderer::scene::{Material, MaterialKind, NodeKind};
 use civ_renderer::view::battle_view_inputs;
 use civ_view_model::battle::{
     BattleActionDto, BattleActionKindDto, BattleFrameDto, BattleFrameUnitDto, BattleFrameWallDto,
@@ -151,6 +158,44 @@ enum Order {
     Volley,
 }
 
+/// `ru.playerOrder` of a unit.
+#[derive(Clone, Copy)]
+enum Command {
+    /// `{ type: 'move', col, row }`.
+    Move(i32, i32),
+    /// `{ type: 'attack', targetId }`.
+    Attack(u64),
+    /// `{ type: 'attackMove', col, row }`.
+    AttackMove(i32, i32),
+}
+
+/// What the pointer rests on: a free tile, or the tile of an enemy.
+#[derive(Clone, Copy)]
+enum Hover {
+    Tile(i32, i32),
+    Enemy(u64),
+}
+
+/// The orders of the player, given after the camera moved.
+struct Commands {
+    /// `(unit, order, queued with Ctrl/Shift)`.
+    list: &'static [(u64, Command, bool)],
+    /// `_selectedUnits` in insertion order (only matters with a pointer).
+    selected: &'static [u64],
+    hover: Option<Hover>,
+    /// `_moveDestinationsForSelection` of the hovered tile; the page computes
+    /// its own and the comparison of the objects checks these.
+    destinations: &'static [(u64, i32, i32)],
+}
+
+/// No orders.
+const CALM: Commands = Commands {
+    list: &[],
+    selected: &[],
+    hover: None,
+    destinations: &[],
+};
+
 struct Board {
     name: &'static str,
     /// Window in CSS px.
@@ -169,6 +214,8 @@ struct Board {
     /// Orders with their start (whole frames of 16 ms), and the moment shown.
     orders: &'static [(f64, Order)],
     now: f64,
+    /// Orders of the player that draw arrows.
+    commands: Commands,
     /// What falls after the camera has arrived, in this order.
     breach: &'static [Breach],
     /// What the player does in the deploy phase after the camera has arrived.
@@ -244,6 +291,7 @@ const EMPTY: Board = Board {
     player: "atk",
     orders: &[],
     now: 0.0,
+    commands: CALM,
     breach: &[],
     acts: &[],
     border_row: PLAY_MID_ROW - 3,
@@ -271,7 +319,7 @@ const BREACH_ROWS: &[Breach] = &[
 const GOLD: u32 = 0x00ff_d54a;
 const GREEN: u32 = 0x0030_9050;
 
-const BOARDS: [Board; 22] = [
+const BOARDS: [Board; 25] = [
     // The start camera of the web, without any input (13 px per tile).
     Board {
         name: "battle_field",
@@ -482,6 +530,97 @@ const BOARDS: [Board; 22] = [
     },
     SHOTS,
     SHOTS_SIEGE,
+    // Order arrows at rest (`_refreshQueuedOrderVisuals`): move, attack and
+    // attack-move, each given at once and queued (Ctrl/Shift), and a one-tile
+    // arrow (short head).
+    Board {
+        name: "battle_orders",
+        css: (1920, 1200),
+        world: ("rownina", false, false),
+        script: &[(-1900.0, None, 80)],
+        atk: &[
+            soldier(11, "Falanga", GOLD, 1.0, 1.0).at(28, 73),
+            soldier(12, "Hastati", GOLD, 1.0, 1.0).at(28, 75),
+            soldier(13, "Triari", GOLD, 1.0, 1.0).at(28, 77),
+            soldier(14, "Procarz", GOLD, 1.0, 1.0).at(28, 79),
+            soldier(15, "Konnica", GOLD, 1.0, 1.0).at(28, 81),
+            soldier(16, "Falanga", GOLD, 1.0, 1.0).at(36, 73),
+            soldier(17, "Hastati", GOLD, 1.0, 1.0).at(36, 78),
+        ],
+        def: &[
+            soldier(21, "Impi", GREEN, 1.0, 1.0).at(36, 75),
+            soldier(22, "Oszczepnik", GREEN, 1.0, 1.0).at(36, 81),
+        ],
+        commands: Commands {
+            list: &[
+                (11, Command::Move(34, 73), false),
+                (12, Command::Attack(21), false),
+                (13, Command::AttackMove(34, 77), false),
+                (14, Command::Move(34, 79), true),
+                (15, Command::Attack(22), true),
+                (16, Command::AttackMove(36, 70), true),
+                (17, Command::Move(37, 78), false),
+            ],
+            ..CALM
+        },
+        ..EMPTY
+    },
+    // The preview of a move (`_updateOrderPreview` over a free tile) on top of
+    // the arrows at rest. Unit 11 already has an attack-move to the tile the
+    // preview shows, so the two arrows lie exactly on each other (red under the
+    // blue preview); 12 marches one row further, 13 has no order, 14 is queued
+    // and not selected. The move ghosts are drawn too. (Blue exactly on blue is
+    // in tests/battle_order_arrows.rs only: one arrow less there is within the
+    // thresholds.)
+    Board {
+        name: "battle_orders_preview",
+        css: (1920, 1200),
+        world: ("rownina", false, false),
+        script: &[(-1900.0, None, 80)],
+        atk: &[
+            soldier(11, "Falanga", GOLD, 1.0, 1.0).at(28, 74),
+            soldier(12, "Hastati", GOLD, 1.0, 1.0).at(28, 76),
+            soldier(13, "Triari", GOLD, 1.0, 1.0).at(28, 78),
+            soldier(14, "Procarz", GOLD, 1.0, 1.0).at(28, 80),
+        ],
+        def: &[soldier(21, "Impi", GREEN, 1.0, 1.0).at(37, 72)],
+        commands: Commands {
+            list: &[
+                (11, Command::AttackMove(34, 74), false),
+                (12, Command::Move(34, 77), false),
+                (14, Command::Move(34, 80), true),
+            ],
+            selected: &[11, 12, 13],
+            hover: Some(Hover::Tile(34, 76)),
+            destinations: &[(11, 34, 74), (12, 34, 76), (13, 34, 78)],
+        },
+        ..EMPTY
+    },
+    // The preview of an attack (the pointer over an enemy): 11 marches to the
+    // tile of that enemy (blue under the red preview), 12 attacks it already
+    // (red under red), 13 has no order.
+    Board {
+        name: "battle_orders_target",
+        css: (1920, 1200),
+        world: ("rownina", false, false),
+        script: &[(-1900.0, None, 80)],
+        atk: &[
+            soldier(11, "Falanga", GOLD, 1.0, 1.0).at(28, 73),
+            soldier(12, "Hastati", GOLD, 1.0, 1.0).at(28, 79),
+            soldier(13, "Triari", GOLD, 1.0, 1.0).at(28, 76),
+        ],
+        def: &[soldier(21, "Impi", GREEN, 1.0, 1.0).at(36, 76)],
+        commands: Commands {
+            list: &[
+                (11, Command::Move(36, 76), false),
+                (12, Command::Attack(21), false),
+            ],
+            selected: &[11, 12, 13],
+            hover: Some(Hover::Enemy(21)),
+            ..CALM
+        },
+        ..EMPTY
+    },
     // The wall towers as the siege starts: stone towers on the city wall.
     Board {
         name: "battle_towers_stone",
@@ -661,6 +800,368 @@ const SHOTS_SIEGE: Board = Board {
     now: 320.0,
     ..EMPTY
 };
+
+/// One drawn arrow of the scene.
+struct Arrow {
+    /// `order@<unit>` (at rest) or `preview@<unit>`.
+    label: String,
+    /// The group of the arrow (shaft, then cone).
+    group: usize,
+    from: [f64; 3],
+    to: [f64; 3],
+}
+
+/// The unit as the order functions read it.
+fn order_unit(s: &BattleScene3, u: &PlacedUnit, order: PlayerOrder) -> OrderUnit {
+    let at = s.field.field.scene.nodes[u.group].position;
+    OrderUnit {
+        id: u.spawn.id.clone(),
+        side: u.spawn.side,
+        col: u.col,
+        row: u.row,
+        x: at.x,
+        z: at.z,
+        dead: false,
+        removed: false,
+        routed: false,
+        group_id: None,
+        formation_offset: None,
+        order,
+    }
+}
+
+/// The lookups of `_updateOrderPreview` and of the deploy overlays
+/// (`_findPlayerUnit`, `occByKey`, `_inDeployPlayerZone`, `_isDeployCellOk`)
+/// for units without groups; `destinations` and `layout` stand in the place of
+/// the formation logic.
+struct Lookups<'a> {
+    grid: &'a civ_renderer::battle::field::TerrainGrid,
+    side: BattleSide,
+    units: &'a [OrderUnit],
+    destinations: &'a [(u64, i32, i32)],
+    layout: &'a [(u64, i32, i32)],
+}
+
+/// `(unit, col, row)` with the ids as the queries give them.
+fn placed(list: &[(u64, i32, i32)]) -> Vec<(String, i32, i32)> {
+    list.iter()
+        .map(|&(id, c, r)| (id.to_string(), c, r))
+        .collect()
+}
+
+impl BattleQueries for Lookups<'_> {
+    fn player_unit(&self, id: &str) -> Option<&OrderUnit> {
+        self.units
+            .iter()
+            .find(|u| u.id == id && u.side == self.side)
+    }
+    fn occupant(&self, col: i32, row: i32) -> Option<&OrderUnit> {
+        self.units.iter().find(|u| (u.col, u.row) == (col, row))
+    }
+    fn passable_for(&self, _unit: Option<&OrderUnit>, col: i32, row: i32) -> bool {
+        self.grid.passable(col, row)
+    }
+    fn group_members(&self, _gid: &str) -> Vec<String> {
+        Vec::new()
+    }
+    fn move_destinations(&self, _col: i32, _row: i32) -> Vec<(String, i32, i32)> {
+        placed(self.destinations)
+    }
+    fn in_deploy_player_zone(&self, col: i32, row: i32) -> bool {
+        let cols = match self.side {
+            BattleSide::Atk => PLAY_COL0..=DEPLOY_MID_COL - 1,
+            BattleSide::Def => DEPLOY_DEF_MIN_COL..=PLAY_COL1,
+        };
+        cols.contains(&col) && (PLAY_ROW0..=PLAY_ROW1).contains(&row)
+    }
+    fn deploy_placement_layout(
+        &self,
+        units: &[&OrderUnit],
+        col: i32,
+        row: i32,
+    ) -> Vec<(String, i32, i32)> {
+        // One unit goes to the cell itself (`_computeDeployPlacementLayout`).
+        assert_eq!(units.len(), 1, "hover with one selected unit");
+        vec![(units[0].id.clone(), col, row)]
+    }
+    fn deploy_ghost_layout(
+        &self,
+        _units: &[&OrderUnit],
+        _drag: DeployDrag,
+    ) -> Vec<(String, i32, i32)> {
+        placed(self.layout)
+    }
+    fn deploy_cell_ok(&self, col: i32, row: i32, skip: &[String]) -> bool {
+        self.in_deploy_player_zone(col, row)
+            && self.grid.passable(col, row)
+            && self.occupant(col, row).is_none_or(|o| skip.contains(&o.id))
+    }
+}
+
+/// Gives the orders of the board to the scene, like the page does to the class;
+/// returns the arrows drawn. `WEB_COMPARE_BATTLE=order-reversed` makes the
+/// preview before the arrows at rest (the creation order of three.js, which
+/// decides which of two arrows on each other is on top).
+fn give_orders(b: &Board, s: &mut BattleScene3) -> Vec<Arrow> {
+    let c = &b.commands;
+    if c.list.is_empty() {
+        return Vec::new();
+    }
+    let player = if b.player == "atk" {
+        BattleSide::Atk
+    } else {
+        BattleSide::Def
+    };
+    let find = |n: u64| c.list.iter().find(|(id, ..)| *id == n);
+    let all: Vec<&PlacedUnit> = s.atk.iter().chain(&s.def).collect();
+    let units: Vec<OrderUnit> = all
+        .iter()
+        .map(|u| {
+            let n = u.spawn.id.parse::<u64>().expect("id");
+            let order = match find(n).map(|o| o.1) {
+                Some(Command::Move(col, row)) => PlayerOrder::Move { col, row },
+                Some(Command::AttackMove(col, row)) => PlayerOrder::AttackMove { col, row },
+                Some(Command::Attack(t)) => PlayerOrder::Attack {
+                    target: t.to_string(),
+                },
+                None => PlayerOrder::None,
+            };
+            order_unit(s, u, order)
+        })
+        .collect();
+    let (roster, enemies): (Vec<OrderUnit>, Vec<OrderUnit>) =
+        units.iter().cloned().partition(|u| u.side == player);
+    let mut queued = QueuedOrders::new();
+    for &(id, _, later) in c.list {
+        if later {
+            queued.add(&id.to_string());
+        }
+    }
+    let hover = c.hover.map(|h| match h {
+        Hover::Tile(col, row) => (None, (col, row)),
+        Hover::Enemy(n) => {
+            let u = units.iter().find(|u| u.id == n.to_string()).expect("enemy");
+            (Some(u.clone()), (u.col, u.row))
+        }
+    });
+    let grid = s.field.grid.clone();
+    let mut layer = s.orders.clone();
+    let rest = |s: &mut BattleScene3, layer: &mut civ_renderer::battle::units::OrderLayer| {
+        refresh_queued_order_visuals(
+            &mut s.field.field.scene,
+            layer,
+            &grid,
+            true,
+            &roster,
+            &enemies,
+            queued.ids(),
+        );
+    };
+    let preview = |s: &mut BattleScene3, layer: &civ_renderer::battle::units::OrderLayer| {
+        let Some((hover_unit, tile)) = hover.clone() else {
+            return;
+        };
+        // `_startBattle` has made the ghost layer (`battleScene.ts:3591`).
+        s.field.field.init_deploy_ghost_layer();
+        let q = Lookups {
+            grid: &grid,
+            side: player,
+            units: &units,
+            destinations: c.destinations,
+            layout: &[],
+        };
+        let st = PreviewState {
+            deploy_phase: false,
+            drag: None,
+            manual_input_active: true,
+            selected: c.selected.iter().map(u64::to_string).collect(),
+            player_side: player,
+            hover_unit,
+            tile: Some(tile),
+        };
+        update_order_preview(&mut s.field.field, layer, &grid, &q, &st);
+    };
+    if negative().as_deref() == Some("order-reversed") {
+        preview(s, &layer);
+        rest(s, &mut layer);
+    } else {
+        rest(s, &mut layer);
+        preview(s, &layer);
+    }
+    s.orders = layer.clone();
+    // The arrows in the order of their lists: the player's roster with an order
+    // on a live target, then the selection.
+    let at = |u: &OrderUnit| {
+        let p = unit_world_pos(&grid, u);
+        [p.x, p.y, p.z]
+    };
+    let tile = |col: i32, row: i32| {
+        let p = world_at_tile(&grid, col, row);
+        [p.x, p.y, p.z]
+    };
+    let unit = |id: &str| units.iter().find(|u| u.id == id).expect("unit");
+    let ordered = roster.iter().filter(|u| u.order != PlayerOrder::None);
+    let mut out: Vec<Arrow> = layer
+        .queued
+        .iter()
+        .zip(ordered)
+        .map(|(&group, u)| Arrow {
+            label: format!("order@{}", u.id),
+            group,
+            from: at(u),
+            to: match &u.order {
+                PlayerOrder::Move { col, row } | PlayerOrder::AttackMove { col, row } => {
+                    tile(*col, *row)
+                }
+                PlayerOrder::Attack { target } => at(unit(target)),
+                PlayerOrder::None => unreachable!("filtered"),
+            },
+        })
+        .collect();
+    assert_eq!(out.len(), layer.queued.len(), "arrows at rest");
+    let previews = &s.field.field.scene.nodes[layer.preview].children;
+    let selected = c.selected.iter().map(u64::to_string);
+    out.extend(previews.iter().zip(selected).map(|(&group, id)| {
+        let (hover_unit, _) = hover.as_ref().expect("preview without pointer");
+        let to = match hover_unit {
+            Some(h) => at(h),
+            None => {
+                let d = c.destinations.iter().find(|d| d.0.to_string() == id);
+                let d = d.expect("destination");
+                tile(d.1, d.2)
+            }
+        };
+        Arrow {
+            label: format!("preview@{id}"),
+            group,
+            from: at(unit(&id)),
+            to,
+        }
+    }));
+    out
+}
+
+/// The orders of the board for the page, the pointer in CSS px.
+fn orders_json(b: &Board, s: &BattleScene3, view: &BattleView, canvas: &Canvas) -> Value {
+    let list: Vec<Value> = b
+        .commands
+        .list
+        .iter()
+        .map(|&(id, order, queued)| {
+            let mut v = match order {
+                Command::Move(col, row) => json!({ "type": "move", "col": col, "row": row }),
+                Command::AttackMove(col, row) => {
+                    json!({ "type": "attackMove", "col": col, "row": row })
+                }
+                Command::Attack(target) => json!({ "type": "attack", "target": target }),
+            };
+            v["id"] = id.into();
+            v["queued"] = queued.into();
+            v
+        })
+        .collect();
+    let mut out = json!({ "list": list, "selected": b.commands.selected });
+    if let Some(h) = b.commands.hover {
+        let (col, row) = match h {
+            Hover::Tile(col, row) => (col, row),
+            Hover::Enemy(n) => {
+                let all = s.atk.iter().chain(&s.def);
+                let u = all.into_iter().find(|u| u.spawn.id == n.to_string());
+                let u = u.expect("enemy");
+                (u.col, u.row)
+            }
+        };
+        let (x, z) = cell_to_world(f64::from(col), f64::from(row));
+        let y = tile_top_y(&s.field.grid, col, row) + ORDER_LINE_Y;
+        out["pointer"] = json!(pixel(view, canvas, [x, y, z]));
+    }
+    out
+}
+
+/// The shaft and the head of every arrow, by name.
+fn arrow_nodes(s: &BattleScene3, arrows: &[Arrow]) -> Vec<(String, usize)> {
+    let scene = &s.field.field.scene;
+    arrows
+        .iter()
+        .flat_map(|a| {
+            scene.nodes[a.group]
+                .children
+                .iter()
+                .map(move |&n| (a.label.clone(), n))
+        })
+        .collect()
+}
+
+/// The order arrows in the order the renderer draws them: colour, opacity and
+/// sort point of each mesh (`arrowDraw` of `battle_entry.ts`).
+fn arrow_draw(
+    s: &BattleScene3,
+    batches: &[civ_renderer::gpu::MeshBatch],
+    arrows: &[Arrow],
+    css: (u32, u32),
+) -> Vec<Value> {
+    let nodes: Vec<usize> = arrow_nodes(s, arrows).into_iter().map(|(_, n)| n).collect();
+    let (world, projection) = s.field.camera.view_matrices(css.0, css.1);
+    let scene = &s.field.field.scene;
+    draw_order(batches, &sort_view_proj(&world, &projection))
+        .into_iter()
+        .filter_map(|i| {
+            let b = &batches[i];
+            let n: usize = b.label.rsplit('#').next()?.parse().ok()?;
+            if !nodes.contains(&n) {
+                return None;
+            }
+            let m = scene.material_of(n).expect("material");
+            let c = b.sort_center.unwrap_or([0.0; 3]);
+            let at = |r: usize| {
+                let e = &b.matrices[0];
+                f64::from(e[r]) * c[0]
+                    + f64::from(e[4 + r]) * c[1]
+                    + f64::from(e[8 + r]) * c[2]
+                    + f64::from(e[12 + r])
+            };
+            let colour = format!("{:06x}", m.color.expect("colour").to_hex());
+            Some(json!([colour, m.opacity, at(0), at(1), at(2)]))
+        })
+        .collect()
+}
+
+/// The ROIs of the arrows, two SSIM windows each way (16 x 16 px) inside the
+/// arrow: the shaft past its middle (`:shaft`) and the head (`:head`). A head
+/// under more than one other layer (the heads of other arrows at the same tip,
+/// a move ghost at the `ghosts` tiles) gets no ROI: one arrow less there stays
+/// within the thresholds; its shaft shows it.
+fn arrow_rois(
+    view: &BattleView,
+    canvas: &Canvas,
+    css: (u32, u32),
+    arrows: &[Arrow],
+    ghosts: &[(f64, f64)],
+) -> Vec<Value> {
+    let spot = |label: String, p: [f64; 3]| {
+        let [x, y] = pixel(view, canvas, p);
+        windows(&label, [x - 7.0, y - 7.0, x + 7.0, y + 7.0], css)
+    };
+    let mut out = Vec::new();
+    for a in arrows {
+        let (dx, dz) = (a.to[0] - a.from[0], a.to[2] - a.from[2]);
+        let len = dx.hypot(dz);
+        let along = |t: f64, y: f64| [a.from[0] + dx * t, y, a.from[2] + dz * t];
+        let top = a.from[1] + 0.025;
+        out.push(spot(format!("{}:shaft", a.label), along(0.55, top)));
+        let at_tip = |x: f64, z: f64| (x - a.to[0]).hypot(z - a.to[2]) < 0.5;
+        let heads = arrows.iter().filter(|b| at_tip(b.to[0], b.to[2])).count();
+        if heads + ghosts.iter().filter(|g| at_tip(g.0, g.1)).count() <= 2 {
+            // Behind the tip, where the cone is wide.
+            let head = f64::min(0.48, len * 0.24);
+            out.push(spot(
+                format!("{}:head", a.label),
+                along(1.0 - 0.3 * head / len, a.from[1]),
+            ));
+        }
+    }
+    out
+}
 
 /// `WEB_COMPARE_BATTLE=<name>`: a wrong setting of the Rust frame only.
 const NEGATIVE_ENV: &str = "WEB_COMPARE_BATTLE";
@@ -1082,65 +1583,6 @@ fn flight_rois(
     out
 }
 
-/// The units of the player as the deploy overlays read them
-/// (`_findPlayerUnit`, `occByKey`, `_inDeployPlayerZone`, `_isDeployCellOk`),
-/// and the layout of the scene in the place of the formation logic.
-struct DeployQueries<'a> {
-    grid: &'a civ_renderer::battle::field::TerrainGrid,
-    side: BattleSide,
-    units: Vec<OrderUnit>,
-    layout: Vec<(String, i32, i32)>,
-}
-
-impl BattleQueries for DeployQueries<'_> {
-    fn player_unit(&self, id: &str) -> Option<&OrderUnit> {
-        self.units
-            .iter()
-            .find(|u| u.id == id && u.side == self.side)
-    }
-    fn occupant(&self, col: i32, row: i32) -> Option<&OrderUnit> {
-        self.units.iter().find(|u| u.col == col && u.row == row)
-    }
-    fn passable_for(&self, _unit: Option<&OrderUnit>, col: i32, row: i32) -> bool {
-        self.grid.passable(col, row)
-    }
-    fn group_members(&self, _gid: &str) -> Vec<String> {
-        Vec::new()
-    }
-    fn move_destinations(&self, _col: i32, _row: i32) -> Vec<(String, i32, i32)> {
-        Vec::new()
-    }
-    fn in_deploy_player_zone(&self, col: i32, row: i32) -> bool {
-        let cols = match self.side {
-            BattleSide::Atk => PLAY_COL0..=DEPLOY_MID_COL - 1,
-            BattleSide::Def => DEPLOY_DEF_MIN_COL..=PLAY_COL1,
-        };
-        cols.contains(&col) && (PLAY_ROW0..=PLAY_ROW1).contains(&row)
-    }
-    fn deploy_placement_layout(
-        &self,
-        units: &[&OrderUnit],
-        col: i32,
-        row: i32,
-    ) -> Vec<(String, i32, i32)> {
-        // One unit goes to the cell itself (`_computeDeployPlacementLayout`).
-        assert_eq!(units.len(), 1, "hover with one selected unit");
-        vec![(units[0].id.clone(), col, row)]
-    }
-    fn deploy_ghost_layout(
-        &self,
-        _units: &[&OrderUnit],
-        _drag: DeployDrag,
-    ) -> Vec<(String, i32, i32)> {
-        self.layout.clone()
-    }
-    fn deploy_cell_ok(&self, col: i32, row: i32, skip: &[String]) -> bool {
-        self.in_deploy_player_zone(col, row)
-            && self.grid.passable(col, row)
-            && self.occupant(col, row).is_none_or(|o| skip.contains(&o.id))
-    }
-}
-
 /// The acts of the board on the scene of the port; returns them for the page
 /// with the canvas pixel of every cell.
 fn act(b: &Board, s: &mut BattleScene3, view: &mut BattleView, canvas: &Canvas) -> Vec<Value> {
@@ -1235,32 +1677,19 @@ fn preview(
     tile: Option<(i32, i32)>,
     drag: Option<DeployDrag>,
 ) {
-    let units = s.atk.iter().chain(&s.def);
-    let units = units
-        .map(|u| OrderUnit {
-            id: u.spawn.id.clone(),
-            side: u.spawn.side,
-            col: u.col,
-            row: u.row,
-            x: s.field.field.scene.nodes[u.group].position.x,
-            z: s.field.field.scene.nodes[u.group].position.z,
-            dead: false,
-            removed: false,
-            routed: false,
-            group_id: None,
-            formation_offset: None,
-            order: PlayerOrder::None,
-        })
+    let units: Vec<OrderUnit> = s
+        .atk
+        .iter()
+        .chain(&s.def)
+        .map(|u| order_unit(s, u, PlayerOrder::None))
         .collect();
     let grid = s.field.grid.clone();
-    let q = DeployQueries {
+    let q = Lookups {
         grid: &grid,
         side,
-        units,
-        layout: layout
-            .iter()
-            .map(|&(id, c, r)| (id.to_string(), c, r))
-            .collect(),
+        units: &units,
+        destinations: &[],
+        layout,
     };
     let st = PreviewState {
         deploy_phase: b.deploy,
@@ -1897,6 +2326,7 @@ fn spoil_deploy(s: &mut BattleScene3, mode: &str) {
 /// The negative tests of the Rust frame (module docs of the run script).
 fn spoil(
     s: &mut BattleScene3,
+    arrows: &[Arrow],
     fallen: &[Fallen],
     flights: &[Flight],
     m: &machines::Machines,
@@ -1906,6 +2336,7 @@ fn spoil(
             .into_iter()
             .chain(unit_nodes(s))
             .chain(ring_nodes(s))
+            .chain(arrow_nodes(s, arrows))
             .chain(flight_nodes(s, flights))
             .chain(m.nodes(s))
             .filter(|(name, _)| name.starts_with(&prefix))
@@ -1961,9 +2392,27 @@ fn spoil(
         "ghost-colour" | "ghost-shift" | "zone-shift" | "edge-swap" | "dash-solid" => {
             spoil_deploy(s, &mode);
         }
-        // Wrong before the scene was built or posed.
+        // Wrong before the scene was built or posed (or ordered).
         "wrong-side" | "wrong-hp" | "wrong-morale" | "wrong-ammo" | "wrong-owner"
-        | "other-moment" | "flat-bars" => {}
+        | "other-moment" | "flat-bars" | "order-reversed" => {}
+        "order-color" => {
+            let scene = &mut s.field.field.scene;
+            let meshes = arrows
+                .iter()
+                .flat_map(|a| scene.nodes[a.group].children.clone());
+            for n in meshes.collect::<Vec<_>>() {
+                let NodeKind::Mesh(mesh) = &scene.nodes[n].kind else {
+                    panic!("arrow node {n}");
+                };
+                let m = &mut scene.materials[mesh.materials[0]];
+                let other = if m.color.expect("colour").to_hex() == ORDER_COLOR_MOVE {
+                    ORDER_COLOR_ATTACK
+                } else {
+                    ORDER_COLOR_MOVE
+                };
+                m.color = Some(Material::basic(other).color.expect("colour"));
+            }
+        }
         // Projectiles: turned by 90 degrees, or at the straight line
         // without the arc (a wrong point of the trajectory).
         "shot-turned" => {
@@ -2570,6 +3019,12 @@ pub fn run(ctx: &GpuContext, scene: &str) {
         let eye = civ_renderer::geom::Vec3::new(eye.x, eye.y, eye.z);
         billboard_all(&mut s.field.field.scene, &units, eye);
     }
+    let arrows = give_orders(b, &mut s);
+    // What the board orders, not what the port drew: an arrow per order and,
+    // under the pointer, an arrow per selected unit.
+    let previews = b.commands.hover.map_or(0, |_| b.commands.selected.len());
+    let ordered = b.commands.list.len() + previews;
+    assert_eq!(arrows.len(), ordered, "order arrows of {scene:?}");
     let points: Vec<Value> = board_points()
         .iter()
         .zip(start.iter().zip(at(&view)))
@@ -2593,6 +3048,13 @@ pub fn run(ctx: &GpuContext, scene: &str) {
             .save_png(&out_dir().join("rust_before.png"))
             .expect("png");
     }
+    let ghosts: Vec<(f64, f64)> = b
+        .commands
+        .destinations
+        .iter()
+        .map(|&(_, c, r)| cell_to_world(f64::from(c), f64::from(r)))
+        .collect();
+    roi.extend(arrow_rois(&view, &canvas, b.css, &arrows, &ghosts));
     let mut ctx = ctx.clone();
     if negative().as_deref() == Some("aliased") {
         // As an adapter without MSAA: the picture the port drew at map quality
@@ -2613,6 +3075,10 @@ pub fn run(ctx: &GpuContext, scene: &str) {
     if !acts.is_empty() {
         json["acts"] = acts.into();
     }
+    let has_orders = !b.commands.list.is_empty();
+    if has_orders {
+        json["orders"] = orders_json(b, &s, &view, &canvas);
+    }
     if !b.breach.is_empty() {
         let step = |br: &Breach| match *br {
             Breach::Tile(row) => json!({ "row": row }),
@@ -2621,7 +3087,7 @@ pub fn run(ctx: &GpuContext, scene: &str) {
         json["breach"] = b.breach.iter().map(step).collect();
         json["battle"]["tilesAfter"] = json!(s.field.grid.tiles);
     }
-    if let Some(name) = spoil(&mut s, &fallen, &flights, &machines) {
+    if let Some(name) = spoil(&mut s, &arrows, &fallen, &flights, &machines) {
         // The page compares the data first; a negative test of the picture has to
         // get past it, a test of the data (`WEB_COMPARE_BATTLE_DATA=1`) not.
         if std::env::var_os("WEB_COMPARE_BATTLE_DATA").is_none() {
@@ -2642,6 +3108,9 @@ pub fn run(ctx: &GpuContext, scene: &str) {
     json["objects"] = object_lines(&s).into();
     let batches = battle_batches(&s.field.field);
     json["drawOrder"] = draw_order_json(&batches, &s.field.camera, b.css);
+    if has_orders {
+        json["arrowDraw"] = arrow_draw(&s, &batches, &arrows, b.css).into();
+    }
     let draw = |field: &BattleField| {
         render_battle_field(ctx, b.css.0, b.css.1, field, &field.camera).expect("render")
     };

@@ -35,6 +35,14 @@
 //! `FogExp2(0x05070b, 0.005)` (`:3468`). Each batch label carries the
 //! `castShadow` / `receiveShadow` of its node (`battle/cr`, `battle/c-`,
 //! `battle/-r`, `battle/--`, see [`super::effects::WEB_SHADOW_FLAGS`]).
+//!
+//! Order arrows (R-CLAUDE-R3D-D1-BITWA-ROZKAZY-20261231): two arrows may lie
+//! exactly on each other (the preview over the destination of a marching unit,
+//! `_updateOrderPreview` `:11577` on `_refreshQueuedOrderVisuals` `:11520`).
+//! three.js then draws the object created first (`a.id - b.id`), while the
+//! tree order has the `orderPreview` group before the arrows at rest; so the
+//! batches of the `orderLines` sub-tree are listed in node creation order, which
+//! the stable sort of [`super::draw::draw_order`] keeps for equal depths.
 
 use super::context::GpuContext;
 use super::draw::{geometry_bounds_center, render_batches_with_target, DrawCamera, MeshBatch};
@@ -209,6 +217,9 @@ pub fn battle_line_batches(field: &FieldScene) -> Vec<MeshBatch> {
 #[must_use]
 pub fn battle_batches(field: &FieldScene) -> Vec<MeshBatch> {
     let mut out = battle_instanced_batches(field);
+    let arrows = order_line_nodes(&field.scene);
+    // `(index in out, node)` of the order-arrow batches.
+    let mut arrow_slots = Vec::new();
     for mut b in scene_batches(&field.scene, "battle") {
         // `scene_batches` labels are `battle#<node>[/g<slot>]`.
         let node = b
@@ -222,11 +233,41 @@ pub fn battle_batches(field: &FieldScene) -> Vec<MeshBatch> {
                 shadow_tag(&field.scene, node),
                 &b.label["battle".len()..]
             );
+            if arrows.contains(&node) {
+                arrow_slots.push((out.len(), node));
+            }
         }
         out.push(b);
     }
+    order_by_creation(&mut out, &arrow_slots);
     out.extend(battle_line_batches(field));
     out
+}
+
+/// The nodes under the `orderLines` group of the root (`:3470-3475`), empty
+/// without it.
+fn order_line_nodes(scene: &Scene) -> Vec<usize> {
+    let lines = scene.nodes[ROOT]
+        .children
+        .iter()
+        .copied()
+        .find(|&c| scene.nodes[c].name == "orderLines");
+    lines.map_or_else(Vec::new, |g| {
+        scene.subtree(g).into_iter().map(|(n, _)| n).collect()
+    })
+}
+
+/// Puts the batches at `slots` (`(index in batches, node)`) in node order, each
+/// into one of the same indices.
+fn order_by_creation(batches: &mut [MeshBatch], slots: &[(usize, usize)]) {
+    let mut taken: Vec<(usize, MeshBatch)> = slots
+        .iter()
+        .map(|&(at, node)| (node, batches[at].clone()))
+        .collect();
+    taken.sort_by_key(|&(node, _)| node);
+    for (&(at, _), (_, batch)) in slots.iter().zip(taken) {
+        batches[at] = batch;
+    }
 }
 
 /// `cr` / `c-` / `-r` / `--`: `castShadow` / `receiveShadow` of `node`.
