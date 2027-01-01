@@ -3745,9 +3745,12 @@ impl PlayableGame {
         };
         let (flag, result) =
             victory_turn_decision_for_mode(&input, &state.params.advanced.victory_mode);
-        // D3-75: end-of-game screen data at the moment of the decision (current turn: `state.turn` only grows after the Victory phase).
+        // D3-75: end-of-game screen data at the moment of the decision. The web increments `turn` BEFORE the victory
+        // check (gra/src/main.ts:38156 `turn++`, then checkVictory and buildVictoryScreenData({ turn }) at main.ts:43486-43493),
+        // so the shown turn is the number after the increment. Here `state.turn` is incremented only at the end of
+        // advance_turn (after the Victory phase), hence `+ 1` to match the web value.
         let stats = result.map(|_| GameEndStats {
-            tura: state.turn,
+            tura: state.turn.saturating_add(1),
             udzial_mocy: power_share(potega, &potegi),
             // The human era is derived from the start era, not read from state (KNOWN_GAPS[0] in turn_war_epoch.rs),
             // so no era is stored here and the DTO names `epoka` as a gap. `era` still feeds the victory check above.
@@ -5125,7 +5128,8 @@ mod unit_replace_error_tests {
     }
 
     /// D3-75 KONIEC-GRY-DTO (pin main.ts:43488-43494, victoryScreen.ts:79-83): a defeat saves the screen data at the moment
-    /// of the decision (current Victory-phase turn, era, civilization), and the DTO reads them. No end = no DTO.
+    /// of the decision (turn as shown by the web, i.e. after `turn++` at main.ts:38156; era; civilization), and the DTO
+    /// reads them. No end = no DTO.
     #[test]
     fn game_end_dto_defeat_carries_screen_data() {
         let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
@@ -5144,7 +5148,9 @@ mod unit_replace_error_tests {
         game.advance_turn().expect("turn after elimination");
         let dto = crate::domain::game_end_view::game_end_dto(&game.state).expect("koniec gry");
         assert_eq!(dto.rodzaj, civ_view_model::GameEndKind::Przegrana);
-        assert_eq!(dto.tura, Some(2), "decision turn, not the next one");
+        // Game starts at turn 1; two advance_turn calls, the defeat is decided in the second one (state.turn == 2 then).
+        // The web shows turn 3 there (turn++ runs before the victory check, main.ts:38156 and 43486-43493).
+        assert_eq!(dto.tura, Some(3), "web turn after turn++ at the decision");
         assert_eq!(dto.udzial_mocy, None, "share only for dominacja");
         assert_eq!(
             dto.epoka, None,
@@ -5160,7 +5166,7 @@ mod unit_replace_error_tests {
             .koniec_gry_stats
             .clone()
             .expect("stats at end of game");
-        assert_eq!(stats.tura, 2);
+        assert_eq!(stats.tura, 3);
         assert_eq!(stats.epoka, None);
     }
 
