@@ -37,6 +37,16 @@ test('decoded map has coord derived from the index and sparse fields restored', 
   assert.equal(frame.reveal.revealAllLand, false);
 });
 
+test('overlay-only deposits come from hexOverlays', () => {
+  const { frame } = decodeRenderSession(compact);
+  assert.deepStrictEqual(compact.frame.hexOverlays, [['zloze_gliny', [12, 15]], ['zloze_konia', [14]]]);
+  assert.equal(frame.hexState[12].nakladka, 'zloze_gliny');
+  assert.equal(frame.hexState[14].nakladka, 'zloze_konia');
+  assert.equal(frame.hexState[5].nakladka, 'zloze_konia');
+  assert.equal(frame.hexState[5].roadMask, 42);
+  assert.equal(frame.hexOverlays, undefined);
+});
+
 test('decoded hexes do not share state (mutating one default hex leaves the others intact)', () => {
   const { frame } = decodeRenderSession(compact);
   frame.hexState[0].roadMask = 9;
@@ -58,4 +68,9 @@ test('malformed compact payloads are rejected like in the Rust decoder', () => {
   bad((p) => { p.frame.fog.length -= 2; }, /fog runs cover/);
   bad((p) => { p.frame.hexState[1].i = p.frame.hexState[0].i; }, /strictly ascending/);
   bad((p) => { p.frame.hexState[0].i = 24; }, /out of range|strictly ascending/);
+  bad((p) => { p.frame.hexOverlays[0][0] = 'las'; }, /not a deposit/);
+  bad((p) => { p.frame.hexOverlays[0][1] = [15, 12]; }, /strictly ascending/);
+  bad((p) => { p.frame.hexOverlays[0][1] = [24]; }, /out of range/);
+  bad((p) => { p.frame.hexOverlays[0][1] = [3]; }, /already set/);
+  bad((p) => { p.frame.hexOverlays[1][1] = [12]; }, /already set/);
 });

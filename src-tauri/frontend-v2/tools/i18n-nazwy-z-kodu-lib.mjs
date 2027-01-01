@@ -10,7 +10,8 @@ export const PATTERNS = {
   backtick: /`/,
   call: /\b[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{4,}\(/,
   // Internal names seen by the player (D5 round 3): Tauri, MOCK, null/undefined, hook (also inflected: hooka).
-  word: /\b(Rust|serde|DTO|CreateSession|NOT_IMPLEMENTED|Tauri|MOCK|null|undefined|hook\w*)\b/,
+  // R6 (poz. 44): etykieta z kodu „Równowaga W” (funkcja rownowaga(W) bez nawiasów) jest nazwą z kodu, jak „Równowaga(W)”.
+  word: /\b(Rust|serde|DTO|CreateSession|NOT_IMPLEMENTED|Tauri|MOCK|null|undefined|hook\w*|Równowaga W)\b/,
   // Code-style assignment instead of a sentence: "+=", "−=", "×=" (also the minus sign U+2212 and × U+00D7).
   assign: /[+\-−×*]=/,
 };

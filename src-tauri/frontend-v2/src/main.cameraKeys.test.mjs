@@ -25,6 +25,8 @@ writeFileSync(stub, [
 ].join('\n'));
 
 const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url: 'http://localhost/' });
+// Closing the window drops its timers (map3d loading board), so the process exits at once.
+test.after(() => dom.window.close());
 const W = dom.window;
 for (const key of ['window', 'document', 'navigator', 'localStorage', 'Node', 'Element', 'Event', 'CustomEvent', 'MouseEvent',
   'KeyboardEvent', 'HTMLElement']) {
@@ -57,8 +59,10 @@ const rust = { view: '3d', generation: 0, sent: [] };
 W.__TAURI__ = {
   event: {
     async listen(name, handler) {
-      if (name === 'map3d://key') rust.onKey = handler;
-      if (name === 'map3d://battle') rust.onBattle = handler;
+      // Tauri calls every listener of an event: the battle audio of `main` listens to the same event as the camera keys.
+      const both = (prev, next) => (payload) => { prev?.(payload); next(payload); };
+      if (name === 'map3d://key') rust.onKey = both(rust.onKey, handler);
+      if (name === 'map3d://battle') rust.onBattle = both(rust.onBattle, handler);
       return () => {};
     },
   },

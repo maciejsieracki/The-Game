@@ -46,6 +46,8 @@ mod p6_battle_setup;
 mod p6_d4_genopts_session;
 #[path = "../p6_d4_player_cluster.rs"]
 mod p6_d4_player_cluster;
+#[path = "../p6_ekonomia_session.rs"]
+mod p6_ekonomia_session;
 #[path = "../p6_empirefood_unit.rs"]
 mod p6_empirefood_unit;
 #[path = "../p6_js_math_equiv.rs"]
