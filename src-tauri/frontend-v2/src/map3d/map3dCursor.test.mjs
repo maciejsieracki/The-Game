@@ -45,3 +45,20 @@ test('the default cursor is the plain CSS default, as CURSOR_MAP_DEFAULT', () =>
   assert.equal(MAP_CURSORS.default, 'default');
   assert.match(WEB, /export const CURSOR_MAP_DEFAULT = 'default';/);
 });
+
+// The page sets the cursor of its body by the name the window sends (`setCursor`, as `MapCursor::name`).
+test('setCursor sets the named cursor on the page body and ignores an unknown name', () => {
+  const page = { module: { exports: {} } };
+  page.window = page;
+  vm.runInNewContext(readFileSync(here('../../public/map3d/input.js'), 'utf8'), page);
+  const body = { style: { cursor: 'auto' } };
+  page.document = { body };
+  const { setCursor } = page.module.exports;
+  for (const name of ['sword', 'enterCity', 'merge', 'move', 'default']) {
+    setCursor(name);
+    assert.equal(body.style.cursor, MAP_CURSORS[name], name);
+  }
+  setCursor('move');
+  setCursor('unknown');
+  assert.equal(body.style.cursor, MAP_CURSORS.move, 'an unknown name changes nothing');
+});

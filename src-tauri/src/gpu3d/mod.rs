@@ -438,10 +438,7 @@ fn create_and_spawn<R: Runtime>(
         let Some(window) = cursor_app.get_webview_window(WINDOW_LABEL) else {
             return;
         };
-        let script = format!(
-            "window.civMap3dInput && window.civMap3dInput.setCursor('{}')",
-            kind.name()
-        );
+        let script = cursor_script(kind);
         if let Err(e) = window.eval(script) {
             log::warn!("gpu3d: {WINDOW_LABEL}: cannot set the cursor: {e}");
         }
@@ -1618,5 +1615,37 @@ mod tests {
         );
         let bad = parse_input("main", serde_json::json!({"kind": "mouseUp"}));
         assert!(input_trace_line("main", &bad, 1).contains("rejected"));
+    }
+}
+
+/// The script that sets the cursor of the map page (`setCursor` of
+/// `public/map3d/input.js`, by the name of the kind).
+fn cursor_script(kind: map_click::MapCursor) -> String {
+    format!(
+        "window.civMap3dInput && window.civMap3dInput.setCursor('{}')",
+        kind.name()
+    )
+}
+
+#[cfg(test)]
+mod cursor_script_tests {
+    use super::cursor_script;
+    use super::map_click::MapCursor;
+
+    /// Each kind is the name the page maps to its CSS cursor.
+    #[test]
+    fn cursor_script_names_each_kind_for_set_cursor() {
+        assert_eq!(
+            cursor_script(MapCursor::Sword),
+            "window.civMap3dInput && window.civMap3dInput.setCursor('sword')"
+        );
+        assert_eq!(
+            cursor_script(MapCursor::EnterCity),
+            "window.civMap3dInput && window.civMap3dInput.setCursor('enterCity')"
+        );
+        assert_eq!(
+            cursor_script(MapCursor::Default),
+            "window.civMap3dInput && window.civMap3dInput.setCursor('default')"
+        );
     }
 }

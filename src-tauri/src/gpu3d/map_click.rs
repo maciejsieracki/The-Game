@@ -1807,6 +1807,42 @@ mod tests {
         assert_eq!(w.cursor_on(b), MapCursor::Merge);
     }
 
+    /// A visible foreign unit in reach of the selected unit, and a foreign city
+    /// next to it, give the sword cursor (web `resolveMapUnitCursor`: no war
+    /// state is asked for). Without movement left there is no sword.
+    #[test]
+    fn map_cursor_is_a_sword_on_a_visible_foe_and_a_foreign_city_next_to_the_unit() {
+        let (a, foe) = ((128, 60), (131, 60));
+        let mut w = Window::with(&[(WARRIOR, a), (FOE, foe)]);
+        w.select(WARRIOR);
+        assert!(hex_visible(test_scene(&w.world), HexCoord::new(131, 60)));
+        assert_eq!(w.cursor_on(foe), MapCursor::Sword, "a visible foe");
+
+        let mut w = Window::with(&[(WARRIOR, (122, 64))]);
+        w.select(WARRIOR);
+        assert_eq!(
+            w.cursor_on(OSTIA),
+            MapCursor::Sword,
+            "a foreign city next to it"
+        );
+
+        let mut tired = save();
+        place(&mut tired, &[(WARRIOR, a), (FOE, foe)]);
+        no_movement(&mut tired, WARRIOR);
+        let mut w = Window::load(&tired, 1.0);
+        w.select(WARRIOR);
+        assert_eq!(w.cursor_on(foe), MapCursor::Default, "no movement left");
+    }
+
+    /// An own city in reach of the selected unit gives the enter cursor, also
+    /// where another own unit stands (`resolveMapUnitCursor`: city before merge).
+    #[test]
+    fn map_cursor_enters_an_own_city_in_reach() {
+        let mut w = Window::with(&[(WARRIOR, (127, 63))]);
+        w.select(WARRIOR);
+        assert_eq!(w.cursor_on(ROME), MapCursor::EnterCity);
+    }
+
     /// The first thing a player does: found the capital by a click and click
     /// it again. The units of the start stand in it and nothing is selected.
     /// The choice of the unit selects it, the next click marches.

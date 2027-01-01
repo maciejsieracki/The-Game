@@ -372,6 +372,9 @@ pub(crate) struct World {
     show_hint: Box<dyn Fn(Hint) + Send>,
     /// The cursor last sent to the map window (`None` = none sent yet).
     cursor: Option<MapCursor>,
+    /// The cursor over the last hovered hex, kept until the engine state changes
+    /// (cleared by [`World::reload`] and by a map input other than a move).
+    cursor_at: Option<(HexCoord, MapCursor)>,
     cursor_to_window: Box<dyn Fn(MapCursor) + Send>,
 }
 
@@ -482,6 +485,7 @@ impl World {
         self.move_anim = None;
         self.move_units = None;
         self.march_sent = false;
+        self.cursor_at = None;
         let mut origin = None;
         match self.scene.as_mut() {
             Some(scene) if scene.generation() == generation => {
@@ -756,11 +760,6 @@ impl World {
         Ok(changed)
     }
 
-    /// A left click on the map (canvas `mouseup`, [`run_click`]), ignored
-    /// while a unit moves (`if (isAnimating) return;`, `main.ts:32373`). With
-    /// the choice "city or unit?" open it lands on the backdrop of the web
-    /// window and only cancels (`cityUnitPick.ts:162-167`). A press only tells
-    /// `main` to close its side lists, whatever the release will do.
     /// Sends the cursor over the map to its window when it changed (web
     /// `applyMapCanvasCursor`, `main.ts:14733`). A unit cursor needs a pointer
     /// move over the map with a selected unit; a battle, the choice "city or
@@ -777,10 +776,21 @@ impl World {
             || self.city_pick.is_open()
             || rig.city_panel_open()
             || self.move_anim.is_some();
-        let kind = match self.scene.as_ref() {
-            Some(scene) if !idle => match scene.hover_hex() {
-                Some(hover) => map_cursor_at(scene, engine, hover)?,
-                None => MapCursor::Default,
+        let hover = match self.scene.as_ref() {
+            Some(scene) if !idle => scene.hover_hex(),
+            _ => None,
+        };
+        // The cursor depends on the hex under the pointer and on the state of
+        // the engine only; the last result is kept per hex (web `hoverKey`,
+        // `main.ts:32318`) until a state change clears it.
+        let kind = match (self.scene.as_ref(), hover) {
+            (Some(scene), Some(hex)) => match self.cursor_at {
+                Some((at, kind)) if at == hex => kind,
+                _ => {
+                    let kind = map_cursor_at(scene, engine, hex)?;
+                    self.cursor_at = Some((hex, kind));
+                    kind
+                }
             },
             _ => MapCursor::Default,
         };
@@ -791,6 +801,11 @@ impl World {
         Ok(())
     }
 
+    /// A left click on the map (canvas `mouseup`, [`run_click`]), ignored
+    /// while a unit moves (`if (isAnimating) return;`, `main.ts:32373`). With
+    /// the choice "city or unit?" open it lands on the backdrop of the web
+    /// window and only cancels (`cityUnitPick.ts:162-167`). A press only tells
+    /// `main` to close its side lists, whatever the release will do.
     fn click(
         &mut self,
         engine: &SharedEngine,
@@ -945,6 +960,14 @@ fn map_input(
     input: &WindowInput,
     report: impl FnOnce(String),
 ) {
+    // Anything but a pointer move may change the engine state (a click, Escape,
+    // the interface of `main`): the cursor kept per hex is then stale.
+    if !matches!(
+        input,
+        WindowInput::MouseMove { .. } | WindowInput::CursorLeft
+    ) {
+        world.cursor_at = None;
+    }
     if let WindowInput::MapUi(ui) = input {
         match world.set_map_ui(ui) {
             Ok(true) => state.camera_changed(),
@@ -1084,6 +1107,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         hint: None,
         show_hint: Box::new(drop),
         cursor: None,
+        cursor_at: None,
         cursor_to_window: Box::new(drop),
     }
 }
@@ -1656,6 +1680,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         hint: None,
         show_hint,
         cursor: None,
+        cursor_at: None,
         cursor_to_window,
     };
     let mut world = LastEvents::of_loop(&mut world, &engine, &to_main);
@@ -2652,6 +2677,106 @@ mod tests {
             assert_eq!(lp.rig.focus_state(), camera, "{input:?}");
             assert_eq!(selected(&lp), Some(id), "{input:?}");
         }
+    }
+
+    /// The window gets the cursor of the map once per change: a move onto a
+    /// reachable hex sends its kind, a repeat sends nothing, the pointer leaving
+    /// and a battle over the map send the default.
+    #[test]
+    fn window_cursor_is_sent_once_per_change() {
+        let mut lp = SelectionLoop::new();
+        let (_, from, _) = lp.select_with_far_route();
+        let near = lp.near(from);
+        let sent: Arc<Mutex<Vec<MapCursor>>> = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&sent);
+        lp.world.cursor_to_window = Box::new(move |kind| log.lock().expect("sent").push(kind));
+        let taken =
+            |sent: &Arc<Mutex<Vec<MapCursor>>>| std::mem::take(&mut *sent.lock().expect("sent"));
+
+        lp.cursor_on(near);
+        assert_eq!(
+            taken(&sent),
+            [MapCursor::Move],
+            "a move onto a reachable hex"
+        );
+        lp.cursor_on(near);
+        lp.input(&WindowInput::MouseMove { x: 641.0, y: 400.0 });
+        assert!(taken(&sent).is_empty(), "the same hex sends nothing");
+        lp.input(&WindowInput::CursorLeft);
+        assert_eq!(taken(&sent), [MapCursor::Default], "the pointer left");
+        lp.input(&WindowInput::CursorLeft);
+        assert!(taken(&sent).is_empty(), "the default is not sent twice");
+
+        lp.cursor_on(near);
+        assert_eq!(taken(&sent), [MapCursor::Move]);
+        let battle = crate::gpu3d::battle::tests::setup(civ_view_model::BattleSide::Atk);
+        lp.world.battle.sync(Some(&battle)).expect("battle opens");
+        lp.input(&WindowInput::MouseMove { x: 640.0, y: 400.0 });
+        assert_eq!(
+            taken(&sent),
+            [MapCursor::Default],
+            "a battle covers the map"
+        );
+    }
+
+    /// The cursor kept for a hex is dropped by a state change: the selection
+    /// cleared by Escape changes the cursor under the same pointer.
+    #[test]
+    fn cursor_over_a_hex_follows_the_selection_made_there() {
+        let mut lp = SelectionLoop::new();
+        let (_, from, _) = lp.select_with_far_route();
+        let near = lp.near(from);
+        let sent: Arc<Mutex<Vec<MapCursor>>> = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&sent);
+        lp.world.cursor_to_window = Box::new(move |kind| log.lock().expect("sent").push(kind));
+
+        lp.cursor_on(near);
+        assert_eq!(
+            std::mem::take(&mut *sent.lock().expect("sent")),
+            [MapCursor::Move]
+        );
+        lp.input(&WindowInput::KeyDown {
+            key: "Escape".into(),
+        });
+        lp.input(&WindowInput::MouseMove { x: 640.0, y: 400.0 });
+        assert_eq!(
+            std::mem::take(&mut *sent.lock().expect("sent")),
+            [MapCursor::Default],
+            "nothing is selected any more"
+        );
+    }
+
+    /// A state change of the engine (a reload) drops the cursor kept for a hex:
+    /// the selection cleared by a command changes the cursor under the same pointer.
+    #[test]
+    fn cursor_over_a_hex_follows_a_reload_of_the_engine() {
+        let mut lp = SelectionLoop::new();
+        let (_, from, _) = lp.select_with_far_route();
+        let near = lp.near(from);
+        let sent: Arc<Mutex<Vec<MapCursor>>> = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&sent);
+        lp.world.cursor_to_window = Box::new(move |kind| log.lock().expect("sent").push(kind));
+
+        lp.cursor_on(near);
+        assert_eq!(
+            std::mem::take(&mut *sent.lock().expect("sent")),
+            [MapCursor::Move]
+        );
+        assert!(
+            lp.world.cursor_at.is_some(),
+            "the cursor of the hex is kept"
+        );
+        lp.command(EngineCommand::ClearSelection);
+        assert!(
+            lp.world.cursor_at.is_none(),
+            "the reload drops the kept cursor"
+        );
+        lp.input(&WindowInput::MouseMove { x: 640.0, y: 400.0 });
+        assert_eq!(
+            std::mem::take(&mut *sent.lock().expect("sent")),
+            [MapCursor::Default],
+            "the engine state changed under the pointer"
+        );
     }
 
     #[test]

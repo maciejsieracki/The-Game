@@ -169,8 +169,8 @@
 
   /**
    * Unit cursors of the map (web ui/mapUnitCursor.ts, the same SVG and hot spot): the names are the ones
-   * `MapCursor::name` gives in src/gpu3d/map_click.rs. The test frontend-v2/tests/map3d-cursor.test.mjs compares
-   * them with the web constants.
+   * `MapCursor::name` gives in src/gpu3d/map_click.rs. The test src/map3d/map3dCursor.test.mjs (in frontend-v2)
+   * compares them with the web constants.
    */
   var SVG_HEAD = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">';
   var CURSOR_PARTS = {
