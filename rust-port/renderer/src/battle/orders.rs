@@ -1,11 +1,11 @@
 //! REPIN-3D batch A1 (topic R-RUSTPORT-REPIN-3D-A-Q1, document
 //! `dyspozycje/rust-port/p4/P4-REPIN-3D.md`): the order-queue state of the
 //! web `battle/battleScene.ts` (pin `07d2fbd72`) that decides which
-//! order arrows the scene draws and whether they are drawn as queued
-//! (dashed). The earlier baseline `edb8fb56` (parts 1–5 of MOD-14; not an
-//! ancestor of pin `07d2fbd72`) had no attack-move order
-//! and never consumed queue entries on activation; both behaviours are
-//! present in pin `07d2fbd72` (`:5994`, `:6013`, `:18682`).
+//! order arrows the scene draws and whether they are drawn as queued (in the
+//! preview style, opacity 0.38). The earlier baseline `edb8fb56` (parts 1–5 of
+//! MOD-14; not an ancestor of pin `07d2fbd72`) had no attack-move order and
+//! never consumed queue entries on activation; both behaviours are present in
+//! pin `07d2fbd72` (`:5994`, `:6013`, `:18682`).
 //!
 //! Numery linii wg pinu 07d2fbd72 (gra/src/battle/battleScene.ts)
 //!

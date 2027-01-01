@@ -20,6 +20,12 @@
 // turn is planned and the only random number that reaches the picture, the hit
 // roll of `_singleBlow` (:8960), is not drawn: it falls 150 ms into a blow
 // (`BLOW_HIT_T`) and `now` lies before it.
+// The battle_orders* scenes (R-CLAUDE-R3D-D1-BITWA-ROZKAZY-20261231) set the
+// orders of the player's units (`playerOrder`, the Ctrl/Shift queue and the
+// selection) after the camera moved and draw the arrows with
+// `_refreshQueuedOrderVisuals`; a preview comes from a real `pointermove` on the
+// canvas, which the class answers with `_updateOrderPreview`. `started` is set by
+// hand (`_startBattle` would plan turns), with the ghost layer it makes.
 import * as THREE from 'three';
 import { BattleScene } from './battle/battleScene';
 import { buildSiegeWall } from './battle/siegeWall';
@@ -148,6 +154,52 @@ const compareLines = (what: string, web: string[], rust: string[]) => fail(what,
   ...web.flatMap((l, i) => (l === rust[i] ? [] : [`#${i} web "${l}" rust "${rust[i]}"`])),
 ]);
 
+// Orders of the scene (`Commands` of tests/gpu_web_compare/battle.rs).
+function giveOrders(b: any, orders: any): void {
+  b.started = true;
+  for (const o of orders.list) {
+    unitOf(b, o.id).playerOrder = o.type === 'attack'
+      ? { type: 'attack', targetId: String(o.target) }
+      : { type: o.type, col: o.col, row: o.row };
+    if (o.queued) b._queuedOrderUnitIds.add(String(o.id));
+  }
+  b._refreshQueuedOrderVisuals();
+  for (const id of orders.selected) b._selectedUnits.add(String(id));
+  if (orders.pointer) {
+    b._initDeployGhostLayer();
+    const rect = b.canvas.getBoundingClientRect();
+    b.canvas.dispatchEvent(new PointerEvent('pointermove', {
+      clientX: rect.left + orders.pointer[0], clientY: rect.top + orders.pointer[1], bubbles: true,
+    }));
+  }
+}
+
+// The meshes of the order arrows in the order three.js drew them: colour,
+// opacity and sort point (`arrow_draw` of tests/gpu_web_compare/battle.rs).
+function arrowDraw(b: any): [string, number, number, number, number][] {
+  const list = b.renderer.renderLists.get(b.scene, 0);
+  return list.transparent
+    .filter(({ object }: any) => object.parent?.name?.startsWith('orderArrow'))
+    .map(({ object: o }: any) => {
+      o.geometry.computeBoundingSphere();
+      const p = o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld);
+      return [o.material.color.getHexString(), o.material.opacity, p.x, p.y, p.z];
+    });
+}
+
+const ARROW_TOL = 1e-3;
+function compareArrows(web: [string, number, number, number, number][], rust: [string, number, number, number, number][]): void {
+  const line = (a: any[]) => a.join(' ');
+  const bad = web.length === rust.length ? [] : [`${web.length} in the web, ${rust.length} in Rust`];
+  web.forEach((a, i) => {
+    const c = rust[i];
+    if (!c || a[0] !== c[0] || [1, 2, 3, 4].some((k) => !(Math.abs((a[k] as number) - (c[k] as number)) <= ARROW_TOL))) {
+      bad.push(`#${i} web "${line(a)}" rust "${c ? line(c) : '-'}"`);
+    }
+  });
+  fail('order arrows', bad);
+}
+
 const POINT_TOL_PX = 0.1;
 function points(b: any, sc: any, key: 'start' | 'end'): number {
   b.camera.updateMatrixWorld();
@@ -204,6 +256,7 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
       break;
     }
   }
+  if (sc.orders) giveOrders(b, sc.orders);
   renderer.render = render;
   // The class loop draws before the animation callbacks of the same frame, so this
   // frame (no time passes) shows them at `now`, with the bars turned to the camera.
@@ -224,11 +277,13 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
     renderQuality: antialias ? 'high' : 'medium',
   };
   const drawOrder = checkDrawOrder({ camera: b.camera, renderer, scene }, sc.drawOrder, sc.webOnlyAllowed);
+  const arrows = sc.orders ? arrowDraw(b) : undefined;
   let unitDelta;
   if (!sc.webOnlyAllowed) {
     if (sc.units) unitDelta = compareUnits(unitValues(b), sc.units);
     compareLines('settings', settings(b), sc.settings);
     compareLines('objects', objects(scene), sc.objects);
+    if (arrows) compareArrows(arrows, sc.arrowDraw);
   }
   if (sc.brickWall) {
     // The wall of a city with `mury` (`brickRed`, siegeWall.ts:1218-1224).
@@ -250,6 +305,6 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
 
   w.__PNG = png;
   w.__CAM = { pos: b.camera.position.toArray(), dist: b.camDist, points: sc.points.length, maxDeltaPx: { start, end },
-    tiles: tiles.length, objects: sc.objects.length, units: sc.units?.length, unitDelta, drawOrder };
+    tiles: tiles.length, objects: sc.objects.length, units: sc.units?.length, unitDelta, drawOrder, arrows: arrows?.length };
   w.__DONE = true;
 })().catch((e) => { w.__ERR = String((e && e.stack) || e); });
