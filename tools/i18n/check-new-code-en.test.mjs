@@ -14,6 +14,7 @@ import {
   git as runGit, hitKind, outOfScopeReason, parseExceptionList, parseUnifiedDiff, rangeDiffArgs,
   renamePartnerPathspecs, toLintError, unquoteGitPath, blankQuoted, judgeLine, judgeAddedLine,
   splitTrailingComment, describeFailure, exitCodeOfFailure, parseArgs, departmentOf, DEPARTMENT_RULES,
+  refsContaining,
 } from './check-new-code-en.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -1925,6 +1926,36 @@ test('poz. 227 refsContaining: head that no unlinted tip contains keeps the wip 
   assert.equal(json.base, merge, JSON.stringify(json.notes));
   assert.equal(json.exitCode, 1, JSON.stringify(json.notes));
   assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/f.mjs'], JSON.stringify(json.hits));
+});
+
+// refsContaining lists every ref (local branch, remote-tracking ref, tag) whose tip contains the
+// commit, and nothing for a commit that no ref reaches. The fixture repository is removed inside
+// the test, so the cleanup is asserted as well.
+test('refsContaining: branch, remote-tracking ref and tag holding a commit are listed; an unreferenced commit gives none; the temporary repository is removed', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/base.mjs': CLEAN_JS }, 'base');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/claude-r']);
+  const held = commit(repo, { 'tools/r.mjs': CLEAN_JS }, 'branch commit');
+  git(repo, ['update-ref', 'refs/remotes/origin/claude-r', held]);
+  git(repo, ['tag', 'remote-tag', held]);
+  git(repo, ['checkout', '-q', '--detach', base]);
+  const unreferenced = commit(repo, { 'tools/u.mjs': CLEAN_JS }, 'commit that no ref reaches');
+  git(repo, ['checkout', '-q', 'main']);
+  // for-each-ref globs do not cross a slash, so each level is named: refs/heads/rust-port-wip/* etc.
+  const all = ['refs/heads/rust-port-wip/*', 'refs/remotes/origin/*', 'refs/tags/*'];
+
+  try {
+    assert.deepEqual(
+      [...refsContaining(repo, held, all)].sort(),
+      ['refs/heads/rust-port-wip/claude-r', 'refs/remotes/origin/claude-r', 'refs/tags/remote-tag'],
+    );
+    assert.deepEqual([...refsContaining(repo, held, ['refs/remotes/origin/*'])], ['refs/remotes/origin/claude-r']);
+    assert.deepEqual([...refsContaining(repo, held, ['refs/tags/*'])], ['refs/tags/remote-tag']);
+    assert.deepEqual([...refsContaining(repo, unreferenced, all)], []);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+  assert.equal(existsSync(repo), false);
 });
 
 // Abort test (K2): a SIGTERM sent to the real CLI entry while it holds a work directory must not
