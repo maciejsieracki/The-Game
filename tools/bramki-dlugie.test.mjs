@@ -130,11 +130,13 @@ test('main: --pomoc prints the usage and exits 0; an unknown gate or option exit
   assert.equal(main(['--tylko', ','], { map: fixtureMap }), 2);
 });
 
-test('repository: the real map has long gates for client, bridge and frontend, and --lista exits 0', () => {
+test('repository: the real map has long gates for client and bridge, frontend-* gates are all quick, and --lista exits 0', () => {
   const map = loadMap(MAP_PATH);
   const names = selectLongGates(map, { prefiksy: ['client', 'bridge', 'frontend'] }).map((g) => g.nazwa);
   assert.ok(names.some((n) => n.startsWith('client-')), 'client group');
   assert.ok(names.some((n) => n.startsWith('bridge-')), 'bridge group');
-  assert.ok(names.some((n) => n.startsWith('frontend-')), 'frontend group');
+  // D5-165: frontend-v2 gates are quick (szybka: true), so none of them is selected as long.
+  assert.equal(names.some((n) => n.startsWith('frontend-')), false, 'no long frontend group');
+  assert.equal(map.bramki['frontend-v2-testy-node'].szybka, true, 'frontend node tests run in the quick gate');
   assert.equal(main(['--lista', '--tylko', 'client,bridge,frontend'], { map }), 0);
 });

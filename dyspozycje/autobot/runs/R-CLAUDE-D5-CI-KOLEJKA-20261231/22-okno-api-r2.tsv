@@ -1,0 +1,60 @@
+run_number	run_id	workflow	event	conclusion	status	created_at	updated_at
+371	53031446654	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T20:13:35Z	2026-12-31T20:15:23Z
+373	53031691407	Tools tests (node --test, every tools/**/*.test.mjs)	push	success	completed	2026-12-31T20:15:22Z	2026-12-31T20:27:13Z
+374	53031772802	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T20:15:56Z	2026-12-31T20:16:25Z
+375	53031833631	Tools tests (node --test, every tools/**/*.test.mjs)	push	success	completed	2026-12-31T20:16:24Z	2026-12-31T20:31:09Z
+377	53033756645	Tools tests (node --test, every tools/**/*.test.mjs)	push	success	completed	2026-12-31T20:31:03Z	2026-12-31T20:34:36Z
+379	53034324115	Tools tests (node --test, every tools/**/*.test.mjs)	push	success	completed	2026-12-31T20:35:16Z	2026-12-31T20:39:36Z
+382	53035242440	Tools tests (node --test, every tools/**/*.test.mjs)	push	success	completed	2026-12-31T20:42:26Z	2026-12-31T20:50:07Z
+384	53036666125	Tools tests (node --test, every tools/**/*.test.mjs)	push	success	completed	2026-12-31T20:53:33Z	2026-12-31T21:08:49Z
+386	53037097090	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T20:57:00Z	2026-12-31T20:57:17Z
+387	53037129135	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T20:57:16Z	2026-12-31T20:58:14Z
+388	53037245774	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T20:58:13Z	2026-12-31T21:00:36Z
+390	53037546385	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:00:35Z	2026-12-31T21:01:15Z
+1233	53037643924	Rust engine (Linux + Windows parity)	push	success	completed	2026-12-31T21:01:14Z	2026-12-31T22:16:14Z
+296	53037643882	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	push	success	completed	2026-12-31T21:01:14Z	2026-12-31T22:05:49Z
+307	53037643867	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	push	success	completed	2026-12-31T21:01:14Z	2026-12-31T21:35:11Z
+336	53037643907	Bridge contract (engine test, Tauri shell probe, frontend contract)	push	success	completed	2026-12-31T21:01:14Z	2026-12-31T21:16:35Z
+369	53037643947	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	push	success	completed	2026-12-31T21:01:14Z	2026-12-31T21:49:31Z
+371	53037643920	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	push	success	completed	2026-12-31T21:01:14Z	2026-12-31T22:37:54Z
+391	53037643915	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:01:14Z	2026-12-31T21:01:55Z
+398	53037643886	Code language (new lines in English, blocking)	push	success	completed	2026-12-31T21:01:14Z	2026-12-31T21:34:19Z
+431	53037644009	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	push	success	completed	2026-12-31T21:01:14Z	2026-12-31T21:18:56Z
+586	53037643967	Rust renderer (scaffold, CPU + GPU feature build)	push	null	in_progress	2026-12-31T21:01:14Z	2026-12-31T22:21:20Z
+393	53037732216	Tools tests (node --test, every tools/**/*.test.mjs)	push	success	completed	2026-12-31T21:01:54Z	2026-12-31T21:46:55Z
+395	53039851255	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:18:07Z	2026-12-31T21:20:40Z
+397	53040183215	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:20:38Z	2026-12-31T21:24:58Z
+399	53040743858	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:24:57Z	2026-12-31T21:30:27Z
+401	53041425027	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:30:26Z	2026-12-31T21:33:57Z
+403	53041879693	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:33:56Z	2026-12-31T21:37:22Z
+405	53042313183	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:37:21Z	2026-12-31T21:38:20Z
+406	53042431300	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:38:19Z	2026-12-31T21:41:38Z
+408	53042834648	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:41:37Z	2026-12-31T21:41:58Z
+409	53042875800	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:41:57Z	2026-12-31T21:42:35Z
+410	53042950996	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:42:34Z	2026-12-31T21:44:03Z
+412	53043126988	Tools tests (node --test, every tools/**/*.test.mjs)	push	success	completed	2026-12-31T21:44:02Z	2026-12-31T22:20:55Z
+413	53043554244	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:47:32Z	2026-12-31T21:48:06Z
+414	53043620663	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:48:05Z	2026-12-31T21:48:53Z
+416	53043713824	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:48:52Z	2026-12-31T21:49:58Z
+417	53043839257	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:49:57Z	2026-12-31T21:51:09Z
+419	53043987970	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:51:08Z	2026-12-31T21:58:10Z
+420	53044816293	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T21:58:09Z	2026-12-31T22:06:52Z
+422	53045900045	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T22:06:51Z	2026-12-31T22:09:21Z
+425	53046203097	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T22:09:19Z	2026-12-31T22:10:04Z
+426	53046294738	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T22:10:03Z	2026-12-31T22:15:26Z
+428	53046973555	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T22:15:25Z	2026-12-31T22:17:09Z
+1244	53047181933	Rust engine (Linux + Windows parity)	push	null	queued	2026-12-31T22:17:08Z	2026-12-31T22:17:08Z
+309	53047181941	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	push	null	queued	2026-12-31T22:17:08Z	2026-12-31T22:17:08Z
+311	53047181921	actionlint (składnia workflow)	push	null	queued	2026-12-31T22:17:08Z	2026-12-31T22:17:08Z
+312	53047181938	Cargo --locked guard (workflows + lockfiles)	push	null	queued	2026-12-31T22:17:08Z	2026-12-31T22:17:08Z
+315	53047181873	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	push	null	queued	2026-12-31T22:17:08Z	2026-12-31T22:17:08Z
+349	53047181846	Bridge contract (engine test, Tauri shell probe, frontend contract)	push	null	queued	2026-12-31T22:17:08Z	2026-12-31T22:17:08Z
+382	53047181991	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	push	null	queued	2026-12-31T22:17:08Z	2026-12-31T22:17:08Z
+384	53047181940	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	push	null	queued	2026-12-31T22:17:08Z	2026-12-31T22:37:54Z
+412	53047181848	Code language (new lines in English, blocking)	push	null	queued	2026-12-31T22:17:08Z	2026-12-31T22:17:08Z
+429	53047181918	Tools tests (node --test, every tools/**/*.test.mjs)	push	null	queued	2026-12-31T22:17:08Z	2026-12-31T22:20:55Z
+443	53047181896	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	push	null	queued	2026-12-31T22:17:08Z	2026-12-31T22:17:08Z
+598	53047181875	Rust renderer (scaffold, CPU + GPU feature build)	push	null	pending	2026-12-31T22:17:08Z	2026-12-31T22:17:09Z
+430	53049109675	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T22:33:13Z	2026-12-31T22:37:06Z
+432	53049580233	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T22:37:05Z	2026-12-31T22:38:51Z
+434	53049781761	Tools tests (node --test, every tools/**/*.test.mjs)	push	cancelled	completed	2026-12-31T22:38:50Z	2026-12-31T22:49:57Z

@@ -20,6 +20,9 @@ pub enum LoopCmd {
     /// thread's `CameraRig`; [`LoopState`] only learns the outcome through
     /// [`LoopState::camera_changed`]).
     Input(WindowInput),
+    /// A key of `main` was pressed in the map window during a battle: it goes to `main` only,
+    /// but it is a gesture of the battle audio too ([`super::battle_audio`]).
+    Gesture,
     /// Close the loop and drop every GPU resource.
     Shutdown,
 }
@@ -84,7 +87,7 @@ impl LoopState {
                 self.pending_generation = Some(generation);
                 self.render_failed = false;
             }
-            LoopCmd::Input(_) => {}
+            LoopCmd::Input(_) | LoopCmd::Gesture => {}
             LoopCmd::Shutdown => self.shutdown = true,
         }
     }

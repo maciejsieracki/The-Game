@@ -56,9 +56,13 @@ const browser = await chromium.launch({
 try {
   const scenePath = process.env.WEB_COMPARE_SCENE_JSON;
   const scene = scenePath && existsSync(scenePath) ? JSON.parse(readFileSync(scenePath, 'utf8')) : {};
-  // `dpr`: device pixel ratio of the window (`zoom_*` scenes), else 1.
-  const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: scene.dpr ?? 1 });
-  page.on('console', (m) => { if (m.type() === 'error') console.error(`[page] ${m.text()}`); });
+  // `deviceScaleFactor` of the page (`devicePixelRatio`): `hidpi.scale` of the
+  // `hidpi_*` scenes, `dpr` of the `zoom_*` scenes, else 1.
+  const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: scene.hidpi?.scale ?? scene.dpr ?? 1 });
+  page.on('console', (m) => {
+    if (m.type() === 'error') console.error(`[page] ${m.text()}`);
+    else if (m.text().startsWith('hidpi web:')) console.log(m.text());
+  });
   await page.setContent(
     `<!doctype html><html><body style="margin:0;overflow:hidden">` +
       `<canvas id="c" style="display:block;width:${w}px;height:${h}px"></canvas></body></html>`,

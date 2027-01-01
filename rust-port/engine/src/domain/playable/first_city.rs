@@ -145,6 +145,17 @@ impl PlayableGame {
         self.spawn_pending_same_type_rivals(&mut ctx, &mut plan, start);
         self.spawn_pending_foreign_clusters(&ctx, &mut plan);
         plan.unplaced_civilizations = self.count_unplaced_civilizations(&plan);
+        // D4-43 (web `setupAiOwnerEpoch`, main.ts:11132 in `spawnPendingSameTypeRivals`): rivals registered by
+        // the founding get the early-epoch techs of the start epoch. Owners of the start plan (main.ts:10938 in
+        // `applyClusterStartPlan`, run at new game main.ts:45176) are already granted at session start in
+        // `playable.rs`. Union over the whole registry, so those start grants are not changed.
+        let registered_ai_owner_ids: Vec<PlayerId> =
+            plan.ai_owners.iter().map(|entry| entry.owner_id).collect();
+        crate::domain::player_research::grant_ai_owner_start_techs(
+            &mut self.state.stores,
+            &registered_ai_owner_ids,
+            &self.state.params.epoch_id,
+        )?;
         self.state.start_plan = Some(plan);
         // R-CLAUDE-SESJA-AI-C-A-20261221 (D1): nowi wlasciciele (PM/kopie, obce klastry) -> `players`.
         self.state.sync_ai_players_from_plan();
