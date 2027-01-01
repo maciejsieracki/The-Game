@@ -717,6 +717,9 @@
       }
     },
     "frontend-v2.yml": {
+      "wyjatkiHarness": [
+        {"wzorzec": "node tools/dom-harness/run-tile-yield.mjs", "powod": "Krok CI tile-yield (headless Chromium z Playwright instalowanego w jobie, PLAYWRIGHT_DIR/PLAYWRIGHT_BROWSERS_PATH). Lokalnie wymaga Chromium i Playwright, ktorych bramka nie gwarantuje; wykonanie lokalne jest w raporcie, nie w bramce."}
+      ],
       "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-repin-render3", "frontend-v2-harnesy-k", "frontend-v2-harnesy-kb", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "testdata-gen-testy", "apt-install-test", "web-pins-testy"],
       "rozbieznosci": [
         {"wzorzec": "node tools/check-web-pins-ci.mjs --job frontend-v2", "powod": "Straznik pinow weba: czyta log probe'a git z krokow node (CI_WEB_PINS_PROBE_LOG, tools/check-web-pins-ci.probe.mjs); log powstaje tylko w CI, lokalnie tej kontroli nie ma. Lista i straznik sa sprawdzane lokalnie przez bramke web-pins-testy."},
