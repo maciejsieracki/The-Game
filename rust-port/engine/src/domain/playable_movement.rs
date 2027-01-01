@@ -19,7 +19,7 @@
 //!   (`setup.ts:759-776`) + heksy obcych miast (`foreignCityHexKeys`) dodane do blokad i usuniete z
 //!   `passThrough` ([`occupied_for_move`]).
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::OnceLock;
 
 use crate::data::units_combat::parse_units;
@@ -42,9 +42,11 @@ use crate::domain::playable::{
     base_type_id, MovementPoints, PlayableError, PlayableFogSession, PlayableMarchStopReason,
     PlayablePlannedMarch, PlayableState, PlayableTerrain, PlayableTile, PlayableUnit,
 };
+use crate::domain::player_research::is_primary_human_owner;
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
-use crate::domain::terrain::visibility::fog_view::current_visible;
+use crate::domain::terrain::visibility::fog_view::{current_visible, visible_along_march_path};
 use crate::domain::unit_replace_defs::category_of;
+use crate::domain::village_rewards_session;
 use crate::domain::{PlayerId, PositionDto, UnitId};
 
 /// Klucz heksa modelu ruchu (`(q, r)`) dla pozycji `PlayableState`.
@@ -737,6 +739,43 @@ pub fn execute_march_segment_for_unit(
         unit.position = to;
         unit.movement = left;
     }
+    // R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (round 2): web `checkVillageRewardsAlongPath(result.movePath)`
+    // (`main.ts:31643`) and G7 (`main.ts:43644`) for the player: every unique hex of the traversed route, in route order.
+    // As in web: the route is the one trimmed to the stack limit (`move_path`, main.ts:31614-31617), and the hook runs
+    // after trimming (main.ts:31643).
+    // Gate: primary human seat only (`is_primary_human_owner`), because village science and `current_research`
+    // act on that seat; the second human seat (D6-33) gets no village rewards (explicit gap).
+    let mut village_notice: Option<String> = None;
+    if is_human_owner(state, owner) && is_primary_human_owner(owner) {
+        // Web `main.ts:31636`: the route visibility of every stack unit is added to `explored` before the hook, and
+        // the reward unit spawn hex prefers explored hexes. Local set only (see `village_rewards_session` gaps).
+        let mut explored: HashSet<(i32, i32)> = fog
+            .explored_by_human
+            .get(&owner)
+            .map(|set| set.iter().copied().collect())
+            .unwrap_or_default();
+        explored.extend(visible_along_march_path(
+            state,
+            &model.mapa,
+            &stack_ids,
+            &move_path,
+        ));
+        let (seed, turn) = (state.params.seed, state.turn);
+        // The result (whether a village was collected) does not change the segment outcome; rewards are state effects.
+        // A reward error does not stop the march, but it is not lost: the village stays on the map (session rollback)
+        // and the message goes to the status after the segment ends.
+        if let Err(error) = village_rewards_session::check_village_rewards_along_path(
+            state,
+            &explored,
+            &move_path,
+            owner,
+            &mut |q, r| village_rewards_session::village_rolls(seed, turn, q, r),
+        ) {
+            village_notice = Some(format!(
+                "Nagroda z wioski nie wykonana ({error:?}); wioska pozostaje na mapie."
+            ));
+        }
+    }
     // `main.ts:44180-44194`: atak po dotarciu albo `finishMarchSegmentHints`.
     // Web `currentVisible()` (`main.ts:13007`) computed after the move, as `refreshFog` before
     // `tryLaunchMarchAttack` (`main.ts:31652-31654`). Stan mgly sesji = `PlayableGame::fog_session`.
@@ -769,6 +808,9 @@ pub fn execute_march_segment_for_unit(
             reason,
             result.stop_detail.as_deref(),
         );
+    }
+    if let Some(notice) = village_notice {
+        state.status = format!("{notice} {}", state.status);
     }
     MarchSegmentOutcome::Moved {
         to,

@@ -369,6 +369,19 @@ thread_local! {
     pub(crate) static FORCE_STEP_ERROR: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Test seam (R2 village rewards): makes [`grant_village_science`] fail before it changes anything.
+    pub(crate) static FORCE_VILLAGE_SCIENCE_ERROR: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether `owner` is the primary human seat (`HUMAN_OWNER_ID`), where research runs. The village science reward
+/// ([`grant_village_science`]) and [`current_research`] are read and written only for this seat
+/// (`plan_of`/`store_player_state`), so the reward hook must gate the owner with this condition.
+pub fn is_primary_human_owner(owner: PlayerId) -> bool {
+    owner == human_owner_id()
+}
+
 /// End-of-turn research of the human seat (web `researchStep` on `player`, `main.ts` ~:39013).
 /// Income is the shared city source (`city_economy_science`); no difficulty bonus, as in the web.
 /// Atomic: on `Err` the state is unchanged. Returns the completions of this turn.
@@ -393,6 +406,44 @@ pub fn run_turn_step(state: &mut PlayableState) -> Result<Vec<ResearchCompletion
         })?;
     store_player_state(state, player);
     Ok(result.completed)
+}
+
+/// Village science reward (web `checkVillageRewardAt`, `tech` branch, `main.ts:31861-31893`): adds `amount` to
+/// the owner's research pool and runs `researchStep` at once (no turn income, as in the web, where the reward does not wait
+/// until the end of the turn). Atomic: on `Err` the state is unchanged. Returns the completed technologies.
+/// Applies only to the primary human seat ([`is_primary_human_owner`]); the caller gates the owner.
+pub fn grant_village_science(
+    state: &mut PlayableState,
+    amount: f64,
+) -> Result<Vec<ResearchCompletion>, PlayableError> {
+    #[cfg(test)]
+    if FORCE_VILLAGE_SCIENCE_ERROR.with(std::cell::Cell::get) {
+        return Err(PlayableError::HumanResearch(HumanResearchError::Cost(
+            "forced by a test".to_owned(),
+        )));
+    }
+    let data = research_data()?;
+    let difficulty = replace_difficulty_of(&state.params.difficulty)?;
+    let gate = empire_gate_for_owner(state, human_owner_id());
+    let mut player = to_player_state(data, state);
+    player.nauka += amount;
+    let result = data
+        .rules
+        .research_step(&mut player, &data.techs, Some(&gate), difficulty)
+        .map_err(|error| {
+            PlayableError::HumanResearch(HumanResearchError::Cost(format!("{error:?}")))
+        })?;
+    store_player_state(state, player);
+    Ok(result.completed)
+}
+
+/// Currently researched technology of the player (web `player.badana`), `None` = no active research.
+pub fn current_research(state: &PlayableState, owner: PlayerId) -> Option<String> {
+    state
+        .economy
+        .human_research_by_owner
+        .get(&owner.get())
+        .and_then(|plan| plan.current.clone())
 }
 
 /// Read-only view of the human research (web `getResearchState`, `getResearchPlanSnapshot`, available techs).

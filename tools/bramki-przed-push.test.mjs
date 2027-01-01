@@ -1057,6 +1057,24 @@ test('frontend-v2.yml: the paths guard gate is a local gate of the workflow entr
   assert.ok(map.workflowy['frontend-v2.yml'].lokalne.includes('frontend-ci-sciezki-testy'));
 });
 
+// D5-236 (R-CLAUDE-D5-BRAMKI-WYBOR-HARNESY-K-20270101): a change of the workflow file itself selects the K-series harness gates.
+test('D5-236: a change of frontend-v2.yml selects the K-series harness gates harnesy-k and harnesy-kb (real map)', () => {
+  const names = planGates(['.github/workflows/frontend-v2.yml'], map, realGraph).gates.map((g) => g.nazwa);
+  for (const name of ['frontend-v2-harnesy-k', 'frontend-v2-harnesy-kb']) {
+    assert.ok(names.includes(name), `a change of frontend-v2.yml must select ${name}; selected: ${names.join(', ')}`);
+  }
+});
+
+// D5-236: the gate frontend-v2-harnesy-kc does not exist on this base. When it is added to the map, the workflow file must select it too.
+test('D5-236: when frontend-v2-harnesy-kc exists, a change of frontend-v2.yml selects it (forces the rule once the gate appears)', (t) => {
+  if (!map.bramki['frontend-v2-harnesy-kc']) {
+    t.skip('frontend-v2-harnesy-kc is not in the map on this base; the rule is enforced once the gate appears');
+    return;
+  }
+  const names = planGates(['.github/workflows/frontend-v2.yml'], map, realGraph).gates.map((g) => g.nazwa);
+  assert.ok(names.includes('frontend-v2-harnesy-kc'), 'a change of frontend-v2.yml must select frontend-v2-harnesy-kc');
+});
+
 // Frontend local gates (R-CLAUDE-D5-BRAMKI-FRONTEND-I18N-20261224). The fast gate runs the steps of frontend-v2.yml
 // that need no browser, in dispatch order (not CI order); the node test gate is long (about 2 minutes) and runs only with --pelne.
 const FRONTEND_CI_PINS = [

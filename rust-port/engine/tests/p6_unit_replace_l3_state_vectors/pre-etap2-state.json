@@ -57,7 +57,7 @@
       "worldType:NOT_IMPLEMENTED",
       "typSwiata:NOT_IMPLEMENTED",
       "advanced:NOT_IMPLEMENTED",
-      "villageRewardsEnabled:NOT_IMPLEMENTED"
+      "villageRewardsEnabled:PARTIAL (gaps: scout G6, march to end of turn G7, hot-seat, exclusion of military units on foreign territory, era advance from research, AI research as a pool instead of immediate research, UI message)"
     ]
   },
   "map": {

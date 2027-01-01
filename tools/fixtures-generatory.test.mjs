@@ -4,6 +4,7 @@
 // repository is not changed.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readFile, rm, mkdir, writeFile, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -282,4 +283,16 @@ test('the BROWSER summary counts only ok results as reproduced', async () => {
   assert.equal(all.summary, 'BROWSER: 0 reproduced, 5 failed, 0 not checked, 11 open (no recipe)');
   const one = await guardRun({ withBuild: true, fail: ['text'] });
   assert.equal(one.summary, 'BROWSER: 4 reproduced, 1 failed, 0 not checked, 11 open (no recipe)');
+});
+
+// Source guard (K2, D5-228): the work directory of checkCiGenerators is created through runTracker, and the
+// CLI entry installs the abort cleanup, so an interrupted run (SIGINT, SIGTERM) removes it. A plain mkdtemp
+// in that function, or a CLI entry without installAbortCleanup(runTracker), goes red.
+test('source guard: checkCiGenerators registers its work directory in runTracker; the CLI entry installs the abort cleanup', () => {
+  const source = readFileSync(new URL('./fixtures-generatory.mjs', import.meta.url), 'utf8');
+  const match = /export async function checkCiGenerators\(([\s\S]*?)\n\}/.exec(source);
+  assert.ok(match, 'checkCiGenerators is defined in the source');
+  assert.match(match[1], /runTracker\.mkTemp\('fixtures-generatory-'\)/);
+  assert.doesNotMatch(match[1], /mkdtemp\(join\(tmpdir\(\), 'fixtures-generatory-'\)/);
+  assert.match(source, /installAbortCleanup\(runTracker\)/);
 });

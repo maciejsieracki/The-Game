@@ -44,11 +44,11 @@ Windows, kompilacja na Rust 1.88, Playwright w przeglądarce) robi tylko CI.
 | Workflow | Bramki lokalne | Rozbieżności | Część tylko CI |
 |---|---|---|---|
 | `actionlint.yml` | `actionlint`, `shellcheck-sledzone`, `apt-install-test` | 0 | nie |
-| `bridge-contract.yml` | `bridge-contract-engine`, `bridge-contract-cjs`, `apt-install-test` | 0 | tak |
+| `bridge-contract.yml` | `bridge-contract-engine`, `bridge-contract-cjs`, `apt-install-test` | 2 | tak |
 | `cargo-locked.yml` | `cargo-locked`, `msrv-spojnosc` | 0 | nie |
 | `code-language.yml` | `i18n-kod-en`, `i18n-kod-en-testy`, `bramki-testy` | 1 | nie |
 | `dependency-audit.yml` | `actionlint`, `cargo-locked` | 1 | nie |
-| `frontend-v2.yml` | `frontend-v2-szybkie`, `frontend-v2-newgame-rust-path`, `frontend-v2-repin-render3`, `frontend-v2-harnesy-k`, `frontend-v2-harnesy-kb`, `frontend-v2-testy-node`, `frontend-ci-sciezki-testy`, `testdata-gen-testy`, `apt-install-test`, `web-pins-testy` | 38 | tak |
+| `frontend-v2.yml` | `frontend-v2-szybkie`, `frontend-v2-newgame-rust-path`, `frontend-v2-repin-render3`, `frontend-v2-harnesy-k`, `frontend-v2-harnesy-kb`, `frontend-v2-harnesy-kc`, `frontend-v2-harnesy-repin`, `frontend-v2-testy-node`, `frontend-ci-sciezki-testy`, `testdata-gen-testy`, `apt-install-test`, `web-pins-testy` | 53 | tak |
 | `rust-engine.yml` | `engine-clippy`, `engine-testy`, `engine-slow-clippy`, `engine-slow-testy`, `engine-grupy-testy`, `i18n-clippy`, `i18n-testy`, `rust-testy-po-lint` | 5 | tak |
 | `rust-lint.yml` | `view-model-clippy`, `view-model-testy`, `client-clippy`, `client-testy`, `engine-inputs-clippy`, `src-tauri-clippy`, `rust-lint-coverage`, `apt-install-test` | 0 | nie |
 | `rust-renderer.yml` | `renderer-clippy`, `renderer-testy`, `apt-install-test`, `rust-testy-po-lint`, `web-compare-high-straznik`, `web-compare-podsumowanie-testy`, `web-compare-podsumowanie-skrypt`, `web-compare-pin-testy`, `web-pins-testy` | 2 | tak |
@@ -59,11 +59,12 @@ Windows, kompilacja na Rust 1.88, Playwright w przeglądarce) robi tylko CI.
 | `tauri-windows-check.yml` | `cargo-lock-wersje`, `tauri-windows-check-straznik` | 1 | tak (runner windows-latest) |
 
 Bramki dlugie (`szybka: false`) uruchamia `tools/bramki-dlugie.mjs` albo
-`bramki-przed-push.mjs --pelne`; dla `tools-testy-wszystkie` to ok. 45 s bez obciążenia hosta, a 62,6 s real
-pod obciążeniem (zależnie od obciążenia hosta; 932 testy w 27 plikach `tools/**/*.test.mjs`).
+`bramki-przed-push.mjs --pelne`. Czas bramki `tools-testy-wszystkie` zależy od obciążenia hosta,
+więc README go nie podaje; pomiar robi się przez `tools/bramki-dlugie.mjs`.
 
 ## Testy tego katalogu
 
-- `find tools -name '*.test.mjs' -print0 | xargs -0 -n1 node --test` — wszystkie testy narzędzi (27 plików, 932 testy; glob `tools/*.test.mjs` bez `**` pomija `tools/i18n/`). Bramka `tools-testy-wszystkie` uruchamia te same pliki jeden proces na plik i, jak krok CI, odrzuca plik bez testów (0 testów albo jeden test nazwany po pliku). Nie sprawdza licznika pominiętych i todo testów ani zgodności z indeksem git: to robi tylko CI (`tools-testy.yml`).
-- `node --test tools/bramki-przed-push.test.mjs` — skrypt bramek i jego mapa (88 testów).
+- `find tools -name '*.test.mjs' -print0 | xargs -0 -n1 node --test` — wszystkie testy narzędzi (glob `tools/*.test.mjs` bez `**` pomija `tools/i18n/`). Bramka `tools-testy-wszystkie` uruchamia te same pliki jeden proces na plik i, jak krok CI, odrzuca plik bez testów (0 testów albo jeden test nazwany po pliku). Nie sprawdza licznika pominiętych i todo testów ani zgodności z indeksem git: to robi tylko CI (`tools-testy.yml`).
+- `node --test tools/bramki-przed-push.test.mjs` — skrypt bramek i jego mapa.
+- `node --test tools/README-tabela.test.mjs` — tabela „job CI -> bramki lokalne” w tym README zgodna z mapą i `.github/workflows/`.
 - `node --test tools/bramki-dlugie.test.mjs` — runner dlugich bramek.

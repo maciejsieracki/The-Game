@@ -188,6 +188,10 @@ name = "view_overlays_siege_wonder_save"
 path = "tests/view_overlays_siege_wonder_save.rs"
 
 [[test]]
+name = "village_rewards_save_load"
+path = "tests/village_rewards_save_load.rs"
+
+[[test]]
 name = "suite_g01"
 path = "tests/suites/g01.rs"
 

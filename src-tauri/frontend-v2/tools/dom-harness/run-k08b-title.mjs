@@ -141,12 +141,12 @@ try {
     return { root, mount: m };
   };
 
-  // V1: resolveDetailSideHint (pin 11607-11611)
+  // V1: resolveDetailSideHint (pin 11848-11852)
   check('side.left', 'cityPanel.ts:11849 .civ-ux-left -> left', resolveDetailSideHint(mkMount('civ-ux-left').mount), 'left');
   check('side.right', 'cityPanel.ts:11850 .civ-ux-right -> right', resolveDetailSideHint(mkMount('civ-ux-right').mount), 'right');
   check('side.auto', 'cityPanel.ts:11851 brak klasy -> auto', resolveDetailSideHint(mkMount(null).mount), 'auto');
 
-  // V2: struktura DOM appendSectionTitleWithDetails (pin 11618-11627)
+  // V2: DOM structure of appendSectionTitleWithDetails (pin 11858-11868)
   const buildDetail = () => doc.createElement('section');
   const { mount: m1 } = mkMount('civ-ux-right');
   __calls.length = 0;
@@ -165,7 +165,7 @@ try {
   check('dom.btn.text', 'cityPanel.ts:11865 textContent "i szczegóły"', btn?.textContent, 'i szczegóły');
   check('dom.btn.aria', 'cityPanel.ts:11866 aria-label', btn?.getAttribute('aria-label'), 'Pokaż szczegóły sekcji');
 
-  // V3: kontrakt attachInteractiveDetail (pin 11628-11631)
+  // V3: kontrakt attachInteractiveDetail (pin 11869-11872)
   check('attach.calls', 'cityPanel.ts:11869 jedno wywołanie attachInteractiveDetail', __calls.length, 1);
   const [aEl, aBuild, aOpts] = __calls[0] ?? [];
   check('attach.target', 'cityPanel.ts:11869 pierwszy argument = infoLink', aEl === btn, true);
