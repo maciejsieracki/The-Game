@@ -1,7 +1,7 @@
 /**
  * k-odstepstwa.mjs — JAWNA TABELA ODSTĘPSTW harnessów K-series (R-CLAUDE-D5-HARNESS-CZERWONE-K-B-20261231, runda 4).
  *
- * Harness porównuje wyjście pinu (`gra/src/ui/cityPanel.ts`, pin 9b019a7d8) z portem. Różnice tekstu dla gracza,
+ * Harness porównuje wyjście pinu (`gra/src/ui/cityPanel.ts`, pin 07d2fbd72) z portem. Różnice tekstu dla gracza,
  * które są ZAREJESTROWANYM odstępstwem (`tools/i18n-web-divergence.json`, decyzja właściciela 2026-12-23, REJESTR-RUST.md:4233 pozycja 4 = D5-41 → D5-44),
  * są tu jawnie zapisane jako para pin → port. Przed porównaniem `applyOdstepstwa` podstawia w wyjściu PINU tekst portu.
  *

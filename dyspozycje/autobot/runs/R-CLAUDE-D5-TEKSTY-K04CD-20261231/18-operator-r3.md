@@ -16,7 +16,8 @@ ZMIANY/COMMIT: tylko dokumentacja w katalogu runu; kod bez zmian, `gra/` bez zmi
 TESTY:
 - Weryfikacja liczb (przed poprawką, w worktree na 07a2d80a81):
   - `git diff --name-only 41ff601ac5 HEAD | wc -l` = 15 (runu: 8; poza runem: 7: `.github/workflows/frontend-v2.yml`, `src-tauri/frontend-v2/tools/dom-harness-ci-exceptions.json`, `src-tauri/frontend-v2/tools/dom-harness/k-odstepstwa.mjs`, `.../run-k04c-units.mjs`, `.../run-k04d-units.mjs`, `src-tauri/frontend-v2/tools/i18n-web-divergence.json`, `tools/bramki-przed-push.map.json`). Wszystkie w allowliście.
-  - `git diff --name-only 606850b355 HEAD | wc -l` = 390.
+  - `git diff --name-only 606850b355 HEAD | wc -l` = 390 (stan przed dopisaniem tego pliku; po dopisaniu: 391).
+  - Stan bieżący (korekta po zarzucie Evaluatora r2, pkt 1): `git diff --name-only 41ff601ac5 HEAD | wc -l` = 16 (w katalogu runu 9: pliki 00, 10–16 i 18; poza runem 7); `git diff --name-only 606850b355 HEAD | wc -l` = 391.
   - `git diff --name-only 781a92dcba 2fa49e36d7 | grep -E '\.rs$|Cargo' | wc -l` = 45.
 - Cargo: NIE uruchomiono (dokument-only runda; bramki cargo są wymagane dopiero na scalonym SHA przed READY_FOR_DEPLOY). Nie utworzono CARGO_TARGET_DIR, nic do usunięcia.
 - Bramki harnessów i frontendu nie były ponownie uruchamiane: zmiana dotyczy wyłącznie dokumentów, a wyniki r2 (run-k04c 85/85, run-k04d 81/81, mutacje 37/37 i 24/24, typecheck, check, test:i18n, check-dom-harness-ci) pozostają aktualne dla kodu.
