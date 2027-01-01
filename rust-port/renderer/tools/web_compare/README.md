@@ -3141,3 +3141,50 @@ Data at more moments: `tests/battle_machines_web.rs` compares position and
 quaternion of the rams and stones bit for bit with vectors of the pin methods
 (`tests/battle_machines_gen.mjs`, `--check` for drift), and that no other part of
 a machine moves.
+
+## Deploy phase (R-CLAUDE-R3D-D1-BITWA-ROZSTAWIANIE-20270101)
+
+`battle_deploy*` show the deployment of `BattleScene` (`_buildDeployZone`
+`battleScene.ts:12462`, `_refreshDeployGhosts` `:16750`, `_refreshDeployGhostsAt`
+`:16846`, `_addSelectionRing` `:18876`). All 1920 × 1200, wheel −2050, one
+horseman, one swordsman and one archer a side (the web groups two units of one
+kind by itself; the group frames are another topic).
+
+| scene | what the player does | what it adds |
+|---|---|---|
+| `battle_deploy` | nothing | zone of the attacker, fog of war, gold, blue and red line |
+| `battle_deploy_hover` | Ctrl + click on a unit, cursor over a free cell | cyan ring, cyan disc, dashed cyan outline |
+| `battle_deploy_blocked` | the same, cursor over an occupied cell | red disc, dashed outline |
+| `battle_deploy_drag` | two units selected, dragged, hilly ground | discs and rings (green / gold, red / pink), solid gold outline, white anchor |
+| `battle_deploy_def` | the defender deploys | the zones mirrored, the ghost on the right half |
+
+The page sends real `pointerdown` / `pointermove` / `pointerup` events to the
+canvas (`deployActs` of `battle_entry.ts`), so the overlays are made by the
+listeners of the class. The port takes the same pixels through
+`pick_ground_tile_at`, `handle_deploy_unit_pick` and
+`update_deploy_placement_preview`. The formation layout of a drag is logic, not
+renderer: the scene gives it, the page compares its own with it. The objects
+(lines too: type, colour, opacity, `depthWrite`, dash sizes, `lineDistance`,
+matrix) and the draw order are compared as in the other battle scenes.
+
+**Outlines.** Until this topic the port did not draw them: they are
+`THREE.Line`s, carried as placeholder nodes. `battle_line_batches`
+(`gpu/battle.rs`) draws them; a dashed line is cut into the dashes of the three
+`linedashed` fragment shader. `tests/battle3d_deploy_lines.rs` checks the
+batches without a GPU. With the old renderer the four scenes with a ghost fail:
+every edge ROI (SSIM 0.64–0.88 medium, 0.64–0.89 high) and, in the page, the
+draw order (`webOnly: 1`).
+The whole frame passes, so only the ROIs and the data see it.
+
+**ROIs.** One per drawn part: `zone-light`, `zone-tiles`, `zone-enemy-dark`,
+`zone-enemy-grey`, `zone-line-gold|blue|red`, `ring@<id>`, `ghost-disc@<k>`,
+`ghost-ring@<k>`, `ghost-anchor@<k>`, `outline@<k>/edge<n>`. Each fails when its
+part is left out (`WEB_COMPARE_DROP_LABEL`); `WEB_COMPARE_BATTLE=ghost-colour|
+ghost-shift|zone-shift|edge-swap|dash-solid` fail too, and with
+`WEB_COMPARE_BATTLE_DATA=1` the data comparison of the page fails.
+
+**Window.** The `map3d` window does not show a deploy phase today: the siege
+overlay clears `setup.deploy` (`gpu3d/battle.rs`, `open_siege`), and it does not
+select units (`gpu3d/battle_camera.rs`), so it makes no rings, ghosts or
+outlines. The renderer draws them when a deploy phase is given; the wiring is in
+`src-tauri` and the engine.

@@ -25,6 +25,7 @@ import { presentHexInfo } from './controller/hexInfoPresenter.ts';
 import { tileIcon } from './ui/hexTileYieldIcons.ts';
 import type { FirstCityState } from './controller/foundFirstCity.ts';
 import { attachBattleAudio } from './controller/battleAudio.ts';
+import { attachMarchAudio } from './controller/marchAudio.ts';
 import { attachCameraKeys } from './controller/cameraKeys.ts';
 import { attachGameKeys, createEndTurn, listenMapKeys } from './controller/mapWindowKeys.ts';
 import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts';
@@ -482,6 +483,8 @@ async function boot(): Promise<void> {
   // The list of saves follows the battle signal too.
   attachCameraKeys(tauriTransport, is3dGame, (open) => saveKeys.battleChanged(open));
   attachBattleAudio(tauriTransport);
+  // The march of the units in the 3D window.
+  const marchAudio = attachMarchAudio(tauriTransport);
   // Escape, N and the save keys of the game; the same keys and Space pressed in the 3D window.
   attachGameKeys({
     quickSave: () => { void saveKeys.quickSave(); },
@@ -839,6 +842,7 @@ async function boot(): Promise<void> {
     activeGeneration = outcome.sessionGeneration;
     activeAttempt = loadAttempt;
     mapUi.newSession(activeGeneration); // `prepareSessionForLoad`, `:9792`
+    marchAudio.newGame(); // `startGameMusic`, `:14114`
     hideSaveLoadDialog(); // `:9702`
     closeWizard(); // `hideNewGameFlow`, `:9703`
     cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
@@ -947,6 +951,7 @@ async function boot(): Promise<void> {
             activeGeneration = sessionGeneration;
             activeAttempt = attempt;
             mapUi.newSession(activeGeneration);
+            marchAudio.newGame();
             cityPick.close(false);
             foreignCityPick.close(false);
             cityAttack.close();

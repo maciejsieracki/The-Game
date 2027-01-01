@@ -1910,6 +1910,23 @@ test('D5-194 manual run on an unlinted branch (zero base): a wip candidate that 
   assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/c.mjs'], JSON.stringify(json.hits));
 });
 
+// refsContaining (poz. 227): an unlinted tip that does not contain head leaves the zero base to the
+// wip candidates. The unlinted claude-y holds only part of the merge history, not head itself.
+test('poz. 227 refsContaining: head that no unlinted tip contains keeps the wip candidate as base', () => {
+  const repo = makeRepo();
+  const { merge } = mergeFromClaude(repo);
+  git(repo, ['checkout', '-q', '-b', 'feature-f']);
+  commit(repo, { 'tools/f.mjs': CLEAN_JS + PL_COMMENT }, 'feature: Polish comment');
+
+  const json = lintJson(repo, [
+    '--base', ZERO_SHA, '--fallback-base', 'main', '--base-candidate', CIVIL_WIP, '--unlinted-ref', UNLINTED,
+    '--mode', 'error',
+  ]);
+  assert.equal(json.base, merge, JSON.stringify(json.notes));
+  assert.equal(json.exitCode, 1, JSON.stringify(json.notes));
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/f.mjs'], JSON.stringify(json.hits));
+});
+
 // Abort test (K2): a SIGTERM sent to the real CLI entry while it holds a work directory must not
 // leave that directory behind. A directory that existed before the run is a control and must
 // survive. TMPDIR points at a throwaway root, so the test never touches the real temporary

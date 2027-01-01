@@ -8,6 +8,9 @@
 // Usage: node gen-ekonomia.mjs <REPO_ROOT> <WORK_DIR> <ESBUILD_MAIN_JS> <NODE_MODULES>
 // Reads ekonomia-inputs.json and writes ekonomia-expected.json next to this file.
 //
+// D6-105: the scenarios `split-*` change the split of Handel through the save (`podzial` in the inputs): the empire
+// split, and the local split of the city with the override on and off. The other scenarios keep the web default.
+//
 // Gaps of the session, left empty here as in the port (report of D6-104): city order multipliers, manual Work tax,
 // trade routes, religion, wonders, administrators, manpower healing, army starvation losses.
 import { execFileSync } from 'node:child_process';
@@ -97,6 +100,13 @@ function runScenario(name, s) {
   const city = web.foundCityAt(s.city.q, s.city.r, OWNER, [], map, 'city-1');
   if (!city) throw new Error(`${name}: the web refuses to found the city`);
   city.id = '1';
+  // D6-105: the split of Handel from the save of the session (`podzial`): owner default `ownerDefault['1']` (the port's
+  // human seat 1 is the web seat 0) and the local split of the city `city[id]` (`override`, `podzial`).
+  const cityPodzial = s.podzial?.city?.[city.id];
+  if (cityPodzial) {
+    city.podzialHandluOverride = cityPodzial.override;
+    city.podzialHandlu = cityPodzial.podzial;
+  }
   city.population = s.city.population;
   if (Object.keys(s.stock).length) city.surowce = { ...s.stock };
   const cities = [city];
@@ -113,7 +123,8 @@ function runScenario(name, s) {
   };
   const units = s.units.map(([q, r, kind, typeId], i) => ({ id: `u${i}`, ownerId: OWNER, typeId: typeId ?? UNIT_TYPE[kind], q, r }));
   const civs = new Map([[OWNER, s.civ]]);
-  const handel = new Map([[OWNER, web.freshOwnerDefaultPodzialHandlu()]]);
+  const ownerSplit = s.podzial?.ownerDefault?.['1'];
+  const handel = new Map([[OWNER, ownerSplit ? { ...ownerSplit } : web.freshOwnerDefaultPodzialHandlu()]]);
   const pracy = new Map([[OWNER, web.freshOwnerDefaultPodzialPracy()]]);
   const unitFoodTbl = web.buildUnitFoodTable(data.units);
   const foodStates = new Map();

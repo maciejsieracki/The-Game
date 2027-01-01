@@ -1,0 +1,26 @@
+STATUS: FAIL
+DOMAIN: GAME
+TEMAT: R-CLAUDE-D6-PODZIAL-HANDLU-STAN-20270101 (D6-105)
+GOAL: Podział Handlu w stanie sesji jak web (pin 07d2fbd72): pola w stanie, wpięcie w wejścia i turę ekonomii 1:1 (K2 vs web), zapis i wczytanie zachowują pola, stary zapis wczytuje się z domyślnymi (K3), pełne testy silnika, clippy, bridge_contract, szybkie bramki (K4).
+ZMIANY/COMMIT: Oceniany commit f9cb541956 (gałąź claude-wip/d6-handel). Baza z dispatchu 1e1dcfc23f. Diff względem bazy: 18 plików, wszystkie w allowliście (rust-port/engine/src/domain/{playable.rs, turn_economy_loop.rs, turn_economy_session.rs}; rust-port/engine/tests/**; katalog runu). Brak zmian w gra/, mapgen, render_frame, Cargo.toml. git diff --check bazy względem f9cb541956: czysto. Kod rust-port/engine/** w f9cb541956 identyczny jak w 5d6eac0d49 (git diff pusty), runda 2 zmieniła tylko logi i aneks w 12-obrona-r1.md.
+TESTY (wykonane przeze mnie w świeżym worktree --detach f9cb541956, usunięty po ocenie):
+  - cargo test --locked --lib podzial_handlu_stan: 3 passed, 0 failed.
+  - cargo test --locked --test suite_g01: 338 passed, 0 failed, 1 ignored (w tym advance_turn_gives_the_web_population_treasury_and_build_queue_every_turn).
+  - cargo test --locked --test suite_g08: 502 passed, 0 failed (w tym 4 testy K3 na zapisie sprzed zmiany).
+  - cargo clippy --locked --all-targets -- -D warnings: exit 0.
+  - Oracle K2: node gen-ekonomia.mjs (esbuild z lockfile src-tauri/frontend-v2, npm ci w worktree) na zatwierdzonych ekonomia-inputs.json odtwarza ekonomia-expected.json bajt w bajt (git status czysty). Wektory podzial-* (-68 przy zmienionym podziale; default-build -8) są więc zgodne z uruchomionym webem pinu.
+  - Nie uruchomiłem ponownie (tylko raportowane przez operatora przy 5d6eac0d49): bridge_contract (71 passed), suite_g09 (350 passed), tools/bramki-przed-push.mjs (szybkie zielone, długie nie uruchomione).
+  - Weryfikacja przez czerwone logi: logi-r2/red-*.txt zgodne z opisem (FAILED przy cofniętej zmianie), nie sprawdzałem ich ponownie przebiegiem.
+  Weryfikacja kodu (ścieżka danych): run_session_economy_tick (turn_economy_loop.rs:1458) jest jedynym wejściem do run_economy_tick_for_game_with_food (l. 1746) i czyta podział ze stanu (l. 1493, 1531); city_science_by_city (l. 1252-1326) czyta to samo; resolve_city_podzial_handlu (l. 330) zgodny z resolveCityPodzialHandlu (empire-handel-split.ts:21): override+podział, potem podział imperium, potem podział miasta, potem fallback. apply_to (turn_economy_session.rs:122-127) dla override bez podziału daje DEFAULT_PODZIAL_HANDLU, zgodnie z ensureCityPodzialDefaults (cities.ts:709-710). Numery linii z tabeli K1 w 12-obrona-r1.md (main.ts:9484-9498, 9490, 9497, 40884, 40889, 40907-40908, 39428, 39467, 29771, 40817, 30883, 46905-46907, 11020, 6487, 27101, 27104, 29754, 44630; cityPanel.ts:1141-1149; turn-economy.ts:1039, 2037, 2673; cities.ts:891-893) sprawdziłem na pinie 07d2fbd72: zgodne. conquest_unstable_happiness_penalty (state.rs:785) nie ma wywołań poza definicją, więc luka z K1 jest prawdziwa.
+BLOKADY:
+  1. K4 niespełnione w zakresie wymaganym dispatchem: dispatch żąda "pełnych testów silnika". Uruchomiono i zaraportowano tylko lib, suite_g01, suite_g08, suite_g09, bridge_contract i szybkie bramki; suite_g02-g07, g10-g12 i testy slow nie były uruchomione (przyznaje to 12-obrona-r1.md, BLOKADY 3). Długie bramki (gpu3d-lokalnie, bridge-contract-cjs, engine-clippy, engine-testy, client-*, src-tauri-clippy) nie są zielone, bo nie są uruchomione.
+  2. Aneks rundy 2 w 12-obrona-r1.md odsyła do "raportu operatora rundy 2" z wynikiem K4 na nowym SHA. Taki plik nie istnieje w f9cb541956 (katalog runu zawiera tylko 00-dispatch.md, 12-obrona-r1.md i logi-r2/). Wynik K4 dla f9cb541956 nie jest więc zarejestrowany w runie.
+  3. Luki K1 jawnie nieportowane (migracja zapisów web, komendy mostu, panel, AI allocation profiles, preview): zaakceptowane jako poza zakresem (D2/D3/D6-2/D6-3), ale wymagają potwierdzenia przez orkiestratora przed integracją (tak jak wskazuje 12-obrona-r1.md).
+  4. Nazwy scenariuszy testów (podzial-imperium-zmieniony, podzial-miasto-on, podzial-miasto-off w p6_ekonomia_tury.rs) zawierają polskie słowa w literałach; bramka i18n-kod-en raportuje je jako ostrzeżenie, nieblokujące.
+ZALECENIA (dla Operatora, runda 3):
+  - Uruchomić pełny zestaw testów silnika (cargo test --locked --no-fail-fast w rust-port/engine, albo równoważny zestaw suite_g02-g12 i slow) i wynik dopisać do raportu z dokładnymi liczbami; jeśli któraś grupa nie przechodzi z przyczyn poza zakresem, zapisać to jako jawną blokadę z wyjaśnieniem.
+  - Dopisać do runu wynik K4 dla SHA f9cb541956 (bridge_contract, szybkie bramki) albo usunąć odniesienie do nieistniejącego "raportu operatora rundy 2".
+  - Ostrzeżenie i18n: rozważyć neutralne nazwy scenariuszy (np. podzial-imp-zmiana, podzial-miasto-on, podzial-miasto-off) — opcjonalne.
+NASTĘPNY KROK: Operator, runda 3/10: uzupełnić K4 (pełne testy silnika, wynik na SHA oceny) i raport; następnie Evaluator r3. Orkiestrator decyduje o lukach K1 (blokada 3) przed Final Control.
+RUNDY: 2/10 (ocena r2 wykonana na f9cb541956; wynik FAIL z powodu niespełnionego K4 i braku rejestru K4 dla bieżącego SHA)
+DEPLOY/PUSH: NIE WYKONANO
