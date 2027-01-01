@@ -75,7 +75,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 66. SCENA-BITWA-WYLOM — [OPUS/low] wyłom w murze i rozbita brama (gruz, panele, brakujący odcinek) wyglądają jak w webie; po poz. 41; web gra/src/battle/battleScene.ts:7638, 7757. Parytet z webem, pin 07d2fbd72.  ✅ GOTOWE DO INTEGRACJI 2026-12-31: rust-port-wip/claude-d1-bitwa-wylom-fc@ef533a497 (stos poz. 64+65+66, FC PASS-WITH-NOTES r3)
 67. SCENA-BITWA-MACHINY-RUCH — [OPUS/low] taran w uderzeniu i głaz katapulty w locie w ustalonych chwilach wyglądają jak w webie; po poz. 42; web gra/src/battle/battleScene.ts:7339, 7571. Parytet z webem, pin 07d2fbd72.  ✅ GOTOWE DO INTEGRACJI 2027-01-01: rust-port-wip/claude-d1-bitwa-wieze-fc@afa576ab6 (poz. 67+68, FC PASS-WITH-NOTES r2)
 68. SCENA-BITWA-WIEZE — [OPUS/low] wieże na murze: ustawienie, zniszczenie i salwa wyglądają jak w webie; po poz. 41; web gra/src/battle/battleScene.ts:4158, 4194, 4208. Parytet z webem, pin 07d2fbd72.  ✅ GOTOWE DO INTEGRACJI 2027-01-01: rust-port-wip/claude-d1-bitwa-wieze-fc@afa576ab6 (poz. 67+68, FC PASS-WITH-NOTES r2)
-69. SCENA-BITWA-ROZKAZY — [OPUS/low] strzałki rozkazów ruchu i ataku, zakolejkowane oraz podgląd, mają kształt, kolor i kolejność rysowania jak w webie; po poz. 42; web gra/src/battle/battleScene.ts:11374, 11520. Parytet z webem, pin 07d2fbd72.  ▶ W TOKU 2026-12-31 runda 1 R-CLAUDE-R3D-D1-BITWA-ROZKAZY-20261231
+69. SCENA-BITWA-ROZKAZY — [OPUS/low] strzałki rozkazów ruchu i ataku, zakolejkowane oraz podgląd, mają kształt, kolor i kolejność rysowania jak w webie; po poz. 42; web gra/src/battle/battleScene.ts:11374, 11520. Parytet z webem, pin 07d2fbd72.  ▶ PO FC 2027-01-01 (PASS-WITH-NOTES, 931570d21), runda 2 scalająca z wip i poz. 67+68; R-CLAUDE-R3D-D1-BITWA-ROZKAZY-20261231
 70. SCENA-BITWA-ROZSTAWIANIE — [OPUS/low] strefa rozstawiania i duchy oddziałów pod kursorem wyglądają jak w webie; po poz. 42; web gra/src/battle/battleScene.ts:12462, 16750. Parytet z webem, pin 07d2fbd72.  ▶ W TOKU 2027-01-01 runda 1 R-CLAUDE-R3D-D1-BITWA-ROZSTAWIANIE-20270101
 71. SCENA-BITWA-ZNAKI — [OPUS/low] pierścień zaznaczenia oddziału i ramka z numerem grupy wyglądają jak w webie z bliska i z daleka; po poz. 42; web gra/src/battle/battleScene.ts:18876, 19950. Parytet z webem, pin 07d2fbd72.  ⏸ w kolejce (2026-12-24)
 72. SCENA-BITWA-OBRAZENIA — [OPUS/low] znikanie poległego oddziału oraz napisy obrażeń w ustalonych chwilach wyglądają jak w webie; po poz. 42; web gra/src/battle/battleScene.ts:9344, 9366, 9940. Parytet z webem, pin 07d2fbd72.  ⏸ w kolejce (2026-12-24)
@@ -198,7 +198,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 96. DZWIEK-MARSZU — [SONNET/high] ruch jednostek w oknie 3D bez dźwięku marszu i akcentu (brak startMarch/playMarchAccent w src-tauri); web gra/src/main.ts:31422, :42545, :43354, :43712. (dopisane 2026-12-31)
 97. CUD-NA-HEKSIE-KLIK — [SONNET/high] po D6-49: wybór cudu w trybie budowy i klik heksu w oknie 3D (podgląd, odmowa, komenda); src-tauri/src/gpu3d/map_click.rs nie obsługuje cudów; web gra/src/main.ts:5193. (dopisane 2026-12-31)
 98. DIAGNOSTYKA-KOPIA-RAPORTU — [SONNET/high] po poz. 84: Ctrl+Shift+D kopiuje raport diagnostyczny z podpowiedzią o wyniku, z obu okien; web gra/src/main.ts:32141. (dopisane 2026-12-31)
-99. ZNACZKI-ZETONU-GWIAZDKI — [SONNET/high] okno map3d rysuje znaczki żetonu (gwiazdki weterana, unit_sign_batches w gpu3d/scene.rs exported_batches) 1:1 jak web (pin 07d2fbd72); zmiana w rendererze po uzgodnieniu z D1; odblokowuje poz. 71 (od orkiestratora). ▶ w toku
+99. ZNACZKI-ZETONU-GWIAZDKI — [SONNET/high] okno map3d rysuje znaczki żetonu (gwiazdki weterana, unit_sign_batches w gpu3d/scene.rs exported_batches) 1:1 jak web (pin 07d2fbd72); zmiana w rendererze po uzgodnieniu z D1; odblokowuje poz. 71 (od orkiestratora). ✅ -fc d83920904f
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
@@ -529,7 +529,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 169. HARNESS-K01A-K03 — [HAIKU/medium] naprawić czerwone k01a i k03 (pozostałość D5-144) albo nazwać przyczynę i właściciela.
 170. HARNESS-K04B — [HAIKU/medium] naprawić czerwony k04b (pozostałość D5-144).
 171. HARNESS-K05B — [HAIKU/medium] naprawić czerwone k05b-dto i k05b-units (pozostałość D5-144).
-172. HARNESS-DOM-BAZA — [HAIKU/medium] 6 różnic harnessu DOM obecnych także na bazie (z FC D6 53+54): przyczyna i naprawa lub lista. ▶ W TOKU 2026-12-31
+172. HARNESS-DOM-BAZA — [HAIKU/medium] 6 różnic harnessu DOM obecnych także na bazie (z FC D6 53+54): przyczyna i naprawa lub lista. ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-dbaz-fc
 173. CI-ANUL-POMIAR — [HAIKU/medium] po wejściu D5-163 na wip: czy przebiegi nie są już anulowane; liczby z gh api. ✅ FC 2027-01-01 (raport), -fc rust-port-wip/claude-d5-apom-fc
 174. CI-KOLEJKA — [HAIKU/medium] czas oczekiwania jobów w kolejce (renderer, MSRV, lint) i propozycja skrócenia bez utraty pokrycia. ✅ FC 2026-12-31 (raport), -fc rust-port-wip/claude-d5-kolejka-fc
 175. BRAMKI-SKRYPT — [HAIKU/medium] jeden skrypt w tools/ uruchamiający wszystkie lokalne bramki integracji, z czytelnym podsumowaniem i kodem wyjścia. ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-bskr-fc
@@ -547,7 +547,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 195. CI-PIERWSZY-PRZEBIEG — [HAIKU/medium] po wejściu partii 14/15 na wip: odczyt przebiegów na prawdziwym CI (k04c/k04d, ren3, kbp, okol, logi, wyzwalacze); każda czerwień z przyczyną plik:linia.
 196. HARNESS-K04-RESZTA — [HAIKU/medium] pozostałe harnessy k04*: stan, naprawa i wpięcie w CI albo nazwana przeszkoda.
 197. BRAMKI-PELNY-BIEG — [HAIKU/medium] jeden pełny zielony bieg bramki-przed-push --wszystkie z pomiarem czasu per bramka (po npm ci i pobraniu pinów).
-198. TESTY-DATA-STREFA — [HAIKU/medium] przegląd testów zależnych od daty, strefy czasowej i locale (jak perf-report w dniach 1–9): uruchomienie pod sztuczną datą i TZ, naprawa.
+198. TESTY-DATA-STREFA — [HAIKU/medium] przegląd testów zależnych od daty, strefy czasowej i locale (jak perf-report w dniach 1–9): uruchomienie pod sztuczną datą i TZ, naprawa. ▶ W TOKU 2026-12-31
 199. BRAMKI-DYSK — [HAIKU/medium] zużycie dysku przez bramki (cargo target, node_modules, katalogi /tmp/civ-*): pomiar i automatyczne sprzątanie własnych plików.
 200. CI-NAJWOLNIEJSZY-JOB — [HAIKU/medium] skrócenie najwolniejszego joba CI bez wyłączania testów, z pomiarem przed i po.
 

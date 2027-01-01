@@ -34,7 +34,10 @@ import { hideSaveLoadDialog } from './ui/saveLoadDialog';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
 import type { RivalsState } from './ui/rivalsPanel.ts';
-import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapView.ts';
+import { createMapViewClient, EVENT_MAP_VIEW_CHANGED, EVENT_MAP3D_FIRST_FRAME } from './controller/mapView.ts';
+import type { MapViewStatus } from './controller/mapView.ts';
+import { showMapLoadingOverlay } from './ui/mapLoadingOverlay.ts';
+import type { MapLoadingOverlayHandle, MapLoadingOverlayMode, MapLoadingOverlayOptions } from './ui/mapLoadingOverlay.ts';
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
 import { createCameraFocus } from './controller/cameraFocus.ts';
 import { createCityAttack } from './controller/cityAttack.ts';
@@ -199,11 +202,74 @@ async function boot(): Promise<void> {
 
   // Map view switch 2D SVG <-> 3D window (R-CLAUDE-R3D-FRONT-PRZELACZNIK-A-20261221).
   // The 2D map below stays rendered in both views; 3D lives in the separate `map3d` window.
+  // Loading board of the 3D window (owner decision 2026-12-31, A): it stays in `main` from the start of a
+  // 3D session until the first presented frame of that session (`map3d://first-frame`). A switch to 2D, a
+  // failure or the timeout hides it; a switch back to 3D shows it again while that frame is still pending.
+  // The signal names its session and may arrive before the answer that starts that session in `main` (the
+  // render thread gets the session first), so every announced generation is remembered.
+  const MAP3D_BOARD_TIMEOUT_MS = 90_000;
+  let map3dBoard: MapLoadingOverlayHandle | null = null;
+  let map3dBoardTimer = 0;
+  let map3dBoardOptions: MapLoadingOverlayOptions | null = null;
+  let map3dFirstFramePending = false;
+  let map3dBoardGeneration = 0;
+  const map3dShownGenerations = new Set<number>();
+  // Rust keeps `main` above the 3D window while the board is up (gpu3d/board_order.rs): the board state goes
+  // there with every show and hide, so the 3D window comes back on top when the board is taken down.
+  const reportMap3dBoard = (up: boolean) => {
+    tauriTransport.invoke<void>('gpu3d_input', { input: { kind: 'boardUp', up } }).catch(() => {});
+  };
+  const hideMap3dBoard = () => {
+    window.clearTimeout(map3dBoardTimer);
+    if (!map3dBoard) return;
+    map3dBoard.hide();
+    map3dBoard = null;
+    reportMap3dBoard(false);
+  };
+  const showMap3dBoard = (status: MapViewStatus) => {
+    if (status.view !== '3d') {
+      hideMap3dBoard();
+      return;
+    }
+    if (!map3dFirstFramePending || !map3dBoardOptions || map3dBoard) return;
+    map3dBoard = showMapLoadingOverlay(map3dBoardOptions);
+    dropDanglingTypeSeparator();
+    reportMap3dBoard(true);
+    map3dBoardTimer = window.setTimeout(hideMap3dBoard, MAP3D_BOARD_TIMEOUT_MS);
+  };
+  // The overlay joins size and map type with a separator. The session carries no type label yet, so the
+  // separator would hang after the size. mapLoadingOverlay.ts is a pinned copy of web (repin-ui3-manifest.json),
+  // so the trailing separator is removed here instead of in the copy.
+  const dropDanglingTypeSeparator = () => {
+    document.querySelectorAll<HTMLElement>('.civ-map-load-overlay .civ-map-load-meta').forEach((meta) => {
+      meta.textContent = (meta.textContent ?? '').replace(/\s*·\s*$/u, '');
+    });
+  };
+  /** A session starts in `main` (new game or load): its board waits for the first frame of this session. */
+  const beginMap3dBoard = (
+    mode: MapLoadingOverlayMode, state: SessionState, sessionGeneration: number, saveLabel?: string,
+  ) => {
+    hideMap3dBoard();
+    const width = Number(state.map?.width);
+    const height = Number(state.map?.height);
+    map3dBoardOptions = {
+      seed: 0,
+      rozmiarLabel: width > 0 && height > 0 ? `${width}×${height}` : '',
+      // The session carries no map type label yet: the meta line shows the size only (see the report).
+      typLabel: '',
+      mode,
+      // A load from a slot shows the label of the save instead of size and type (web `loadGameFromSlot`).
+      saveLabel,
+    };
+    map3dBoardGeneration = sessionGeneration;
+    map3dFirstFramePending = !map3dShownGenerations.has(sessionGeneration);
+    showMap3dBoard(mapViewToggle.status());
+  };
   const mapViewClient = createMapViewClient(tauriTransport);
   const mapViewToggle = createMapViewToggle(document, mapViewClient, await mapViewClient.load(), {
     switchTo: (target) => t(target === '3d' ? 'map-view-switch-to-3d' : 'map-view-switch-to-2d'),
     unavailable: () => t('map-view-3d-unavailable'),
-  });
+  }, showMap3dBoard);
   shell.insertBefore(mapViewToggle.element, newGame);
   // The 3D window was closed or its surface gave up: ask Rust again, because 3D may now be unavailable.
   // Asked once more when the listener is ready, so a change between `load()` and `listen()` is not lost.
@@ -214,6 +280,17 @@ async function boot(): Promise<void> {
   void tauriTransport
     .listen<unknown>(EVENT_MAP_VIEW_CHANGED, () => { void reloadMapView(); })
     .then(reloadMapView)
+    .catch(() => {});
+  void tauriTransport
+    .listen<{ sessionGeneration?: unknown } | null>(EVENT_MAP3D_FIRST_FRAME, (payload) => {
+      const generation = payload?.sessionGeneration;
+      if (!isSessionGeneration(generation)) return;
+      map3dShownGenerations.add(generation);
+      // A late signal of an earlier session leaves the board of the current one.
+      if (generation !== map3dBoardGeneration) return;
+      map3dFirstFramePending = false;
+      hideMap3dBoard();
+    })
     .catch(() => {});
 
   // Views built from `t()` are re-read in place on a language change; the session and its DOM stay.
@@ -387,7 +464,7 @@ async function boot(): Promise<void> {
     actions: saveLoad,
     slots: createTauriSaveSlotsService(tauriTransport),
     sessionGeneration: () => activeGeneration,
-    showLoaded: (outcome) => showLoaded(outcome),
+    showLoaded: (outcome, saveLabel) => showLoaded(outcome, saveLabel),
     lastSaveChanged: () => redrawSaveButtons(),
     mapWindow: {
       bringMainForward: () => { tauriTransport.invoke<void>('gpu3d_input', { input: { kind: 'loadListShown' } }).catch(() => {}); },
@@ -732,7 +809,7 @@ async function boot(): Promise<void> {
   };
 
   /** A loaded game takes the place of the shown one (web `loadGameFromSlot`), also from the start screen. */
-  const showLoaded = (outcome: LoadOutcome<SessionState>): boolean => {
+  const showLoaded = (outcome: LoadOutcome<SessionState>, saveLabel?: string): boolean => {
     // Wczytanie zastępuje sesję: nowa generacja, nowa „próba” (unieważnia wyniki starej sesji).
     const loadAttempt = ++nextStartAttempt;
     latestStartAttempt = loadAttempt;
@@ -748,6 +825,7 @@ async function boot(): Promise<void> {
     diploList.drop();
     cityList.drop();
     siegeEnd.drop();
+    beginMap3dBoard('load', outcome.state, outcome.sessionGeneration, saveLabel);
     presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
     return true;
   };
@@ -854,6 +932,7 @@ async function boot(): Promise<void> {
             siegeEnd.drop();
             hideSaveLoadDialog();
             closeWizard();
+            beginMap3dBoard('create', state, sessionGeneration);
             presentSession(state, rendered);
           } catch (error) {
             if (attempt !== latestStartAttempt) return;
