@@ -30,7 +30,9 @@ use crate::domain::playable::{
     MovementPoints, PlayableError, PlayableReplaceUnit, PlayableState, PlayableUnit,
     PlayableUnitKind,
 };
-use crate::domain::player_research::{current_research, grant_village_science};
+use crate::domain::player_research::{
+    current_research, grant_village_science, is_primary_human_owner,
+};
 use crate::domain::rng::Rng;
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
 use crate::domain::village_rewards::{
@@ -96,6 +98,11 @@ pub fn check_village_reward_at(
     owner: PlayerId,
     rolls: &mut impl FnMut() -> f64,
 ) -> Result<VillageRewardOutcome, PlayableError> {
+    // Luka jawna (hot-seat, D6-33): drugie miejsce ludzkie nie dostaje nagrod z wiosek. Guard tu, a nie tylko
+    // w haku marszu, zamyka publiczna funkcje: wioska zostaje na mapie, a losowania nie sa zuzywane.
+    if is_human(state, owner) && !is_primary_human_owner(owner) {
+        return Ok(VillageRewardOutcome::NoVillage);
+    }
     let position = PositionDto::new(
         u16::try_from(q).unwrap_or(u16::MAX),
         u16::try_from(r).unwrap_or(u16::MAX),
@@ -343,8 +350,8 @@ mod tests {
     use crate::domain::ai_turn_core::owner_epoch;
     use crate::domain::playable::{MovementPoints, PlayableUnitKind};
     use crate::domain::playable::{
-        PlayableGame, PlayableHexFeatures, PlayableMap, PlayableMapFeatures, PlayableTerrain,
-        PlayableTile, StartGameParams,
+        PlayableGame, PlayableHexFeatures, PlayableMap, PlayableMapFeatures, PlayablePlayer,
+        PlayableTerrain, PlayableTile, StartGameParams,
     };
 
     const HUMAN: u64 = 1;
@@ -560,6 +567,40 @@ mod tests {
         use crate::domain::player_research::is_primary_human_owner;
         assert!(is_primary_human_owner(PlayerId::new(HUMAN)));
         assert!(!is_primary_human_owner(PlayerId::new(2)));
+    }
+
+    #[test]
+    fn check_village_reward_at_refuses_secondary_human_seat() {
+        // Nit z zarzutu 2 (runda 2): publiczna funkcja nie moze zaliczyc nauki na glownym miejscu dla drugiego
+        // miejsca ludzkiego. Pusty skrypt losowan: kazde zuzycie losowania wywola `expect` i przerwie test.
+        let mut state = plains_corridor(5);
+        village_at(&mut state, 2);
+        state.players.push(PlayablePlayer {
+            id: PlayerId::new(2),
+            name: "Drugie miejsce".to_owned(),
+            civilization: "test".to_owned(),
+            is_human: true,
+        });
+        let mut rolls = scripted(&[]);
+        let result = check_village_reward_at(
+            &mut state,
+            &HashSet::new(),
+            2,
+            0,
+            PlayerId::new(2),
+            &mut rolls,
+        );
+        assert_eq!(result, Ok(VillageRewardOutcome::NoVillage));
+        assert!(has_village(&state, 2), "wioska zostaje na mapie");
+        assert_eq!(
+            state
+                .economy
+                .human_research_by_owner
+                .get(&HUMAN)
+                .and_then(|p| p.current.clone()),
+            None,
+            "brak nauki dla glownego miejsca"
+        );
     }
 
     #[test]
