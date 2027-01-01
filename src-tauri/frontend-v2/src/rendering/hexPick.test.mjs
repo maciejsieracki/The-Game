@@ -138,3 +138,62 @@ test('attachHexSelection: right click (contextmenu) drops the selected hex and c
   assert.equal(sel.selected(), null, 'after dispose the click is ignored');
   assert.equal(cleared, 2, 'after dispose the right click is ignored');
 });
+
+test('attachHexSelection: gate blocks the right click drop; right button release dismisses the unit selection', () => {
+  const dom = new JSDOM('<!doctype html><body></body>');
+  const projection = projectVisibleMap(makeMap(8, 5));
+  const svg = renderVisibleMapSvg(dom.window.document, projection, { width: 8, height: 5, sessionGeneration: 1 });
+  dom.window.document.body.append(svg);
+  const vb = parseViewBox(projection.viewBox);
+  const rect = { left: 0, top: 0, width: vb.width * 2, height: vb.height * 2, right: vb.width * 2, bottom: vb.height * 2, x: 0, y: 0 };
+  svg.getBoundingClientRect = () => rect;
+  let blocked = false;
+  let dismissed = 0;
+  let cleared = 0;
+  const sel = attachHexSelection(svg, {
+    width: 8,
+    height: 5,
+    isBlocked: () => blocked,
+    onDismissSelection: () => { dismissed += 1; },
+    onHexCleared: () => { cleared += 1; },
+  });
+  const at = (t, button) => {
+    const [cx, cy] = center(t);
+    return { clientX: (cx - vb.minX) * 2, clientY: (cy - vb.minY) * 2, bubbles: true, cancelable: true, button };
+  };
+  svg.dispatchEvent(new dom.window.MouseEvent('click', at({ q: 3, r: 2 }, 0)));
+  // Blocked (web gate, `main.ts:32220-32221`): the browser menu is still cancelled, but nothing is dropped.
+  blocked = true;
+  const blockedMenu = new dom.window.MouseEvent('contextmenu', at({ q: 3, r: 2 }, 2));
+  svg.dispatchEvent(blockedMenu);
+  assert.equal(blockedMenu.defaultPrevented, true);
+  assert.deepEqual(sel.selected(), { q: 3, r: 2 });
+  assert.equal(dismissed, 0);
+  assert.equal(cleared, 0);
+  // Right button release dismisses the unit selection without the gate (web `mouseup`, `main.ts:32354-32356`).
+  svg.dispatchEvent(new dom.window.MouseEvent('mouseup', at({ q: 3, r: 2 }, 2)));
+  assert.equal(dismissed, 1);
+  assert.deepEqual(sel.selected(), { q: 3, r: 2 }, 'mouseup does not close the hex panel');
+  svg.dispatchEvent(new dom.window.MouseEvent('mouseup', at({ q: 3, r: 2 }, 0)));
+  assert.equal(dismissed, 1, 'left button release dismisses nothing');
+  // Not blocked: the right click drops the hex, dismisses the unit selection and closes the panel, in that order.
+  blocked = false;
+  const order = [];
+  sel.dispose();
+  const sel2 = attachHexSelection(svg, {
+    width: 8,
+    height: 5,
+    isBlocked: () => blocked,
+    onDismissSelection: () => { dismissed += 1; order.push('dismiss'); },
+    onHexCleared: () => { cleared += 1; order.push('cleared'); },
+  });
+  svg.dispatchEvent(new dom.window.MouseEvent('click', at({ q: 3, r: 2 }, 0)));
+  svg.dispatchEvent(new dom.window.MouseEvent('contextmenu', at({ q: 3, r: 2 }, 2)));
+  assert.equal(sel2.selected(), null);
+  assert.deepEqual(order, ['dismiss', 'cleared']);
+  assert.equal(dismissed, 2);
+  assert.equal(cleared, 1);
+  sel2.dispose();
+  svg.dispatchEvent(new dom.window.MouseEvent('mouseup', at({ q: 3, r: 2 }, 2)));
+  assert.equal(dismissed, 2, 'after dispose the release is ignored');
+});
