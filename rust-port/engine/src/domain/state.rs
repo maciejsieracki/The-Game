@@ -1171,8 +1171,9 @@ pub mod visibility {
 
         use super::{
             add_explored, all_reveal_land_keys, build_unit_sight_resolver,
-            compute_player_visibility_with_extra, compute_visible_at, explored_set_for_render,
-            ComputePlayerVisibilityOptions, PlayerVisibilityCity, UnitSightDef,
+            compute_player_visibility_with_extra, compute_visible_along_path, compute_visible_at,
+            explored_set_for_render, ComputePlayerVisibilityOptions, PlayerVisibilityCity,
+            UnitSightDef,
         };
         use crate::data::units_combat::parse_units;
         use crate::domain::diplomacy::{ActiveDeal, CivilizationPair, TreatyKind};
@@ -1182,7 +1183,7 @@ pub mod visibility {
         use crate::domain::playable::{PlayableFortKind, PlayableState};
         use crate::domain::playable_movement::{klucz_of, ruch_jednostka_of, ruch_mapa_from_state};
         use crate::domain::terrain::{FortImprovementType, FortNode};
-        use crate::domain::PlayerId;
+        use crate::domain::{PlayerId, UnitId};
 
         /// Web `exploredByHuman` (`main.ts:13759`): odkryte heksy per fotel czlowieka.
         pub type ExploredByHuman = BTreeMap<PlayerId, BTreeSet<Klucz>>;
@@ -1347,6 +1348,23 @@ pub mod visibility {
             };
             let extra = fort_sight_sources(&fort_nodes(state), owner_raw(owner));
             compute_player_visibility_with_extra(&opts, &border_radius, &extra)
+        }
+
+        /// Web `for (const su of stack) addExplored(explored, computeVisibleAlongPath(path, map, unitSight(su)))`
+        /// (`main.ts:31635-31637`): hexes seen by the units `unit_ids` from every hex of `path`.
+        pub fn visible_along_march_path(
+            state: &PlayableState,
+            map: &RuchMapa,
+            unit_ids: &[UnitId],
+            path: &[Klucz],
+        ) -> BTreeSet<Klucz> {
+            let resolver = build_unit_sight_resolver(unit_sight_defs(), None);
+            let mut visible = BTreeSet::new();
+            for unit in state.units.iter().filter(|u| unit_ids.contains(&u.id)) {
+                let sight = resolver(&ruch_jednostka_of(state, unit));
+                visible.extend(compute_visible_along_path(path, map, sight));
+            }
+            visible
         }
 
         /// Web `ownPlayerVisibleHexes()` (`main.ts:12968-12985`) dla fotela `me`.

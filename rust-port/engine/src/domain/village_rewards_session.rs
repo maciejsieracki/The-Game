@@ -24,6 +24,11 @@
 //! `run_ai_phase_after_research`, `run_phase_with`) passes an empty set of explored hexes (the game path passes the
 //! real set, `playable.rs`): only the spawn-hex choice of the AI reward is affected (explicit gap,
 //! 22-operator-r4.md item 8).
+//! Fog along a march route (web `main.ts:31636`, `:43637`, `:44137`): the player-path hook adds the route visibility
+//! only to the set it passes to the reward; it is not stored in `PlayableFogSession::explored_by_human` (explicit
+//! gap). So the AI hook (`playable.rs`) and later marches do not see hexes revealed only along an earlier route, and
+//! a reward unit does not reveal hexes for a further village on the same route (web `refreshFog` in
+//! `checkVillageRewardAt`): only the spawn-hex choice is affected.
 //! Reward errors (`Err`) restore the village removed from the map; the caller gets `Err` and may report it.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -738,6 +743,40 @@ mod tests {
             !has_village(&loaded, 2),
             "looted village does not come back after load"
         );
+    }
+
+    #[test]
+    fn march_reveals_route_before_choosing_reward_spawn_hex() {
+        // Web `main.ts:31636` adds the route visibility to `explored` before `checkVillageRewardsAlongPath`
+        // (`:31643`). Warrior (8, 0) marches to (3, 0) through the village (5, 0): both free neighbours (4, 0) and
+        // (6, 0) are explored by then, so the smaller `q` wins. Without the route reveal (4, 0) is still unexplored.
+        let mut state = plains_corridor(14);
+        village_at(&mut state, 5);
+        let turn = state.turn;
+        state.params.seed = (0..100_000u32)
+            .find(|&seed| village_rolls(seed, turn, 5, 0).next_f64() > 0.9)
+            .expect("seed with a unit reward");
+        state.units.push(PlayableUnit {
+            id: UnitId::new(900),
+            owner_id: PlayerId::new(HUMAN),
+            kind: PlayableUnitKind::Warrior,
+            position: PositionDto::new(8, 0),
+            movement: MovementPoints::new(5.0),
+            movement_max: MovementPoints::new(5.0),
+            selected: false,
+        });
+        let mut game = PlayableGame::from_state(state);
+        crate::domain::dto_bridge::session_render_layers(&mut game, None).expect("initial fog");
+        game.select_unit(900).expect("unit selection");
+        game.move_unit(900, PositionDto::new(3, 0))
+            .expect("move through the village");
+        let spawned = game
+            .state()
+            .units
+            .iter()
+            .find(|unit| unit.id != UnitId::new(900))
+            .expect("reward unit");
+        assert_eq!(spawned.position, PositionDto::new(4, 0));
     }
 
     #[test]

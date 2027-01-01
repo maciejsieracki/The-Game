@@ -44,7 +44,7 @@ use crate::domain::playable::{
 };
 use crate::domain::player_research::is_primary_human_owner;
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
-use crate::domain::terrain::visibility::fog_view::current_visible;
+use crate::domain::terrain::visibility::fog_view::{current_visible, visible_along_march_path};
 use crate::domain::unit_replace_defs::category_of;
 use crate::domain::village_rewards_session;
 use crate::domain::{PlayerId, PositionDto, UnitId};
@@ -747,11 +747,19 @@ pub fn execute_march_segment_for_unit(
     // act on that seat; the second human seat (D6-33) gets no village rewards (explicit gap).
     let mut village_notice: Option<String> = None;
     if is_human_owner(state, owner) && is_primary_human_owner(owner) {
-        let explored: HashSet<(i32, i32)> = fog
+        // Web `main.ts:31636`: the route visibility of every stack unit is added to `explored` before the hook, and
+        // the reward unit spawn hex prefers explored hexes. Local set only (see `village_rewards_session` gaps).
+        let mut explored: HashSet<(i32, i32)> = fog
             .explored_by_human
             .get(&owner)
             .map(|set| set.iter().copied().collect())
             .unwrap_or_default();
+        explored.extend(visible_along_march_path(
+            state,
+            &model.mapa,
+            &stack_ids,
+            &move_path,
+        ));
         let (seed, turn) = (state.params.seed, state.turn);
         // The result (whether a village was collected) does not change the segment outcome; rewards are state effects.
         // A reward error does not stop the march, but it is not lost: the village stays on the map (session rollback)
