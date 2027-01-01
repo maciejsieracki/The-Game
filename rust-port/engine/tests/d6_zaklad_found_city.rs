@@ -355,3 +355,80 @@ fn found_first_city_keeps_exploration() {
     assert!(!fog.fog_on);
     assert!(fog.reveal_all_land);
 }
+
+/// Odleglosc heksowa w ukladzie osiowym (`hexDistance`, `units/setup.ts:354`): `max(|dq|, |dr|, |ds|)`.
+fn hex_dist(a: PositionDto, b: PositionDto) -> i32 {
+    let (dq, dr) = (
+        i32::from(a.x()) - i32::from(b.x()),
+        i32::from(a.y()) - i32::from(b.y()),
+    );
+    dq.abs().max(dr.abs()).max((dq + dr).abs())
+}
+
+/// Heksy mapy od najdalszego do najblizszego stolicy (kolejnosc deterministyczna).
+fn sites_far_to_near(game: &PlayableGame, capital: PositionDto) -> Vec<PositionDto> {
+    let mut sites: Vec<PositionDto> = game.state().map.tiles.iter().map(|t| t.position).collect();
+    sites.sort_by_key(|p| std::cmp::Reverse((hex_dist(*p, capital), p.x(), p.y())));
+    sites
+}
+
+/// Zalozenie kolejnego miasta przy wyczerpanym limicie miast na epoke (web `canFoundCity`: `limit miast na tej
+/// epoce`, `cities.ts:1316-1327`): `cityLimitBase` = 1, stolica zajmuje limit. Odmowa `city_limit`, stan bez zmian.
+#[test]
+fn found_city_refuses_at_city_limit_and_keeps_state() {
+    let mut params = StartGameParams::default();
+    params.advanced.city_limit_base = 1;
+    let mut game = PlayableGame::new(params).expect("new game");
+    game.found_first_city(None).expect("first city");
+    let capital = human_cities(game.state())[0].0;
+    game.set_owner_praca_pool(HUMAN_OWNER, 100.0)
+        .expect("praca pool");
+    // Powiekszona stolica: terytorium siega dalej, wiec heksy w zasiegu trafiaja w kontrole limitu.
+    game.set_city_population_for_scenario(capital, 12)
+        .expect("capital population");
+    let before = human_cities(game.state());
+    let capital_pos = before[0].1;
+
+    let mut limit_hits = 0;
+    for site in sites_far_to_near(&game, capital_pos) {
+        match game.found_city(site) {
+            Err(PlayableError::FoundCityRejected {
+                code: "city_limit", ..
+            }) => {
+                limit_hits += 1;
+                break;
+            }
+            Err(PlayableError::FoundCityRejected { .. }) => {}
+            other => panic!("ponad limit miast nie wolno zalozyc: {other:?}"),
+        }
+    }
+    assert!(limit_hits > 0, "brak heksu w terytorium, ktory trafilby w limit");
+    assert_eq!(human_cities(game.state()), before, "odmowa nie zmienia miast");
+}
+
+/// Zalozenie poza terytorium miast gracza (web `withinTerritory` -> `poza terytorium`, `cities.ts:1285`): odmowa
+/// `outside_territory` bez zmiany stanu. Heksy sprawdzane od najdalszego, wiec pierwsze trafienie to poza zasiegiem.
+#[test]
+fn found_city_refuses_outside_territory_and_keeps_state() {
+    let (mut game, capital) = game_with_capital(1);
+    let before = human_cities(game.state());
+    let capital_pos = before[0].1;
+    let _ = capital;
+
+    let mut refused = false;
+    for site in sites_far_to_near(&game, capital_pos) {
+        match game.found_city(site) {
+            Err(PlayableError::FoundCityRejected {
+                code: "outside_territory",
+                ..
+            }) => {
+                refused = true;
+                break;
+            }
+            Err(PlayableError::FoundCityRejected { .. }) => {}
+            other => panic!("heks poza terytorium nie powinien byc dopuszczony: {other:?}"),
+        }
+    }
+    assert!(refused, "brak odmowy poza terytorium");
+    assert_eq!(human_cities(game.state()), before, "odmowa nie zmienia miast");
+}
