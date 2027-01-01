@@ -41,6 +41,11 @@ const firstTextLit = (l) => {
 };
 // R7: nazwane powody przeżyć (klucz: partia → plik:linia). Bez wpisu przeżycie jest NIEUZASADNIONE.
 const PRZEZYCIA = JSON.parse(readFileSync(join(HERE, 'mutate-k08c-przezycia.json'), 'utf8'));
+// K08C-MUT r2: mutanty nazwy znacznika HTML z przypisanym ID (np. owned:78 el('details'), owned:80 el('summary')) są
+// NIEZMIERZALNE (R4): 'details~' rzuca InvalidCharacterError w el() → EXIT 2. Nie podstawiamy wtedy innego literału
+// (wcześniej TAGI+=details/summary mierzyło ' bld-group-empty' pod ID 78 i liczyło to jako ZABITE). Status NIEZMIERZONO,
+// powód z mutate-k08c-przezycia.json → nieZmierzoneNazwaZnacznika. Status NIEZMIERZONO nie przechodzi bramki (exit 1).
+const NZ = PRZEZYCIA.nieZmierzoneNazwaZnacznika?.[BATCH] ?? {};
 const mutants = [];
 for (const rel of CFG.files) {
   const path = join(FRONT, rel);
@@ -62,6 +67,8 @@ const results = [];
 const originals = new Map();
 try {
   for (const [k, m] of mutants.entries()) {
+    const idNz = `${m.rel.split('/').pop()}:${m.line + 1}`;
+    if (NZ[idNz]) { results.push({ id: idNz, status: 'NIEZMIERZONO', exit: null, powod: NZ[idNz], text: m.text.trim().slice(0, 120) }); continue; }
     const path = join(FRONT, m.rel);
     if (!originals.has(path)) originals.set(path, readFileSync(path));
     const orig = originals.get(path).toString('utf8');
