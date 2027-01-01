@@ -13,7 +13,7 @@ use std::sync::{Arc, LazyLock};
 
 use civ_renderer::cities::overlay::{CanvasTexture, TextureFilter};
 use civ_renderer::cities::CityStatChips;
-use civ_renderer::gpu::SpriteDraw;
+use civ_renderer::gpu::{BatchTopology, FaceSide, SharedBatch, SpriteDraw, STARS_LABEL};
 use civ_renderer::map_units::MapUnitRenderer;
 use civ_renderer::models::cities::renderer::CityRenderer;
 use civ_renderer::pick::camera::PickCamera;
@@ -109,6 +109,88 @@ pub fn unit_hex_at(
         .ray_from_client(client.0, client.1, rect)?;
     let models = units.pick_models();
     ray_to_unit(&ray, &models).map(|i| models[i].hex)
+}
+
+/// The unit id of a veteran-stars batch label (`stars:<id>/<node>` or
+/// `stars:<id>#<n>`, see `sign_list`); `None` for any other label.
+fn stars_unit_id(label: &str) -> Option<u64> {
+    let rest = label.strip_prefix(STARS_LABEL)?;
+    let end = rest.find(['/', '#'])?;
+    rest[..end].parse().ok()
+}
+
+/// The hit of `ray` on one triangle `[a, b, c]` of a batch with `side`, with
+/// the culling of three r169 `Mesh.raycast` (`checkIntersection`): `Front`
+/// culls back faces, `Back` tests the reversed winding with culling, `Double`
+/// culls nothing.
+fn triangle_hit(ray: &Ray, [a, b, c]: [Vec3; 3], side: FaceSide) -> Option<Vec3> {
+    match side {
+        FaceSide::Front => ray.intersect_triangle(a, b, c, true),
+        FaceSide::Back => ray.intersect_triangle(c, b, a, true),
+        FaceSide::Double => ray.intersect_triangle(a, b, c, false),
+    }
+}
+
+/// The unit id of the nearest veteran-stars triangle that `ray` hits, over
+/// every instance of every stars batch of `batches` (the window list). A tie
+/// within [`SAME_DEPTH`] goes to the later batch, like the badges.
+fn stars_hit(batches: &[SharedBatch], ray: &Ray) -> Option<u64> {
+    let mut best: Option<(f64, u64)> = None;
+    for batch in batches {
+        let Some(id) = stars_unit_id(&batch.label) else {
+            continue;
+        };
+        if batch.topology != BatchTopology::Triangles {
+            continue;
+        }
+        let worlds: Vec<Mat4> = if batch.matrices.is_empty() {
+            vec![Mat4::IDENTITY]
+        } else {
+            batch.matrices.iter().map(Mat4::from_f32).collect()
+        };
+        let vertex = |i: u32, world: &Mat4| {
+            let i = usize::try_from(i).expect("index") * 3;
+            Vec3::new(
+                f64::from(batch.positions[i]),
+                f64::from(batch.positions[i + 1]),
+                f64::from(batch.positions[i + 2]),
+            )
+            .apply_matrix4(world)
+        };
+        for world in &worlds {
+            for tri in batch.indices.as_chunks::<3>().0 {
+                let [i, j, k] = *tri;
+                let corners = [vertex(i, world), vertex(j, world), vertex(k, world)];
+                let Some(hit) = triangle_hit(ray, corners, batch.material.side) else {
+                    continue;
+                };
+                let d = hit.distance_to(ray.origin);
+                match best {
+                    Some((nearest, _)) if d > nearest + SAME_DEPTH => {}
+                    _ => best = Some((d, id)),
+                }
+            }
+        }
+    }
+    best.map(|(_, id)| id)
+}
+
+/// The unit whose veteran stars are under the CSS-pixel point, the hover
+/// target of `UnitRenderer.pickVeteranBadgeUnitIdAt` (`units.ts:5952-5980`):
+/// the stars are the triangles of `batches` (sign batches of the visible
+/// tokens); the caller leaves the small-part LOD out (the web raycaster ignores
+/// `visible`).
+#[must_use]
+pub fn veteran_stars_unit_at(
+    batches: &[SharedBatch],
+    camera: &PickCamera,
+    rect: &ClientRect,
+    client: (f64, f64),
+) -> Option<u64> {
+    let ray = camera
+        .matrices(rect.width, rect.height)
+        .ray_from_client(client.0, client.1, rect)?;
+    stars_hit(batches, &ray)
 }
 
 /// `pickMapTarget(clientX, clientY)` (`main.ts:2184-2191`): the hex of the
@@ -700,5 +782,103 @@ mod tests {
         w.hover(x, y);
         eprintln!("unit over {behind:?}, target {:?}", w.scene().hover_hex());
         assert_eq!(w.scene().hover_hex(), Some(city));
+    }
+}
+
+#[cfg(test)]
+mod stars_tests {
+    use super::*;
+    use civ_renderer::gpu::{BatchMaterial, MeshBatch};
+    use std::sync::Arc;
+
+    /// A one-triangle batch `label` with the corners `tri` in local space,
+    /// moved by `at` (its only instance), culled by `side`.
+    fn star(label: &str, tri: [[f32; 3]; 3], at: [f32; 3], side: FaceSide) -> SharedBatch {
+        let mut m = [0.0f32; 16];
+        m[0] = 1.0;
+        m[5] = 1.0;
+        m[10] = 1.0;
+        m[15] = 1.0;
+        m[12] = at[0];
+        m[13] = at[1];
+        m[14] = at[2];
+        let mut material = BatchMaterial::lambert_flat();
+        material.side = side;
+        Arc::new(MeshBatch {
+            label: label.to_owned(),
+            positions: tri.concat(),
+            vertex_colors: Vec::new(),
+            normals: Vec::new(),
+            uvs: Vec::new(),
+            indices: vec![0, 1, 2],
+            topology: BatchTopology::Triangles,
+            texture: None,
+            matrices: vec![m],
+            colors: vec![[1.0; 3]],
+            material,
+            render_order: 0,
+            group_order: 0,
+            sort_center: None,
+            sort_point: None,
+        })
+    }
+
+    /// Counter-clockwise seen from above: its normal is +z.
+    const UP: [[f32; 3]; 3] = [[-1.0, -1.0, 0.0], [1.0, -1.0, 0.0], [0.0, 1.0, 0.0]];
+
+    /// A ray from above at `(x, y)` pointing down.
+    fn down(x: f64, y: f64) -> Ray {
+        Ray {
+            origin: Vec3::new(x, y, 10.0),
+            direction: Vec3::new(0.0, 0.0, -1.0),
+        }
+    }
+
+    #[test]
+    fn the_label_carries_the_unit_id_of_the_stars_only() {
+        assert_eq!(stars_unit_id("stars:42/1"), Some(42));
+        assert_eq!(stars_unit_id("stars:7#3"), Some(7));
+        assert_eq!(stars_unit_id("barracks:7/1"), None);
+        assert_eq!(stars_unit_id("stars:x/1"), None);
+    }
+
+    #[test]
+    fn a_star_is_hit_where_it_is_drawn_and_nowhere_else() {
+        let list = [star("stars:42/1", UP, [0.0; 3], FaceSide::Front)];
+        assert_eq!(stars_hit(&list, &down(0.0, 0.0)), Some(42));
+        assert_eq!(stars_hit(&list, &down(5.0, 5.0)), None);
+    }
+
+    #[test]
+    fn the_instance_matrix_moves_the_hit() {
+        let list = [star("stars:42/1", UP, [5.0, 0.0, 0.0], FaceSide::Front)];
+        assert_eq!(stars_hit(&list, &down(0.0, 0.0)), None);
+        assert_eq!(stars_hit(&list, &down(5.0, 0.0)), Some(42));
+    }
+
+    #[test]
+    fn the_face_side_decides_whether_the_back_is_hit() {
+        let turned = [UP[0], UP[2], UP[1]];
+        let front = [star("stars:1/1", turned, [0.0; 3], FaceSide::Front)];
+        assert_eq!(stars_hit(&front, &down(0.0, 0.0)), None);
+        let back = [star("stars:1/1", turned, [0.0; 3], FaceSide::Back)];
+        assert_eq!(stars_hit(&back, &down(0.0, 0.0)), Some(1));
+        let double = [star("stars:1/1", turned, [0.0; 3], FaceSide::Double)];
+        assert_eq!(stars_hit(&double, &down(0.0, 0.0)), Some(1));
+    }
+
+    #[test]
+    fn the_nearest_star_wins_and_a_tie_goes_to_the_later_batch() {
+        let far = star("stars:1/1", UP, [0.0, 0.0, -5.0], FaceSide::Front);
+        let near = star("stars:2/1", UP, [0.0; 3], FaceSide::Front);
+        let same = star("stars:3/1", UP, [0.0; 3], FaceSide::Front);
+        assert_eq!(stars_hit(&[far, near.clone()], &down(0.0, 0.0)), Some(2));
+        assert_eq!(stars_hit(&[near, same], &down(0.0, 0.0)), Some(3));
+    }
+
+    #[test]
+    fn other_batches_are_no_star() {
+        let list = [star("barracks:42/1", UP, [0.0; 3], FaceSide::Front)];
+        assert_eq!(stars_hit(&list, &down(0.0, 0.0)), None);
     }
 }

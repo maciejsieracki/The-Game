@@ -7,7 +7,8 @@
  *
  * A state carries only the parts of `panels` that changed (all of them for a new page and a new battle). Rust sends the
  * next one after the answer to the last one, so every state is answered. The same window shows the message of a
- * refused click on the map (`mapHint.ts`), also without a battle.
+ * refused click on the map (`mapHint.ts`) and the tooltip of the veteran stars (`veteranTip.ts`), also without a
+ * battle.
  */
 import { createTauriTransport } from '../controller/transport.ts';
 import { getLanguage, setLanguage, t } from '../i18n';
@@ -16,6 +17,8 @@ import type { SiegeHudState } from '../ui/siegeHud1E';
 import type { BattleMinimapViewport } from '../ui/battleMinimap';
 import { mountMapHint } from './mapHint';
 import type { MapHint } from './mapHint';
+import { mountVeteranTip } from './veteranTip';
+import type { VeteranTip } from './veteranTip';
 import { mountBattleLayer } from './battleLayer';
 import type { CameraState, CardState, LabelsState } from './battleLayer';
 import { mountTempoMinimap } from './tempoMinimap';
@@ -43,6 +46,8 @@ interface Panels {
   viewport: BattleMinimapViewport;
   /** The message of a click on the map (`gpu3d/hint.rs`); `null` = none. */
   hint?: MapHint | null;
+  /** The tooltip of the veteran stars under the cursor; `null` = none. */
+  veteranTip?: VeteranTip | null;
   turn: number;
   labels: LabelsState;
   /** `null` = no label. */
@@ -116,7 +121,7 @@ function report(): void {
   if (!drawn) return;
   const panels = known.siege ? Array.from(document.querySelectorAll<HTMLElement>('[data-siege-panel]')) : [];
   if (known.tempo) panels.push(minimap.element, ...layer.shown());
-  panels.push(...hint.shown());
+  panels.push(...hint.shown(), ...veteranTip.shown());
   answer({ kind: 'layout', seq: drawn, rects: panels.flatMap(rectsOf) });
 }
 
@@ -131,6 +136,8 @@ function drawSiege(hud: SiegeHud | null): void {
 function draw(news: Partial<Panels>, texts: boolean): void {
   if (texts) hint.translate();
   if (news.hint !== undefined) hint.update(news.hint);
+  if (texts) veteranTip.translate();
+  if (news.veteranTip !== undefined) veteranTip.update(news.veteranTip);
   if (news.battle !== undefined) {
     minimap.reset();
     layer.reset();
@@ -175,6 +182,7 @@ minimap.element.style.display = 'none';
 const layer = mountBattleLayer(overlay);
 // On <html> like the web, not in the layer of the battle.
 const hint = mountMapHint(document.documentElement, report);
+const veteranTip = mountVeteranTip(document.documentElement);
 window.addEventListener('resize', report);
 // The battle starts its sounds at the first press on its overlay (`battleScene.ts:3523`); `main` owns them. This
 // window never has the keyboard (`focusable(false)` in `panel_window.rs`).

@@ -27,7 +27,7 @@ use super::battle_audio::{self, BattleAudioEvent};
 use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
-use super::hint::Hint;
+use super::hint::{Hint, VeteranTip};
 use super::map_click::{
     hex_visible, map_cursor_at, run_click, ClickEffect, ClickTracker, MapCursor, MapMouse,
 };
@@ -35,14 +35,14 @@ use super::map_ui::MapUi;
 use super::march_audio::{MarchAudioEvent, UnitsSeen};
 use super::move_anim::{capture, detect, marching_unit, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
-use super::plate_pick::{hover_badge, map_target};
+use super::plate_pick::{hover_badge, map_target, veteran_stars_unit_at};
 use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
 use super::recovery::{self, Attempts, Clock, DeviceWatch, Gpu, Recovered};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use super::siege_end::SiegeEndDesk;
 use super::siege_labels;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
-use super::sign_list::{replace_signs, shows_signs};
+use super::sign_list::{replace_signs, shows_signs, SignList};
 use super::state_event::{MainEvent, UnitArrived};
 use super::window_keys::BattleSignal;
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
@@ -412,6 +412,10 @@ pub(crate) struct World {
     /// The message of the last click, shown by the loop ([`send_to_main`]).
     hint: Option<Hint>,
     show_hint: Box<dyn Fn(Hint) + Send>,
+    /// The veteran tooltip last sent to the window over the map.
+    veteran_tip: Option<VeteranTip>,
+    /// The signs the veteran stars are picked from: without the camera LOD.
+    hover_signs: SignList,
     /// The cursor last sent to the map window (`None` = none sent yet).
     cursor: Option<MapCursor>,
     /// The cursor over the last hovered hex, kept until the engine state changes
@@ -972,6 +976,34 @@ impl World {
         Ok(effect)
     }
 
+    /// The veteran stars part of the canvas `mousemove` / `mouseleave`
+    /// (`main.ts:32242-32260`, `:32345` @07d2fbd72): a star under the cursor
+    /// gives the tooltip of its unit, anything else takes it away. Own and
+    /// foreign units alike, none in the fog; stars hidden by the small-part
+    /// LOD stay targets, as the web raycaster ignores `visible`. Not `isWorldMapUnitMode()` (battle, choice, city panel) = none.
+    fn hover_veteran(&mut self, rig: &CameraRig, point: Option<(f64, f64)>) {
+        let covered = self.battle.is_open() || self.city_pick.is_open() || rig.city_panel_open();
+        let tip = point
+            .filter(|_| !covered)
+            .and_then(|(x, y)| self.veteran_tip_at(rig, rig.css_point(x, y)));
+        if tip != self.veteran_tip {
+            self.veteran_tip.clone_from(&tip);
+            self.to_main.push(MainEvent::VeteranTip(tip));
+        }
+    }
+
+    fn veteran_tip_at(&mut self, rig: &CameraRig, css: (f64, f64)) -> Option<VeteranTip> {
+        let scene = self.scene.as_ref()?;
+        let camera = rig.pick_camera()?;
+        // Hidden tokens are left out; no cut-off, unlike the drawn list.
+        let mut signs = Vec::new();
+        self.hover_signs.extend(scene.units()?, None, &mut signs);
+        let id = veteran_stars_unit_at(&signs, &camera, &rig.client_rect(), css)?;
+        let units = &scene.last_frame()?.units;
+        let unit = units.iter().find(|u| u.id.get() == id)?;
+        VeteranTip::new(unit.veteran_stars, css)
+    }
+
     /// Closes the choice "city or unit?" here and in `main`; `false` = none
     /// was open.
     fn cancel_city_pick(&mut self) -> bool {
@@ -1115,6 +1147,11 @@ fn map_input(
             Err(e) => report(e),
         }
         return;
+    }
+    match input {
+        WindowInput::MouseMove { x, y } => world.hover_veteran(rig, Some((*x, *y))),
+        WindowInput::CursorLeft => world.hover_veteran(rig, None),
+        _ => {}
     }
     let click = world.press.on_input(input, rig, world.battle.is_open());
     if let Some(click) = click {
@@ -1261,6 +1298,8 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         map_ui: None,
         hint: None,
         show_hint: Box::new(drop),
+        veteran_tip: None,
+        hover_signs: SignList::default(),
         cursor: None,
         cursor_at: None,
         cursor_to_window: Box::new(drop),
@@ -1781,6 +1820,8 @@ pub(super) fn tick_frame(
         // A battle that opens in a minimised window is drawn only later.
         world.battle.pixel_ratio(rig.scale());
         world.arrival.set_marching(None);
+        // The battle took the tooltip off the screen (`hint::Overlay::panels`).
+        world.veteran_tip = None;
     }
     tick_battle_camera(state, &mut world.battle, rig, shown);
     // After the camera, like the minimap of the web (`battleScene.ts:9281`, `:9287`).
@@ -1876,6 +1917,8 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         map_ui: None,
         hint: None,
         show_hint,
+        veteran_tip: None,
+        hover_signs: SignList::default(),
         cursor: None,
         cursor_at: None,
         cursor_to_window,
@@ -5171,5 +5214,318 @@ mod tests {
             });
             println!("| {format:?} | {target:?} | samo oddanie klatki {hand:.2} ms |");
         }
+    }
+
+    /// The tooltips (`MainEvent::VeteranTip`) of the events a move sent.
+    fn veteran_tips(lp: &mut SelectionLoop) -> Vec<Option<VeteranTip>> {
+        test_to_main(&mut lp.world, &CityPickGate::default())
+            .into_iter()
+            .filter_map(|event| match event {
+                MainEvent::VeteranTip(tip) => Some(tip),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Screen points (physical px) of the centres of the star triangles of
+    /// `unit` in the signs of the window.
+    fn star_points(lp: &SelectionLoop, unit: u64) -> Vec<(f64, f64)> {
+        let signs = test_scene(&lp.world).sign_batches().expect("signs");
+        points_of(lp, &signs, unit)
+    }
+
+    fn points_of(lp: &SelectionLoop, signs: &[SharedBatch], unit: u64) -> Vec<(f64, f64)> {
+        let label = format!("{}{unit}/", civ_renderer::gpu::STARS_LABEL);
+        let vp = lp.rig.view_proj().expect("camera");
+        let mut out = Vec::new();
+        for batch in signs.iter().filter(|b| b.label.starts_with(&label)) {
+            for m in &batch.matrices {
+                for tri in batch.indices.as_chunks::<3>().0 {
+                    let mut c = [0.0f64; 3];
+                    for &i in tri {
+                        let p = &batch.positions[i as usize * 3..i as usize * 3 + 3];
+                        for (r, sum) in c.iter_mut().enumerate() {
+                            let v = m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r];
+                            *sum += f64::from(v) / 3.0;
+                        }
+                    }
+                    let clip: Vec<f64> = (0..4)
+                        .map(|r| {
+                            f64::from(vp[r]) * c[0]
+                                + f64::from(vp[4 + r]) * c[1]
+                                + f64::from(vp[8 + r]) * c[2]
+                                + f64::from(vp[12 + r])
+                        })
+                        .collect();
+                    let (x, y) = (clip[0] / clip[3], clip[1] / clip[3]);
+                    out.push(((x + 1.0) * 640.0, (1.0 - y) * 400.0));
+                }
+            }
+        }
+        out
+    }
+
+    /// The window loop over a save with veteran units: both own starters have
+    /// three wins, a foreign warrior next to them two, a foreign warrior far
+    /// in the fog three. Returns the loop and the ids of the foreign two.
+    fn veteran_loop() -> (SelectionLoop, u64, (u64, HexCoord)) {
+        let engine: SharedEngine =
+            Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        let send = |cmd| SelectionLoop::send(&engine, cmd);
+        send(EngineCommand::CreateSession {
+            params: Default::default(),
+        });
+        send(EngineCommand::FoundFirstCity { position: None });
+        let save = send(EngineCommand::SaveGame).save_game.expect("save text");
+        let mut json: serde_json::Value = serde_json::from_str(&save).expect("save json");
+        let state = &mut json["playable"]["state"];
+        let units = state["units"].as_array_mut().expect("units");
+        let base = units[0]["position"].clone();
+        let me = units[0]["ownerId"].clone();
+        let foreign: Vec<usize> = (0..units.len())
+            .filter(|&i| units[i]["ownerId"] != me)
+            .collect();
+        let near = foreign[0];
+        // The farthest foreign unit: out of sight of everything.
+        let away = |i: usize| {
+            let p = &units[i]["position"];
+            let d = |k: &str| (p[k].as_i64().expect("p") - base[k].as_i64().expect("b")).abs();
+            d("x") + d("y")
+        };
+        let far = foreign
+            .iter()
+            .copied()
+            .max_by_key(|&i| away(i))
+            .expect("foreign");
+        units[near]["position"] = serde_json::json!({
+            "x": base["x"].as_i64().expect("x") + 1,
+            "y": base["y"].clone(),
+        });
+        let at = |u: &serde_json::Value, key: &str| {
+            i32::try_from(u["position"][key].as_i64().expect("position")).expect("i32")
+        };
+        let far_hex = HexCoord::new(at(&units[far], "x"), at(&units[far], "y"));
+        let (near, far) = (
+            units[near]["id"].as_u64().expect("id"),
+            units[far]["id"].as_u64().expect("id"),
+        );
+        let wins: Vec<(u64, u8)> = units
+            .iter()
+            .filter(|u| u["ownerId"] == me)
+            .map(|u| (u["id"].as_u64().expect("id"), 3))
+            .chain([(near, 2), (far, 3)])
+            .collect();
+        for (id, wins) in wins {
+            state["economy"]["units"][id.to_string()]["battlesSurvived"] = wins.into();
+        }
+        let generation = send(EngineCommand::LoadGame {
+            save: json.to_string(),
+        })
+        .session_generation
+        .expect("generation");
+        let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let mut lp = SelectionLoop {
+            engine,
+            generation,
+            world: test_world(scene),
+            rig: CameraRig::new(1280, 800),
+            state: LoopState::new(1280, 800),
+            now: 0.0,
+        };
+        lp.reload();
+        (lp, near, (far, far_hex))
+    }
+
+    /// Looks at `hex` from `dist` and draws the stars for that camera, like a
+    /// frame of the window.
+    fn look_at(lp: &mut SelectionLoop, hex: HexCoord, dist: f64) {
+        lp.rig.apply(&WindowInput::FocusHex {
+            q: hex.q,
+            r: hex.r,
+            dist: Some(dist),
+        });
+        lp.world.set_zoom_lod(&lp.rig).expect("lod");
+    }
+
+    /// Moves the cursor over the star points of `unit` until a tooltip comes.
+    fn hover_stars(lp: &mut SelectionLoop, unit: u64) -> Option<(VeteranTip, (f64, f64))> {
+        for (x, y) in star_points(lp, unit) {
+            lp.input(&WindowInput::MouseMove { x, y });
+            if let Some(Some(tip)) = veteran_tips(lp).pop() {
+                return Some((tip, (x, y)));
+            }
+        }
+        None
+    }
+
+    /// The own unit whose three stars are drawn (a stack shows one token).
+    fn own_veteran(lp: &mut SelectionLoop) -> u64 {
+        let me = lp.frame().viewer.owner_id;
+        let own: Vec<(u64, HexCoord)> = lp
+            .frame()
+            .units
+            .iter()
+            .filter(|u| u.owner_id == me && u.veteran_stars == 3)
+            .map(|u| (u.id.get(), HexCoord::new(u.hex.q, u.hex.r)))
+            .collect();
+        for (id, hex) in &own {
+            look_at(lp, *hex, 10.0);
+            if !star_points(lp, *id).is_empty() {
+                return *id;
+            }
+        }
+        let labels: Vec<String> = test_scene(&lp.world)
+            .sign_batches()
+            .expect("signs")
+            .iter()
+            .map(|b| b.label.clone())
+            .collect();
+        panic!("no own veteran stars drawn: {own:?} {labels:?}");
+    }
+
+    /// Any tooltip while the cursor sweeps the middle of the window.
+    fn sweep(lp: &mut SelectionLoop) -> Vec<Option<VeteranTip>> {
+        let mut out = Vec::new();
+        for gx in 0..60 {
+            for gy in 0..60 {
+                let (x, y) = (
+                    f64::from(gx).mul_add(8.0, 400.0),
+                    f64::from(gy).mul_add(8.0, 160.0),
+                );
+                lp.input(&WindowInput::MouseMove { x, y });
+                out.extend(veteran_tips(lp));
+            }
+        }
+        out
+    }
+
+    /// Resting the cursor on the veteran stars of an own or a visible foreign
+    /// unit shows the tooltip at the cursor; leaving them, or the window, takes
+    /// it away (`main.ts:32242-32260`, `:32345`).
+    #[test]
+    fn cursor_on_veteran_stars_shows_and_hides_the_tooltip() {
+        let (mut lp, near, _) = veteran_loop();
+        let own = own_veteran(&mut lp);
+        for (unit, level, pct) in [
+            (own, "veteran-level-weteran", 20),
+            (near, "veteran-level-doswiadczony", 15),
+        ] {
+            let hex = lp.unit_hex(unit);
+            look_at(&mut lp, hex, 10.0);
+            let ids: Vec<u64> = lp.frame().units.iter().map(|u| u.id.get()).collect();
+            assert!(ids.contains(&unit), "unit {unit} is in sight");
+            let drawn = star_points(&lp, unit);
+            assert!(!drawn.is_empty(), "unit {unit} has stars on the map");
+            let (tip, (x, y)) = hover_stars(&mut lp, unit).expect("tooltip");
+            assert_eq!((tip.level, tip.pct), (level, pct), "unit {unit}");
+            assert_eq!((tip.x, tip.y), (x, y), "at the cursor");
+            // The same point again: nothing new to say.
+            lp.input(&WindowInput::MouseMove { x, y });
+            assert_eq!(veteran_tips(&mut lp), [], "unit {unit}");
+            // Off the stars.
+            lp.input(&WindowInput::MouseMove { x: 5.0, y: 5.0 });
+            assert_eq!(veteran_tips(&mut lp), [None], "unit {unit}");
+            lp.input(&WindowInput::MouseMove { x, y });
+            assert_eq!(veteran_tips(&mut lp).len(), 1);
+            lp.input(&WindowInput::CursorLeft);
+            assert_eq!(veteran_tips(&mut lp), [None], "unit {unit} left");
+        }
+    }
+
+    /// A unit in the fog and a covered map give no tooltip; stars the camera
+    /// LOD no longer draws stay a target, as in the web.
+    #[test]
+    fn hidden_and_covered_stars_give_no_tooltip_but_lod_cut_ones_do() {
+        let (mut lp, _, (far, hidden)) = veteran_loop();
+        let ids: Vec<u64> = lp.frame().units.iter().map(|u| u.id.get()).collect();
+        assert!(!ids.contains(&far), "the far unit is in the fog");
+        look_at(&mut lp, hidden, 10.0);
+        assert!(star_points(&lp, far).is_empty(), "no stars drawn in fog");
+        assert_eq!(sweep(&mut lp), [], "nothing told over the hidden unit");
+
+        let own = own_veteran(&mut lp);
+        let hex = lp.unit_hex(own);
+        look_at(&mut lp, hex, 10.0);
+        let (_, (x, y)) = hover_stars(&mut lp, own).expect("tooltip");
+        // The choice "city or unit?" covers the map.
+        lp.world.city_pick.open(1);
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert_eq!(veteran_tips(&mut lp), [None], "under the choice");
+        lp.world.city_pick.take();
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert_eq!(veteran_tips(&mut lp).len(), 1);
+        // Far away the stars are too small to be drawn; the web raycaster
+        // ignores `visible`, so they are still a target.
+        look_at(&mut lp, hex, 200.0);
+        assert!(star_points(&lp, own).is_empty(), "cut by the LOD");
+        lp.input(&WindowInput::MouseMove { x: 5.0, y: 5.0 });
+        veteran_tips(&mut lp);
+        // The points the same stars would have without the LOD.
+        let full = test_scene(&lp.world).units().expect("units");
+        let mut signs = Vec::new();
+        SignList::default().extend(full, None, &mut signs);
+        let (x, y) = points_of(&lp, &signs, own)[0];
+        lp.input(&WindowInput::MouseMove { x, y });
+        let tips = veteran_tips(&mut lp);
+        assert!(matches!(tips[..], [Some(_)]), "cut stars: {tips:?}");
+    }
+
+    /// An open battle and the city panel take the tooltip away and keep it
+    /// away; once the battle is gone the same point shows it again.
+    #[test]
+    fn a_battle_and_the_city_panel_block_the_veteran_tooltip() {
+        let (mut lp, _, _) = veteran_loop();
+        let own = own_veteran(&mut lp);
+        let hex = lp.unit_hex(own);
+        look_at(&mut lp, hex, 10.0);
+        let (_, (x, y)) = hover_stars(&mut lp, own).expect("tooltip");
+        let battle = crate::gpu3d::battle::tests::setup(civ_view_model::BattleSide::Atk);
+        let frame = |lp: &mut SelectionLoop| {
+            let (state, world, rig) = (&mut lp.state, &mut lp.world, &mut lp.rig);
+            tick_frame(state, world, rig, (0.05, lp.now), true, &mut |e| {
+                panic!("{e}")
+            });
+        };
+
+        // A move under the battle takes it away and brings none.
+        test_open_battle(&mut lp.world, &battle);
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert_eq!(veteran_tips(&mut lp), [None], "under the battle");
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert_eq!(veteran_tips(&mut lp), [], "blocked by the battle");
+        assert_eq!(lp.world.battle.sync(None), Ok(true));
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert!(matches!(veteran_tips(&mut lp)[..], [Some(_)]), "after it");
+
+        // A battle without any mouse move: the frame forgets the tooltip, so
+        // the same point tells it again afterwards.
+        test_open_battle(&mut lp.world, &battle);
+        frame(&mut lp);
+        assert_eq!(lp.world.battle.sync(None), Ok(true));
+        look_at(&mut lp, hex, 10.0);
+        veteran_tips(&mut lp);
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert!(
+            matches!(veteran_tips(&mut lp)[..], [Some(_)]),
+            "shown again"
+        );
+
+        // The city panel, as `main` opens it; a tooltip is on the screen.
+        assert!(lp.world.veteran_tip.is_some());
+        let text = include_str!("testdata/city-panel.json");
+        let cases: serde_json::Value = serde_json::from_str(text).expect("fixture");
+        for payload in cases[0]["inputs"].as_array().expect("payloads") {
+            let input = crate::gpu3d::parse_input(crate::gpu3d::UI_WINDOW_LABEL, payload.clone());
+            lp.input(&input.expect("payload"));
+        }
+        assert!(lp.rig.city_panel_open());
+        veteran_tips(&mut lp);
+        look_at(&mut lp, hex, 10.0);
+        assert!(!star_points(&lp, own).is_empty(), "stars still drawn");
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert_eq!(veteran_tips(&mut lp), [None], "taken by the panel");
+        lp.input(&WindowInput::MouseMove { x, y });
+        assert_eq!(veteran_tips(&mut lp), [], "nothing under the panel");
+        assert!(hover_stars(&mut lp, own).is_none(), "blocked by the panel");
     }
 }

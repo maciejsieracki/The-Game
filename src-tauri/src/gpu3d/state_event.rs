@@ -35,6 +35,7 @@ use super::battle_panels::Panels;
 use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
 use super::city_panel::{CityPanelClick, CITY_PANEL_EVENT};
 use super::city_pick::{ToMain, CITY_PICK_EVENT};
+use super::hint::VeteranTip;
 use super::march_audio::{MarchAudioEvent, MARCH_AUDIO_EVENT};
 use super::minimap_view::{MinimapView, VIEWPORT_EVENT};
 use super::panel_window;
@@ -92,6 +93,9 @@ pub enum MainEvent {
     SiegeEnd(siege_end::ToMain),
     /// `None` = no panels.
     BattlePanels(Option<Box<Panels>>),
+    /// The tooltip of the veteran stars under the cursor, or none; it goes to
+    /// the window of the panels like [`Self::BattlePanels`].
+    VeteranTip(Option<VeteranTip>),
     /// A sound of the battle, or the M key of the map window ([`super::battle_audio`]).
     BattleAudio(BattleAudioEvent),
     /// The march of the player or of another owner ([`super::march_audio`]).
@@ -123,7 +127,7 @@ impl MainEvent {
             Self::Press(_) => PRESS_EVENT,
             Self::Minimap(_) => VIEWPORT_EVENT,
             Self::SiegeEnd(_) => SIEGE_END_EVENT,
-            Self::BattlePanels(_) => panel_window::STATE_EVENT,
+            Self::BattlePanels(_) | Self::VeteranTip(_) => panel_window::STATE_EVENT,
             Self::BattleAudio(_) => BATTLE_AUDIO_EVENT,
             Self::MarchAudio(_) => MARCH_AUDIO_EVENT,
         }
