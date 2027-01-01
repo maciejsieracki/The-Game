@@ -316,7 +316,10 @@ if (process.argv.includes('--self-test')) {
   }
   process.exit(selfTest(env) ? 0 : 1);
 }
-const { errs, skips } = verify(manifest, env);
+const { errs: errsRaw, skips } = verify(manifest, env);
+// --require-web (CI): a missing web ref is a FAIL, never a SKIP (the pins of the job must be fetched first).
+const requireWeb = process.argv.includes('--require-web');
+const errs = requireWeb && skips.length ? [...errsRaw, ...skips.map((s) => `${s} (--require-web: SKIP = FAIL)`)] : errsRaw;
 for (const s of skips) console.log(`SKIP ${s}`);
 for (const e of errs) console.log(`FAIL ${e}`);
 console.log(errs.length ? `verify-repin-render3-scope: FAIL (${errs.length})` : `verify-repin-render3-scope: OK (${manifest.files.length} plików webu, ${manifest.rustAnchors.length} kotwic Rust${skips.length ? ', C2 SKIP' : ''})`);

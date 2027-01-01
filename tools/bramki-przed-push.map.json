@@ -243,6 +243,16 @@
       "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin edb8fb56115e9dec0a58614dfb23ca6173d60c9a",
       "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; npm run harness:newgame-rust-path -- --pin-dir \"$pin_dir\""]]
     },
+    "frontend-v2-repin-render3": {
+      "opis": "Weryfikator zakresu repin render-3 (R-CLAUDE-D5-CI-REPIN-RENDER3-20261231), ten sam krok co frontend-v2.yml: verify:repin-render3 z --require-web (brak refa webu = czerwono, nie SKIP) i verify:repin-render3:mutate. Wymaga obiektow pinow 86d510c66 (baza) i 9b019a7d8 (cel) w repozytorium",
+      "szybka": true,
+      "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["npm", "git"],
+      "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
+      "wymagaObiektowGit": ["86d510c667268880414d693532ca012c9310589e", "9b019a7d89090c7491a4c2ad75278a7a60d42a90"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujace piny: git fetch --no-tags --depth=1 origin 86d510c667268880414d693532ca012c9310589e && git fetch --no-tags --depth=1 origin 9b019a7d89090c7491a4c2ad75278a7a60d42a90",
+      "polecenia": [["npm", "run", "verify:repin-render3", "--", "--require-web"], ["npm", "run", "verify:repin-render3:mutate"]]
+    },
     "frontend-v2-harnesy-k": {
       "opis": "Harnesy K-serii zielone przy pinie edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A), ten sam krok co frontend-v2.yml: run-k03 bez pinu, potem run-k02-breakdown, run-k02-units, run-k04-units, run-k04-units-b2 z --pin-dir z git archive. Pomiar CI-like: ok. 3,7 s wall, bez przegladarki.",
       "szybka": true,
@@ -524,7 +534,7 @@
     {
       "opis": "frontend v2 (bridge-contract.yml, frontend-v2.yml)",
       "wzorce": ["src-tauri/frontend-v2/**"],
-      "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node"]
+      "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-repin-render3", "frontend-v2-testy-node"]
     },
     {
       "opis": "kontrakt mostu w JS (bridge-contract.yml)",
@@ -701,7 +711,7 @@
       }
     },
     "frontend-v2.yml": {
-      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-harnesy-k", "frontend-v2-harnesy-kb", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "testdata-gen-testy", "apt-install-test", "web-pins-testy"],
+      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-repin-render3", "frontend-v2-harnesy-k", "frontend-v2-harnesy-kb", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "testdata-gen-testy", "apt-install-test", "web-pins-testy"],
       "rozbieznosci": [
         {"wzorzec": "node tools/check-web-pins-ci.mjs --job frontend-v2", "powod": "Straznik pinow weba: czyta log probe'a git z krokow node (CI_WEB_PINS_PROBE_LOG, tools/check-web-pins-ci.probe.mjs); log powstaje tylko w CI, lokalnie tej kontroli nie ma. Lista i straznik sa sprawdzane lokalnie przez bramke web-pins-testy."},
         {"wzorzec": "node tools/dom-harness/run-k03.mjs", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},

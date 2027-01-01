@@ -178,6 +178,17 @@ jobs:
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
           npm run verify:repin-ui3d:self-test -- --web-dir "$pin_dir"
 
+      # Weryfikator zakresu repin render-3 (R-CLAUDE-D5-CI-REPIN-RENDER3-20261231): C2 czyta obiekty pinow 86d510c66 (baza)
+      # i 9b019a7d8 (cel) z git (krok "Fetch web pin objects" wyzej). --require-web: brak refa webu = FAIL, nie SKIP.
+      # Mutacje (--self-test) wymagaja czystego przebiegu bazowego, wiec tez czytaja te same piny. Oba piny sa w web-pins.tsv dla frontend-v2.
+      - name: Weryfikator repin render-3 (zakres, kotwice; mutacje)
+        timeout-minutes: 5
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-repin-render3 npm run verify:repin-render3 -- --require-web
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-repin-render3-mutate npm run verify:repin-render3:mutate
+
       # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
       # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
       - name: Harness i18n (PL <-> EN, jsdom)
