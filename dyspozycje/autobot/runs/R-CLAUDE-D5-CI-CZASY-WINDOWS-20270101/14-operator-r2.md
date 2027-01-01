@@ -52,10 +52,11 @@ Czerwone, przyczyna z logu (plik:linia z logu, sygnatury):
   - p6_siege_tactics_loop_body_pin.rs:815 — 2 joby w 1 runie (50755325917: Public parity i Windows parity)
   - p6_siege_tactics_inputs_terrain.rs:96 — 2 joby w 1 runie (50741997619: Public parity i Windows parity)
   - assets_manifest.rs:210 — 1 job (50699123907)
-  - p6_d4_start_city_names.rs:293 — 2 joby windows-slow (53102623723 @7e0ef22df, 53110145066 @8566ec3cb), asercja „start cities differ from web”. W a15528ad ta sama asercja jest w linii 333 (tests/suites/slow.rs:15 includuje plik).
+  - p6_d4_start_city_names.rs:293 — 4 joby w 2 runach (krok „Slow engine targets (suite_slow, p6_d4_relief_seeds)”): 53102623723 @7e0ef22df i 53110145066 @8566ec3cb; po 2 joby na run: 164438776228 i 164462053799 (Linux), 164438776235 i 164462053806 (native Windows), asercja „start cities differ from web”. W a15528ad ta sama asercja jest w linii 333 (tests/suites/slow.rs:15 includuje plik). Dowód: `gh api repos/maciejsieracki/The-Game/actions/runs/<run>/jobs`, conclusion=failure, odczyt.
 - Infrastruktura pobierania: BlobNotFound (XML z Azure) w kroku pobierania/cache, Public parity — 4 joby (50672818338, 50693125159, 50694487138, 50697350095).
 - Clippy: 2 runy, 4 joby (51610314403: 2 joby, 50778393185: 2 joby; po 2 na run: Windows i Public parity) — przyczyna NIE ZBADANA w szczegółach.
 - Nieustalone: 14 jobów Windows Format check (powyżej) i 2 runy Clippy (4 joby). Wszystkie pozostałe sygnatury wyżej mają przypisany plik:linia.
+- Suma sygnatur = 88 rekordów failed job (9 autocrlf + 24 bridge + 5 repin + 2 m00 + 2 siege loop + 2 siege inputs + 1 assets + 7 p6_1d + 4 p6_d4 + 4 BlobNotFound + 10 fmt Public + 14 fmt Windows + 4 clippy = 88).
 
 Anulowane (39 runów):
 - 3 runy bez jobów (przyczyna nieznana z API): 53024056486 (9b951a538, 2026-12-31T19:18Z), 53014496656 (546483fb5, 2026-12-31T18:10Z), 50950391761 (01e658ad6, 2026-12-22T02:04Z).
