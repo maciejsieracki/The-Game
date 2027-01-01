@@ -16,3 +16,9 @@ w wejścia ekonomii i turę ekonomii 1:1. Komendy mostu robi D3, panel D2 — ni
 
 ## Allowlista
 rust-port/engine/src/** (bez mapgen i render_frame), rust-port/engine/tests/**, rust-port/engine/Cargo.toml (generate.py), ten katalog runu. Zakaz gra/.
+
+## Dopisek D6 po rundzie 2 (decyzja działu)
+- Luki K1 z aneksu (komendy mostu -> D3, panel -> D2, AI allocation -> D6-2/3, migracja zapisów web, podgląd) są poza zakresem tego
+  tematu; integracja bez nich jest przyjęta.
+- Czerwony test slow p6_d4_start_city_names::session_start_city_names_match_web jest czerwony także na bazie 1e1dcfc23f: nie należy
+  do tematu; K4 ocenia się bez niego (zgłoszony orkiestratorowi).
