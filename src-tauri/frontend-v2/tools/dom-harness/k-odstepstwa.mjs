@@ -1,8 +1,9 @@
 /**
  * k-odstepstwa.mjs — JAWNA TABELA ODSTĘPSTW harnessów K-series (R-CLAUDE-D5-HARNESS-CZERWONE-K-B-20261231, runda 4).
  *
- * Harness porównuje wyjście pinu (`gra/src/ui/cityPanel.ts`, pin 07d2fbd72) z portem. Różnice tekstu dla gracza,
- * które są ZAREJESTROWANYM odstępstwem (`tools/i18n-web-divergence.json`, decyzja właściciela 2026-12-23, REJESTR-RUST.md:4233 pozycja 4 = D5-41 → D5-44),
+ * The harness compares the pin output (`gra/src/ui/cityPanel.ts`) with the port; the reference pin depends on the harness
+ * (e.g. run-k03-units: web 9b019a7d8; see the entry comment in ODSTEPSTWA and the CI step "K-series harnesses").
+ * Player-facing text differences that are a REGISTERED deviation (`tools/i18n-web-divergence.json`, owner decision 2026-12-23, REJESTR-RUST.md:4233 item 4 = D5-41 → D5-44),
  * są tu jawnie zapisane jako para pin → port. Przed porównaniem `applyOdstepstwa` podstawia w wyjściu PINU tekst portu.
  *
  * Każdy wpis MUSI:
@@ -22,6 +23,27 @@ export const REJESTR_PATH = join(HERE, '..', 'i18n-web-divergence.json');
 
 /** Tabela: harness → wpisy. `pin` = tekst w wyjściu pinu (web), `port` = tekst w porcie. */
 export const ODSTEPSTWA = {
+  // R-CLAUDE-D5-HARNESS-K01A-K03-20270101: run-k03-units compares against web pin 9b019a7d8 (K03 = repin UI-3-E).
+  // Template entries (no pin/port): the text comes only from the registry; every key must occur in the pin output.
+  'run-k03-units': [
+    { key: 'kcs-ulamek-ponizej-1-zostaje', loc: 'src/ui/cityPanel/k03-cards.ts (buildGrowthProgressTooltipCard, dc-note)' },
+    { key: 'kcs-zdrowie-dodaje-do-wzrost', loc: 'src/ui/cityPanel/k03-cards.ts (buildZdrowieDetailCard, krok 1)' },
+    { key: 'kcs-potencjal-szare-zloze-widoczne', loc: 'src/ui/cityPanel/k03-cards.ts (buildSurowceDetailCard, dc-note)' },
+    { key: 'kcs-koszt-surowcowy-budynku-koszt', loc: 'src/ui/cityPanel/k03-cards.ts (buildSurowceDetailCard, krok 2)' },
+    { key: 'kcs-handelbrutto-daninalblgen-pol', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, gross formula)' },
+    { key: 'kcs-stratakorupcji-handelbrutto-ha', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, corruption formula)' },
+    { key: 'kcs-handelnetto-handelbrutto-strat', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, net formula)' },
+    { key: 'kcs-nauka-floor-handelnetto-nauka', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, science formula)' },
+    { key: 'kcs-skarb-z-handlu-floor', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, treasury formula)' },
+    { key: 'kcs-floor-handelnetto-handel-zamoz', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, wealth formula)' },
+    { key: 'kcs-algorytm-podzialu-daninalblgen', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, algorithm header)' },
+    { key: 'kcs-trasy-handlowe-z-budynkiem', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, krok 3)' },
+    { key: 'kcs-bez-aktywnych-tras-handlowych', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, krok 3 bez tras)' },
+    { key: 'kcs-odejmij-korupcje-dzis-staly', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, krok 4)' },
+    { key: 'kcs-podziel-handelnetto-suwakami-s', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, krok 6)' },
+    { key: 'kcs-suwak-ui-adjusthandelsplit', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, slider header)' },
+    { key: 'kcs-kroki-co-10-handel', loc: 'src/ui/cityPanel/k03-cards.ts (buildHandelDetailCard, krok suwaka)' },
+  ],
   'run-k06b-units': [
     { key: 'k06b-garnizon-auto-przydzial-pol-assignworke', pin: 'Auto-przydział pól (assignWorkedTiles)', port: 'Automatyczny przydział pól', loc: 'src/ui/cityPanel/k06b-garnizon.ts (buildOkolicaDetailCard, log@29)' },
     { key: 'k06b-garnizon-prawpct-do-100-cap', pin: 'PrawPct do 100% (cap)', port: 'Prawo % do 100% (limit)', loc: 'src/ui/cityPanel/k06b-garnizon.ts (buildGarnizonDetailCard, log@13)' },

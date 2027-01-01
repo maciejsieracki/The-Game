@@ -3,8 +3,6 @@
   "run-cityux.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
   "run-cycles.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
   "run-hud-empire.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-k01a.mjs": "K01A czerwone: markery 86d510c66 wymagaja --sel-pin-dir; przy 86d510c66 + sel edb8fb56 bramki A (82 rozbieznosci), S i E (__k01a_pin_ref.ts:280:10 Expected \")\" but found \">=\") FAIL; sam --pin-dir edb8fb56 daje EXIT 2 (usage). Wiring poza zakresem tego tematu.",
-  "run-k03-units.mjs": "K03 units czerwone przy pinie edb8fb56: asercji=34 roznic=11, np. ROZNICA buildGrowthProgressTooltipCard: nakarmione, tempo > 0.",
   "run-k05b-dto.mjs": "K05B dto EXIT 2 przy pinie edb8fb56: BLAD HARNESSU TypeError: Cannot read properties of undefined (reading \"font_scale\").",
   "run-k05b-units.mjs": "K05B units czerwone przy pinie edb8fb56: Error pin cities.ts:552 != HANDEL_PCT_STEP (wzorzec stalej nie pasuje do pinu), EXIT 1.",
   "run-level1a.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
