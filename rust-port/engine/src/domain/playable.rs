@@ -509,7 +509,7 @@ impl Default for StartGameParams {
                 "worldType:NOT_IMPLEMENTED".to_owned(),
                 "typSwiata:NOT_IMPLEMENTED".to_owned(),
                 "advanced:NOT_IMPLEMENTED".to_owned(),
-                "villageRewardsEnabled:NOT_IMPLEMENTED".to_owned(),
+                "villageRewardsEnabled:PARTIAL (gaps: scout G6, march to end of turn G7, hot-seat, exclusion of military units on foreign territory, era advance from research, AI research as a pool instead of immediate research, UI message)".to_owned(),
             ],
         }
     }
@@ -3432,10 +3432,20 @@ impl PlayableGame {
                     session::run_population_growth(&mut self.state, &tick);
                     session::pay_praca_upkeep(&mut self.state, &tick);
                 }
-                self.last_ai_phase = crate::domain::ai_turn_exec::run_ai_phase_after_research(
-                    &mut self.state,
-                    researched_ai,
-                );
+                // R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (round 4): explored hexes of the primary seat (web `explored`)
+                // for village rewards from AI movement (`checkVillageRewardsAlongPath`, `main.ts:42537`).
+                let explored_ai: std::collections::HashSet<(i32, i32)> = self
+                    .fog
+                    .explored_by_human
+                    .get(&HUMAN_PLAYER_ID)
+                    .map(|set| set.iter().copied().collect())
+                    .unwrap_or_default();
+                self.last_ai_phase =
+                    crate::domain::ai_turn_exec::run_ai_phase_after_research_explored(
+                        &mut self.state,
+                        researched_ai,
+                        &explored_ai,
+                    );
                 // Web `finalizeCityFounding` (`main.ts:16172`): miasto zalozone w fazie AI konczy wycinke na heksie.
                 self.end_clearings_under_cities();
             }

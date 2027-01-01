@@ -97,3 +97,4 @@ Pomiar CI układu po zmianie: NIE WYKONANO (wymaga push; poza tą rundą).
 | `suite_guard` | strażnik rejestracji (K6); nie może być modułem grupy, która sprawdza |
 | `terrain_movement_fix` | wykryte: `crate::` w tests/terrain_movement_fix.rs wymaga korzenia crate'a tego pliku |
 | `view_overlays_siege_wonder_save` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
+| `village_rewards_save_load` | wykryte: `crate::` w tests/common/render_session.rs wymaga korzenia crate'a tego pliku |
