@@ -61,3 +61,8 @@ Po D1-26 (claude-d1-okno-lista-fc@918de8e55, info D1 dot. D2-49): lista okna trz
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control, ten sam ID. Bez push, PR i deployu.
+
+## DOPISEK, RUNDA 2/10 (po raporcie rundy 1; to nie jest decyzja właściciela)
+1. Przycisk Informacja: okno main ma panel heksa (controller/hexSelection.ts: wybór heksu otwiera panel hexInfo). Podłącz Informację tak, by pokazała ten panel dla heksu obcego miasta jak web showForeignCityHexContext (main.ts:13284, :13688), z testem przez prawdziwy klik przycisku. Pola, których panel nie ma, opisz jako RÓŻNICA.
+2. Przycisk Dyplomacja: audiencja dyplomatyczna nie jest zmontowana w porcie i czeka na D6-98. Zostaw BRAK z tym numerem; to nie blokuje zamknięcia tematu, bo dispatch pozwala oznaczyć braki.
+3. Miasto we mgle: obowiązuje web (podpowiedź z nazwą jak main.ts:32631), okno się nie otwiera.
