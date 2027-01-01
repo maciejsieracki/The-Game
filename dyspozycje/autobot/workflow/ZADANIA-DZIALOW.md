@@ -570,6 +570,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 211. CI-CZASY-PO-PARTII — [HAIKU/medium] (orkiestrator 2027-01-01) czasy jobów CI z ostatnich 10 przebiegów gałęzi wip (gh api), trzy najwolniejsze i propozycja skrócenia; tylko raport. ✅ PO FC 2027-01-01 (claude-d5-ciczp-fc; tylko raport, zyski to szacunki)
 212. CI-VERIFY-K08B — [HAIKU/medium] (orkiestrator 2027-01-01) wpiąć verify-k08b-copies w CI (.github w allowliście).
 213. KOMENTARZE-PIN-EDB8FB56 — [HAIKU/medium] (orkiestrator 2027-01-01, niski priorytet) stare komentarze o pinie edb8fb56 w k08b-*.ts i dokumentach.
+214. CI-BRIDGE-CONTRACT-PODZIAL-CACHE — [HAIKU/medium] (orkiestrator 2027-01-01) podział joba bridge contract i cache cargo, pomiar przed i po na CI (po wejściu na wip), bez zmniejszania zakresu testów.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
