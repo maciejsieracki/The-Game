@@ -166,9 +166,21 @@ try {
     return [...t.content.childNodes].map(ser).join('');
   };
   const canon = (v) => (typeof v === 'string' && /<[a-zA-Z!]/.test(v) ? 'HTML:' + htmlSer(v) : 'JSON:' + JSON.stringify(v));
+  // Zatwierdzone odstępstwa tekstu od weba: rejestr tools/i18n-web-divergence.json (decyzje właściciela, pl).
+  // Różnica jest zatwierdzona, gdy po podmianie webValue→value (ta sama postać JSON co w kanonicznej
+  // serializacji) obie strony są identyczne, czyli nie ma innej różnicy w tym porównaniu.
+  const APPROVED_TEXT = JSON.parse(readFileSync(join(V2_ROOT, 'tools/i18n-web-divergence.json'), 'utf8')).entries
+    .filter((e) => e.lang === 'pl' && typeof e.webValue === 'string' && typeof e.value === 'string' && e.webValue !== e.value)
+    .map((e) => ({ web: JSON.stringify(e.webValue).slice(1, -1), v2: JSON.stringify(e.value).slice(1, -1) }));
+  const isApprovedText = (a, b) => APPROVED_TEXT.some(({ web, v2 }) => a.includes(web) && b.includes(v2)
+    && a.split(web).join('\u0000') === b.split(v2).join('\u0000'));
   function record(mod, label, a, b) {
     const r = R(mod);
     r.cases++;
+    if (a !== b && isApprovedText(a, b)) {
+      r.approvedText = (r.approvedText ?? 0) + 1;
+      return;
+    }
     if (a !== b) {
       r.diffs++;
       if (r.examples.length < 5) {
@@ -729,6 +741,7 @@ try {
     totalDiffs += r.diffs + (r.v2AssertionsFailed ?? 0) + (r.dtoJoinMatchesPin === false ? 1 : 0);
     const extra = [];
     if (r.v2Assertions) extra.push(`asercje_v2=${r.v2Assertions.length - r.v2AssertionsFailed}/${r.v2Assertions.length}`);
+    if (r.approvedText !== undefined) extra.push(`odstepstwa_tekstu_zatwierdzone=${r.approvedText}`);
     if (r.canvasLogGlobalAlphaSets !== undefined) extra.push(`canvas_globalAlpha_w_logu=${r.canvasLogGlobalAlphaSets}`);
     if (r.dtoJoinMatchesPin !== undefined) extra.push(`dto.lines.join==formatImprovementBuildImpactList:${r.dtoJoinMatchesPin}`);
     if (r.nonVacuous) {
