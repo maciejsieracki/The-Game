@@ -815,6 +815,38 @@ test('K2 wrapper (review r2, finding 2): the per-file loop of tools-testy.yml ke
 // on its text alone, so the local gate could drop that step and K2 would stay green. This guard requires
 // every such step to be a step of a local gate chain of its own workflow (run-k01b, run-k02-styles and
 // run-k05a-units are in frontend-v2-harnesy-kb; the same rule covers the part B steps).
+// D5-201: guard for the slow engine targets of the linux-slow job (rust-engine.yml).
+// Helper: CI checks of the job that have no long local gate of rust-port/engine with the same argv.
+function slowCoverageGaps(checks, mapObj) {
+  const gates = Object.entries(mapObj.bramki).filter(([name]) => name.startsWith('engine-slow-'));
+  const crateGates = mapObj.crate['rust-port/engine']?.bramki ?? [];
+  return checks.filter((check) => !gates.some(([name, gate]) => crateGates.includes(name)
+    && (gate.katalog ?? '.') === check.dir
+    && gate.szybka === false
+    && (gate.polecenia ?? []).some((argv) => argv.join(' ') === check.command.argv.join(' '))));
+}
+
+test('K2 slow (D5-201): every check of the linux-slow job of rust-engine.yml is a long local gate engine-slow-* of rust-port/engine', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-engine.yml'), 'utf8');
+  const slow = workflowChecks(text).filter((c) => c.job === 'linux-slow');
+  assert.ok(slow.length >= 1, 'linux-slow job has at least one check (the slow clippy step)');
+  assert.deepEqual(slowCoverageGaps(slow, map), [], 'no slow CI check without a local engine-slow-* gate');
+  for (const name of ['engine-slow-clippy', 'engine-slow-testy']) {
+    assert.ok(map.workflowy['rust-engine.yml'].lokalne.includes(name), `${name} is a local gate of rust-engine.yml`);
+  }
+});
+
+test('K2 slow mutation (D5-201): a map without the slow clippy or slow test gate makes the slow CI check uncovered', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-engine.yml'), 'utf8');
+  const slow = workflowChecks(text).filter((c) => c.job === 'linux-slow');
+  const mutated = structuredClone(map);
+  delete mutated.bramki['engine-slow-testy'];
+  assert.ok(slowCoverageGaps(slow, mutated).length > 0, 'removing engine-slow-testy leaves a slow CI check uncovered');
+  const noCrate = structuredClone(map);
+  noCrate.crate['rust-port/engine'].bramki = noCrate.crate['rust-port/engine'].bramki.filter((n) => n !== 'engine-slow-clippy');
+  assert.ok(slowCoverageGaps(slow, noCrate).length > 0, 'dropping engine-slow-clippy from the crate leaves a slow CI check uncovered');
+});
+
 test('K2 pin: every CI harness step with --pin-dir is a step of a local gate chain of its workflow', () => {
   for (const file of realWorkflowFiles) {
     const entry = map.workflowy[file];
