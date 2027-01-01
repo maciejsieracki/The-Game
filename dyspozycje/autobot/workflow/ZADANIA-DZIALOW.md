@@ -581,7 +581,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 219. CI-CZASY-PO-PODZIALE — [HAIKU/medium] (orkiestrator 2027-01-01) po wejściu poz. 214 na wip: czasy bridge-contract i bridge-probe oraz trafienia cache, porównanie z 993 s.
 220. CI-CZASY-WINDOWS — [HAIKU/medium] (orkiestrator 2027-01-01) czasy jobów windows z przebiegów na wip (w próbce poz. 211 nie było ani jednego); czy poz. 200 dała zysk.
 221. BRAMKI-POLACZENIE — [HAIKU/medium] (orkiestrator 2027-01-01) po integracji bdsm-fc i bsr-fc: pełny przebieg lokalnego skryptu bramek na wip, porównanie kroków z CI.
-222. BIALE-ZNAKI-WIP — [HAIKU/medium] (orkiestrator 2027-01-01) git diff --check czerwony na wip (zgłoszenie D3-41): usunąć w plikach D5, listę pozostałych przekazać orkiestratorowi.
+222. BIALE-ZNAKI-WIP — [HAIKU/medium] (orkiestrator 2027-01-01) git diff --check czerwony na wip (zgłoszenie D3-41): usunąć w plikach D5, listę pozostałych przekazać orkiestratorowi. ✅ PO FC 2027-01-01 (claude-d5-bzn-fc; reszta trafień poza D5 przekazana)
 223. RAPORT-WYJATKOW-CI — [HAIKU/medium] (orkiestrator 2027-01-01) przegląd tools/dom-harness-ci-exceptions.json po poz. 124-128: co zostało poza CI i dlaczego.
 224. HARNESS-P5-CZERWONE — [HAIKU/medium] (orkiestrator 2027-01-01) harnessy level1a, level2, c4, cycles, hud-empire oraz run-repin-ui2b, ui2d, ui2e-cycles (pin 86d510c: 703/326/396 różnic): na pinie 07d2fbd72 ustalić, czy różnice to port czy harness; luki portu spisać z właścicielem (D3/D6).
 
