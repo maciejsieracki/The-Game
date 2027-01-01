@@ -364,7 +364,21 @@
       "normal": 50,
       "hard": 50,
       "jednostka": "szt/turę",
-      "opis": "Maks konwersja (Ruda+Drewno)→Brąz w Odlewni brązu (i tier wyższy łańcucha odlewni) na turę. Cykle × m(e) epoki WŁAŚCICIELA (R-WEB-FOUNDRY-THROUGHPUT-X2-ERA-MULT-Q1: 1/1,5/2/2,5/3; converters.ts CONVERTER_FOUNDRY_ERA_RECIPE_IDS). [PT] P-KONWERTERY-PRZEPUSTOWOSC-Q1 (Maciej 2026-08-12): 1→5, flat na wszystkich trudnościach. R-EKONOMIA-SUROWCE-SKALA-5X-Q1 (Maciej 2026-08-13): 5→25 (×5). R-WEB-FOUNDRY-THROUGHPUT-X2-ERA-MULT-Q1 (decyzja właściciela 2026-11-05): 25→50 (×2) cykli/turę; mnożnik epoki właściciela na cykle; Wielka odlewnia w tej samej rodzinie (założenie)."
+      "opis": "Parametr bazowy/fallback konwersji rudy+drewna+cyny→Brąz. Receptury brązu używają jawnych przepustowości z wierszy budynek_huta_braz_epoka2_przepustowosc (50/t) i budynek_huta_braz_epoka3_przepustowosc (75/t od epoki 3 wzwyż), wg epoki właściciela. [PT] P-KONWERTERY-PRZEPUSTOWOSC-Q1 (Maciej 2026-08-12): 1→5, flat na wszystkich trudnościach. R-EKONOMIA-SUROWCE-SKALA-5X-Q1 (Maciej 2026-08-13): 5→25 (×5). R-WEB-FOUNDRY-THROUGHPUT-X2-ERA-MULT-Q1 (decyzja właściciela 2026-11-05): baza żelaza/stali 25→50 (×2) cykli/turę; mnożnik epoki właściciela dotyczy wyłącznie żelaza i stali. R-WEB-BRONZE-OUTPUT-50-75-Q1: brąz 50/t w epoce 2 i 75/t od epoki 3, jawnie per-epoka."
+    },
+    "budynek_huta_braz_epoka2_przepustowosc": {
+      "easy": 50,
+      "normal": 50,
+      "hard": 50,
+      "jednostka": "szt/turę",
+      "opis": "Jawna przepustowość receptur produkujących Brąz w epoce właściciela 2 (epoka Brązu): 50/t. Wartość per era, bez mnożnika foundry; od epoki właściciela 3 obowiązuje osobny wiersz. R-WEB-BRONZE-OUTPUT-50-75-Q1 (2026-11-11)."
+    },
+    "budynek_huta_braz_epoka3_przepustowosc": {
+      "easy": 75,
+      "normal": 75,
+      "hard": 75,
+      "jednostka": "szt/turę",
+      "opis": "Jawna przepustowość receptur produkujących Brąz od epoki właściciela 3 (epoka Żelaza): 75/t, utrzymywana dla późniejszych epok. Wartość per era, bez mnożnika foundry. R-WEB-BRONZE-OUTPUT-50-75-Q1 (2026-11-11)."
     },
     "budynek_odlewnia_zelaza_przepustowosc": {
       "easy": 50,
@@ -408,19 +422,19 @@
       "jednostka": "Ceramika/turę",
       "opis": "PYTANIE-84-B8 (Maciej 2026-07-27): Spichlerz Królewski zużywa Ceramikę ze skarbca co turę (obok Soli); brak Ceramiki → brak bonusu ludności w mieście. Czytane przez loadSpichlerzDrainParams (building-resource-gate.ts:357, klucz ceramikaII; używany gdy miasto ma Spichlerz Królewski) → paySpichlerzDrainForCity (building-resource-gate.ts:418) oraz turn-economy.ts:1375, :1407, :1548, :2479. R-WEB-SPICHLERZ-DRAIN-KEYS-Q1 (Operator, 2026-10-31)."
     },
-    "utrzymanie_budynek": {
-      "easy": 1,
-      "normal": 1,
-      "hard": 2,
-      "jednostka": "Pieniądz/turę",
-      "opis": "Domyślna stawka utrzymania TYLKO dla budynku bez własnego wpisu `utrzymanie` w buildings.json. Od 2026-07-25 (decyzja właściciela 19=A) silnik czyta utrzymanie z danych każdego budynku (0–5 Pieniądz/turę, zróżnicowane per budynek) — ta wartość NIE nadpisuje ich, jest wyłącznie zabezpieczeniem na wypadek brakującego wpisu. Dziś wszystkie 39 budynków mają własną wartość, więc ta stawka faktycznie się nie stosuje. [PT]"
-    },
     "utrzymanie_surowce_wspolczynnik": {
       "easy": 1,
       "normal": 1,
       "hard": 1,
       "jednostka": "szt. surowca / 1 Pieniądz utrzymania / turę",
       "opis": "R-WEB-BUILDING-UPKEEP-RESOURCES-IMPL-Q1 (decyzja właściciela 2026-11-09): utrzymanie SUROWCOWE budynku jest proporcjonalne do jego utrzymania w Pieniądzu. Dla KAŻDEGO typu surowca z `koszt_surowce` (koszt budowy) budynek zużywa na turę floor(utrzymanie_Pieniądz(poziom) × ta wartość) sztuk; 1 = 1:1 (np. utrzymanie 2 Pieniądze i koszt drewno+kamień+cegła => 2 drewna + 2 kamienia + 2 cegły na turę). Pieniądz utrzymania zostaje bez zmian (surowce są DODATKOWO). Zastępuje dawną stałą 5 szt./typ. Czytane przez configureBuildingResourceUpkeepRatio (economy-upkeep.ts), wspólne dla ticka gracza i AI, podglądów i UI."
+    },
+    "utrzymanie_budynek": {
+      "easy": 1,
+      "normal": 1,
+      "hard": 2,
+      "jednostka": "Pieniądz/turę",
+      "opis": "Domyślna stawka utrzymania TYLKO dla budynku bez własnego wpisu `utrzymanie` w buildings.json. Od 2026-07-25 (decyzja właściciela 19=A) silnik czyta utrzymanie z danych każdego budynku (0–5 Pieniądz/turę, zróżnicowane per budynek) — ta wartość NIE nadpisuje ich, jest wyłącznie zabezpieczeniem na wypadek brakującego wpisu. Dziś wszystkie 39 budynków mają własną wartość, więc ta stawka faktycznie się nie stosuje. [PT]"
     }
   },
   "teren_mapa": {
@@ -651,20 +665,6 @@
       "hard": 2,
       "jednostka": "Pieniądz/turę",
       "opis": "Koszt utrzymania standardowej jednostki wojskowej. [PT]"
-    },
-    "ai_rush_jednostka_rezerwa_zlota": {
-      "easy": 100,
-      "normal": 100,
-      "hard": 100,
-      "jednostka": "Złoto",
-      "opis": "R-AI-KUP-JEDN (Maciej 2026-07-24, parytet AI): bufor skarbca AI, ktory musi zostac PO zaplaceniu za rush-zakup jednostki za zloto (shouldAIRushBuyUnit, game/ai.ts) -- AI kupuje tylko gdy treasury >= wartosc + koszt jednostki. Ta sama wartosc na wszystkich trudnosciach. PLACEHOLDER do strojenia (przeniesione z main.ts AI_UNIT_GOLD_RUSH_RESERVE, wartosc bez zmian)."
-    },
-    "ai_rush_jednostka_max_na_ture": {
-      "easy": 1,
-      "normal": 1,
-      "hard": 1,
-      "jednostka": "szt./ownera/turę",
-      "opis": "R-AI-KUP-JEDN (Maciej 2026-07-24, parytet AI): twardy cap liczby rush-zakupow jednostek za zloto na jednego AI-ownera w jednej turze (shouldAIRushBuyUnit, game/ai.ts) -- zapobiega farmieniu skarbca. Ta sama wartosc na wszystkich trudnosciach. PLACEHOLDER do strojenia (przeniesione z main.ts AI_UNIT_GOLD_RUSH_MAX_PER_TURN, wartosc bez zmian)."
     },
     "ai_suwaki_deficyt_zywnosc_prog": {
       "easy": 0,

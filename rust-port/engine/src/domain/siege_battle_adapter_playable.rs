@@ -120,7 +120,10 @@ pub fn siege_inputs_from_playable(
             r: i64::from(city.position.y()),
             population: Some(f64::from(city.population)),
             garnizon: None,
-            militia_regen_at_turn: None,
+            militia_regen_at_turn: state
+                .militia_regen_at_turn
+                .get(&CityId::new(city_id))
+                .map(|t| f64::from(*t)),
             ma_mur,
         },
         units,

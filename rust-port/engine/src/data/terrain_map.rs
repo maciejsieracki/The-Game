@@ -101,6 +101,13 @@ pub struct Improvement {
     pub surowiec_odblokowany: Option<String>,
     #[serde(rename = "surowiecOdblokowany_uwaga")]
     pub surowiec_odblokowany_uwaga: Option<String>,
+    /// Tekst informacyjny z pinu (do czego idzie surowiec); nie steruje logika silnika.
+    #[serde(
+        rename = "zastosowanie_surowca",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub zastosowanie_surowca: Option<String>,
     pub teren: String,
     pub warunek: String,
     pub koszt_praca: f64,
