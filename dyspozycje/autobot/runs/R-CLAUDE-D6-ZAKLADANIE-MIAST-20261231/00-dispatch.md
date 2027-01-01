@@ -26,3 +26,8 @@ K3 obowiązuje w całości, także dopuszczalność: porównać canFoundCity (ci
 archive pinu, jak tests/p6_ekonomia_vectors/gen-ekonomia.mjs lub p6_produkcja_vectors/gen-nauka.mjs): morze, góry, odległość,
 miasto-państwo, teren z lasem. Limit miast i granica terytorium: jeśli web je stosuje dla gracza w tej ścieżce, przenieść
 1:1 (to część GOAL), o ile port ma potrzebne dane; inaczej jawna luka z plikiem i linią.
+
+## Dopisek D6 po rundzie 5 (decyzja działu wg zasady „1:1 jak web”)
+K2: „FoundFirstCity działa jak dotąd” ustępuje zgodności z webem: założenie miasta nie kasuje eksploracji ani przełączników mgły
+(web refreshFog, main.ts:13475, dokłada odkryte heksy). Zmiana z rundy 1 zostaje (wariant a). Final Control potwierdza w kodzie
+weba na pinie; jeśli web jednak resetuje, werdykt FAIL.
