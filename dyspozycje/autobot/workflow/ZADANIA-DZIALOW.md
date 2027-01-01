@@ -295,6 +295,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 84. RAMKA-BATTLE-ROZSTAWIANIE — [HAIKU/medium] engine render_frame.rs:367 nie wypełnia pola battle, więc okno 3D nie pokazuje fazy rozstawiania (okno: D2, gpu3d/battle.rs:203; z D1-70). Format uzgodnić z D2 przed implementacją. ⏸ W KOLEJCE; po rundzie łączącej D3.
 85. UTRZYMANIE-BUDYNKOW-REGULY — [HAIKU/medium] reguły utrzymania budynków dostają wykonawcę w produkcji: wiring w src-tauri/frontend-v2/src/controller (ustawRegulyKontrolera z ui/cityPanel/k01b-reguly.ts:48; buildingOwnedLevel, controller/cityPanelK06bDelegates.ts:60) i w razie potrzeby dane z silnika, 1:1 z web (upkeep zależy od poziomu budynku i współczynnika, pin 07d2fbd72). Potem D5 przenosi listę posiadanych budynków (raport claude-d5-k8cp-wip@9e49310624). ⏸ W KOLEJCE; po rundzie łączącej.
 86. KOMENTARZE-SILNIKA-EN — [HAIKU/medium] niski priorytet: polskie linie silnika z listy strażnika języka w CI przetłumaczyć na angielski, bez zmian zachowania, nazw z danych gry nie tłumaczyć; 34 linie frontendu wziął D5 poz. 207 (raport D5 poz. 210, rust-port-wip/claude-d5-sjca-fc@7ab5ffb5c3, tryb --report). ⏸ W KOLEJCE
+87. TECH-MARTWE-EFEKTY — [HAIKU/medium] moduł techDeadEffects i dane (ukryte karty technologii, flagi budynków) potrzebne appendTechDetailBlock, przenieść 1:1 z web (pin 07d2fbd72): silnik, dane i DTO; UI K05B zostaje u D5 (od D5 poz. 171). ⏸ W KOLEJCE
 
 ## D4 MAPGEN (rust-port/engine/src/mapgen/**, start sesji z generatorem; decyzja właściciela 2026-12-23)
 
