@@ -73,3 +73,6 @@ D2-99 jest na wip: gwiazdki weterana rysuje gpu3d/sign_list.rs. Wip scalono do g
 
 ## DOPISEK, RUNDA 5/10 (po raporcie rundy 4)
 Krok 1 (pick gwiazdek, commit „veteran_stars_unit_at”) jest zrobiony. Teraz kroki 2 i 5 oraz test pętli okna, potem 3-4 (dymek i moduł frontu z testem, tekst z locales) i tabela.md; commit po każdej działającej warstwie. Pełne bramki dopiero na końcu; na cudze białe znaki w runs innych tematów nie reaguj (git diff --check licz dla zmian tematu). Brak node_modules: zrób symlink do katalogu podanego w promptcie. Stopka commita bez nazwy modelu.
+
+## DOPISEK, RUNDA 6/10 (Sonnet medium)
+Zrobione: krok 1 (pick, plate_pick::veteran_stars_unit_at) i krok 2 (teksty w locales). Dokończ w tej rundzie całość: krok 5 (ruch kursora w runtime.rs), kroki 3-4 (dymek, moduł frontu z testem), test pętli okna (fixturę z jednostką z gwiazdkami zbuduj w teście), tabela.md i bramki. Czekanie na wspólną blokadę cargo jest normalne: uruchamiaj cargo z długim limitem w tle i nie kończ rundy z tego powodu.
