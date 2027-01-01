@@ -63,3 +63,9 @@ Operator → Evaluator → (Obrona) → Final Control, ten sam ID. Bez push, PR 
 
 ## DOPISEK, RUNDA 1/10 (po raporcie Operatora)
 Czerwony test daty (perf-report-pl-en) to znany błąd niezwiązany z tematem, poprawiony już w wip; wip scalono do gałęzi. To nie jest blokada ani decyzja właściciela. Evaluator ocenia stan po scaleniu, także okno main (drugie okno z GOAL) i bramki web: galeria, animacja, podsumowanie bitwy, panel miasta (main.ts:32218-32232, :32354-32370).
+
+## DOPISEK, RUNDA 2/10 (rozstrzygnięcia po obronie R1)
+1. Scalenie bieżącego wip do gałęzi (merge --no-ff) jest wymagane zasadą działu. Zakres tematu liczy się jako git diff origin/rust-port-wip/civ3-claude-20261220...HEAD, więc pliki wniesione scaleniem nie są naruszeniem allowlisty. Wip zawiera poprawkę testu daty.
+2. Zmiana asercji w a_left_release_beside_a_held_button_is_one_click idzie w stronę web (main.ts:32354-32357): przyjęta.
+3. Okno main: udowodnij z kodu, czy okno główne w ogóle pokazuje klikalną mapę świata (zaznaczanie jednostki lewym klikiem). Jeśli tak, zaimplementuj tam prawy klik z testem; jeśli nie, zostaw BRAK z dowodem plik:linia i GOAL dotyczy wtedy tylko okna 3D.
+4. Stopka commita bez nazwy modelu, dokładnie jak w promptcie.
