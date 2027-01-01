@@ -23,6 +23,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import * as esbuild from 'esbuild';
 import { bundle } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs'; // R-CLAUDE-D5-HARNESS-K04-RESZTA (runda 1): odstępstwa z rejestru
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -177,7 +178,16 @@ const ser = (x) => JSON.stringify(x) ?? String(x);
 let ok = 0;
 let roznica = 0;
 const report = [];
-const check = (name, pinVal, v2Val) => {
+// Tekst pinu przepuszczany przez tabelę odstępstw (k-odstepstwa.mjs, klucze z rejestru REJESTR-RUST.md:4233 poz. 4).
+const odsUzyte = new Set();
+const odsPin = (v) => {
+  if (typeof v !== 'string') return v;
+  const r = applyOdstepstwa('run-k04b-units', v);
+  for (const k of r.uzyte) odsUzyte.add(k);
+  return r.text;
+};
+const check = (name, pinRaw, v2Val) => {
+  const pinVal = odsPin(pinRaw);
   const same = ser(pinVal) === ser(v2Val);
   if (same) ok++;
   else roznica++;
@@ -460,6 +470,11 @@ try {
     }
   }
 
+  const odsMartwe = martweWpisy('run-k04b-units', odsUzyte);
+  if (odsMartwe.length) {
+    roznica++;
+    report.push(`BLAD ods.noDead: wpisy tabeli odstępstw nieużyte (martwe): ${odsMartwe.join(', ')}`);
+  }
   console.log(report.join('\n'));
   console.log(`PRZYPADKI=${ok + roznica} OK=${ok} ROZNICA=${roznica}`);
   process.exit(roznica === 0 ? 0 : 1);
