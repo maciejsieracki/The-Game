@@ -399,10 +399,14 @@ test('runner: cargo gates get the private target and the incremental and debug s
 
 test('cargo target: a temporary directory is removed by cleanup, a --cel-cargo directory is kept', () => {
   const made = mkdtempSync(path.join(tmpdir(), 'bramki-provider-'));
-  const temp = cargoTargetProvider(null, () => made);
-  assert.equal(temp.get(), made);
-  temp.cleanup();
-  assert.equal(existsSync(made), false, 'temporary target removed');
+  try {
+    const temp = cargoTargetProvider(null, () => made);
+    assert.equal(temp.get(), made);
+    temp.cleanup();
+    assert.equal(existsSync(made), false, 'temporary target removed');
+  } finally {
+    rmSync(made, { recursive: true, force: true });
+  }
 
   const kept = mkdtempSync(path.join(tmpdir(), 'bramki-kept-'));
   try {

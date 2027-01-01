@@ -1,39 +1,39 @@
-bramki-testy	0	0	0	17
-bramki-dlugie-testy	0	0	0	0
-web-pins-testy	0/0	0	0	1
-web-compare-pin-testy	0	0	0	0
-git-diff-check	0	0	0	0
-i18n-kod-en	pominieta	0	0	0
-i18n-kod-en-testy	0	0	0	27
-actionlint	0	0	0	0
-shellcheck-sledzone	0	0	0	1
-cargo-locked	0/0	0	0	2
-apt-install-test	0/0	0	0	5
-clean-test-binaries-testy	1	0	0	10
-test-sh-uruchomione-testy	0	0	0	0
-msrv-spojnosc	0/0	0	0	0
-cargo-lock-wersje	0/0	0	0	0
-tauri-windows-check-straznik	0	0	0	0
-rust-lint-coverage	0/0	0	0	0
-ignorowane-testy	0/0	0	0	0
-gpu3d-czasy-testy	0	0	0	0
-rust-testy-po-lint	0/0	0	19	0
-web-compare-high-straznik	0	0	0	0
-web-compare-high-testy	0	0	0	0
-web-compare-podsumowanie-skrypt	0	0	0	0
-web-compare-podsumowanie-testy	0	0	0	0
-web-compare-lokalnie-testy	0	0	0	0
-gpu3d-filtr-testy	0	0	0	1
-bridge-contract-engine	0	0	0	290
-bridge-contract-listy-komend	0	0	0	0
-frontend-v2-szybkie	2/2/1/1/2	0	1600324	6
-frontend-v2-newgame-rust-path	1	0	273384	1
-frontend-v2-repin-render3	0/0	0	273384	12
-frontend-v2-harnesy-k	1	0	0	0
-frontend-v2-harnesy-kb	1	0	0	2
-frontend-v2-testy-node	1	0	0	3
-frontend-ci-sciezki-testy	0	0	0	0
-testdata-gen-testy	1	0	0	0
-engine-grupy-testy	0/0	0	0	4
-view-model-testy	0	0	0	20
-engine-inputs-clippy	0/0	0	0	53
+bramki-testy	0	0	0	17	miarodajne
+bramki-dlugie-testy	0	0	0	0	miarodajne
+web-pins-testy	0/0	0	0	1	miarodajne
+web-compare-pin-testy	0	0	0	0	miarodajne
+git-diff-check	0	0	0	0	miarodajne
+i18n-kod-en	pominieta	0	0	0	miarodajne
+i18n-kod-en-testy	0	0	0	27	miarodajne
+actionlint	0	0	0	0	miarodajne
+shellcheck-sledzone	0	0	0	1	miarodajne
+cargo-locked	0/0	0	0	2	miarodajne
+apt-install-test	0/0	0	0	5	miarodajne
+clean-test-binaries-testy	1	0	0	10	NIEMIARODAJNE (rc!=0, bieg czerwony)
+test-sh-uruchomione-testy	0	0	0	0	miarodajne
+msrv-spojnosc	0/0	0	0	0	miarodajne
+cargo-lock-wersje	0/0	0	0	0	miarodajne
+tauri-windows-check-straznik	0	0	0	0	miarodajne
+rust-lint-coverage	0/0	0	0	0	miarodajne
+ignorowane-testy	0/0	0	0	0	miarodajne
+gpu3d-czasy-testy	0	0	0	0	miarodajne
+rust-testy-po-lint	0/0	0	19	0	miarodajne
+web-compare-high-straznik	0	0	0	0	miarodajne
+web-compare-high-testy	0	0	0	0	miarodajne
+web-compare-podsumowanie-skrypt	0	0	0	0	miarodajne
+web-compare-podsumowanie-testy	0	0	0	0	miarodajne
+web-compare-lokalnie-testy	0	0	0	0	miarodajne
+gpu3d-filtr-testy	0	0	0	1	miarodajne
+bridge-contract-engine	0	0	0	290	miarodajne
+bridge-contract-listy-komend	0	0	0	0	miarodajne
+frontend-v2-szybkie	2/2/1/1/2	0	1600324	6	NIEMIARODAJNE (rc!=0, bieg czerwony)
+frontend-v2-newgame-rust-path	1	0	273384	1	NIEMIARODAJNE (rc!=0, bieg czerwony)
+frontend-v2-repin-render3	0/0	0	273384	12	miarodajne
+frontend-v2-harnesy-k	1	0	0	0	NIEMIARODAJNE (rc!=0, bieg czerwony)
+frontend-v2-harnesy-kb	1	0	0	2	NIEMIARODAJNE (rc!=0, bieg czerwony)
+frontend-v2-testy-node	1	0	0	3	NIEMIARODAJNE (rc!=0, bieg czerwony)
+frontend-ci-sciezki-testy	0	0	0	0	miarodajne
+testdata-gen-testy	1	0	0	0	NIEMIARODAJNE (rc!=0, bieg czerwony)
+engine-grupy-testy	0/0	0	0	4	miarodajne
+view-model-testy	0	0	0	20	miarodajne
+engine-inputs-clippy	0/0	0	0	53	miarodajne
