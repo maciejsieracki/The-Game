@@ -497,6 +497,9 @@ export async function runGuard({
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   // SIGINT / SIGTERM removes the work directories of this run (registered with runTracker).
   const uninstallAbort = installAbortCleanup(runTracker);
-  process.exitCode = await runGuard();
-  uninstallAbort();
+  try {
+    process.exitCode = await runGuard();
+  } finally {
+    uninstallAbort();
+  }
 }
