@@ -262,6 +262,21 @@ jobs:
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k01b node tools/dom-harness/run-k01b.mjs --pin-dir "$pin_dir" || { echo "::error::run-k01b exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k02-styles node tools/dom-harness/run-k02-styles.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-styles exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k05a-units node tools/dom-harness/run-k05a-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k05a-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k06a-units node tools/dom-harness/run-k06a-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k06a-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08b-rail node tools/dom-harness/run-k08b-rail.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08b-rail exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08b-title node tools/dom-harness/run-k08b-title.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08b-title exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08b-title-pin node tools/dom-harness/run-k08b-title-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08b-title-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08d-religia-pin node tools/dom-harness/run-k08d-religia-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08d-religia-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k06a-wiring node tools/dom-harness/run-k06a-wiring.mjs || { echo "::error::run-k06a-wiring exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k07a-units node tools/dom-harness/run-k07a-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k07a-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k06b-units node tools/dom-harness/run-k06b-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k06b-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k07b-units node tools/dom-harness/run-k07b-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k07b-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08d-handel-pin node tools/dom-harness/run-k08d-handel-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08d-handel-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08e-pin node tools/dom-harness/run-k08e-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08e-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08d-wealth-pin node tools/dom-harness/run-k08d-wealth-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08d-wealth-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k09a-pin node tools/dom-harness/run-k09a-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k09a-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08c-praca-pin node tools/dom-harness/run-k08c-praca-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-praca-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08c-owned-purchase-pin node tools/dom-harness/run-k08c-owned-purchase-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-owned-purchase-pin exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)
