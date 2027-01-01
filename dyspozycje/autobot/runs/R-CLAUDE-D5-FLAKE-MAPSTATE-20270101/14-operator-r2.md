@@ -1,0 +1,59 @@
+# 14-operator-r2 — R-CLAUDE-D5-FLAKE-MAPSTATE-20270101
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-FLAKE-MAPSTATE-20270101
+GOAL: Poz. 217: niestabilność `src-tauri/frontend-v2/src/main.mapState.test.mjs` (z poz. 198, nie odtworzona): 20 powtórzeń, przyczyna albo zapis w rejestrze.
+
+## ZMIANY/COMMIT
+
+Poprawka ustaleń Final Control r1 (punkty 1–4). Bez zmian w kodzie testu, `tools/**`, `gra/` i `src-tauri/frontend-v2/src/`.
+
+Zmienione pliki (allowlista: katalog runu):
+- `dyspozycje/autobot/runs/R-CLAUDE-D5-FLAKE-MAPSTATE-20270101/10-operator-r1.md`: dopisany akapit o niezależności od strefy czasowej (TZ) i o proweniencji danych (punkty 1 i 4).
+- `dyspozycje/autobot/runs/R-CLAUDE-D5-FLAKE-MAPSTATE-20270101/14-operator-r2.md`: ten raport.
+
+Commit: w worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-flms`, gałąź `claude-wip/d5-flms`. SHA podany w polu `commit` odpowiedzi. Dodane pliki wskazane po nazwie (bez `git add -A`). Worktree nie usunięte.
+
+Baza: `b996f673b7`/`a9325c4561` (Operator r1 i Obrona r1).
+
+## TESTY
+
+Punkt 1 (definicja kD i wariant 2027-01-28): kD = 2027-01-01T12:00Z, `TZ=Pacific/Kiritimati`, LANG=C, zgodnie z `13-final-control-r1.md:6` (gałąź `rust-port-wip/claude-d5-tdat-fc`). Uzasadnienie: tylko ta definicja dała obserwowaną czerwień (135/136, rc=1). Wariant 2027-01-28 23:59Z, UTC, pl_PL jest NIEZMIERZONY w tym temacie; wynik 5/5 z gałęzi tdat nie jest tu dowodem.
+
+Punkt 1 (strefa czasowa), przebiegi Operatora r2, wykonane w tej rundzie, ten sam preload zegara (`FAKE_NOW_ISO=2027-01-01T12:00:00Z`), bez obciążenia, `node --test src/main.mapState.test.mjs` w `src-tauri/frontend-v2`:
+
+| TZ | przebiegi | wynik | wall (s) |
+|---|---|---|---|
+| `TZ=Pacific/Kiritimati` | 3 | 3/3 zielone: rc 0, 23 pass, 0 fail, 1 skipped | 14,5; 15,0; 14,9 |
+| `TZ=UTC` | 3 | 3/3 zielone: rc 0, 23 pass, 0 fail, 1 skipped | 14,5; 14,3; 14,4 |
+
+Wniosek: w tych dwóch strefach test jest zielony 6/6. Nie jest to dowód pełnej niezależności od TZ (zmierzono dwie strefy); wniosek ogranicza się do nich.
+
+Punkt 2 (kontrakt nagłówków): w `10-operator-r1.md` są nagłówki `## TESTY: wyniki (K1)`, `## BLOKADY` (bez „I OGRANICZENIA”), wiersz `RUNDY: 1/10` oraz linie STATUS, DOMAIN, TEMAT, GOAL, ZMIANY/COMMIT, NASTĘPNY KROK, DEPLOY/PUSH. Zmiany wykonała Obrona r1; w tej rundzie sprawdzono je ponownie, bez korekty.
+
+Punkt 3 (bramka języka): `node tools/i18n/check-new-code-en.mjs --base 5018a5b10b --head <HEAD>` daje 0 trafień, ale obejmuje 0 plików i 0 linii kodu (zakres to wyłącznie pliki `.md` runu). Wynik NIE dowodzi czystości kodu; w tym temacie kodu nie zmieniano, więc bramka nie ma czego sprawdzać. Wynik podano z tym zastrzeżeniem w `10-operator-r1.md`.
+
+Punkt 4 (proweniencja danych):
+- Wiersze tabeli K1 w `10-operator-r1.md` są pomiarem Operatora r1 (80 przebiegów: 20 bez obciążenia, 20 pod 6 pętlami obciążającymi, 40 przebiegów w układzie 20 iteracji × 2 równoległe procesy) oraz 2 przebiegi bazowe. Operator r1 nie mierzył CPU osobno dla każdej serii.
+- Dane „Pomiar FC” (20 normalnych, 20 pod obciążeniem, 20 równoległych w 5 procesach × 4 rundy, 6 w dwóch strefach, wszystkie zielone) pochodzą z ustaleń Final Control r1. Nie zostały przez Operatora r2 powtórzone poza pomiarem w dwóch strefach (wiersze TZ powyżej). Układ równoległy w opisie FC różni się od układu Operatora r1; obie serie są zielone. Rozbieżności nie rozstrzygam.
+- Mutacja diagnostyczna (60 ms, 16 fail) pochodzi wyłącznie z pomiaru Operatora r1 (kopia testu, usunięta). FC jej nie powtórzył, Operator r2 też nie.
+- Ewaluator i Obrona r1 nie powtórzyły danych tabeli K1.
+
+## BLOKADY
+
+- Flake NIE został odtworzony: 80 przebiegów Operatora r1 (kD i pod obciążeniem) oraz 6 przebiegów Operatora r2 (dwie strefy), 0 czerwieni. Przyczyna nie została ustalona. Bez odtworzenia nie ma poprawki testu (K2).
+- Czerwień FC (135/136, rc=1 na poziomie pliku) nie została odtworzona przez żadnego z Operatorów.
+- Wariant 2027-01-28 23:59Z UTC pl_PL nie jest zmierzony w tym temacie.
+- Poz. 217 nie jest zamknięta w rejestrze; rejestr prowadzi orkiestrator.
+- Brak danych CPU (user+sys) dla serii obciążonych.
+
+## RUNDY
+
+RUNDY: 2/10
+
+## NASTĘPNY KROK
+
+Evaluator: sprawdzić punkty 1–4 w tym raporcie oraz akapit dopisany do `10-operator-r1.md` (po tabeli K1). Final Control: zdecydować, czy przyjąć „nie odtworzono w 86 przebiegach (80 r1 + 6 r2), kD z FC” jako zamknięcie K1/K2, czy zlecić rundę z zapisem stderr przy czerwieni (punkt 4 analizy w `10-operator-r1.md`).
+
+DEPLOY/PUSH: NIE WYKONANO
