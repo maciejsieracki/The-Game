@@ -8,7 +8,7 @@
 // Usage: node gen-ekonomia.mjs <REPO_ROOT> <WORK_DIR> <ESBUILD_MAIN_JS> <NODE_MODULES>
 // Reads ekonomia-inputs.json and writes ekonomia-expected.json next to this file.
 //
-// D6-105: the scenarios `podzial-*` change the split of Handel through the save (`podzial` in the inputs): the empire
+// D6-105: the scenarios `split-*` change the split of Handel through the save (`podzial` in the inputs): the empire
 // split, and the local split of the city with the override on and off. The other scenarios keep the web default.
 //
 // Gaps of the session, left empty here as in the port (report of D6-104): city order multipliers, manual Work tax,

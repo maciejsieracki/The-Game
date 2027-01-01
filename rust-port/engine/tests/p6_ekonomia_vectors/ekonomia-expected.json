@@ -941,7 +941,7 @@
     "ration": 3
    }
   ],
-  "podzial-imperium-zmieniony": [
+  "split-empire-changed": [
    {
     "population": 1,
     "treasury": -4,
@@ -1147,7 +1147,7 @@
     "ration": 3
    }
   ],
-  "podzial-miasto-off": [
+  "split-city-off": [
    {
     "population": 1,
     "treasury": -4,
@@ -1353,7 +1353,7 @@
     "ration": 3
    }
   ],
-  "podzial-miasto-on": [
+  "split-city-on": [
    {
     "population": 1,
     "treasury": -4,

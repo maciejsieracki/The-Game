@@ -31,7 +31,7 @@ const QUEUE_CANDIDATES: [&str; 8] = [
 /// The start of `p6_unit_replace_l3_state` (fixture map, unit 1 moved one hex right before the turn).
 const FIXTURE_START: &str = "fixture-start";
 
-/// `(name, civilization, difficulty, seed, queue a building)`. The three `podzial-*` games are `default-build` with the
+/// `(name, civilization, difficulty, seed, queue a building)`. The three `split-*` games are `default-build` with the
 /// split of Handel changed in the save (D6-105, see [`podzial_patch`]).
 const GAMES: [(&str, &str, &str, u32, bool); 8] = [
     ("normal-rzymianie-build", "rzymianie", "Normalny", 11, true),
@@ -40,15 +40,9 @@ const GAMES: [(&str, &str, &str, u32, bool); 8] = [
     (FIXTURE_START, "rzymianie", "Normalny", 7, false),
     // `StartGameParams::default()` (seed 42): the ordinary new game of `p6_produkcja_kolejka`.
     ("default-build", "rzymianie", "Normalny", 42, true),
-    (
-        "podzial-imperium-zmieniony",
-        "rzymianie",
-        "Normalny",
-        42,
-        true,
-    ),
-    ("podzial-miasto-on", "rzymianie", "Normalny", 42, true),
-    ("podzial-miasto-off", "rzymianie", "Normalny", 42, true),
+    ("split-empire-changed", "rzymianie", "Normalny", 42, true),
+    ("split-city-on", "rzymianie", "Normalny", 42, true),
+    ("split-city-off", "rzymianie", "Normalny", 42, true),
 ];
 
 /// Podzial Handlu as the save writes it (`PlayablePodzialHandlu`, camelCase like the web `CityPodzialHandlu`).
@@ -62,13 +56,13 @@ fn podzial_patch(name: &str, city: u64) -> Option<Value> {
     let changed = podzial(10.0, 20.0, 70.0);
     match name {
         // Web `ownerDefaultPodzialHandlu` of the human seat.
-        "podzial-imperium-zmieniony" => Some(json!({"ownerDefaultPodzialHandlu": {"1": changed}})),
+        "split-empire-changed" => Some(json!({"ownerDefaultPodzialHandlu": {"1": changed}})),
         // Web `City.podzialHandluOverride = true` over the default empire split.
-        "podzial-miasto-on" => Some(json!({
+        "split-city-on" => Some(json!({
             "cityPodzialHandlu": {city.to_string(): {"override": true, "podzial": changed}}
         })),
         // Web `City.podzialHandluOverride = false`: the local split is kept on the city but ignored by the tick.
-        "podzial-miasto-off" => Some(json!({
+        "split-city-off" => Some(json!({
             "ownerDefaultPodzialHandlu": {"1": changed},
             "cityPodzialHandlu": {city.to_string(): {"override": false, "podzial": podzial(60.0, 20.0, 20.0)}}
         })),

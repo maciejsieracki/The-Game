@@ -109,4 +109,4 @@ Dla porządku: w tabeli z odpowiedzi 3 miejsca `resolveCityPodzialHandlu`, `toEc
 
 ### Zakres rundy 2
 
-Zmieniono tylko: pliki logów w `logi-r2/` (usunięto końcowe białe znaki) oraz ten aneks. Kod silnika (`rust-port/engine/**`), testy i `gra/` nie zmieniono. Pełna bramka K4 na nowym SHA: patrz raport operatora rundy 2.
+Zmieniono tylko: pliki logów w `logi-r2/` (usunięto końcowe białe znaki) oraz ten aneks. Kod silnika (`rust-port/engine/**`), testy i `gra/` nie zmieniono. Pełna bramka K4 na SHA rundy 2 (po poprawkach obrony r2): patrz `16-obrona-r2.md`, sekcja „TESTY”, oraz `logi-r2/full-engine-r2.txt` (wynik pełnego `cargo test --locked --no-fail-fast` w `rust-port/engine`).
