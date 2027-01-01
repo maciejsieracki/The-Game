@@ -536,7 +536,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 186. CI-KOLEJKA-GALEZIE — [HAIKU/medium] przyczyna kolejki CI (2027-01-01: 21 jobów w toku, 228 czeka; 65 z 86 czekających przebiegów z gałęzi claude-*): propozycja ograniczenia przebiegów na -fc bez utraty pokrycia na wip; zmiana wyzwalaczy tylko po decyzji. ▶ W TOKU 2026-12-31
 187. BRAMKI-SONDY — [HAIKU/medium] lokalna bramka frontend-v2-harnesy-kb odtwarza sondy NODE_OPTIONS z CI (uwaga Evaluatora z P10).
 188. BRAMKI-KROK-BEZ-PINU — [HAIKU/medium] usunięcie z łańcucha bramki kroku CI bez --pin-dir (np. k09a) ma czerwienić test (mutacja C z FC P10).
-189. HARNESS-K08C-MUTANTY — [HAIKU/medium] 21 przeżytych mutantów k08b-owned/k08b-purchase: dopisać wektory albo udowodnić równoważność. ▶ W TOKU 2026-12-31
+189. HARNESS-K08C-MUTANTY — [HAIKU/medium] 21 przeżytych mutantów k08b-owned/k08b-purchase: dopisać wektory albo udowodnić równoważność. ✅ FC 2027-01-01 (2 mutanty niezmierzone, odstępstwo), -fc rust-port-wip/claude-d5-mut-fc
 190. HARNESS-K06B-OKOLICA — [HAIKU/medium] TypeError "trim" w karcie okolicy po obu stronach porównania: harness ma porównywać kartę w całości.
 191. CI-LOGI-NAZWY — [HAIKU/medium] strażnik logów: unikalność nazw logów składanych w czasie działania (pętle harnessów).
 192. CI-LOGI-PROBA — [HAIKU/medium] po wejściu logów na wip: czy czerwony job naprawdę zapisuje artefakt, także na Windows.
