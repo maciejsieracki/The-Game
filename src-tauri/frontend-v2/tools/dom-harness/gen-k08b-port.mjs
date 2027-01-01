@@ -37,7 +37,7 @@ const blockText = (u) => {
   const { a, b } = blockRange(u);
   const lines = applySubs({ a: u.a, b: u.b }, pin.slice(a - 1, b));
   if (/^(function|const|type) /.test(lines[0])) lines[0] = `export ${lines[0]}`;
-  return [`// pin edb8fb56 gra/src/ui/cityPanel.ts:${a}-${b}`, ...lines, '// pin-end'].join('\n');
+  return [`// pin ${BATCH.pin} gra/src/ui/cityPanel.ts:${a}-${b}`, ...lines, '// pin-end'].join('\n');
 };
 
 const HEADER = `/**

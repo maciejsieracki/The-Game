@@ -14,11 +14,15 @@ use civ_engine::domain::playable::{
 };
 use civ_engine::{CityId, PlayerId, PositionDto, UnitId};
 
+use civ_renderer::pick::hex::HexCoord;
+
 use super::camera::CameraRig;
 use super::city_pick::CityPickGate;
+use super::map_click::MapCursor;
 use super::pacing::{FramePlan, LoopCmd, LoopState};
 use super::runtime::{
-    handle_cmd, test_reload_world, test_siege, test_to_main, test_world, tick_frame, World,
+    handle_cmd, test_keep_cursor, test_kept_cursor, test_reload_world, test_siege, test_to_main,
+    test_world, tick_frame, World,
 };
 use super::scene::SessionScene;
 use super::siege_end::SiegeEndDesk;
@@ -202,6 +206,26 @@ impl Window {
         let seen = self.inbox.seen.lock().expect("seen");
         seen.last().expect("an answer").battle.phase
     }
+}
+
+/// A siege command of the window changes the engine without a reload: the
+/// cursor kept for a hex is dropped by the frame that sent it, so the next
+/// pointer move over that hex computes the cursor again.
+#[test]
+fn a_siege_command_of_the_window_drops_the_cursor_kept_for_a_hex() {
+    let mut w = Window::new(besieged());
+    w.ui(START);
+    for _ in 0..3 {
+        w.frame(50.0);
+    }
+    test_keep_cursor(&mut w.world, HexCoord::new(0, 0), MapCursor::Move);
+    let before = w.answers();
+    w.frame(50.0);
+    assert!(w.answers() > before, "the frame sent a siege command");
+    assert!(
+        test_kept_cursor(&w.world).is_none(),
+        "the siege command drops the kept cursor"
+    );
 }
 
 /// The siege of a window steps on its frames, and a minimised window steps
