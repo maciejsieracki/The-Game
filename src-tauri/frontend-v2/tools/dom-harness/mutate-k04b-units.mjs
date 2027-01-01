@@ -49,7 +49,7 @@ const MUTANTS = [
   ['podzial', 'split-doPuli-off-by-one', 'doPuli: split.doPuli,', 'doPuli: split.doPuli + 1,'],
   ['podzial', 'split-puli-uses-pct-plus-1', 'pctPuli: procentPuliImperiumZBudynkowK04b(pctB, bounds),', 'pctPuli: procentPuliImperiumZBudynkowK04b(pctB + 1, bounds),'],
   // --- paski surowcow ---
-  ['stock', 'strip-label-raw-key', 'const label = stockResourceText(key, input.stockLabels);', 'const label = key;'],
+  ['stock', 'strip-label-raw-key', 'const label = stockResourceText(e.k, stockLabels);', 'const label = e.k;'],
   ['stock', 'strip-no-core', '.filter(e => e.v > 0 || CS_RES_STRIP_CORE.has(e.k));', '.filter(e => e.v > 0);'],
   ['stock', 'strip-round-not-floor', 'Math.floor(pool[k] ?? 0) })', 'Math.round(pool[k] ?? 0) })'],
   ['stock', 'recruit-no-cost-keys', 'const cost = item.stockCost;', 'const cost = {};'],

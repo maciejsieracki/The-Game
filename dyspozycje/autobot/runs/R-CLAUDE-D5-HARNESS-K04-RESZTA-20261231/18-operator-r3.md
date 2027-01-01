@@ -9,7 +9,7 @@ ZMIANY/COMMIT:
 - tools/bramki-przed-push.map.json: wzorzec run-k04b-units w bramce frontend-v2-harnesy-k (po run-k04-units-b2, łańcuch &&) oraz wpis w rozbieznosciach (krok CI vs bramka).
 - src-tauri/frontend-v2/tools/dom-harness-ci-exceptions.json: usunięty wpis run-k04b-units.mjs (poprzedni wyjątek „czerwone przy pinie”).
 - Nie zmieniono: k-odstepstwa.mjs, i18n-web-divergence.json (rejestr), i18n-ticket-number.test.mjs (strażnik K4), locales, gra/.
-- Allowlista: zachowana (tools/dom-harness, .github/workflows/frontend-v2.yml, tools/bramki-przed-push.map.json, dom-harness-ci-exceptions.json). Wpis tools/bramki-przed-push.map.json jest poza wymienioną allowlistą tematu (allowlista dispatchu: src-tauri/frontend-v2/tools/**, .github/workflows/frontend-v2.yml, katalog runu). Zmianę tej pozycji zgłaszam jako NOTE: bez niej bramka nie zawiera kroku CI (wymóg r3: „wpięty w CI z run-logged.sh i bramką”).
+- Allowlista: zachowana (tools/dom-harness, .github/workflows/frontend-v2.yml, tools/bramki-przed-push.map.json, dom-harness-ci-exceptions.json). Wpis tools/bramki-przed-push.map.json mieści się w allowliście tematu (allowlista dispatchu zawiera `tools/**`, czyli także tools/bramki-przed-push.map.json). Zmiana jest w zakresie i konieczna: bez niej bramka nie zawiera kroku CI (wymóg r3: „wpięty w CI z run-logged.sh i bramką”).
 TESTY:
 - PRZED (pin edb8fb56 = git archive gra/src gra/data, pin tymczasowy w scratchpadzie): run-k04b-units rc=1, PRZYPADKI=98 OK=97 ROZNICA=1 (appendRecruitMilitaryResourceStrip: epoka 9, pin „Epoka Epoka 9” vs v2 „Epoka 9”). Czas real 0,89 s / user 0,84 s.
 - PO: run-k04b-units rc=0, PRZYPADKI=98 OK=97 ROZNICA=0 ROZNICA_ZALOZONA=1. Czas real 0,95 s / user 0,86 s (te same warunki, wspólny dysk, równoległe tematy).
@@ -29,7 +29,7 @@ TESTY:
 BLOKADY:
 - Brak twardych blokad.
 - NOTE 1 (decyzja właściciela D5, wykonana): port nie jest 1:1 z webem w jednym miejscu (epoka bez nazwy: web „Epoka Epoka 9”, port „Epoka 9”). Odstępstwo jest jawne i zakotwiczone w harnessie (ZALOZONE w run-k04b-units.mjs), nie w rejestrze. Uzasadnienie zgodnie z prawdą: zlecenie orkiestratora I18N-ERA-FORMA (poz. 100), nie decyzja właściciela. Ten status nie jest rozstrzygnięciem rejestru.
-- NOTE 2: tools/bramki-przed-push.map.json jest poza allowlistą dispatchu (patrz ZMIANY). Bez tej zmiany wymóg „bramka” nie byłby spełniony.
+- NOTE 2: tools/bramki-przed-push.map.json mieści się w allowliście dispatchu (`tools/**`, patrz ZMIANY); korekta wcześniejszego zapisu, który błędnie uznawał ten plik za poza allowlistą (zarzut 2 Evaluatora r3). Bez tej zmiany wymóg „bramka” nie byłby spełniony.
 - NOTE 3: trailery commita: zgodnie z nagłówkiem sesji użyto Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com> oraz Claude-Session (nie wersji „Claude <noreply@anthropic.com>” z dispatchu). Ta sama decyzja co w r2.
 - NOTE 4: git fetch origin rust-port-wip/civ3-claude-20261220 wykonany; dispatch 00-dispatch.md odczytany z claude-wip/d5-k04r (nagłówek RUNDA: 1/10 jest historyczny, dopiski r2 i r3 obowiązują).
 RUNDY: 3/10 (runda 3 zużyta; rundy 4-10 dostępne).
