@@ -538,7 +538,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 188. BRAMKI-KROK-BEZ-PINU — [HAIKU/medium] usunięcie z łańcucha bramki kroku CI bez --pin-dir (np. k09a) ma czerwienić test (mutacja C z FC P10). ▶ W TOKU 2026-12-31
 189. HARNESS-K08C-MUTANTY — [HAIKU/medium] 21 przeżytych mutantów k08b-owned/k08b-purchase: dopisać wektory albo udowodnić równoważność. ✅ FC 2027-01-01 (2 mutanty niezmierzone, odstępstwo), -fc rust-port-wip/claude-d5-mut-fc
 190. HARNESS-K06B-OKOLICA — [HAIKU/medium] TypeError "trim" w karcie okolicy po obu stronach porównania: harness ma porównywać kartę w całości. ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-okol-fc
-191. CI-LOGI-NAZWY — [HAIKU/medium] strażnik logów: unikalność nazw logów składanych w czasie działania (pętle harnessów).
+191. CI-LOGI-NAZWY — [HAIKU/medium] strażnik logów: unikalność nazw logów składanych w czasie działania (pętle harnessów). ▶ W TOKU 2026-12-31
 192. CI-LOGI-PROBA — [HAIKU/medium] po wejściu logów na wip: czy czerwony job naprawdę zapisuje artefakt, także na Windows.
 193. CI-WOLNE-JOBY-POMIAR — [HAIKU/medium] po wejściu poz. 164: czasy i minuty linux-slow/windows-slow na prawdziwym CI.
 194. KOD-EN-ZAKRES-PUSHU — [HAIKU/medium] bramka języka na pushu wip sprawdza cały zakres before..after, także linie wniesione scaleniami z claude-* (luka z FC D5-186; decyzja orkiestratora; bez pilności).
