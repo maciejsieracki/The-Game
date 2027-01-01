@@ -568,7 +568,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 209. BRAMKI-SKRYPT-W-REPO — [HAIKU/medium] (orkiestrator 2027-01-01) jeden skrypt uruchamiający lokalnie te same bramki co CI (strażnik języka, wolne cele silnika, renderer, klient, src-tauri, node tools, frontend, clippy, harness), z opisem w README narzędzi; tylko tools/**. ✅ PO FC 2027-01-01 (claude-d5-bsr-fc; scalić po poz. 199)
 210. STRAZNIK-JEZYKA-CALOSC — [HAIKU/medium] (orkiestrator 2027-01-01) tryb raportu strażnika języka dla całego drzewa (nieblokujący): lista pozostałych polskich linii wg działu; porównać z długiem ok. 44 linii. ✅ PO FC 2027-01-01 (claude-d5-sjca-fc)
 211. CI-CZASY-PO-PARTII — [HAIKU/medium] (orkiestrator 2027-01-01) czasy jobów CI z ostatnich 10 przebiegów gałęzi wip (gh api), trzy najwolniejsze i propozycja skrócenia; tylko raport. ✅ PO FC 2027-01-01 (claude-d5-ciczp-fc; tylko raport, zyski to szacunki)
-212. CI-VERIFY-K08B — [HAIKU/medium] (orkiestrator 2027-01-01) wpiąć verify-k08b-copies w CI (.github w allowliście).
+212. CI-VERIFY-K08B — [HAIKU/medium] (orkiestrator 2027-01-01) wpiąć verify-k08b-copies w CI (.github w allowliście). ✅ PO FC 2027-01-01 (claude-d5-civk-fc; zawiera k8bv-fc)
 213. KOMENTARZE-PIN-EDB8FB56 — [HAIKU/medium] (orkiestrator 2027-01-01, niski priorytet) stare komentarze o pinie edb8fb56 w k08b-*.ts i dokumentach.
 214. CI-BRIDGE-CONTRACT-PODZIAL-CACHE — [HAIKU/medium] (orkiestrator 2027-01-01) podział joba bridge contract i cache cargo, pomiar przed i po na CI (po wejściu na wip), bez zmniejszania zakresu testów.
 
