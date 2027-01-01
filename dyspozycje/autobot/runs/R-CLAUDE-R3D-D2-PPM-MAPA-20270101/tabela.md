@@ -38,3 +38,22 @@ Testy (komendy z worktree, CARGO_TARGET_DIR poza worktree, pod flock cargo.lock)
 - `node tools/dom-harness/run-tile-yield.mjs`: OK, errors 0. `node tools/dom-harness/run-mapa-duza.mjs`: rc 0, clickMismatches 0, consoleErrors 0.
 - `node tools/i18n/check-new-code-en.mjs --base d0306b2472 --head HEAD`: 0 trafien.
 - `git diff --check`: czysto. Rust: bez zmian w tej rundzie (cargo nie uruchamiano).
+
+## Runda 4 (poprawka po Final Control R3)
+
+Zmiany w tej rundzie: scalenie aktualnego wip (merge `a1692ff09e`, --no-ff) i poprawiony dowód wiersza przedbitewnego. Kod gry nie zmieniony poza scaleniem.
+
+- Zarzut 5 (scalenie wip): origin/rust-port-wip/civ3-claude-20261220 pobrany jawną nazwą gałęzi (`git fetch origin rust-port-wip/civ3-claude-20261220`) wskazuje `a00ca45d43` (254 commity ponad HEAD sprzed scalenia). Wcześniejsze wartości refu (`042b459c79`, `03c5423edd`) były nieaktualne. Scalono `a00ca45d43`. Konflikt jeden: `src-tauri/frontend-v2/src/i18n/perf-report-pl-en.test.mjs`, rozstrzygnięty na ścisłą asercję dokładnej daty pl-PL (`Data: ${new Date().toLocaleDateString('pl-PL')}`), zamiast luźniejszego `\d{1,2}` z wip. Merge nie dotyka `gra/` ani `src-tauri/src/lib.rs`.
+- Zarzut 2 (dowód pb-overlay, poprawiony):
+
+| Zachowanie web | Dowod web (plik:linia @07d2fbd72) | Port PRZED | Port PO | Status |
+|---|---|---|---|---|
+| PPM w oknie `main` przy otwartym ekranie przedbitewnym (nakładka `.pb-overlay`) | web: `gra/src/ui/preBattle.ts:438-439` (`.pb-overlay` z `pointer-events:none`); web contextmenu bez gałęzi pre-battle: `gra/src/main.ts:32218-32229` | brak bramki pre-battle | `src-tauri/frontend-v2/src/ui/preBattle.ts:442-443` (`.pb-overlay` z `pointer-events:none`, identycznie jak web); tylko dzieci `.pb-cmd`, `.pb-roster`, `.pb-deploy` mają `pointer-events:auto`. PPM na wolnym polu mapy dochodzi do svg i odznacza jak w web (`hexSelection.ts:85-95`) | ZGODNE Z WEB (bez zmiany kodu). Poprzedni dowód "z-index 9900 zakrywa svg" był BŁĘDNY: overlay nie przechwytuje myszy. Wniosek ODRZUCAM zostaje, bo zachowanie jest identyczne z web, a nie z powodu zakrywania |
+
+- Wyniki bramek po scaleniu (runda 4, na `a1692ff09e`; wyniki zastępują liczby z rund 1-3):
+  - `cargo fmt --check`: rc 0.
+  - `cargo test --features gpu3d --lib` (RUSTUP_TOOLCHAIN=1.100.1, pod flock): 480 passed, 0 failed, 14 ignored; w tym `gpu3d::map_click` 43 ok.
+  - `npx tsc --noEmit`: rc 0. `npm run check`: rc 0. `npm run harness:i18n`: rc 0. `npm run typecheck:harness`: rc 0. `npm run harness:i18n:mutate`: rc 0.
+  - `node --test` po liście 108 plików z `find src tools -name '*.test.mjs'` (bez `tools/check-frontend-ci-paths.test.mjs`): 1060 testów, 1053 pass, 0 fail, 7 skipped.
+  - `node tools/i18n/check-new-code-en.mjs --base d0306b2472db865b0f192f9ed241eda5f103f8e8 --head HEAD`: 0 trafień, rc 0.
+  - `git diff --check`: w zakresie własnych zmian czysto. Trailing whitespace w `dyspozycje/autobot/runs/R-CLAUDE-D5-HARNESS-K08C-MUTANTY-20261231/12-obrona-r1.md` jest w plikach scalonych z wip, poza zakresem tematu.
