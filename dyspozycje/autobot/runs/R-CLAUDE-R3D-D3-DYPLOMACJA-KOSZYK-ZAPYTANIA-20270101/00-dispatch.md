@@ -22,3 +22,10 @@ K1 tabela w raporcie. K2 zapytania działają przez most (test kontraktu). K3 te
 
 ## Zasady
 Komentarze i nazwy testów po angielsku. CARGO_INCREMENTAL=0, CARGO_TARGET_DIR prywatny (/tmp/claude-0/s/895838939024/scratchpad/kontrola/target-kosz), usunięty po bramkach; cargo z -j2, SIGKILL nie jest wynikiem. Zakaz pkill/killall. Zakres nie jest powodem do BLOCK: jeśli całość się nie mieści, zrób wycenę i walidację w tej rundzie i nazwij resztę. Nie integruj, nie deployuj, nie pushuj. Stopka "Co-Authored-By: Claude <noreply@anthropic.com>", BEZ nazwy modelu (rozstrzygnięte).
+
+## Rozstrzygnięcia Final Control (runda 1, poprawka dispatchu)
+R1. Web rozstrzyga: reguły rozgrywki są brane z weba na pinie 07d2fbd72 (git show), nie z własnych założeń portu.
+R2. Brakujące reguły gameplayu (w webie nieodwzorowane w porcie lub niejednoznaczne) idą na listę dla D6 i nie są implementowane w tym temacie.
+R3. Brak potrzebnego stanu w DTO/moście jest nazwaną luką (ID luki w raporcie, z plikiem i linią), a nie dopisywaniem stanu po cichu.
+R4. Cargo zawsze z -j2.
+R5. Stopka commita: dokładnie "Co-Authored-By: Claude <noreply@anthropic.com>" i "Claude-Session: https://claude.ai/code/session_01Eq7NKEN6zBQ2EBXZQCQ7Pf", bez nazwy modelu.
