@@ -543,15 +543,22 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 189. HARNESS-K08C-MUTANTY — [HAIKU/medium] 21 przeżytych mutantów k08b-owned/k08b-purchase: dopisać wektory albo udowodnić równoważność. ✅ FC 2027-01-01 (2 mutanty niezmierzone, odstępstwo), -fc rust-port-wip/claude-d5-mut-fc
 190. HARNESS-K06B-OKOLICA — [HAIKU/medium] TypeError "trim" w karcie okolicy po obu stronach porównania: harness ma porównywać kartę w całości. ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-okol-fc
 191. CI-LOGI-NAZWY — [HAIKU/medium] strażnik logów: unikalność nazw logów składanych w czasie działania (pętle harnessów). ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-lnaz-fc
-192. CI-LOGI-PROBA — [HAIKU/medium] po wejściu logów na wip: czy czerwony job naprawdę zapisuje artefakt, także na Windows. ▶ W TOKU 2026-12-31
-193. CI-WOLNE-JOBY-POMIAR — [HAIKU/medium] po wejściu poz. 164: czasy i minuty linux-slow/windows-slow na prawdziwym CI. ▶ W TOKU 2026-12-31
+192. CI-LOGI-PROBA — [HAIKU/medium] po wejściu logów na wip: czy czerwony job naprawdę zapisuje artefakt, także na Windows. ✅ PO FC 2027-01-01 (claude-d5-cipp-fc; odczyt CI, artefaktów logów nie pobrano: proxy 403)
+193. CI-WOLNE-JOBY-POMIAR — [HAIKU/medium] po wejściu poz. 164: czasy i minuty linux-slow/windows-slow na prawdziwym CI. ✅ PO FC 2027-01-01 (claude-d5-cipp-fc; odczyt CI, artefaktów logów nie pobrano: proxy 403)
 194. KOD-EN-ZAKRES-PUSHU — [HAIKU/medium] bramka języka na pushu wip sprawdza cały zakres before..after, także linie wniesione scaleniami z claude-* (luka z FC D5-186; decyzja orkiestratora; bez pilności). ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-kenz-fc
-195. CI-PIERWSZY-PRZEBIEG — [HAIKU/medium] po wejściu partii 14/15 na wip: odczyt przebiegów na prawdziwym CI (k04c/k04d, ren3, kbp, okol, logi, wyzwalacze); każda czerwień z przyczyną plik:linia. ▶ W TOKU 2026-12-31
+195. CI-PIERWSZY-PRZEBIEG — [HAIKU/medium] po wejściu partii 14/15 na wip: odczyt przebiegów na prawdziwym CI (k04c/k04d, ren3, kbp, okol, logi, wyzwalacze); każda czerwień z przyczyną plik:linia. ✅ PO FC 2027-01-01 (claude-d5-cipp-fc; odczyt CI, artefaktów logów nie pobrano: proxy 403)
 196. HARNESS-K04-RESZTA — [HAIKU/medium] pozostałe harnessy k04*: stan, naprawa i wpięcie w CI albo nazwana przeszkoda. ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-k04r-fc
 197. BRAMKI-PELNY-BIEG — [HAIKU/medium] jeden pełny zielony bieg bramki-przed-push --wszystkie z pomiarem czasu per bramka (po npm ci i pobraniu pinów). ▶ W TOKU 2026-12-31
 198. TESTY-DATA-STREFA — [HAIKU/medium] przegląd testów zależnych od daty, strefy czasowej i locale (jak perf-report w dniach 1–9): uruchomienie pod sztuczną datą i TZ, naprawa. ✅ FC 2027-01-01 (pomiar, bez zmian kodu), -fc rust-port-wip/claude-d5-tdat-fc
 199. BRAMKI-DYSK — [HAIKU/medium] zużycie dysku przez bramki (cargo target, node_modules, katalogi /tmp/civ-*): pomiar i automatyczne sprzątanie własnych plików.
-200. CI-NAJWOLNIEJSZY-JOB — [HAIKU/medium] skrócenie najwolniejszego joba CI bez wyłączania testów, z pomiarem przed i po. ▶ W TOKU 2026-12-31
+200. CI-NAJWOLNIEJSZY-JOB — [HAIKU/medium] skrócenie najwolniejszego joba CI bez wyłączania testów, z pomiarem przed i po. ✅ PO FC 2027-01-01 (claude-d5-njob-fc; pomiar na CI niewykonany)
+201. BRAMKI-SUITE-SLOW — [HAIKU/medium] (orkiestrator 2027-01-01, po czerwonym CI partii 16) tools/bramki-przed-push: przy zmianach silnika uruchamiają też cele wolne (suite_slow, p6_d4_relief_seeds). ✅ PO FC 2027-01-01 (claude-d5-slow-fc; czas celów wolnych niezmierzony)
+202. BRAMKI-STRAZNIK-JEZYKA-SCALENIA — [HAIKU/medium] (orkiestrator 2027-01-01) strażnik check-new-code-en w bramkach przed pushem liczy też linie wniesione scaleniem z gałęzi claude-* (jak CI, --unlinted-ref). ✅ PO FC 2027-01-01 (claude-d5-sjsc-fc; bramka wolniejsza: 0,45 s → 56 s)
+203. TESTY-LOCALE — [HAIKU/medium] testy node pod locale pl_PL i en_US (niesprawdzone w poz. 198).
+204. TESTY-DATA-STREFA-2 — [HAIKU/medium] pozostałe 31 z 45 kombinacji data/strefa z poz. 198.
+205. HARNESS-K08C-PIN — [HAIKU/medium] harness run-k08c nie uruchamia się na dostępnych pinach (uwaga FC kodh): przywrócić na pin 07d2fbd72.
+206. HARNESS-MINIMAPA-PIN — [HAIKU/medium] 2 różnice wywołań canvas w minimapie (src/ui/minimapHud.ts:315) na starym pinie: przełączyć harness na pin 07d2fbd72.
+207. HARNESS-JEZYK-DLUG — [HAIKU/medium] (orkiestrator 2027-01-01, niski priorytet) przełożyć na angielski zaległe polskie linie w harnessach D5 (tools/dom-harness*, run-k08c); linie silnika przekazuje orkiestrator osobno.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
@@ -682,6 +689,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 119. AI-SKLAD-ARMII-PORT: brak portu web game/ai-army-composition.ts (45 kluczy sklad_armii_* bez logiki) i propozycji wymiany surowców AI (web ai.ts:6207)
 120. KREATOR-USTAWIENIA-DO-SILNIKA: auto_build_enabled, fog_reveal_key_f, player_epoch_war nie są przyjmowane przez StartGameParams (z D2/D5)
 121. KARTY-DANE-FRONT: building-cards-top5.json i tech-cards-top5.json — frontend-v2 importuje z nieistniejącego katalogu data/ (D3/D5)
+122. I18N-ENGINE-KOMENTARZE (od orkiestratora, niski priorytet): przełożyć polskie komentarze i nazwy w rust-port/engine wskazane przez strażnika języka (economy_society_part2.rs, p6_k5loop_wiring_a_pin.rs, siege_tactics_pathstep.rs, turn_economy_resources.rs, p3_dane_pin.rs) bez zmiany zachowania; klucze danych z weba zostają
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
