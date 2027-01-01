@@ -595,7 +595,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 232. CI-CZASY-CHROMIUM — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) czas kroków Chromium w frontend-v2 po wejściu poz. 126/127: pomiar i propozycja podziału bez utraty testów.
 233. OWNED-PURCHASE-PIN-07D2 — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) po wiringu D3 w src/controller: harness owned-purchase na 07d2fbd72 (reszta poz. 205).
 234. REJESTR-D5-STATUSY — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) uporządkować przestarzałe statusy „W TOKU” w sekcji D5 rejestru wg faktycznych gałęzi i wip; tylko rejestr.
-235. WYZWALACZE-NOWYCH-BRAMEK — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) sprawdzić, czy ścieżki nowych kroków (126, 127, 212, 225) są w paths wyzwalaczy CI; strażnik z kontrolą negatywną.
+235. WYZWALACZE-NOWYCH-BRAMEK — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) sprawdzić, czy ścieżki nowych kroków (126, 127, 212, 225) są w paths wyzwalaczy CI; strażnik z kontrolą negatywną. ✅ PO FC 2027-01-01 (claude-d5-wnb-fc; brak luk, sam raport)
 236. BRAMKI-WYBOR-HARNESY-K — [HAIKU/medium] (orkiestrator 2027-01-01) zmiana .github/workflows/frontend-v2.yml wybiera lokalnie bramki frontend-v2-harnesy-k/kb/kc. ✅ PO FC 2027-01-01 (claude-d5-bwhk-fc; kc po partii 26)
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
