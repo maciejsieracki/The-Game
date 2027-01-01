@@ -1991,6 +1991,8 @@ test('D5-210 report: departments follow DZIALY.md, the heuristic D3 rule is name
     ['src-tauri/src/render_payload.rs', 'D3 SILNIK-DTO'],
     ['rust-port/engine/src/domain/tura.rs', 'D6 ROZGRYWKA'],
     ['rust-port/engine/tests/p6.rs', 'D5 CI-NARZEDZIA-I18N'],
+    ['rust-port/engine/tests/mapgen_gen_opts.rs', 'D4 MAPGEN'],
+    ['rust-port/engine/tests/playable_mapgen_d1b.rs', 'D4 MAPGEN'],
     ['.github/workflows/ci.yml', 'D5 CI-NARZEDZIA-I18N'],
     ['tools/i18n/a.mjs', 'D5 CI-NARZEDZIA-I18N'],
   ];

@@ -1464,6 +1464,7 @@ export const DEPARTMENT_RULES = Object.freeze([
     pattern: /^rust-port\/engine\/src\/(?:.*\/)?(?:dto|render|bridge)[^/]*(?:\/|\.rs$)/,
   },
   { dept: 'D3 SILNIK-DTO', basis: 'heurystyka: nazwa pliku', pattern: /^src-tauri\/src\/render_payload\.rs$/ },
+  { dept: 'D4 MAPGEN', basis: 'nazwa: testy mapgen (DZIALY.md, sekcja D4)', pattern: /^rust-port\/engine\/tests\/[^/]*mapgen[^/]*\.rs$/ },
   { dept: 'D5 CI-NARZEDZIA-I18N', basis: 'katalog: testy silnika (DZIALY.md, sekcja D5)', pattern: /^rust-port\/engine\/tests\// },
   { dept: 'D6 ROZGRYWKA', basis: 'katalog: reszta rust-port/engine/src', pattern: /^rust-port\/engine\/src\// },
 ]);
@@ -1573,7 +1574,8 @@ export function reportText(result) {
   stdout += `zakres: ${result.files} plikow, ${result.linesScanned} linii; zasady i dopuszczenia jak w trybie blokujacym\n`;
   stdout += 'zasada dzialow: katalogi wg dyspozycje/autobot/workflow/DZIALY.md; heurystyka po nazwie pliku dla D3 ';
   stdout += '(rust-port/engine/src: dto, render, bridge; src-tauri/src/render_payload.rs); ';
-  stdout += 'reszta rust-port/engine/src = D6; testy silnika = D5; pozostale pliki = D5 (regula domyslna)\n';
+  stdout += 'reszta rust-port/engine/src = D6; testy mapgen (nazwa w rust-port/engine/tests) = D4; ';
+  stdout += 'pozostale testy silnika = D5; pozostale pliki = D5 (regula domyslna)\n';
   for (const dept of [...groups.keys()].sort()) {
     const list = groups.get(dept).sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : 1));
     const hits = list.filter((entry) => entry.severity === 'block').length;
