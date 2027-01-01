@@ -175,7 +175,7 @@
       },
       {
         "key": "player_epoch_war",
-        "label": "Wojna epoki z udziałem gracza",
+        "label": "Wojna epoki",
         "opts": [
           "Włączona",
           "Wyłączona"
@@ -299,6 +299,32 @@
           "Brak wiosek na mapie"
         ],
         "domyslny": 0
+      },
+      {
+        "key": "auto_build_enabled",
+        "label": "Automatyzacja budowy",
+        "opts": [
+          "Włączona",
+          "Wyłączona"
+        ],
+        "descs": [
+          "Auto-budowa budynków w miastach i auto-ulepszenia terenu działają dla Ciebie (AI buduje jak dotąd)",
+          "Budynki i ulepszenia terenu budujesz ręcznie; przyciski „Auto” są niedostępne"
+        ],
+        "domyslny": 1
+      },
+      {
+        "key": "fog_reveal_key_f",
+        "label": "Odkrywanie mapy klawiszem F (tryb testowy)",
+        "opts": [
+          "Włączone",
+          "Wyłączone"
+        ],
+        "descs": [
+          "Klawisz F odkrywa całą mapę (wyłącza mgłę wojny) — tylko do testów",
+          "Klawisz F nic nie robi; mgła wojny działa normalnie"
+        ],
+        "domyslny": 1
       }
     ]
   }

@@ -95,7 +95,9 @@ fn run_converter_matches_running_web() {
             &stores,
             num(&c["tput"]),
             num(&c["outCap"]),
-            num(&c["outMult"]),
+            // Vectors from pin 07d2fbd72 (generator in the repo) have no outMult axis: web `runConverter`
+            // without an output multiplier uses 1 (default argument), so a missing field means 1.0.
+            c.get("outMult").map_or(1.0, num),
         );
         let want = &c["out"];
         let reason = match got.reason {
@@ -129,9 +131,34 @@ fn throughput_for_era_and_stolarnia_inflow_match_web() {
         );
         same(&format!("era #{i}"), &enc(got), &c["out"]);
     }
-    for (i, c) in arr(&d, "outMultCases").iter().enumerate() {
-        let got = converter_output_multiplier_for_era(c["id"].as_str().unwrap(), num(&c["era"]));
-        same(&format!("outMult #{i}"), &enc(got), &c["out"]);
+    // Vectors of pin 07d2fbd72 have no `outMultCases` (the generator in the repo does not emit them). Web rule
+    // `converterOutputMultiplierForEra` (converters.ts): only `cegielnia` scales output, 1+0.5*(floor(e)-1)
+    // for a finite e>1, else 1.
+    for era in [0.0, 1.0, 2.0, 2.5, 3.0, 4.5, f64::NAN, f64::INFINITY, -1.0] {
+        let e = if era.is_finite() && era > 1.0 {
+            era.floor()
+        } else {
+            1.0
+        };
+        let want_cegielnia = 1.0 + 0.5 * (e - 1.0);
+        assert_eq!(
+            converter_output_multiplier_for_era("cegielnia", era),
+            want_cegielnia,
+            "outMult cegielnia @{era}"
+        );
+        for id in [
+            "garncarnia",
+            "huta",
+            "odlewnia_brazu",
+            "wielka_odlewnia__stal",
+            "nieznany",
+        ] {
+            assert_eq!(
+                converter_output_multiplier_for_era(id, era),
+                1.0,
+                "outMult {id} @{era}"
+            );
+        }
     }
     for (i, c) in arr(&d, "inflowCases").iter().enumerate() {
         let got =
@@ -502,9 +529,12 @@ fn tick_direct_edges_n_minus_1_n_plus_1() {
     }
 }
 
-/// Zarzut Evaluatora R1 nr 2: `converter_throughputs_for_era` (web `turn-economy.ts:1428-1435`) ma wlasny test.
-/// Kazda receptura: `loadThroughput` z `raw` (tu 50 dla wszystkich kluczy) + skalowanie epoka; oczekiwanie
-/// z wektorow `eraCases` z URUCHOMIONEGO weba (receptury spoza wektorow = nieskalowane jak `nieznany`).
+/// Evaluator R1 finding 2: `converter_throughputs_for_era` (web `turn-economy.ts:1428-1435`) has its own test.
+/// Pin 07d2fbd72: the `eraCases` vectors cover `cegielnia`, `garncarnia`, `huta`, `wielka_odlewnia__stal`
+/// and `nieznany` (with base 50). Iron and steel foundries (`odlewnia_zelaza__zelazo`, `wielka_odlewnia__zelazo`)
+/// get the same multiplier m(e) as `wielka_odlewnia__stal` (`converters.ts:148-152`), so their expectation
+/// is derived from the steel vector. BRONZE foundries: explicit per-era rows (`converters.ts:99-102`):
+/// era <=2 -> 50, era >=3 -> 75 (no foundry multiplier).
 #[test]
 fn converter_throughputs_for_era_match_web_vectors() {
     use civ_engine::domain::turn_economy_resources::converter_throughputs_for_era;
@@ -513,23 +543,22 @@ fn converter_throughputs_for_era_match_web_vectors() {
         "budynek_cegielnia_przepustowosc": {"normalny": 50},
         "budynek_garncarnia_przepustowosc": {"normalny": 50},
         "budynek_huta_przepustowosc": {"normalny": 50},
+        "budynek_huta_braz_epoka2_przepustowosc": {"normalny": 50},
+        "budynek_huta_braz_epoka3_przepustowosc": {"normalny": 75},
         "budynek_odlewnia_zelaza_przepustowosc": {"normalny": 50},
         "budynek_wielka_odlewnia_przepustowosc": {"normalny": 50},
     }});
     let cases = arr(&d, "eraCases");
-    let covered = [
-        "cegielnia",
-        "garncarnia",
-        "huta",
-        "odlewnia_brazu",
-        "odlewnia_zelaza__braz",
-        "odlewnia_zelaza__zelazo",
-        "wielka_odlewnia__braz",
-        "wielka_odlewnia__zelazo",
-        "wielka_odlewnia__stal",
-    ];
+    let vector_for = |id: &str, era: &Value| -> Value {
+        cases
+            .iter()
+            .find(|c| c["id"] == id && num(&c["base"]) == 50.0 && c["era"] == *era)
+            .unwrap_or_else(|| panic!("brak wektora {id}/{era}"))["out"]
+            .clone()
+    };
     let mut scaled_checked = 0;
     let mut out_mult_checked = 0;
+    let mut braz_checked = 0;
     for era_case in cases
         .iter()
         .filter(|c| c["id"] == "cegielnia" && num(&c["base"]) == 50.0)
@@ -547,25 +576,36 @@ fn converter_throughputs_for_era_match_web_vectors() {
             era.is_finite() && era >= 2.0,
             "outMult @{era}"
         );
+        let stal = vector_for("wielka_odlewnia__stal", &era_case["era"]);
         for r in DEFAULT_CONVERTER_RECIPES.iter() {
-            let lookup = if covered.contains(&r.id) {
-                r.id
-            } else {
-                "nieznany"
-            };
-            let want = cases
-                .iter()
-                .find(|c| {
-                    c["id"] == lookup && num(&c["base"]) == 50.0 && c["era"] == era_case["era"]
-                })
-                .unwrap_or_else(|| panic!("brak wektora {lookup}/{era}"));
-            same(
-                &format!("throughputs_for_era {}@{}", r.id, era),
-                &enc(got[r.id]),
-                &want["out"],
-            );
-            // Od REPIN-EKONOMIA-F: tylko Garncarnia skaluje cykle +10%; Cegielnia/Huta plaskie;
-            // odlewnie x m(e).
+            match r.id {
+                "cegielnia" | "garncarnia" | "huta" | "wielka_odlewnia__stal" => {
+                    same(
+                        &format!("throughputs_for_era {}@{}", r.id, era),
+                        &enc(got[r.id]),
+                        &vector_for(r.id, &era_case["era"]),
+                    );
+                }
+                "odlewnia_zelaza__zelazo" | "wielka_odlewnia__zelazo" => {
+                    same(
+                        &format!("throughputs_for_era {}@{}", r.id, era),
+                        &enc(got[r.id]),
+                        &stal,
+                    );
+                }
+                "odlewnia_brazu" | "odlewnia_zelaza__braz" | "wielka_odlewnia__braz" => {
+                    // Explicit rows: era 2 -> 50, era 3+ -> 75 (carry-forward, `converterThroughputEraParamKey`).
+                    let want = if era.is_finite() && era >= 3.0 {
+                        75.0
+                    } else {
+                        50.0
+                    };
+                    assert_eq!(got[r.id], want, "bronze per era {}@{}", r.id, era);
+                    braz_checked += 1;
+                }
+                other => panic!("nieobjeta receptura {other}"),
+            }
+            // Od REPIN-EKONOMIA-F: tylko Garncarnia skaluje cykle +10%; Cegielnia/Huta plaskie.
             if r.id == "garncarnia" && era > 1.0 && era.is_finite() {
                 assert!(got[r.id] > 50.0, "skalowanie epoka {} {}", r.id, era);
                 scaled_checked += 1;
@@ -573,17 +613,17 @@ fn converter_throughputs_for_era_match_web_vectors() {
             if r.id == "cegielnia" || r.id == "huta" {
                 assert_eq!(got[r.id], 50.0, "plaska {} @{}", r.id, era);
             }
-            if r.id == "odlewnia_brazu" && era.is_finite() && era >= 2.0 {
-                assert_eq!(got[r.id], 50.0 * (1.0 + 0.5 * (era.floor() - 1.0)));
-                out_mult_checked += 1;
-            }
+        }
+        if era.is_finite() && era >= 2.0 {
+            out_mult_checked += 1;
         }
         if has_out_mult {
             assert_eq!(got["cegielnia#outMult"], 1.0 + 0.5 * (era.floor() - 1.0));
         }
     }
-    assert_eq!(scaled_checked, 9, "era >1 skonczone x garncarnia");
-    assert_eq!(out_mult_checked, 7, "era >= 2 skonczone x odlewnia_brazu");
+    assert_eq!(scaled_checked, 3, "era >1 skonczone x garncarnia");
+    assert_eq!(out_mult_checked, 3, "era >= 2 skonczone");
+    assert_eq!(braz_checked, 3 * 8, "3 odlewnie brazu x 8 epok wektora");
     // brak wpisu w raw -> fallback receptury (nie 50)
     let fb = converter_throughputs_for_era(&json!({}), "normalny", 1.0);
     for r in DEFAULT_CONVERTER_RECIPES.iter() {
@@ -602,4 +642,33 @@ fn ceramika_happiness_bonus_public_edges() {
     assert_eq!(ceramika_happiness_bonus(f64::NAN, true), 0.0);
     assert_eq!(ceramika_happiness_bonus(f64::INFINITY, true), 0.0);
     assert_eq!(ceramika_happiness_bonus(5.0, false), 0.0);
+}
+
+/// Bronze production by owner era (pin 07d2fbd72, `converters.ts:99-102`, R-WEB-BRONZE-OUTPUT-50-75-Q1):
+/// era 2 -> 50 units per turn, era 3 -> 75 units per turn. Inputs and storage are full, so cycles = throughput.
+/// The bronze foundry (`odlewnia_brazu`) in era 1 uses the era 2 row as fallback (carry-forward).
+#[test]
+fn braz_production_follows_owner_era_rows() {
+    use civ_engine::domain::turn_economy_resources::{
+        converter_throughputs_for_era, run_converter_with_output_multiplier,
+    };
+    let raw = json!({"budynki": {
+        "budynek_huta_przepustowosc": {"normalny": 50},
+        "budynek_huta_braz_epoka2_przepustowosc": {"normalny": 50},
+        "budynek_huta_braz_epoka3_przepustowosc": {"normalny": 75},
+    }});
+    let stores = rec_of(&json!({"ruda": 1000.0, "drewno": 1000.0, "ruda_cyny": 1000.0}));
+    let braz_ids = [
+        "odlewnia_brazu",
+        "odlewnia_zelaza__braz",
+        "wielka_odlewnia__braz",
+    ];
+    for (era, want) in [(1.0, 50.0), (2.0, 50.0), (3.0, 75.0), (4.5, 75.0)] {
+        let thr = converter_throughputs_for_era(&raw, "normalny", era);
+        for id in braz_ids {
+            let recipe = recipe(id);
+            let got = run_converter_with_output_multiplier(recipe, &stores, thr[id], 1e9, 1.0);
+            assert_eq!(got.produced, want, "produkcja brazu {id} w epoce {era}");
+        }
+    }
 }

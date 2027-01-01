@@ -17,6 +17,18 @@ export type HexSelectionOptions = {
   width: number;
   height: number;
   onHexSelected?: (hex: MapCoord) => void;
+  /**
+   * Web `contextmenu` gate (`main.ts:32220-32221`): while it returns true a right click only cancels the browser menu
+   * (the web `return` comes after `preventDefault`), nothing is dropped.
+   */
+  isBlocked?: () => boolean;
+  /** Right click on the map (web `contextmenu`, `main.ts:32218-32230`): the hex panel closes. */
+  onHexCleared?: () => void;
+  /**
+   * Web `dismissPlayerUnitSelectionIfAny` (`main.ts:7138`): called on the right click (`contextmenu`, `:32227`) and on
+   * the right button release (`mouseup`, `:32354-32356`), as the web does; the `contextmenu` path respects `isBlocked`.
+   */
+  onDismissSelection?: () => void;
 };
 
 export type HexSelection = {
@@ -70,12 +82,31 @@ export function attachHexSelection(svg: SVGSVGElement, options: HexSelectionOpti
     if (View) svg.dispatchEvent(new View.CustomEvent(HEX_SELECTED_EVENT, { detail: { q: hex.q, r: hex.r } }));
     options.onHexSelected?.(hex);
   };
+  // Right button: the browser menu stays off; unless blocked, the selection drops, as the web `contextmenu` handler does.
+  const onContextMenu = (event: MouseEvent) => {
+    event.preventDefault();
+    if (options.isBlocked?.()) return;
+    select(null);
+    options.onDismissSelection?.();
+    options.onHexCleared?.();
+  };
+  // Right button release: web `mouseup` with button 2 dismisses the player's unit selection (no gate there).
+  const onMouseUp = (event: MouseEvent) => {
+    if (event.button === 2) options.onDismissSelection?.();
+  };
   svg.addEventListener('click', onClick);
+  svg.addEventListener('contextmenu', onContextMenu);
+  svg.addEventListener('mouseup', onMouseUp);
   svg.style.cursor = 'crosshair';
 
   return {
     selected: () => current,
     select,
-    dispose: () => { svg.removeEventListener('click', onClick); outline.remove(); },
+    dispose: () => {
+      svg.removeEventListener('click', onClick);
+      svg.removeEventListener('contextmenu', onContextMenu);
+      svg.removeEventListener('mouseup', onMouseUp);
+      outline.remove();
+    },
   };
 }
