@@ -259,7 +259,7 @@ pub struct Oblezenie {
     pub _militia_regen_opis: String,
     pub militia_regen_turns: u32,
     pub militia_morale_fraction: f64,
-    pub militia_morale_min_margin_over_flee: f64,
+    pub militia_morale_min_margin_over_flee: i32,
     pub militia_roster: MilitiaRosterData,
     pub siege_max_rounds: i64,
     pub _bez_wylomu_max_tur_opis: String,

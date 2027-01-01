@@ -186,7 +186,7 @@ impl MilitiaParams {
                     pop_fraction: o.militia_pop_fraction,
                     strength_fraction: o.militia_strength_fraction,
                     morale_fraction: o.militia_morale_fraction,
-                    morale_min_margin_over_flee: o.militia_morale_min_margin_over_flee,
+                    morale_min_margin_over_flee: f64::from(o.militia_morale_min_margin_over_flee),
                     regen_turns: o.militia_regen_turns,
                     roster: [r.kamien, r.braz, r.zelazo].map(|p| (p.wrecz, p.dystans)),
                 }
