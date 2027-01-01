@@ -1490,3 +1490,19 @@ test('D5-OPISY: the descriptions name the CI step of the web compare summary as 
   const cited = mapText.split('Web compare summary w rust-renderer.yml (linie 486-489)').length - 1;
   assert.equal(cited, 3, 'the three descriptions cite the step by its CI name and the lines of the step');
 });
+
+// K-SJSC: the pre-push language gate must lint the same merged-in lines as the code-language CI step.
+// CI passes --unlinted-ref so lines a merge brings in from an unlinted claude-* branch are counted.
+test('K-SJSC: i18n-kod-en gate passes the same --mode, --base-candidate and --unlinted-ref as code-language.yml', () => {
+  const ciText = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'code-language.yml'), 'utf8');
+  const start = ciText.indexOf('node tools/i18n/check-new-code-en.mjs');
+  assert.ok(start >= 0, 'code-language.yml runs tools/i18n/check-new-code-en.mjs');
+  const block = ciText.slice(start, ciText.indexOf('\n\n', start));
+  const ciArgv = block.replace(/\\\n/g, ' ').split(/\s+/).map((token) => token.replace(/^'|'$/g, ''));
+  const gateArgv = map.bramki['i18n-kod-en'].polecenia[0];
+  for (const flag of ['--mode', '--base-candidate', '--unlinted-ref']) {
+    const ciValue = ciArgv[ciArgv.indexOf(flag) + 1];
+    assert.ok(ciValue && !ciValue.startsWith('--'), `code-language.yml passes ${flag}`);
+    assert.equal(gateArgv[gateArgv.indexOf(flag) + 1], ciValue, `gate i18n-kod-en passes ${flag} ${ciValue} as CI does`);
+  }
+});

@@ -33,11 +33,11 @@
       "polecenia": [["git", "diff", "--check", "{BAZA}"]]
     },
     "i18n-kod-en": {
-      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; linie wlasnych commitow do HEAD; przy scaleniu HEAD takze linie drugiej strony wzgledem wip; brak obiektu, historii albo strony wip = NIE SPRAWDZONO, nigdy czerwona)",
+      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; linie wlasnych commitow do HEAD; linie scalone z galezi claude-* (--unlinted-ref, jak w CI) sa liczone; przy scaleniu HEAD takze linie drugiej strony wzgledem wip; brak obiektu, historii albo strony wip = NIE SPRAWDZONO, nigdy czerwona)",
       "szybka": true,
       "katalog": ".",
       "kodNieSprawdzono": 3,
-      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*", "--push", "--check-merged-side"]]
+      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*", "--unlinted-ref", "refs/remotes/origin/rust-port-wip/claude-*", "--push", "--check-merged-side"]]
     },
     "i18n-kod-en-testy": {
       "opis": "Testy skryptu sprawdzajacego nowy kod po angielsku",
