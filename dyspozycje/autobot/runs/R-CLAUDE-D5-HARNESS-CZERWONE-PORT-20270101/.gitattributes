@@ -1,0 +1,2 @@
+# Captured harness output (HTML from the DOM) keeps trailing spaces from the capture; the whitespace check covers code only (K3).
+logi-*/*.out -whitespace

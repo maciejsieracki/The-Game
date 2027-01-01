@@ -1213,8 +1213,10 @@ try {
   const rows = [...MODS, ...(results.has('sidePanelEventFilter.ts') ? ['sidePanelEventFilter.ts'] : [])].filter(want).map((m) => R(m));
   let totalCases = 0;
   let totalDiffs = 0;
+  let totalApproved = 0;
   for (const r of rows) {
     totalCases += r.cases;
+    totalApproved += r.approvedText ?? 0;
     totalDiffs += r.diffs + (r.v2AssertionsFailed ?? 0);
     const extra = [];
     if (r.v2Assertions) extra.push(`asercje_v2=${r.v2Assertions.length - r.v2AssertionsFailed}/${r.v2Assertions.length}`);
@@ -1225,10 +1227,10 @@ try {
     for (const nm of r.notMeasured) console.log(`   NIE_ZMIERZONO: ${nm}`);
     for (const a of r.v2Assertions ?? []) if (!a.ok) console.log(`   ASERCJA_V2_NIESPEŁNIONA: ${a.check}`);
   }
-  console.log(`run-repin-ui2e-cycles: web=${PIN_DIR} modułów=${rows.length} przypadków=${totalCases} różnic=${totalDiffs} jsdomErrors=${jsdomErrors.length} consoleErrors=${consoleErrors.length}`);
+  console.log(`run-repin-ui2e-cycles: web=${PIN_DIR} modułów=${rows.length} przypadków=${totalCases} różnic=${totalDiffs} approved=${totalApproved} jsdomErrors=${jsdomErrors.length} consoleErrors=${consoleErrors.length}`);
   if (jsdomErrors.length) console.log('jsdomErrors (unikalne): ' + [...new Set(jsdomErrors)].slice(0, 12).join(' | '));
   if (consoleErrors.length) console.log('consoleErrors (unikalne): ' + [...new Set(consoleErrors)].slice(0, 5).join(' | '));
-  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ web: 'origin/main', totalCases, totalDiffs, modules: rows }, null, 2) + '\n');
+  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ web: 'origin/main', totalCases, totalDiffs, totalApproved, modules: rows }, null, 2) + '\n');
   exitCode = totalDiffs === 0 ? 0 : 1;
 } catch (err) {
   console.error = origError;

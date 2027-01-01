@@ -44,6 +44,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
+import { pinLabelOf } from './pin-label.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -225,7 +226,9 @@ const BUILD_STATES = [
   { hasCity: false, displayLevel: 1, buildCostPace: 'wysoki', difficulty: 'easy', ownerId: 0, civIdx: 3 },
   { hasCity: true, displayLevel: 3, buildCostPace: 'niski', difficulty: 'normal', ownerId: 2, civIdx: -1 },
 ];
-const INPUT = { HEX_CASES, UNIT_CASES, PB_INFOS, PB_OPTS, BM_WARN, BM_EMP, BUILD_IDS_MAX, BUILD_STATES };
+/** Web pin label for contentHash (`harness-pin-<label>`), derived from `--web-dir`, not a literal. */
+const PIN_LABEL = pinLabelOf({ pinDir: WEB_DIR });
+const INPUT = { HEX_CASES, UNIT_CASES, PB_INFOS, PB_OPTS, BM_WARN, BM_EMP, BUILD_IDS_MAX, BUILD_STATES, PIN_LABEL };
 
 /* ── Kod wspólny przeglądarki ───────────────────────────────────────────────────────────────────────────── */
 const COMMON = String.raw`
@@ -337,7 +340,7 @@ const EVAL_WEB = ([inputStr, common]) => {
     terrainImprovementWorkCost[k] = TI.scaleTerrainImprovementWorkCost(row.koszt_praca, row.epoka);
   }
   dto.catalog = {
-    contentHash: 'harness-main-86d510c66', buildings: data.buildingsJson, units: data.unitsJson, tech: data.techJson, terrainImprovements: data.terrainJson,
+    contentHash: 'harness-pin-' + I.PIN_LABEL, buildings: data.buildingsJson, units: data.unitsJson, tech: data.techJson, terrainImprovements: data.terrainJson,
     wonders: data.wondersJson, counters: data.countersJson, civs: data.civsJson, cityNamesPools: {}, powerParams: {}, uiParams: data.uiParamsJson, wiki: {},
     constants: { researchQueueMax: PS.RESEARCH_QUEUE_MAX, maxProcentPuliImperium: CI.MAX_PROCENT_PULI_IMPERIUM, maxUlepszeniaPracaAutoPercent: CI.MAX_ULEPSZENIA_PRACA_AUTO_PERCENT },
     labels: {}, unitCategory, unitCategoryNameOnly, techTerrainUnlockLabels, terrainImprovementWorkCost,

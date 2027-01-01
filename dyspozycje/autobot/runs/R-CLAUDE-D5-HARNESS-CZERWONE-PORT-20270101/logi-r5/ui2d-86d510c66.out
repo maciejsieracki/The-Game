@@ -1,0 +1,21 @@
+hex              przypadki=  440 różne_wyniki=  370 różnice=290 #5 @7453 web="5-2.1 1.25.6-2.35-1.8-1.55 2.35-.15z\"></path></svg></span> 3 · odblok. Drewno</div><div class=\"cp-sub cp-possible\"><b>Fort</b> → plony miasta: —</div><div class=\"cp-sub cp-possible\"><b>Droga</b> → plo" port="5-2.1 1.25.6-2.35-1.8-1.55 2.35-.15z\"></path></svg></span> 3</div><div class=\"cp-sub cp-possible\"><b>Fort</b> → plony miasta: —</div><div class=\"cp-sub cp-possible\"><b>Droga</b> → plony miasta: <span "
+unit             przypadki=   10 różne_wyniki=   10 różnice=8 #0 @149 web="-head-info\"><b>Armia (3)</b></div></div><div class=\"sp-unit-stack\"><div class=\"sp-unit-stack-card on\" data-unit=\"u1\" role=\"button\" tabindex=\"0\"><div class=\"sp-unit-stack-ic\"><svg xmlns=\"http://www.w3." port="-head-info\"><b>Armia (3)</b></div></div><div class=\"sp-unit-pick-bar\"><span class=\"sp-unit-pick-count\" data-pick-count=\"\">Zaznacz do rozwiązania (3)</span><span class=\"sp-unit-pick-btns\"><button type="
+css              przypadki=    1 różne_wyniki=    1 różnice=1 #0 @5746 web="e:8px;color:var(--civ-text-muted,#8a8070);margin-top:4px;}\n.uc-unit-head-meta{font-size:10px;color:var(--civ-text-muted,#a09880);margin-top:3px;font-weight:400;}\n\n.uc-act-bar{display:flex;align-items:" port="e:8px;color:var(--civ-text-muted,#8a8070);margin-top:4px;}\n.sp-unit-stack-card{position:relative;}\n.sp-unit-stack-card.commander .sp-unit-stack-commander-role{font-size:10px!important;font-weight:900;"
+pb               przypadki=  147 różne_wyniki=  147 różnice=0
+bm               przypadki=   15 różne_wyniki=   15 różnice=15 #0 @1057 web="na mapie (🔨)\\\">Ręczny</button></div><div class=\\\"civ-build-auto-row\\\"><button type=\\\"button\\\" class=\\\"civ-build-hbtn active\\\" data-ulepszenia-empire-only-worked=\\\"\\\" aria-pressed=\\\"true\\\" title=\\\"Bud" port="na mapie (🔨)\\\">Ręczny</button></div><div class=\\\"civ-build-percent-row\\\"><div class=\\\"civ-build-percent-head\\\"><span title=\\\"Ile ze skumulowanej puli Pracy imperium może w jednej turze wydać automat "
+building         przypadki=  160 różne_wyniki=  154 różnice=8 #20 @552 web=" 19a2 1.5 0 0 0 4 0\\\"></path></svg>\"},\"headerChips\":[\"Epoka Epoka 4\",\"Jeden poziom\"],\"sections\":[{\"key\":\"requirements\",\"title\":\"Wymagania\",\"rows\":[{\"label\":\"Wymagana technologia\",\"value\":\"Obróbka żela" port=" 19a2 1.5 0 0 0 4 0\\\"></path></svg>\"},\"headerChips\":[\"Epoka 4\",\"Jeden poziom\"],\"sections\":[{\"key\":\"requirements\",\"title\":\"Wymagania\",\"rows\":[{\"label\":\"Wymagana technologia\",\"value\":\"Obróbka żelaza\",\"l"
+improvement      przypadki=   23 różne_wyniki=   23 różnice=0
+improvementCopy  przypadki=    1 różne_wyniki=    1 różnice=0
+PIX hex+unit      1280x720  RÓŻNY (PNG 133218 B, sha256 1030f944fb0f8fc4…)
+PIX hex+unit      360x640   RÓŻNY (PNG 64616 B, sha256 9eb0f33a059e54e8…)
+PIX preBattle     1280x720  identyczny (PNG 197909 B, sha256 4de6f080ccab7dfe…)
+PIX preBattle     360x640   identyczny (PNG 110562 B, sha256 b929bdbd79fc4281…)
+PIX buildModeHud  1280x720  RÓŻNY (PNG 74597 B, sha256 6870886067d19697…)
+PIX buildModeHud  360x640   RÓŻNY (PNG 54759 B, sha256 75038381c194d679…)
+MARKERS 16/16; usunięte teksty w tooltipie web: brak (OK)
+ASSERT OK  UI2D-Z3 fallback: brak mapy → surowe koszt_praca
+ASSERT OK  mapa ≠ surowe dla wiersza testowego (inaczej asercja niczego nie rozróżnia)
+pageerror/console.error: 0
+Chromium: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+run-repin-ui2d: modułów=5 grup=8 przypadków=797 png=6 różnic=326 webVectorsSha256=4f79e00e366205f1a859edb3d59edca1be9a3e11607e6b941e67f74a23b81d50
+EXIT=1

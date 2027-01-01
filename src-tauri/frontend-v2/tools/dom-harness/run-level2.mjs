@@ -30,6 +30,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { bundle } from './build.mjs';
 import { isApprovedText } from './k4-dom-expand.mjs';
+import { pinLabelOf } from './pin-label.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -144,7 +145,7 @@ try {
   const techTerrainUnlockLabels = {};
   for (const t of TECHS) techTerrainUnlockLabels[t.Technologia] = pin['game/improvement-tech.ts'].terrainUnlockLabelsForTech(t.Technologia);
   const catalog = {
-    contentHash: 'harness-pin-edb8fb56',
+    contentHash: `harness-pin-${pinLabelOf({ pinDir: PIN_DIR })}`,
     buildings: json('buildings.json'), units: unitsJson, tech: techJson, terrainImprovements: json('terrain-improvements.json'),
     wonders: json('wonders.json'), counters: countersJson, civs: json('civs.json'), cityNamesPools: {}, powerParams: {},
     uiParams: json('ui-params.json'), wiki: wikiJson,
