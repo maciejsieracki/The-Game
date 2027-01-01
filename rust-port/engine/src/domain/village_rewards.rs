@@ -9,10 +9,11 @@
 //! - `village_unit_for_era`           <- `villageUnitForEra`            (villageRewards.ts:147-150)
 //! - `find_village_reward_spawn_hex`  <- `findVillageRewardSpawnHex`    (villageRewards.ts:181-228)
 //!
-//! Czego ten moduł NIE robi (luki jawne, brak w portcie): realizacja nagrody na stanie gracza/AI
-//! (skarbiec, nauka, spawn jednostki), zdejmowanie wioski z mapy i zapis `lootedVillageHexKeys`,
-//! wejścia na ścieżkach ruchu (`checkVillageRewardAt`, `main.ts:31794`, wołania G4-G9 w
-//! `village_rewards_web_vectors.rs`). `PlayableGame` nadal raportuje `villageRewardsEnabled:NOT_IMPLEMENTED`.
+//! Realizacja nagrody na stanie sesji (skarbiec, nauka, spawn jednostki, zdjęcie wioski z mapy) jest w
+//! `village_rewards_session.rs` (runda 2, ścieżka gracza na marszu). Czego jeszcze brak (luki jawne):
+//! wejścia AI / miasto-państwo (G5), zwiadowca (G6), hot-seat poza marszem, wykluczenie jednostki
+//! wojskowej na obcym terytorium (stan nie ma właściciela heksu). `PlayableGame` nadal raportuje
+//! `villageRewardsEnabled:NOT_IMPLEMENTED`, dopóki te ścieżki nie są podpięte.
 
 use super::pathfinding::{can_unit_occupy_city_hex, CityHexRef};
 use std::collections::HashSet;

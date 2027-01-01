@@ -395,6 +395,37 @@ pub fn run_turn_step(state: &mut PlayableState) -> Result<Vec<ResearchCompletion
     Ok(result.completed)
 }
 
+/// Nagroda nauki z wioski (web `checkVillageRewardAt`, galaz `tech`, `main.ts:31861-31893`): dolicza `amount` do
+/// puli badan gracza i od razu wykonuje `researchStep` (bez dochodu tury, jak web, gdzie nagroda nie czeka
+/// na koniec tury). Atomowe: przy `Err` stan bez zmian. Zwraca ukonczone technologie.
+pub fn grant_village_science(
+    state: &mut PlayableState,
+    amount: f64,
+) -> Result<Vec<ResearchCompletion>, PlayableError> {
+    let data = research_data()?;
+    let difficulty = replace_difficulty_of(&state.params.difficulty)?;
+    let gate = empire_gate_for_owner(state, human_owner_id());
+    let mut player = to_player_state(data, state);
+    player.nauka += amount;
+    let result = data
+        .rules
+        .research_step(&mut player, &data.techs, Some(&gate), difficulty)
+        .map_err(|error| {
+            PlayableError::HumanResearch(HumanResearchError::Cost(format!("{error:?}")))
+        })?;
+    store_player_state(state, player);
+    Ok(result.completed)
+}
+
+/// Aktualnie badana technologia gracza (web `player.badana`), `None` = brak aktywnych badan.
+pub fn current_research(state: &PlayableState, owner: PlayerId) -> Option<String> {
+    state
+        .economy
+        .human_research_by_owner
+        .get(&owner.get())
+        .and_then(|plan| plan.current.clone())
+}
+
 /// Read-only view of the human research (web `getResearchState`, `getResearchPlanSnapshot`, available techs).
 pub fn view(state: &PlayableState) -> Result<HumanResearchView, PlayableError> {
     let data = research_data()?;

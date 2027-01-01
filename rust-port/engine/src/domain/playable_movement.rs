@@ -19,7 +19,7 @@
 //!   (`setup.ts:759-776`) + heksy obcych miast (`foreignCityHexKeys`) dodane do blokad i usuniete z
 //!   `passThrough` ([`occupied_for_move`]).
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::OnceLock;
 
 use crate::data::units_combat::parse_units;
@@ -45,6 +45,7 @@ use crate::domain::playable::{
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
 use crate::domain::terrain::visibility::fog_view::current_visible;
 use crate::domain::unit_replace_defs::category_of;
+use crate::domain::village_rewards_session;
 use crate::domain::{PlayerId, PositionDto, UnitId};
 
 /// Klucz heksa modelu ruchu (`(q, r)`) dla pozycji `PlayableState`.
@@ -736,6 +737,25 @@ pub fn execute_march_segment_for_unit(
     for unit in state.units.iter_mut().filter(|u| stack_ids.contains(&u.id)) {
         unit.position = to;
         unit.movement = left;
+    }
+    // R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (runda 2): web `checkVillageRewardsAlongPath(result.movePath)`
+    // (`main.ts:31643`) i G7 (`main.ts:43644`) dla gracza: kazdy unikalny heks przebytej trasy, w kolejnosci trasy.
+    // Uwaga: port uzywa trasy po przycieciu do limitu stosu (`move_path`), web G4 uzywa trasy przed przycieciem.
+    if is_human_owner(state, owner) {
+        let explored: HashSet<(i32, i32)> = fog
+            .explored_by_human
+            .get(&owner)
+            .map(|set| set.iter().copied().collect())
+            .unwrap_or_default();
+        let (seed, turn) = (state.params.seed, state.turn);
+        // Wynik (czy zebrano) nie zmienia odpowiedzi odcinka; nagrody sa skutkiem stanu.
+        let _collected = village_rewards_session::check_village_rewards_along_path(
+            state,
+            &explored,
+            &move_path,
+            owner,
+            &mut |q, r| village_rewards_session::village_rolls(seed, turn, q, r),
+        );
     }
     // `main.ts:44180-44194`: atak po dotarciu albo `finishMarchSegmentHints`.
     // Web `currentVisible()` (`main.ts:13007`) computed after the move, as `refreshFog` before
