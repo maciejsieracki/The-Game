@@ -17,7 +17,7 @@
 //   --pelne           also run the long gates
 //   --wszystkie       run EVERY gate of the map (quick and long), not only the gates the changed files select;
 //                     the changed files are still listed for information
-//   --bez-dlugich     with --wszystkie: skip the long gates, shown as POMINIĘTE (explicit, never green);
+//   --bez-dlugich     with --wszystkie: skip the long gates, shown as POMINIETE (explicit, never green);
 //                     the run then exits 2 (not a full green result)
 //   --cel-cargo <dir> CARGO_TARGET_DIR for cargo gates (kept after the run)
 // Exit codes: 0 every run gate green; 1 at least one red gate; 2 a gate was not checked
@@ -300,7 +300,7 @@ export function summarize(results, gaps = {}) {
   const green = of('ZIELONA');
   const unchecked = of('NIE SPRAWDZONO');
   const notRun = of('NIE URUCHOMIONO');
-  const skipped = of('POMINIĘTE');
+  const skipped = of('POMINIETE');
   const noCodeGate = gaps.codeWithoutGate ?? [];
   const notes = gaps.notes ?? [];
   const hasGap = noCodeGate.length > 0 || notes.length > 0;
@@ -606,7 +606,7 @@ export function parseArgs(argv) {
 export function runSets(opts, { chosen, fast, long }) {
   if (opts.wszystkie) {
     return opts.bezDlugich
-      ? { toRun: fast, toSkip: long, skipStatus: 'POMINIĘTE' }
+      ? { toRun: fast, toSkip: long, skipStatus: 'POMINIETE' }
       : { toRun: chosen, toSkip: [], skipStatus: 'NIE URUCHOMIONO' };
   }
   if (opts.pelne) {
@@ -665,7 +665,7 @@ export function main(argv) {
   }
   for (const gate of selectedLong) {
     const state = opts.wszystkie
-      ? (opts.bezDlugich ? 'POMINIĘTE (--bez-dlugich)' : 'uruchomi (--wszystkie)')
+      ? (opts.bezDlugich ? 'POMINIETE (--bez-dlugich)' : 'uruchomi (--wszystkie)')
       : opts.pelne ? 'uruchomi --pelne' : 'NIE URUCHOMIONO (dluga; zrobi CI albo --pelne)';
     out.push(`  - ${gate.nazwa}  katalog: ${gate.katalog ?? '.'}  status: ${state}`);
     out.push(`    powod: ${gate.powody.slice(0, MAX_LISTED_REASONS).join('; ')}`);

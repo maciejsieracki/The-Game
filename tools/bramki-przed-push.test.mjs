@@ -274,7 +274,7 @@ test('K2 summary: an empty run is exit 2 only in --wszystkie (nothing ran), exit
 test('K2 summary: an explicit skip (POMINIETE) is never green, even when every other gate passed', () => {
   const skipped = summarize([
     { nazwa: 'szybka', status: 'ZIELONA', real: 1.5 },
-    { nazwa: 'dluga', status: 'POMINIĘTE', powod: 'flaga --bez-dlugich' },
+    { nazwa: 'dluga', status: 'POMINIETE', powod: 'flaga --bez-dlugich' },
   ]);
   assert.equal(skipped.exitCode, 2);
   const text = skipped.lines.join('\n');
@@ -284,7 +284,7 @@ test('K2 summary: an explicit skip (POMINIETE) is never green, even when every o
 
   const redAndSkipped = summarize([
     { nazwa: 'czerwona', status: 'CZERWONA' },
-    { nazwa: 'dluga', status: 'POMINIĘTE' },
+    { nazwa: 'dluga', status: 'POMINIETE' },
   ]);
   assert.equal(redAndSkipped.exitCode, 1);
 });
@@ -292,18 +292,18 @@ test('K2 summary: an explicit skip (POMINIETE) is never green, even when every o
 test('K2 summary: every gate line carries its status and wall time (real), "-" when it did not run', () => {
   const { lines } = summarize([
     { nazwa: 'szybka', status: 'ZIELONA', real: 1.5 },
-    { nazwa: 'dluga', status: 'POMINIĘTE' },
+    { nazwa: 'dluga', status: 'POMINIETE' },
   ]);
   const text = lines.join('\n');
   assert.ok(text.includes('[ZIELONA] szybka  real 1.5 s'), text);
-  assert.ok(text.includes('[POMINIĘTE] dluga  real -'), text);
+  assert.ok(text.includes('[POMINIETE] dluga  real -'), text);
 });
 
-test('K1 CLI: --wszystkie --bez-dlugich --plan lists every long gate as POMINIĘTE and runs nothing', () => {
+test('K1 CLI: --wszystkie --bez-dlugich --plan lists every long gate as POMINIETE and runs nothing', () => {
   const run = spawnSync(process.execPath, [TOOL, '--plan', '--wszystkie', '--bez-dlugich', '--base', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   assert.ok(run.stdout.includes('tryb --wszystkie'), run.stdout);
-  assert.ok(run.stdout.includes('status: POMINIĘTE (--bez-dlugich)'), run.stdout);
+  assert.ok(run.stdout.includes('status: POMINIETE (--bez-dlugich)'), run.stdout);
   assert.ok(!run.stdout.includes('status: uruchomi (--wszystkie)'), run.stdout);
 });
 
@@ -315,7 +315,7 @@ test('K1 runSets: --bez-dlugich runs the quick gates and leaves the long ones as
   const skip = runSets(parseArgs(['--wszystkie', '--bez-dlugich']), lists);
   assert.equal(skip.toRun.length, fast.length);
   assert.equal(skip.toSkip.length, long.length);
-  assert.equal(skip.skipStatus, 'POMINIĘTE');
+  assert.equal(skip.skipStatus, 'POMINIETE');
   const whole = runSets(parseArgs(['--wszystkie']), lists);
   assert.equal(whole.toRun.length, all.length);
   assert.equal(whole.toSkip.length, 0);
