@@ -8,8 +8,10 @@
 //! przy odmowie).
 //!
 //! Luki wzgledem webu (tabela K1 w raporcie runu): limit miast na epoke (`cityLimitBase`), granica terytorium
-//! (`foundingTerritoryOpts`), `seedCityOwnerDefaults`, `applyLiveSafeRationForCity`, religia/odporność przy zakladaniu,
-//! przejecie fortow, transfer cudu. Remis przy wyborze miasta-zrodla rozstrzyga pierwsze miasto w kolejnosci
+//! (`foundingTerritoryOpts`), `ensureCitySaveDefaults` (`main.ts:16484`, def `gra/src/game/cities.ts:722`; port
+//! `state.rs:2901` istnieje, ale NIE jest wolany w sciezce zakladania), `reconcileAllWorkedTiles` (`main.ts:16489`,
+//! sprzatanie wspolnych pol miast tego samego wlasciciela; nieportowane), `seedCityOwnerDefaults`,
+//! `applyLiveSafeRationForCity`, religia/odporność przy zakladaniu, przejecie fortow, transfer cudu. Remis przy wyborze miasta-zrodla rozstrzyga pierwsze miasto w kolejnosci
 //! zakladania (web: `Math.random`, `gra/src/game/city-founding.ts:74` w `pickSourceCityForFounding`; port przekazuje
 //! `rand = || 0.0`, wiec wybiera pierwsze z remisu) - swiadoma luka, deterministyczna dla komendy mostu.
 //! Odswiezenie mgly (`refreshFog`) zmienia tylko kotwice startu (`refresh_start_anchor`); eksploracja,
