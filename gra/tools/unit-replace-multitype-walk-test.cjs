@@ -43,6 +43,7 @@ function makeRun(stack, pickedIds) {
   const ctx = {
     // R-WEB-HUD-ME-RESIDUAL-Q1 r2: funkcje z main.ts czytaja ME() (gracz aktywny); stub = fotel jednoosobowy 0.
     ME: () => 0,
+    turn: 1, units: stack,
     playerStackAt: () => stack,
     stackPickState: { key: 'k', ids: new Set(pickedIds) },
     armyPickKey: () => 'k',
@@ -63,7 +64,7 @@ function makeRun(stack, pickedIds) {
     ownerSurowcePoolFor: () => ({}),
     unitReplaceStockMissingLabel: () => null,
     unitAtak: () => 0, unitObrona: () => 0, effectiveMaxHp: () => 0, unitHealth: () => 0,
-    unitParametryBonusFrac: () => 0, veteranCombatBonusFrac: () => 0,
+    unitParametryBonusFrac: () => 0, veteranCombatBonusFrac: () => 0, activeBattleHpMultiplier: () => 1,
     player: { skarbiec: 1000 },
     showUnitReplacePicker: (o) => { modals.push(o); },
     showHintMessage: (m) => { hints.push(m); },
@@ -71,7 +72,7 @@ function makeRun(stack, pickedIds) {
     performUnitReplace: (id, newType) => {
       performed.push(id + '>' + newType);
       const u = stack.find(x => x.id === id);
-      if (u) u.replaceUsedThisTurn = true;
+      if (u) { u.typeId = newType; u.replaceUsedThisTurn = true; }
       return true;
     },
   };

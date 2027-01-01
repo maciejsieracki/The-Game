@@ -46,7 +46,9 @@ const BLANK = new Set(['', '-', '—']);
 // które nie są awansem epoki/klasy; obsługiwane przez SAME_EPOCH_ARCHER_DOWNGRADE (punkt 3 niżej).
 // Oszczepnik (Estólica) (Inkowie, Kamień, Distance) = dystansowa jednostka Inków -> Procarz/Procarz (Huaracoc).
 // Oszczepnik (generyczny) i Oszczepnik Zulu (Izijula) -> Łucznik: decyzja właściciela 2026-11-17
-// (łańcuch Oszczepnik -> Łucznik -> Procarz; oszczepnik NIE idzie bezpośrednio do procarza).
+// (łańcuch Oszczepnik -> Łucznik -> Procarz; bez bezpośredniej krawędzi w tabeli).
+// Decyzja 2026-12-31: UI może zaoferować osiągalny cel wyższej epoki bez fizycznego kupowania pośrednika;
+// tabela EXPECTED_TABLE pozostaje dokładnie tą samą tabelą krawędzi.
 // Krawędź leży w tej samej epoce (Kamień) i, dla Zulu, w niższej klasie (Specjalna -> Standardowa):
 // dopuszczona wyłącznie przez JAVELIN_TO_ARCHER_SOURCES (punkt 3).
 const ARCHER_EXCEPTIONS = {

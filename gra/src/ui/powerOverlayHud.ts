@@ -26,6 +26,8 @@ export interface PowerComponentRow {
 }
 
 export interface PowerRankingRow {
+  /** Rzeczywista tożsamość w grze (etykieta kultury nie jest kluczem unikalnym). */
+  ownerId?: number;
   civ: string;
   /** Moc całkowita (suma wszystkich składników) — wartość i sortowanie domyślne. */
   power: number;

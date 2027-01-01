@@ -24,6 +24,8 @@ export interface EndScreenSideStats {
   total: number;
   hp: number;
   hpMax: number;
+  /** Actual HP at the start of this attempt, not the army's theoretical capacity. */
+  hpBefore: number;
 }
 
 export interface EndScreen1EParams {
@@ -144,8 +146,8 @@ export function showEndScreen1E(
   const playerSide = p.playerSide ?? 'atk';
   const playerStats = playerSide === 'atk' ? p.atk : p.def;
   const enemyStats = playerSide === 'atk' ? p.def : p.atk;
-  const playerLost = formatEndLoss(playerStats.hpMax - playerStats.hp);
-  const enemyLost = formatEndLoss(enemyStats.hpMax - enemyStats.hp);
+  const playerLost = formatEndLoss(playerStats.hpBefore - playerStats.hp);
+  const enemyLost = formatEndLoss(enemyStats.hpBefore - enemyStats.hp);
 
   const card = document.createElement('div');
   Object.assign(card.style, {

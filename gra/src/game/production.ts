@@ -1375,6 +1375,8 @@ function isMeleeInfantryType(typ: string): boolean {
  *      dokładnie TA jednostka, NAWET innego `Typ` (np. Wojownik tyrreński → Evocati),
  *      porównywana po pełnej nazwie `Jednostka` (bez fuzzy matchingu), również
  *      przefiltrowana epoka/tech/nacja/koszary/braz (musi być "dostępna TERAZ").
+ *   C) osiągalny cel WYŻSZEJ epoki poprzez co najmniej dwie jawne krawędzie
+ *      z tabeli, z odblokowanymi strukturalnie etapami. Nie kupujemy pośredników.
  *
  * Bieżąca jednostka jest zawsze wykluczona z wyniku (zastępowanie sobą nie ma sensu).
  *
@@ -1406,7 +1408,7 @@ export function availableReplacementsFor(
   /** Bramki wspólne dla A) i B): epoka/nacja/tech/koszary/braz-access. Sprawdza Typ TYLKO
    *  dla bramki wody Naval (R-BUDYNEK-PORTOWY-MIASTA-NADBRZEZNE) — poza tym nie rozstrzyga
    *  po Typ (to robi wołający, np. `utyp !== currentTyp` w pętli A) niżej). */
-  function passesAvailabilityGates(u: UnitDef): boolean {
+  function passesAvailabilityGates(u: UnitDef, transitOnly = false): boolean {
     // Replacement is also a way to acquire a unit type; siege engines use their
     // own active-siege purchase path and cannot be created through replacement.
     if ((u.Typ ?? '').toString().trim() === 'Siege') return false;
@@ -1430,7 +1432,7 @@ export function availableReplacementsFor(
     const surowiec = stripDiacritics((u.Surowiec ?? '').toString().trim());
     // R-WEB-RECRUIT-LIST-REGRESSION-Q1 r3: w widoku Zastąp (showStockGatedUnits) brak zapasu NIE
     // ukrywa jednostki — wiersz wyszarzony z przyczyną (unitStockShortfallLabel, unitReplacePicker).
-    if (!ctx.showStockGatedUnits) {
+    if (!transitOnly && !ctx.showStockGatedUnits) {
       if (surowiec === 'braz' && !empireStockHas(ctx.empireResourceStock, 'braz')) return false;
       if (surowiec === 'zelazo' && !empireStockHas(ctx.empireResourceStock, 'zelazo')) return false;
       // BUG-BRAMKA-DREWNO-BRAK (Maciej, decyzja A): ta sama bramka drewna co w availableProduction.
@@ -1438,7 +1440,8 @@ export function availableReplacementsFor(
     }
     // Super-jednostka (audyt #11, decyzja A3=A): "Zastąp" nie może dać drugiej żywej
     // sztuki -- ta sama bramka co availableProduction (aliveUnitTypeNames).
-    if (u['Super-jednostka'] === 'TAK' && ctx.aliveUnitTypeNames?.has(u.Jednostka)) return false;
+    // Transit nodes are not purchased or instantiated: only the actual final target consumes stock / a Super slot.
+    if (!transitOnly && u['Super-jednostka'] === 'TAK' && ctx.aliveUnitTypeNames?.has(u.Jednostka)) return false;
     return true;
   }
 
@@ -1491,6 +1494,35 @@ export function availableReplacementsFor(
         koszt: costOf(specialUnit),
       });
       seen.add(specialUnit.Jednostka);
+    }
+  }
+
+  // --- C) legal transitive higher-era promotions via the explicit table only ---
+  // Maciej 2026-12-31: e.g. Oszczepnik -> Łucznik -> Procarz may be selected
+  // directly. Do not invent edges through A's same-Typ/melee alternatives or
+  // rewrite the historically approved table. Each intermediate must be unlocked
+  // by the same structural era/nation/tech/building/water gates; no intermediate
+  // is purchased, so stock/cost/Super occupancy are checked only for the final
+  // target. Preserve all former direct choices, even same-era exceptions.
+  const currentEpoch = epochNumber(current.Epoka);
+  const reached = new Set<string>([currentUnitName]);
+  const pending: Array<{ unit: UnitDef; depth: number }> = [{ unit: current, depth: 0 }];
+  for (let cursor = 0; cursor < pending.length; cursor++) {
+    const { unit: from, depth } = pending[cursor]!;
+    const raw = (from['Zastąp specjalnie'] ?? '').toString().trim();
+    if (isBlankReplacement(raw)) continue;
+    for (const rawName of raw.split('/')) {
+      const name = rawName.trim();
+      if (!name || reached.has(name)) continue;
+      const next = findUnit(data, name);
+      if (!next || epochNumber(next.Epoka) < epochNumber(from.Epoka)
+        || !passesAvailabilityGates(next, true)) continue;
+      reached.add(name);
+      pending.push({ unit: next, depth: depth + 1 });
+      if (depth < 1 || seen.has(name) || epochNumber(next.Epoka) <= currentEpoch
+        || !passesAvailabilityGates(next)) continue;
+      items.push({ kind: 'jednostka', id: next.Jednostka, nazwa: next.Jednostka, koszt: costOf(next) });
+      seen.add(name);
     }
   }
 
