@@ -29,11 +29,11 @@ GOAL: Poz. 198: testy zależne od daty, strefy czasowej i locale (jak perf-repor
 
 Testy zależne od daty/locale: grep po `Date`, `toLocale`, `Intl`, `getHours`/`getDate`, `LANG`, `localeCompare` itd. dał 5 plików; ten sam zestaw uruchomiono w macierzy:
 
-- Daty (UTC): 2027-01-01 00:00, 2026-12-31 23:59, 2026-12-28 00:00, 2027-01-28 23:59.
+- Daty (UTC): 2027-01-01 00:00, 2026-12-31 23:59, 2026-12-28 00:00, 2027-01-28 23:59. Godziny 00:00 i 23:59 są w UTC (wartość przekazana do `FAKE_NOW_MS`); czas lokalny strefy wynika z TZ, np. 2027-01-01 00:00 UTC = 1.01 14:00 w Kiritimati = 31.12 14:00 w Adak.
 - Strefy: UTC, Pacific/Kiritimati (UTC+14), America/Adak (UTC-10).
-- LANG/LC_ALL: C, pl_PL.UTF-8, en_US.UTF-8.
-- Razem 36 kombinacji x 5 plików.
-- Czerwone (9 przebiegów = 3 locale x 3 kombinacje): `src-tauri/frontend-v2/src/i18n/perf-report-pl-en.test.mjs:72`, gdy lokalny dzień = 1:
+- LANG/LC_ALL: C, pl_PL.UTF-8, en_US.UTF-8. UWAGA: locale pl_PL.UTF-8 i en_US.UTF-8 NIE są zainstalowane na hoście (`locale -a`: C, C.utf8, POSIX); wszystkie przebiegi tej macierzy wykonano w LANG=C, więc wymiar locale NIE zmierzono.
+- Razem 36 kombinacji x 5 plików (wymiar locale w tej macierzy NIE zmierzony, patrz wyżej).
+- Czerwone (9 przebiegów = 3 kombinacje daty/strefy x 3 etykiety locale, wszystkie w LANG=C; wymiar locale NIE zmierzony): `src-tauri/frontend-v2/src/i18n/perf-report-pl-en.test.mjs:72`, gdy lokalny dzień = 1:
   - 2027-01-01 00:00 UTC, strefa UTC (lokalnie 1.01),
   - 2027-01-01 00:00 UTC, Kiritimati (1.01 14:00),
   - 2026-12-31 23:59 UTC, Kiritimati (1.01 13:59).
@@ -48,13 +48,13 @@ Testy zależne od daty/locale: grep po `Date`, `toLocale`, `Intl`, `getHours`/`g
   - 2027-01-28 23:59 UTC: `# pass 4 / # fail 0` (zielono, dzień 28 nie zależy od zera wiodącego).
   - Plik przywrócony z kopii, `git status` czysty, po przywróceniu 4/4 zielone.
 
-## POMIAR PO (HEAD `4ceb06b6c5`, wip `3406c5b98d`)
+## POMIAR PO (stan historyczny: HEAD `4ceb06b6c5`, wip `3406c5b98d`; to błędne wskazanie bazy, patrz ZMIANY; aktualnie HEAD `dcdceaccb0`, baza wip `b55d7bb768`)
 
 - Normalne warunki (zegar, strefa i LANG sandboxa): 136/136 rc 0 (133 z przebiegu bazowego `tdat/base.tsv` + 3 brakujące `tdat/missing3-base.tsv`). Pomiar Evaluatora 136/136 potwierdzony.
 - Macierz data x strefa (LANG=C), 9 kombinacji: 133 pozycje x 9 = 1197 przebiegów (`tdat/full-matrix.tsv`, wszystkie rc 0) + 3 brakujące x 9 = 27 przebiegów (`tdat/missing3-matrix.tsv`, rc 0). Razem 136 x 9 = 1224 przebiegów, 0 rc != 0. `perf-report-pl-en.test.mjs:72` zielony we wszystkich 9. Pomiar sprzed tej rundy (1197) dotyczy tej samej treści testów: od rebase (04:28) zmieniały się tylko pliki katalogu runu.
 - `tools/clean-test-binaries.test.sh`: `== wynik: 85 ok, 0 FAIL, 0 SKIP` w normalnych warunkach, w 9 kombinacjach macierzy (rc 0, logi `tdat/logs/d=*/tools_clean-test-binaries.test.sh.log`) i w kA–kD (poniżej). Skrypt nie zależy od daty ani locale, więc zielony wynik świadczy o braku wrażliwości, nie o pokryciu locale.
-- Kombinacje kA–kD (zdefiniowane w rundzie 2, skrypt `tdat/run-one.sh` z env): kA = 2027-01-01 00:00Z, Pacific/Kiritimati, pl_PL.UTF-8; kB = 2026-12-31 23:59Z, America/Adak, en_US.UTF-8; kC = 2026-12-28 00:00Z, UTC, C; kD = 2027-01-28 23:59Z, UTC, pl_PL.UTF-8. Wyniki: 4 x rc 0, 85 ok, 0 FAIL, 0 SKIP (`tdat/kAkD.tsv`).
-- Macierz 5 plików dat-zależnych z locale: 36 kombinacji x 5 = 180 przebiegów (`tdat/dt-matrix2.tsv`), 0 rc != 0; dodatkowo 60 przebiegów (`tdat/dt-matrix.tsv`), 0 rc != 0.
+- Kombinacje kA–kD (zdefiniowane w rundzie 2, skrypt `tdat/run-one.sh` z env): kA = 2027-01-01 00:00Z, Pacific/Kiritimati, pl_PL.UTF-8; kB = 2026-12-31 23:59Z, America/Adak, en_US.UTF-8; kC = 2026-12-28 00:00Z, UTC, C; kD = 2027-01-28 23:59Z, UTC, pl_PL.UTF-8. Wyniki: 4 x rc 0, 85 ok, 0 FAIL, 0 SKIP (`tdat/kAkD.tsv`). UWAGA: etykiety pl_PL.UTF-8 i en_US.UTF-8 w kA, kB i kD NIE oznaczają pokrycia locale; każdy z tych przebiegów wykonano w LANG=C (locale niezainstalowane), wymiar locale w kA, kB i kD NIE zmierzono.
+- Macierz 5 plików dat-zależnych (etykiety locale; wszystkie przebiegi w LANG=C, wymiar locale NIE zmierzono): 36 kombinacji x 5 = 180 przebiegów (`tdat/dt-matrix2.tsv`), 0 rc != 0; dodatkowo 60 przebiegów (`tdat/dt-matrix.tsv`), 0 rc != 0.
 - Pełna macierz 136 x 36 (daty x strefy x locale) NIE zmierzona: osobna decyzja zakresu (FC ustalenie 5).
 
 ## TESTY
@@ -65,7 +65,7 @@ Testy zależne od daty/locale: grep po `Date`, `toLocale`, `Intl`, `getHours`/`g
 
 ## BLOKADY
 
-- Locale pl_PL.UTF-8 i en_US.UTF-8 nie są zainstalowane w sandboxie (`locale -a`: C, C.utf8, POSIX). Zmienne LANG/LC_ALL są ustawiane, ale wymuszanie prawdziwego locale nie działa. Wymiar locale jest więc zweryfikowany tylko częściowo (ICU zachowuje się jak C). Wykrycie defektów zależnych od prawdziwego pl-PL wymagałoby `locale-gen` na hoście CI, czego nie robiono.
+- Locale pl_PL.UTF-8 i en_US.UTF-8 nie są zainstalowane w sandboxie (`locale -a`: C, C.utf8, POSIX). Zmienne LANG/LC_ALL są ustawiane, ale wymuszanie prawdziwego locale nie działa. Wymiar locale jest więc NIE zmierzony (ICU zachowuje się jak C). Wykrycie defektów zależnych od prawdziwego pl-PL wymagałoby `locale-gen` na hoście CI, czego nie robiono.
 - Fałszywa data to preload `Date` (`FAKE_NOW_MS`), a nie `faketime` (niedostępne). Obejmuje `new Date()` i `Date.now()`, nie `performance.now()` ani `setTimeout`.
 - Brak CI i push (zgodnie z granicami). Brak wpisu WERSJE.md.
 
@@ -75,6 +75,6 @@ Testy zależne od daty/locale: grep po `Date`, `toLocale`, `Intl`, `getHours`/`g
 
 ## NASTĘPNY KROK
 
-Final Control: zweryfikować gałąź `claude-wip/d5-tdat` (rebase na `3406c5b98d`, commit raportu), że `0c0a988037` jest w historii, oraz że macierz z sekcji POMIAR PO jest odtwarzalna. Integracja i push tylko po osobnej decyzji. Opcjonalnie: zainstalować locale pl_PL/en_US na hoście CI, żeby domknąć wymiar locale.
+Final Control: zweryfikować gałąź `claude-wip/d5-tdat` (stan historyczny: rebase na `3406c5b98d`; poprawna baza to wip `b55d7bb768`, commit raportu), że `0c0a988037` jest w historii, oraz że macierz z sekcji POMIAR PO jest odtwarzalna. Integracja i push tylko po osobnej decyzji. Opcjonalnie: zainstalować locale pl_PL/en_US na hoście CI, żeby domknąć wymiar locale.
 
 DEPLOY/PUSH: NIE WYKONANO

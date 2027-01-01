@@ -4,7 +4,7 @@ STATUS: PASS-WITH-NOTES
 DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-TESTY-DATA-STREFA-20261231
 GOAL: Poz. 198: testy zależne od daty, strefy czasowej i locale (jak perf-report-pl-en, czerwony w dniach 1-9 miesiąca).
-BAZA: commit 2bf59b164c (gałąź claude-wip/d5-tdat, worktree /tmp/claude-0/s/978716030049/scratchpad/wt-tdat)
+BAZA: commit 2bf59b164c (stan historyczny rundy 2; aktualnie HEAD `dcdceaccb0`, baza wip `b55d7bb768`) (gałąź claude-wip/d5-tdat, worktree /tmp/claude-0/s/978716030049/scratchpad/wt-tdat)
 
 ## ODPOWIEDZI NA ZARZUTY EVALUATORA (runda 2)
 
