@@ -67,3 +67,6 @@ Runda 1 to sam pomiar (BLOCK) — teraz WDRÓŻ całość wg planu A-E z 10-oper
 
 ## DOPISEK, RUNDA 3/10 (blokada usunięta)
 D2-99 jest na wip: gwiazdki weterana rysuje gpu3d/sign_list.rs. Wip scalono do gałęzi; wdróż podpowiedź wg kryteriów końca (test przez prawdziwy ruch myszy w oknie, własne i obce widoczne jednostki, nic we mgle i przy gwiazdkach odciętych przez LOD, tekst z locales). Bramka diff-check liczy się dla zmian tematu względem wip (3 kropki).
+
+## DOPISEK, RUNDA 4/10 (po raporcie rundy 3)
+„Zakres za duży na jedną rundę” nie jest blokadą: zbuduj punkty 1-7 z planu w 18-operator-r3.md w tej rundzie, po kolei, z commitem po każdej działającej warstwie (pick i test; tekst; dymek; wpięcie w ruch kursora), żeby praca nie przepadła. Czasu i kroków nie brakuje; uruchom bramki i opisz wyniki.
