@@ -12,7 +12,7 @@ TESTY:
 - Cargo: NIE uruchamiano w tej rundzie (poza zakresem zarzutów FC r3; zarzut 4 = bramka przed READY_FOR_DEPLOY).
 - CARGO_TARGET_DIR: nie tworzono, nic do usunięcia.
 BLOKADY:
-1. K1 (defenseNeeded) — CZĘŚCIOWO NAPRAWIONE, NIE ZAMKNIĘTE: 
+1. K1 (defenseNeeded) — CZĘŚCIOWO NAPRAWIONE, NIE ZAMKNIĘTE:
    a) wykonane: pin w komentarzach k04c/k04d (harnessy i src/ui/cityPanel/k04c-*.ts, k04d-*.ts) przepięty z edb8fb56 na 07d2fbd72; trzy rozbieżności z FC przepięte na web 07d2fbd72:
       - „Udział handlu” → „Udział podatku” (web 07d2fbd72 gra/src/ui/cityPanel.ts:6126: `gridDetailRow(g1, 'Udział podatku', ...)`);
       - „30% handlu netto → nauka” → „30% podatku netto → nauka” (ten sam wiersz, `${split.procentNauka}% podatku netto → nauka`);

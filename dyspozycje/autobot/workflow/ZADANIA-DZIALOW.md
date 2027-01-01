@@ -545,8 +545,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 193. CI-WOLNE-JOBY-POMIAR — [HAIKU/medium] po wejściu poz. 164: czasy i minuty linux-slow/windows-slow na prawdziwym CI.
 194. KOD-EN-ZAKRES-PUSHU — [HAIKU/medium] bramka języka na pushu wip sprawdza cały zakres before..after, także linie wniesione scaleniami z claude-* (luka z FC D5-186; decyzja orkiestratora; bez pilności). ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-kenz-fc
 195. CI-PIERWSZY-PRZEBIEG — [HAIKU/medium] po wejściu partii 14/15 na wip: odczyt przebiegów na prawdziwym CI (k04c/k04d, ren3, kbp, okol, logi, wyzwalacze); każda czerwień z przyczyną plik:linia.
-196. HARNESS-K04-RESZTA — [HAIKU/medium] pozostałe harnessy k04*: stan, naprawa i wpięcie w CI albo nazwana przeszkoda.
-197. BRAMKI-PELNY-BIEG — [HAIKU/medium] jeden pełny zielony bieg bramki-przed-push --wszystkie z pomiarem czasu per bramka (po npm ci i pobraniu pinów).
+196. HARNESS-K04-RESZTA — [HAIKU/medium] pozostałe harnessy k04*: stan, naprawa i wpięcie w CI albo nazwana przeszkoda. ▶ W TOKU 2026-12-31
+197. BRAMKI-PELNY-BIEG — [HAIKU/medium] jeden pełny zielony bieg bramki-przed-push --wszystkie z pomiarem czasu per bramka (po npm ci i pobraniu pinów). ▶ W TOKU 2026-12-31
 198. TESTY-DATA-STREFA — [HAIKU/medium] przegląd testów zależnych od daty, strefy czasowej i locale (jak perf-report w dniach 1–9): uruchomienie pod sztuczną datą i TZ, naprawa. ▶ W TOKU 2026-12-31
 199. BRAMKI-DYSK — [HAIKU/medium] zużycie dysku przez bramki (cargo target, node_modules, katalogi /tmp/civ-*): pomiar i automatyczne sprzątanie własnych plików.
 200. CI-NAJWOLNIEJSZY-JOB — [HAIKU/medium] skrócenie najwolniejszego joba CI bez wyłączania testów, z pomiarem przed i po.
