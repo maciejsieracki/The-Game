@@ -26,6 +26,8 @@ writeFileSync(stub, [
 ].join('\n'));
 
 const W = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url: 'http://localhost/' }).window;
+// Closing the window drops its timers (map3d loading board), so the process exits at once.
+test.after(() => W.close());
 for (const key of ['window', 'document', 'navigator', 'localStorage', 'Node', 'Element', 'Event', 'CustomEvent', 'MouseEvent',
   'KeyboardEvent', 'HTMLElement']) {
   Object.defineProperty(globalThis, key, { value: key === 'window' ? W : W[key], configurable: true, writable: true });

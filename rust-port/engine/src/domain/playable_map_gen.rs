@@ -49,6 +49,7 @@ use crate::domain::mapgen::params::{
 use crate::domain::mapgen::prims::hex_key as mapgen_hex_key;
 use crate::domain::mapgen::prims::HEX_DIRECTIONS;
 use crate::domain::mapgen::rivers_d::RiverPathKind;
+use crate::domain::mapgen::terrain_class::Nakladka;
 use crate::domain::playable::{
     PlayableError, PlayableHexFeatures, PlayableMap, PlayableMapFeatures, PlayableTerrain,
     PlayableTile, StartGameParams,
@@ -360,7 +361,8 @@ fn session_position(q: i64, r: i64) -> Option<PositionDto> {
 
 /// Generator output -> [`PlayableMapFeatures`]: `riverPaths`/`riverPathKinds` as produced
 /// (`generator.ts:731-740`), and per hex `rzeka`, `wioska` (`generator.ts:681-684`, `ludnosc: 1`),
-/// `zloze`/`zlozeMinEra`. Hexes are listed in row-major order (`r`, then `q`).
+/// `zloze`/`zlozeMinEra` and the deposit overlay of `nakladka` (clay, horses). Hexes are listed in row-major
+/// order (`r`, then `q`).
 pub fn map_features_of_world(world: &GeneratedWorld) -> PlayableMapFeatures {
     let river_paths = world
         .river_paths
@@ -386,9 +388,14 @@ pub fn map_features_of_world(world: &GeneratedWorld) -> PlayableMapFeatures {
     for r in 0..i64::from(world.height) {
         for q in 0..i64::from(world.width) {
             let key = mapgen_hex_key(q, r);
-            let (river, river_edges) = world.hexes.get(&key).map_or((false, Vec::new()), |h| {
+            let hex = world.hexes.get(&key);
+            let (river, river_edges) = hex.map_or((false, Vec::new()), |h| {
                 (h.river_present, h.river_edges.clone())
             });
+            let overlay_deposit = hex
+                .map(|h| h.overlay)
+                .filter(|&o| !matches!(o, Nakladka::Brak | Nakladka::Las))
+                .map(|o| o.key().to_owned());
             let village = villages.contains(&(q, r));
             let deposit = world.deposits.get(&key);
             let zloze = deposit.and_then(|d| d.zloze.clone());
@@ -398,6 +405,7 @@ pub fn map_features_of_world(world: &GeneratedWorld) -> PlayableMapFeatures {
                 && !village
                 && zloze.is_none()
                 && zloze_min_era.is_none()
+                && overlay_deposit.is_none()
             {
                 continue;
             }
@@ -412,6 +420,7 @@ pub fn map_features_of_world(world: &GeneratedWorld) -> PlayableMapFeatures {
                 village_population: u32::from(village),
                 deposit: zloze,
                 deposit_min_era: zloze_min_era,
+                overlay_deposit,
             });
         }
     }

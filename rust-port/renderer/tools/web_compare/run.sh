@@ -75,10 +75,14 @@
 #      WEB_COMPARE_BATTLE=palette|no-shadow|no-fog|first-fog|no-fill|no-tone|
 #      background|aliased gives the Rust frame that wrong setting, or
 #      wrong-side|wrong-hp|wrong-morale|wrong-ammo|wrong-owner|wrong-facing|
-#      flat-bars|other-moment (battle_units*) wrong units, order-color|
+#      flat-bars|other-moment (battle_units*) wrong units, shot-turned|
+#      shot-flat|other-moment (battle_shots*) wrong projectiles, or order-color|
 #      order-reversed (battle_orders*) wrong arrow colours / creation order; with
 #      WEB_COMPARE_BATTLE_DATA=1 the comparison of settings and objects in the
 #      page stays on and has to fail (README, "Battle board").
+#      WEB_COMPARE_BATTLE=no-rubble|rubble-seed|wall-kept|tower-kept|gate-kept
+#      (battle_breach_*): no rubble, the rubble of another seed, a hidden wall
+#      segment, tower or gate left standing (README, "Breaches").
 #      WEB_COMPARE_SHADOW=off|shift:<dx>,<dz>|units (negative tests of the
 #      `shadow:*` ROIs of the city / unit scenes, high only: the Rust frame
 #      without shadows, with the city shadows moved by world units, or with
@@ -96,6 +100,19 @@
 #      (negative tests of the zoom_* scenes: the Rust thresholds 1 unit
 #      farther / closer or never switching, or one switch of the frame left
 #      off; README, "Zoom-out thresholds").
+#      WEB_COMPARE_TERRAIN=color:<kind>=<other>|solid:<kind>=<r>,<g>,<b>|
+#      height:<kind>=<dy>|patch:<kind>=<scale>|swap:<kind>=<other>|drop:<kind>
+#      (negative tests of terrain_flat, terrain_relief and terrain_water:
+#      colour, solid colour, height, colour of a part of a face or whole
+#      terrain of one hex wrong in the Rust frame, or a kind without ROI); WEB_COMPARE_TERRAIN_ROI_ONLY=1 there leaves the exact
+#      prism and solid comparison of entry.ts out, so the ROIs alone judge
+#      (README, "Terrain kinds").
+#      WEB_COMPARE_HIDPI=canvas|frame|no-lines (negative tests of `hidpi_*`,
+#      Rust frame only): badges painted at scale 1 or the whole frame drawn at
+#      CSS size and stretched (both fail the size comparison of the page, so
+#      the web render fails and compare.mjs does not run here; their ROIs fail
+#      when compare.mjs is run by hand against a good web frame), or no city
+#      outlines (line ROIs fail).
 #      The negative tests above (and WEB_COMPARE_WRONG_CLOUDS=1), except
 #      WEB_COMPARE_WRONG_SIGNS and, as their objects are opaque and not in the
 #      draw order, WEB_COMPARE_DROP_INDEX and WEB_COMPARE_DROP_COAST, set
@@ -142,7 +159,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered reveal_land reveal_rivers deferred_token battle_orders battle_orders_preview battle_orders_target"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered reveal_land reveal_rivers deferred_token battle_shots battle_shots_siege terrain_flat terrain_relief terrain_water battle_breach_wall battle_breach_gate battle_breach_palisade hidpi_quarter hidpi_half hidpi_double battle_orders battle_orders_preview battle_orders_target"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {
@@ -180,7 +197,7 @@ for SCENE in $SCENES; do
   # Never reuse the frame of a previous scene: a skipped GPU test (no
   # adapter) writes nothing, which must fail here (R-CLAUDE-R3D-WEB-COMPARE-ROI).
   DEST="$OUT/$SUB$SCENE"
-  rm -f "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json" "$OUT/rust_lit.png" "$OUT/rust_dark.png"
+  rm -f "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json" "$OUT/rust_lit.png" "$OUT/rust_dark.png" "$OUT/rust_before.png"
   rm -rf "$DEST"
   (cd "$CRATE" && WEB_COMPARE_SCENE="$RUST_SCENE" cargo test --features gpu --test gpu_web_compare -- --nocapture)
   for F in rust.png map.json scene.json; do
@@ -191,6 +208,8 @@ for SCENE in $SCENES; do
   done
   mkdir -p "$DEST"
   cp "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json" "$DEST/"
+  # The frame before the breach (battle_breach_*), to look at.
+  if [ -f "$OUT/rust_before.png" ]; then cp "$OUT/rust_before.png" "$DEST/"; fi
   # Ends of the shadow layer (scenes with `layer` ROIs, see compare.mjs).
   if grep -q '"layer"' "$DEST/scene.json"; then cp "$OUT/rust_lit.png" "$OUT/rust_dark.png" "$DEST/"; fi
   # Window size of the web page: `frame` of scene.json (labels_max: 4K),

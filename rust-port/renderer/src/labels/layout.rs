@@ -457,6 +457,13 @@ pub fn smaller_font_size(parent_px: f64) -> f64 {
 /// `[⚔ 18px][ OBŁĘŻENIE]` / `[<small>name</small>]`, shrink-to-fit width.
 #[must_use]
 pub fn layout_r5(city_name: &str) -> LabelLayout {
+    layout_r5_titled(R5_TITLE, city_name)
+}
+
+/// [`layout_r5`] with the text node after the icon given by the caller (the
+/// port is translated, the web shows Polish only).
+#[must_use]
+pub fn layout_r5_titled(title: &str, city_name: &str) -> LabelLayout {
     let block_font = sized_font(R5_FONT_WEIGHT, R5_FONT_SIZE, R5_FONT_FAMILY);
     let block_spec = parse_font(&block_font).expect("R5 font");
     let lh = LineHeight::Number(R5_LINE_HEIGHT);
@@ -467,7 +474,7 @@ pub fn layout_r5(city_name: &str) -> LabelLayout {
             lh,
             R5_COLOR,
         ),
-        Item::new(R5_TITLE, block_font.clone(), lh, R5_COLOR),
+        Item::new(title, block_font.clone(), lh, R5_COLOR),
     ];
     let l2 = vec![Item::new(
         city_name,

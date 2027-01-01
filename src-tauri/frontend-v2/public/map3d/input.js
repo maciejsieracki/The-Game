@@ -111,6 +111,15 @@
   }
 
   /**
+   * M of the battle (`battleScene.ts:10936`): the key alone, without Ctrl, Meta or Alt. Rust passes it to `main`,
+   * which owns the battle sounds (`controller/battleAudio.ts`).
+   */
+  function isMuteKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
+    return e.key === 'm' || e.key === 'M';
+  }
+
+  /**
    * Several buttons at once: the browser gives `pointerdown` for the first and `pointerup` for the last, the others
    * come as `pointermove`, but each has its `mousedown` and `mouseup`. The map of the web listens to the mouse events
    * (render/camera.ts:226-228, main.ts:32213, :32352), a battle to the pointer events (battleScene.ts:3527-3529).
@@ -146,6 +155,10 @@
           return gameKey(e);
         }
         if (isBattleKey(e)) {
+          return { kind: 'battleKey', key: String(e.key), code: String(e.code || '') };
+        }
+        // One toggle per press: a held M is not sent again.
+        if (isMuteKey(e) && !e.repeat) {
           return { kind: 'battleKey', key: String(e.key), code: String(e.code || '') };
         }
         return cameraKey(true, e);

@@ -14,6 +14,21 @@
       1,
       1
     ],
+    "hexOverlays": [
+      [
+        "zloze_gliny",
+        [
+          12,
+          15
+        ]
+      ],
+      [
+        "zloze_konia",
+        [
+          14
+        ]
+      ]
+    ],
     "hexState": [
       {
         "i": 3,
@@ -21,6 +36,7 @@
       },
       {
         "i": 5,
+        "nakladka": "zloze_konia",
         "roadMask": 42,
         "ulepszenie": "droga_brukowana"
       },

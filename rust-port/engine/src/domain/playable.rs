@@ -29,6 +29,7 @@ use super::diplomacy_player_war::declare_war_by_player;
 use super::diplomacy_truce_flow::TruceDiplomacy;
 use super::economy_city_terrain::js_number_from_str;
 use super::eliminacja::read_eliminated;
+use super::game_end_view::GameEndStats;
 use super::improvement_build::{
     compute_improvement_build_impact, create_improvement_build_api,
     get_improvement_forest_block_hint, get_improvement_meta, hex_key, is_improvement_tech_unlocked,
@@ -75,8 +76,8 @@ use super::unit_replace_cost::ReplaceUnitProgress;
 use super::unit_replace_defs::production_replace_defs_for_civ;
 use super::unit_replace_wiring::{replace_unit_wired, ReplaceCity, ReplaceUnitDef};
 use super::victory::{
-    check_victory, victory_mode_from_web, victory_mode_sanitized, VictoryInput, VictoryResult,
-    DEFAULT_VICTORY_MODE, OSTATNIA_EPOKA_GRY_V1,
+    check_victory, power_share, victory_mode_from_web, victory_mode_sanitized, VictoryInput,
+    VictoryResult, DEFAULT_VICTORY_MODE, OSTATNIA_EPOKA_GRY_V1,
 };
 use super::war_turn_state::WarTurnState;
 use super::{events::*, CityId, OwnerRef, PlayerId, PositionDto, UnitId};
@@ -737,7 +738,8 @@ impl PlayableMapFeatures {
     }
 }
 
-/// Generator fields of one hex (web `hex.rzeka`, `hex.wioska`, `hex.zloze`, `hex.zlozeMinEra`).
+/// Generator fields of one hex (web `hex.rzeka`, `hex.wioska`, `hex.zloze`, `hex.zlozeMinEra` and the
+/// deposit kinds of `hex.nakladka`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayableHexFeatures {
@@ -754,9 +756,15 @@ pub struct PlayableHexFeatures {
     /// Web `wioska.ludnosc` (the generator writes `1`).
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub village_population: u32,
-    /// Web `hex.zloze` (deposit id stored in the `zloze` field; overlay deposits live in the terrain).
+    /// Web `hex.zloze` (deposit id stored in the `zloze` field; overlay deposits are in `overlay_deposit`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deposit: Option<String>,
+    /// Deposit the web keeps in the hex overlay instead of `zloze` (`hex.nakladka`, e.g. `zloze_gliny` or
+    /// `zloze_konia`; `applyDepositToHex`, `gen-helpers.ts:12329-12346`). The forest is the other overlay
+    /// value and lives in [`PlayableTile::forest`]. Saves made before
+    /// R-CLAUDE-D4-ZLOZA-NAKLADKA-STAN-20261231 load without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overlay_deposit: Option<String>,
     /// Web `hex.zlozeMinEra` (era index, `None` = `== null`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deposit_min_era: Option<i32>,
@@ -1184,6 +1192,10 @@ pub struct PlayableState {
     /// `gameOver` i resetuje go do `false` przy wczytaniu (main.ts:47333), wiec po wczytaniu gra trwa.
     #[serde(skip)]
     pub koniec_gry: Option<VictoryResult>,
+    /// D3-75 KONIEC-GRY-DTO: end-of-game screen data (turn, Power share, era, civilization) saved together with
+    /// `koniec_gry` in the Victory phase. `#[serde(skip)]` like `koniec_gry`; cleared the same way.
+    #[serde(skip)]
+    pub koniec_gry_stats: Option<super::game_end_view::GameEndStats>,
     /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: field battle waiting for resolution (web pre-battle window,
     /// `openPlayerMapUnitAttackCore`, `main.ts:33404-33560`). Set by a march segment with attack
     /// ([`crate::domain::field_battle::open_field_battle`]). The web does not save the pre-battle window, so the field
@@ -1799,6 +1811,7 @@ impl PlayableState {
             gracz_kiedys_mial_miasto: false,
             player_ever_owned_city: BTreeSet::new(),
             koniec_gry: None,
+            koniec_gry_stats: None,
             planned_marches: Vec::new(),
             march_attack_targets: BTreeMap::new(),
             field_battle: None,
@@ -2326,6 +2339,19 @@ impl PlayableGame {
                 .researched_techs_by_owner
                 .insert(HUMAN_OWNER_ID.unsigned_abs(), starting_researched);
         }
+        // D4-43 (web `setupAiOwnerEpoch`, main.ts:2582-2586): AI owners of the start registry get the same
+        // early-epoch techs. Owners founded later (rivals, city-states) get theirs in `first_city`.
+        // The grant runs only for a web start (`plan.web_start`): a non-web start has no `start_plan`, so
+        // this grant has no AI owners to cover and adds no AI techs.
+        let start_ai_owner_ids: Vec<PlayerId> = start_plan
+            .as_ref()
+            .map(|start| start.ai_owners.iter().map(|entry| entry.owner_id).collect())
+            .unwrap_or_default();
+        super::player_research::grant_ai_owner_start_techs(
+            &mut starting_stores,
+            &start_ai_owner_ids,
+            &params.epoch_id,
+        )?;
         let status = if plan.web_start {
             format!(
                 "Sesja {} · {} · mapa {}. Załóż pierwsze miasto.",
@@ -2358,6 +2384,7 @@ impl PlayableGame {
             // Pin `main.ts:45645-45646`: `clear()` + fotel glowny (wpis fotela glownego = flaga wyzej).
             player_ever_owned_city: BTreeSet::new(),
             koniec_gry: None,
+            koniec_gry_stats: None,
             planned_marches: Vec::new(),
             march_attack_targets: BTreeMap::new(),
             field_battle: None,
@@ -2668,11 +2695,27 @@ impl PlayableGame {
             return Err(SiegeBattleError::BattleInProgress { city_id: b.city_id });
         }
         let index = self.siege_battles_started.wrapping_add(1);
-        let mut battle = siege_battle_apply::prepare_storm(&self.state, city_id, unit_id, index)?;
-        let payload = siege_battle_apply::start_payload(&mut battle)?;
-        self.siege_battles_started = index;
-        self.siege_battle = Some(battle);
-        Ok(payload)
+        match siege_battle_apply::prepare_storm_start(&self.state, city_id, unit_id, index)? {
+            siege_battle_apply::StormStart::Battle(mut battle) => {
+                let payload = siege_battle_apply::start_payload(&mut battle)?;
+                self.siege_battles_started = index;
+                self.siege_battle = Some(*battle);
+                Ok(payload)
+            }
+            // Pin `main.ts:36830-36834`: no defenders and the capture gates pass, so the city is taken without a battle.
+            // The capture runs on a copy of the state: a skipped or failed capture changes nothing.
+            siege_battle_apply::StormStart::CaptureWithoutBattle(plan) => {
+                let capture =
+                    crate::domain::city_capture_apply::apply_capture_without_battle_on_copy(
+                        &mut self.state,
+                        &self.fog,
+                        &plan,
+                    )?;
+                Ok(SiegeBattlePayload::captured_without_battle(
+                    city_id, capture,
+                ))
+            }
+        }
     }
 
     /// Komenda `StepSiegeBattle { wall_ms }`: krok czasu rzeczywistego (D-WIR-3).
@@ -3179,6 +3222,7 @@ impl PlayableGame {
         // Migawka pol zwyciestwa: niekompletna kolejka faz (blad przejscia tury) cofa tez koniec gry i flage.
         // Sam blad sprawdzenia zwyciestwa nie cofa tury (semantyka pina, zob. faza Victory nizej).
         let koniec_before = self.state.koniec_gry;
+        let koniec_stats_before = self.state.koniec_gry_stats.clone();
         let flag_before = self.state.gracz_kiedys_mial_miasto;
         let ever_owned_before = self.state.player_ever_owned_city.clone();
         // R-CLAUDE-TURA-AI-A-20261221: faza AI zmienia jednostki, miasta i kolejki Pracy; niekompletna kolejka
@@ -3234,7 +3278,7 @@ impl PlayableGame {
             // trwa dalej; NIE cofa tury ani stanu wojny. Flaga i koniec gry zostaja nietkniete.
             if entry.phase() == TurnPhase::Victory {
                 match self.evaluate_victory() {
-                    Ok((flag, result)) => {
+                    Ok((flag, result, stats)) => {
                         self.state.gracz_kiedys_mial_miasto = flag;
                         // R-RUSTPORT-P4-364-AWAITING-SEAT-R1: ten sam punkt synchronizacji co flaga dla
                         // pozostalych wlascicieli (pin dopisuje przy zalozeniu/zdobyciu miasta; Rust nie ma
@@ -3246,6 +3290,7 @@ impl PlayableGame {
                         }
                         if self.state.koniec_gry.is_none() {
                             self.state.koniec_gry = result;
+                            self.state.koniec_gry_stats = stats;
                         }
                     }
                     Err(error) => {
@@ -3277,6 +3322,7 @@ impl PlayableGame {
                     self.state.economy = economy_before;
                     self.state.stores = stores_before_ai;
                     self.state.koniec_gry = koniec_before;
+                    self.state.koniec_gry_stats = koniec_stats_before.clone();
                     self.state.gracz_kiedys_mial_miasto = flag_before;
                     self.state.player_ever_owned_city = ever_owned_before;
                     self.state.units = units_before;
@@ -3302,6 +3348,7 @@ impl PlayableGame {
         }
         if phases.len() != PHASE_COUNT {
             self.state.koniec_gry = koniec_before;
+            self.state.koniec_gry_stats = koniec_stats_before;
             self.state.gracz_kiedys_mial_miasto = flag_before;
             self.state.player_ever_owned_city = ever_owned_before;
             self.state.economy = economy_before;
@@ -3709,13 +3756,16 @@ impl PlayableGame {
     /// Zwraca nowa flage `graczKiedysMialMiasto` (zapisana wczesniejsza albo miasto gracza teraz) i wynik.
     /// Rakieta nigdy nie jest ustawiana (parytet z pinem), wiec nauka pozostaje nieosiagalna przy
     /// `NAUKA_WYMAGA_RAKIETY`; `wszystkieTechZbadane` przekazywane jako false (bez wplywu na wynik).
-    fn evaluate_victory(&self) -> Result<(bool, Option<VictoryResult>), PlayableError> {
+    fn evaluate_victory(
+        &self,
+    ) -> Result<(bool, Option<VictoryResult>, Option<GameEndStats>), PlayableError> {
         let state = &self.state;
         let gracz = HUMAN_PLAYER_ID.get() as i64;
         let (powers, era) = victory_power_inputs(state)?;
         let potega = *powers.get(&gracz).ok_or_else(|| {
             PlayableError::VictoryCheck("brak mocy gracza w wejsciu warunkow".to_owned())
         })?;
+        let potegi: Vec<f64> = powers.values().copied().collect();
         let input = VictoryTurnInput {
             city_owner_ids: state
                 .cities
@@ -3725,14 +3775,30 @@ impl PlayableGame {
             gracz,
             flaga_zapisana: state.gracz_kiedys_mial_miasto,
             potega_gracza: potega,
-            potegi_wszystkich: powers.values().copied().collect(),
+            potegi_wszystkich: potegi.clone(),
             gracz_era: era,
             ostatnia_epoka: OSTATNIA_EPOKA_GRY_V1,
         };
-        Ok(victory_turn_decision_for_mode(
-            &input,
-            &state.params.advanced.victory_mode,
-        ))
+        let (flag, result) =
+            victory_turn_decision_for_mode(&input, &state.params.advanced.victory_mode);
+        // D3-75: end-of-game screen data at the moment of the decision. The web increments `turn` BEFORE the victory
+        // check (gra/src/main.ts:38156 `turn++`, then checkVictory and buildVictoryScreenData({ turn }) at main.ts:43486-43493),
+        // so the shown turn is the number after the increment. Here `state.turn` is incremented only at the end of
+        // advance_turn (after the Victory phase), hence `+ 1` to match the web value.
+        let stats = result.map(|_| GameEndStats {
+            tura: state.turn.saturating_add(1),
+            udzial_mocy: power_share(potega, &potegi),
+            // The human era is derived from the start era, not read from state (KNOWN_GAPS[0] in turn_war_epoch.rs),
+            // so no era is stored here and the DTO names `epoka` as a gap. `era` still feeds the victory check above.
+            epoka: None,
+            cywilizacja: state
+                .players
+                .iter()
+                .find(|player| player.is_human)
+                .map(|player| player.civilization.clone())
+                .unwrap_or_default(),
+        });
+        Ok((flag, result, stats))
     }
 
     fn enqueue_turn_phases(&mut self, turn: u32) {
@@ -3996,6 +4062,7 @@ impl PlayableGame {
             unit.selected = false;
         }
         state.koniec_gry = None;
+        state.koniec_gry_stats = None;
         state.gracz_kiedys_mial_miasto = false;
         state.player_ever_owned_city.clear();
         state.odtworz_flage_zwyciestwa_ze_miast();
@@ -4278,7 +4345,14 @@ impl PlayableGame {
             .tile_index_at(q, r)
             .ok_or_else(|| PlayableError::ImprovementRejected("heks poza mapa".to_owned()))?;
         let position = self.state.map.tiles[tile_index].position;
-        let (terrain, overlay) = build_terrain(&self.state.map.tiles[tile_index]);
+        let feature = self
+            .state
+            .map
+            .features
+            .hexes
+            .iter()
+            .find(|f| f.position == position);
+        let (terrain, overlay) = build_terrain(&self.state.map.tiles[tile_index], feature);
         let turn_keys = self.improvement_turn_keys();
         let (build_state, civ_arch) = improvement_build_state(&self.state, &turn_keys)
             .map_err(|error| PlayableError::ImprovementRejected(error.to_string()))?;
@@ -5094,6 +5168,101 @@ mod unit_replace_error_tests {
             result.rodzaj,
             crate::domain::victory::VictoryKind::Przegrana
         );
+    }
+
+    /// D3-75 KONIEC-GRY-DTO (pin main.ts:43488-43494, victoryScreen.ts:79-83): a defeat saves the screen data at the moment
+    /// of the decision (turn as shown by the web, i.e. after `turn++` at main.ts:38156; era; civilization), and the DTO
+    /// reads them. No end = no DTO.
+    #[test]
+    fn game_end_dto_defeat_carries_screen_data() {
+        let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
+            epoch_id: "kamien".to_owned(),
+            ..StartGameParams::default()
+        })
+        .expect("nowa gra");
+        assert_eq!(
+            crate::domain::game_end_view::game_end_dto(&game.state),
+            None
+        );
+        game.advance_turn().expect("turn with a city");
+        game.state
+            .cities
+            .retain(|city| city.owner_id != HUMAN_PLAYER_ID);
+        game.advance_turn().expect("turn after elimination");
+        let dto = crate::domain::game_end_view::game_end_dto(&game.state).expect("koniec gry");
+        assert_eq!(dto.rodzaj, civ_view_model::GameEndKind::Przegrana);
+        // Game starts at turn 1; two advance_turn calls, the defeat is decided in the second one (state.turn == 2 then).
+        // The web shows turn 3 there (turn++ runs before the victory check, main.ts:38156 and 43486-43493).
+        assert_eq!(dto.tura, Some(3), "web turn after turn++ at the decision");
+        assert_eq!(dto.udzial_mocy, None, "share only for dominacja");
+        assert_eq!(
+            dto.epoka, None,
+            "era is not tracked: a named gap, not the start era"
+        );
+        assert!(
+            dto.gaps.contains(&"epoka".to_owned()),
+            "epoka named in gaps"
+        );
+        assert_eq!(civ_view_model::validate_game_end(&dto), Ok(()));
+        let stats = game
+            .state
+            .koniec_gry_stats
+            .clone()
+            .expect("stats at end of game");
+        assert_eq!(stats.tura, 3);
+        assert_eq!(stats.epoka, None);
+    }
+
+    /// D3-75: mapping of dominacja and of the named gaps (pin victoryScreen.ts:208-283): the share only for dominacja,
+    /// and a missing civilization or an era outside the table give gaps, not zeros.
+    #[test]
+    fn game_end_dto_dominacja_and_gaps() {
+        use crate::domain::game_end_view::{game_end_dto, GameEndStats};
+        use crate::domain::victory::{VictoryKind, VictoryResult};
+        let mut game = kamien_game();
+        game.state.koniec_gry = Some(VictoryResult {
+            winner: 1,
+            rodzaj: VictoryKind::Dominacja,
+        });
+        game.state.koniec_gry_stats = Some(GameEndStats {
+            tura: 40,
+            udzial_mocy: 0.61,
+            epoka: Some(3),
+            cywilizacja: "Rzym".to_owned(),
+        });
+        let dto = game_end_dto(&game.state).expect("dominacja");
+        assert_eq!(dto.rodzaj, civ_view_model::GameEndKind::Dominacja);
+        assert_eq!(dto.udzial_mocy, Some(0.61));
+        assert_eq!(dto.epoka.as_deref(), Some("Żelazo")); // i18n-allow: game era label from the web table
+        assert!(dto.gaps.is_empty());
+        assert_eq!(civ_view_model::validate_game_end(&dto), Ok(()));
+
+        game.state.koniec_gry_stats = Some(GameEndStats {
+            tura: 40,
+            udzial_mocy: 0.61,
+            epoka: Some(9),
+            cywilizacja: "  ".to_owned(),
+        });
+        let dto = game_end_dto(&game.state).expect("dominacja z lukami");
+        assert_eq!(dto.epoka.as_deref(), Some("Epoka 9"));
+        assert_eq!(dto.cywilizacja, None);
+        assert_eq!(dto.gaps, vec!["cywilizacja".to_owned()]);
+        assert_eq!(civ_view_model::validate_game_end(&dto), Ok(()));
+
+        game.state.koniec_gry_stats = None;
+        let dto = game_end_dto(&game.state).expect("koniec bez statystyk");
+        assert_eq!(dto.tura, None);
+        assert_eq!(dto.udzial_mocy, None, "no stats: share is not zero");
+        assert_eq!(
+            dto.gaps,
+            vec![
+                "tura".to_owned(),
+                "udzialMocy".to_owned(),
+                "epoka".to_owned(),
+                "cywilizacja".to_owned()
+            ]
+        );
+        assert_eq!(civ_view_model::validate_game_end(&dto), Ok(()));
     }
 
     fn kamien_game() -> PlayableGame {

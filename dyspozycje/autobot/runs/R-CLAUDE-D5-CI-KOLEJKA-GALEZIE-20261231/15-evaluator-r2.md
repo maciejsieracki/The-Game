@@ -1,0 +1,27 @@
+STATUS: FAIL
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231
+GOAL: push na rust-port-wip/claude-* nie uruchamia pełnego CI; CI na rust-port-wip/civ3-claude-20261220 bez zmian; każdy workflow uruchamialny ręcznie (workflow_dispatch); brak fałszywej zieleni.
+ZMIANY/COMMIT: ocenione e69560e61d64d9484e770d51dd5d729a520c285d (gałąź claude-wip/d5-kgal, baza 7a578196ce). Diff względem bazy: 13 plików .github/workflows (branches-ignore: rust-port-wip/claude-* w blokach push; workflow_dispatch w code-language; zmiana BASE_SHA z fallbackiem na zerowy SHA; komentarze), tools/ci-wyzwalacze.mjs + test, katalog runu (00-dispatch.md, 14-operator-r2.md). Zakres mieści się w allowliście (.github/workflows/**, tools/**, katalog runu). Brak zmian w gra/ i src-tauri/frontend-v2/tools/. Diff --check rc=0. Ocena tylko odczytowa; nic nie commitowano.
+TESTY (wykonane w świeżym worktree detached na e69560e61d, usuniętym po ocenie):
+- node tools/ci-wyzwalacze.mjs → "ci-wyzwalacze: OK", rc=0.
+- node --test tools/ci-wyzwalacze.test.mjs → 11 pass, 0 fail.
+- Wszystkie tools/**/*.test.mjs (27 plików), każdy osobno node --test → 0 plików z błędem.
+- actionlint -no-color (/usr/local/bin/actionlint) → rc=0.
+- node tools/ci-logi-guard.mjs → ok (14 workflows, 34 jobs), rc=0.
+- src-tauri/frontend-v2: npm ci (60 pakietów, rc=0), potem node --test tools/*.test.mjs → tests 215, pass 210, fail 0, skipped 5, rc=0 (zgodne z raportem Operatora).
+- KOD-EN, ścieżka zerowej bazy jak w dispatchu (--base 000…0 --fallback-base origin/main --base-candidate refs/remotes/origin/rust-port-wip/civ3-* --own-branch rust-port-wip/claude-d5-kgal) → 0 trafień, 1134 linii w 22 plikach, rc=0 (zgodne z raportem Operatora).
+- KOD-EN, symulacja pusha (--base 7a578196ce --push) → 0 trafień, 303 linie w 15 plikach, rc=0; raport Operatora podaje "own commits 3", mój przebieg "own commits 4" (rozbieżność tylko w liczbie commitów, nie w wyniku).
+- Nie uruchamiano cargo ani natywnej aplikacji Tauri (brak zmian w kodzie Rust; nie tworzono CARGO_TARGET_DIR).
+- Statyczny przegląd K2 (grep po .github/workflows): jedyne wyrażenia zależne od zdarzenia, które mogłyby pęknąć przy workflow_dispatch, to github.event.before/pull_request.base.sha w code-language.yml (już obsłużone fallbackiem na zerowy SHA) oraz github.event_name w rust-renderer.yml (gated na push i civ3, bez wpływu) i tauri-gpu3d.yml:313 (warunek na workflow_dispatch, istniejący przed zmianą). Inne workflowy nie używają github.event.before ani github.event.pull_request bez fallbacku.
+- Nie zweryfikowano faktycznego zachowania GitHub Actions (czy push na claude-* nie startuje workflowów, czy push na civ3 startuje jak dotąd, czy workflow_dispatch działa w UI/API). To wymaga runu na GitHubie; temat tego nie robi (brak pusha, brak rerunów).
+
+BLOKADY / USTALENIA (numerowane, plik:linia, poprawka):
+1. Brak wymaganego artefaktu K1 w commicie. Kryterium K1 wymaga listy wszystkich workflowów z wyzwalaczami przed i po, z odniesieniem plik:linia. W commicie e69560e61d jest tylko 14-operator-r2.md (22 linie) i dispatch; tabeli przed/po nie ma, a raport Operatora r2 nie odnotowuje weryfikacji K1. Poprawki z commita 14-operator-r2 (pliki 10-13 są nieśledzone i nie trafiają do commita). Oczekiwana poprawka: dołączyć do katalogu runu tabelę 14 workflowów (plik, linia przed i po dla każdego triggera push/pull_request/schedule/workflow_dispatch, oraz wpis o tauri-windows.yml: push tylko na autobot/real24-staging, bez wpływu) i odnotować wynik K1 w raporcie.
+2. Brak odnotowanej weryfikacji K2 w raporcie Operatora. Sprawdzenie przy ręcznym uruchomieniu (event_name=workflow_dispatch) wymaga wpisu w raporcie: code-language.yml:74 (fallback na zerowy SHA, potwierdzony przebiegiem zerowej bazy), code-language.yml:31-32 (grupa współbieżności nie anuluje przy workflow_dispatch), tauri-gpu3d.yml:313 (warunek istniejący). Oczekiwana poprawka: dopisać te punkty do TESTY/ZMIANY w raporcie.
+3. Luka w bramce KOD-EN dla gałęzi claude-* (PLAUSIBLE, zgłoszony przez Operatora jako zarzut 4, nierozstrzygnięty). code-language.yml:11-13 wyklucza claude-* także dla push. Skutek: commity na claude-* nie są sprawdzane blokująco na push. Jeśli integracja do civ3 idzie przez zwykły push (nie PR), przebieg push na civ3 liczy linie przyniesione przez scalenie jako "należące do rodzica" i ich nie sprawdza (check-new-code-en.mjs: merged-in not counted), więc zielony civ3 może obejmować nieprzepuszczone linie. Gdy integracja idzie przez PR, pull_request (code-language.yml:3-6, bez wykluczenia) to pokrywa. Oczekiwana poprawka: albo potwierdzić w raporcie, że integracja do civ3 odbywa się wyłącznie przez PR (wtedy zapisać to jako warunek akceptacji), albo dodać na civ3 push krok, który lintuje scalane linie (tryb --check-merged-side), albo zapisać zgodę orkiestratora na tę lukę. Decyzja orkiestratora; nie rozstrzygam jej tutaj.
+4. Drobna rozbieżność w raporcie Operatora: "own commits 3" (symulacja pusha) wobec 4 w moim przebiegu. Oczekiwana poprawka: poprawić liczbę w raporcie albo podać polecenie, którym ją uzyskano.
+
+RUNDY: 2/10 (ta ocena to runda 2)
+NASTĘPNY KROK: Operator r3 usuwa braki 1-2 (tabela K1 i zapis K2 w katalogu runu, bez zmian kodu), orkiestrator rozstrzyga lukę 3 (decyzja zapisana w raporcie), potem Evaluator r3 i Final Control. Nie wymaga zmian w .github ani tools, o ile orkiestrator nie zdecyduje inaczej w sprawie luki 3.
+DEPLOY/PUSH: NIE WYKONANO

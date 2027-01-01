@@ -23,6 +23,7 @@ use serde::Serialize;
 
 use super::arrival::Arrival;
 use super::battle::{world_input_allowed, BattleOverlay};
+use super::battle_audio::{self, BattleAudioEvent};
 use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
@@ -36,6 +37,7 @@ use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
 use super::recovery::{self, Attempts, Clock, DeviceWatch, Gpu, Recovered};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use super::siege_end::SiegeEndDesk;
+use super::siege_labels;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
 use super::state_event::{MainEvent, UnitArrived};
 use super::window_keys::BattleSignal;
@@ -132,6 +134,38 @@ pub struct ThreadArgs {
     pub on_failed: Box<dyn FnOnce(String) + Send>,
     /// Called once when the autopilot finished (the app exits from here).
     pub on_done: Option<Box<dyn FnOnce() + Send>>,
+    /// Called at the first presented frame of every session (not the solid
+    /// frame shown before one) with the generation of that session: `main`
+    /// takes the loading board of that session down then.
+    /// `None` = nothing to tell.
+    pub on_first_frame: Option<FirstFrameHook>,
+}
+
+/// Hook of the first presented frame; the argument is the session generation.
+pub type FirstFrameHook = Arc<dyn Fn(u64) + Send + Sync>;
+
+/// Runs after each present attempt of the render loop. The first-frame hook
+/// fires only for a frame that was really presented while a session scene
+/// exists, and once per scene generation: a new or loaded session gets its own
+/// first frame. `announced` holds the generation announced last. Returns
+/// whether the hook fired.
+pub(crate) fn after_present(
+    outcome: &PresentOutcome,
+    scene_generation: Option<u64>,
+    announced: &mut Option<u64>,
+    hook: Option<&(dyn Fn(u64) + Send + Sync)>,
+) -> bool {
+    let Some(generation) = scene_generation else {
+        return false;
+    };
+    if !matches!(outcome, PresentOutcome::Presented) || *announced == Some(generation) {
+        return false;
+    }
+    *announced = Some(generation);
+    if let Some(hook) = hook {
+        hook(generation);
+    }
+    true
 }
 
 /// Starts the render thread.
@@ -664,11 +698,7 @@ impl World {
         // the cached draw list for the frame only, then taken out (the cached objects stay as built).
         let drawn = match (self.scene.as_mut(), camera) {
             (Some(scene), Some(camera)) => {
-                let mut extra = scene.label_batches(&camera, size.0, size.1)?;
-                extra.extend(scene.city_alert_batches(&camera, size.0, size.1)?);
-                // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
-                extra.extend(scene.route_label_batches(&camera, size.0, size.1)?);
-                extra.extend(scene.build_mode_batches());
+                let extra = frame_billboards(scene, rig, &camera, size)?;
                 let effects = scene.frame_effects()?;
                 let clear = self.draw.clear;
                 let cache = &mut self.gpu_cache;
@@ -871,6 +901,27 @@ pub(super) fn publish_guards(world: &World, rig: &CameraRig, stats: &mut LoopSta
     stats.city_panel_open = rig.city_panel_open();
 }
 
+/// The quads of one frame of `camera` at `size` pixels, the ones
+/// [`World::render`] draws over the cached list: city badges, revolt and siege
+/// icons, turn numbers of the route, the build mode and the siege labels.
+pub(super) fn frame_billboards(
+    scene: &mut SessionScene,
+    rig: &CameraRig,
+    camera: &civ_renderer::pick::camera::PickCamera,
+    size: (u32, u32),
+) -> Result<Vec<SharedBatch>, String> {
+    let mut extra = scene.label_batches(camera, size.0, size.1)?;
+    extra.extend(scene.city_alert_batches(camera, size.0, size.1)?);
+    // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
+    extra.extend(scene.route_label_batches(camera, size.0, size.1)?);
+    extra.extend(scene.build_mode_batches());
+    // Over everything: the web element is above the canvas (`main.ts:17583`).
+    let css = rig.client_rect();
+    let css = (css.width, css.height);
+    extra.extend(scene.siege_label_batches(camera, css, size, &siege_labels::title())?);
+    Ok(extra)
+}
+
 /// Sets the frame hover of `scene` to `hex` when it differs from the
 /// current one and rebuilds `objects` and the cached draw list `draw`;
 /// `true` when anything changed.
@@ -959,8 +1010,20 @@ fn map_input(
         if let Err(e) = badge {
             report(e);
         }
+        // Before the M key, like the capture listener of the web (`battleScene.ts:3523-3524`).
+        if battle_audio::is_gesture(input) {
+            world
+                .to_main
+                .push(MainEvent::BattleAudio(BattleAudioEvent::Gesture));
+        }
         if !rig.city_panel_takes(input) {
             battle_key(world, state, input);
+            // The M key mutes the battle in `main`, which owns the sounds (`battle_audio`).
+            if battle_audio::is_mute_key(input) {
+                world
+                    .to_main
+                    .push(MainEvent::BattleAudio(BattleAudioEvent::Mute));
+            }
             world.battle.camera_input(input, rig);
         }
         return;
@@ -1152,7 +1215,7 @@ pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, cover
             width: *width,
             height: *height,
         }),
-        LoopCmd::SessionChanged { .. } | LoopCmd::Shutdown => false,
+        LoopCmd::SessionChanged { .. } | LoopCmd::Gesture | LoopCmd::Shutdown => false,
     };
     if moved {
         state.camera_changed();
@@ -1366,6 +1429,11 @@ pub(super) fn handle_cmd(
         siege.session_changed(*generation, &mut world.battle);
     }
     let covered = world.battle.is_open() || world.city_pick.is_open();
+    if matches!(cmd, LoopCmd::Gesture) && world.battle.is_open() {
+        world
+            .to_main
+            .push(MainEvent::BattleAudio(BattleAudioEvent::Gesture));
+    }
     set_camera_gate(world, rig);
     route_cmd(state, rig, cmd, covered);
     if let Some(input) = input {
@@ -1497,11 +1565,21 @@ pub(super) fn tick_frame(
     set_camera_gate(world, rig);
     tick_camera(state, rig, dt, world.battle.world_camera_update_allowed());
     tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
+    // The sounds the playback has made in this frame, for `main` (`battle_audio`).
+    let sounds = world.battle.take_audio();
+    world
+        .to_main
+        .extend(sounds.into_iter().map(MainEvent::BattleAudio));
     if let Some(siege) = world.siege.as_mut() {
         // The siege battle plays on the window frames like the plain battle
         // (`tick_battle`): a window without an area advances no battle time.
         let wall_ms = if state.drawable() { dt * 1000.0 } else { 0.0 };
         siege.frame(state, &mut world.battle, wall_ms, report);
+        if siege.take_gesture() {
+            world
+                .to_main
+                .push(MainEvent::BattleAudio(BattleAudioEvent::Gesture));
+        }
         let saved = siege.take_saved().map(MainEvent::state_changed);
         world.to_main.extend(saved);
         let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
@@ -1563,6 +1641,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         renew,
         on_failed: _,
         on_done,
+        on_first_frame: first_frame,
     } = args;
     let mut state = LoopState::new(size.0, size.1);
     let mut world = World {
@@ -1604,6 +1683,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
     let mut battle_signal = BattleSignal::new(battle_to_main);
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
+    let mut announced_generation: Option<u64> = None;
     let mut clock = Clock::new(Instant::now());
     let mut shown = true;
     let mut attempts = Attempts::default();
@@ -1752,6 +1832,13 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
                     if world.scene.is_some() {
                         autopilot_frames += 1;
                     }
+                    // The solid frame before a session does not count: the panel stays until the map.
+                    after_present(
+                        &outcome,
+                        world.scene.as_ref().map(SessionScene::generation),
+                        &mut announced_generation,
+                        first_frame.as_deref(),
+                    );
                 }
                 PresentOutcome::Skipped(_) | PresentOutcome::Lost => {
                     with_stats(&stats, |s| {
@@ -1879,6 +1966,167 @@ mod tests {
         let expected = CLEAR_COLOR.map(|c| (c * 255.0).round() as u8);
         assert_eq!(img.pixel(2, 1), Some(expected));
         assert_eq!(expected[3], 255);
+    }
+
+    // Decision of `after_present` for each present outcome; the loop calls it
+    // with the real `PresentOutcome` values.
+    #[test]
+    fn first_frame_hook_fires_only_on_a_presented_session_frame() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+        // Runs one present attempt with a fresh `announced` (a new session).
+        let run = |outcome: PresentOutcome, generation: Option<u64>| -> usize {
+            let calls = Arc::new(AtomicUsize::new(0));
+            let counter = Arc::clone(&calls);
+            let hook = move |_: u64| {
+                counter.fetch_add(1, Ordering::SeqCst);
+            };
+            let mut announced = None;
+            after_present(&outcome, generation, &mut announced, Some(&hook));
+            calls.load(Ordering::SeqCst)
+        };
+        assert_eq!(
+            run(PresentOutcome::Presented, None),
+            0,
+            "solid frame before a session"
+        );
+        assert_eq!(
+            run(PresentOutcome::Skipped("test"), Some(1)),
+            0,
+            "skipped frame is not shown"
+        );
+        assert_eq!(
+            run(PresentOutcome::Lost, Some(1)),
+            0,
+            "lost surface is not shown"
+        );
+        assert_eq!(
+            run(PresentOutcome::Presented, Some(1)),
+            1,
+            "first session frame"
+        );
+
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = Arc::clone(&calls);
+        let hook = move |_: u64| {
+            counter.fetch_add(1, Ordering::SeqCst);
+        };
+        let mut announced = None;
+        after_present(
+            &PresentOutcome::Presented,
+            Some(7),
+            &mut announced,
+            Some(&hook),
+        );
+        after_present(
+            &PresentOutcome::Presented,
+            Some(7),
+            &mut announced,
+            Some(&hook),
+        );
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            1,
+            "later frames of the same session do not call it again"
+        );
+        after_present(
+            &PresentOutcome::Presented,
+            Some(8),
+            &mut announced,
+            Some(&hook),
+        );
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            2,
+            "a new session announces its own first frame"
+        );
+    }
+
+    // `main` matches the signal to its board by the generation, so the hook gets
+    // the generation of the scene that was presented.
+    #[test]
+    fn first_frame_hook_gets_the_generation_of_the_presented_session() {
+        use std::sync::{Arc, Mutex};
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&seen);
+        let hook = move |generation: u64| log.lock().expect("log").push(generation);
+        let mut announced = None;
+        for generation in [7, 7, 8] {
+            after_present(
+                &PresentOutcome::Presented,
+                Some(generation),
+                &mut announced,
+                Some(&hook),
+            );
+        }
+        assert_eq!(*seen.lock().expect("log"), [7, 8]);
+    }
+
+    // The call site in `thread_main` runs only inside the GPU loop, so it is
+    // checked as text: the call must appear exactly once. The needle is split so
+    // this test's own source does not match it.
+    #[test]
+    fn first_frame_hook_is_called_from_the_render_loop() {
+        let src = include_str!("runtime.rs");
+        let call = concat!(
+            "after_present(\n",
+            "                        &outcome,\n",
+            "                        world.scene.as_ref().map(SessionScene::generation),\n",
+            "                        &mut announced_generation,\n",
+            "                        first_frame.as_deref(),"
+        );
+        assert_eq!(
+            src.matches(call).count(),
+            1,
+            "the render loop must call after_present once"
+        );
+    }
+
+    // Covers only the helper contract (once per scene generation, never twice).
+    #[test]
+    fn first_frame_hook_runs_once_when_called() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = Arc::clone(&calls);
+        let hook = move |_: u64| {
+            counter.fetch_add(1, Ordering::SeqCst);
+        };
+        let mut announced = None;
+        assert!(after_present(
+            &PresentOutcome::Presented,
+            Some(3),
+            &mut announced,
+            Some(&hook)
+        ));
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            1,
+            "the first frame hides the panel"
+        );
+        assert!(!after_present(
+            &PresentOutcome::Presented,
+            Some(3),
+            &mut announced,
+            Some(&hook)
+        ));
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            1,
+            "later frames do not call it again"
+        );
+        assert!(!after_present(
+            &PresentOutcome::Presented,
+            Some(3),
+            &mut announced,
+            None
+        ));
+        assert!(after_present(
+            &PresentOutcome::Presented,
+            Some(4),
+            &mut announced,
+            None
+        ));
     }
 
     #[test]
@@ -2957,9 +3205,36 @@ mod tests {
         (engine, generation)
     }
 
+    /// Batches of the deposit overlays (`hex.nakladka`: clay, horses) in `batches`:
+    /// at most one (merged) batch per overlay hex of the frame.
+    fn overlay_deposit_batches(scene: &SessionScene, batches: &[SharedBatch]) -> usize {
+        use civ_view_model::Nakladka;
+        let width = scene.map_size().0 as usize;
+        let frame = scene.last_frame().expect("frame");
+        let overlays: std::collections::HashSet<String> = frame
+            .hex_state
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| !matches!(d.nakladka, Nakladka::Brak | Nakladka::Las))
+            .map(|(i, _)| format!("deposit:{},{}", i % width, i / width))
+            .collect();
+        let mut seen = std::collections::HashSet::new();
+        let mut count = 0;
+        for b in batches {
+            let hex = b.label.split('#').next().unwrap_or_default();
+            if overlays.contains(hex) {
+                assert!(seen.insert(hex.to_owned()), "{hex}: more than one batch");
+                count += 1;
+            }
+        }
+        count
+    }
+
     /// R-CLAUDE-R3D-WYDAJNOSC-DUZA-MAPA-20261222: the window draw list of a
     /// 168x120 session after `FoundFirstCity` (regression bound on batches /
-    /// draw calls: 538 at the time of the change), and the cached GPU path
+    /// draw calls: 538 at the time of the change; the deposit overlays added by
+    /// R-CLAUDE-D4-ZLOZA-NAKLADKA-STAN-20261231 are counted apart, one batch
+    /// per hex), and the cached GPU path
     /// gives the frame of the uncached one while re-uploading only the
     /// per-frame billboards.
     #[test]
@@ -2975,9 +3250,12 @@ mod tests {
         let mut draw = WorldDrawList::build(&scene, &objects).expect("draw");
         let total = draw.batches.len();
         let (batches, draws, _) = perf_counts(&draw.batches);
+        let overlays = overlay_deposit_batches(&scene, &draw.batches);
+        eprintln!("168x120 draw list: {batches} batches, of them {overlays} deposit overlays");
+        assert!(overlays > 0, "the start area has deposit overlays");
         assert!(
-            (400..=600).contains(&batches) && draws <= batches,
-            "168x120 draw list: {batches} batches, {draws} draw calls"
+            (400..=600).contains(&(batches - overlays)) && draws <= batches,
+            "168x120 draw list: {batches} batches ({overlays} deposit overlays), {draws} draw calls"
         );
         assert!(draw.batches[draw.frame_slot..]
             .iter()
