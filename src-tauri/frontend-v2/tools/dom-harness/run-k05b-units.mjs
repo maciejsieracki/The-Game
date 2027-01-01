@@ -64,11 +64,15 @@ function extractTop(name, lines = pinLines) {
 }
 const daninaLines = readFileSync(join(PIN, 'gra/src/game/danina-nazwa.ts'), 'utf8').split('\n');
 
-/** Stałe pinu z `game/cities.ts` (bez logiki): tekst linii deklaracji. */
-function extractCityConst(name, line) {
-  const t = citiesLines[line - 1];
-  if (!new RegExp(`^export const ${name} = \\d+;`).test(t)) throw new Error(`pin cities.ts:${line} != ${name}`);
-  return t.replace(/^export /, 'export ');
+/**
+ * Pin constants from `game/cities.ts` (no logic): text of the declaration line. Looked up by name, not by line number:
+ * line numbers drift between pins (HANDEL_PCT_STEP: line 552 in 9b019a7d8, line 554 in 07d2fbd72). Missing or duplicate = harness error.
+ */
+function extractCityConst(name) {
+  const re = new RegExp(`^export const ${name} = \\d+;`);
+  const hits = citiesLines.filter((l) => re.test(l));
+  if (hits.length !== 1) throw new Error(`pin cities.ts: oczekiwano 1 deklaracji ${name}, jest ${hits.length}`);
+  return hits[0].replace(/^export /, 'export ');
 }
 
 /** Jednostki K05B (pin-owe ciała, partie 1-3) + pin-owe zależności, które w porcie są adapterami/dopiskami. */
@@ -143,8 +147,8 @@ const probeSrc = [
   `const makeBuildingThumb = (def) => makeBuildingThumbK02(buildingIconHtml(def));`,
   `const buildingAdapter = (def, ctx) => buildingAdapterDto(def, ctx);`,
   // R-RUSTPORT-REPIN-WEB-UI-3-E-Q1: web 9b019a7d8 — game/cities.ts 578→552, 581→555.
-  extractCityConst('HANDEL_PCT_STEP', 552),
-  extractCityConst('MAX_PROCENT_NAUKA', 555),
+  extractCityConst('HANDEL_PCT_STEP'),
+  extractCityConst('MAX_PROCENT_NAUKA'),
   ...PIN_UNITS.map((n) => extractTop(n)),
   '',
 ].join('\n');
