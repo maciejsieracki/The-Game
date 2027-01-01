@@ -17,7 +17,7 @@ Mutacja diagnostyczna (sekcja „Wrażliwość”) wykonana na KOPII testu `src/
 
 - Dispatch wskazuje poz. 198 z gałęzi `rust-port-wip/claude-d5-tdat-fc` (pobrane `git fetch`). Z raportów tam: `R-CLAUDE-D5-TESTY-DATA-STREFA-20261231/13-final-control-r1.md` i `14-operator-r2.md`.
 - Jedyna czerwień w tych raportach: `kD` (data 2027-01-01T12:00Z, `TZ=Pacific/Kiritimati`, LANG=C): `main.mapState.test.mjs` 135/136 na poziomie pliku, 14 subtestów zielonych, `rc=1`, ponowienie 3/3 zielone. Helper `until()` (linie 193–199, 400 x 5 ms) wskazany jako podejrzany.
-- Uwaga rejestrowa: etykieta `kD` jest w tych raportach niespójna. `10-operator-r1.md` definiuje kD jako 2027-01-28 23:59Z, UTC, pl_PL. `13-final-control-r1.md` definiuje kD jako 2027-01-01T12:00Z, Pacific/Kiritimati. W tym raporcie przyjęto definicję FC (ta, w której wystąpiła czerwień). Obie wersje należy rozstrzygnąć przy zamykaniu poz. 217.
+- **Definicja kD przyjęta w tym temacie: 2027-01-01T12:00Z, `TZ=Pacific/Kiritimati`, LANG=C (definicja z `13-final-control-r1.md:6`, `git show rust-port-wip/claude-d5-tdat-fc:dyspozycje/autobot/runs/R-CLAUDE-D5-TESTY-DATA-STREFA-20261231/13-final-control-r1.md`).** Uzasadnienie: K1 każe odtwarzać warunki, w których czerwień faktycznie wystąpiła; tylko ta definicja ma obserwowaną czerwień (135/136, rc=1). Zapis `10-operator-r1.md` (tdat, linia 56) definiuje kD jako 2027-01-28 23:59Z, UTC, pl_PL (inny wariant, w którym tdat `14-operator-r2.md:42` zmierzył 5/5 w izolacji i 5/5 pod 5 równoległymi uruchomieniami). Wariant 2027-01-28 23:59Z NIE jest zmierzony w tym temacie; jego wynik pochodzi z gałęzi tdat i nie jest tu dowodem.
 - Poz. 198 jako taka (`perf-report-pl-en.test.mjs:72`, regex `\d{2}`) jest naprawiona commitem `0c0a988037` (poza tym tematem). Ten temat dotyczy wyłącznie flake'a `main.mapState`.
 - Ślad z innego raportu: `R-CLAUDE-D5-CI-FRONTEND-SCIEZKI-20261224/22-operator-r4.md`, BLOKADA 1. Ten sam test „each gesture on the map closes the open army list exactly when the web does” failował 2/6 przebiegów pod obciążeniem (wariant probe) i 0/4 bez obciążenia. Mechanizm tam nie ustalono.
 
@@ -28,7 +28,9 @@ Mutacja diagnostyczna (sekcja „Wrażliwość”) wykonana na KOPII testu `src/
 - Skrypty: `/tmp/claude-0/s/978716030049/scratchpad/flms/run.sh` (seria, opcjonalnie obciążenie 6 pętli), `/tmp/claude-0/s/978716030049/scratchpad/flms/run2.sh` (2 równoległe procesy na iterację, 12 pętli obciążających).
 - Cargo: nie uruchamiano (test frontendowy, bez silnika). Katalog `.target` nie powstał.
 
-## TABELA WYNIKÓW (K1)
+## TESTY: wyniki (K1)
+
+Źródło danych: wszystkie wiersze poniżej są pomiarem Operatora w tym temacie. Ewaluator nie powtórzył tych przebiegów (ani wariantu 40-przebiegowego, ani mutacji 60 ms); w Obronie r1 również nie powtórzono. Bramka języka: `node tools/i18n/check-new-code-en.mjs --base 5018a5b10b --head b996f673b7` daje 0 trafień, ale 0 plików i 0 linii w zakresie (zakres to wyłącznie pliki `.md` runu); wynik nie dowodzi czystości kodu, bo kodu w zakresie nie ma.
 
 | warunki | przebiegi | wynik | czas wall (s) |
 |---|---|---|---|
@@ -58,11 +60,11 @@ Wniosek: test jest wrażliwy na opóźnienie odpowiedzi silnika większe niż ok
 4. **Czerwień na poziomie pliku przy 14 zielonych subtestach** (raport FC): wskazuje na błąd poza subtestem (np. nieobsłużone odrzucenie promise po zakończeniu testu albo asercja w callbacku działającym po `test.after`/`W.close()`). Brak odtworzenia, więc nie potwierdzono. To jest najtańsze do sprawdzenia w następnej rundzie: uruchomić z `--test-reporter=spec` i przy czerwieni zapisać pełny stderr.
 5. **Stan współdzielony między subtestami**: `rust` (obiekt globalny), `focused`, `redraws`, `dots`, `W.__TAURI__` są współdzielone przez cały plik. Opóźnione wywołania z jednego subtestu mogą zanieczyścić kolejny. Zgodne z punktem 1.
 
-## BLOKADY I OGRANICZENIA
+## BLOKADY
 
 - Flake NIE został odtworzony w 80 przebiegach w warunkach poz. 198. Przyczyna nie została ustalona. Nie wprowadzono poprawki, bo K2 wymaga poprawki wyłącznie po odtworzeniu.
 - Brak danych CPU (user+sys) dla każdej serii obciążonej; jeden pomiar bazowy: user 7,6 s, sys 0,5 s.
-- Etykieta `kD` w raportach tematu TESTY-DATA-STREFA jest niespójna (patrz wyżej). Decyzja o definicji kD należy do Final Control.
+- Etykieta `kD` w raportach tematu TESTY-DATA-STREFA jest niespójna (patrz wyżej). W tym temacie przyjęto definicję z FC; wariant 2027-01-28 23:59Z nie jest tu zmierzony.
 - Nie zamknięto poz. 217 w rejestrze: rejestr jest po stronie orkiestratora.
 
 ## NASTĘPNY KROK
