@@ -17,6 +17,14 @@
 //! themselves. Steps and blows go through [`BattlePlayback`] and the bars through
 //! [`billboard_all`], as in `BattleOverlay` (`src-tauri/src/gpu3d/battle.rs`).
 //!
+//! `battle_deploy*` (R-CLAUDE-R3D-D1-BITWA-ROZSTAWIANIE-20270101): the
+//! deployment phase with what the player sees under the cursor: the zone of
+//! either side, the selection rings, the ghost of a hovered cell (free and
+//! occupied) and of a dragged line, with their outlines and the anchor. The
+//! page sends real pointer events to the canvas of the class; the port takes
+//! the same pixels through its picker, `handle_deploy_unit_pick` and
+//! `update_deploy_placement_preview`.
+//!
 //! `battle_breach_*` (R-CLAUDE-R3D-D1-BITWA-WYLOM-20261231): wall tiles and the
 //! gate fall. The port takes the actions of the engine through
 //! [`BattlePlayback`], the page calls `_breachWallTile` / `_breachGate` of the
@@ -32,14 +40,20 @@ use civ_renderer::battle::dynamics::{
     PROJECTILE_ARC, RANGED_FLY_MS,
 };
 use civ_renderer::battle::field::{
-    cell_to_world, BattleField, FieldGeo, LightKind, BF_COLS, PLAY_COL0, PLAY_COL1, PLAY_MID_COL,
-    PLAY_MID_ROW, PLAY_ROW0, PLAY_ROW1,
+    cell_to_world, tile_top_y, BattleField, FieldGeo, LightKind, BF_COLS, DEPLOY_DEF_MIN_COL,
+    DEPLOY_MID_COL, PLAY_COL0, PLAY_COL1, PLAY_MID_COL, PLAY_MID_ROW, PLAY_ROW0, PLAY_ROW1,
+};
+use civ_renderer::battle::picking::{
+    handle_deploy_unit_pick, pick_ground_tile_at, DeploySelection, PickScene, PickUnit, RosterPick,
 };
 use civ_renderer::battle::playback::{BattlePlayback, PlaybackOpts, SceneCall, PIN_FRAME_MS};
 use civ_renderer::battle::siege_towers::tower_projectile_kind;
 use civ_renderer::battle::siege_wall::{build_siege_wall_web_id, SiegeWallOpts};
+use civ_renderer::battle::units::UnitGeo;
 use civ_renderer::battle::units::{
-    build_battle_scene_with_units_fort, dir_yaw, BattleScene3, PlacedUnit,
+    build_battle_scene_with_units_fort, dir_yaw, update_deploy_placement_preview, BattleQueries,
+    BattleScene3, BattleSide, DeployDrag, OrderUnit, PlacedUnit, PlayerOrder, PreviewState,
+    SelectionRings,
 };
 use civ_renderer::battle::view::{BattleView, Canvas};
 use civ_renderer::gpu::{battle_batches, render_battle_field};
@@ -135,6 +149,27 @@ struct Board {
     now: f64,
     /// What falls after the camera has arrived, in this order.
     breach: &'static [Breach],
+    /// What the player does in the deploy phase after the camera has arrived.
+    acts: &'static [Act],
+    /// Row of the ROIs of the border lines (deploy scenes).
+    border_row: i32,
+}
+
+/// One thing the player does on the canvas in the deploy phase.
+#[derive(Debug, Clone, Copy)]
+enum Act {
+    /// Ctrl + left click on the unit (multi selection).
+    Pick(u64),
+    /// The cursor moves over this cell.
+    Hover(i32, i32),
+    /// Left button held from one cell to another (not released). `layout`
+    /// is what `_computeDeployGhostLayout` gives for the selected units (the
+    /// formation logic is not a renderer part); the page compares its own.
+    Drag {
+        from: (i32, i32),
+        to: (i32, i32),
+        layout: &'static [(u64, i32, i32)],
+    },
 }
 
 /// A part of the fortification that falls.
@@ -173,6 +208,8 @@ const EMPTY: Board = Board {
     orders: &[],
     now: 0.0,
     breach: &[],
+    acts: &[],
+    border_row: PLAY_MID_ROW - 3,
 };
 
 /// The camera of the breach scenes: the wall from the field side, at the gate.
@@ -197,7 +234,7 @@ const BREACH_ROWS: &[Breach] = &[
 const GOLD: u32 = 0x00ff_d54a;
 const GREEN: u32 = 0x0030_9050;
 
-const BOARDS: [Board; 13] = [
+const BOARDS: [Board; 18] = [
     // The start camera of the web, without any input (13 px per tile).
     Board {
         name: "battle_field",
@@ -408,7 +445,81 @@ const BOARDS: [Board; 13] = [
     },
     SHOTS,
     SHOTS_SIEGE,
+    DEPLOY,
+    DEPLOY_HOVER,
+    DEPLOY_BLOCKED,
+    DEPLOY_DRAG,
+    DEPLOY_DEF,
 ];
+
+/// The camera of the deploy scenes: close to the line between the two zones.
+const DEPLOY_SCRIPT: &[Step] = &[(-2050.0, None, 80)];
+
+/// One horseman, one swordsman and one archer a side: the web groups two units
+/// of one kind by itself (`_autoGroupDeployByKind`), and the group frames are
+/// not part of this scene.
+const DEPLOY_ATK: &[Soldier] = &[
+    soldier(11, "Konnica", GOLD, 1.0, 1.0).at(30, 75), // i18n-allow: units.json type
+    soldier(12, "Hastati", GOLD, 0.8, 0.9).at(31, 78),
+    soldier(13, "Łucznik", GOLD, 0.9, 0.7).at(29, 80), // i18n-allow: units.json type
+];
+const DEPLOY_DEF_ARMY: &[Soldier] = &[
+    soldier(21, "Konnica", GREEN, 1.0, 1.0).at(36, 76), // i18n-allow: units.json type
+    soldier(22, "Hastati", GREEN, 0.7, 0.8).at(35, 78),
+    soldier(23, "Łucznik", GREEN, 0.6, 0.9).at(37, 80), // i18n-allow: units.json type
+];
+
+/// The deploy phase of the attacker, nothing selected: both zones and the line.
+const DEPLOY: Board = Board {
+    name: "battle_deploy",
+    css: (1920, 1200),
+    world: ("rownina", false, false),
+    deploy: true,
+    script: DEPLOY_SCRIPT,
+    atk: DEPLOY_ATK,
+    def: DEPLOY_DEF_ARMY,
+    ..EMPTY
+};
+
+/// One unit selected, the cursor over a free cell of the zone.
+const DEPLOY_HOVER: Board = Board {
+    name: "battle_deploy_hover",
+    acts: &[Act::Pick(12), Act::Hover(28, 77)],
+    ..DEPLOY
+};
+
+/// One unit selected, the cursor over a cell another unit stands on.
+const DEPLOY_BLOCKED: Board = Board {
+    name: "battle_deploy_blocked",
+    acts: &[Act::Pick(12), Act::Hover(30, 75)],
+    ..DEPLOY
+};
+
+/// Two units dragged into a line on hilly ground; the third stands in its way.
+const DEPLOY_DRAG: Board = Board {
+    name: "battle_deploy_drag",
+    world: ("wzgorza", false, false),
+    // Between two hills.
+    border_row: PLAY_MID_ROW,
+    acts: &[
+        Act::Pick(11),
+        Act::Pick(12),
+        Act::Drag {
+            from: (28, 76),
+            to: (29, 80),
+            layout: &[(11, 29, 80), (12, 29, 78)],
+        },
+    ],
+    ..DEPLOY
+};
+
+/// The defender deploys: the zones mirrored, a ghost on the right half.
+const DEPLOY_DEF: Board = Board {
+    name: "battle_deploy_def",
+    player: "def",
+    acts: &[Act::Pick(22), Act::Hover(38, 77)],
+    ..DEPLOY
+};
 
 /// Every projectile of `_doRangedAttack` in flight at once, each at its own
 /// progress: an arrow (bow), a javelin, a pilum (Hastati), a sling stone and the
@@ -501,7 +612,7 @@ fn build(b: &Board) -> (BattleScene3, Value, Vec<Flight>) {
     setup["siege"] = b.siege.is_some().into();
     setup["siegeCiv"] = b.siege.map_or("rzym", |s| s.0).into();
     setup["playerSide"] = b.player.into();
-    setup["deploy"] = b.deploy.then_some("atk").into();
+    setup["deploy"] = b.deploy.then_some(b.player).into();
     let facings = setup.as_object_mut().expect("setup").remove("facings");
     // `tower_shooter` of the engine, as `SiegeBattlePayload` carries it to the window.
     let shooter = setup.as_object_mut().expect("setup").remove("towerShooter");
@@ -530,6 +641,7 @@ fn build(b: &Board) -> (BattleScene3, Value, Vec<Flight>) {
     }
     if b.deploy {
         opts["deploy"] = true.into();
+        opts["deployPlayerSide"] = b.player.into();
     }
     let mut scene = build_battle_scene_with_units_fort(inputs.opts, &inputs.fort);
     if let Some(armies) = armies {
@@ -825,6 +937,198 @@ fn flight_rois(
         }
     }
     out
+}
+
+/// The units of the player as the deploy overlays read them
+/// (`_findPlayerUnit`, `occByKey`, `_inDeployPlayerZone`, `_isDeployCellOk`),
+/// and the layout of the scene in the place of the formation logic.
+struct DeployQueries<'a> {
+    grid: &'a civ_renderer::battle::field::TerrainGrid,
+    side: BattleSide,
+    units: Vec<OrderUnit>,
+    layout: Vec<(String, i32, i32)>,
+}
+
+impl BattleQueries for DeployQueries<'_> {
+    fn player_unit(&self, id: &str) -> Option<&OrderUnit> {
+        self.units
+            .iter()
+            .find(|u| u.id == id && u.side == self.side)
+    }
+    fn occupant(&self, col: i32, row: i32) -> Option<&OrderUnit> {
+        self.units.iter().find(|u| u.col == col && u.row == row)
+    }
+    fn passable_for(&self, _unit: Option<&OrderUnit>, col: i32, row: i32) -> bool {
+        self.grid.passable(col, row)
+    }
+    fn group_members(&self, _gid: &str) -> Vec<String> {
+        Vec::new()
+    }
+    fn move_destinations(&self, _col: i32, _row: i32) -> Vec<(String, i32, i32)> {
+        Vec::new()
+    }
+    fn in_deploy_player_zone(&self, col: i32, row: i32) -> bool {
+        let cols = match self.side {
+            BattleSide::Atk => PLAY_COL0..=DEPLOY_MID_COL - 1,
+            BattleSide::Def => DEPLOY_DEF_MIN_COL..=PLAY_COL1,
+        };
+        cols.contains(&col) && (PLAY_ROW0..=PLAY_ROW1).contains(&row)
+    }
+    fn deploy_placement_layout(
+        &self,
+        units: &[&OrderUnit],
+        col: i32,
+        row: i32,
+    ) -> Vec<(String, i32, i32)> {
+        // One unit goes to the cell itself (`_computeDeployPlacementLayout`).
+        assert_eq!(units.len(), 1, "hover with one selected unit");
+        vec![(units[0].id.clone(), col, row)]
+    }
+    fn deploy_ghost_layout(
+        &self,
+        _units: &[&OrderUnit],
+        _drag: DeployDrag,
+    ) -> Vec<(String, i32, i32)> {
+        self.layout.clone()
+    }
+    fn deploy_cell_ok(&self, col: i32, row: i32, skip: &[String]) -> bool {
+        self.in_deploy_player_zone(col, row)
+            && self.grid.passable(col, row)
+            && self.occupant(col, row).is_none_or(|o| skip.contains(&o.id))
+    }
+}
+
+/// The acts of the board on the scene of the port; returns them for the page
+/// with the canvas pixel of every cell.
+fn act(b: &Board, s: &mut BattleScene3, view: &mut BattleView, canvas: &Canvas) -> Vec<Value> {
+    let side = if b.player == "atk" {
+        BattleSide::Atk
+    } else {
+        BattleSide::Def
+    };
+    let mut rings = SelectionRings::default();
+    let mut sel = DeploySelection::default();
+    let mut out = Vec::new();
+    for &a in b.acts {
+        // The cell of the cursor as the canvas pixel of its top, and back
+        // through the picker of the port.
+        let aim = |s: &BattleScene3, view: &mut BattleView, (col, row): (i32, i32)| {
+            let (x, z) = cell_to_world(f64::from(col), f64::from(row));
+            let y = tile_top_y(&s.field.grid, col, row);
+            let px = pixel(view, canvas, [x, y, z]);
+            let ps = PickScene::new(&s.field.field);
+            let hit = pick_ground_tile_at(view, &ps, &s.field.grid, (px[0], px[1]), canvas);
+            assert_eq!(hit, Some((col, row)), "the pixel of cell {col},{row}");
+            px
+        };
+        match a {
+            Act::Pick(id) => {
+                let name = id.to_string();
+                let unit = s.atk.iter().chain(&s.def).find(|u| u.spawn.id == name);
+                let unit = unit.expect("picked unit");
+                let px = aim(s, view, (unit.col, unit.row));
+                let all: Vec<PlacedUnit> = s.atk.iter().chain(&s.def).cloned().collect();
+                let all: Vec<PickUnit> = all
+                    .iter()
+                    .map(|unit| PickUnit {
+                        unit,
+                        dead: false,
+                        fading_out: false,
+                        removed: false,
+                        routed: false,
+                    })
+                    .collect();
+                let roster: Vec<RosterPick> = all
+                    .iter()
+                    .filter(|u| u.unit.spawn.side == side)
+                    .map(|&pick| RosterPick {
+                        pick,
+                        group_id: None,
+                    })
+                    .collect();
+                let at = roster.iter().position(|r| r.pick.unit.spawn.id == name);
+                let at = at.expect("a unit of the player");
+                assert!(handle_deploy_unit_pick(
+                    &mut s.field.field,
+                    &mut rings,
+                    &mut sel,
+                    &roster,
+                    &all,
+                    at,
+                    true,
+                    false,
+                ));
+                out.push(json!({ "pick": px }));
+            }
+            Act::Hover(col, row) => {
+                let px = aim(s, view, (col, row));
+                preview(b, s, side, &sel, &[], Some((col, row)), None);
+                out.push(json!({ "hover": px }));
+            }
+            Act::Drag { from, to, layout } => {
+                let (a, c) = (aim(s, view, from), aim(s, view, to));
+                let drag = DeployDrag {
+                    anchor_col: from.0,
+                    anchor_row: from.1,
+                    cur_col: to.0,
+                    cur_row: to.1,
+                };
+                preview(b, s, side, &sel, layout, Some(to), Some(drag));
+                let cells: Vec<_> = layout.iter().map(|&(id, c, r)| json!([id, c, r])).collect();
+                out.push(json!({ "drag": [a, c], "layout": cells }));
+            }
+        }
+    }
+    out
+}
+
+/// `_updateDeployPlacementPreview` of the port with the selection `sel`.
+fn preview(
+    b: &Board,
+    s: &mut BattleScene3,
+    side: BattleSide,
+    sel: &DeploySelection,
+    layout: &[(u64, i32, i32)],
+    tile: Option<(i32, i32)>,
+    drag: Option<DeployDrag>,
+) {
+    let units = s.atk.iter().chain(&s.def);
+    let units = units
+        .map(|u| OrderUnit {
+            id: u.spawn.id.clone(),
+            side: u.spawn.side,
+            col: u.col,
+            row: u.row,
+            x: s.field.field.scene.nodes[u.group].position.x,
+            z: s.field.field.scene.nodes[u.group].position.z,
+            dead: false,
+            removed: false,
+            routed: false,
+            group_id: None,
+            formation_offset: None,
+            order: PlayerOrder::None,
+        })
+        .collect();
+    let grid = s.field.grid.clone();
+    let q = DeployQueries {
+        grid: &grid,
+        side,
+        units,
+        layout: layout
+            .iter()
+            .map(|&(id, c, r)| (id.to_string(), c, r))
+            .collect(),
+    };
+    let st = PreviewState {
+        deploy_phase: b.deploy,
+        drag,
+        manual_input_active: false,
+        selected: sel.selected.clone(),
+        player_side: side,
+        hover_unit: None,
+        tile,
+    };
+    update_deploy_placement_preview(&mut s.field.field, &grid, &q, &st);
 }
 
 /// The breaches of the board as the engine sends them (`TowerDestroyed` before
@@ -1163,13 +1467,22 @@ fn named_nodes(s: &BattleScene3) -> Vec<(String, usize)> {
             out.extend(in_group(root).map(|n| (format!("tower@{}", t.row), n)));
         }
     }
+    for &n in f
+        .deploy_ghost_group
+        .iter()
+        .flat_map(|&g| &scene.nodes[g].children)
+    {
+        out.push((ghost_name(s, n), n));
+    }
     let zone = &f.deploy_zone_meshes;
     for (k, &n) in zone.iter().enumerate() {
         let name = match (k, zone.len() - k) {
             (0, _) => "zone-light",
-            (_, 5) => "zone-enemy",
+            (_, 5) => "zone-enemy-dark",
             (_, 4) => "zone-enemy-grey",
-            (_, 1..=3) => "zone-line",
+            (_, 3) => "zone-line-gold",
+            (_, 2) => "zone-line-blue",
+            (_, 1) => "zone-line-red",
             _ => "zone-tiles",
         };
         out.push((name.to_owned(), n));
@@ -1211,12 +1524,243 @@ fn named_nodes(s: &BattleScene3) -> Vec<(String, usize)> {
     out
 }
 
+/// What a child of `deployGhosts` is: a disc, a ring or the anchor of a
+/// ghost, or an outline.
+fn ghost_name(s: &BattleScene3, n: usize) -> String {
+    let f = &s.field.field;
+    if f.line_at(n).is_some() {
+        return "outline".to_owned();
+    }
+    let NodeKind::Mesh(m) = &f.scene.nodes[n].kind else {
+        panic!("ghost node {n}");
+    };
+    match m.geo.body_as::<UnitGeo>() {
+        Some(UnitGeo::FlatCircle { .. }) => "ghost-disc".to_owned(),
+        Some(UnitGeo::FlatRing { inner, .. }) if *inner > 0.3 => "ghost-ring".to_owned(),
+        Some(UnitGeo::FlatRing { .. }) => "ghost-anchor".to_owned(),
+        _ => panic!("ghost node {n}: unknown geometry"),
+    }
+}
+
+/// The selection rings (`ring@<unit>`), children of the unit models.
+fn ring_nodes(s: &BattleScene3) -> Vec<(String, usize)> {
+    let scene = &s.field.field.scene;
+    let mut out = Vec::new();
+    for u in s.atk.iter().chain(&s.def) {
+        for &n in &scene.nodes[u.group].children {
+            let NodeKind::Mesh(m) = &scene.nodes[n].kind else {
+                continue;
+            };
+            if matches!(m.geo.body_as::<UnitGeo>(), Some(UnitGeo::FlatRing { inner, .. }) if *inner == SELECTION_RING_INNER)
+            {
+                out.push((format!("ring@{}", u.spawn.id), n));
+            }
+        }
+    }
+    out
+}
+
+/// Where on an edge of an outline its ROI may lie, from its first corner: off
+/// the middle, which a unit on the cell hides on the far edge.
+const EDGE_AT: [f64; 3] = [0.8, 0.65, 0.35];
+
+/// Inner radius of `_addSelectionRing` (`battleScene.ts:18876`).
+const SELECTION_RING_INNER: f64 = 0.45;
+
+/// Name prefix of the deploy scenes.
+const DEPLOY_PREFIX: &str = "battle_deploy";
+
+/// The ROIs of the deploy phase, one per drawn part: the two fills of the
+/// player half and of the other half, each of the three lines of the border,
+/// every selection ring, ghost disc, ghost ring and anchor, and every edge of
+/// an outline.
+fn deploy_rois(b: &Board, s: &BattleScene3, view: &BattleView, canvas: &Canvas) -> Vec<Value> {
+    let css = b.css;
+    let f = &s.field.field;
+    let world = f.scene.world_matrices(None);
+    let atk = b.player == "atk";
+    let mid = f64::from(PLAY_MID_COL);
+    let row = f64::from(PLAY_MID_ROW);
+    let toward = if atk { -1.0 } else { 1.0 };
+    let mut out = Vec::new();
+    let boxed = |label: &str, [x, y]: [f64; 2], (hw, hh): (f64, f64)| {
+        windows(label, [x - hw, y - hh, x + hw, y + hh], css)
+    };
+    // Flat surfaces: three tiles into each half, away from units and ghosts.
+    let inside = [mid - 0.5 + toward * 3.5, 0.04, row - 4.0];
+    let outside = [mid - 0.5 - toward * 3.5, 0.06, row - 4.0];
+    for (label, p) in [
+        ("zone-light", inside),
+        ("zone-tiles", inside),
+        ("zone-enemy-dark", outside),
+        ("zone-enemy-grey", outside),
+    ] {
+        out.push(boxed(label, pixel(view, canvas, p), (19.0, 19.0)));
+    }
+    // The border: a narrow box along each line, on the row `border_row` of the
+    // board (on a hill the line is coplanar with the summit or hidden by it).
+    let border = mid - 0.5;
+    for (label, dx, y) in [
+        ("zone-line-gold", 0.0, 0.18),
+        ("zone-line-blue", toward * 0.12, 0.145),
+        ("zone-line-red", -toward * 0.12, 0.145),
+    ] {
+        let p = pixel(view, canvas, [border + dx, y, f64::from(b.border_row)]);
+        out.push(boxed(label, p, (7.0, 23.0)));
+    }
+    let mut parts: Vec<(String, usize)> = ring_nodes(s);
+    let ghosts = f.deploy_ghost_group.iter();
+    let ghosts = ghosts.flat_map(|&g| &f.scene.nodes[g].children);
+    parts.extend(
+        ghosts
+            .enumerate()
+            .map(|(k, &n)| (format!("{}@{k}", ghost_name(s, n)), n)),
+    );
+    for (label, n) in parts {
+        if let Some(line) = f.line_at(n) {
+            let points: Vec<[f64; 3]> = line
+                .geo
+                .mesh()
+                .positions
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .map(|p| p.map(f64::from))
+                .collect();
+            for (k, pair) in points.windows(2).enumerate() {
+                let on = |t: f64| -> [f64; 3] {
+                    std::array::from_fn(|i| pair[0][i] + (pair[1][i] - pair[0][i]) * t)
+                };
+                let (a, c) = (pixel(view, canvas, pair[0]), pixel(view, canvas, pair[1]));
+                let along = (c[0] - a[0]).abs() > (c[1] - a[1]).abs();
+                let half = if along { (15.0, 7.0) } else { (7.0, 15.0) };
+                // The first place of `EDGE_AT` inside the frame.
+                let at = EDGE_AT
+                    .iter()
+                    .map(|&t| pixel(view, canvas, on(t)))
+                    .find(|p| {
+                        p[0] > 32.0
+                            && p[1] > 32.0
+                            && p[0] < f64::from(css.0) - 32.0
+                            && p[1] < f64::from(css.1) - 32.0
+                    })
+                    .expect("an edge inside the frame");
+                out.push(boxed(&format!("{label}/edge{k}"), at, half));
+            }
+            continue;
+        }
+        let pixels: Vec<[f64; 2]> = world_vertices(s, &world, n)
+            .into_iter()
+            .flatten()
+            .map(|p| pixel(view, canvas, p))
+            .collect();
+        let bounds = pixels
+            .iter()
+            .fold([f64::MAX, f64::MAX, f64::MIN, f64::MIN], |b, p| {
+                [
+                    b[0].min(p[0]),
+                    b[1].min(p[1]),
+                    b[2].max(p[0]),
+                    b[3].max(p[1]),
+                ]
+            });
+        out.push(windows(&label, bounds, css));
+    }
+    for r in &out {
+        let at = |k: &str| r[k].as_f64().expect("roi");
+        assert!(
+            at("x") > 0.0
+                && at("y") > 0.0
+                && at("x") + at("w") < f64::from(css.0)
+                && at("y") + at("h") < f64::from(css.1),
+            "a deploy ROI is off the frame: {r}"
+        );
+    }
+    out
+}
+
+/// The negative tests of the deploy overlays.
+fn spoil_deploy(s: &mut BattleScene3, mode: &str) {
+    let rings = ring_nodes(s);
+    let f = &mut s.field.field;
+    let mut touched = 0;
+    let ghosts: Vec<usize> = f
+        .deploy_ghost_group
+        .map(|g| f.scene.nodes[g].children.clone())
+        .unwrap_or_default();
+    // The colour of the other state: free <-> occupied, plain <-> grouped.
+    let other = |hex: u32| match hex {
+        0x0044_ffcc => 0x00ff_5555,
+        0x00ff_5555 => 0x0044_ffcc,
+        0x00d4_af37 => 0x00ff_8888,
+        0x00ff_8888 => 0x00d4_af37,
+        0x0000_ffcc => 0x00ff_d700,
+        0x00ff_d700 => 0x0000_ffcc,
+        0x00ff_ffff => 0x0000_0000,
+        hex => hex,
+    };
+    match mode {
+        "ghost-colour" => {
+            let outlines: Vec<usize> = ghosts
+                .iter()
+                .filter_map(|&n| f.line_at(n).map(|l| l.material))
+                .collect();
+            let meshes = ghosts.iter().chain(rings.iter().map(|(_, n)| n));
+            let materials: Vec<usize> = meshes
+                .filter_map(|&n| match &f.scene.nodes[n].kind {
+                    NodeKind::Mesh(m) => Some(m.materials[0]),
+                    _ => None,
+                })
+                .chain(outlines)
+                .collect();
+            for m in materials {
+                let hex = f.scene.materials[m].color.expect("colour").to_hex();
+                f.scene.materials[m].set_hex(other(hex));
+                touched += 1;
+            }
+        }
+        // One cell aside.
+        "ghost-shift" => {
+            let g = f.deploy_ghost_group.expect("ghost layer");
+            f.scene.nodes[g].position.x += 1.0;
+            touched += ghosts.len();
+        }
+        "zone-shift" => {
+            let g = f.deploy_group.expect("zone");
+            f.scene.nodes[g].position.x += 1.0;
+            touched += 1;
+        }
+        "edge-swap" => {
+            let zone = f.deploy_zone_meshes.clone();
+            let material = |n: usize| f.scene.material_of(n).expect("material").color;
+            let (a, b) = (zone[zone.len() - 2], zone[zone.len() - 1]);
+            let (x, y) = (material(a), material(b));
+            for (n, c) in [(a, y), (b, x)] {
+                let NodeKind::Mesh(m) = &f.scene.nodes[n].kind else {
+                    panic!("zone node {n}");
+                };
+                let m = m.materials[0];
+                f.scene.materials[m].color = c;
+                touched += 1;
+            }
+        }
+        "dash-solid" => {
+            for line in &mut f.lines {
+                touched += usize::from(line.dash.take().is_some());
+            }
+        }
+        other => panic!("{NEGATIVE_ENV}: {other}"),
+    }
+    assert!(touched > 0, "{mode}: nothing of the board to spoil");
+}
+
 /// The negative tests of the Rust frame (module docs of the run script).
 fn spoil(s: &mut BattleScene3, fallen: &[Fallen], flights: &[Flight]) -> Option<String> {
     if let Ok(prefix) = std::env::var("WEB_COMPARE_DROP_LABEL") {
         let drop: Vec<usize> = named_nodes(s)
             .into_iter()
             .chain(unit_nodes(s))
+            .chain(ring_nodes(s))
             .chain(flight_nodes(s, flights))
             .filter(|(name, _)| name.starts_with(&prefix))
             .map(|(_, n)| n)
@@ -1254,6 +1798,9 @@ fn spoil(s: &mut BattleScene3, fallen: &[Fallen], flights: &[Flight]) -> Option<
         "background" => s.field.env.background = s.field.env.background.scale(8.0),
         "no-rubble" | "wall-kept" | "tower-kept" | "gate-kept" | "rubble-seed" => {
             spoil_breach(s, fallen, &mode);
+        }
+        "ghost-colour" | "ghost-shift" | "zone-shift" | "edge-swap" | "dash-solid" => {
+            spoil_deploy(s, &mode);
         }
         // Wrong before the scene was built or posed.
         "wrong-side" | "wrong-hp" | "wrong-morale" | "wrong-ammo" | "wrong-owner"
@@ -1309,9 +1856,14 @@ fn object_lines(s: &BattleScene3) -> Vec<String> {
         }
         stack.extend(node.children.iter().rev());
         let inst = f.instanced_at(n);
+        let line = f.line_at(n);
         let (geo, mat) = match (&node.kind, inst) {
             (_, Some(i)) => (&i.geo, i.material),
             (NodeKind::Mesh(m), _) => (&m.geo, m.materials[0]),
+            (NodeKind::Object3D, _) if line.is_some() => {
+                let l = line.expect("line");
+                (&l.geo, l.material)
+            }
             (NodeKind::Group | NodeKind::Object3D, _) => continue,
             other => panic!("node {n}: {other:?}"),
         };
@@ -1328,7 +1880,11 @@ fn object_lines(s: &BattleScene3) -> Vec<String> {
             ),
             format!("order {}", node.render_order),
             fnv1a(&geo.mesh().positions),
-            m.kind.three_type().to_owned(),
+            if line.is_some_and(|l| l.dash.is_some()) {
+                "LineDashedMaterial".to_owned()
+            } else {
+                m.kind.three_type().to_owned()
+            },
             format!("{:06x}", m.color.expect("colour").to_hex()),
             format!("opacity {opacity}"),
             format!("depthWrite {}", m.depth_write),
@@ -1356,6 +1912,10 @@ fn object_lines(s: &BattleScene3) -> Vec<String> {
                     .as_ref()
                     .map_or("-".to_owned(), |c| fnv1a(&c[..i.count * 3])),
             );
+        }
+        if let Some((dash, distances)) = line.and_then(|l| l.dash.zip(l.line_distances.as_ref())) {
+            parts.extend([dash.dash_size, dash.gap_size, dash.scale].map(|v| v.to_string()));
+            parts.push(fnv1a(distances));
         }
         out.push(parts.join(" "));
     }
@@ -1511,6 +2071,7 @@ fn visible_nodes(s: &BattleScene3) -> Vec<bool> {
 /// (margin, zones, grass field) a fixed box on them; and the ground shadows of
 /// the casters, by geometry only (`shadow:` on the shadow layer).
 fn rois(
+    board: &str,
     s: &BattleScene3,
     view: &BattleView,
     canvas: &Canvas,
@@ -1657,7 +2218,8 @@ fn rois(
         ("ground", [-12.0, 0.0, row]),
         ("background", [-70.0, 0.0, row - 90.0]),
     ];
-    if !s.field.field.deploy_zone_meshes.is_empty() {
+    // The deploy scenes have their own boxes ([`deploy_rois`]).
+    if !s.field.field.deploy_zone_meshes.is_empty() && !board.starts_with(DEPLOY_PREFIX) {
         spots.push(("zone-player", [mid - 3.0, 0.04, row]));
         spots.push(("zone-line", [mid - 0.5, 0.1, row]));
         spots.push(("zone-enemy", [mid + 2.0, 0.05, row]));
@@ -1729,6 +2291,7 @@ pub fn run(ctx: &GpuContext, scene: &str) {
         render_battle_field(ctx, b.css.0, b.css.1, f, &f.camera).expect("render")
     });
     let fallen = breach(b, &mut s);
+    let acts = act(b, &mut s, &mut view, &canvas);
     if negative().as_deref() != Some("flat-bars") {
         // `BattleOverlay::drawn`: every frame before it is drawn.
         let eye = view.camera.position;
@@ -1746,7 +2309,18 @@ pub fn run(ctx: &GpuContext, scene: &str) {
         .zip(start.iter().zip(at(&view)))
         .map(|(p, (a, b))| json!({ "at": p, "start": a, "end": b }))
         .collect();
-    let mut roi = rois(&s, &view, &canvas, b.css, !b.breach.is_empty(), &flights);
+    let mut roi = rois(
+        b.name,
+        &s,
+        &view,
+        &canvas,
+        b.css,
+        !b.breach.is_empty(),
+        &flights,
+    );
+    if b.name.starts_with(DEPLOY_PREFIX) {
+        roi.extend(deploy_rois(b, &s, &view, &canvas));
+    }
     if let Some(before) = before {
         roi.extend(breach_rois(&s, &view, &canvas, b.css, &fallen));
         // On the clean frame, before a negative test spoils it.
@@ -1773,6 +2347,9 @@ pub fn run(ctx: &GpuContext, scene: &str) {
     });
     if b.siege.is_some() {
         json["brickWall"] = brick_wall();
+    }
+    if !acts.is_empty() {
+        json["acts"] = acts.into();
     }
     if !b.breach.is_empty() {
         let step = |br: &Breach| match *br {

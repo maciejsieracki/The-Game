@@ -23,6 +23,11 @@
 // (`play`) never starts, so no turn is planned and the only random number that
 // reaches the picture, the hit roll of `_singleBlow` (:8960), is not drawn: it
 // falls 150 ms into a blow (`BLOW_HIT_T`) and `now` lies before it.
+// The battle_deploy* scenes (R-CLAUDE-R3D-D1-BITWA-ROZSTAWIANIE-20270101) send
+// real pointer events to the canvas (Ctrl + click, cursor over a cell, held
+// button dragged to a cell), so the selection rings, the ghosts and their
+// outlines are made by the listeners of the class; only the formation layout of
+// a drag is also read and compared with the one given to the port.
 // The battle_breach_* scenes (R-CLAUDE-R3D-D1-BITWA-WYLOM-20261231) call
 // `_breachWallTile` / `_breachGate` of the class on the built board; the frame
 // is drawn before and after, and every ROI of a fallen part has to change.
@@ -76,6 +81,9 @@ function objects(scene: THREE.Scene): string[] {
       `side ${m.side}`, ...(m.flatShading ? ['flat'] : []), ...(m.vertexColors ? ['vertex colours'] : []), ...(m.map ? ['map'] : []),
       hash(o.matrixWorld.elements, 16),
       ...(o.isInstancedMesh ? [hash(o.instanceMatrix.array, o.count * 16), hash(o.instanceColor?.array, o.count * 3)] : []),
+      ...(m.isLineDashedMaterial
+        ? [m.dashSize, m.gapSize, m.scale, hash(o.geometry.getAttribute('lineDistance').array, o.geometry.getAttribute('lineDistance').count)]
+        : []),
     ].join(' '));
   });
   return out;
@@ -196,6 +204,32 @@ function breachShows(renderer: any, rois: any[], before: Uint8Array, after: Uint
   return out;
 }
 
+// What the player does in the deploy phase (`act` of
+// tests/gpu_web_compare/battle.rs): canvas pixels, the listeners of the class.
+function deployActs(b: any, acts: any[]): void {
+  const rect = b.canvas.getBoundingClientRect();
+  const event = (type: string, p: [number, number], more: PointerEventInit) =>
+    new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientX: rect.left + p[0], clientY: rect.top + p[1], ...more });
+  for (const a of acts) {
+    if (a.pick) {
+      b.canvas.dispatchEvent(event('pointerdown', a.pick, { button: 0, buttons: 1, ctrlKey: true }));
+      window.dispatchEvent(event('pointerup', a.pick, { button: 0, buttons: 0, ctrlKey: true }));
+    } else if (a.hover) {
+      b.canvas.dispatchEvent(event('pointermove', a.hover, { buttons: 0 }));
+    } else {
+      b.canvas.dispatchEvent(event('pointerdown', a.drag[0], { button: 0, buttons: 1 }));
+      b.canvas.dispatchEvent(event('pointermove', a.drag[1], { button: 0, buttons: 1 }));
+      const d = b._deployDrag;
+      if (!d) throw new Error('web_compare deploy: no drag started');
+      const units = b._getDeploySelectedUnits();
+      const got = [...b._computeDeployGhostLayout(units, d.anchorCol, d.anchorRow, d.curCol, d.curRow)]
+        .map(([id, p]: [string, any]) => [Number(id), p.col, p.row]);
+      const byId = (l: number[][]) => JSON.stringify([...l].sort((x, y) => x[0]! - y[0]!));
+      if (byId(got) !== byId(a.layout)) fail('deploy layout', [`web ${byId(got)} scene ${byId(a.layout)}`]);
+    }
+  }
+}
+
 const POINT_TOL_PX = 0.1;
 function points(b: any, sc: any, key: 'start' | 'end'): number {
   b.camera.updateMatrixWorld();
@@ -238,6 +272,7 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
     if (step.key) window.dispatchEvent(new KeyboardEvent('keyup', { code: step.key }));
   }
   const end = points(b, sc, 'end');
+  deployActs(b, sc.acts ?? []);
   // The first frame with a time only starts the clock (`vLastWall`, :9501).
   for (wall = sc.timeline ? 1000 : 0; sc.timeline; wall += 16) {
     runFrame();

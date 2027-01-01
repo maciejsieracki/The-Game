@@ -6,6 +6,8 @@
 //! [`super::draw`].
 //!
 //! Nothing is modelled or placed here:
+//! - the outlines of the deploy previews ([`FieldScene::lines`], dashed ones
+//!   cut into their dashes) go through [`battle_line_batches`];
 //! - ordinary meshes and line loops of [`FieldScene::scene`] (wall, city
 //!   interior, deploy zone, unit groups and their bars) go through
 //!   [`scene_batches`];
@@ -35,16 +37,17 @@
 //! `battle/-r`, `battle/--`, see [`super::effects::WEB_SHADOW_FLAGS`]).
 
 use super::context::GpuContext;
-use super::draw::{render_batches_with_target, DrawCamera, MeshBatch};
+use super::draw::{geometry_bounds_center, render_batches_with_target, DrawCamera, MeshBatch};
 use super::effects::{FrameEffects, SceneFog, ShadowSettings};
 use super::error::GpuError;
 use super::image::RgbaImage;
 use super::lighting::{DirLight, SceneLights};
-use super::objects::scene_batches;
+use super::objects::{scene_batches, segment_batch};
 use super::offscreen::read_texture_rgba8;
 use super::wgpu;
 use crate::battle::field::{
-    cell_to_world, BattleCamera, BattleField, FieldScene, LightKind, PLAY_MID_COL, PLAY_MID_ROW,
+    cell_to_world, BattleCamera, BattleField, Dash, FieldScene, LightKind, PLAY_MID_COL,
+    PLAY_MID_ROW,
 };
 use crate::pick::camera::PickCamera;
 use crate::pick::three::Mat4;
@@ -117,8 +120,92 @@ pub fn battle_instanced_batches(field: &FieldScene) -> Vec<MeshBatch> {
     out
 }
 
+/// `segments` of a polyline drawn with `LineDashedMaterial`: only the parts
+/// where `mod(scale × lineDistance, dashSize + gapSize) <= dashSize` (three
+/// r169 `linedashed` fragment shader). `lineDistance` runs linearly along a
+/// segment, so a cut in model space is the cut of the fragment test.
+#[allow(clippy::cast_possible_truncation)]
+fn dashed_segments(points: &[f32], distances: &[f32], dash: Dash) -> (Vec<f32>, Vec<u32>) {
+    let period = dash.dash_size + dash.gap_size;
+    let mut positions = Vec::new();
+    for (i, pair) in distances.windows(2).enumerate() {
+        let (d0, d1) = (
+            f64::from(pair[0]) * dash.scale,
+            f64::from(pair[1]) * dash.scale,
+        );
+        if d1 <= d0 || period <= 0.0 {
+            continue;
+        }
+        let mut start = (d0 / period).floor() * period;
+        while start < d1 {
+            let (a, b) = (start.max(d0), (start + dash.dash_size).min(d1));
+            if b > a {
+                for d in [a, b] {
+                    let t = (d - d0) / (d1 - d0);
+                    for k in 0..3 {
+                        let (p, q) = (
+                            f64::from(points[i * 3 + k]),
+                            f64::from(points[i * 3 + 3 + k]),
+                        );
+                        positions.push((p + (q - p) * t) as f32);
+                    }
+                }
+            }
+            start += period;
+        }
+    }
+    let indices = (0..u32::try_from(positions.len() / 3).unwrap_or(0)).collect();
+    (positions, indices)
+}
+
+/// The outlines of the deploy previews (`_appendDeployCellOutline`,
+/// `battleScene.ts` @ `07d2fbd72`): the `THREE.Line`s of the `deployGhosts`
+/// group ([`FieldScene::lines`], placeholder nodes of the scene tree) as line
+/// segment batches, dashed ones cut into their dashes. Lines outside that
+/// group are not drawn by this pass.
+#[must_use]
+pub fn battle_line_batches(field: &FieldScene) -> Vec<MeshBatch> {
+    let Some(ghost) = field.deploy_ghost_group else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for line in &field.lines {
+        if field.scene.nodes[line.node].parent != Some(ghost) || !rendered(&field.scene, line.node)
+        {
+            continue;
+        }
+        let Some(material) = field.scene.materials.get(line.material) else {
+            continue;
+        };
+        let points = &line.geo.mesh().positions;
+        let (positions, indices) = match (line.dash, &line.line_distances) {
+            (Some(dash), Some(distances)) => dashed_segments(points, distances, dash),
+            _ => {
+                let n = u32::try_from(points.len() / 3).unwrap_or(0);
+                let indices = (1..n).flat_map(|i| [i - 1, i]).collect();
+                (points.clone(), indices)
+            }
+        };
+        out.extend(segment_batch(
+            format!(
+                "battle/{}:line#{}",
+                shadow_tag(&field.scene, line.node),
+                line.node
+            ),
+            &field.scene,
+            line.node,
+            material,
+            positions,
+            indices,
+            geometry_bounds_center(points),
+        ));
+    }
+    out
+}
+
 /// Every draw batch of the battle scene: the instanced ground first, then
-/// the ordinary scene tree (wall, interior, deploy zone, units, bars).
+/// the ordinary scene tree (wall, interior, deploy zone, units, bars) and the
+/// outlines of the deploy previews.
 #[must_use]
 pub fn battle_batches(field: &FieldScene) -> Vec<MeshBatch> {
     let mut out = battle_instanced_batches(field);
@@ -138,6 +225,7 @@ pub fn battle_batches(field: &FieldScene) -> Vec<MeshBatch> {
         }
         out.push(b);
     }
+    out.extend(battle_line_batches(field));
     out
 }
 
