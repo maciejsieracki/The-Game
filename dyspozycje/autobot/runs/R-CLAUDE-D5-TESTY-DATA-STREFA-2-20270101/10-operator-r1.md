@@ -9,7 +9,7 @@ BAZA: e699bf931b (gałąź claude-wip/d5-tds2, dispatch 2f7d33471e)
 
 ## Definicja 45 kombinacji (wyprowadzona z poz. 198)
 
-Poz. 198 (gałąź `origin/rust-port-wip/claude-d5-tdat-fc`, katalog `R-CLAUDE-D5-TESTY-DATA-STREFA-20261231/`) nie podaje jednej listy 45 pozycji. Siatkę odtworzono z jej skryptu macierzy (`fc-r3-run/matrix.sh` w raporcie FC r3, `21-final-control-r3.md`):
+Poz. 198 (gałąź `origin/rust-port-wip/claude-d5-tdat-fc`, katalog `R-CLAUDE-D5-TESTY-DATA-STREFA-20261231/`) nie podaje jednej listy 45 pozycji. Siatkę odtworzono z planu zapisanego w raporcie FC r3 (`21-final-control-r3.md`, linia 20: lista dat, stref i LANG; linia 34: „45 planowanych kombinacji”). Skrypt `fc-r3-run/matrix.sh` jest plikiem scratchpadu FC, nie częścią raportu FC r3, którego raport nie cytuje; użyto go jako potwierdzenia planu (5 dat x 3 stref x 3 LANG). Zbiór 13 kompletnych kombinacji potwierdzono przez `fc-r3-run/matrix2.sh` (kolejność: 5 kombinacji UTC/C, potem 8 kombinacji dla 2026-12-31T23:59Z; 13 x 136 + 134 = 1902 wierszy `matrix2.tsv`, czyli 14. kombinacja to przerwane 2027-01-01T10:00Z Kiritimati C):
 
 - daty (UTC, przekazywane jako FAKE_NOW): 2027-01-01T00:00Z, 2026-12-31T23:59Z, 2027-01-28T12:00Z, 2026-12-01T00:00Z, 2027-01-01T10:00Z (5)
 - strefy TZ: UTC, Pacific/Kiritimati, America/Adak (3)
@@ -38,19 +38,19 @@ Skrypt: `/tmp/claude-0/s/978716030049/scratchpad/tds2-run/matrix.sh` (31 niewyko
 
 - 32 kombinacje x 137 plików = 4384 przebiegów, wszystkie rc 0, 0 czerwonych.
 - Kombinacja przerwana w poz. 198 (2027-01-01T10:00Z, Pacific/Kiritimati, C): teraz 137/137 rc 0.
-- Nowy plik `dom-harness-run-helpers.test.mjs` w 13 kombinacjach z poz. 198: 13 przebiegów, rc 0.
+- Nowy plik `dom-harness-run-helpers.test.mjs` w 14 kombinacjach z poz. 198 (`tds2-run/extra13.tsv`, 14 wierszy w 14 różnych kombinacjach: 13 kompletnych z poz. 198 plus przerwana 2027-01-01T10:00Z Pacific/Kiritimati C): 14 przebiegów, rc 0. Ostatnia kombinacja jest też w 32 kombinacjach nowego przebiegu, więc nowy plik był w niej uruchomiony dwukrotnie.
 - `main.mapState.test.mjs` (flake z poz. 198, kD): rc 0 we wszystkich 32 kombinacjach nowego przebiegu.
 - `tools/clean-test-binaries.test.sh`: rc 0 we wszystkich kombinacjach.
 
-Pokrycie po tym tematach: 45 kombinacji x 137 plików. 13 kombinacji z poz. 198 (136 plików, rc 0 w pomiarze FC r3 w innym worktree; nie powtarzane tutaj poza nowym plikiem) plus 32 kombinacje tutaj (137 plików, rc 0).
+Pokrycie: 45 kombinacji = 13 kompletnych z poz. 198 (136 plików z poz. 198 plus nowy plik) + 32 kombinacje w tym runie (137 plików każda; 31 niewykonanych z poz. 198 plus 1 przerwana, 2027-01-01T10:00Z Pacific/Kiritimati C). Kombinacje z poz. 198 nie były powtarzane poza nowym plikiem.
 
-Czas: wall 09:18-11:23 UTC (ok. 2 h 05 min). Czas CPU (user) nie był zbierany per przebieg, więc nie podaję go.
+Czas: wall 09:18-11:23 UTC (ok. 2 h 05 min) dla 32 kombinacji. Łączny user-time całego runu nie został zebrany (brak pomiaru w `progress.log` i `results.tsv`), więc nie da się go odtworzyć retrospektywnie. Próbka po runie, w tych samych warunkach co kombinacja przerwana (2027-01-01T10:00Z Pacific/Kiritimati C, 137 plików, `xargs -P 3`, `tds2-run/cpu-sample.tsv`, 137 wierszy, 0 rc != 0): real 221.0 s, user 311.7 s, sys 56.5 s. Próbka jest jedną kombinacją zmierzoną później, przy innym obciążeniu 4 rdzeni; nie jest sumą runu (32 x próbka ≈ 7072 s real, zgodnie z wall 2 h 05 min).
 
 ## Tabela kryteriów
 
 | Kryterium | Wynik | Werdykt |
 |---|---|---|
-| K1. 31 niewykonanych kombinacji z 45 uruchomionych, tabela pass/fail; data i strefa faktycznie działają | 31 niewykonanych + 1 przerwana = 32 kombinacje x 137 plików = 4384 przebiegów, 4384 rc 0. Plus nowy plik w 13 starych kombinacjach: 13 rc 0. Data i strefa zweryfikowane probe'em (patrz PRZED). Locale: `locale -a` = C, C.utf8, POSIX; pl_PL.UTF-8 i en_US.UTF-8 nie są zainstalowane, więc wymiar LANG zmierzono tylko w warstwie ICU przez zmienną LANG (nie jako locale libc). | Spełnione dla daty i strefy; wymiar locale NIEZMIERZONY (decyzja właściciela, patrz BLOKADY) |
+| K1. 31 niewykonanych kombinacji z 45 uruchomionych, tabela pass/fail; data i strefa faktycznie działają | 31 niewykonanych + 1 przerwana = 32 kombinacje x 137 plików = 4384 przebiegów, 4384 rc 0. Plus nowy plik w 14 kombinacjach z poz. 198 (`extra13.tsv`): 14 rc 0. Data i strefa zweryfikowane probe'em (patrz PRZED). Locale: `locale -a` = C, C.utf8, POSIX; pl_PL.UTF-8 i en_US.UTF-8 nie są zainstalowane, więc wymiar LANG zmierzono tylko w warstwie ICU przez zmienną LANG (nie jako locale libc). | Spełnione dla daty i strefy; wymiar locale NIEZMIERZONY (decyzja właściciela, patrz BLOKADY) |
 | K2. Naprawa testów/narzędzi bez osłabiania asercji; brak różnic = raport z dowodem bez zmian kodu | 0 czerwonych, więc bez zmian kodu. Nie wykonano mutacji kontrolnej w tej rundzie (patrz NOTE 1). | Spełnione (brak różnic, brak zmian kodu) |
 | K3. git diff --check czysto, bramka języka 0 trafień | Patrz sekcja BRAMKI poniżej. | Do potwierdzenia po commicie |
 
