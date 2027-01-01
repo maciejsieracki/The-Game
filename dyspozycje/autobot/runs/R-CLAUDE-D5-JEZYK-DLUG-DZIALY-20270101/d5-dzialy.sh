@@ -20,37 +20,66 @@ node tools/i18n/check-new-code-en.mjs --report > "$tmp/report.txt"
 # ---------------------------------------------------------------------------
 # 1. Department of each file. The first matching pattern wins.
 #    Output: department <TAB> basis <TAB> status, where status is one of
-#    "catalog/DZIALY" (named in DZIALY.md), "heuristic" (guessed from a name),
-#    "disputed" (needs the owner's decision) or "default rule"
+#    "catalog/DZIALY" (named in DZIALY.md), "content" (file name plus a
+#    quoted file:line that shows the department, e.g. an import of a DTO or
+#    mapgen module), "disputed" (needs the owner's decision) or "default rule"
 #    (the gate's default rule, kept as D5).
+#    A file whose name suggests a department but which has no such line is
+#    "disputed", never "content".
 # ---------------------------------------------------------------------------
+
+# evidence_line FILE ERE: prints the first line number of FILE matching ERE (empty if none).
+evidence_line() {
+  grep -nE -m1 -- "$2" "$1" 2>/dev/null | cut -d: -f1 || true
+}
+
 dept_of() {
   # Files directly in frontend-v2/src (any extension, not subdirectories): frontend i18n (Polish text), department of the code disputed.
   if [[ "$1" =~ ^src-tauri/frontend-v2/src/[^/]+$ ]]; then
     printf 'D5 CI-NARZEDZIA-I18N\tfrontend i18n (Polish comments and literals, DZIALY D5 line 10); department of frontend code disputed (owner decision)\tdisputed\n'
     return
   fi
+  local line
   case "$1" in
+    rust-port/engine/tests/p6_d4_terrain8_state.rs)
+      # Gameplay test: it imports the AI turn, siege and pathfinding modules, not map generation.
+      line="$(evidence_line "$1" 'civ_engine::domain::ai_turn')"
+      printf 'D6 ROZGRYWKA\tgameplay test, imports the AI turn module (%s:%s); not map generation; owner decision\tdisputed\n' "$1" "$line" ;;
     rust-port/engine/tests/p6_d4_*)
-      printf 'D4 MAPGEN\tmap generator tests, including script uruchom-mape.sh (name p6_d4_; DZIALY D4 = mapgen tests)\theuristic\n' ;;
+      line="$(evidence_line "$1" 'civ_engine::domain::(map_generator|mapgen|playable_map_gen)')"
+      if [[ -n "$line" ]]; then
+        printf 'D4 MAPGEN\tmap generator test, imports a mapgen module (%s:%s)\tcontent\n' "$1" "$line"
+      else
+        printf 'D4 MAPGEN\tp6_d4_ name only; no mapgen import found; owner decision\tdisputed\n'
+      fi ;;
     rust-port/engine/tests/suite_*|rust-port/engine/tests/parity_suite*|rust-port/engine/tests/*.sh)
       printf 'D5 CI-NARZEDZIA-I18N\tengine test infrastructure (suite_guard, generator, scripts)\tcatalog/DZIALY\n' ;;
     rust-port/engine/tests/data_*|rust-port/engine/tests/derived_values*|rust-port/engine/tests/assets_manifest*)
       printf 'D5 CI-NARZEDZIA-I18N\tdata and asset manifest tests (game content or infrastructure: disputed)\tdisputed\n' ;;
     rust-port/engine/tests/r3d_*|rust-port/engine/tests/view_*)
-      printf 'D3 SILNIK-DTO\tDTO/view tests (name r3d_, view_; DZIALY D3 = DTO/bridge)\theuristic\n' ;;
+      line="$(evidence_line "$1" 'bridge::|civ_view_model|overlays_view|city_view|render_frame|komendami mostu')"
+      if [[ -n "$line" ]]; then
+        printf 'D3 SILNIK-DTO\tDTO/view test, uses the bridge or view-model types (%s:%s)\tcontent\n' "$1" "$line"
+      else
+        printf 'D3 SILNIK-DTO\tr3d_/view_ name only; no bridge or view-model line found; owner decision\tdisputed\n'
+      fi ;;
     rust-port/engine/tests/*)
       printf 'D6 ROZGRYWKA\tengine tests outside the patterns above; DZIALY D6 lists rust-port/engine/src (not tests), and DZIALY D5 lists engine tests as infrastructure: owner decision\tdisputed\n' ;;
     rust-port/view-model/*)
-      printf 'D3 SILNIK-DTO\trust-port/view-model: engine view DTOs (engine-UI bridge; DZIALY does not name the directory)\tdisputed\n' ;;
+      printf 'D3 SILNIK-DTO\trust-port/view-model: view DTOs; DZIALY does not name the directory, so this is an inference from the directory name; owner decision\tdisputed\n' ;;
     rust-port/client/*)
-      printf 'D3 SILNIK-DTO\trust-port/client: engine DTO client (DZIALY does not name the directory)\tdisputed\n' ;;
+      printf 'D3 SILNIK-DTO\trust-port/client: DTO client; DZIALY does not name the directory, so this is an inference from the directory name; owner decision\tdisputed\n' ;;
     rust-port/spike-gpu-embed/*)
-      printf 'D2 OKNO\tGPU embedding spike in the window (name gpu; D2 OKNO = window)\tdisputed\n' ;;
+      printf 'D2 OKNO\trust-port/spike-gpu-embed: inference from the directory name gpu (DZIALY does not name it; D2 = window); owner decision\tdisputed\n' ;;
     src-tauri/src/render_payload.rs)
       printf 'D3 SILNIK-DTO\tsrc-tauri/src/render_payload.rs (DZIALY D3 names this file directly)\tcatalog/DZIALY\n' ;;
     src-tauri/src/render_payload*.rs)
-      printf 'D3 SILNIK-DTO\trender_payload tests (name pattern; DZIALY names only render_payload.rs)\theuristic\n' ;;
+      line="$(evidence_line "$1" 'civ_view_model|render_payload')"
+      if [[ -n "$line" ]]; then
+        printf 'D3 SILNIK-DTO\trender_payload test, uses the view-model DTO types (%s:%s)\tcontent\n' "$1" "$line"
+      else
+        printf 'D3 SILNIK-DTO\trender_payload name only; no DTO line found; owner decision\tdisputed\n'
+      fi ;;
     src-tauri/frontend-v2/src/rendering/renderPayload*)
       printf 'D3 SILNIK-DTO\trender DTO in the frontend (renderPayload; DZIALY D3 = DTO)\tdisputed\n' ;;
     src-tauri/frontend-v2/src/controller/*|src-tauri/frontend-v2/src/viewmodel/*)
@@ -132,7 +161,7 @@ awk -F'\t' '{
   | sort -k1,1nr
 
 echo
-echo "== D5 hits by department and status (status: catalog/DZIALY, heuristic, disputed, default rule)"
+echo "== D5 hits by department and status (status: catalog/DZIALY, content, disputed, default rule)"
 awk -F'\t' '{ s[$1 " | " $3] += $4 } END { for (k in s) printf "%6d  %s\n", s[k], k }' "$tmp/classified.tsv" | sort -k2,2 -k1,1nr
 
 echo
