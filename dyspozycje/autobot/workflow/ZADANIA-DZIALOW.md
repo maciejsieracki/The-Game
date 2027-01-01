@@ -689,6 +689,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 119. AI-SKLAD-ARMII-PORT: brak portu web game/ai-army-composition.ts (45 kluczy sklad_armii_* bez logiki) i propozycji wymiany surowców AI (web ai.ts:6207)
 120. KREATOR-USTAWIENIA-DO-SILNIKA: auto_build_enabled, fog_reveal_key_f, player_epoch_war nie są przyjmowane przez StartGameParams (z D2/D5)
 121. KARTY-DANE-FRONT: building-cards-top5.json i tech-cards-top5.json — frontend-v2 importuje z nieistniejącego katalogu data/ (D3/D5)
+122. I18N-ENGINE-KOMENTARZE (od orkiestratora, niski priorytet): przełożyć polskie komentarze i nazwy w rust-port/engine wskazane przez strażnika języka (economy_society_part2.rs, p6_k5loop_wiring_a_pin.rs, siege_tactics_pathstep.rs, turn_economy_resources.rs, p3_dane_pin.rs) bez zmiany zachowania; klucze danych z weba zostają
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
