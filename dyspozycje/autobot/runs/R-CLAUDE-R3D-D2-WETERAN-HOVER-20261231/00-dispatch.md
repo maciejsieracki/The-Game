@@ -70,3 +70,6 @@ D2-99 jest na wip: gwiazdki weterana rysuje gpu3d/sign_list.rs. Wip scalono do g
 
 ## DOPISEK, RUNDA 4/10 (po raporcie rundy 3)
 „Zakres za duży na jedną rundę” nie jest blokadą: zbuduj punkty 1-7 z planu w 18-operator-r3.md w tej rundzie, po kolei, z commitem po każdej działającej warstwie (pick i test; tekst; dymek; wpięcie w ruch kursora), żeby praca nie przepadła. Czasu i kroków nie brakuje; uruchom bramki i opisz wyniki.
+
+## DOPISEK, RUNDA 5/10 (po raporcie rundy 4)
+Krok 1 (pick gwiazdek, commit „veteran_stars_unit_at”) jest zrobiony. Teraz kroki 2 i 5 oraz test pętli okna, potem 3-4 (dymek i moduł frontu z testem, tekst z locales) i tabela.md; commit po każdej działającej warstwie. Pełne bramki dopiero na końcu; na cudze białe znaki w runs innych tematów nie reaguj (git diff --check licz dla zmian tematu). Brak node_modules: zrób symlink do katalogu podanego w promptcie. Stopka commita bez nazwy modelu.
