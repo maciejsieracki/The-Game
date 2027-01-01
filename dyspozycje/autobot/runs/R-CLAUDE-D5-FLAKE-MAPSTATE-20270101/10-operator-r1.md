@@ -17,7 +17,7 @@ Mutacja diagnostyczna (sekcja „Wrażliwość”) wykonana na KOPII testu `src/
 
 - Dispatch wskazuje poz. 198 z gałęzi `rust-port-wip/claude-d5-tdat-fc` (pobrane `git fetch`). Z raportów tam: `R-CLAUDE-D5-TESTY-DATA-STREFA-20261231/13-final-control-r1.md` i `14-operator-r2.md`.
 - Jedyna czerwień w tych raportach: `kD` (data 2027-01-01T12:00Z, `TZ=Pacific/Kiritimati`, LANG=C): `main.mapState.test.mjs` 135/136 na poziomie pliku, 14 subtestów zielonych, `rc=1`, ponowienie 3/3 zielone. Helper `until()` (linie 193–199, 400 x 5 ms) wskazany jako podejrzany.
-- **Definicja kD przyjęta w tym temacie: 2027-01-01T12:00Z, `TZ=Pacific/Kiritimati`, LANG=C (definicja z `13-final-control-r1.md:6`, `git show rust-port-wip/claude-d5-tdat-fc:dyspozycje/autobot/runs/R-CLAUDE-D5-TESTY-DATA-STREFA-20261231/13-final-control-r1.md`).** Uzasadnienie: K1 każe odtwarzać warunki, w których czerwień faktycznie wystąpiła; tylko ta definicja ma obserwowaną czerwień (135/136, rc=1). Zapis `10-operator-r1.md` (tdat, linia 56) definiuje kD jako 2027-01-28 23:59Z, UTC, pl_PL (inny wariant, w którym tdat `14-operator-r2.md:42` zmierzył 5/5 w izolacji i 5/5 pod 5 równoległymi uruchomieniami). Wariant 2027-01-28 23:59Z NIE jest zmierzony w tym temacie; jego wynik pochodzi z gałęzi tdat i nie jest tu dowodem.
+- **Definicja kD przyjęta w tym temacie: 2027-01-01T12:00Z, `TZ=Pacific/Kiritimati`, LANG=C (definicja z `13-final-control-r1.md:6`, `git show rust-port-wip/claude-d5-tdat-fc:dyspozycje/autobot/runs/R-CLAUDE-D5-TESTY-DATA-STREFA-20261231/13-final-control-r1.md`).** Uzasadnienie: K1 każe odtwarzać warunki, w których czerwień faktycznie wystąpiła; tylko ta definicja ma obserwowaną czerwień (135/136, rc=1). Zapis `10-operator-r1.md` (tdat, linia 56) definiuje kD jako 2027-01-28 23:59Z, UTC, pl_PL (inny wariant, w którym tdat `14-operator-r2.md:42` zmierzył 5/5 w izolacji i 5/5 pod 5 równoległymi uruchomieniami). Wariant 2027-01-28 23:59Z został zmierzony w rundzie 3 (Obrona r3, wiersz „tdat” w tabeli K1 poniżej): 20/20 zielone. Wynik z gałęzi tdat (5/5) nie był dowodem; dowodem jest pomiar w tym temacie.
 - Poz. 198 jako taka (`perf-report-pl-en.test.mjs:72`, regex `\d{2}`) jest naprawiona commitem `0c0a988037` (poza tym tematem). Ten temat dotyczy wyłącznie flake'a `main.mapState`.
 - Ślad z innego raportu: `R-CLAUDE-D5-CI-FRONTEND-SCIEZKI-20261224/22-operator-r4.md`, BLOKADA 1. Ten sam test „each gesture on the map closes the open army list exactly when the web does” failował 2/6 przebiegów pod obciążeniem (wariant probe) i 0/4 bez obciążenia. Mechanizm tam nie ustalono.
 
@@ -38,8 +38,9 @@ Mutacja diagnostyczna (sekcja „Wrażliwość”) wykonana na KOPII testu `src/
 | kD: 2027-01-01T12:00Z, Pacific/Kiritimati, bez obciążenia | 20 | **20/20 zielone** | 14,4–15,3 |
 | kD + 6 pętli obciążających | 20 | **20/20 zielone** | 18,9–33,6 |
 | kD + 12 pętli obciążających, 2 równoległe procesy testu na iterację | 20 iteracji = 40 przebiegów | **40/40 zielone** | (nie mierzono per przebieg) |
+| tdat: 2027-01-28T23:59Z, `TZ=UTC`, `LANG=pl_PL.UTF-8`, `LC_ALL=pl_PL.UTF-8` (locale niezainstalowany w sandboxie: „setlocale: cannot change locale”, przebiegi w locale C), bez obciążenia; pomiar Obrony r3 | 20 | **20/20 zielone** (każdy: 23 pass, 0 fail, rc 0) | 14,5–15,2 |
 
-Łącznie 80 przebiegów w warunkach poz. 198 (kD) i pod obciążeniem: 0 czerwieni. Czerwień z raportu FC (135/136, 8,6 s, rc=1 na poziomie pliku) NIE została odtworzona.
+Łącznie 80 przebiegów w warunkach poz. 198 (kD) i pod obciążeniem: 0 czerwieni. Wiersz „tdat” (20 przebiegów, 0 czerwieni) to pomiar Obrony r3 w tym temacie (artefakty `scratchpad/flms/tdatUTC/`, `summary.txt` z 20 wierszami rc 0 fail 0, `DONE`); zakres K1 obejmuje więc obie definicje kD: FC (kD) i tdat. Ograniczenie: pl_PL nie jest zainstalowany, więc wariant tdat przebiegł bez prawdziwego locale pl_PL. Czerwień z raportu FC (135/136, 8,6 s, rc=1 na poziomie pliku) NIE została odtworzona.
 
 Niezależność od strefy czasowej (runda 2, Operator r2, przebiegi wykonane w worktree tematu, ten sam preload daty kD): `TZ=Pacific/Kiritimati` 3/3 zielone i `TZ=UTC` 3/3 zielone (każdy przebieg: 23 pass, 0 fail, 1 pominięty, rc 0). Pełny opis i proweniencja w `14-operator-r2.md`.
 
@@ -66,9 +67,10 @@ Wniosek: test jest wrażliwy na opóźnienie odpowiedzi silnika większe niż ok
 
 ## BLOKADY
 
-- Flake NIE został odtworzony w 80 przebiegach w warunkach poz. 198. Przyczyna nie została ustalona. Nie wprowadzono poprawki, bo K2 wymaga poprawki wyłącznie po odtworzeniu.
+- Flake NIE został odtworzony w 106 przebiegach (80 kD i pod obciążeniem, 20 tdat, 6 stref TZ) w warunkach poz. 198 (obie definicje kD, tdat w locale C). Przyczyna nie została ustalona. Nie wprowadzono poprawki, bo K2 wymaga poprawki wyłącznie po odtworzeniu.
 - Brak danych CPU (user+sys) dla każdej serii obciążonej; jeden pomiar bazowy: user 7,6 s, sys 0,5 s.
-- Etykieta `kD` w raportach tematu TESTY-DATA-STREFA jest niespójna (patrz wyżej). W tym temacie przyjęto definicję z FC; wariant 2027-01-28 23:59Z nie jest tu zmierzony.
+- Etykieta `kD` w raportach tematu TESTY-DATA-STREFA jest niespójna (patrz wyżej). K1 zmierzono dla obu definicji: FC (kD, 2027-01-01T12:00Z, Pacific/Kiritimati) i tdat (2027-01-28T23:59Z, UTC). Wariant tdat przebiegł bez locale pl_PL (niezainstalowany w sandboxie); to jedyne ograniczenie K1.
+- Poz. 217 NIE jest zamknięta jako zbadana pod wszystkimi warunkami poz. 198 tylko dlatego, że K1 obejmuje obie definicje: zamknięcie zależy od zapisu w rejestrze (orkiestrator) i od decyzji, czy przyjąć 106 przebiegów bez odtworzenia (80 kD/obciążenie, 20 tdat, 6 stref TZ) jako wynik.
 - Nie zamknięto poz. 217 w rejestrze: rejestr jest po stronie orkiestratora.
 
 ## NASTĘPNY KROK

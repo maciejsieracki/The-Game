@@ -15,11 +15,11 @@ Zmienione pliki (allowlista: katalog runu):
 
 SHA commitu Operatora r2: `bd15a8edc92ed35299ea46156c12db94b04dea58` (gałąź `claude-wip/d5-flms`, HEAD przed Obroną r2). Commit w worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-flms`. Dodane pliki wskazane po nazwie (bez `git add -A`). Worktree nie usunięte.
 
-Baza z dispatchu `bd15a8edc9e1a5c4b3d2f8a0e6c9b1d7f4a2e8c3` nie istnieje w repo (`git cat-file -t` → „could not get object info”); faktyczna baza runu: `b996f673b7`/`a9325c4561` (Operator r1 i Obrona r1).
+Baza runu `5018a5b10b1cd78d7a332805e673d8b38171631d` jest zgodna z dispatchem (`git show 61c74de5c8:dyspozycje/autobot/runs/R-CLAUDE-D5-FLAKE-MAPSTATE-20270101/00-dispatch.md`, linia 9: `BAZA: 5018a5b10b1cd78d7a332805e673d8b38171631d`; `git cat-file -t` → `commit`). `bd15a8edc9` to skrócony SHA commitu Operatora r2 (`bd15a8edc92ed35299ea46156c12db94b04dea58`), nie baza.
 
 ## TESTY
 
-Punkt 1 (definicja kD i wariant 2027-01-28): kD = 2027-01-01T12:00Z, `TZ=Pacific/Kiritimati`, LANG=C, zgodnie z `13-final-control-r1.md:6` (gałąź `rust-port-wip/claude-d5-tdat-fc`). Uzasadnienie: tylko ta definicja dała obserwowaną czerwień (135/136, rc=1). Wariant 2027-01-28 23:59Z, UTC, pl_PL jest NIEZMIERZONY w tym temacie; wynik 5/5 z gałęzi tdat nie jest tu dowodem.
+Punkt 1 (definicja kD i wariant 2027-01-28): kD = 2027-01-01T12:00Z, `TZ=Pacific/Kiritimati`, LANG=C, zgodnie z `13-final-control-r1.md:6` (gałąź `rust-port-wip/claude-d5-tdat-fc`). Uzasadnienie: tylko ta definicja dała obserwowaną czerwień (135/136, rc=1). Wariant 2027-01-28 23:59Z, UTC, pl_PL: w rundzie 2 niezmierzony; zmierzony w rundzie 3 (Obrona r3, wiersz „tdat” w `10-operator-r1.md`): 20/20 zielone, z ograniczeniem locale (pl_PL niezainstalowany).
 
 Punkt 1 (strefa czasowa), przebiegi Operatora r2, wykonane w tej rundzie, ten sam preload zegara (`FAKE_NOW_ISO=2027-01-01T12:00:00Z`), bez obciążenia, `node --test src/main.mapState.test.mjs` w `src-tauri/frontend-v2`:
 

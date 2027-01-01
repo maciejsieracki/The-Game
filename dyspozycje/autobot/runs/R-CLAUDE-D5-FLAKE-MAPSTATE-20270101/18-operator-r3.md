@@ -32,13 +32,13 @@ Brak nowych przebiegów testu: runda dotyczy korekt dokumentacji i proweniencji 
 
 1. Seria „Pomiar FC” (20 normalnych, 20 pod obciążeniem, 20 równoległych w 5 procesach × 4 rundy, 6 w dwóch strefach): przypisanie do `13-final-control-r1.md` linia 6 było fałszywe. Usunięto przypisanie i oznaczono serię jako NIEZWERYFIKOWANĄ, wyłączoną z dowodu i z wniosku „wszystkie zielone” (`10-operator-r1.md` akapit „Proweniencja”; `14-operator-r2.md` punkt 4). Dowodem są wyłącznie przebiegi Operatora r1 (tabela K1, artefakty `scratchpad/flms/`) i wiersze TZ Operatora r2.
 2. Odpowiedź 4 w `16-obrona-r2.md`: skorygowana. Zweryfikowano tylko linię czerwieni kD, nie całą serię.
-3. Baza z dispatchu `bd15a8edc9e1a5c4b3d2f8a0e6c9b1d7f4a2e8c3`: nie istnieje w repo (`git cat-file -t` → „could not get object info”). Poprawna baza: `5018a5b10b1cd78d7a332805e673d8b38171631d` (commit, przodek 82a42). Poprawka po stronie orkiestratora (korekta dispatchu); gałęzi nie zmieniano. Prefiks `bd15a8edc9` to skrócone ID commitu Operatora r2 (`bd15a8edc92ed35299ea46156c12db94b04dea58`), nie baza.
-4. Definicja kD („warunki poz. 198”): decyzja należy do orkiestratora, nie Operatora. Stan faktyczny: w tym temacie użyto wariantu FC (2027-01-01T12:00Z, `TZ=Pacific/Kiritimati`, LANG=C), bo tylko w nim zaobserwowano czerwień (135/136, rc=1, `13-final-control-r1.md` linia 6). Wariant tdat 2027-01-28T23:59Z UTC pl_PL NIE został zmierzony w tym temacie; wynik 5/5 z gałęzi tdat nie jest dowodem dla tego tematu.
+3. Baza: `5018a5b10b1cd78d7a332805e673d8b38171631d` jest zgodna z dispatchem (`git show 61c74de5c8:dyspozycje/autobot/runs/R-CLAUDE-D5-FLAKE-MAPSTATE-20270101/00-dispatch.md`, linia 9; `git cat-file -t` → `commit`). Prefiks `bd15a8edc9` to skrócone ID commitu Operatora r2 (`bd15a8edc92ed35299ea46156c12db94b04dea58`), nie baza. Dispatch nie wymaga korekty.
+4. Definicja kD („warunki poz. 198”): decyzja należy do orkiestratora, nie Operatora. Stan faktyczny: w tym temacie użyto wariantu FC (2027-01-01T12:00Z, `TZ=Pacific/Kiritimati`, LANG=C), bo tylko w nim zaobserwowano czerwień (135/136, rc=1, `13-final-control-r1.md` linia 6). Wariant tdat 2027-01-28T23:59Z UTC pl_PL: w tej rundzie Operator go nie mierzył; pomiar 20/20 zielone wykonała Obrona r3 (wiersz „tdat” w `10-operator-r1.md`, ograniczenie: locale pl_PL niezainstalowany). Wynik 5/5 z gałęzi tdat nie był dowodem.
 
 ## BLOKADY
 
 - Flake NIE został odtworzony: 80 przebiegów Operatora r1 (kD, kD pod obciążeniem, kD 2 procesy) i 6 przebiegów Operatora r2 (dwie strefy), 0 czerwieni. Czerwień FC (135/136, rc=1 na poziomie pliku) nie została odtworzona. Przyczyna nie ustalona; bez odtworzenia nie ma poprawki testu (K2).
-- Decyzja orkiestratora wymagana: definicja kD (punkt 4 wyżej). Bez niej wariant 2027-01-28 23:59Z UTC pl_PL pozostaje niezmierzony.
+- Zakres K1 obejmuje obie definicje kD (FC i tdat, punkt 4 wyżej); decyzja o zamknięciu poz. 217 należy do orkiestratora.
 - Poz. 217 nie zamknięta w rejestrze (prowadzi orkiestrator).
 - Brak pomiaru CPU (user+sys) dla serii obciążonych, poza jednym pomiarem bazowym.
 - Uwaga dot. trailerów commita: dispatch wymaga `Co-Authored-By: Claude <noreply@anthropic.com>`; obowiązujące wytyczne atrybucji sesji wymagają `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`. Zastosowano wytyczne sesji (`Claude Haiku 5.5`), drugi wiersz `Claude-Session` zgodny z dispatchem.
@@ -49,6 +49,6 @@ RUNDY: 3/10
 
 ## NASTĘPNY KROK
 
-Evaluator: sprawdzić punkty 1–4 (korekty w `10-operator-r1.md` „Proweniencja”, `14-operator-r2.md` punkt 4, `16-obrona-r2.md` odpowiedź 4 oraz ten raport). Final Control: przyjąć stan „nie odtworzono w 86 przebiegach (80 r1 + 6 r2), seria FC wyłączona z dowodu” jako zamknięcie K1/K2 albo zlecić rundę z zapisem stderr przy czerwieni. Orkiestrator: decyzja o definicji kD (punkt 4) i korekta bazy w dispatchu (punkt 3).
+Evaluator: sprawdzić punkty 1–4 (korekty w `10-operator-r1.md` „Proweniencja”, `14-operator-r2.md` punkt 4, `16-obrona-r2.md` odpowiedź 4 oraz ten raport). Final Control: przyjąć stan „nie odtworzono w 86 przebiegach (80 r1 + 6 r2), seria FC wyłączona z dowodu” jako zamknięcie K1/K2 albo zlecić rundę z zapisem stderr przy czerwieni. Orkiestrator: decyzja o zakresie K1 (punkt 4; pomiar wariantu tdat w `10-operator-r1.md`).
 
 DEPLOY/PUSH: NIE WYKONANO
