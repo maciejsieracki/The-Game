@@ -29,8 +29,18 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
+import { pixGate } from './pix-gate.mjs';
 
 const args = process.argv.slice(2);
+const PIX_GATE = (() => {
+  try {
+    return pixGate(args);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(2);
+  }
+})();
+if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): reason: ${PIX_GATE.reason}`);
 const argOf = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const WEB_DIR = argOf('--web-dir');
@@ -256,7 +266,7 @@ try {
     if (JSON.stringify(doms.web) !== JSON.stringify(doms.port)) domDiff++;
     const eq = Buffer.compare(shots.web, shots.port) === 0;
     pix.push({ size: `${vw}x${vh}`, eq, bytes: shots.web.length, sha: createHash('sha256').update(shots.web).digest('hex'), domNodes: doms.web.length });
-    if (!eq) diffs++;
+    if (!eq && !PIX_GATE.reportOnly) diffs++;
   }
   diffs += domDiff;
   if (errors.length) diffs++;
