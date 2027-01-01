@@ -700,6 +700,10 @@
         "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; kontrakt mostu uruchamia CI.",
         "sciezki": [".github/workflows/bridge-contract.yml"]
       },
+      "rozbieznosci": [
+        {"wzorzec": "tests/bridge_contract.cjs --contract-only", "powod": "Job bridge-contract w CI (R-CLAUDE-D5-CI-BRIDGE-PODZIAL-CACHE-20270101) uruchamia tylko czesc kontraktowa: test engine i kontrakt frontendu. Lokalnie pelny przebieg node tests/bridge_contract.cjs (bramka bridge-contract-cjs) wykonuje obie czesci w tej samej kolejnosci, wiec suma sprawdzen jest ta sama."},
+        {"wzorzec": "tests/bridge_contract.cjs --probe-only", "powod": "Job bridge-probe w CI (R-CLAUDE-D5-CI-BRIDGE-PODZIAL-CACHE-20270101) uruchamia tylko probe powloki Tauri z cache cargo target (BRIDGE_PROBE_TARGET_DIR). Lokalnie pelny przebieg node tests/bridge_contract.cjs (bramka bridge-contract-cjs) wykonuje ten sam probe; cache i zmienna srodowiskowa nie maja wplywu na wynik testu."}
+      ],
       "tylkoCI": "Straznik czystosci repozytorium po tescie mostu (krok Test leaves the repository unchanged: git status --porcelain, po kroku Bridge contract) robi CI; lokalnie bridge-contract-cjs i bridge-contract-engine zostawiaja drzewo bez zmian tylko przy zalozeniu, ze nic nie zapisuje w repo, co nie jest sprawdzane."
     },
     "cargo-locked.yml": {
