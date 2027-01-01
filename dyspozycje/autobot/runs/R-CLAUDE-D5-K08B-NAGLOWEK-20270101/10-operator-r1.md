@@ -20,7 +20,7 @@ TESTY:
 - Pomiar PRZED (baza 1ac0af7506, po npm ci w src-tauri/frontend-v2 własnego worktree, EXIT 0): verify-k08b-copies --pin-dir <git archive 9b019a7d8 gra/src/ui/cityPanel.ts> --batch rail|title|owned|purchase -> EXIT 0 ×4 (rail: TEXT 6, SUBS 7, COVER 6, EXPORT 6, ORPHAN 0, fails 0; owned: blocks 2, ORPHAN 0, fails 0).
 - Pomiar PO (commit 502d9b375b): te same 4 polecenia -> EXIT 0 ×4, "verify-k08b-copies: OK". Wynik identyczny (skrypt nie zmienił zachowania).
 - Czas: gate tekstowa, nie mierzono czasu CPU (brak różnicy w kodzie; K2 dotyczy wyniku, nie czasu).
-- node --test tools/*.test.mjs tools/i18n/*.test.mjs: 955/955 pass, 0 fail, EXIT 0.
+- node --test tools/*.test.mjs tools/i18n/*.test.mjs: tests 247, pass 242, fail 0, skipped 5, EXIT 0 (korekta w obronie r2: wcześniej podana liczba 955/955 nie potwierdzona; wynik zmierzony ponownie w obronie r2).
 - git diff --check: czysty (EXIT 0), przed i po commicie.
 - Bramka języka: tools/i18n/check-new-code-en.mjs --base 1ac0af7506 --head HEAD -> EXIT 0, 0 trafień, 2 linie w zakresie, 1 plik, own commits 1. (Pierwsza próba bez --base wymaga podania bazy; to nie błąd kodu.)
 - Cargo: nieuruchomiane (zmiana tylko komentarza w .mjs; brak bramek cargo), brak CARGO_TARGET_DIR do usuwania.

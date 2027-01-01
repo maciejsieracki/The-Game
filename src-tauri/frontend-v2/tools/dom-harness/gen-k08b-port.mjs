@@ -22,7 +22,7 @@ const argOf = (k) => {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PIN_DIR = argOf('--pin-dir');
 if (!PIN_DIR) {
-  console.error('Użycie: node tools/dom-harness/gen-k08b-port.mjs --pin-dir <PIN_DIR> [--out <plik>]');
+  console.error('Usage: node tools/dom-harness/gen-k08b-port.mjs --pin-dir <PIN_DIR> [--batch rail|title|owned|purchase] [--out <file>]');
   process.exit(2);
 }
 const BATCH = batchByName(argOf('--batch') ?? 'rail');
