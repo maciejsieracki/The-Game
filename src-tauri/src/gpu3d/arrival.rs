@@ -63,6 +63,12 @@ impl Arrival {
         }
     }
 
+    /// Whether events of a march of the session `generation` still wait.
+    #[must_use]
+    pub fn waits_for(&self, generation: u64) -> bool {
+        matches!(self.waiting, Some((marching, _)) if marching == generation)
+    }
+
     /// The unit of the march just ordered; `None` = its end leads to nothing.
     pub fn set_marching(&mut self, unit: Option<UnitArrived>) {
         self.marching = unit;
@@ -402,6 +408,9 @@ mod march_tests {
     enum Cut {
         /// The player deselects; the figure goes on.
         Escape,
+        /// The player deselects with the right button on the map; as [`Cut::Escape`], but the state event of
+        /// the march covers the new selection.
+        Dismiss,
         /// `main` selects another unit; the figure jumps to the end of its way.
         Select(u64),
         EndTurn,
@@ -506,6 +515,14 @@ mod march_tests {
                     Some(Cut::BuildMode) => {
                         let droga = json!({ "kind": "improvement", "key": "droga" });
                         w.map_ui(session, &Value::Null, &droga);
+                    }
+                    Some(Cut::Dismiss) => {
+                        for kind in ["mouseDown", "mouseRelease"] {
+                            let x = f64::from(SIZE.0) / 2.0;
+                            let y = f64::from(SIZE.1) / 2.0;
+                            let mouse = json!({ "kind": kind, "button": 2, "x": x, "y": y });
+                            w.input(WINDOW_LABEL, mouse);
+                        }
                     }
                     // The order of `cityPanelMount.ts`.
                     Some(Cut::CityPanel) => {

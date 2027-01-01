@@ -915,22 +915,14 @@ impl World {
     /// while a unit moves (`if (isAnimating) return;`, `main.ts:32373`). With
     /// the choice "city or unit?" open it lands on the backdrop of the web
     /// window and only cancels (`cityUnitPick.ts:162-167`). A press only tells
-    /// `main` to close its side lists, whatever the release will do.
+    /// `main` to close its side lists, whatever the release will do. The right
+    /// button is not a click: [`map_input`] drops the selection for it.
     fn click(
         &mut self,
         engine: &SharedEngine,
         rig: &CameraRig,
         mouse: MapMouse,
     ) -> Result<ClickEffect, String> {
-        if mouse == MapMouse::Dismiss {
-            // The right button drops the selection as Escape does (`clear_selection`); the city pick stays open,
-            // as in the web `mouseup` of button 2.
-            return Ok(if self.clear_selection(engine)? {
-                ClickEffect::Changed { moved: false }
-            } else {
-                ClickEffect::None
-            });
-        }
         let MapMouse::Release(click) = mouse else {
             let shown = self.scene.as_ref().map(SessionScene::generation);
             self.to_main.extend(shown.map(MainEvent::map_pressed));
@@ -981,11 +973,19 @@ impl World {
         id.is_some()
     }
 
-    /// Escape (`dismissPlayerUnitSelectionIfAny`, `main.ts:43910-43927`): the
-    /// engine drops `selectedId` (`EngineCommand::ClearSelection`), so the
-    /// next refresh keeps the overlays cleared. Returns `true` when a
-    /// selection was cleared.
-    fn clear_selection(&mut self, engine: &SharedEngine) -> Result<bool, String> {
+    /// Escape and the right button (`dismissPlayerUnitSelectionIfAny`, `main.ts:7138-7144`, no `isAnimating`
+    /// guard on either path, `:32354-32357`, `:43925`): the engine drops `selectedId`
+    /// (`EngineCommand::ClearSelection`), so the next refresh keeps the overlays cleared. A glide in flight and
+    /// its sound go on: nothing is reloaded. With `reload_pending` the frame is left as it is, the coming reload
+    /// reads the marching unit on its old hex and starts its glide. With `right_click` a march on its way adds no
+    /// state event: the event of the march reads the state after the click. Returns `true` when a selection was
+    /// cleared.
+    fn clear_selection(
+        &mut self,
+        engine: &SharedEngine,
+        reload_pending: bool,
+        right_click: bool,
+    ) -> Result<bool, String> {
         let Some(scene) = self.scene.as_mut() else {
             return Ok(false);
         };
@@ -1007,8 +1007,12 @@ impl World {
                 .response
         };
         // Before the refresh: when it fails, the engine has changed anyway.
-        if let Some(generation) = answer.session_generation {
+        let told_with_march = |g| right_click && self.arrival.waits_for(g);
+        if let Some(generation) = answer.session_generation.filter(|&g| !told_with_march(g)) {
             self.arrival.order(generation, false, &mut self.to_main);
+        }
+        if reload_pending {
+            return Ok(true);
         }
         scene.refresh()?;
         scene.set_hover_hex(None)?;
@@ -1083,9 +1087,10 @@ fn set_hover(
 /// The map actions of a window input (R-CLAUDE-R3D-ZAZNACZENIE-B): a cursor
 /// move updates the hovered city badge and the route preview, the cursor
 /// leaving the window drops the badge hover, Escape (web `keydown`,
-/// `main.ts:43910`; sent by `main`, [`super::window_keys`]) clears the
-/// selection, a left click selects or orders a unit ([`World::click`]; its
-/// state change comes back as a reload, like a command of the UI). While a
+/// `main.ts:43910`; sent by `main`, [`super::window_keys`]) and the right
+/// button (`mouseup`, `:32354`) clear the selection, a left click selects or
+/// orders a unit ([`World::click`]; its state change comes back as a reload,
+/// like a command of the UI). While a
 /// battle covers the map (`main.ts:6742`) the cursor only drops the badge
 /// hover, a click does nothing and the input goes to the battle
 /// ([`battle_key`]) and its camera instead, unless the city panel takes it
@@ -1116,8 +1121,11 @@ fn map_input(
         }
         return;
     }
-    let click = world.press.on_input(input, rig, world.battle.is_open());
-    if let Some(click) = click {
+    let mouse = world.press.on_input(input, rig, world.battle.is_open());
+    // The right button is no click of the map: it drops the selection below, as Escape does, and the city pick
+    // stays open (web `mouseup` of button 2).
+    let right_click = mouse == Some(MapMouse::Dismiss);
+    if let Some(click) = mouse.filter(|_| !right_click) {
         match world.click(engine, rig, click) {
             Ok(
                 ClickEffect::None
@@ -1183,13 +1191,17 @@ fn map_input(
         }
         return;
     }
+    let reload_pending = state.reload_pending();
     let changed = match input {
+        _ if right_click => world.clear_selection(engine, reload_pending, true),
         WindowInput::MouseMove { .. } if world.city_pick.is_open() => badge,
         WindowInput::MouseMove { x, y } => {
             badge.and_then(|b| world.hover_at(rig, *x, *y).map(|h| h || b))
         }
         WindowInput::CursorLeft => badge,
-        WindowInput::KeyDown { key } if key == "Escape" => world.clear_selection(engine),
+        WindowInput::KeyDown { key } if key == "Escape" => {
+            world.clear_selection(engine, reload_pending, false)
+        }
         _ => Ok(false),
     };
     // The cursor follows the hover that `hover_at` has just set.

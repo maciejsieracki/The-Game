@@ -12,11 +12,11 @@ use super::march_audio::{MarchAudioEvent, UnitsSeen, MARCH_AUDIO_EVENT};
 use super::pacing::{FramePlan, LoopCmd, LoopState};
 use super::plate_pick::map_target;
 use super::runtime::{
-    handle_cmd, send_to_main, test_move_anim, test_reload_world, test_scene, test_world,
-    tick_frame, LastEvents, World,
+    handle_cmd, send_arrived, send_to_main, test_draw_is_fresh, test_move_anim, test_reload_world,
+    test_scene, test_world, tick_frame, LastEvents, World,
 };
 use super::scene::SessionScene;
-use super::state_event::MainEvent;
+use super::state_event::{MainEvent, ARRIVED_EVENT, PRESS_EVENT, STATE_EVENT};
 use super::{parse_input, WINDOW_LABEL};
 use crate::bridge::{BridgeRequest, BridgeResponse, CivEngineAdapter, EngineBridge, EngineCommand};
 
@@ -122,6 +122,11 @@ impl Window {
 
     /// One iteration of the loop: the march sounds `main` hears in it.
     fn frame(&mut self) -> Vec<Value> {
+        march_sounds(&self.events())
+    }
+
+    /// One iteration of the loop: everything `main` hears in it.
+    fn events(&mut self) -> Vec<MainEvent> {
         self.now += DT;
         let (world, rig, state) = (&mut self.world, &mut self.rig, &mut self.state);
         tick_frame(state, world, rig, (DT, self.now), true, &mut |e| {
@@ -133,13 +138,19 @@ impl Window {
             true
         };
         send_to_main(world, &to_main);
+        send_arrived(world, &to_main);
         if let FramePlan::Reload { generation } = state.plan() {
             test_reload_world(world, rig, &self.engine, generation, self.now);
             send_to_main(world, &to_main);
         }
         state.frame_ready();
-        let sounds = march_sounds(&told.borrow());
-        sounds
+        told.into_inner()
+    }
+
+    /// A payload of the right button over the middle of the map window.
+    fn right(&mut self, kind: &str) {
+        let (x, y) = (f64::from(SIZE.0) / 2.0, f64::from(SIZE.1) / 2.0);
+        self.input(json!({ "kind": kind, "button": 2, "x": x, "y": y }));
     }
 
     /// Selects like the UI does, and shows it.
@@ -374,4 +385,180 @@ fn the_events_have_the_names_and_shapes_the_front_reads() {
     assert_eq!(value(MarchAudioEvent::Start { voices: 3 }), start(3));
     assert_eq!(value(MarchAudioEvent::Stop), stop());
     assert_eq!(value(MarchAudioEvent::Accent { voices: 1 }), accent());
+}
+
+/// What one iteration of the loop shows and what `main` hears in it.
+#[derive(Debug, PartialEq)]
+struct Step {
+    /// All events but the press of a button (the web closes the side lists on any `pointerdown`).
+    told: Vec<(&'static str, Value)>,
+    /// World positions of the tokens of the marching stack.
+    tokens: Vec<Option<(f64, f64, f64)>>,
+    gliding: bool,
+}
+
+impl Window {
+    fn step(&mut self) -> Step {
+        let told = self.events();
+        let told = told.iter().filter(|e| e.name() != PRESS_EVENT);
+        // The generations of the two runs differ: only that field is left out of the comparison.
+        let payload = |e: &MainEvent| {
+            let mut payload = serde_json::to_value(e).expect("event");
+            if let Some(generation) = payload.get_mut("sessionGeneration") {
+                assert_eq!(*generation, json!(test_scene(&self.world).generation()));
+                *generation = Value::Null;
+            }
+            payload
+        };
+        let told = told.map(|e| (e.name(), payload(e))).collect();
+        let units = test_scene(&self.world).units().expect("units");
+        let tokens = [SCOUT, WARRIOR]
+            .iter()
+            .map(|id| units.token(&id.to_string()).map(|t| t.position()))
+            .collect();
+        Step {
+            told,
+            tokens,
+            gliding: self.gliding(),
+        }
+    }
+
+    /// The selection ring, the reachable range and the route of the frame.
+    fn selection_overlays(&self) -> usize {
+        use civ_renderer::gpu::{self, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL};
+        let units = test_scene(&self.world).units().expect("units");
+        let batches = gpu::unit_overlay_batches(units);
+        let labels = [HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL];
+        batches
+            .iter()
+            .filter(|b| labels.iter().any(|l| b.label.starts_with(l)))
+            .count()
+    }
+}
+
+/// How the player drops the selection while the march of the stack is on.
+#[derive(Clone, Copy, Debug)]
+enum Drop {
+    /// Web `mouseup` of button 2 (`main.ts:32354-32357`), as `mouseDown` and `mouseRelease`.
+    Right,
+    /// The release as `pointerup` of `input.js` (another button is held).
+    RightButtonUp,
+    /// `keydown` of Escape sent by `main` (`main.ts:43910-43927`).
+    Escape,
+}
+
+/// A march of the stack from `A` to `B`; `drop` = the input and the frame before which it comes (0 = in the
+/// same iteration of the loop as the order, before the frame of the march is loaded).
+fn watched_march(drop: Option<(Drop, usize)>) -> (Vec<Step>, Window) {
+    let mut w = Window::with(&[(SCOUT, A), (WARRIOR, A)]);
+    w.select(WARRIOR);
+    w.click(B);
+    let mut steps = Vec::new();
+    for frame in 0..200 {
+        match drop.filter(|&(_, at)| at == frame) {
+            Some((Drop::Right, _)) => {
+                w.right("mouseDown");
+                w.right("mouseRelease");
+            }
+            Some((Drop::RightButtonUp, _)) => w.right("buttonUp"),
+            Some((Drop::Escape, _)) => w.input(json!({ "kind": "keyDown", "key": "Escape" })),
+            None => {}
+        }
+        steps.push(w.step());
+        assert!(test_draw_is_fresh(&w.world), "stale draw list");
+        if !steps.last().expect("step").gliding {
+            break;
+        }
+    }
+    // Nothing of the march comes later.
+    for _ in 0..5 {
+        steps.push(w.step());
+    }
+    (steps, w)
+}
+
+fn told_names(steps: &[Step]) -> Vec<&'static str> {
+    let told = steps.iter().flat_map(|s| s.told.iter().map(|(n, _)| *n));
+    told.filter(|n| [STATE_EVENT, ARRIVED_EVENT, MARCH_AUDIO_EVENT].contains(n))
+        .collect()
+}
+
+/// A right click while the figure is on its way only drops the selection (web `mouseup` of button 2,
+/// `main.ts:32354-32357`, has no `isAnimating` guard; `:7138-7144`): the glide and the march sound go on and
+/// `main` hears what it hears without the click, frame by frame. The same holds for a click that comes before
+/// the window has loaded the frame of the march.
+#[test]
+fn a_right_click_on_the_way_drops_the_selection_and_keeps_the_march() {
+    let (control, plain) = watched_march(None);
+    assert_eq!(plain.read(|s| s.selected_unit_id), Some(WARRIOR), "control");
+    let on_the_way = control.iter().filter(|s| s.gliding).count();
+    assert!(on_the_way > 8, "a long enough march: {on_the_way} frames");
+    assert_eq!(
+        told_names(&control),
+        [
+            MARCH_AUDIO_EVENT,
+            MARCH_AUDIO_EVENT,
+            STATE_EVENT,
+            ARRIVED_EVENT
+        ],
+        "start, stop, then the order with the arrival"
+    );
+
+    for drop in [
+        (Drop::Right, on_the_way / 2),
+        (Drop::RightButtonUp, on_the_way / 2),
+        (Drop::Right, 0),
+    ] {
+        let (steps, w) = watched_march(Some(drop));
+        assert_eq!(w.read(|s| s.selected_unit_id), None, "{drop:?}");
+        assert_eq!(test_scene(&w.world).selected_unit(), None, "{drop:?}");
+        assert_eq!(w.selection_overlays(), 0, "{drop:?}");
+        assert_eq!(w.unit_at(WARRIOR), B, "{drop:?}");
+        assert_eq!(steps.len(), control.len(), "{drop:?}: same length");
+        for (frame, (got, want)) in steps.iter().zip(&control).enumerate() {
+            assert_eq!(got, want, "{drop:?}: frame {frame}");
+        }
+    }
+}
+
+/// Escape on the way (`main.ts:43925`, also without an `isAnimating` guard) keeps the glide and the sound too,
+/// also before the frame of the march is loaded. `main` hears the order of the selection with the arrival.
+#[test]
+fn escape_on_the_way_keeps_the_march() {
+    let (control, _) = watched_march(None);
+    let sounds = |steps: &[Step]| -> Vec<Vec<Value>> {
+        let of = |s: &Step| {
+            let told = s.told.iter().filter(|(n, _)| *n == MARCH_AUDIO_EVENT);
+            told.map(|(_, v)| v.clone()).collect()
+        };
+        steps.iter().map(of).collect()
+    };
+    for at in [0, 5] {
+        let (steps, w) = watched_march(Some((Drop::Escape, at)));
+        assert_eq!(w.read(|s| s.selected_unit_id), None, "{at}");
+        assert_eq!(w.selection_overlays(), 0, "{at}");
+        assert_eq!(sounds(&steps), sounds(&control), "{at}");
+        assert_eq!(
+            steps
+                .iter()
+                .map(|s| (&s.tokens, s.gliding))
+                .collect::<Vec<_>>(),
+            control
+                .iter()
+                .map(|s| (&s.tokens, s.gliding))
+                .collect::<Vec<_>>(),
+            "{at}"
+        );
+        assert_eq!(
+            told_names(&steps),
+            [
+                MARCH_AUDIO_EVENT,
+                MARCH_AUDIO_EVENT,
+                STATE_EVENT,
+                STATE_EVENT,
+                ARRIVED_EVENT
+            ],
+            "{at}"
+        );
+    }
 }

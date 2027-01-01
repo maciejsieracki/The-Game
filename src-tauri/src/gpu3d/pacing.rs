@@ -92,6 +92,12 @@ impl LoopState {
         }
     }
 
+    /// A session change waits for its reload ([`Self::plan`] has not given it out yet).
+    #[must_use]
+    pub const fn reload_pending(&self) -> bool {
+        self.pending_generation.is_some()
+    }
+
     /// Current window size in physical pixels.
     #[must_use]
     pub const fn size(&self) -> (u32, u32) {
