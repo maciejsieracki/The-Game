@@ -587,7 +587,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 224. HARNESS-P5-CZERWONE — [HAIKU/medium] (orkiestrator 2027-01-01) harnessy level1a, level2, c4, cycles, hud-empire oraz run-repin-ui2b, ui2d, ui2e-cycles (pin 86d510c: 703/326/396 różnic): na pinie 07d2fbd72 ustalić, czy różnice to port czy harness; luki portu spisać z właścicielem (D3/D6).
 225. HARNESS-K05B-CI — [HAIKU/medium] (orkiestrator 2027-01-01) wpiąć harnessy K05B (dto, units, copies) w CI; po wejściu poz. 171 na wip.
 226. HARNESS-PIN-EDB8FB56-PRZEPIECIE — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) harnessy K-serii i skrypty npm nadal na pinie edb8fb56 (uwaga poz. 206): spis i przepięcie na 07d2fbd72 tam, gdzie zielone; czerwone z przyczyną.
-227. BRAMKA-JEZYKA-CZAS — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) skrócić bramkę i18n-kod-en po poz. 202 (0,45 s → ok. 56 s) bez zmiany wyniku; pomiar przed i po.
+227. BRAMKA-JEZYKA-CZAS — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) skrócić bramkę i18n-kod-en po poz. 202 (0,45 s → ok. 56 s) bez zmiany wyniku; pomiar przed i po. ✅ PO FC 2027-01-01 (claude-d5-bjcz-fc; ok. 66 s → 4 s)
 228. SPRZATANIE-FIXTURES — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) podłączyć fixtures-generatory/repro i check-new-code-en do trackera sprzątania (pozostałości z poz. 199).
 229. README-NARZEDZI-LICZBY — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) tools/README.md: nieaktualne liczby i opis bramek (uwaga FC partii 21); test pilnujący zgodności z mapą.
 230. KOMENTARZE-K08B-LINIE — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) nieaktualne numery linii pinu w komentarzach run-k08b-rail (uwaga poz. 213).
