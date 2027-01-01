@@ -205,10 +205,10 @@ const LIB = () => {
         U.sp.showArmySplitPanel({ hexLabel: sc.hexLabel, units: units(sc.n, false), destHexes: sc.dests, onSplit: act('onSplit'), onCancel: act('onCancel') });
       } else if (sc.kind === 'picker') {
         // WORKAROUND FIXTURE (H6, R-CLAUDE-D5-HARNESS-CZERWONE-PORT-20270101 r2, objection 1): web pin 07d2fbd72
-        // (gra/src/ui/unitReplacePicker.ts:158 "Koszt = pełna rekrutacja", :181-183 affordability from o.moneyCost, :211 cost text)
+        // (gra/src/ui/unitReplacePicker.ts:158 full-recruitment cost label, :181-183 affordability from o.moneyCost, :211 cost text)
         // reads moneyCost as the FULL recruitment cost. The fixture has no full cost, so it passes the surcharge here.
         // Effect: on the web side the numbers and affordability are the surcharge, not the full cost. This semantic gap is NOT
-        // hidden by the workaround; it is port gap P5 (locales/pl/ui-panels.ftl:130 "Dopłata = …", port affordable = skarb >= surcharge),
+        // hidden by the workaround; it is port gap P5 (locales/pl/ui-panels.ftl:130 surcharge hint line, port affordable = skarb >= surcharge),
         // reported to owners D3/D6 in round 2; it stays among the ui2b differences (U5).
         const options = U.side === 'web' ? sc.options.map((o) => ({ ...o, moneyCost: o.surcharge })) : sc.options.map((o) => ({ ...o, affordable: sc.skarb >= o.surcharge }));
         U.rp.showUnitReplacePicker({ unitName: 'Wojownik & <co>', options, skarb: sc.skarb, onPick: act('onPick'), onCancel: sc.cancel ? act('onCancel') : undefined });
