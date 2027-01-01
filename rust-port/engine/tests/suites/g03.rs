@@ -24,6 +24,8 @@ mod p6_adv_q4_preview;
 mod p6_badania_gracza_replay;
 #[path = "../p6_brake_inputs_vectors.rs"]
 mod p6_brake_inputs_vectors;
+#[path = "../p6_d4_city_states.rs"]
+mod p6_d4_city_states;
 #[path = "../p6_d4_civ_pm_count.rs"]
 mod p6_d4_civ_pm_count;
 #[path = "../p6_d4_overlay_deposits.rs"]
