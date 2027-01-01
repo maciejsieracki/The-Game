@@ -11,10 +11,14 @@
 // Cargo gates use a private target directory (temporary, removed at the end, unless --cel-cargo is
 // given), and the script never pushes, merges or deploys anything.
 //
-// Usage:  node tools/bramki-przed-push.mjs [--base <ref>] [--plan] [--pelne] [--cel-cargo <dir>]
+// Usage:  node tools/bramki-przed-push.mjs [--base <ref>] [--plan] [--pelne] [--wszystkie [--bez-dlugich]] [--cel-cargo <dir>]
 //   --base <ref>      diff against merge-base(HEAD, ref); default origin/rust-port-wip/civ3-claude-20261220
 //   --plan            print the plan only, run nothing
 //   --pelne           also run the long gates
+//   --wszystkie       run EVERY gate of the map (quick and long), not only the gates the changed files select;
+//                     the changed files are still listed for information
+//   --bez-dlugich     with --wszystkie: skip the long gates, shown as POMINIĘTE (explicit, never green);
+//                     the run then exits 2 (not a full green result)
 //   --cel-cargo <dir> CARGO_TARGET_DIR for cargo gates (kept after the run)
 // Exit codes: 0 every run gate green; 1 at least one red gate; 2 a gate was not checked
 // (missing tool or input), or a usage or git error.
@@ -250,6 +254,14 @@ export function planGates(files, map, graph) {
   return { gates, bezBramki, codeWithoutGate, notes: [...new Set(notes)] };
 }
 
+// Every gate of the map, quick gates first, in map order (--wszystkie). The file rules are not used:
+// the list is the whole map, so a gate that the changed files do not select still runs.
+export function selectAllGates(map) {
+  const known = Object.keys(map.bramki);
+  const gates = known.map((name) => ({ nazwa: name, ...map.bramki[name], powody: ['--wszystkie: cala mapa'] }));
+  return [...gates.filter((g) => g.szybka), ...gates.filter((g) => !g.szybka)];
+}
+
 // Workflow parts that run only in CI are listed with NOT RUN status (K5), so the plan never hides them.
 // A workflow is relevant when one of its paths matches a changed file and it has a CI-only reason
 // (`tylkoCI`), or when a changed file matches one of its excepted paths (`wyjatki.sciezki`).
@@ -288,6 +300,7 @@ export function summarize(results, gaps = {}) {
   const green = of('ZIELONA');
   const unchecked = of('NIE SPRAWDZONO');
   const notRun = of('NIE URUCHOMIONO');
+  const skipped = of('POMINIĘTE');
   const noCodeGate = gaps.codeWithoutGate ?? [];
   const notes = gaps.notes ?? [];
   const hasGap = noCodeGate.length > 0 || notes.length > 0;
@@ -297,6 +310,13 @@ export function summarize(results, gaps = {}) {
   lines.push(`Czerwone: ${names(red)}`);
   lines.push(`Nie sprawdzono: ${names(unchecked)}`);
   lines.push(`Nie uruchomiono (dlugie i tylko CI; zrobi CI, --pelne uruchamia dlugie): ${names(notRun)}`);
+  lines.push(`Pominiete jawnie (--bez-dlugich): ${names(skipped)}`);
+  // Per gate: status and wall time (real, seconds); "-" when the gate did not run.
+  lines.push('Bramki (status, real):');
+  for (const r of results) {
+    const time = r.real > 0 ? `${r.real.toFixed(1)} s` : '-';
+    lines.push(`  [${r.status}] ${r.nazwa}  real ${time}`);
+  }
   if (noCodeGate.length > 0) {
     lines.push(`bez bramki kodowej: ${noCodeGate.length} (patrz plan)`);
   }
@@ -310,6 +330,10 @@ export function summarize(results, gaps = {}) {
   } else if (unchecked.length > 0) {
     exitCode = 2;
     lines.push('WYNIK: NIEPELNY - czesc bramek nie zostala sprawdzona (patrz wyzej); nie traktowac jako zielone.');
+  } else if (skipped.length > 0) {
+    // An explicit skip (--bez-dlugich) is visible and never green, even when every other gate passed.
+    exitCode = 2;
+    lines.push('WYNIK: NIEPELNY - dlugie bramki POMINIETE jawnie (--bez-dlugich); to nie jest pelny zielony wynik.');
   } else if (notRun.length > 0 && green.length === 0) {
     lines.push('WYNIK: nic nie zostalo uruchomione lokalnie (wybrane bramki sa dlugie albo tylko CI); nie traktowac jako zielone.');
   } else if (notRun.length > 0) {
@@ -538,13 +562,17 @@ function formatFiles(files) {
 }
 
 export function parseArgs(argv) {
-  const opts = { ref: null, plan: false, pelne: false, celCargo: null };
+  const opts = { ref: null, plan: false, pelne: false, wszystkie: false, bezDlugich: false, celCargo: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--plan') {
       opts.plan = true;
     } else if (arg === '--pelne') {
       opts.pelne = true;
+    } else if (arg === '--wszystkie') {
+      opts.wszystkie = true;
+    } else if (arg === '--bez-dlugich') {
+      opts.bezDlugich = true;
     } else if (arg === '--base' || arg === '--cel-cargo') {
       const value = argv[i + 1];
       if (value === undefined || value.startsWith('--')) {
@@ -560,7 +588,27 @@ export function parseArgs(argv) {
       throw new UsageError(`nieznana opcja: ${arg}`);
     }
   }
+  if (opts.bezDlugich && !opts.wszystkie) {
+    throw new UsageError('--bez-dlugich wymaga --wszystkie');
+  }
+  if (opts.bezDlugich && opts.pelne) {
+    throw new UsageError('--bez-dlugich i --pelne wykluczaja sie');
+  }
   return opts;
+}
+
+// Which gates run and which are left out, and with which status: pure, from the options and the gate lists.
+// chosen: the gates of the run (plan or whole map, quick first); fast / long: its quick and long parts.
+export function runSets(opts, { chosen, fast, long }) {
+  if (opts.wszystkie) {
+    return opts.bezDlugich
+      ? { toRun: fast, toSkip: long, skipStatus: 'POMINIĘTE' }
+      : { toRun: chosen, toSkip: [], skipStatus: 'NIE URUCHOMIONO' };
+  }
+  if (opts.pelne) {
+    return { toRun: chosen, toSkip: [], skipStatus: 'NIE URUCHOMIONO' };
+  }
+  return { toRun: fast, toSkip: long, skipStatus: 'NIE URUCHOMIONO' };
 }
 
 export function main(argv) {
@@ -585,13 +633,18 @@ export function main(argv) {
   const { files, untrackedCount } = changedFiles(root, baseSha);
   const plan = planGates(files, map, graph);
   const ciOnly = planCiOnly(files, map, loadWorkflowPaths(root));
-  const selectedFast = plan.gates.filter((g) => g.szybka);
-  const selectedLong = plan.gates.filter((g) => !g.szybka);
+  // --wszystkie replaces the file-selected gates by every gate of the map; the changed files stay informational.
+  const chosen = opts.wszystkie ? selectAllGates(map) : plan.gates;
+  const selectedFast = chosen.filter((g) => g.szybka);
+  const selectedLong = chosen.filter((g) => !g.szybka);
 
   const out = [];
   out.push('PLAN bramek przed pushem');
   out.push(`baza: ${baseSha.slice(0, 9)} (${opts.ref ?? DEFAULT_BASE_REF}); ${describeCpu()}`);
   out.push(`zmienione pliki: ${files.length} (w tym niezacommitowane lub nowe: ${untrackedCount})`);
+  if (opts.wszystkie) {
+    out.push(`tryb --wszystkie: ${chosen.length} bramek z calej mapy (nie tylko wybranych przez pliki)${opts.bezDlugich ? '; --bez-dlugich: dlugie POMINIETE' : ''}`);
+  }
   out.push(...formatFiles(files));
   out.push('Szybkie bramki:');
   if (selectedFast.length === 0) {
@@ -607,7 +660,9 @@ export function main(argv) {
     out.push('  (brak)');
   }
   for (const gate of selectedLong) {
-    const state = opts.pelne ? 'uruchomi --pelne' : 'NIE URUCHOMIONO (dluga; zrobi CI albo --pelne)';
+    const state = opts.wszystkie
+      ? (opts.bezDlugich ? 'POMINIĘTE (--bez-dlugich)' : 'uruchomi (--wszystkie)')
+      : opts.pelne ? 'uruchomi --pelne' : 'NIE URUCHOMIONO (dluga; zrobi CI albo --pelne)';
     out.push(`  - ${gate.nazwa}  katalog: ${gate.katalog ?? '.'}  status: ${state}`);
     out.push(`    powod: ${gate.powody.slice(0, MAX_LISTED_REASONS).join('; ')}`);
   }
@@ -635,8 +690,8 @@ export function main(argv) {
   }
   process.stdout.write(`${out.join('\n')}\n`);
 
-  const toRun = opts.pelne ? plan.gates : selectedFast;
-  const toSkip = opts.pelne ? [] : selectedLong;
+  const { toRun, toSkip, skipStatus } = runSets(opts, { chosen, fast: selectedFast, long: selectedLong });
+  const skipPowod = opts.bezDlugich ? 'flaga --bez-dlugich' : undefined;
   const cargo = cargoTargetProvider(opts.celCargo);
   const ctx = { root, baseSha, cargoTarget: () => cargo.get() };
   const results = [];
@@ -657,7 +712,7 @@ export function main(argv) {
     cargo.cleanup();
   }
   for (const gate of toSkip) {
-    results.push({ nazwa: gate.nazwa, status: 'NIE URUCHOMIONO' });
+    results.push({ nazwa: gate.nazwa, status: skipStatus, ...(skipPowod ? { powod: skipPowod } : {}) });
   }
   for (const entry of ciOnly) {
     results.push({ nazwa: `${entry.workflow} (tylko CI)`, status: 'NIE URUCHOMIONO', powod: entry.powod });

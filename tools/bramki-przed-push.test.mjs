@@ -32,6 +32,8 @@ import {
   loadWorkflowPaths,
   runGate,
   sampleFromGlob,
+  runSets,
+  selectAllGates,
   summarize,
   UsageError,
 } from './bramki-przed-push.mjs';
@@ -239,6 +241,78 @@ test('summary: never claims a full green while long gates were not run or a gate
   const allGreen = summarize([{ nazwa: 'x', status: 'ZIELONA' }]);
   assert.equal(allGreen.exitCode, 0);
   assert.ok(allGreen.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+});
+
+test('K1 --wszystkie: every gate of the map is selected, quick gates first, none left out', () => {
+  const all = selectAllGates(map);
+  const known = Object.keys(map.bramki);
+  assert.equal(all.length, known.length);
+  assert.deepEqual(all.map((g) => g.nazwa).sort(), [...known].sort());
+  const lastQuick = Math.max(...all.map((g, i) => (g.szybka ? i : -1)));
+  const firstLong = all.findIndex((g) => !g.szybka);
+  assert.ok(firstLong === -1 || firstLong > lastQuick, 'a quick gate comes after a long one');
+});
+
+test('K1 --bez-dlugich: the skip is an explicit option of --wszystkie; it never combines with --pelne', () => {
+  assert.equal(parseArgs(['--wszystkie']).wszystkie, true);
+  assert.equal(parseArgs(['--wszystkie', '--bez-dlugich']).bezDlugich, true);
+  assert.throws(() => parseArgs(['--bez-dlugich']), UsageError);
+  assert.throws(() => parseArgs(['--wszystkie', '--bez-dlugich', '--pelne']), UsageError);
+});
+
+test('K2 summary: an explicit skip (POMINIETE) is never green, even when every other gate passed', () => {
+  const skipped = summarize([
+    { nazwa: 'szybka', status: 'ZIELONA', real: 1.5 },
+    { nazwa: 'dluga', status: 'POMINIĘTE', powod: 'flaga --bez-dlugich' },
+  ]);
+  assert.equal(skipped.exitCode, 2);
+  const text = skipped.lines.join('\n');
+  assert.ok(text.includes('Pominiete jawnie (--bez-dlugich): dluga (flaga --bez-dlugich)'), text);
+  assert.ok(text.includes('NIEPELNY'));
+  assert.ok(!text.includes('wszystkie wybrane bramki zielone'));
+
+  const redAndSkipped = summarize([
+    { nazwa: 'czerwona', status: 'CZERWONA' },
+    { nazwa: 'dluga', status: 'POMINIĘTE' },
+  ]);
+  assert.equal(redAndSkipped.exitCode, 1);
+});
+
+test('K2 summary: every gate line carries its status and wall time (real), "-" when it did not run', () => {
+  const { lines } = summarize([
+    { nazwa: 'szybka', status: 'ZIELONA', real: 1.5 },
+    { nazwa: 'dluga', status: 'POMINIĘTE' },
+  ]);
+  const text = lines.join('\n');
+  assert.ok(text.includes('[ZIELONA] szybka  real 1.5 s'), text);
+  assert.ok(text.includes('[POMINIĘTE] dluga  real -'), text);
+});
+
+test('K1 CLI: --wszystkie --bez-dlugich --plan lists every long gate as POMINIĘTE and runs nothing', () => {
+  const run = spawnSync(process.execPath, [TOOL, '--plan', '--wszystkie', '--bez-dlugich', '--base', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(run.stdout.includes('tryb --wszystkie'), run.stdout);
+  assert.ok(run.stdout.includes('status: POMINIĘTE (--bez-dlugich)'), run.stdout);
+  assert.ok(!run.stdout.includes('status: uruchomi (--wszystkie)'), run.stdout);
+});
+
+test('K1 runSets: --bez-dlugich runs the quick gates and leaves the long ones as POMINIETE; default and --pelne are unchanged', () => {
+  const all = selectAllGates(map);
+  const fast = all.filter((g) => g.szybka);
+  const long = all.filter((g) => !g.szybka);
+  const lists = { chosen: all, fast, long };
+  const skip = runSets(parseArgs(['--wszystkie', '--bez-dlugich']), lists);
+  assert.equal(skip.toRun.length, fast.length);
+  assert.equal(skip.toSkip.length, long.length);
+  assert.equal(skip.skipStatus, 'POMINIĘTE');
+  const whole = runSets(parseArgs(['--wszystkie']), lists);
+  assert.equal(whole.toRun.length, all.length);
+  assert.equal(whole.toSkip.length, 0);
+  const plain = runSets(parseArgs([]), { chosen: fast, fast, long: [] });
+  assert.equal(plain.skipStatus, 'NIE URUCHOMIONO');
+  const pelne = runSets(parseArgs(['--pelne']), { chosen: all, fast, long });
+  assert.equal(pelne.toRun.length, all.length);
+  assert.equal(pelne.toSkip.length, 0);
 });
 
 test('arguments: unknown options and missing values are usage errors', () => {
