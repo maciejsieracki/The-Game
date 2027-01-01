@@ -22,6 +22,7 @@
  *     ta sama formuła co pin `sciencePicker.ts:521-526`), `buildHubTechEntries` (lista huba) — z
  *     `ui/scienceHubSnapshotLogic.ts` i `game/difficulty-cost.ts` pinu.
  */
+import { pinLabelOf } from './pin-label.mjs';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -128,7 +129,7 @@ try {
   const techTerrainUnlockLabels = {};
   for (const t of TECHS) techTerrainUnlockLabels[t.Technologia] = pin['game/improvement-tech.ts'].terrainUnlockLabelsForTech(t.Technologia);
   const catalog = {
-    contentHash: 'harness-pin-edb8fb56',
+    contentHash: `harness-pin-${pinLabelOf({ pinDir: PIN_DIR })}`,
     buildings: buildingsJson, units: unitsJson, tech: techJson, terrainImprovements: terrainJson, wonders: wondersJson,
     counters: countersJson, civs: json('civs.json'), cityNamesPools: {}, powerParams: {}, uiParams: json('ui-params.json'), wiki: {},
     constants: { researchQueueMax: pin['game/playerState.ts'].RESEARCH_QUEUE_MAX },
@@ -723,8 +724,10 @@ try {
   const rows = C4.map((m) => R(m));
   let totalCases = 0;
   let totalDiffs = 0;
+  let totalApproved = 0;
   for (const r of rows) {
     totalCases += r.cases;
+    totalApproved += r.approvedText ?? 0;
     totalDiffs += r.diffs + (r.v2AssertionsFailed ?? 0);
     const extra = [];
     if (r.v2Assertions) extra.push(`asercje_v2=${r.v2Assertions.length - r.v2AssertionsFailed}/${r.v2Assertions.length}`);
@@ -734,10 +737,10 @@ try {
     for (const ex of r.examples) console.log(`   RÓŻNICA ${ex.label} @${ex.at}\n     pin: ${ex.pin}\n     v2 : ${ex.v2}`);
     for (const nm of r.notMeasured) console.log(`   NIE_ZMIERZONO: ${nm}`);
   }
-  console.log(`dom-harness-c4: pin-dir=${PIN_DIR} modules=${rows.length} cases=${totalCases} diffs=${totalDiffs} jsdomErrors=${jsdomErrors.length} consoleErrors=${consoleErrors.length}`);
+  console.log(`dom-harness-c4: pin-dir=${PIN_DIR} modules=${rows.length} cases=${totalCases} diffs=${totalDiffs} approved=${totalApproved} jsdomErrors=${jsdomErrors.length} consoleErrors=${consoleErrors.length}`);
   if (jsdomErrors.length) console.log('jsdomErrors (unikalne): ' + [...new Set(jsdomErrors)].slice(0, 5).join(' | '));
   if (consoleErrors.length) console.log('consoleErrors (unikalne): ' + [...new Set(consoleErrors)].slice(0, 5).join(' | '));
-  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ pin: PIN_DIR, totalCases, totalDiffs, modules: rows }, null, 2) + '\n');
+  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ pin: PIN_DIR, totalCases, totalDiffs, totalApproved, modules: rows }, null, 2) + '\n');
   exitCode = totalDiffs === 0 ? 0 : 1;
 } catch (err) {
   console.error = origError;

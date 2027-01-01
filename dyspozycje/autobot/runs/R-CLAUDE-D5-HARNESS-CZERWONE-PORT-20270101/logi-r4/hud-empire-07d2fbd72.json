@@ -1,0 +1,142 @@
+{
+  "pin": "/tmp/claude-0/s/978716030049/scratchpad/pin-07d2fbd72",
+  "totalCases": 925,
+  "totalDiffs": 825,
+  "totalApproved": 0,
+  "modules": [
+    {
+      "module": "sceneTimingReport.ts",
+      "cases": 42,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 42
+    },
+    {
+      "module": "empireDetailPanel.ts",
+      "cases": 750,
+      "diffs": 704,
+      "examples": [
+        {
+          "label": "pelny/pelny/all:open",
+          "at": 11679,
+          "pin": "nt-size:10.5px;color:#9aa4b2;margin:8px 0 2px;line-height:1.45;}\\n.civ-emp-mass-batch{margin:8px 0;padding:0 2px;}\\n.civ-emp-mass-batch button{width:100%;border:1px solid rgba(217,164,65,.65);border-radius:5px;background",
+          "v2": "nt-size:10.5px;color:#9aa4b2;margin:8px 0 2px;line-height:1.45;}\\n.civ-emp-mass-city{padding:9px 0 8px;border-top:1px solid #242c3a;}\\n.civ-emp-mass-city:first-of-type{margin-top:7px;}\\n.civ-emp-mass-city-hd{display:flex"
+        },
+        {
+          "label": "pelny/pelny/all:klik#0",
+          "at": 11679,
+          "pin": "nt-size:10.5px;color:#9aa4b2;margin:8px 0 2px;line-height:1.45;}\\n.civ-emp-mass-batch{margin:8px 0;padding:0 2px;}\\n.civ-emp-mass-batch button{width:100%;border:1px solid rgba(217,164,65,.65);border-radius:5px;background",
+          "v2": "nt-size:10.5px;color:#9aa4b2;margin:8px 0 2px;line-height:1.45;}\\n.civ-emp-mass-city{padding:9px 0 8px;border-top:1px solid #242c3a;}\\n.civ-emp-mass-city:first-of-type{margin-top:7px;}\\n.civ-emp-mass-city-hd{display:flex"
+        },
+        {
+          "label": "pelny/pelny/all:klik#1",
+          "at": 11679,
+          "pin": "nt-size:10.5px;color:#9aa4b2;margin:8px 0 2px;line-height:1.45;}\\n.civ-emp-mass-batch{margin:8px 0;padding:0 2px;}\\n.civ-emp-mass-batch button{width:100%;border:1px solid rgba(217,164,65,.65);border-radius:5px;background",
+          "v2": "nt-size:10.5px;color:#9aa4b2;margin:8px 0 2px;line-height:1.45;}\\n.civ-emp-mass-city{padding:9px 0 8px;border-top:1px solid #242c3a;}\\n.civ-emp-mass-city:first-of-type{margin-top:7px;}\\n.civ-emp-mass-city-hd{display:flex"
+        },
+        {
+          "label": "pelny/pelny/all:klik#2",
+          "at": 11679,
+          "pin": "nt-size:10.5px;color:#9aa4b2;margin:8px 0 2px;line-height:1.45;}\\n.civ-emp-mass-batch{margin:8px 0;padding:0 2px;}\\n.civ-emp-mass-batch button{width:100%;border:1px solid rgba(217,164,65,.65);border-radius:5px;background",
+          "v2": "nt-size:10.5px;color:#9aa4b2;margin:8px 0 2px;line-height:1.45;}\\n.civ-emp-mass-city{padding:9px 0 8px;border-top:1px solid #242c3a;}\\n.civ-emp-mass-city:first-of-type{margin-top:7px;}\\n.civ-emp-mass-city-hd{display:flex"
+        },
+        {
+          "label": "pelny/pelny/all:klik#3",
+          "at": 11679,
+          "pin": "nt-size:10.5px;color:#9aa4b2;margin:8px 0 2px;line-height:1.45;}\\n.civ-emp-mass-batch{margin:8px 0;padding:0 2px;}\\n.civ-emp-mass-batch button{width:100%;border:1px solid rgba(217,164,65,.65);border-radius:5px;background",
+          "v2": "nt-size:10.5px;color:#9aa4b2;margin:8px 0 2px;line-height:1.45;}\\n.civ-emp-mass-city{padding:9px 0 8px;border-top:1px solid #242c3a;}\\n.civ-emp-mass-city:first-of-type{margin-top:7px;}\\n.civ-emp-mass-city-hd{display:flex"
+        }
+      ],
+      "notMeasured": [
+        "przewijanie (`scrollTop`, `scrollIntoView` po `requestAnimationFrame`) — jsdom nie liczy układu; obie strony wołają te same API (zrzut DOM identyczny)",
+        "wygląd CSS (kolory, układ siatek) w realnej przeglądarce — porównanie dotyczy tekstu CSS i DOM, nie renderu"
+      ],
+      "domCases": 699,
+      "v2Assertions": [
+        {
+          "check": "normalizePodzialHandlu → zapytanie",
+          "ok": true
+        },
+        {
+          "check": "procentPuliImperiumZBudynkow → zapytanie",
+          "ok": true
+        },
+        {
+          "check": "podzialPracyZProcentuPuli → zapytanie",
+          "ok": true
+        },
+        {
+          "check": "adjustHandelSplit → zapytanie",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "empireDetailTypes.ts",
+      "cases": 11,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [
+        "pozostała zawartość = typy TS (brak wartości w runtime); kształt DTO sprawdza `tsc --noEmit`"
+      ],
+      "v2Assertions": [
+        {
+          "check": "aggregateHappinessSources usunięta z frontendu (P5.13 — liczy silnik)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "hud.ts",
+      "cases": 122,
+      "diffs": 121,
+      "examples": [
+        {
+          "label": "hud#0(pelny):open",
+          "at": 6715,
+          "pin": "nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-right .hud-chip-row{flex-wrap:nowrap;max-width:100%;}\\nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-left .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap:2px;}\\n/*",
+          "v2": "nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-right .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap:2px;}\\nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-left .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap"
+        },
+        {
+          "label": "hud#0(pelny):klawisz(Escape)",
+          "at": 6715,
+          "pin": "nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-right .hud-chip-row{flex-wrap:nowrap;max-width:100%;}\\nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-left .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap:2px;}\\n/*",
+          "v2": "nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-right .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap:2px;}\\nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-left .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap"
+        },
+        {
+          "label": "hud#0(pelny):klawisz(Enter)",
+          "at": 6715,
+          "pin": "nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-right .hud-chip-row{flex-wrap:nowrap;max-width:100%;}\\nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-left .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap:2px;}\\n/*",
+          "v2": "nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-right .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap:2px;}\\nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-left .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap"
+        },
+        {
+          "label": "hud#1(pelny):open",
+          "at": 6715,
+          "pin": "nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-right .hud-chip-row{flex-wrap:nowrap;max-width:100%;}\\nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-left .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap:2px;}\\n/*",
+          "v2": "nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-right .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap:2px;}\\nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-left .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap"
+        },
+        {
+          "label": "hud#1(pelny):klik#0",
+          "at": 6715,
+          "pin": "nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-right .hud-chip-row{flex-wrap:nowrap;max-width:100%;}\\nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-left .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap:2px;}\\n/*",
+          "v2": "nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-right .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap:2px;}\\nhtml.civ-ui-zoom-active .civ-hud .civ-hud-banner-left .hud-chip-row{flex-wrap:wrap;max-width:100%;row-gap"
+        }
+      ],
+      "notMeasured": [
+        "minimapa (`getMinimapData` → dane) oraz `mapToolbar`/`buildMode` — moduły porównane z pinem w P5.2 (`minimapHud.ts`) i P5.5 (`mapToolbarHud.ts`, `buildModeHud.ts`); tu przekazywane bez zmian (`hud.ts` = pin + most)",
+        "pełny ekran / zoom UI (`requestFullscreen`, `transform: scale` na `body`) — jsdom bez API pełnego ekranu i układu"
+      ],
+      "domCases": 119,
+      "v2Assertions": [
+        {
+          "check": "most `armyStackHudSuppression` → `hud.setArmyStackHudSuppressed` (ukrywa panel rosteru)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    }
+  ]
+}

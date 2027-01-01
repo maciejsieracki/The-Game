@@ -1,0 +1,326 @@
+{
+  "pin": "/tmp/claude-0/s/978716030049/scratchpad/pin-07d2fbd72",
+  "totalCases": 3618,
+  "totalDiffs": 153,
+  "totalApproved": 297,
+  "modules": [
+    {
+      "module": "unitCardStatus.ts",
+      "cases": 2271,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "approvedText": 282
+    },
+    {
+      "module": "diplomacyDealDisplay.ts",
+      "cases": 552,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": []
+    },
+    {
+      "module": "orderPanel.ts",
+      "cases": 73,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 3,
+      "v2Assertions": [
+        {
+          "check": "placeholder w DOM (szacunek, Napięcie)",
+          "ok": true
+        },
+        {
+          "check": "live w DOM (Bunt)",
+          "ok": true
+        },
+        {
+          "check": "hide → display:none",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "unitRecruitCard.ts",
+      "cases": 79,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 78,
+      "approvedText": 11
+    },
+    {
+      "module": "cityAttackChoice.ts",
+      "cases": 16,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 16,
+      "domEmpty": 12,
+      "v2Assertions": [
+        {
+          "check": "stan otwarty v2 niepusty (panel .civ-cac*) w 16/16 przypadków",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "postBattleSummary.ts",
+      "cases": 24,
+      "diffs": 8,
+      "examples": [
+        {
+          "label": "show#0.0.null",
+          "at": 19111,
+          "pin": "olumn; gap: 6px; padding: 9px 11px; border: 1px solid rgba(229, 72, 77, 0.55); border-radius: 8px; background: rgba(40, 12, 12, 0.55);\"><div style=\"display: flex; align-items: cent",
+          "v2": "olumn; gap: 6px; padding: 9px 11px; border: 1px solid rgba(200, 64, 64, 0.55); border-radius: 8px; background: rgba(40, 12, 12, 0.55);\"><div style=\"display: flex; align-items: cent"
+        },
+        {
+          "label": "show#0.1.null",
+          "at": 18763,
+          "pin": "olumn; gap: 6px; padding: 9px 11px; border: 1px solid rgba(229, 72, 77, 0.55); border-radius: 8px; background: rgba(40, 12, 12, 0.55);\"><div style=\"display: flex; align-items: cent",
+          "v2": "olumn; gap: 6px; padding: 9px 11px; border: 1px solid rgba(200, 64, 64, 0.55); border-radius: 8px; background: rgba(40, 12, 12, 0.55);\"><div style=\"display: flex; align-items: cent"
+        },
+        {
+          "label": "show#1.0.null",
+          "at": 7055,
+          "pin": "olumn; gap: 6px; padding: 9px 11px; border: 1px solid rgba(229, 72, 77, 0.55); border-radius: 8px; background: rgba(40, 12, 12, 0.55);\"><div style=\"display: flex; align-items: cent",
+          "v2": "olumn; gap: 6px; padding: 9px 11px; border: 1px solid rgba(200, 64, 64, 0.55); border-radius: 8px; background: rgba(40, 12, 12, 0.55);\"><div style=\"display: flex; align-items: cent"
+        },
+        {
+          "label": "show#1.1.null",
+          "at": 7053,
+          "pin": "olumn; gap: 6px; padding: 9px 11px; border: 1px solid rgba(229, 72, 77, 0.55); border-radius: 8px; background: rgba(40, 12, 12, 0.55);\"><div style=\"display: flex; align-items: cent",
+          "v2": "olumn; gap: 6px; padding: 9px 11px; border: 1px solid rgba(200, 64, 64, 0.55); border-radius: 8px; background: rgba(40, 12, 12, 0.55);\"><div style=\"display: flex; align-items: cent"
+        },
+        {
+          "label": "show#2.0.null",
+          "at": 5170,
+          "pin": " 4/20\"</span><span style=\"font-weight: 700; color: rgb(255, 213, 74);\">\"−82%\"</span></div></div></div><div style=\"position: absolute; top: 150px; left: 50%; transform: translateX(-",
+          "v2": " 4/20\"</span><span style=\"font-weight: 700; color: rgb(255, 112, 112);\">\"−82%\"</span></div></div></div><div style=\"position: absolute; top: 150px; left: 50%; transform: translateX("
+        }
+      ],
+      "notMeasured": [],
+      "domCases": 24,
+      "domEmpty": 16,
+      "v2Assertions": [
+        {
+          "check": "hak okna = v2 (show === V.showPostBattleSummary)",
+          "ok": true
+        },
+        {
+          "check": "klucze haka = pin bez `build`",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "siegeMapPanel.ts",
+      "cases": 114,
+      "diffs": 114,
+      "examples": [
+        {
+          "label": "show#0.qfalse.mefalse.null",
+          "at": 10094,
+          "pin": "v class=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">\"Machiny warsztatowe z zapisu\"</div><div class=\"civ-smp-mach-meta\">\"Kolejka: — · Gotowe: —\"</div></div><div class=\"civ-smp-mach\" ",
+          "v2": "v class=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">\"Machiny oblężnicze\"</div><div class=\"civ-smp-mach-meta\">\"Kolejka: — · Gotowe: —\"</div></div><div class=\"civ-smp-prompt\">\"Potwier"
+        },
+        {
+          "label": "show#0.qfalse.mefalse.Enter",
+          "at": 10094,
+          "pin": "v class=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">\"Machiny warsztatowe z zapisu\"</div><div class=\"civ-smp-mach-meta\">\"Kolejka: — · Gotowe: —\"</div></div><div class=\"civ-smp-mach\" ",
+          "v2": "v class=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">\"Machiny oblężnicze\"</div><div class=\"civ-smp-mach-meta\">\"Kolejka: — · Gotowe: —\"</div></div><div class=\"civ-smp-prompt\">\"Potwier"
+        },
+        {
+          "label": "show#0.qfalse.mefalse.1",
+          "at": 10094,
+          "pin": "v class=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">\"Machiny warsztatowe z zapisu\"</div><div class=\"civ-smp-mach-meta\">\"Kolejka: — · Gotowe: —\"</div></div><div class=\"civ-smp-mach\" ",
+          "v2": "v class=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">\"Machiny oblężnicze\"</div><div class=\"civ-smp-mach-meta\">\"Kolejka: — · Gotowe: —\"</div></div><div class=\"civ-smp-prompt\">\"Potwier"
+        },
+        {
+          "label": "show#0.qfalse.mefalse.2",
+          "at": 10094,
+          "pin": "v class=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">\"Machiny warsztatowe z zapisu\"</div><div class=\"civ-smp-mach-meta\">\"Kolejka: — · Gotowe: —\"</div></div><div class=\"civ-smp-mach\" ",
+          "v2": "v class=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">\"Machiny oblężnicze\"</div><div class=\"civ-smp-mach-meta\">\"Kolejka: — · Gotowe: —\"</div></div><div class=\"civ-smp-prompt\">\"Potwier"
+        },
+        {
+          "label": "show#0.qfalse.mefalse.3",
+          "at": 10094,
+          "pin": "v class=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">\"Machiny warsztatowe z zapisu\"</div><div class=\"civ-smp-mach-meta\">\"Kolejka: — · Gotowe: —\"</div></div><div class=\"civ-smp-mach\" ",
+          "v2": "v class=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">\"Machiny oblężnicze\"</div><div class=\"civ-smp-mach-meta\">\"Kolejka: — · Gotowe: —\"</div></div><div class=\"civ-smp-prompt\">\"Potwier"
+        }
+      ],
+      "notMeasured": [],
+      "domCases": 114,
+      "v2Assertions": [
+        {
+          "check": "panel obecny w DOM v2 we wszystkich przypadkach pokazu (112/112)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "diploUiSkin.ts",
+      "cases": 352,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 1,
+      "domEmpty": 1
+    },
+    {
+      "module": "icons/iconRegistry.ts",
+      "cases": 48,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": []
+    },
+    {
+      "module": "mapUnitHudSkin.ts",
+      "cases": 10,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 1,
+      "domEmpty": 1
+    },
+    {
+      "module": "armyMergePanel.ts",
+      "cases": 12,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 12,
+      "domEmpty": 12
+    },
+    {
+      "module": "icons/wikiBookIcon.ts",
+      "cases": 5,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": []
+    },
+    {
+      "module": "powerOverlayHud.ts",
+      "cases": 19,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "approvedText": 4,
+      "domCases": 4
+    },
+    {
+      "module": "armyListHud.ts",
+      "cases": 23,
+      "diffs": 23,
+      "examples": [
+        {
+          "label": "list(pusto)",
+          "at": 90,
+          "pin": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:c",
+          "v2": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-"
+        },
+        {
+          "label": "list(16)",
+          "at": 90,
+          "pin": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:c",
+          "v2": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-"
+        },
+        {
+          "label": "list(16-bez-karty)",
+          "at": 90,
+          "pin": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:c",
+          "v2": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-"
+        },
+        {
+          "label": "list(1)",
+          "at": 90,
+          "pin": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:c",
+          "v2": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-"
+        },
+        {
+          "label": "list(16-odwrotnie)",
+          "at": 90,
+          "pin": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:c",
+          "v2": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-"
+        }
+      ],
+      "notMeasured": [],
+      "domCases": 23,
+      "v2Assertions": [
+        {
+          "check": "plakietki stanu w DOM = 15 (16 kombinacji flag − 1 bez flag)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "bottomBarHud.ts",
+      "cases": 8,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 8
+    },
+    {
+      "module": "cityListHud.ts",
+      "cases": 7,
+      "diffs": 7,
+      "examples": [
+        {
+          "label": "list(pusto)",
+          "at": 90,
+          "pin": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:c",
+          "v2": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-"
+        },
+        {
+          "label": "list(4)",
+          "at": 90,
+          "pin": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:c",
+          "v2": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-"
+        },
+        {
+          "label": "list(4-odwrotnie)",
+          "at": 90,
+          "pin": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:c",
+          "v2": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-"
+        },
+        {
+          "label": "list(1#0)",
+          "at": 90,
+          "pin": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:c",
+          "v2": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-"
+        },
+        {
+          "label": "list(1#1)",
+          "at": 90,
+          "pin": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:c",
+          "v2": "e-list-hud-css-v1\">\"\\n.civ-side-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-"
+        }
+      ],
+      "notMeasured": [],
+      "domCases": 7
+    },
+    {
+      "module": "empireOverlayHud.ts",
+      "cases": 5,
+      "diffs": 1,
+      "examples": [
+        {
+          "label": "culture#1",
+          "at": 2123,
+          "pin": "ięg\"</th></tr><tr><td>\"Rzym <x>\"</td><td>\"200\"</td><td>\"3 hex\"</td></tr><tr><td>\"Ostia\"</td><td>\"140\"</td><td>\"2 hex\"</td></tr></tbody></table><p style=\"font-size:11px;color:#7a849",
+          "v2": "ięg\"</th></tr><tr><td>\"Rzym <x>\"</td><td>\"200\"</td><td>\"3 heksy\"</td></tr><tr><td>\"Ostia\"</td><td>\"140\"</td><td>\"2 heksy\"</td></tr></tbody></table><p style=\"font-size:11px;color:#7"
+        }
+      ],
+      "notMeasured": [],
+      "domCases": 5
+    }
+  ]
+}

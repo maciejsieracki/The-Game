@@ -142,6 +142,8 @@ for (const n of [1, 2, 3, 15, 16, 20, 45]) {
   }
 }
 SCENES.push({ id: 'split-nodest', kind: 'split', n: 5, dests: [], hexLabel: 'X', steps: [] });
+/** Recruitment cost of the replaced unit ("Wojownik") from scene data; full cost of the new unit = surcharge + this. */
+const STARA_KOSZT = 30;
 const OPTS = [
   { id: 'hoplita', name: 'Hoplita', icon: '🛡', surcharge: 20, atk: 4, def: 6, hpMax: 10 },
   { id: 'legion', name: 'Legion <x>', icon: '<b>L</b>', surcharge: 80, atk: 7, def: 7, hpMax: 12 },
@@ -153,13 +155,13 @@ const OPTS = [
 ];
 for (const [vi, v] of [{ skarb: 50, cancel: true }, { skarb: 5000 }, { skarb: 0, cancel: true }].entries()) {
   for (const [ti, target] of ['hoplita', 'legion', 'zero', 'drewno', 'drewno0', 'drogi', 'pusty'].entries()) {
-    SCENES.push({ id: `picker-${vi}-${target}`, kind: 'picker', options: OPTS, skarb: v.skarb, cancel: !!v.cancel, shot: ti === 0 && vi === 0, steps: [
+    SCENES.push({ id: `picker-${vi}-${target}`, kind: 'picker', options: OPTS, stara: STARA_KOSZT, skarb: v.skarb, cancel: !!v.cancel, shot: ti === 0 && vi === 0, steps: [
       { k: 'focusSel', sel: `.civ-urp-item:nth-child(${ti + 1})` }, { k: 'key', key: 'Enter' }, { k: 'key', key: ' ' },
       { k: 'clickSel', sel: `.civ-urp-item:nth-child(${ti + 1})` }, { k: 'key', key: 'Escape' },
     ] });
   }
 }
-SCENES.push({ id: 'picker-empty', kind: 'picker', options: [], skarb: 0, cancel: true, steps: [{ k: 'clickXY', x: 2, y: 2 }] });
+SCENES.push({ id: 'picker-empty', kind: 'picker', options: [], stara: STARA_KOSZT, skarb: 0, cancel: true, steps: [{ k: 'clickXY', x: 2, y: 2 }] });
 const REGENS = [undefined, 0, 1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 21, 22, 24, 25, 102, 112, 114, 122, -3, 2.5];
 let si = 0;
 for (const regen of REGENS) {
@@ -206,13 +208,12 @@ const LIB = () => {
       } else if (sc.kind === 'split') {
         U.sp.showArmySplitPanel({ hexLabel: sc.hexLabel, units: units(sc.n, false), destHexes: sc.dests, onSplit: act('onSplit'), onCancel: act('onCancel') });
       } else if (sc.kind === 'picker') {
-        // WORKAROUND FIXTURE (H6, R-CLAUDE-D5-HARNESS-CZERWONE-PORT-20270101 r2, objection 1): web pin 07d2fbd72
-        // (gra/src/ui/unitReplacePicker.ts:158 full-recruitment cost label, :181-183 affordability from o.moneyCost, :211 cost text)
-        // reads moneyCost as the FULL recruitment cost. The fixture has no full cost, so it passes the surcharge here.
-        // Effect: on the web side the numbers and affordability are the surcharge, not the full cost. This semantic gap is NOT
-        // hidden by the workaround; it is port gap P5 (locales/pl/ui-panels.ftl:130 surcharge hint line, port affordable = skarb >= surcharge),
-        // reported to owners D3/D6 in round 2; it stays among the ui2b differences (U5).
-        const options = U.side === 'web' ? sc.options.map((o) => ({ ...o, moneyCost: o.surcharge })) : sc.options.map((o) => ({ ...o, affordable: sc.skarb >= o.surcharge }));
+        // Web pin 07d2fbd72 (gra/src/ui/unitReplacePicker.ts:22-23, :158, :181-183, :211) reads moneyCost as the FULL
+        // recruitment cost. Scene data: the replaced unit costs sc.stara (STARA_KOSZT), and surcharge = new cost - old cost, so the
+        // full cost of the new unit is surcharge + sc.stara. The port DTO receives only the surcharge and computes
+        // affordable = skarb >= surcharge (port gap P5, locales/pl/ui-panels.ftl:130). That difference is measured here,
+        // not masked: it shows up as ui2b differences (U5), not as a fixture-forced match.
+        const options = U.side === 'web' ? sc.options.map((o) => ({ ...o, moneyCost: o.surcharge + sc.stara })) : sc.options.map((o) => ({ ...o, affordable: sc.skarb >= o.surcharge }));
         U.rp.showUnitReplacePicker({ unitName: 'Wojownik & <co>', options, skarb: sc.skarb, onPick: act('onPick'), onCancel: sc.cancel ? act('onCancel') : undefined });
       } else if (sc.kind === 'siege') {
         const ctx = { tryb: 'oblezenie', city: sc.city, atakujacy: { id: 'a1', typeId: 'Hoplita <h>', ownerId: sc.owner }, garnizonUnit: null, oblegajacyOwnerId: sc.owner };

@@ -1,0 +1,165 @@
+techTreeView: technologii z etykietami ulepszeń z kodu=15/32, różnych od pola tech.json=3 (Brązownictwo, Jeździectwo, Hutnictwo żelaza)
+leaderBannersHud.ts            przypadki=    2 różnice=0 DOM_puste=1/2
+cityCaptureNotice.ts           przypadki=   36 różnice=0 DOM_puste=26/36
+cityForeignPick.ts             przypadki=   27 różnice=0 DOM_puste=16/27
+cityUnitPick.ts                przypadki=   36 różnice=0 DOM_puste=24/36
+gamePauseMenu.ts               przypadki=   57 różnice=0 DOM_puste=13/57
+hotSeatHandoff.ts              przypadki=   15 różnice=0 DOM_puste=0/15
+mainMenu.ts                    przypadki=   66 różnice=0 asercje_v2=1/1 DOM_puste=0/59
+unitForeignPick.ts             przypadki=   27 różnice=0 DOM_puste=16/27
+buildModeHud.ts                przypadki=  132 różnice=62 asercje_v2=1/1 DOM_puste=0/132 NIE_ZMIERZONO=2
+   RÓŻNICA budowa(podstawowy):klik#1 @15661
+     pin: s="entity-card-row entity-card-row-emphasis"><span class="entity-card-row-key">"Podatek"</span><span class="entity-card-row-value">"+3"</span></div></div></section><div class="entity-card-historia"><div aria-hidden="true
+     v2 : s="entity-card-row entity-card-row-emphasis"><span class="entity-card-row-key">"Handel"</span><span class="entity-card-row-value">"+3"</span></div></div></section><div class="entity-card-historia"><div aria-hidden="true"
+   RÓŻNICA budowa(podstawowy):klik#3 @15320
+     pin: s="entity-card-row entity-card-row-emphasis"><span class="entity-card-row-key">"Podatek"</span><span class="entity-card-row-value">"+2"</span></div></div></section><div class="entity-card-historia"><div aria-hidden="true
+     v2 : s="entity-card-row entity-card-row-emphasis"><span class="entity-card-row-key">"Handel"</span><span class="entity-card-row-value">"+2"</span></div></div></section><div class="entity-card-historia"><div aria-hidden="true"
+   RÓŻNICA budowa(podstawowy):klik#5 @15141
+     pin: s="entity-card-row entity-card-row-emphasis"><span class="entity-card-row-key">"Podatek"</span><span class="entity-card-row-value">"+1"</span></div></div></section><div class="entity-card-historia"><div aria-hidden="true
+     v2 : s="entity-card-row entity-card-row-emphasis"><span class="entity-card-row-key">"Handel"</span><span class="entity-card-row-value">"+1"</span></div></div></section><div class="entity-card-historia"><div aria-hidden="true"
+   RÓŻNICA budowa(podstawowy):klik#7 @14863
+     pin: entity-card-row-key">"Koszt (Praca)"</span><span class="entity-card-row-value">"44 P"</span></div><div class="entity-card-row"><span class="entity-card-row-key">"Warunek"</span><span class="entity-card-row-value">"ruda m
+     v2 : entity-card-row-key">"Koszt (Praca)"</span><span class="entity-card-row-value">"22 P"</span></div><div class="entity-card-row"><span class="entity-card-row-key">"Warunek"</span><span class="entity-card-row-value">"ruda m
+   RÓŻNICA budowa(podstawowy):klik#9 @15684
+     pin: s="entity-card-row entity-card-row-emphasis"><span class="entity-card-row-key">"Podatek"</span><span class="entity-card-row-value">"+3"</span></div></div></section><div class="entity-card-historia"><div aria-hidden="true
+     v2 : s="entity-card-row entity-card-row-emphasis"><span class="entity-card-row-key">"Handel"</span><span class="entity-card-row-value">"+3"</span></div></div></section><div class="entity-card-historia"><div aria-hidden="true"
+   NIE_ZMIERZONO: zamknięcie kliknięciem poza panelem (`pointerdown` na `document`, pin :396-410) — wspólny `document` obu stron, nie wysyłane
+   NIE_ZMIERZONO: pozycja dymka blokady (`offsetWidth`/`innerWidth`) — jsdom bez układu (0×0); porównany tylko jako ten sam wynik
+diplomacyPanel.ts              przypadki=   35 różnice=0 DOM_puste=0/22
+techTreeView.ts                przypadki=  210 różnice=180 asercje_v2=3/3 DOM_puste=0/210 NIE_ZMIERZONO=7
+   RÓŻNICA klik(bez-haków):klik#1 @34742
+     pin: ext{font-size:12.5px;line-height:1.4;opacity:.85;overflow-wrap:anywhere;}\n/* R-WEB-TECH-CARDS-TOP5-IMPLEMENT-Q1 — blok \"Top 5 korzyści\" karty odkrycia (ten sam layout\n   'top3'); pozycja 1 = GŁÓWNA KORZYŚĆ, wyróżnion
+     v2 : ext{font-size:12.5px;line-height:1.4;opacity:.85;overflow-wrap:anywhere;}\n/* R-KARTA-JEDNOSTKI-3D-EKSPOZYCJA-UX-Q1 — DIORAMA (Wariant A z zaakceptowanej makiety).\n   Reguły .entity-card-header/.entity-card-medallion/.e
+   RÓŻNICA klik(bez-haków):klik#2 @57459
+     pin: iemal niezmienione od tysięcy lat."</p></div><section class="entity-card-section" data-section-key="top5"><h3 class="entity-card-section-heading"><span class="entity-card-section-heading-label">"Top 5 korzyści"</span></h
+     v2 : iemal niezmienione od tysięcy lat."</p></div><section class="entity-card-section entity-card-section--hi" data-open="1" data-section-key="actions"><button aria-expanded="true" class="entity-card-section-head" type="butto
+   RÓŻNICA klik(bez-haków):klik#3 @57574
+     pin:  zaprawy, a mimo to stoją do dziś."</p></div><section class="entity-card-section" data-section-key="top5"><h3 class="entity-card-section-heading"><span class="entity-card-section-heading-label">"Top 5 korzyści"</span></h
+     v2 :  zaprawy, a mimo to stoją do dziś."</p></div><section class="entity-card-section entity-card-section--hi" data-open="1" data-section-key="actions"><button aria-expanded="true" class="entity-card-section-head" type="butto
+   RÓŻNICA klik(bez-haków):klik#4 @57574
+     pin:  zaprawy, a mimo to stoją do dziś."</p></div><section class="entity-card-section" data-section-key="top5"><h3 class="entity-card-section-heading"><span class="entity-card-section-heading-label">"Top 5 korzyści"</span></h
+     v2 :  zaprawy, a mimo to stoją do dziś."</p></div><section class="entity-card-section entity-card-section--hi" data-open="1" data-section-key="actions"><button aria-expanded="true" class="entity-card-section-head" type="butto
+   RÓŻNICA klik(bez-haków):klik#5 @57586
+     pin: , łatwiejszych do zbioru ziarnach."</p></div><section class="entity-card-section" data-section-key="top5"><h3 class="entity-card-section-heading"><span class="entity-card-section-heading-label">"Top 5 korzyści"</span></h
+     v2 : , łatwiejszych do zbioru ziarnach."</p></div><section class="entity-card-section entity-card-section--hi" data-open="1" data-section-key="actions"><button aria-expanded="true" class="entity-card-section-head" type="butto
+   NIE_ZMIERZONO: klik(bez-haków): kliknięto 25 z 71 elementów (limit przypadków)
+   NIE_ZMIERZONO: klik(start): kliknięto 25 z 114 elementów (limit przypadków)
+   NIE_ZMIERZONO: klik(cel): kliknięto 90 z 114 elementów (limit przypadków)
+   NIE_ZMIERZONO: klik(brąz): kliknięto 25 z 71 elementów (limit przypadków)
+   NIE_ZMIERZONO: klik(wszystko): kliknięto 25 z 114 elementów (limit przypadków)
+   NIE_ZMIERZONO: zoom kółkiem i przeciąganie (`wheel`/`pointer*`, pin :877-920) — jsdom bez układu; przyciski zoomu porównane
+   NIE_ZMIERZONO: pozycja karty węzła (`showCardFor`, `offsetWidth`/`innerWidth`) — jsdom bez układu (0×0); porównany tylko jako ten sam wynik
+unitInfoCard.ts                przypadki=  159 różnice=57 asercje_v2=2/2 DOM_puste=1/157 NIE_ZMIERZONO=1
+   RÓŻNICA karta(Wojownik) @2811
+     pin: "1"</span><div class="entity-card-top3-body"><b class="entity-card-top3-title">"Premia przeciw włócznikom 15%"</b><span class="entity-card-top3-text">"Ma wyraźną przewagę taktyczną w starciu z włócznikami dzięki bonusowi
+     v2 : "1"</span><div class="entity-card-top3-body"><b class="entity-card-top3-title">"Bonus vs Spearman 15%"</b><span class="entity-card-top3-text">"Ma wyraźną przewagę taktyczną w starciu z włócznikami dzięki bonusowi +15% do
+   RÓŻNICA karta(Włócznik) @3224
+     pin: "1"</span><div class="entity-card-top3-body"><b class="entity-card-top3-title">"Premia przeciw konnym 50%"</b><span class="entity-card-top3-text">"Potężna przewaga +50% do ataku przeciw jednostkom konnym, czyni ją natura
+     v2 : "1"</span><div class="entity-card-top3-body"><b class="entity-card-top3-title">"Bonus vs Mount 50%"</b><span class="entity-card-top3-text">"Potężna przewaga +50% do ataku przeciw jednostkom konnym, czyni ją naturalnym ko
+   RÓŻNICA karta(Wojownik z mieczem i tarczą) @3505
+     pin: "2"</span><div class="entity-card-top3-body"><b class="entity-card-top3-title">"Premia przeciw włócznikom 15%"</b><span class="entity-card-top3-text">"Zachowuje przewagę taktyczną przeciw włócznikom odziedziczoną po Wojo
+     v2 : "2"</span><div class="entity-card-top3-body"><b class="entity-card-top3-title">"Bonus vs Spearman 15%"</b><span class="entity-card-top3-text">"Zachowuje przewagę taktyczną przeciw włócznikom odziedziczoną po Wojowniku."<
+   RÓŻNICA karta(Rydwan (woły)) @3135
+     pin: "1"</span><div class="entity-card-top3-body"><b class="entity-card-top3-title">"Premia przeciw jednostkom dystansowym 50% i przeciw procarzom 50%"</b><span class="entity-card-top3-text">"Druzgocąca przewaga nad jednostka
+     v2 : "1"</span><div class="entity-card-top3-body"><b class="entity-card-top3-title">"Bonus vs Distance 50% i vs Slinger 50%"</b><span class="entity-card-top3-text">"Druzgocąca przewaga nad jednostkami dystansowymi, dosięga je
+   RÓŻNICA karta(Konnica) @3469
+     pin: "2"</span><div class="entity-card-top3-body"><b class="entity-card-top3-title">"Premia przeciw jednostkom dystansowym 50% i przeciw procarzom 50%"</b><span class="entity-card-top3-text">"Miażdżąca przewaga nad jednostkam
+     v2 : "2"</span><div class="entity-card-top3-body"><b class="entity-card-top3-title">"Bonus vs Distance 50% i vs Slinger 50%"</b><span class="entity-card-top3-text">"Miażdżąca przewaga nad jednostkami dystansowymi, podobnie ja
+   NIE_ZMIERZONO: miniatura jednostki (`mountUnitMiniPreview`, kolejka rAF): pin renderuje WebGL (three), v2 obraz z Rust/placeholder (D-UI-3) — zrzut przed rAF
+wikiHubHud.ts                  przypadki=  398 różnice=44 DOM_puste=1/44 NIE_ZMIERZONO=1
+   RÓŻNICA hub(domyślny):open @6314
+     pin: yle><style id="civ-wiki-hub-hud-css-w2full">"\n.civ-wiki-hub{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 1
+     v2 : yle><style id="civ-wiki-hub-hud-css-w2full">"\n.civ-wiki-hub{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 12px);z-index:405;\n  displa
+   RÓŻNICA hub(domyślny):klik#0 @6314
+     pin: yle><style id="civ-wiki-hub-hud-css-w2full">"\n.civ-wiki-hub{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 1
+     v2 : yle><style id="civ-wiki-hub-hud-css-w2full">"\n.civ-wiki-hub{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 12px);z-index:405;\n  displa
+   RÓŻNICA hub(domyślny):klik#1 @6314
+     pin: yle><style id="civ-wiki-hub-hud-css-w2full">"\n.civ-wiki-hub{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 1
+     v2 : yle><style id="civ-wiki-hub-hud-css-w2full">"\n.civ-wiki-hub{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 12px);z-index:405;\n  displa
+   RÓŻNICA hub(domyślny):klik#2 @6314
+     pin: yle><style id="civ-wiki-hub-hud-css-w2full">"\n.civ-wiki-hub{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 1
+     v2 : yle><style id="civ-wiki-hub-hud-css-w2full">"\n.civ-wiki-hub{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 12px);z-index:405;\n  displa
+   RÓŻNICA hub(domyślny):klawisz(Escape) @6314
+     pin: yle><style id="civ-wiki-hub-hud-css-w2full">"\n.civ-wiki-hub{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 1
+     v2 : yle><style id="civ-wiki-hub-hud-css-w2full">"\n.civ-wiki-hub{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 12px);z-index:405;\n  displa
+   NIE_ZMIERZONO: zamknięcie kliknięciem poza panelem (`bindHudPanelOutsideDismiss`, moduł P5.1) — wspólny `document` obu stron, nie wysyłane
+unitPanelHud.ts                przypadki=   27 różnice=0 DOM_puste=0/27
+contextPanelHud.ts             przypadki=    3 różnice=0 DOM_puste=0/3
+diplomacyProposalBanner.ts     przypadki=    4 różnice=0 DOM_puste=1/4 NIE_ZMIERZONO=1
+   NIE_ZMIERZONO: auto-ukrycie po 4500 ms (`setTimeout`) — nie czekano; `hide` porównany jawnie
+hudChip6c.ts                   przypadki=   46 różnice=0
+mapToolbarHud.ts               przypadki=   27 różnice=0 DOM_puste=0/26
+armyMergePickPanel.ts          przypadki=   20 różnice=0 DOM_puste=9/20
+armySplitPanel.ts              przypadki=   35 różnice=35 DOM_puste=10/35
+   RÓŻNICA show#0:open @3959
+     pin: nt-weight:700;}\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\n.civ-asp-map{position:relative;width:min(100%,340px);aspect-ratio:340/224;margin:0 auto 12px;}\n.civ-asp-cell{position:absolute;width:29.4%;height:38
+     v2 : nt-weight:700;}\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\n.civ-asp-dest{font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:var(--tg-radius-btn,8px);\n  border:1px solid
+   RÓŻNICA show#0:klik#0 @3959
+     pin: nt-weight:700;}\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\n.civ-asp-map{position:relative;width:min(100%,340px);aspect-ratio:340/224;margin:0 auto 12px;}\n.civ-asp-cell{position:absolute;width:29.4%;height:38
+     v2 : nt-weight:700;}\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\n.civ-asp-dest{font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:var(--tg-radius-btn,8px);\n  border:1px solid
+   RÓŻNICA show#0:klik#1 @3959
+     pin: nt-weight:700;}\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\n.civ-asp-map{position:relative;width:min(100%,340px);aspect-ratio:340/224;margin:0 auto 12px;}\n.civ-asp-cell{position:absolute;width:29.4%;height:38
+     v2 : nt-weight:700;}\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\n.civ-asp-dest{font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:var(--tg-radius-btn,8px);\n  border:1px solid
+   RÓŻNICA show#0:klik#2 @3959
+     pin: nt-weight:700;}\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\n.civ-asp-map{position:relative;width:min(100%,340px);aspect-ratio:340/224;margin:0 auto 12px;}\n.civ-asp-cell{position:absolute;width:29.4%;height:38
+     v2 : nt-weight:700;}\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\n.civ-asp-dest{font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:var(--tg-radius-btn,8px);\n  border:1px solid
+   RÓŻNICA show#0:klik#3 @3959
+     pin: nt-weight:700;}\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\n.civ-asp-map{position:relative;width:min(100%,340px);aspect-ratio:340/224;margin:0 auto 12px;}\n.civ-asp-cell{position:absolute;width:29.4%;height:38
+     v2 : nt-weight:700;}\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\n.civ-asp-dest{font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:var(--tg-radius-btn,8px);\n  border:1px solid
+diplomacyPendingHud.ts         przypadki=   21 różnice=0 DOM_puste=9/21
+interHumanDiplomacyHud.ts      przypadki=   67 różnice=0 DOM_puste=3/67
+unitReplacePicker.ts           przypadki=   24 różnice=18 DOM_puste=11/24
+   RÓŻNICA picker#0:open @14005
+     pin: v class="civ-urp-title">"Zastąp — Wojownik & co"</div><div class="civ-urp-sub">"Koszt = pełna rekrutacja nowej jednostki; zachowuje doświadczenie · zużywa ruch tej tury"</div></div><button aria-label="Anuluj" class="mu-c
+     v2 : v class="civ-urp-title">"Zastąp — Wojownik & co"</div><div class="civ-urp-sub">"Dopłata = koszt nowej − koszt starej · zużywa ruch tej tury"</div></div><button aria-label="Anuluj" class="mu-close-btn" title="Anuluj" type
+   RÓŻNICA picker#0:klik#1 @13843
+     pin: 14px;text-align:center;color:#8a8070;font-size:0.82em;}\n"</style></head><body><div class="civ-urp-overlay"><div class="civ-urp"><div class="civ-urp-hdr"><div><div class="civ-urp-title">"Zastąp — Wojownik & co"</div><div
+     v2 : 14px;text-align:center;color:#8a8070;font-size:0.82em;}\n"</style></head><body><pre data-action-log="">"open=true\nklik#1:div.civ-urp-item\nonPick(hoplita)\nopen-po=false"</pre></body></html>
+   RÓŻNICA picker#0:klik#2 @14005
+     pin: v class="civ-urp-title">"Zastąp — Wojownik & co"</div><div class="civ-urp-sub">"Koszt = pełna rekrutacja nowej jednostki; zachowuje doświadczenie · zużywa ruch tej tury"</div></div><button aria-label="Anuluj" class="mu-c
+     v2 : v class="civ-urp-title">"Zastąp — Wojownik & co"</div><div class="civ-urp-sub">"Dopłata = koszt nowej − koszt starej · zużywa ruch tej tury"</div></div><button aria-label="Anuluj" class="mu-close-btn" title="Anuluj" type
+   RÓŻNICA picker#0:klik#3 @13843
+     pin: 14px;text-align:center;color:#8a8070;font-size:0.82em;}\n"</style></head><body><div class="civ-urp-overlay"><div class="civ-urp"><div class="civ-urp-hdr"><div><div class="civ-urp-title">"Zastąp — Wojownik & co"</div><div
+     v2 : 14px;text-align:center;color:#8a8070;font-size:0.82em;}\n"</style></head><body><pre data-action-log="">"open=true\nklik#3:div.civ-urp-item\nonPick(zero)\nopen-po=false"</pre></body></html>
+   RÓŻNICA picker#0:klawisz(1) @14005
+     pin: v class="civ-urp-title">"Zastąp — Wojownik & co"</div><div class="civ-urp-sub">"Koszt = pełna rekrutacja nowej jednostki; zachowuje doświadczenie · zużywa ruch tej tury"</div></div><button aria-label="Anuluj" class="mu-c
+     v2 : v class="civ-urp-title">"Zastąp — Wojownik & co"</div><div class="civ-urp-sub">"Dopłata = koszt nowej − koszt starej · zużywa ruch tej tury"</div></div><button aria-label="Anuluj" class="mu-close-btn" title="Anuluj" type
+armyStackHud.ts                przypadki=  237 różnice=237 DOM_puste=0/237
+   RÓŻNICA stos#0(minimalny):open @15368
+     pin: xt-align:center;margin-top:4px;\n  letter-spacing:.04em;}\n.civ-army-stack .ash-card-mvbar{height:4px;background:rgba(0,0,0,.35);border-radius:2px;margin-top:3px;overflow:hidden;\n  box-shadow:inset 0 0 0 1px rgba(111,17
+     v2 : xt-align:center;margin-top:4px;\n  letter-spacing:.04em;}\n.civ-army-stack .ash-body{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px;}\n.civ-army-stack .ash-stats-row{display:flex;gap:14px;align-items:flex
+   RÓŻNICA stos#0(minimalny):klawisz(Tab) @15368
+     pin: xt-align:center;margin-top:4px;\n  letter-spacing:.04em;}\n.civ-army-stack .ash-card-mvbar{height:4px;background:rgba(0,0,0,.35);border-radius:2px;margin-top:3px;overflow:hidden;\n  box-shadow:inset 0 0 0 1px rgba(111,17
+     v2 : xt-align:center;margin-top:4px;\n  letter-spacing:.04em;}\n.civ-army-stack .ash-body{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px;}\n.civ-army-stack .ash-stats-row{display:flex;gap:14px;align-items:flex
+   RÓŻNICA stos#0(minimalny):klawisz(ArrowLeft) @15368
+     pin: xt-align:center;margin-top:4px;\n  letter-spacing:.04em;}\n.civ-army-stack .ash-card-mvbar{height:4px;background:rgba(0,0,0,.35);border-radius:2px;margin-top:3px;overflow:hidden;\n  box-shadow:inset 0 0 0 1px rgba(111,17
+     v2 : xt-align:center;margin-top:4px;\n  letter-spacing:.04em;}\n.civ-army-stack .ash-body{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px;}\n.civ-army-stack .ash-stats-row{display:flex;gap:14px;align-items:flex
+   RÓŻNICA stos#0(minimalny):klawisz(ArrowRight) @15368
+     pin: xt-align:center;margin-top:4px;\n  letter-spacing:.04em;}\n.civ-army-stack .ash-card-mvbar{height:4px;background:rgba(0,0,0,.35);border-radius:2px;margin-top:3px;overflow:hidden;\n  box-shadow:inset 0 0 0 1px rgba(111,17
+     v2 : xt-align:center;margin-top:4px;\n  letter-spacing:.04em;}\n.civ-army-stack .ash-body{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px;}\n.civ-army-stack .ash-stats-row{display:flex;gap:14px;align-items:flex
+   RÓŻNICA stos#1(minimalny):open @15368
+     pin: xt-align:center;margin-top:4px;\n  letter-spacing:.04em;}\n.civ-army-stack .ash-card-mvbar{height:4px;background:rgba(0,0,0,.35);border-radius:2px;margin-top:3px;overflow:hidden;\n  box-shadow:inset 0 0 0 1px rgba(111,17
+     v2 : xt-align:center;margin-top:4px;\n  letter-spacing:.04em;}\n.civ-army-stack .ash-body{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px;}\n.civ-army-stack .ash-stats-row{display:flex;gap:14px;align-items:flex
+diploListHud.ts                przypadki=   80 różnice=49 DOM_puste=1/49 NIE_ZMIERZONO=2
+   RÓŻNICA lista#0(all):open @11875
+     pin: primary,#e8d88a);outline-offset:2px;}\n\n.civ-diplo-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 1
+     v2 : primary,#e8d88a);outline-offset:2px;}\n\n.civ-diplo-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 12px);z-index:311;display:no
+   RÓŻNICA lista#0(all):klik#0 @11875
+     pin: primary,#e8d88a);outline-offset:2px;}\n\n.civ-diplo-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 1
+     v2 : primary,#e8d88a);outline-offset:2px;}\n\n.civ-diplo-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 12px);z-index:311;display:no
+   RÓŻNICA lista#0(all):klik#1 @11875
+     pin: primary,#e8d88a);outline-offset:2px;}\n\n.civ-diplo-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 1
+     v2 : primary,#e8d88a);outline-offset:2px;}\n\n.civ-diplo-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 12px);z-index:311;display:no
+   RÓŻNICA lista#0(all):klik#2 @11875
+     pin: primary,#e8d88a);outline-offset:2px;}\n\n.civ-diplo-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 1
+     v2 : primary,#e8d88a);outline-offset:2px;}\n\n.civ-diplo-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 12px);z-index:311;display:no
+   RÓŻNICA lista#0(all):klik#3 @11875
+     pin: primary,#e8d88a);outline-offset:2px;}\n\n.civ-diplo-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 1
+     v2 : primary,#e8d88a);outline-offset:2px;}\n\n.civ-diplo-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 12px);z-index:311;display:no
+   NIE_ZMIERZONO: zamknięcie kliknięciem poza panelem (`bindHudPanelOutsideDismiss`, moduł P5.1) — wspólny `document` obu stron, nie wysyłane
+   NIE_ZMIERZONO: singleton `showDiploListHud`/`toggleDiploListHud`/`refreshDiploListHudIfOpen` — `api` modułu ustawiany wyłącznie wewnętrznie (brak publicznego settera); `createDiploListHud` porównany wprost
+unitActionBarHtml.ts           przypadki=    7 różnice=0
+dom-harness-level2: pin-dir=/tmp/claude-0/s/978716030049/scratchpad/pin-07d2fbd72 modules=26 cases=1798 diffs=682 approved=52 jsdomErrors=354 consoleErrors=150
+jsdomErrors (unikalne): Could not parse CSS stylesheet @mainMenu.ts/pin | Could not parse CSS stylesheet @mainMenu.ts/v2
+consoleErrors (unikalne): [unitInfoCard] błąd ścieżki entityCards, fallback do starej implementacji: Error: wymuszony wyjątek ścieżki entityCards
+exit=1 wall=84s

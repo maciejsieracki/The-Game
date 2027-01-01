@@ -18,6 +18,7 @@
  * Porównanie: kanoniczna serializacja całego `document.documentElement` (wszystkie atrybuty
  * posortowane, tekst dokładnie) albo równość JSON / sparsowanego HTML wartości zwracanych.
  */
+import { pinLabelOf } from './pin-label.mjs';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -113,7 +114,7 @@ try {
     unitCategoryNameOnly[u.Jednostka] = categoryOf(u.Jednostka ?? '', '', false, undefined);
   }
   const catalog = {
-    contentHash: 'harness-pin-edb8fb56',
+    contentHash: `harness-pin-${pinLabelOf({ pinDir: PIN_DIR })}`,
     buildings: json('buildings.json'), units: unitsJson, tech: json('tech.json'), terrainImprovements: {}, wonders: [], counters: {},
     civs: civsJson, cityNamesPools: {}, powerParams: {}, uiParams: json('ui-params.json'), wiki: {},
     constants: {
@@ -807,8 +808,10 @@ try {
   const rows = LEVEL1A.map((m) => R(m));
   let totalCases = 0;
   let totalDiffs = 0;
+  let totalApproved = 0;
   for (const r of rows) {
     totalCases += r.cases;
+    totalApproved += r.approvedText ?? 0;
     totalDiffs += r.diffs + (r.v2AssertionsFailed ?? 0);
     const extra = [];
     if (r.v2Assertions) extra.push(`asercje_v2=${r.v2Assertions.length - r.v2AssertionsFailed}/${r.v2Assertions.length}`);
@@ -818,9 +821,9 @@ try {
     for (const ex of r.examples) console.log(`   RÓŻNICA ${ex.label} @${ex.at}\n     pin: ${ex.pin}\n     v2 : ${ex.v2}`);
     for (const nm of r.notMeasured) console.log(`   NIE_ZMIERZONO: ${nm}`);
   }
-  console.log(`dom-harness-level1a: pin-dir=${PIN_DIR} modules=${rows.length} cases=${totalCases} diffs=${totalDiffs} jsdomErrors=${jsdomErrors.length}`);
+  console.log(`dom-harness-level1a: pin-dir=${PIN_DIR} modules=${rows.length} cases=${totalCases} diffs=${totalDiffs} approved=${totalApproved} jsdomErrors=${jsdomErrors.length}`);
   if (jsdomErrors.length) console.log('jsdomErrors (unikalne): ' + [...new Set(jsdomErrors)].slice(0, 5).join(' | '));
-  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ pin: PIN_DIR, totalCases, totalDiffs, modules: rows }, null, 2) + '\n');
+  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ pin: PIN_DIR, totalCases, totalDiffs, totalApproved, modules: rows }, null, 2) + '\n');
   exitCode = totalDiffs === 0 ? 0 : 1;
 } catch (err) {
   console.error('dom-harness-level1a: BŁĄD', err?.stack ?? err);
