@@ -19,13 +19,23 @@
 // Patches are applied only to scratch copies (battle3d/dynamics_a5_gen.patch).
 
 import { execFile } from 'node:child_process';
-import { appendFile, cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { appendFile, cp, mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { createRunTracker } from './sprzatanie-biegu.mjs';
 
 const execFileP = promisify(execFile);
+
+// Work directories of a reproduction run are registered here, so an interrupted run (SIGINT,
+// SIGTERM) removes them when the CLI entry installs the abort cleanup. The shared ref cache
+// (FIXTURES_REPRO_CACHE, REF_CACHE_DEFAULT) is never created through the tracker and is kept.
+export const runTracker = createRunTracker();
+
+// Creates the work directory of one reproduction run (registered with runTracker).
+export function makeReproWorkDir() {
+  return runTracker.mkTemp('fixtures-repro-');
+}
 
 export const REPO_ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const THREE_VERSION = '0.169.0';
@@ -703,7 +713,7 @@ async function runStepsLinks(S, refscript) {
 // prepared (the caller reports NOT CHECKED). Returns { ok, problems, results }.
 export async function runReproduction({ root, only, work, cacheDir, repoRoot = REPO_ROOT } = {}) {
   const ownWork = work === undefined;
-  const W = ownWork ? await mkdtemp(join(tmpdir(), 'fixtures-repro-')) : work;
+  const W = ownWork ? makeReproWorkDir() : work;
   const S = join(W, 'S');
   const results = [];
   try {
