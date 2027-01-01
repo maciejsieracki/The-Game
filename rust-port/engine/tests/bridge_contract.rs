@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 44] = [
+const COMMAND_KINDS: [&str; 45] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -76,6 +76,7 @@ const COMMAND_KINDS: [&str; 44] = [
     "cancel_field_battle",
     "toggle_dev_fog_full",
     "toggle_dev_reveal_all_land",
+    "get_game_end",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -126,6 +127,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::CancelFieldBattle => 41,
         EngineCommand::ToggleDevFogFull => 42,
         EngineCommand::ToggleDevRevealAllLand => 43,
+        EngineCommand::GetGameEnd => 44,
     }
 }
 
@@ -264,6 +266,7 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::CancelFieldBattle,
         EngineCommand::ToggleDevFogFull,
         EngineCommand::ToggleDevRevealAllLand,
+        EngineCommand::GetGameEnd,
     ]
 }
 

@@ -53,7 +53,7 @@ const MUTANTS = [
   ['tabs-aria', 'aria-selected zawsze false', 'aria-selected="${on}"', 'aria-selected="false"'],
   ['owner-filter', 'filtr właściciela negowany', 'const list = all.filter(c => c.ownerId === city.ownerId);', 'const list = all.filter(c => c.ownerId !== city.ownerId);'],
   ['owner-fallback', 'brak listy → [] zamiast [city]', 'if (!all) return [city];', 'if (!all) return [];'],
-  ['nav-tie-name', 'remis nazwy: sortowanie odwrotne', "return a.name.localeCompare(b.name, 'pl');", "return b.name.localeCompare(a.name, 'pl');"],
+  ['nav-tie-name', 'remis nazwy: sortowanie odwrotne', 'return a.name.localeCompare(b.name, currentLocale());', 'return b.name.localeCompare(a.name, currentLocale());'],
   ['nav-z-axis', 'oś Z pominięta w sortowaniu', 'if (Math.abs(aw.z - bw.z) > 0.01) return aw.z - bw.z;', ''],
   ['nav-hexr', 'HEX_R 1.0 → 2.0', 'const HEX_R = 1.0;', 'const HEX_R = 2.0;'],
   ['title-format', 'tytuł bez formatowania', 'return formatCityMapLabel(city);', 'return city.name;'],

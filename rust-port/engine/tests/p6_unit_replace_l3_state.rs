@@ -378,6 +378,40 @@ fn zapis_sprzed_etapu_2_jest_wyjsciem_generatora_startu() {
         research,
         serde_json::json!({"1": {"current": "Obróbka drewna"}}) // i18n-allow: web tech name from game data (research.ts, tech.json)
     );
+    // D6-104: the same turn now runs the city economy of the web (tick `main.ts:38356`, banking `:38897-38978`,
+    // production `:39765`, growth `:39930`), which the old save predates. Treasury and city stock must equal the
+    // web vectors of this very start (`p6_ekonomia_vectors`, scenario `fixture-start`); the other economy entries
+    // are the persisted web state of the same turn and are checked turn by turn in `p6_ekonomia_tury.rs`.
+    let web: serde_json::Value =
+        serde_json::from_str(include_str!("p6_ekonomia_vectors/ekonomia-expected.json"))
+            .expect("oracle json");
+    let web = &web["scenarios"]["fixture-start"][0];
+    let economy = generated["economy"]
+        .as_object_mut()
+        .expect("economy object");
+    let treasury = economy
+        .remove("treasury")
+        .and_then(|v| v.as_f64())
+        .unwrap_or(0.0);
+    assert_eq!(Some(treasury), web["treasury"].as_f64(), "web treasury");
+    let stock = economy
+        .remove("cityStock")
+        .expect("city stock after the turn");
+    for (resource, amount) in web["stock"].as_object().expect("stock") {
+        assert_eq!(
+            stock["1"][resource].as_f64(),
+            amount.as_f64(),
+            "web stock of {resource}"
+        );
+    }
+    for key in [
+        "cityGrowthByCity",
+        "empireFoodByOwner",
+        "praca_pool",
+        "pracaPoolByOwner",
+    ] {
+        economy.remove(key);
+    }
     if generated["economy"] == serde_json::json!({}) {
         generated
             .as_object_mut()

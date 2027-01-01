@@ -12,8 +12,8 @@ pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattl
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
-    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, TurnEventsDto,
-    UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
+    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, GameEndDto, HexYieldDto,
+    TurnEventsDto, UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -211,6 +211,12 @@ pub enum EngineCommand {
     /// oraz pole `diploList`; bez `StateChanged`. Fotel: `fog_session().active_seat` (jak `GetCityPanel`). Luki w `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetDiploList,
+    /// R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231: end of game (web `showVictoryScreen` / `buildVictoryScreenData`,
+    /// `gra/src/main.ts:43488-43494` @ pin `07d2fbd72`). Answer: `State` (state unchanged) + `gameEnd`, once the game has
+    /// ended; without `gameEnd` the game still runs. Read-only: no `StateChanged`, no session generation needed.
+    /// Gaps are listed in `gaps`.
+    /// Additive: `CONTRACT_VERSION` stays 1.
+    GetGameEnd,
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -1016,6 +1022,10 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `turnEvents`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplo_list: Option<DiploListDto>,
+    /// R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231: end of game (`gameEnd`). Present on every state answer once the game has
+    /// ended (also after the turn that decided it), and as the answer to `GetGameEnd`. Absent = the game still runs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub game_end: Option<GameEndDto>,
     /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: the `ResolveFieldBattle` result next to `result` (`State`); absent for
     /// the other commands, so their JSON is unchanged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1336,6 +1346,14 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231: [`EngineCommand::GetGameEnd`]: the unchanged state and the end of game
+    /// (`None` while the game runs). Adapters without a game session reject it.
+    fn game_end(&mut self) -> Result<(EngineState, Option<GameEndDto>), BridgeError> {
+        Err(BridgeError::engine_rejected(
+            "get_game_end: this adapter does not provide a game session",
+        ))
+    }
+
     /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: [`EngineCommand::GetUnitCard`]: the unchanged state and the
     /// unit card. Adapters without a game session reject it.
     fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
@@ -1502,6 +1520,17 @@ fn turn_events_for_state(state: &EngineState) -> Result<TurnEventsDto, BridgeErr
     civ_view_model::validate_turn_events(&dto)
         .map_err(|e| BridgeError::internal(format!("get_turn_events: {e:?}")))?;
     Ok(dto)
+}
+
+/// R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231: end of game of the state (`None` = the game still runs), checked by
+/// `civ_view_model::validate_game_end` before it leaves the bridge.
+fn game_end_answer(state: &EngineState) -> Result<Option<GameEndDto>, BridgeError> {
+    let Some(dto) = civ_engine::domain::game_end_view::game_end_dto(state) else {
+        return Ok(None);
+    };
+    civ_view_model::validate_game_end(&dto)
+        .map_err(|e| BridgeError::internal(format!("get_game_end: {e:?}")))?;
+    Ok(Some(dto))
 }
 
 /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: answer of [`EngineCommand::GetDiploList`] for the ACTIVE seat
@@ -1835,6 +1864,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -1865,6 +1895,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -1895,6 +1926,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -1920,6 +1952,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -1945,6 +1978,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -1970,6 +2004,7 @@ where
                     city_panel: Some(city_panel),
                     turn_events: None,
                     diplo_list: None,
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -1995,6 +2030,33 @@ where
                     city_panel: None,
                     turn_events: Some(turn_events),
                     diplo_list: None,
+                    game_end: None,
+                    field_battle: None,
+                    fog_toggle: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if matches!(command, EngineCommand::GetGameEnd) {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, game_end) = self.adapter.game_end()?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    human_research: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
+                    game_end,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -2020,6 +2082,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: Some(diplo_list),
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -2054,6 +2117,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: Some(fog_toggle),
                 },
@@ -2079,6 +2143,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -2104,6 +2169,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -2234,6 +2300,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -2259,6 +2326,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -2295,6 +2363,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    game_end: None,
                     field_battle: None,
                     fog_toggle: None,
                 },
@@ -2339,6 +2408,7 @@ where
             city_panel: None,
             turn_events: None,
             diplo_list: None,
+            game_end: game_end_answer(&state)?,
             field_battle,
             fog_toggle: None,
         };
@@ -2574,6 +2644,9 @@ impl EnginePort for CivEngineAdapter {
                     "toggle_dev_fog: handled before execute",
                 ));
             }
+            EngineCommand::GetGameEnd => {
+                self.game_end()?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -2676,6 +2749,11 @@ impl EnginePort for CivEngineAdapter {
     fn diplo_list(&mut self) -> Result<(EngineState, DiploListDto), BridgeError> {
         let viewer = self.game.fog_session().active_seat;
         let dto = diplo_list_for_state(self.game.state(), viewer)?;
+        Ok((self.game.state().clone(), dto))
+    }
+
+    fn game_end(&mut self) -> Result<(EngineState, Option<GameEndDto>), BridgeError> {
+        let dto = game_end_answer(self.game.state())?;
         Ok((self.game.state().clone(), dto))
     }
 
@@ -2988,6 +3066,9 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetCityPanel { city_id } => {
                 return self.city_panel(city_id).map(|(state, _)| state);
             }
+            EngineCommand::GetGameEnd => {
+                return self.game_end().map(|(state, _)| state);
+            }
             EngineCommand::GetTurnEvents => {
                 return self.turn_events().map(|(state, _)| state);
             }
@@ -3061,6 +3142,15 @@ impl EnginePort for MockEngineAdapter {
         })?;
         let panel = city_panel_for_seat(game.state(), game.fog_session(), city_id)?;
         Ok((self.state.clone(), panel))
+    }
+
+    fn game_end(&mut self) -> Result<(EngineState, Option<GameEndDto>), BridgeError> {
+        self.calls.push(EngineCommand::GetGameEnd);
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_game_end: mock adapter has no game session")
+        })?;
+        let dto = game_end_answer(game.state())?;
+        Ok((self.state.clone(), dto))
     }
 
     fn turn_events(&mut self) -> Result<(EngineState, TurnEventsDto), BridgeError> {
@@ -4152,6 +4242,54 @@ mod city_panel_bridge_tests {
         assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
         assert!(dispatch.response.turn_events.is_none());
         assert_eq!(bridge.adapter().state(), &before, "state unchanged");
+    }
+
+    /// R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231: `GetGameEnd` is read-only (no event, state unchanged). While the game
+    /// runs it answers no `gameEnd`; a game that has ended answers the stored result with its stats (web
+    /// `showVictoryScreen` data, `gra/src/main.ts:43488-43494`).
+    #[test]
+    fn handle_answers_the_game_end_read_only() {
+        use civ_engine::domain::game_end_view::GameEndStats;
+        use civ_engine::domain::victory::{VictoryKind, VictoryResult};
+
+        let wire: EngineCommand = serde_json::from_str(r#"{"kind":"get_game_end"}"#).expect("wire");
+        assert_eq!(wire, EngineCommand::GetGameEnd);
+
+        let mut state = CivEngineAdapter::with_fixture_map().state().clone();
+        let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(
+            state.clone(),
+        )));
+        let before = bridge.adapter().state().clone();
+        let dispatch = bridge
+            .handle(BridgeRequest::new("ge-1", EngineCommand::GetGameEnd))
+            .expect("game end is answered");
+        assert!(dispatch.response.game_end.is_none(), "game still runs");
+        assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
+        assert_eq!(bridge.adapter().state(), &before, "state unchanged");
+
+        state.koniec_gry = Some(VictoryResult {
+            winner: 1,
+            rodzaj: VictoryKind::Przegrana,
+        });
+        state.koniec_gry_stats = Some(GameEndStats {
+            tura: 7,
+            udzial_mocy: 0.0,
+            epoka: Some(1),
+            cywilizacja: "Rzym".to_owned(),
+        });
+        let mut bridge =
+            EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(state)));
+        let dispatch = bridge
+            .handle(BridgeRequest::new("ge-2", EngineCommand::GetGameEnd))
+            .expect("ended game is answered");
+        let end = dispatch.response.game_end.expect("gameEnd after the end");
+        assert_eq!(end.rodzaj, civ_view_model::GameEndKind::Przegrana);
+        assert_eq!(end.tura, Some(7));
+        assert_eq!(end.udzial_mocy, None);
+        assert_eq!(end.epoka.as_deref(), Some("Kamień")); // i18n-allow: game era label from the web table
+        assert_eq!(end.cywilizacja.as_deref(), Some("Rzym"));
+        assert!(end.gaps.is_empty());
+        assert!(dispatch.response.diplo_list.is_none());
     }
 
     /// The list is built for the ACTIVE seat (web `ME()`), and the perspective reaches the bridge answer. Owners 2 and 3

@@ -44,6 +44,7 @@ import type {
   CityPanelBridgeDto as CityPanelBridgeDtoT,
   TurnEventsBridgeDto as TurnEventsBridgeDtoT,
   DiploListBridgeDto as DiploListBridgeDtoT,
+  GameEndBridgeDto as GameEndBridgeDtoT,
   FieldBattleOutcomeDto as FieldBattleOutcomeDtoT,
   FogToggleDto as FogToggleDtoT,
 } from './bridgeTypes';
@@ -157,6 +158,8 @@ export interface BridgeResponse<S = unknown> {
   turnEvents?: TurnEventsBridgeDtoT;
   /** `GetDiploList` → `diplo_list: Option<DiploListDto>` (`skip_serializing_if`, więc opcjonalne). */
   diploList?: DiploListBridgeDtoT;
+  /** `GetGameEnd` → `game_end: Option<GameEndDto>` (`skip_serializing_if`, so optional). */
+  gameEnd?: GameEndBridgeDtoT;
   /** `ResolveFieldBattle` → `field_battle: Option<FieldBattleOutcome>` (`skip_serializing_if`, so optional). */
   fieldBattle?: FieldBattleOutcomeDtoT;
   /** R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: answer of `toggle_dev_fog_full` / `toggle_dev_reveal_all_land`. */
