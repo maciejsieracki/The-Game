@@ -173,9 +173,9 @@ try {
     let mount = fresh();
     m.renderCityIconRail(mount, items, false, false);
     const rail = q(mount, ':scope > div');
-    check('rail.horiz.class', 'cityPanel.ts:11950 railCls', rail?.className, 'civ-v-icon-rail');
+    check('rail.horiz.class', 'cityPanel.ts:11948-11950 railCls', rail?.className, 'civ-v-icon-rail');
     const btns = qa(mount, 'button');
-    check('rail.horiz.count', 'cityPanel.ts:11954 items.length (loop)', btns.length, 2);
+    check('rail.horiz.count', 'cityPanel.ts:11953 for (const item of items) -> items.length', btns.length, 2);
     check('rail.horiz.on', 'cityPanel.ts:11954 activeCityPanelTab === item.id ? " on"', btns.map((b) => b.className), ['civ-v-icon-btn', 'civ-v-icon-btn on']);
     check('rail.horiz.pressed', 'cityPanel.ts:11958 aria-pressed', btns.map((b) => b.getAttribute('aria-pressed')), ['false', 'true']);
     check('rail.horiz.label', 'cityPanel.ts:11956-11957 aria-label = title', btns.map((b) => [b.title, b.getAttribute('aria-label')]), [['Budowa', 'Budowa'], ['Handel', 'Handel']]);
