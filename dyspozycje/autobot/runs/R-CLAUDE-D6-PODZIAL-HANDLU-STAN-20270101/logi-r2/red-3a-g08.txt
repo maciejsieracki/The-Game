@@ -1,0 +1,6 @@
+test p6_ekonomia_session::city_override_without_split_uses_the_default_not_the_empire_split ... FAILED
+thread 'p6_ekonomia_session::city_override_without_split_uses_the_default_not_the_empire_split' (31593) panicked at tests/suites/../p6_ekonomia_session.rs:157:5:
+assertion `left == right` failed: override without split is the web default, not the empire split
+  left: GameEconomyTickOutcome { tick: AdvanceTickOutcome { result: EconomyTickResult { per_city: [CityLoopTick { city_id: "1", owner_id: 1, owner_era: 1.0, praca: 4.0, pieniadz: 0.0, pieniadz_brutto: 0.0, zywnosc_netto: 4.0, nauka: 0.0, luksus: 1.0, kultura: 
+ right: GameEconomyTickOutcome { tick: AdvanceTickOutcome { result: EconomyTickResult { per_city: [CityLoopTick { city_id: "1", owner_id: 1, owner_era: 1.0, praca: 4.0, pieniadz: 1.0, pieniadz_brutto: 1.0, zywnosc_netto: 4.0, nauka: 0.0, luksus: 0.0, kultura: 
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 495 filtered out; finished in 18.24s

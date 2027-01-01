@@ -1,0 +1,16 @@
+test p6_ekonomia_session::city_override_in_the_save_beats_the_empire_split_and_flag_off_ignores_it ... FAILED
+test p6_ekonomia_session::city_override_without_split_uses_the_default_not_the_empire_split ... FAILED
+test p6_ekonomia_session::podzial_in_the_save_reaches_the_tick_through_load_json ... FAILED
+thread 'p6_ekonomia_session::city_override_in_the_save_beats_the_empire_split_and_flag_off_ignores_it' (29170) panicked at tests/suites/../p6_ekonomia_session.rs:137:5:
+assertion `left != right` failed
+  left: GameEconomyTickOutcome { tick: AdvanceTickOutcome { result: EconomyTickResult { per_city: [CityLoopTick { city_id: "1", owner_id: 1, owner_era: 1.0, praca: 4.0, pieniadz: 1.0, pieniadz_brutto: 1.0, zywnosc_netto: 4.0, nauka: 0.0, luksus: 0.0, kultura: 
+ right: GameEconomyTickOutcome { tick: AdvanceTickOutcome { result: EconomyTickResult { per_city: [CityLoopTick { city_id: "1", owner_id: 1, owner_era: 1.0, praca: 4.0, pieniadz: 1.0, pieniadz_brutto: 1.0, zywnosc_netto: 4.0, nauka: 0.0, luksus: 0.0, kultura: 
+thread 'p6_ekonomia_session::city_override_without_split_uses_the_default_not_the_empire_split' (29171) panicked at tests/suites/../p6_ekonomia_session.rs:156:5:
+assertion `left != right` failed
+  left: GameEconomyTickOutcome { tick: AdvanceTickOutcome { result: EconomyTickResult { per_city: [CityLoopTick { city_id: "1", owner_id: 1, owner_era: 1.0, praca: 4.0, pieniadz: 1.0, pieniadz_brutto: 1.0, zywnosc_netto: 4.0, nauka: 0.0, luksus: 0.0, kultura: 
+ right: GameEconomyTickOutcome { tick: AdvanceTickOutcome { result: EconomyTickResult { per_city: [CityLoopTick { city_id: "1", owner_id: 1, owner_era: 1.0, praca: 4.0, pieniadz: 1.0, pieniadz_brutto: 1.0, zywnosc_netto: 4.0, nauka: 0.0, luksus: 0.0, kultura: 
+thread 'p6_ekonomia_session::podzial_in_the_save_reaches_the_tick_through_load_json' (29175) panicked at tests/suites/../p6_ekonomia_session.rs:117:5:
+assertion `left != right` failed: the empire split from the save changes the tick
+  left: GameEconomyTickOutcome { tick: AdvanceTickOutcome { result: EconomyTickResult { per_city: [CityLoopTick { city_id: "1", owner_id: 1, owner_era: 1.0, praca: 4.0, pieniadz: 1.0, pieniadz_brutto: 1.0, zywnosc_netto: 4.0, nauka: 0.0, luksus: 0.0, kultura: 
+ right: GameEconomyTickOutcome { tick: AdvanceTickOutcome { result: EconomyTickResult { per_city: [CityLoopTick { city_id: "1", owner_id: 1, owner_era: 1.0, praca: 4.0, pieniadz: 1.0, pieniadz_brutto: 1.0, zywnosc_netto: 4.0, nauka: 0.0, luksus: 0.0, kultura: 
+test result: FAILED. 4 passed; 3 failed; 0 ignored; 0 measured; 495 filtered out; finished in 16.76s
