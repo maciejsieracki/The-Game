@@ -278,6 +278,8 @@ jobs:
       # run-k02-styles, run-k05a-units (K-A: pin edb8fb56 is no longer their reference). The other harnesses in this step
       # take no pin. Red harnesses stay out of CI, with a reason and the error line in
       # tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails.
+      # The four batches of verify-k08b-copies.mjs (rail, title, owned, purchase) run at the same pin: a copy that drifts
+      # from the pin turns this step red (R-CLAUDE-D5-CI-VERIFY-K08B-20270101).
       - name: K-series harnesses B (jsdom, pin repin-ui3-9b019a7d)
         timeout-minutes: 3
         shell: bash
@@ -316,6 +318,10 @@ jobs:
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k09a-pin node tools/dom-harness/run-k09a-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k09a-pin exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08c-praca-pin node tools/dom-harness/run-k08c-praca-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-praca-pin exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08c-owned-purchase-pin node tools/dom-harness/run-k08c-owned-purchase-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-owned-purchase-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-k08b-copies-rail node tools/dom-harness/verify-k08b-copies.mjs --pin-dir "$pin_dir" --batch rail || { echo "::error::verify-k08b-copies rail exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-k08b-copies-title node tools/dom-harness/verify-k08b-copies.mjs --pin-dir "$pin_dir" --batch title || { echo "::error::verify-k08b-copies title exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-k08b-copies-owned node tools/dom-harness/verify-k08b-copies.mjs --pin-dir "$pin_dir" --batch owned || { echo "::error::verify-k08b-copies owned exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-k08b-copies-purchase node tools/dom-harness/verify-k08b-copies.mjs --pin-dir "$pin_dir" --batch purchase || { echo "::error::verify-k08b-copies purchase exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04c-units node tools/dom-harness/run-k04c-units.mjs || { echo "::error::run-k04c-units exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04d-units node tools/dom-harness/run-k04d-units.mjs || { echo "::error::run-k04d-units exited with code $?"; k_rc=1; }
           exit "$k_rc"
