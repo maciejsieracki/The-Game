@@ -211,7 +211,7 @@ function buildCases(F) {
   // więc clickHint.trim() rzucał TypeError po obu stronach i porównanie kończyło się na err. Opts budowane jak w
   // wywołaniu zależności portu (k07b-p1.ts:584) i pinu (cityPanel.ts:10012): pełne pola, bez pominięć.
   add('buildOkolicaDetailCard', () => [city, { Rwork: 2, workedCount: 0, tilesInRange: 19, borderR: 0, focus: 'zywnosc', tryb: 'auto', clickHint: 'Pełny zasięg (~19 pól) na mapie świata. Klik heks = przypisz/zabierz pracownika.', reczne: {}, worked: [], map: {}, illegalReczneKeys: new Set() }], {});
-  add('buildOkolicaDetailCard', () => [city2, { Rwork: 1, workedCount: 1, tilesInRange: 7, borderR: 1, focus: 'produkcja', tryb: 'reczny', clickHint: 'Pełny zasięg (~8 pól) na mapie świata. Klik heks = przypisz/zabierz pracownika.', reczne: { '1,0': 2 }, worked: [{ q: 1, r: 0 }], map: {} }], {});
+  add('buildOkolicaDetailCard', () => [city2, { Rwork: 1, workedCount: 1, tilesInRange: 7, borderR: 1, focus: 'produkcja', tryb: 'reczny', clickHint: `Pełny zasięg (~${1 + 3 * 1 * (1 + 1) + 6 * (1 + 1)} pól) na mapie świata. Klik heks = przypisz/zabierz pracownika.`, reczne: { '1,0': 2 }, worked: [{ q: 1, r: 0 }], map: {} }], {});
   add('appendOkolicaYieldLabel', () => [svg(), { cx: 1, cy: 2, hex: { terenBazowy: 'Laka' }, isCity: false }, 10], {});
   add('setGarrisonLabelPinned', () => [label(), true], {});
   add('setGarrisonLabelPinned', () => [label(), false], {});
