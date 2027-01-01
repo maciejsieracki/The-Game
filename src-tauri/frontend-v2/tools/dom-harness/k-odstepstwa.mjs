@@ -26,8 +26,8 @@ export const ODSTEPSTWA = {
     { key: 'k06b-garnizon-auto-przydzial-pol-assignworke', pin: 'Auto-przydział pól (assignWorkedTiles)', port: 'Automatyczny przydział pól', loc: 'src/ui/cityPanel/k06b-garnizon.ts (buildOkolicaDetailCard, log@29)' },
     { key: 'k06b-garnizon-prawpct-do-100-cap', pin: 'PrawPct do 100% (cap)', port: 'Prawo % do 100% (limit)', loc: 'src/ui/cityPanel/k06b-garnizon.ts (buildGarnizonDetailCard, log@13)' },
     { key: 'k06b-garnizon-brak-hooka-silnika', pin: '(brak hooka silnika)', port: '(brak danych)', loc: 'src/ui/cityPanel/k06b-garnizon.ts (buildGarnizonDetailCard, log@6)' },
-    // OKOLICA (R-CLAUDE-D5-HARNESS-K06B-OKOLICA-20261231): szablon Fluent z odmianą liczebnika; pin „+1 pierścień(e) poza zasięgiem”, port „+1 pierścień poza zasięgiem”.
-    { key: 'k06b-garnizon-borderr-pierscien-e-poza', loc: 'tools/i18n-web-divergence.json (klucz); tekst w wyjściu pinu run-k06b-units (src/ui/cityPanel/k06b-garnizon.ts:210, buildOkolicaDetailCard)' },
+    // OKOLICA (R-CLAUDE-D5-HARNESS-K06B-OKOLICA-20261231): Fluent template with a numeral inflection; pin `+1 pierścień(e) poza zasięgiem`, port `+1 pierścień poza zasięgiem`.
+    { key: 'k06b-garnizon-borderr-pierscien-e-poza', loc: 'tools/i18n-web-divergence.json (key); text in the pin output of run-k06b-units (src/ui/cityPanel/k06b-garnizon.ts:210, buildOkolicaDetailCard)' },
   ],
   // K08C praca (R4): wszystkie wpisy = literały bez zmiennych (klucz rejestru webValue === pin, value === port).
   'run-k08c-praca-pin': [
