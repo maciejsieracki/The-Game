@@ -5,7 +5,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1954,6 +1954,18 @@ test('abort: SIGTERM during a real CLI run removes its work directory; a pre-exi
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+// Source guard (K2): makeWorkDir must create its directory through runTracker.mkTemp, so an
+// interrupted run removes it. The abort test above cannot see a plain fs.mkdtempSync here: the run
+// is synchronous, so the exit listener only runs after the directory is already gone. This test
+// reads the CLI source and goes red when the registration is replaced by a plain mkdtemp.
+test('source guard: makeWorkDir registers its directory in runTracker (a plain mkdtemp goes red)', () => {
+  const source = readFileSync(SCRIPT, 'utf8');
+  const match = /export function makeWorkDir\(\) \{([\s\S]*?)\n\}/.exec(source);
+  assert.ok(match, 'makeWorkDir is defined in the CLI source');
+  assert.match(match[1], /runTracker\.mkTemp\('new-code-en-'\)/);
+  assert.doesNotMatch(match[1], /mkdtemp/);
 });
 
 // Report mode (--report): the whole tracked tree, nothing blocks (D5-210).
