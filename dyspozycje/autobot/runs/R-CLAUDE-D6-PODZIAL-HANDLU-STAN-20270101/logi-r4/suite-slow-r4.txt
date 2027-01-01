@@ -1,0 +1,293 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.157
+   Compiling once_cell v1.21.4
+   Compiling tracing-core v0.1.36
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling pin-project-lite v0.2.17
+   Compiling serde_derive v1.0.229
+   Compiling tracing-attributes v0.1.31
+   Compiling civ-view-model v0.1.0 (/tmp/claude-0/s/681008379446/scratchpad/d6-handel/rust-port/view-model)
+   Compiling tracing v0.1.44
+   Compiling civ-engine v0.1.0 (/tmp/claude-0/s/681008379446/scratchpad/d6-handel/rust-port/engine)
+    Finished `test` profile [optimized] target(s) in 3m 37s
+     Running tests/suites/slow.rs (/tmp/claude-0/s/681008379446/scratchpad/d6-handel/.target/debug/deps/suite_slow-68e20443a69e0403)
+
+running 227 tests
+test p4_1i6_dlugi::abort_po_koncu_odrzucony ... ok
+test p4_1i6_dlugi::abort_w_trakcie_bitwy_zamyka_bez_wyniku ... ok
+test p4_1i6_dlugi::abort_przez_mock_adapter ... ok
+test p4_1i6_dlugi::bridge::add_player_atomicity_tests::add_player_leaves_mock_state_untouched_when_the_game_rejects_it ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::city_without_building_entry_has_an_empty_list ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::diplo_list_follows_the_active_seat ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::foreign_city_and_unknown_id_get_the_same_rejection ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::garrison_count_matches_the_web_vectors ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::get_city_panel_wire_shape ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::get_diplo_list_wire_shape ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::get_turn_events_wire_shape ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::handle_answers_the_city_of_the_second_active_seat ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::handle_answers_the_diplo_list_read_only ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::handle_answers_the_game_end_read_only ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::handle_answers_the_turn_events_read_only ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::handle_rejects_a_foreign_city_like_an_unknown_id ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::own_city_panel_carries_identity_population_range_and_buildings ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::owner_of_the_panel_is_the_active_human_seat ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::panel_garrison_counts_only_own_units_on_the_city_hex ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::panel_names_every_field_the_state_does_not_carry ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::range_matches_the_web_rule_at_the_edges ... ok
+test p4_1i6_dlugi::bridge::city_panel_bridge_tests::turn_events_are_the_same_list_for_every_active_seat ... ok
+test p4_1i6_dlugi::bridge::field_power_scaling_tests::veteran_scaling_and_ai_difficulty_multiplier_match_web_vectors ... ok
+test p4_1i6_dlugi::bridge::new_game_catalog_bridge_tests::catalog_source_with_missing_civilization_pool_is_an_explicit_error ... ok
+test p4_1i6_dlugi::bridge::new_game_catalog_bridge_tests::get_new_game_catalog_returns_rust_sources_without_mutating_or_emitting ... ok
+test p4_1i6_dlugi::bridge::new_game_catalog_bridge_tests::get_new_game_catalog_returns_the_five_canonical_new_game_constants ... ok
+test p4_1i6_dlugi::bridge::new_game_catalog_bridge_tests::incomplete_catalog_source_is_an_explicit_error ... ok
+test p4_1i6_dlugi::bridge::session_generation_tests::exhausted_counter_reports_an_error_and_does_not_wrap ... ok
+test p4_1i6_dlugi::bridge::session_generation_tests::generations_increase_by_one_from_the_stored_value ... ok
+test p4_1i6_dlugi::bridge::session_generation_tests::last_representable_generation_is_handed_out_once ... ok
+test p4_1i6_dlugi::bridge::unit_card_bridge_tests::fog_off_answers_a_foreign_unit_like_the_web_unit_list ... ok
+test p4_1i6_dlugi::bridge::unit_card_bridge_tests::get_unit_card_wire_shape ... ok
+test p4_1i6_dlugi::bridge::unit_card_bridge_tests::hidden_foreign_and_unknown_units_get_the_same_rejection ... ok
+test p4_1i6_dlugi::bridge::unit_card_bridge_tests::hp_is_clamped_to_the_effective_maximum ... ok
+test p4_1i6_dlugi::bridge::unit_card_bridge_tests::owner_of_the_card_is_the_active_human_seat ... ok
+test p4_1i6_dlugi::bridge::unit_card_bridge_tests::persisted_progress_changes_the_card_like_the_web_vector ... ok
+test p4_1i6_dlugi::bridge::unit_card_bridge_tests::start_unit_card_is_the_web_card_of_a_plain_wojownik ... ok
+test p4_1i6_dlugi::bridge::unit_card_bridge_tests::unit_without_a_map_entry_is_hidden_with_fog_when_foreign ... ok
+test p4_1i6_dlugi::bridge::unit_card_bridge_tests::visible_foreign_unit_gets_its_card ... ok
+test p4_1i6_dlugi::abort_po_starcie_zamyka_bitwe_bez_zmiany_stanu ... ok
+test p4_1i6_dlugi::abort_nie_jest_zdarzeniem_stanu ... ok
+test p4_1i6_dlugi::kazdy_wariant_bledu_ma_kod_i_ten_sam_tekst ... ok
+test p4_1i6_dlugi::model_name_jednostka_przed_nazwa ... ok
+test p4_1i6_dlugi::city_without_wall_is_refused_before_battle_with_own_code ... ok
+test p4_1i6_dlugi::blad_bitwy_jako_typ_obok_tekstu ... ok
+test p4_1i6_dlugi::request_abort_wg_fazy_takze_po_odtworzeniu ... ok
+test p4_1i6_dlugi::def_civ_none_nieosiagalne_przez_most ... ok
+test p4_1i6_dlugi::setup_hp_maxhp_kategoria_niezaleznie ... ok
+test p4_1i6_dlugi::start_niesie_setup_sceny_wg_pinu ... ok
+test p4_1i6_dlugi::strzelec_wiezy_i_mur_kamienny ... ok
+test p4_1i6_dlugi::setup_to_rozstawienie_przed_play has been running for over 60 seconds
+test p4_1i6_dlugi::setup_to_rozstawienie_przed_play ... ok
+test p4_1i6_dlugi::setup_tylko_w_odpowiedzi_startu_i_deterministyczny has been running for over 60 seconds
+test p4_1i6_dlugi::setup_tylko_w_odpowiedzi_startu_i_deterministyczny ... ok
+test p4_1i6_dlugi::zadanie_porzucenia_w_grze ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::city_without_building_entry_has_an_empty_list ... ok
+test p4_407_fq_speed_bridge::bez_bitwy_i_po_koncu_no_active_battle ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::foreign_city_and_unknown_id_get_the_same_rejection ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::garrison_count_matches_the_web_vectors ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::get_city_panel_wire_shape ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::get_diplo_list_wire_shape ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::get_turn_events_wire_shape ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::handle_answers_the_city_of_the_second_active_seat ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::handle_answers_the_diplo_list_read_only ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::handle_answers_the_game_end_read_only ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::handle_answers_the_turn_events_read_only ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::handle_rejects_a_foreign_city_like_an_unknown_id ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::own_city_panel_carries_identity_population_range_and_buildings ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::owner_of_the_panel_is_the_active_human_seat ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::panel_garrison_counts_only_own_units_on_the_city_hex ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::panel_names_every_field_the_state_does_not_carry ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::range_matches_the_web_rule_at_the_edges ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::turn_events_are_the_same_list_for_every_active_seat ... ok
+test p4_407_fq_speed_bridge::bridge::field_power_scaling_tests::veteran_scaling_and_ai_difficulty_multiplier_match_web_vectors ... ok
+test p4_407_fq_speed_bridge::bridge::new_game_catalog_bridge_tests::catalog_source_with_missing_civilization_pool_is_an_explicit_error ... ok
+test p4_407_fq_speed_bridge::akcje_na_siatce_klatki_po_zmianie_predkosci_i_powtorka ... ok
+test p4_407_fq_speed_bridge::bridge::new_game_catalog_bridge_tests::get_new_game_catalog_returns_the_five_canonical_new_game_constants ... ok
+test p4_407_fq_speed_bridge::bridge::new_game_catalog_bridge_tests::incomplete_catalog_source_is_an_explicit_error ... ok
+test p4_407_fq_speed_bridge::bridge::session_generation_tests::exhausted_counter_reports_an_error_and_does_not_wrap ... ok
+test p4_407_fq_speed_bridge::bridge::session_generation_tests::generations_increase_by_one_from_the_stored_value ... ok
+test p4_407_fq_speed_bridge::bridge::session_generation_tests::last_representable_generation_is_handed_out_once ... ok
+test p4_407_fq_speed_bridge::bridge::unit_card_bridge_tests::fog_off_answers_a_foreign_unit_like_the_web_unit_list ... ok
+test p4_407_fq_speed_bridge::bridge::unit_card_bridge_tests::get_unit_card_wire_shape ... ok
+test p4_407_fq_speed_bridge::bridge::unit_card_bridge_tests::hidden_foreign_and_unknown_units_get_the_same_rejection ... ok
+test p4_407_fq_speed_bridge::bridge::unit_card_bridge_tests::hp_is_clamped_to_the_effective_maximum ... ok
+test p4_407_fq_speed_bridge::bridge::unit_card_bridge_tests::owner_of_the_card_is_the_active_human_seat ... ok
+test p4_407_fq_speed_bridge::bridge::add_player_atomicity_tests::add_player_leaves_mock_state_untouched_when_the_game_rejects_it ... ok
+test p4_407_fq_speed_bridge::bridge::unit_card_bridge_tests::persisted_progress_changes_the_card_like_the_web_vector ... ok
+test p4_407_fq_speed_bridge::bridge::unit_card_bridge_tests::start_unit_card_is_the_web_card_of_a_plain_wojownik ... ok
+test p4_407_fq_speed_bridge::bridge::unit_card_bridge_tests::unit_without_a_map_entry_is_hidden_with_fog_when_foreign ... ok
+test p4_407_fq_speed_bridge::bridge::unit_card_bridge_tests::visible_foreign_unit_gets_its_card ... ok
+test p4_407_fq_speed_bridge::bridge::city_panel_bridge_tests::diplo_list_follows_the_active_seat ... ok
+test p4_407_fq_speed_bridge::bridge::new_game_catalog_bridge_tests::get_new_game_catalog_returns_rust_sources_without_mutating_or_emitting ... ok
+test p4_407_fq_speed_bridge::predkosc_nie_w_zapisie ... ok
+test p4_407_fq_speed_bridge::predkosc_przez_mock_adapter ... ok
+test p4_407_fq_speed_bridge::predkosc_przez_most_jak_set_speed_idx_pinu ... ok
+test p4_407_fq_speed_bridge::predkosc_w_fazie_finished_nie_zmienia_wyniku ... ok
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_314159 ... ok
+test p4_407_fq_speed_bridge::zmiana_w_trakcie_bitwy_od_nastepnego_kroku has been running for over 60 seconds
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_4711 ... ok
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_17 has been running for over 60 seconds
+test p4_407_fq_speed_bridge::zmiana_w_trakcie_bitwy_od_nastepnego_kroku ... ok
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_765432 has been running for over 60 seconds
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_86420 has been running for over 60 seconds
+test p6_d4_start_city_names::cluster_plan_names_match_web has been running for over 60 seconds
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_86420 ... ok
+test p6_d4_start_city_names::session_start_city_names_match_web ... FAILED
+test p6_d4_start_city_names::vectors_cover_overlapping_name_pools ... ok
+test p6_k5loop_wiring_a_pin::kandydaci_z_pliku_na_zadanie ... ok
+test p6_k5loop_wiring_a_pin::kolejnosc_trafienia_wiezy_w_klatce_wektory_pinu_bajt_w_bajt ... ok
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_17 ... ok
+test p6_k5loop_wiring_a_pin::kontrakt_czasu_akcji_z_rendererem_klatka_16ms ... ok
+test p6_d4_start_city_names::cluster_plan_names_match_web ... ok
+test p6_k5loop_wiring_a_pin::kwantyzacja_odcinkow_klatka_pinu ... ok
+test p6_k5loop_wiring_a_pin::kwantyzacja_odcinkow_zlozonych_klatka_pinu ... ok
+test p6_k5loop_wiring_a_pin::pokrycie_scenariuszy ... ok
+test p6_k5loop_wiring_a_pin::kontrakt_czasu_ciosu_po_krokach_advance_step ... ok
+test p6_k5loop_wiring_a_pin::predkosc_sesji_jak_set_speed_idx_pinu ... ok
+test p6_k5loop_wiring_a_pin::kontrakt_land_at_wiezy_i_kamienia_rowny_chwili_trafienia ... ok
+test p6_k5loop_wiring_a_pin::slad_diagnostyczny_na_zadanie ... ok
+test p6_k5loop_wiring_a_pin::rozkaz_ruchu_doktryny_bitwy_wektory_pinu_bajt_w_bajt ... ok
+test p6_k5loop_wiring_a_pin::zagrozenia_strzelcow_przeliczaja_zasieg_terenu ... ok
+test p6_d4_golden_maps_168x120::p6_d4_168x120_seed_765432 ... ok
+test p6_k5loop_wiring_a_pin::wektory_pinu_pelnej_bitwy_bajt_w_bajt ... ok
+test p6_k5loop_wiring_a_pin::zejscie_z_korony_od_razu_przelicza_zasieg ... ok
+test p6_k5loop_wiring_a_pin::zmiana_predkosci_w_trakcie_bitwy_wektory_pinu_bajt_w_bajt ... ok
+test p6_k5loop_wiring_a_pin::zmiana_predkosci_w_trakcie_klasy_raf_wektory_pinu_bajt_w_bajt ... ok
+test p6_sesja_ai_b::defaulty_liczby_cywilizacji_i_miast_panstw_maja_jedno_zrodlo ... ok
+test p6_k5loop_wiring_a_pin::predkosc_bitwy_wektory_pinu_bajt_w_bajt has been running for over 60 seconds
+test p6_k5loop_wiring_a_pin::zmiana_predkosci_w_trakcie_klasy_raf_mutanty_sterownika_daja_fail ... ok
+test p6_k5loop_wiring_a_pin::predkosc_bitwy_wektory_pinu_bajt_w_bajt ... ok
+test p6_k5loop_wiring_a_pin::zmiana_predkosci_w_trakcie_mutanty_sterownika_daja_fail has been running for over 60 seconds
+test p6_sesja_ai_b::druga_komenda_jest_odrzucona_i_stan_bez_zmian has been running for over 60 seconds
+test p6_sesja_ai_b::druga_komenda_jest_odrzucona_i_stan_bez_zmian ... ok
+test p6_sesja_ai_b::gracz_dostaje_jednostki_wg_trudnosci_normal ... ok
+test p6_sesja_ai_b::heks_na_morzu_jest_odrzucony_jak_can_found_city ... ok
+test p6_sesja_ai_b::gracz_dostaje_jednostki_wg_trudnosci_easy has been running for over 60 seconds
+test p6_sesja_ai_b::gracz_dostaje_jednostki_wg_trudnosci_easy ... ok
+test p6_sesja_ai_b::komenda_zaklada_stolice_gracza_na_heksie_planu ... ok
+test p6_k5loop_wiring_a_pin::zmiana_predkosci_w_trakcie_mutanty_sterownika_daja_fail ... ok
+test p6_sesja_ai_b::miasta_panstw_dostaja_jednostki_wg_trudnosci ... ok
+test p6_sesja_ai_b::poza_mapa_jest_odrzucone ... ok
+test p6_sesja_ai_b::relacje_startowe_z_planu_zostaja_a_ai_ma_relacje_z_graczem ... ok
+test p6_sesja_ai_b::round_trip_sejwu_po_zalozeniu_miasta ... ok
+test p6_sesja_ai_b::ruch_jednostek_startowych_z_units_json_i_tempa_swiata ... ok
+test p6_sesja_ai_b::sesja_bez_planu_odrzuca_komende ... ok
+test p6_sesja_ai_b::spawn_jest_deterministyczny_dla_seeda ... ok
+test p6_sesja_ai_b::gracz_dostaje_jednostki_wg_trudnosci_hard has been running for over 60 seconds
+test p6_sesja_ai_b::stolice_major_ai_dostaja_zwiadowce_i_bonusy_trudnosci ... ok
+test p6_sesja_ai_b::gracz_dostaje_jednostki_wg_trudnosci_hard ... ok
+test p6_sesja_ai_b::kolejnosc_id_jednostek_i_miast_jest_unikalna ... ok
+test p6_sesja_ai_b::liczba_ai_i_miast_panstw_wynika_z_parametrow has been running for over 60 seconds
+test p6_sesja_ai_b::wiecej_miast_panstw_w_parametrach_to_wiecej_miast_w_stanie has been running for over 60 seconds
+test p6_sesja_ai_c_players::kryterium_1_po_zalozeniu_miasta_gracze_odpowiadaja_planowi has been running for over 60 seconds
+test p6_sesja_ai_c_players::kryterium_2_advance_turn_przechodzi_pieciokrotnie_po_zalozeniu_miasta has been running for over 60 seconds
+test p6_sesja_ai_c_players::kryterium_1_po_zalozeniu_miasta_gracze_odpowiadaja_planowi ... ok
+test p6_sesja_ai_c_players::kryterium_2_advance_turn_przechodzi_pieciokrotnie_po_zalozeniu_miasta ... ok
+test p6_sesja_ai_b::liczba_ai_i_miast_panstw_wynika_z_parametrow ... ok
+test p6_sesja_ai_b::wiecej_miast_panstw_w_parametrach_to_wiecej_miast_w_stanie ... ok
+test p6_sesja_ai_c_players::kryterium_3_sync_jest_idempotentny_a_czlowiek_nietkniety ... ok
+test p6_sesja_ai_c_players::kryterium_5_przed_zalozeniem_miasta_gracze_to_czlowiek_i_ai_z_planu ... ok
+test p6_sesja_ai_c_players::kryterium_4b_round_trip_save_load_save_bajt_w_bajt ... ok
+test p6_sesja_ai_c_players::kryterium_4_stary_zapis_z_jednym_graczem_jest_migrowany_przy_wczytaniu ... ok
+test p6_ustaw_adv_a::default_victory_mode_is_moc_i_dominacja_like_web ... ok
+test p6_ustaw_adv_a::falsy_city_states_count_falls_through_to_rivals_like_web ... ok
+test p6_ustaw_adv_a::city_states_count_below_one_or_fractional_is_clamped_like_web has been running for over 60 seconds
+test p6_ustaw_adv_a::city_states_count_takes_precedence_over_rivals has been running for over 60 seconds
+test p6_ustaw_adv_a::counts_above_max_are_clamped_to_nine_like_web has been running for over 60 seconds
+test p6_ustaw_adv_a::city_states_count_takes_precedence_over_rivals ... ok
+test p6_ustaw_adv_a::null_advanced_uses_defaults_like_web ... ok
+test p6_ustaw_adv_a::counts_above_max_are_clamped_to_nine_like_web ... ok
+test p6_ustaw_adv_a::null_or_non_string_pace_uses_wizard_default_like_migrate_advanced ... ok
+test p6_ustaw_adv_a::city_states_count_below_one_or_fractional_is_clamped_like_web ... ok
+test p6_ustaw_adv_a::non_string_victory_mode_uses_default_like_web ... ok
+test p6_ustaw_adv_a::null_victory_mode_in_new_game_uses_default_like_web ... ok
+test p6_ustaw_adv_a::null_pace_game_saves_and_loads_with_default_pace ... ok
+test p6_ustaw_adv_a::null_city_states_count_falls_through_like_missing ... ok
+test p6_ustaw_adv_a::null_rivals_is_missing_like_web ... ok
+test p6_ustaw_adv_a::off_places_no_city_states_on_map ... ok
+test p6_ustaw_adv_a::rivals_negative_and_fractional_numbers_are_clamped_like_web ... ok
+test p6_ustaw_adv_a::off_takes_precedence_over_rivals ... ok
+test p6_ustaw_adv_a::off_sets_city_states_count_to_zero_in_session_state ... ok
+test p6_ustaw_adv_a::rivals_non_numeric_string_is_missing_like_web ... ok
+test p6_ustaw_adv_a::rivals_alias_carries_resolved_count_like_web ... ok
+test p6_ustaw_adv_a::rivals_replaces_missing_city_states_count ... ok
+test p6_ustaw_adv_a::rivals_numeric_string_is_read_like_parse_int ... ok
+test p6_ustaw_adv_a::rivals_string_with_sign_is_read_like_parse_int ... ok
+test p6_ustaw_adv_a::save_with_null_victory_mode_loads_with_default_mode_like_web ... ok
+test p6_ustaw_adv_a::unknown_pace_is_reset_to_wizard_default_like_migrate_advanced ... ok
+test p6_ustaw_adv_a::unknown_victory_mode_falls_back_to_default_like_web_sanitizer ... ok
+test p6_ustaw_adv_a::victory_mode_dominacja_ends_game_with_dominance ... ok
+test p6_ustaw_adv_a::victory_mode_moc_i_dominacja_ends_game_with_dominance ... ok
+test p6_ustaw_adv_a::victory_mode_moc_does_not_end_game_with_dominance ... ok
+test p6_ustaw_adv_a::save_with_unknown_victory_mode_still_grants_default_dominance ... ok
+test p6_ustaw_adv_a::save_without_victory_mode_loads_with_default_mode_like_web ... ok
+test p6_ustaw_adv_a::without_off_city_states_are_placed_on_map ... ok
+test p6_ustaw_adv_a::zero_city_states_count_falls_through_to_rivals_like_web ... ok
+test p6_ustaw_adv_a::victory_mode_off_and_pace_survive_save_and_load ... ok
+test p6_ustaw_trudnosc_a::default_params_keep_normal_behaviour ... ok
+test p6_ustaw_trudnosc_a::religion_threshold_params_differ_per_difficulty ... ok
+test p6_ustaw_adv_a::without_either_field_default_depends_on_map_size ... ok
+test p6_ustaw_trudnosc_a::unknown_label_is_an_error_not_normal ... ok
+test r3d_bitwa_dto_kontrakt::bridge::add_player_atomicity_tests::add_player_leaves_mock_state_untouched_when_the_game_rejects_it ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::city_without_building_entry_has_an_empty_list ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::diplo_list_follows_the_active_seat ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::foreign_city_and_unknown_id_get_the_same_rejection ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::garrison_count_matches_the_web_vectors ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::get_city_panel_wire_shape ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::get_diplo_list_wire_shape ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::get_turn_events_wire_shape ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::handle_answers_the_city_of_the_second_active_seat ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::handle_answers_the_diplo_list_read_only ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::handle_answers_the_game_end_read_only ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::handle_answers_the_turn_events_read_only ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::handle_rejects_a_foreign_city_like_an_unknown_id ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::own_city_panel_carries_identity_population_range_and_buildings ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::owner_of_the_panel_is_the_active_human_seat ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::panel_garrison_counts_only_own_units_on_the_city_hex ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::panel_names_every_field_the_state_does_not_carry ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::range_matches_the_web_rule_at_the_edges ... ok
+test r3d_bitwa_dto_kontrakt::bridge::city_panel_bridge_tests::turn_events_are_the_same_list_for_every_active_seat ... ok
+test r3d_bitwa_dto_kontrakt::bridge::field_power_scaling_tests::veteran_scaling_and_ai_difficulty_multiplier_match_web_vectors ... ok
+test r3d_bitwa_dto_kontrakt::bridge::new_game_catalog_bridge_tests::catalog_source_with_missing_civilization_pool_is_an_explicit_error ... ok
+test r3d_bitwa_dto_kontrakt::bridge::new_game_catalog_bridge_tests::get_new_game_catalog_returns_rust_sources_without_mutating_or_emitting ... ok
+test r3d_bitwa_dto_kontrakt::bridge::new_game_catalog_bridge_tests::get_new_game_catalog_returns_the_five_canonical_new_game_constants ... ok
+test r3d_bitwa_dto_kontrakt::bridge::new_game_catalog_bridge_tests::incomplete_catalog_source_is_an_explicit_error ... ok
+test r3d_bitwa_dto_kontrakt::bridge::session_generation_tests::exhausted_counter_reports_an_error_and_does_not_wrap ... ok
+test r3d_bitwa_dto_kontrakt::bridge::session_generation_tests::generations_increase_by_one_from_the_stored_value ... ok
+test r3d_bitwa_dto_kontrakt::bridge::session_generation_tests::last_representable_generation_is_handed_out_once ... ok
+test r3d_bitwa_dto_kontrakt::bridge::unit_card_bridge_tests::fog_off_answers_a_foreign_unit_like_the_web_unit_list ... ok
+test r3d_bitwa_dto_kontrakt::bridge::unit_card_bridge_tests::get_unit_card_wire_shape ... ok
+test r3d_bitwa_dto_kontrakt::bridge::unit_card_bridge_tests::hidden_foreign_and_unknown_units_get_the_same_rejection ... ok
+test r3d_bitwa_dto_kontrakt::bridge::unit_card_bridge_tests::hp_is_clamped_to_the_effective_maximum ... ok
+test r3d_bitwa_dto_kontrakt::bridge::unit_card_bridge_tests::owner_of_the_card_is_the_active_human_seat ... ok
+test r3d_bitwa_dto_kontrakt::bridge::unit_card_bridge_tests::persisted_progress_changes_the_card_like_the_web_vector ... ok
+test r3d_bitwa_dto_kontrakt::bridge::unit_card_bridge_tests::start_unit_card_is_the_web_card_of_a_plain_wojownik ... ok
+test r3d_bitwa_dto_kontrakt::bridge::unit_card_bridge_tests::unit_without_a_map_entry_is_hidden_with_fog_when_foreign ... ok
+test r3d_bitwa_dto_kontrakt::bridge::unit_card_bridge_tests::visible_foreign_unit_gets_its_card ... ok
+test p6_ustaw_trudnosc_a::dipl_steps_inputs_carries_game_difficulty has been running for over 60 seconds
+test p6_ustaw_trudnosc_a::label_mapping_matches_web has been running for over 60 seconds
+test p6_ustaw_trudnosc_a::religion_unity_in_war_inputs_follows_difficulty has been running for over 60 seconds
+test p6_ustaw_trudnosc_a::dipl_steps_inputs_carries_game_difficulty ... ok
+test p6_ustaw_trudnosc_a::label_mapping_matches_web ... ok
+test r3d_bitwa_dto_kontrakt::przerwanie_konczy_strumien ... ok
+test p6_ustaw_trudnosc_a::religion_unity_in_war_inputs_follows_difficulty ... ok
+test r3d_bitwa_dto_kontrakt::wynik_mostu_rowny_webowi ... ok
+test r3d_bitwa_dto_kontrakt::pomin_domyka_strumien_i_daje_wynik_krokow ... ok
+test r3d_bitwa_dto_kontrakt::ramka_rowna_scenie_weba_w_kazdej_klatce ... ok
+test r3d_bitwa_dto_kontrakt::strumien_krokow_pelny_i_zgodny_z_ramka ... ok
+
+failures:
+
+---- p6_d4_start_city_names::session_start_city_names_match_web stdout ----
+
+thread 'p6_d4_start_city_names::session_start_city_names_match_web' (2761) panicked at tests/suites/../p6_d4_start_city_names.rs:293:9:
+assertion `left == right` failed: Malenki/ziemia/77 sumer: start cities differ from web
+  left: [Array [Number(0), Number(44), Number(24)], Array [Number(16), Number(39), Number(24)], Array [Number(17), Number(40), Number(29)], Array [Number(18), Number(34), Number(24)], Array [Number(19), Number(39), Number(19)], Array [Number(1), Number(58), Number(22)], Array [Number(2), Number(56), Number(19)], Array [Number(3), Number(56), Number(27)], Array [Number(4), Number(61), Number(24)], Array [Number(5), Number(63), Number(17)], Array [Number(11), Number(17), Number(18)], Array [Number(12), Number(12), Number(18)], Array [Number(13), Number(13), Number(23)], Array [Number(14), Number(18), Number(22)], Array [Number(15), Number(22), Number(14)]]
+ right: [Array [Number(0), Number(44), Number(24)], Array [Number(16), Number(39), Number(24)], Array [Number(17), Number(40), Number(29)], Array [Number(18), Number(34), Number(24)], Array [Number(19), Number(39), Number(19)], Array [Number(1), Number(58), Number(22)], Array [Number(2), Number(56), Number(19)], Array [Number(3), Number(56), Number(27)], Array [Number(4), Number(61), Number(24)], Array [Number(5), Number(63), Number(17)], Array [Number(7), Number(34), Number(17)], Array [Number(9), Number(31), Number(15)], Array [Number(10), Number(25), Number(18)], Array [Number(11), Number(17), Number(18)], Array [Number(12), Number(12), Number(18)], Array [Number(13), Number(13), Number(23)], Array [Number(14), Number(18), Number(22)], Array [Number(15), Number(22), Number(14)]]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    p6_d4_start_city_names::session_start_city_names_match_web
+
+test result: FAILED. 226 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 875.96s
+
+error: test failed, to rerun pass `--test suite_slow`
+error: 1 target failed:
+    `--test suite_slow`
+RC=101

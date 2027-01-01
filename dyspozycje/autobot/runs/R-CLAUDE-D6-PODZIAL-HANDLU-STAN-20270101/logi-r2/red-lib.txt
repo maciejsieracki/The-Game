@@ -1,0 +1,16 @@
+test domain::turn_economy_loop::session::podzial_handlu_stan_tests::local_override_beats_owner_default_and_flag_off_ignores_it ... FAILED
+test domain::turn_economy_loop::session::podzial_handlu_stan_tests::owner_default_in_state_changes_the_economy_tick ... FAILED
+test domain::turn_economy_loop::session::podzial_handlu_stan_tests::city_science_reader_uses_the_same_podzial_as_the_tick ... FAILED
+thread 'domain::turn_economy_loop::session::podzial_handlu_stan_tests::local_override_beats_owner_default_and_flag_off_ignores_it' (28338) panicked at src/domain/turn_economy_session.rs:733:9:
+assertion `left != right` failed: Y must change the tick
+  left: GameEconomyTickOutcome { tick: AdvanceTickOutcome { result: EconomyTickResult { per_city: [CityLoopTick { city_id: "1", owner_id: 1, owner_era: 1.0, praca: 7.0, pieniadz: 5.0, pieniadz_brutto: 5.0, zywnosc_netto: 4.0, nauka: 1.0, luksus: 1.0, kultura:
+ right: GameEconomyTickOutcome { tick: AdvanceTickOutcome { result: EconomyTickResult { per_city: [CityLoopTick { city_id: "1", owner_id: 1, owner_era: 1.0, praca: 7.0, pieniadz: 5.0, pieniadz_brutto: 5.0, zywnosc_netto: 4.0, nauka: 1.0, luksus: 1.0, kultura:
+thread 'domain::turn_economy_loop::session::podzial_handlu_stan_tests::owner_default_in_state_changes_the_economy_tick' (28339) panicked at src/domain/turn_economy_session.rs:711:9:
+assertion `left != right` failed: a changed empire split must reach the economy tick
+  left: GameEconomyTickOutcome { tick: AdvanceTickOutcome { result: EconomyTickResult { per_city: [CityLoopTick { city_id: "1", owner_id: 1, owner_era: 1.0, praca: 7.0, pieniadz: 5.0, pieniadz_brutto: 5.0, zywnosc_netto: 4.0, nauka: 1.0, luksus: 1.0, kultura:
+ right: GameEconomyTickOutcome { tick: AdvanceTickOutcome { result: EconomyTickResult { per_city: [CityLoopTick { city_id: "1", owner_id: 1, owner_era: 1.0, praca: 7.0, pieniadz: 5.0, pieniadz_brutto: 5.0, zywnosc_netto: 4.0, nauka: 1.0, luksus: 1.0, kultura:
+thread 'domain::turn_economy_loop::session::podzial_handlu_stan_tests::city_science_reader_uses_the_same_podzial_as_the_tick' (28337) panicked at src/domain/turn_economy_session.rs:792:9:
+assertion `left != right` failed: a changed empire split must reach the science reader
+  left: {1: 1.0}
+ right: {1: 1.0}
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 285 filtered out; finished in 16.36s

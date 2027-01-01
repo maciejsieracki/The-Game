@@ -35,6 +35,7 @@ use super::battle_panels::Panels;
 use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
 use super::city_panel::{CityPanelClick, CITY_PANEL_EVENT};
 use super::city_pick::{ToMain, CITY_PICK_EVENT};
+use super::march_audio::{MarchAudioEvent, MARCH_AUDIO_EVENT};
 use super::minimap_view::{MinimapView, VIEWPORT_EVENT};
 use super::panel_window;
 use super::siege_end::{self, SIEGE_END_EVENT};
@@ -93,6 +94,8 @@ pub enum MainEvent {
     BattlePanels(Option<Box<Panels>>),
     /// A sound of the battle, or the M key of the map window ([`super::battle_audio`]).
     BattleAudio(BattleAudioEvent),
+    /// The march of the player or of another owner ([`super::march_audio`]).
+    MarchAudio(MarchAudioEvent),
 }
 
 impl MainEvent {
@@ -122,6 +125,7 @@ impl MainEvent {
             Self::SiegeEnd(_) => SIEGE_END_EVENT,
             Self::BattlePanels(_) => panel_window::STATE_EVENT,
             Self::BattleAudio(_) => BATTLE_AUDIO_EVENT,
+            Self::MarchAudio(_) => MARCH_AUDIO_EVENT,
         }
     }
 }
