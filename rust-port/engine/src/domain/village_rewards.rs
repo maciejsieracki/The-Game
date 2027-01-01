@@ -101,7 +101,7 @@ pub fn village_tech_progress(era: i64) -> i64 {
 pub fn village_unit_for_era(era: i64) -> Option<&'static str> {
     match era.max(1) {
         1 => Some("Zwiadowca"),
-        2 => Some("Włócznik"),
+        2 => Some("Włócznik"), // i18n-allow: unit type id from game data (units.json)
         _ => None,
     }
 }
