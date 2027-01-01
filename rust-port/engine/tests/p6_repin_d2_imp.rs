@@ -1,11 +1,11 @@
 //! REPIN-EKONOMIA-D, partia D2.2e (runda 1 operatora, `R-RUSTPORT-REPIN-EKONOMIA-D2-Q1`) —
-//! galaz ulepszen i zloz `tileYield` (`gra/src/game/economy.ts`, pin `91dc998a`, L421-470,
+//! galaz ulepszen i zloz `tileYield` (`gra/src/game/economy.ts`, pin `91dc998a`, L421-470; wektory regenerowane z pinu `07d2fbd72`,
 //! `impKeys` L458-472), `buildingHappinessAtLevel` (L523-531) i pelna `cityYieldPerTurn`
 //! z kafelkami z ulepszeniami. Zamyka Z-D2.2d-1.
 //!
-//! Wektory: `tests/p6_repin_d2_imp_vectors/imp-main.json` (pin `91dc998a`), wygenerowane URUCHOMIENIEM
+//! Wektory: `tests/p6_repin_d2_imp_vectors/imp-main.json` (pin `07d2fbd72`), wygenerowane URUCHOMIENIEM
 //! funkcji weba w node 22.22 (loader TS z `typescript`). Generator:
-//! `dyspozycje/autobot/runs/R-RUSTPORT-REPIN-EKONOMIA-D2-Q1/logs/gen-imp.mts`.
+//! `tests/p6_repin_d2_imp_vectors/gen-imp.mts`.
 //!
 //! - `parity_tile_yield_full_bit_exact`: 2000 kafelkow, 8 pol, bit-w-bit (znak zera, NaN).
 //! - `parity_city_terrain_sums_imp_bit_exact`: 400 miast, sumy Step 1 z ulepszeniami.
@@ -53,7 +53,7 @@ fn opt(v: &Value) -> Option<f64> {
 
 fn vectors() -> Value {
     let v: Value = serde_json::from_str(IMP_VECTORS).expect("imp vectors json");
-    assert_eq!(v["pin"], "91dc998a");
+    assert_eq!(v["pin"], "07d2fbd72");
     v
 }
 

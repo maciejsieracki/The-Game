@@ -26,6 +26,8 @@ export const ODSTEPSTWA = {
     { key: 'k06b-garnizon-auto-przydzial-pol-assignworke', pin: 'Auto-przydział pól (assignWorkedTiles)', port: 'Automatyczny przydział pól', loc: 'src/ui/cityPanel/k06b-garnizon.ts (buildOkolicaDetailCard, log@29)' },
     { key: 'k06b-garnizon-prawpct-do-100-cap', pin: 'PrawPct do 100% (cap)', port: 'Prawo % do 100% (limit)', loc: 'src/ui/cityPanel/k06b-garnizon.ts (buildGarnizonDetailCard, log@13)' },
     { key: 'k06b-garnizon-brak-hooka-silnika', pin: '(brak hooka silnika)', port: '(brak danych)', loc: 'src/ui/cityPanel/k06b-garnizon.ts (buildGarnizonDetailCard, log@6)' },
+    // OKOLICA (R-CLAUDE-D5-HARNESS-K06B-OKOLICA-20261231): Fluent template with a numeral inflection; pin `+1 pierścień(e) poza zasięgiem`, port `+1 pierścień poza zasięgiem`.
+    { key: 'k06b-garnizon-borderr-pierscien-e-poza', loc: 'tools/i18n-web-divergence.json (key); text in the pin output of run-k06b-units (src/ui/cityPanel/k06b-garnizon.ts:210, buildOkolicaDetailCard)' },
   ],
   // K08C praca (R4): wszystkie wpisy = literały bez zmiennych (klucz rejestru webValue === pin, value === port).
   'run-k08c-praca-pin': [
@@ -39,6 +41,12 @@ export const ODSTEPSTWA = {
   ],
   'run-k09a-pin': [
     { key: 'k09a-tabs-podzial-pracy-niedostepny-brak', pin: 'Podział pracy niedostępny (brak hooka silnika).', port: 'Podział pracy niedostępny (silnik jeszcze tego nie obsługuje).', loc: 'src/ui/cityPanel/k09a-tabs.ts (exec.right.praca.noHook; k09a-paint.ts:141 showCityPanel)' },
+  ],
+  // R-CLAUDE-D5-HARNESS-K04-RESZTA-20261231 (runda 1): pozycja 4 rejestru (REJESTR-RUST.md:4233, D5-41 → D5-44) dla K04B.
+  // Entries cover texts without names in the code (preview awaiting the getResourceAccess hook; onPurchaseBuilding wiring required).
+  'run-k04b-units': [
+    { key: 'k04b-surowce-podglad-czeka-hak-getresourcea', pin: 'PODGLĄD — czeka hak getResourceAccess', port: 'PODGLĄD — czeka na obsługę przez silnik', loc: 'src/ui/cityPanel/k04b-surowce.ts (renderSurowce, podgląd; compact=false i compact=true)' }, // i18n-allow: registry text (REJESTR-RUST.md:4233), compared verbatim
+    { key: 'k04b-queue-wymaga-wpiecia-onpurchasebuild', pin: 'Wymaga wpiecia onPurchaseBuilding przez silnik', port: 'Zakup wymaga obsługi przez silnik (w przygotowaniu)', loc: 'src/ui/cityPanel/k04b-queue.ts (appendBuildActionButtons, przycisk Kup)' }, // i18n-allow: registry text (REJESTR-RUST.md:4233), compared verbatim
   ],
   // R-CLAUDE-D5-TEKSTY-K04CD-20261231 (runda 2): pozycja 4 rejestru (REJESTR-RUST.md:4233, D5-41 → D5-44) i odmiana liczebników.
   // Wpisy szablonowe: pin = webValue rejestru, port = renderowanie value (w tym selektor liczebnika).

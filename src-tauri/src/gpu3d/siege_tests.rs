@@ -523,7 +523,7 @@ impl Screen {
                 Some(Self { ctx, out })
             }
             Err(err) => {
-                eprintln!("SKIPPED [siege battle picture]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("siege battle picture", &err);
                 None
             }
         }

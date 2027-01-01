@@ -1830,3 +1830,82 @@ test('conflict resolution: a line the merge repeats from a parent (text in a par
   assert.equal(json.exitCode, 0, JSON.stringify(json));
   assert.equal(json.hits.length, 0, JSON.stringify(json.hits));
 });
+
+// D5-194 (KOD-EN-ZAKRES-PUSHU): a push to a wip branch takes in lines a merge brings from a
+// rust-port-wip/claude-* branch. Those branches are not linted on push, so the merged line was
+// never checked; with --unlinted-ref the commit counts as own and a Polish comment blocks.
+const CIVIL_WIP = 'refs/heads/rust-port-wip/civ3-*';
+const UNLINTED = 'refs/heads/rust-port-wip/claude-*';
+
+function mergeFromClaude(repo) {
+  const root = commit(repo, { 'tools/z.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-x']);
+  const wipTip = commit(repo, { 'tools/w.mjs': CLEAN_JS }, 'wip: clean line');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/claude-y', root]);
+  commit(repo, { 'tools/c.mjs': CLEAN_JS + PL_COMMENT }, 'claude-y: Polish comment, not linted on push');
+  git(repo, ['checkout', '-q', 'rust-port-wip/civ3-x']);
+  git(repo, ['merge', '-q', '--no-ff', '-m', 'merge claude-y', 'rust-port-wip/claude-y']);
+  return { root, wipTip, merge: git(repo, ['rev-parse', 'HEAD']) };
+}
+
+test('D5-194 unlinted merge: a Polish comment from a claude branch merged into wip is a hit when the unlinted ref is given', () => {
+  const repo = makeRepo();
+  const { wipTip, merge } = mergeFromClaude(repo);
+  const args = ['--base', wipTip, '--head', merge, '--fallback-base', 'main', '--base-candidate', CIVIL_WIP, '--push'];
+
+  const withFlag = lintJson(repo, [...args, '--unlinted-ref', UNLINTED, '--mode', 'error']);
+  assert.equal(withFlag.exitCode, 1, JSON.stringify(withFlag.notes));
+  assert.deepEqual(withFlag.hits.map((hit) => hit.file), ['tools/c.mjs'], JSON.stringify(withFlag.hits));
+
+  // Without the option the range is as before: the merged line is not counted (documents the gap).
+  const withoutFlag = lintJson(repo, [...args, '--mode', 'error']);
+  assert.equal(withoutFlag.exitCode, 0, JSON.stringify(withoutFlag.hits));
+});
+
+test('D5-194 unlinted merge: a line already on the base (an earlier merge) is not counted again', () => {
+  const repo = makeRepo();
+  const { merge } = mergeFromClaude(repo);
+  const head = commit(repo, { 'tools/next.mjs': CLEAN_JS }, 'wip: clean line after the merge');
+
+  const json = lintJson(repo, [
+    '--base', merge, '--head', head, '--fallback-base', 'main', '--base-candidate', CIVIL_WIP,
+    '--unlinted-ref', UNLINTED, '--push', '--mode', 'error',
+  ]);
+  assert.equal(json.exitCode, 0, JSON.stringify(json.hits));
+  assert.equal(json.ownCommits, 1);
+});
+
+test('D5-194 unlinted merge: a commit that a wip candidate branch already holds is not counted, the flag does not widen it', () => {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/z.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-x']);
+  const wipTip = commit(repo, { 'tools/w.mjs': CLEAN_JS }, 'wip: clean line');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-other', root]);
+  commit(repo, { 'tools/o.mjs': CLEAN_JS + PL_COMMENT }, 'civ3-other: Polish comment, linted on its own push');
+  git(repo, ['checkout', '-q', 'rust-port-wip/civ3-x']);
+  git(repo, ['merge', '-q', '--no-ff', '-m', 'merge civ3-other', 'rust-port-wip/civ3-other']);
+  const merge = git(repo, ['rev-parse', 'HEAD']);
+
+  const json = lintJson(repo, [
+    '--base', wipTip, '--head', merge, '--fallback-base', 'main', '--base-candidate', CIVIL_WIP,
+    '--unlinted-ref', UNLINTED, '--push', '--mode', 'error',
+  ]);
+  assert.equal(json.exitCode, 0, JSON.stringify(json.hits));
+  assert.equal(json.ownCommits, 0, JSON.stringify(json.notes));
+});
+
+test('D5-194 manual run on an unlinted branch (zero base): a wip candidate that holds head is not a base, the Polish comment is a hit', () => {
+  const repo = makeRepo();
+  const { root, merge } = mergeFromClaude(repo);
+  git(repo, ['checkout', '-q', 'rust-port-wip/claude-y']);
+  const claudeTip = git(repo, ['rev-parse', 'HEAD']);
+  assert.notEqual(claudeTip, merge);
+
+  const json = lintJson(repo, [
+    '--base', ZERO_SHA, '--fallback-base', 'main', '--base-candidate', CIVIL_WIP, '--unlinted-ref', UNLINTED,
+    '--own-branch', 'rust-port-wip/claude-y', '--mode', 'error',
+  ]);
+  assert.equal(json.base, root, JSON.stringify(json.notes));
+  assert.equal(json.exitCode, 1, JSON.stringify(json.notes));
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/c.mjs'], JSON.stringify(json.hits));
+});

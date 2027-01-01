@@ -44,6 +44,7 @@ import type {
   CityPanelBridgeDto as CityPanelBridgeDtoT,
   TurnEventsBridgeDto as TurnEventsBridgeDtoT,
   DiploListBridgeDto as DiploListBridgeDtoT,
+  PowerRankingBridgeDto as PowerRankingBridgeDtoT,
   GameEndBridgeDto as GameEndBridgeDtoT,
   FieldBattleOutcomeDto as FieldBattleOutcomeDtoT,
 } from './bridgeTypes';
@@ -157,6 +158,8 @@ export interface BridgeResponse<S = unknown> {
   turnEvents?: TurnEventsBridgeDtoT;
   /** `GetDiploList` → `diplo_list: Option<DiploListDto>` (`skip_serializing_if`, więc opcjonalne). */
   diploList?: DiploListBridgeDtoT;
+  /** `GetPowerRanking` → `power_ranking: Option<PowerRankingDto>` (`skip_serializing_if`, so optional). */
+  powerRanking?: PowerRankingBridgeDtoT;
   /** `GetGameEnd` → `game_end: Option<GameEndDto>` (`skip_serializing_if`, so optional). */
   gameEnd?: GameEndBridgeDtoT;
   /** `ResolveFieldBattle` → `field_battle: Option<FieldBattleOutcome>` (`skip_serializing_if`, so optional). */

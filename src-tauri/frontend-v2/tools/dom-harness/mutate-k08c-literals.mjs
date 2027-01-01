@@ -28,9 +28,11 @@ const CFG = {
 }[BATCH];
 if (!CFG) { console.error(`nieznana partia: ${BATCH}`); process.exit(2); }
 
+// K08C-MUT r1: 'details' and 'summary' added to TAGI (HTML tag names, as in R4): tag-name mutation
+// el('details', …) throws (EXIT 2), so the first literal on the same line that is not a tag name is measured.
 // R4: pierwszy literał tekstowy, który NIE jest nazwą znacznika HTML (np. 'div' w el('div', …)). Mutacja nazwy znacznika
 // ('div~') rzuca wyjątek w el() → harness EXIT 2 → mutant NIE_ZMIERZONY (brak pomiaru treści); wcześniej trafiało to w 7 mutantów praca.
-const TAGI = new Set(['div', 'span', 'button', 'label', 'input', 'select', 'option', 'p', 'a', 'b', 'i', 'small', 'strong', 'ul', 'li', 'table', 'tr', 'td', 'img', 'svg', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+const TAGI = new Set(['div', 'span', 'button', 'label', 'input', 'select', 'option', 'p', 'a', 'b', 'i', 'small', 'strong', 'ul', 'li', 'table', 'tr', 'td', 'img', 'svg', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'details', 'summary']);
 const firstTextLit = (l) => {
   for (const m of l.matchAll(/'([^'\\$]{2,})'/g)) {
     if (!TAGI.has(m[1])) return { idx: m.index, lit: m[1] };
@@ -39,6 +41,11 @@ const firstTextLit = (l) => {
 };
 // R7: nazwane powody przeżyć (klucz: partia → plik:linia). Bez wpisu przeżycie jest NIEUZASADNIONE.
 const PRZEZYCIA = JSON.parse(readFileSync(join(HERE, 'mutate-k08c-przezycia.json'), 'utf8'));
+// K08C-MUT r2: tag-name mutants with an assigned ID (e.g. owned:78 el('details'), owned:80 el('summary')) are
+// NOT MEASURABLE (R4): 'details~' throws InvalidCharacterError in el() → EXIT 2. No other literal is substituted then
+// (earlier, TAGI+=details/summary measured ' bld-group-empty' under ID 78 and counted it as KILLED). Status NOT MEASURED,
+// reason from mutate-k08c-przezycia.json → nieZmierzoneNazwaZnacznika. Status NOT MEASURED does not pass the gate (exit 1).
+const NZ = PRZEZYCIA.nieZmierzoneNazwaZnacznika?.[BATCH] ?? {};
 const mutants = [];
 for (const rel of CFG.files) {
   const path = join(FRONT, rel);
@@ -60,6 +67,8 @@ const results = [];
 const originals = new Map();
 try {
   for (const [k, m] of mutants.entries()) {
+    const idNz = `${m.rel.split('/').pop()}:${m.line + 1}`;
+    if (NZ[idNz]) { results.push({ id: idNz, status: 'NIEZMIERZONO', exit: null, powod: NZ[idNz], text: m.text.trim().slice(0, 120) }); continue; }
     const path = join(FRONT, m.rel);
     if (!originals.has(path)) originals.set(path, readFileSync(path));
     const orig = originals.get(path).toString('utf8');

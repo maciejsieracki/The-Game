@@ -293,8 +293,8 @@ mod tests {
     fn open_headless(size: (u32, u32)) -> Option<Gpu<Output>> {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
-            Err(GpuError::NoAdapter(e)) if std::env::var("REQUIRE_GPU").as_deref() != Ok("1") => {
-                eprintln!("SKIPPED [gpu3d recovery]: no GPU adapter ({e})");
+            Err(err @ GpuError::NoAdapter(_)) => {
+                crate::gpu3d::test_gpu::no_adapter("gpu3d recovery", &err);
                 return None;
             }
             Err(e) => panic!("GPU adapter required: {e:?}"),

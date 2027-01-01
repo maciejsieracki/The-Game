@@ -490,10 +490,21 @@ fn new_game_queue_survives_save_load_and_advance_turn() {
     assert!(loaded.state().postep_budynkow_usuniete_by_city.is_empty());
 
     game.advance_turn().expect("advance turn");
+    // D6-104: web `advanceProduction` (`main.ts:39765-39779`) adds the Work of the city to the queue front; the value
+    // is the web vector of this new game (`p6_ekonomia_vectors`, scenario `default-build`).
+    let web: serde_json::Value =
+        serde_json::from_str(include_str!("p6_ekonomia_vectors/ekonomia-expected.json"))
+            .expect("oracle json");
+    let web = &web["scenarios"]["default-build"][0];
     assert_eq!(
-        game.state().city_prod_by_city[&key],
-        prod_before[&key],
-        "advance_turn keeps the human queue and progress (before the pause step below)"
+        game.state().city_prod_by_city[&key].kolejka,
+        prod_before[&key].kolejka,
+        "advance_turn keeps the human queue (before the pause step below)"
+    );
+    assert_eq!(
+        Some(game.state().city_prod_by_city[&key].postep),
+        web["progress"].as_f64(),
+        "web queue progress"
     );
 
     // K5 na tej samej zwyklej grze: wstrzymanie produkcji (flaga `wstrzymana`) przechodzi zapis, odczyt i advance_turn.

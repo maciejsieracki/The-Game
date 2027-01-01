@@ -240,7 +240,8 @@ fn fog_payload_size_on_continents_from_start_to_long_scouting() {
     let land_sizes = measure("revealAllLand after scouting", &land_map, &land);
     assert_fog_limit("revealAllLand", &land_sizes, FOG_LIMIT_REVEAL_ALL_LAND);
 
-    // SYNTHETIC: fog patterns no game produces, put on the real frames above.
+    // SYNTHETIC: fog patterns no game produces, put on the start frame. `TOTAL_LIMIT` is the limit of the
+    // standard start response; a long game grows cities, territory and units, which is not fog.
     let pattern = |frame: &RenderLayersDto, states: i32| {
         let mut frame = frame.clone();
         for (i, state) in (0..WIDTH * HEIGHT).zip(&mut frame.fog.state) {
@@ -249,16 +250,8 @@ fn fog_payload_size_on_continents_from_start_to_long_scouting() {
         }
         frame
     };
-    let two = measure(
-        "SYNTHETIC 2-state checkerboard",
-        &land_map,
-        &pattern(&land, 2),
-    );
-    let three = measure(
-        "SYNTHETIC 3-state checkerboard",
-        &land_map,
-        &pattern(&land, 3),
-    );
+    let two = measure("SYNTHETIC 2-state checkerboard", &map, &pattern(&start, 2));
+    let three = measure("SYNTHETIC 3-state checkerboard", &map, &pattern(&start, 3));
     assert!(two.fog < three.fog);
     assert_eq!(three.fog, FOG_WORST_CASE, "one-hex runs everywhere");
     for sizes in [&two, &three] {
