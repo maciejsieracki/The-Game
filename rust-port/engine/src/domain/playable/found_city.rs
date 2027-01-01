@@ -1,5 +1,5 @@
 //! R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K2): founding a LATER city of the human player through the
-//! `found_city { position }` command (web `tryFoundPlayerCityAt`, pin `07d2fbd72`, `gra/src/main.ts:16451-16530`).
+//! `found_city { position }` command (web `tryFoundPlayerCityAt`, pin `07d2fbd72`, `gra/src/main.ts:16451-16524`).
 //!
 //! Order as in the web: `canFoundPlayerCityAt` (`canFoundCity` with `foundingTerritoryOpts`: terrain, distance,
 //! territory border, city limit per era), `evaluateFoundCityAffordance` (Work pool and the source city that pays
@@ -13,7 +13,8 @@
 //! `FIRST_CITY_START_REVEAL_DENIED`). A hex inside the circle is founded by the web through the same path; the port
 //! answers `first_city_missing`, because the first city goes only through `found_first_city`. No state change.
 //!
-//! Gaps against the web (K1 table in the run report; line numbers on pin `07d2fbd72`):
+//! Gaps against the web (line numbers on pin `07d2fbd72`). Full web -> port table (K1):
+//! `dyspozycje/autobot/runs/R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231/36-obrona-r7.md` (older run reports are outdated).
 //! * First city inside the start circle: web founds it through `tryFoundPlayerCityAt` (`main.ts:16451`,
 //!   `isFirstCityForOwner` `main.ts:16483`), the port refuses with `first_city_missing` (`found_city.rs`, branch
 //!   `if awaiting` in `found_city`) and sends the caller to `found_first_city` (`first_city.rs`). Only the command
@@ -27,13 +28,19 @@
 //!   vectors give only the `within` list (`withinTerritory`), not the nodes.
 //! * `ensureCitySaveDefaults` (`main.ts:16484`, def `gra/src/game/cities.ts:722`; a port exists in `state.rs`
 //!   but is NOT called on the founding path),
-//! * `reconcileAllWorkedTiles` (`main.ts:16489`, cleanup of tiles shared by cities of one owner; not ported),
+//! * `reconcileAllWorkedTiles` (`main.ts:16489`, cleanup of tiles shared by cities of one owner; a port exists in
+//!   `territory.rs` but is NOT called on the founding path),
 //! * `city.centerWorkedTile` yield snapshot taken by `applyCityFoundingToHex` before the hex is cleared
 //!   (`gra/src/game/city-hex-clear.ts:90`): `PlayableCity` has no such field,
 //! * `seedCityOwnerDefaults` (`main.ts:16491`), `applyLiveSafeRationForCity` (`main.ts:16495`, def `main.ts:21803`),
 //! * `foundedByOwner` of captured cities (`cities.ts:1122-1124`: they do not count toward the limit; the port
 //!   passes `None`, like `render_frame::FoundCityCtx`, see `main.ts:17721`),
-//! * religion/immunity at founding, fort takeover, wonder transfer.
+//! * `seedCityReligionAtFounding` (`main.ts:16177`, def `main.ts:5547`): not ported,
+//! * `seedWealthImmunityAtFounding` (`main.ts:16178`, def `main.ts:5553`): not ported,
+//! * `applyFortTakeoverAndEvacuation` (`main.ts:16180`, def `main.ts:16051`): not called
+//!   (`terrain::apply_fort_takeover_on_city_founded` exists, unwired),
+//! * wonder transfer: `beginWonderTransferWatch` / `settleWonderTransfer` (`main.ts:16142` / `16144`, defs
+//!   `main.ts:4232` / `4240`): not called (`siege_wonder_wrappers.rs` has both, unwired).
 //!
 //! A tie between source cities is resolved by the first city in founding order (web: `Math.random`,
 //! `gra/src/game/city-founding.ts:74` in `pickSourceCityForFounding`; the port passes `rand = || 0.0`, so it takes
@@ -225,7 +232,7 @@ impl PlayableGame {
         self.apply_city_founding_matrix(position);
         // Only the first city gets start units (`grantPlayerStartUnits`, web `isFirstCityForOwner`), so a later
         // city gets no army. The rival queues (`spawnPendingSameTypeRivals`/`ForeignClusters`, web
-        // `main.ts:16501-16502`) are drained by `found_first_city` (`spawn_pending_*` take and clear the queue);
+        // `main.ts:16502-16503`) are drained by `found_first_city` (`spawn_pending_*` take and clear the queue);
         // measured by test `found_first_city_drains_rival_queues` (tests/d6_zaklad_found_city.rs).
         // Success message as web `tryFoundPlayerCityAt` (`main.ts:16517-16522`).
         self.state.status = match source_city_name {
