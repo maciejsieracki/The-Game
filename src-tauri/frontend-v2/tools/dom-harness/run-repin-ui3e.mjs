@@ -22,7 +22,7 @@
  */
 import { detectChromium } from './chromium-path.mjs';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -260,7 +260,10 @@ try {
       }, [side, res.out, res.scene]);
       await sp.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       shots[side] = await sp.screenshot({ fullPage: false });
-      if (PNG_DIR) writeFileSync(join(PNG_DIR, `repin_ui3e-${side}-${vw}x${vh}.png`), shots[side]);
+      if (PNG_DIR) {
+        mkdirSync(PNG_DIR, { recursive: true });
+        writeFileSync(join(PNG_DIR, `repin_ui3e-${side}-${vw}x${vh}.png`), shots[side]);
+      }
       await sp.close();
     }
     if (JSON.stringify(doms.web) !== JSON.stringify(doms.port)) domDiff++;
