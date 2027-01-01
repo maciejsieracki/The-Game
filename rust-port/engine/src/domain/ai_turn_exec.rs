@@ -552,8 +552,8 @@ fn exec_move(
         unit.movement = crate::domain::playable::MovementPoints::new(0.0);
     }
     // Web `checkVillageRewardsAlongPath(path, u.ownerId)` (`main.ts:42537`) po ruchu, kazdy unikalny heks trasy
-    // w kolejnosci trasy. Ta sama sciezka obsluguje AI i miasta-panstwa (web: jedno wpiecie). Nagroda AI idzie do
-    // puli nauki i skarbca wlasciciela; blad nie jest mozliwy dla AI (nauka gracza jest tylko dla glownego
+    // in route order. The same path serves AI and city-states (web: one hook). The AI reward goes to the
+    // owner's research pool and treasury; an error is impossible for AI (player science applies only to the primary seat); if it happened, the session would roll back the village removal.
     // miejsca), a gdyby wystapil, sesja cofnelaby zdjecie wioski.
     let (seed, turn) = (state.params.seed, state.turn);
     let route: Vec<(i32, i32)> = path.iter().map(|&(q, r)| (q as i32, r as i32)).collect();

@@ -40,7 +40,7 @@ fn state_of(d: &BridgeDispatch) -> &PlayableState {
     }
 }
 
-/// Korytarz 5 heksow plaskich z wioskami na (2, 0) i (4, 0); jednostka HUMAN na (0, 0) z 5 pkt ruchu.
+/// Corridor of 5 plain hexes with villages on (2, 0) and (4, 0); unit of HUMAN on (0, 0) with 5 movement points.
 fn corridor_with_two_villages() -> PlayableState {
     let mut state = PlayableGame::new(PlayableStart::default())
         .expect("scenariusz startowy")
@@ -99,7 +99,7 @@ fn village_on(state: &PlayableState, x: u16) -> bool {
 
 #[test]
 fn looted_village_stays_looted_after_save_and_load_through_bridge() {
-    // Zbieramy wioske na (2, 0) ruchem jednostki (jak w grze), wioska na (4, 0) zostaje nietknieta.
+    // Collect the village on (2, 0) by moving a unit (as in the game); the village on (4, 0) stays untouched.
     let mut game = PlayableGame::from_state(corridor_with_two_villages());
     game.select_unit(900).expect("zaznaczenie");
     game.move_unit(900, PositionDto::new(3, 0))

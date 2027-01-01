@@ -377,7 +377,7 @@ thread_local! {
 
 /// Czy `owner` to glowne miejsce ludzkie (`HUMAN_OWNER_ID`), na ktorym dzialaja badania. Nagroda nauki z wioski
 /// ([`grant_village_science`]) i [`current_research`] sa czytane i pisane tylko dla tego miejsca
-/// (`plan_of`/`store_player_state`), wiec hak nagrod na sciezce gracza musi je bramkowac tym warunkiem.
+/// (`plan_of`/`store_player_state`), so the reward hook must gate the owner with this condition.
 pub fn is_primary_human_owner(owner: PlayerId) -> bool {
     owner == human_owner_id()
 }
@@ -409,7 +409,7 @@ pub fn run_turn_step(state: &mut PlayableState) -> Result<Vec<ResearchCompletion
 }
 
 /// Nagroda nauki z wioski (web `checkVillageRewardAt`, galaz `tech`, `main.ts:31861-31893`): dolicza `amount` do
-/// puli badan gracza i od razu wykonuje `researchStep` (bez dochodu tury, jak web, gdzie nagroda nie czeka
+/// into the owner's research pool and runs `researchStep` at once (no turn income, as in the web, where the reward does not wait
 /// na koniec tury). Atomowe: przy `Err` stan bez zmian. Zwraca ukonczone technologie.
 /// Dotyczy wylacznie glownego miejsca ludzkiego ([`is_primary_human_owner`]); wywolujacy bramkuje wlasciciela.
 pub fn grant_village_science(
@@ -437,7 +437,7 @@ pub fn grant_village_science(
     Ok(result.completed)
 }
 
-/// Aktualnie badana technologia gracza (web `player.badana`), `None` = brak aktywnych badan.
+/// Currently researched technology of the player (web `player.badana`), `None` = no active research.
 pub fn current_research(state: &PlayableState, owner: PlayerId) -> Option<String> {
     state
         .economy

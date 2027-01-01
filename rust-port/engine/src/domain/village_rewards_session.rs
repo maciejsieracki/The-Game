@@ -1,23 +1,23 @@
 //! R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (runda 2): wykonanie nagrody z wioski neutralnej na stanie sesji.
 //!
 //! Pin: `07d2fbd72`, web `checkVillageRewardAt` (`gra/src/main.ts:31794-31974`) i `checkVillageRewardsAlongPath`
-//! (`main.ts:31976-31989`). Funkcje czyste (losowanie kategorii, kwota, postep nauki, wybor jednostki, szukanie
+//! (`main.ts:31976-31989`). Pure functions (category roll, amount, science progress, unit choice, spawn hex search)
 //! heksu spawnu) sa w [`super::village_rewards`]; ten modul je skleja ze stanem sesji.
 //!
-//! Zakres tej rundy (ścieżka gracza):
+//! Scope of this round (player path):
 //! - zdjecie wioski z mapy (`map.features`, web `hex.wioska.istnieje = false`, `ludnosc = 0`); zapis stanu
 //!   obejmuje zmiane, wiec zlupiona wioska nie wraca po zapisie i wczytaniu (web `lootedVillageHexKeys`);
-//! - nagroda: zloto (skarbiec gracza), nauka (`grant_village_science`, od razu `researchStep`), jednostka
+//! - reward: gold (player treasury), science (`grant_village_science`, `researchStep` at once), unit
 //!   (`PlayableUnit` na heksie spawnu, `economy.units` gdy typ inny niz `Wojownik`), fallback na zloto
 //!   (`brak aktywnych badan` / `brak miejsca/jednostki`);
-//! - losowanie: strumien wstrzykiwany jako `FnMut() -> f64` (web `Math.random`); kolejnosc zuzycia jak web:
+//! - rolls: stream injected as `FnMut() -> f64` (web `Math.random`); consumption order as in the web:
 //!   roll kategorii, potem (tylko dla zlota lub fallbacku zlota) roll kwoty.
 //!
 //! Ruch AI / miasta-panstwa (web G5, `main.ts:42537`) jest podpiety w `ai_turn_exec::exec_move` (runda 4).
-//! Luki jawne: zwiadowca (G6), marsz w koncu tury (G7), natychmiastowy `researchStep` dla AI (tu: pula + `ai_research_current_by_owner`),
-//! wykluczenie jednostki wojskowej na obcym terytorium (stan nie ma wlasciciela heksu: `None` = brak
+//! Known gaps: scouts (G6), march at end of turn (G7), immediate `researchStep` for AI (here: pool + `ai_research_current_by_owner`),
+//! exclusion of military units on foreign territory (state has no hex owner: `None` = no exclusion),
 //! wykluczenia), komunikat/zdarzenie dla UI, awans epoki z nauki (`reconcilePlayerEraFromResearch`);
-//! drugie miejsce ludzkie (D6-33 HOT-SEAT): hak na sciezce gracza (`playable_movement`) bramkuje wlasciciela
+//! second human seat (D6-33 HOT-SEAT): the player-path hook (`playable_movement`) gates the owner with
 //! warunkiem [`is_primary_human_owner`], bo badania (`current_research`, `grant_village_science`) dzialaja tylko
 //! na glownym miejscu. Nagrody z wiosek dla drugiego miejsca ludzkiego nie sa wykonywane (luka jawna).
 //! Bledy nagrody (`Err`) cofaja zdjecie wioski z mapy; wywolujacy dostaje `Err` i moze je zglosic.
@@ -43,7 +43,7 @@ use crate::domain::village_rewards::{
 use crate::domain::{PlayerId, PositionDto, UnitId};
 
 /// Strumien losowan nagrod dla jednego heksu: pochodny od ziarna gry, tury i wspolrzednych, wiec zapis i
-/// wczytanie nie zmieniaja wyniku (brak licznika w stanie). Web uzywa `Math.random`; port wstrzykuje ten strumien.
+/// the same input always gives the same result (no counter in the state). Web uses `Math.random`; the port injects this stream.
 pub fn village_rolls(seed: u32, turn: u32, q: i32, r: i32) -> Rng {
     let mixed = seed
         ^ turn.wrapping_mul(0x9E37_79B9)
@@ -58,7 +58,7 @@ pub fn village_rolls(seed: u32, turn: u32, q: i32, r: i32) -> Rng {
 pub enum VillageRewardOutcome {
     /// Heks bez wioski (albo juz zlupiony): nic sie nie dzieje.
     NoVillage,
-    /// Zloto: kwota (skarb gracza albo `ai_treasury_by_owner`).
+    /// Gold: amount (player treasury or `ai_treasury_by_owner`).
     Gold { amount: i64 },
     /// Postep nauki: kwota i technologie ukonczone od razu przez `researchStep`.
     Science { amount: i64, completed: Vec<String> },
@@ -71,7 +71,7 @@ pub enum VillageRewardOutcome {
     },
 }
 
-/// Czy wlasciciel jest graczem ludzkim (web `ownerId === 0`, w porcie `players[].is_human`).
+/// Whether the owner is a human player (web `ownerId === 0`, in the port `players[].is_human`).
 fn is_human(state: &PlayableState, owner: PlayerId) -> bool {
     state
         .players
@@ -87,9 +87,9 @@ fn key_of(position: PositionDto) -> (i32, i32) {
 /// Web `checkVillageRewardAt(q, r, ownerId)` na stanie sesji. `explored` = odkryte heksy wlasciciela
 /// (web `exploredHexes`). `rolls` = wstrzykiwany strumien losowan (web `Math.random`).
 ///
-/// Zwraca `Ok(VillageRewardOutcome::NoVillage)` gdy na heksie nie ma wioski; wtedy stan jest nietkniety.
-/// Gdy nagroda zawiedzie (`Err` z atomowego kroku nauki), wioska wraca na mapie z poprzednia populacja:
-/// stan wioski nie zmienia sie bez nagrody.
+/// Returns `Ok(VillageRewardOutcome::NoVillage)` when there is no village on the hex; the state is then unchanged.
+/// If the reward fails (`Err` from the atomic science step), the village returns to the map with its previous population:
+/// the village state does not change without a reward.
 pub fn check_village_reward_at(
     state: &mut PlayableState,
     explored: &HashSet<(i32, i32)>,
@@ -152,7 +152,7 @@ fn apply_village_reward(
     // Web `findVillageRewardSpawnHex` liczone raz, przed losowaniem (main.ts:31823-31833).
     let unit_type = village_unit_for_era(era);
     let spawn = unit_type.and_then(|_| find_spawn(state, explored, q, r, raw_owner));
-    // Stan nie ma wlasciciela heksu (`ma_wlasciciela = false`): wykluczenie nigdy nie zachodzi.
+    // The state has no hex owner (`ma_wlasciciela = false`): the exclusion never applies.
     let exclude_unit = should_exclude_unit_reward(spawn.is_some(), None, raw_owner, false);
 
     let kind = pick_village_reward(rolls(), exclude_unit);
@@ -229,7 +229,7 @@ fn grant_gold(
 }
 
 /// Szukanie heksu spawnu jednostki-nagrody na stanie (`find_village_reward_spawn_hex`): przechodnosc z
-/// terenu kafla, miasta z `city_hex_refs`, jednostki z `state.units`, limit stosu `ARMY_STACK_LIMIT`.
+/// terrain of the tile, cities via `city_hex_refs`, units from `state.units`, stack limit `ARMY_STACK_LIMIT`.
 fn find_spawn(
     state: &PlayableState,
     explored: &HashSet<(i32, i32)>,
@@ -307,7 +307,7 @@ fn spawn_reward_unit(state: &mut PlayableState, owner: PlayerId, type_id: &str, 
     }
 }
 
-/// Web `units.json` `Ruch` dla typu (jak `first_city::base_ruch`: brak definicji = 2).
+/// Web `units.json` `Ruch` for the type (as `first_city::base_ruch`: no definition = 2).
 fn base_ruch(type_id: &str) -> f64 {
     parse_units()
         .expect("embedded units.json must parse")
@@ -317,7 +317,7 @@ fn base_ruch(type_id: &str) -> f64 {
 }
 
 /// Web `checkVillageRewardsAlongPath(hexes, ownerId)` (main.ts:31976-31989): kazdy unikalny heks trasy raz,
-/// w kolejnosci trasy. Zwraca `true`, gdy zebrano chociaz jedna wioske.
+/// in route order. Returns `true` when at least one village was collected.
 pub fn check_village_rewards_along_path(
     state: &mut PlayableState,
     explored: &HashSet<(i32, i32)>,
@@ -345,7 +345,7 @@ pub fn check_village_rewards_along_path(
 mod tests {
     //! Testy rundy 2 (R-CLAUDE-D6-WIOSKI-NAGRODY-20270101). Oczekiwania liczone z pinu `07d2fbd72`:
     //! `villageGoldAmount(era)` = `round((20 + floor(rand * 31)) * era)` (era >= 1, mnoznik 1 za epoke),
-    //! `pickVillageReward(roll)`: roll < 0.5 zloto, < 0.8 nauka, reszta jednostka (`villageRewards.ts:79-88`).
+//! `pickVillageReward(roll)`: roll < 0.5 gold, < 0.8 science, the rest unit (`villageRewards.ts:79-88`).
     use super::*;
     use crate::domain::ai_turn_core::owner_epoch;
     use crate::domain::playable::{MovementPoints, PlayableUnitKind};
@@ -498,7 +498,7 @@ mod tests {
                 assert!(spawned.movement.get() > 0.0);
             }
             None => {
-                // Era >= 3: brak jednostki-nagrody -> fallback na zloto (web `brak miejsca/jednostki`).
+                // Era >= 3: no reward unit -> gold fallback (web `brak miejsca/jednostki` = no space/unit).
                 assert!(matches!(outcome, VillageRewardOutcome::Gold { .. }));
             }
         }
@@ -509,7 +509,7 @@ mod tests {
         let mut state = plains_corridor(5);
         village_at(&mut state, 2);
         let era = era_of(&state);
-        // roll 0.6 -> nauka; brak badan (`player.badana` null) -> zloto; roll kwoty 0.0 -> baza 20.
+        // roll 0.6 -> science; no research (`player.badana` null) -> gold; amount roll 0.0 -> base 20.
         let mut rolls = scripted(&[0.6, 0.0]);
         let outcome = check_village_reward_at(
             &mut state,
@@ -606,7 +606,7 @@ mod tests {
     #[test]
     fn ai_move_over_village_loots_it_and_pays_ai_owner() {
         // Web `checkVillageRewardsAlongPath(path, u.ownerId)` (main.ts:42537) dla ruchu AI: wioska zniknie z mapy,
-        // a nagroda trafia do skarbca/puli nauki/jednostki wlasciciela AI (nie gracza).
+        // and the reward goes to the treasury/science pool/unit of the AI owner (not the player).
         use crate::domain::ai_turn::AiCommand;
         use crate::domain::ai_turn_exec::execute_ai_commands_explored;
         let ai = PlayerId::new(2);
@@ -685,8 +685,8 @@ mod tests {
 
     #[test]
     fn spawn_search_skips_foreign_city_hex_g10() {
-        // Hand-written (niezalezne od wektorow web): jedyny przechodni sasiad chatki (1, 0) ma obce miasto.
-        // Wszystkie inne heksy poza zasiegiem; bez miasta ten sam heks jest poprawnym spawnem (kontrola).
+        // Hand-written (independent of the web vectors): the only passable neighbour of the hut (1, 0) has a foreign city.
+        // All other hexes are out of range; without the city the same hex is a valid spawn (control).
         let passable = |q: i32, r: i32| (q, r) == (1, 0);
         let explored = HashSet::new();
         let units: [SpawnUnit; 0] = [];

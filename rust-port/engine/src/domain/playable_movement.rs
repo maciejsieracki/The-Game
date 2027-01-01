@@ -740,7 +740,7 @@ pub fn execute_march_segment_for_unit(
         unit.movement = left;
     }
     // R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (runda 2): web `checkVillageRewardsAlongPath(result.movePath)`
-    // (`main.ts:31643`) i G7 (`main.ts:43644`) dla gracza: kazdy unikalny heks przebytej trasy, w kolejnosci trasy.
+    // (`main.ts:31643`) and G7 (`main.ts:43644`) for the player: every unique hex of the traversed route, in route order.
     // Uwaga: port uzywa trasy po przycieciu do limitu stosu (`move_path`), web G4 uzywa trasy przed przycieciem.
     // Bramka: tylko glowne miejsce ludzkie (`is_primary_human_owner`), bo nauka z wioski i `current_research`
     // dzialaja na tym miejscu; drugie miejsce ludzkie (D6-33) nie dostaje nagrod z wiosek (luka jawna).
@@ -752,7 +752,7 @@ pub fn execute_march_segment_for_unit(
             .map(|set| set.iter().copied().collect())
             .unwrap_or_default();
         let (seed, turn) = (state.params.seed, state.turn);
-        // Wynik (czy zebrano) nie zmienia odpowiedzi odcinka; nagrody sa skutkiem stanu.
+        // The result (whether a village was collected) does not change the segment outcome; rewards are state effects.
         // Blad nagrody nie przerywa marszu, ale nie jest tracony: wioska zostaje na mapie (rollback w sesji)
         // i komunikat trafia do statusu po zakonczeniu odcinka.
         if let Err(error) = village_rewards_session::check_village_rewards_along_path(

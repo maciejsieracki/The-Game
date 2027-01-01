@@ -1,7 +1,7 @@
 //! Nagrody z wiosek neutralnych (goodie huts): czysta logika portu 1:1 z web `gra/src/game/villageRewards.ts`
 //! (pin `07d2fbd72`).
 //!
-//! Zakres tego modułu: wyłącznie funkcje czyste (bez stanu sesji, bez RNG, bez renderu).
+//! Scope of this module: pure functions only (no session state, no RNG, no rendering).
 //! - `pick_village_reward`            <- `pickVillageReward`            (villageRewards.ts:79-88)
 //! - `should_exclude_unit_reward`     <- `shouldExcludeUnitReward`      (villageRewards.ts:113-123)
 //! - `village_gold_amount`            <- `villageGoldAmount`            (villageRewards.ts:131-136)
@@ -9,11 +9,11 @@
 //! - `village_unit_for_era`           <- `villageUnitForEra`            (villageRewards.ts:147-150)
 //! - `find_village_reward_spawn_hex`  <- `findVillageRewardSpawnHex`    (villageRewards.ts:181-228)
 //!
-//! Realizacja nagrody na stanie sesji (skarbiec, nauka, spawn jednostki, zdjęcie wioski z mapy) jest w
-//! `village_rewards_session.rs` (runda 2, ścieżka gracza na marszu; runda 4: ruch AI przez `exec_move`, G5).
-//! Czego jeszcze brak (luki jawne): zwiadowca (G6, auto-eksploracja nie jest w pętli tury), marsz w końcu tury
+//! Applying a reward to session state (treasury, science, unit spawn, removing the village from the map) is in
+//! `village_rewards_session.rs` (round 2, player path on a march; round 4: AI movement through `exec_move`, G5).
+//! Known gaps (explicit): scouts (G6, auto-exploration is not in the turn loop), the march at end of turn
 //! (G7, w porcie wykonywany jest tylko pierwszy odcinek przy rozkazie), awans epoki z nauki (D6-36), hot-seat
-//! (drugie miejsce ludzkie), wykluczenie jednostki wojskowej na obcym terytorium (stan nie ma właściciela heksu),
+//! (second human seat), exclusion of military units on foreign territory (the state has no hex owner),
 //! komunikat/zdarzenie UI. `PlayableGame` nadal raportuje `villageRewardsEnabled:NOT_IMPLEMENTED` (playable.rs:510).
 
 use super::pathfinding::{can_unit_occupy_city_hex, CityHexRef};
@@ -32,19 +32,19 @@ pub const VILLAGE_REWARD_WEIGHT_GOLD: f64 = 0.5;
 pub const VILLAGE_REWARD_WEIGHT_TECH: f64 = 0.3;
 pub const VILLAGE_REWARD_WEIGHT_UNIT: f64 = 0.2;
 
-/// Zakres bazowy złota (web `VILLAGE_GOLD_BASE_MIN/MAX`), era 1.
+/// Gold base range (web `VILLAGE_GOLD_BASE_MIN/MAX`), era 1.
 pub const VILLAGE_GOLD_BASE_MIN: i64 = 20;
 pub const VILLAGE_GOLD_BASE_MAX: i64 = 50;
-/// Mnożnik złota za erę ponad 1 (web `VILLAGE_GOLD_ERA_MULT`).
+/// Gold multiplier per era above 1 (web `VILLAGE_GOLD_ERA_MULT`).
 pub const VILLAGE_GOLD_ERA_MULT: f64 = 1.0;
-/// Bazowy postęp nauki (web `VILLAGE_TECH_SCIENCE_BASE`).
+/// Base science progress (web `VILLAGE_TECH_SCIENCE_BASE`).
 pub const VILLAGE_TECH_SCIENCE_BASE: f64 = 25.0;
-/// Mnożnik postępu nauki za erę ponad 1 (web `VILLAGE_TECH_ERA_MULT`).
+/// Science progress multiplier per era above 1 (web `VILLAGE_TECH_ERA_MULT`).
 pub const VILLAGE_TECH_ERA_MULT: f64 = 1.0;
-/// Maks. odległość heksowa szukania spawnu nagrody (web `VILLAGE_REWARD_SPAWN_MAX_RADIUS`).
+/// Max hex distance of the reward spawn search (web `VILLAGE_REWARD_SPAWN_MAX_RADIUS`).
 pub const VILLAGE_REWARD_SPAWN_MAX_RADIUS: i32 = 2;
 
-/// Kategoria nagrody z roll w [0,1) (web `pickVillageReward`). `exclude_unit` rozdziela 20% na złoto/tech
+/// Reward category from a roll in [0,1) (web `pickVillageReward`). `exclude_unit` moves the unit share to gold/tech.
 /// proporcjonalnie (50:30 -> 0.625 / 0.375).
 pub fn pick_village_reward(roll: f64, exclude_unit: bool) -> VillageRewardKind {
     let r = roll.clamp(0.0, 0.999_999_999);
@@ -66,8 +66,8 @@ pub fn pick_village_reward(roll: f64, exclude_unit: bool) -> VillageRewardKind {
     }
 }
 
-/// Wejście wyjątku z web `shouldExcludeUnitReward`: jednostka WOJSKOWA nie spawnuje się na obcym terytorium.
-/// `spawn_hex_owner_id` = `None` oznacza teren niczyj (brak wykluczenia).
+/// Input of web `shouldExcludeUnitReward`: a MILITARY unit does not spawn on foreign territory.
+/// `spawn_hex_owner_id` = `None` means unowned terrain (no exclusion).
 pub fn should_exclude_unit_reward(
     has_spawn_hex: bool,
     spawn_hex_owner_id: Option<i64>,
@@ -83,7 +83,7 @@ pub fn should_exclude_unit_reward(
     }
 }
 
-/// Kwota złota (web `villageGoldAmount`). `rand` zwraca wartość w [0,1) (web `Math.random`).
+/// Gold amount (web `villageGoldAmount`). `rand` returns a value in [0,1) (web `Math.random`).
 pub fn village_gold_amount(era: i64, mut rand: impl FnMut() -> f64) -> i64 {
     let e = era.max(1);
     let span = VILLAGE_GOLD_BASE_MAX - VILLAGE_GOLD_BASE_MIN + 1;
@@ -91,13 +91,13 @@ pub fn village_gold_amount(era: i64, mut rand: impl FnMut() -> f64) -> i64 {
     (base as f64 * (1.0 + (e - 1) as f64 * VILLAGE_GOLD_ERA_MULT)).round() as i64
 }
 
-/// Postęp nauki (web `villageTechProgress`).
+/// Science progress (web `villageTechProgress`).
 pub fn village_tech_progress(era: i64) -> i64 {
     let e = era.max(1);
     (VILLAGE_TECH_SCIENCE_BASE * (1.0 + (e - 1) as f64 * VILLAGE_TECH_ERA_MULT)).round() as i64
 }
 
-/// Typ jednostki-nagrody dla ery (web `villageUnitForEra`, `VILLAGE_UNIT_BY_ERA`); `None` -> fallback złoto.
+/// Reward unit type for an era (web `villageUnitForEra`, `VILLAGE_UNIT_BY_ERA`); `None` -> gold fallback.
 pub fn village_unit_for_era(era: i64) -> Option<&'static str> {
     match era.max(1) {
         1 => Some("Zwiadowca"),
@@ -106,7 +106,7 @@ pub fn village_unit_for_era(era: i64) -> Option<&'static str> {
     }
 }
 
-/// Jednostka widziana przez szukanie spawnu (web `RuntimeUnit`, tylko pola używane przez regułę).
+/// Unit seen by the spawn search (web `RuntimeUnit`, only the fields the rule uses).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SpawnUnit {
     pub owner_id: i64,
@@ -115,7 +115,7 @@ pub struct SpawnUnit {
     pub in_garnizon: bool,
 }
 
-/// Wejście web `VillageRewardSpawnInput`. `is_passable` i `explored` są wstrzykiwane (web: `isHexPassableForUnit`,
+/// Input of web `VillageRewardSpawnInput`. `is_passable` and `explored` are injected (web: `isHexPassableForUnit`,
 /// `exploredHexes`).
 pub struct VillageRewardSpawnInput<'a, P: Fn(i32, i32) -> bool> {
     pub hut_q: i32,
@@ -129,8 +129,8 @@ pub struct VillageRewardSpawnInput<'a, P: Fn(i32, i32) -> bool> {
     pub stack_limit: Option<usize>,
 }
 
-/// Heks spawnu jednostki-nagrody (web `findVillageRewardSpawnHex`). Kolejność: bliżej chatki -> odkryty ->
-/// (q, r). Odrzuca: nieprzechodni, zajęte (poza garnizonem), obce miasto, przekroczony limit stosu.
+/// Reward unit spawn hex (web `findVillageRewardSpawnHex`). Order: closer to the hut -> explored ->
+/// (q, r). Rejects: impassable, occupied (except the garrison), foreign city, stack limit exceeded.
 pub fn find_village_reward_spawn_hex<P: Fn(i32, i32) -> bool>(
     input: &VillageRewardSpawnInput<'_, P>,
 ) -> Option<(i32, i32)> {
@@ -189,7 +189,7 @@ pub fn find_village_reward_spawn_hex<P: Fn(i32, i32) -> bool>(
     candidates.first().map(|&(_, _, q, r)| (q, r))
 }
 
-/// Sąsiedzi heksu, ta sama para osi co web `hexNeighborCoords`.
+/// Neighbours of a hex, same axis pair as web `hexNeighborCoords`.
 fn hex_neighbors(q: i32, r: i32) -> [(i32, i32); 6] {
     [
         (q + 1, r),
