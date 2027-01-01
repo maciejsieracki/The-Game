@@ -408,15 +408,12 @@ fn report(line: &str) {
 
 #[test]
 fn new_game_move_end_turn_frames() {
-    // No adapter (GpuError::NoAdapter only): SKIPPED, the test passes, unless
-    // REQUIRE_GPU=1, which makes it a failure (CI sets it). Other GPU errors
-    // are failures in any case, like in the renderer tests.
+    // No adapter (GpuError::NoAdapter only): skipped, or a failure when the
+    // adapter is required. Other GPU errors are failures in any case.
     let ctx = match GpuContext::new_headless() {
         Ok(ctx) => ctx,
-        Err(GpuError::NoAdapter(err)) if std::env::var("REQUIRE_GPU").as_deref() != Ok("1") => {
-            report(&format!(
-                "SKIPPED [new_game_move_end_turn_frames]: no GPU adapter ({err})"
-            ));
+        Err(err @ GpuError::NoAdapter(_)) => {
+            crate::gpu3d::test_gpu::no_adapter("new_game_move_end_turn_frames", &err);
             return;
         }
         Err(err) => panic!(

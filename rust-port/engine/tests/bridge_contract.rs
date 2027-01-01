@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 43] = [
+const COMMAND_KINDS: [&str; 44] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -75,6 +75,7 @@ const COMMAND_KINDS: [&str; 43] = [
     "resolve_field_battle",
     "cancel_field_battle",
     "validate_trade_basket_sides",
+    "get_game_end",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -124,6 +125,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::ResolveFieldBattle => 40,
         EngineCommand::CancelFieldBattle => 41,
         EngineCommand::ValidateTradeBasketSides { .. } => 42,
+        EngineCommand::GetGameEnd => 43,
     }
 }
 
@@ -265,6 +267,7 @@ fn every_command() -> Vec<EngineCommand> {
             give_items: Vec::new(),
             receive_items: Vec::new(),
         },
+        EngineCommand::GetGameEnd,
     ]
 }
 
@@ -2655,6 +2658,11 @@ fn validate_trade_basket_sides_answers_over_the_bridge_without_changing_state() 
     use civ_engine::domain::diplomacy_basket_validation::BasketTradeMode;
 
     let mut mock = EngineBridge::new(MockEngineAdapter::default());
+    let before = mock
+        .handle(BridgeRequest::new("basket-before", EngineCommand::GetState))
+        .expect("get_state before the validation");
+    let state_before =
+        serde_json::to_value(state_from(&before.response.result)).expect("serialize state");
     let gift = mock
         .handle(BridgeRequest::new(
             "basket-gift-empty",
@@ -2671,6 +2679,11 @@ fn validate_trade_basket_sides_answers_over_the_bridge_without_changing_state() 
         json!({"valid": false, "reason": "diplomacy.basket.gift_needs_give_item"})
     );
     assert!(gift.events.is_empty(), "read-only query emits no event");
+    assert_eq!(
+        serde_json::to_value(state_from(&gift.response.result)).expect("serialize state"),
+        state_before,
+        "validation leaves the state unchanged"
+    );
 
     let treaty = mock
         .handle(BridgeRequest::new(

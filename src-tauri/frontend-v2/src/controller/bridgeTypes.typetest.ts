@@ -38,6 +38,7 @@ import type {
   CityPanelBridgeDto,
   TurnEventBridgeDto,
   TurnEventsBridgeDto,
+  GameEndBridgeDto,
   DiploListBridgeDto,
   FieldBattleOutcomeDto,
   FieldBattleWindowDto,
@@ -121,9 +122,10 @@ const RUST_COMMAND_KINDS = [
   'resolve_field_battle',
   'cancel_field_battle',
   'validate_trade_basket_sides',
+  'get_game_end',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _ThirtyKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 30>>;
+export type _KindsCount = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 31>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -177,6 +179,8 @@ export const COMMAND_FIXTURES = {
     { kind: 'validate_trade_basket_sides', mode: 'gift', give_items: [], receive_items: [] },
     { kind: 'validate_trade_basket_sides', mode: 'trade', give_items: [{ typ: 'zloto', id: 'gold', ilosc: 5 }], receive_items: [] },
   ],
+  // bridge.rs `handle_answers_the_game_end_read_only` (module `city_panel_bridge_tests`): `{"kind":"get_game_end"}`
+  get_game_end: [{ kind: 'get_game_end' }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -529,6 +533,7 @@ export type _CmdValidateTradeBasketSides = Expect<
 export type _BasketSidesValidationDto = Expect<
   Equal<BasketSidesValidationBridgeDto, { valid: boolean; reason?: string }>
 >;
+export type _CmdGameEnd = Expect<Equal<Cmd<'get_game_end'>, { kind: 'get_game_end' }>>;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
 export type _CmdDeclareWar = Expect<Equal<Cmd<'declare_war'>, { kind: 'declare_war'; declarer: number; target: number }>>;
@@ -678,6 +683,7 @@ export type _EngineResponse = Expect<
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
       basketValidation?: BasketSidesValidationBridgeDto;
+      gameEnd?: GameEndBridgeDto;
       fieldBattle?: FieldBattleOutcomeDto;
     }
   >
@@ -700,6 +706,7 @@ export type _NarrowResponse = Expect<
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
       basketValidation?: BasketSidesValidationBridgeDto;
+      gameEnd?: GameEndBridgeDto;
       fieldBattle?: FieldBattleOutcomeDto;
     }
   >

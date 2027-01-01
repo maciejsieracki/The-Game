@@ -32,6 +32,8 @@ import {
   loadWorkflowPaths,
   runGate,
   sampleFromGlob,
+  runSets,
+  selectAllGates,
   summarize,
   UsageError,
 } from './bramki-przed-push.mjs';
@@ -239,6 +241,89 @@ test('summary: never claims a full green while long gates were not run or a gate
   const allGreen = summarize([{ nazwa: 'x', status: 'ZIELONA' }]);
   assert.equal(allGreen.exitCode, 0);
   assert.ok(allGreen.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+});
+
+test('K1 --wszystkie: every gate of the map is selected, quick gates first, none left out', () => {
+  const all = selectAllGates(map);
+  const known = Object.keys(map.bramki);
+  assert.equal(all.length, known.length);
+  assert.deepEqual(all.map((g) => g.nazwa).sort(), [...known].sort());
+  const lastQuick = Math.max(...all.map((g, i) => (g.szybka ? i : -1)));
+  const firstLong = all.findIndex((g) => !g.szybka);
+  assert.ok(firstLong === -1 || firstLong > lastQuick, 'a quick gate comes after a long one');
+});
+
+test('K1 --bez-dlugich: the skip is an explicit option of --wszystkie; it never combines with --pelne', () => {
+  assert.equal(parseArgs(['--wszystkie']).wszystkie, true);
+  assert.equal(parseArgs(['--wszystkie', '--bez-dlugich']).bezDlugich, true);
+  assert.throws(() => parseArgs(['--bez-dlugich']), UsageError);
+  assert.throws(() => parseArgs(['--wszystkie', '--bez-dlugich', '--pelne']), UsageError);
+});
+
+test('K2 summary: an empty run is exit 2 only in --wszystkie (nothing ran), exit 0 for a change with no gates', () => {
+  const wszystkie = summarize([], { wszystkie: true });
+  assert.equal(wszystkie.exitCode, 2);
+  assert.ok(!wszystkie.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+  assert.ok(wszystkie.lines.join('\n').includes('nie uruchomilo zadnej bramki'));
+
+  const noGates = summarize([]);
+  assert.equal(noGates.exitCode, 0);
+  assert.ok(noGates.lines.join('\n').includes('brak bramek dla tych zmian'));
+});
+
+test('K2 summary: an explicit skip (POMINIETE) is never green, even when every other gate passed', () => {
+  const skipped = summarize([
+    { nazwa: 'szybka', status: 'ZIELONA', real: 1.5 },
+    { nazwa: 'dluga', status: 'POMINIETE', powod: 'flaga --bez-dlugich' },
+  ]);
+  assert.equal(skipped.exitCode, 2);
+  const text = skipped.lines.join('\n');
+  assert.ok(text.includes('Pominiete jawnie (--bez-dlugich): dluga (flaga --bez-dlugich)'), text);
+  assert.ok(text.includes('NIEPELNY'));
+  assert.ok(!text.includes('wszystkie wybrane bramki zielone'));
+
+  const redAndSkipped = summarize([
+    { nazwa: 'czerwona', status: 'CZERWONA' },
+    { nazwa: 'dluga', status: 'POMINIETE' },
+  ]);
+  assert.equal(redAndSkipped.exitCode, 1);
+});
+
+test('K2 summary: every gate line carries its status and wall time (real), "-" when it did not run', () => {
+  const { lines } = summarize([
+    { nazwa: 'szybka', status: 'ZIELONA', real: 1.5 },
+    { nazwa: 'dluga', status: 'POMINIETE' },
+  ]);
+  const text = lines.join('\n');
+  assert.ok(text.includes('[ZIELONA] szybka  real 1.5 s'), text);
+  assert.ok(text.includes('[POMINIETE] dluga  real -'), text);
+});
+
+test('K1 CLI: --wszystkie --bez-dlugich --plan lists every long gate as POMINIETE and runs nothing', () => {
+  const run = spawnSync(process.execPath, [TOOL, '--plan', '--wszystkie', '--bez-dlugich', '--base', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(run.stdout.includes('tryb --wszystkie'), run.stdout);
+  assert.ok(run.stdout.includes('status: POMINIETE (--bez-dlugich)'), run.stdout);
+  assert.ok(!run.stdout.includes('status: uruchomi (--wszystkie)'), run.stdout);
+});
+
+test('K1 runSets: --bez-dlugich runs the quick gates and leaves the long ones as POMINIETE; default and --pelne are unchanged', () => {
+  const all = selectAllGates(map);
+  const fast = all.filter((g) => g.szybka);
+  const long = all.filter((g) => !g.szybka);
+  const lists = { chosen: all, fast, long };
+  const skip = runSets(parseArgs(['--wszystkie', '--bez-dlugich']), lists);
+  assert.equal(skip.toRun.length, fast.length);
+  assert.equal(skip.toSkip.length, long.length);
+  assert.equal(skip.skipStatus, 'POMINIETE');
+  const whole = runSets(parseArgs(['--wszystkie']), lists);
+  assert.equal(whole.toRun.length, all.length);
+  assert.equal(whole.toSkip.length, 0);
+  const plain = runSets(parseArgs([]), { chosen: fast, fast, long: [] });
+  assert.equal(plain.skipStatus, 'NIE URUCHOMIONO');
+  const pelne = runSets(parseArgs(['--pelne']), { chosen: all, fast, long });
+  assert.equal(pelne.toRun.length, all.length);
+  assert.equal(pelne.toSkip.length, 0);
 });
 
 test('arguments: unknown options and missing values are usage errors', () => {
@@ -508,7 +593,7 @@ test('Tylko CI: a fixture workflow with a CI-only reason is listed only for its 
 test('K2: every single-file node --test step of a workflow is a local gate of that workflow', () => {
   for (const file of realWorkflowFiles) {
     const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', file), 'utf8');
-    for (const m of text.matchAll(/run:\s*node --test\s+(\S+)/g)) {
+    for (const m of unwrapLogged(text).matchAll(/run:\s*node --test\s+(\S+)/g)) {
       const testFile = m[1];
       const local = (map.workflowy[file]?.lokalne ?? []).map((name) => map.bramki[name]);
       const covered = local.some((gate) => (gate?.polecenia ?? []).some((argv) => argv.join(' ') === `node --test ${testFile}`));
@@ -589,8 +674,17 @@ function checkOf(command) {
 
 // All checks of a workflow: { job, dir, command: { text, argv } }. dir is the repo-relative working
 // directory ('.' by default); steps whose directory is a runner path (${{ ... }}) are skipped.
+// The run-logged.sh wrapper (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231) sits in front of a test command;
+// the command itself is what these checks compare, so the prefix is removed first. Three spellings occur in the
+// workflows: `${{ github.workspace }}/.github/scripts/run-logged.sh NAME` (linux steps), `bash ../../.github/...`
+// (Windows steps, working-directory rust-port/engine) and `"$rl"` (tools-testy.yml, per-file loop).
+const LOGGED_PREFIX = /(?:(?:bash )?(?:\$\{\{ github\.workspace \}\}|\.\.\/\.\.)\/\.github\/scripts\/run-logged\.sh|"\$rl") \S+ /g;
+function unwrapLogged(text) {
+  return text.replace(LOGGED_PREFIX, '');
+}
+
 function workflowChecks(text) {
-  const lines = text.split(/\r?\n/);
+  const lines = unwrapLogged(text).split(/\r?\n/);
   const jobs = [];
   for (const line of lines.slice(lines.indexOf('jobs:') + 1)) {
     const header = line.match(/^  ([A-Za-z0-9_-]+):\s*$/);
@@ -699,6 +793,24 @@ test('K2: every cargo, node and actionlint check of a workflow with local gates 
   }
 });
 
+test('K2 wrapper (review r2, finding 1): the Windows job of rust-engine.yml keeps its 5 main checks behind bash ../../run-logged.sh (slow targets run only in windows-slow)', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-engine.yml'), 'utf8');
+  const windows = workflowChecks(text).filter((c) => c.job === 'windows');
+  assert.deepEqual(windows.map((c) => [c.dir, c.command.text]), [
+    ['rust-port/engine', 'cargo test --locked --test parity_suite'],
+    ['rust-port/engine', 'cargo test --locked --all-targets --no-fail-fast'],
+    ['rust-port/engine', 'cargo clippy --locked --all-targets -- -D warnings'],
+    ['rust-port/engine', 'cargo bench --locked --bench engine_modules --no-run'],
+    ['rust-port/engine', 'cargo test --locked --release --bench engine_modules -- --nocapture'],
+  ]);
+});
+
+test('K2 wrapper (review r2, finding 2): the per-file loop of tools-testy.yml keeps its node --test check behind "$rl"', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'tools-testy.yml'), 'utf8');
+  const commands = workflowChecks(text).filter((c) => c.job === 'tools-testy').map((c) => c.command.text);
+  assert.ok(commands.some((t) => t.startsWith('node --test "$file"')), `tools-testy checks: ${commands.join(' | ')}`);
+});
+
 // Review r1, finding 1: a documented difference for a CI step with --pin-dir is accepted by the K2 match
 // on its text alone, so the local gate could drop that step and K2 would stay green. This guard requires
 // every such step to be a step of a local gate chain of its own workflow (run-k01b, run-k02-styles and
@@ -719,11 +831,104 @@ test('K2 pin: every CI harness step with --pin-dir is a step of a local gate cha
   }
 });
 
+// Review r1 (D5-BRAMKI-KROK-BEZ-PINU, poz. 188): the pin guard above covers only --pin-dir steps. A harness
+// step without a pin (run-k09a-deps.mjs) can leave the local chain while its documented difference still
+// matches the CI text, so K2 stayed green. This guard covers every CI step that runs a dom-harness script: the
+// script must be run by a local gate chain of its own workflow, or the step is an explicit exception
+// ("wyjatkiHarness" of that workflow, with a reason). An exception that matches no missing step is dead.
+const harnessScriptOf = (text) => text.match(/tools\/dom-harness\/run-[^\s"]+\.mjs/)?.[0] ?? null;
+
+function harnessStepGaps(entry, bramki = map.bramki) {
+  const localText = (entry.lokalne ?? [])
+    .flatMap((name) => (bramki[name]?.polecenia ?? []).map((argv) => argv.join(' ')))
+    .join('\n');
+  const exceptions = entry.wyjatkiHarness ?? [];
+  const steps = (entry.rozbieznosci ?? []).filter((d) => harnessScriptOf(d.wzorzec) !== null);
+  // Match the whole CI command (script and its arguments), not the script name alone: a local chain that runs
+  // the same script with other arguments (e.g. without --pin-dir) must not satisfy the CI step.
+  const missing = steps.filter((d) => !localText.includes(d.wzorzec));
+  const problems = [];
+  for (const step of missing) {
+    if (!exceptions.some((x) => x.wzorzec === step.wzorzec)) {
+      problems.push(`CI step "${step.wzorzec}" runs a harness that no local gate chain of this workflow runs`);
+    }
+  }
+  for (const x of exceptions) {
+    if (String(x.powod ?? '').trim() === '') {
+      problems.push(`exception "${x.wzorzec}" has no reason`);
+    }
+    if (!missing.some((d) => d.wzorzec === x.wzorzec)) {
+      problems.push(`exception "${x.wzorzec}" is dead: it matches no CI harness step missing from the local chain`);
+    }
+  }
+  return problems;
+}
+
+// Scope note (review r1, finding 2): this guard only inspects CI steps that have a documented difference ("rozbieznosci").
+// Completeness over all CI checks is enforced by the K2 test above, which requires every non-local CI check to match
+// a documented difference. Together: a dom-harness CI step is either a local gate step, or a difference that this guard checks.
+test('K2 harness: every CI dom-harness step with a documented difference is run by a local gate chain of its workflow, or is a justified exception', () => {
+  for (const file of realWorkflowFiles) {
+    assert.deepEqual(harnessStepGaps(map.workflowy[file]).map((p) => `${file}: ${p}`), []);
+  }
+});
+
+test('K2 harness guard: a missing harness step is reported, a justified exception is not, a dead or reason-less one is', () => {
+  const bramki = { g: { polecenia: [['bash', '-c', 'node tools/dom-harness/run-a.mjs && node tools/dom-harness/run-b.mjs --pin-dir x']] } };
+  const rozbieznosci = [
+    { wzorzec: 'node tools/dom-harness/run-a.mjs', powod: 'r' },
+    { wzorzec: 'node tools/dom-harness/run-c.mjs', powod: 'r' },
+    { wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: 'r' },
+  ];
+  const ok = harnessStepGaps({ lokalne: ['g'], rozbieznosci, wyjatkiHarness: [{ wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: 'ok' }] }, bramki);
+  assert.equal(ok.length, 1, ok.join('\n'));
+  assert.ok(ok[0].includes('run-c.mjs'), ok.join('\n'));
+  const dead = harnessStepGaps({ lokalne: ['g'], rozbieznosci, wyjatkiHarness: [
+    { wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: 'ok' },
+    { wzorzec: 'node tools/dom-harness/run-a.mjs', powod: 'ok' },
+  ] }, bramki);
+  assert.ok(dead.some((p) => p.includes('run-a.mjs') && p.includes('dead')), dead.join('\n'));
+  const noReason = harnessStepGaps({ lokalne: ['g'], rozbieznosci, wyjatkiHarness: [
+    { wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: ' ' },
+  ] }, bramki);
+  assert.ok(noReason.some((p) => p.includes('no reason')), noReason.join('\n'));
+  // Same script, different arguments: the local chain runs run-b.mjs --pin-dir x, the CI step runs run-b.mjs --pin-dir y.
+  const otherArgs = harnessStepGaps({ lokalne: ['g'], rozbieznosci: [{ wzorzec: 'node tools/dom-harness/run-b.mjs --pin-dir y', powod: 'r' }] }, bramki);
+  assert.equal(otherArgs.length, 1, otherArgs.join('\n'));
+  assert.ok(otherArgs[0].includes('run-b.mjs --pin-dir y'), otherArgs.join('\n'));
+});
+
 test('summary: CI-only and long parts are never reported as green (K5)', () => {
   const onlyCi = summarize([{ nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO', powod: 'GPU' }]);
   assert.equal(onlyCi.exitCode, 0);
   assert.ok(onlyCi.lines.join('\n').includes('nic nie zostalo uruchomione'), onlyCi.lines.join('\n'));
   assert.ok(!onlyCi.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+});
+
+test('D5-BSKR summary: --wszystkie with all gates green and only CI-only entries never says "szybkie zielone; dlugie NIE URUCHOMIONO"', () => {
+  const results = [
+    { nazwa: 'szybka', status: 'ZIELONA', real: 1.0 },
+    { nazwa: 'dluga', status: 'ZIELONA', real: 9.0 },
+    { nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO', powod: 'GPU' },
+  ];
+  const wszystkie = summarize(results, { wszystkie: true });
+  const text = wszystkie.lines.join('\n');
+  assert.equal(wszystkie.exitCode, 0);
+  assert.ok(!text.includes('szybkie bramki zielone'), text);
+  assert.ok(!text.includes('dlugie i tylko-CI bramki NIE URUCHOMIONO'), text);
+  assert.ok(!text.includes('dlugie i tylko CI'), text);
+  assert.ok(text.includes('wszystkie bramki z mapy uruchomione zielone'), text);
+  assert.ok(text.includes('Nie uruchomiono (tylko CI; zrobi CI): tauri-gpu3d.yml (tylko CI) (GPU)'), text);
+
+  // Without --wszystkie the same results keep the old, honest wording for long gates.
+  const plain = summarize(results);
+  assert.ok(plain.lines.join('\n').includes('dlugie i tylko-CI bramki NIE URUCHOMIONO'), plain.lines.join('\n'));
+});
+
+test('D5-BSKR: --wszystkie z czerwona bramka daje exit 1 (nie 0, nie 2)', () => {
+  const red = summarize([{ nazwa: 'x', status: 'CZERWONA' }, { nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO' }], { wszystkie: true });
+  assert.equal(red.exitCode, 1);
+  assert.ok(red.lines.join('\n').includes('WYNIK: CZERWONA'), red.lines.join('\n'));
 });
 
 test('summary: a code file without gate or a map note is never reported as all green (review r3, finding 1)', () => {
@@ -1265,8 +1470,9 @@ test('D5-94: client-testy runs the two CI steps of client-tests (bridge tests on
     ['cargo', 'test', '--locked', '--test', 'engine_bridge_renderer', 'bridge::'],
   ], 'client-testy must mirror the two steps of rust-lint.yml client-tests');
   const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-lint.yml'), 'utf8');
-  assert.ok(yml.includes('run: cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"'), 'CI step 1 text');
-  assert.ok(yml.includes('run: cargo test --locked --test engine_bridge_renderer "bridge::"'), 'CI step 2 text');
+  const ci = unwrapLogged(yml);
+  assert.ok(ci.includes('run: cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"'), 'CI step 1 text');
+  assert.ok(ci.includes('run: cargo test --locked --test engine_bridge_renderer "bridge::"'), 'CI step 2 text');
   const testsDir = path.join(REPO_ROOT, 'rust-port', 'client', 'tests');
   const includes = readdirSync(testsDir)
     .filter((name) => name.endsWith('.rs'))

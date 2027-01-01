@@ -151,6 +151,11 @@ export type EngineCommand =
       give_items: BasketItemDto[];
       receive_items: BasketItemDto[];
     }
+  /**
+   * `GetGameEnd` (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231): end of game (web `buildVictoryScreenData`, `main.ts:43488`).
+   * No parameters. Answer: `State` (state unchanged) + `gameEnd`, once the game has ended.
+   */
+  | { kind: 'get_game_end' }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -470,6 +475,11 @@ export interface EngineBridgeResponse<S = unknown> {
    */
   basketValidation?: BasketSidesValidationBridgeDto;
   /**
+   * R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231: Rust `BridgeResponse.game_end: Option<GameEndDto>` (camelCase) becomes `?:`.
+   * Present on state answers once the game has ended, and in the `get_game_end` answer. Absent = the game still runs.
+   */
+  gameEnd?: GameEndBridgeDto;
+  /**
       * R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: Rust `BridgeResponse.field_battle: Option<FieldBattleOutcome>`
       * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Only the `resolve_field_battle` answer.
    */
@@ -644,6 +654,29 @@ export function validateTradeBasketSides(
     give_items: [...giveItems],
     receive_items: [...receiveItems],
   };
+}
+
+/**
+ * `GetGameEnd` (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231). No parameters.
+ */
+export function getGameEnd(): Extract<EngineCommand, { kind: 'get_game_end' }> {
+  return { kind: 'get_game_end' };
+}
+
+/** Kind of game end (Rust `GameEndKind`, `rename_all = "lowercase"`). */
+export type GameEndKindBridge = 'dominacja' | 'nauka' | 'przegrana';
+
+/**
+ * `GameEndDto` from the bridge (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231; `view-model/src/game_end.rs`). A field without
+ * data is omitted, and its name is in `gaps` (in the order of `KNOWN_GAME_END_GAPS`). `udzialMocy` only for `dominacja`.
+ */
+export interface GameEndBridgeDto {
+  rodzaj: GameEndKindBridge;
+  tura?: number;
+  udzialMocy?: number;
+  epoka?: string;
+  cywilizacja?: string;
+  gaps: string[];
 }
 
 /**

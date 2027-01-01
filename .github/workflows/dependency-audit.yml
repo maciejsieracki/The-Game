@@ -18,6 +18,9 @@ name: Dependency audit (report only)
       - ".github/workflows/dependency-audit.yml"
       - "!gra/**"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "**/Cargo.lock"
       - "**/package-lock.json"

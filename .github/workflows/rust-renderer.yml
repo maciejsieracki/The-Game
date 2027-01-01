@@ -17,6 +17,9 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - ".github/scripts/web-pins.tsv"
       - "tools/web-compare-pin*.mjs"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "rust-port/renderer/**"
       # web_compare/engine_inputs builds scene inputs through civ-engine.
@@ -153,15 +156,26 @@ jobs:
       #   unit tests in src/lib.rs, tests/label_zoom_web.rs,
       #   tests/view_frame_objects.rs) stops the whole binary, so the CPU results
       #   of that binary are not reported. The step fails in that case.
+      # Test log (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): run-logged.sh keeps the output in
+      # ${RUNNER_TEMP}/test-logs/gpu-tests.log; the upload below runs only when this job failed.
       - name: Tests (feature gpu, on lavapipe, serial; SKIPPED without adapter fails)
         if: (success() || failure()) && steps.rust.outcome == 'success'
         run: |
           set -eo pipefail
-          cargo test --locked --all-targets --features gpu --no-fail-fast -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/gpu-tests.log"
-          if grep -qE 'SKIPPED.*no GPU adapter' "$RUNNER_TEMP/gpu-tests.log"; then
+          ${{ github.workspace }}/.github/scripts/run-logged.sh gpu-tests cargo test --locked --all-targets --features gpu --no-fail-fast -- --test-threads=1
+          if grep -qE 'SKIPPED.*no GPU adapter' "$RUNNER_TEMP/test-logs/gpu-tests.log"; then
             echo "::error::gpu tests skipped: no wgpu adapter (lavapipe missing)"
             exit 1
           fi
+
+      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore
 
   msrv:
     name: MSRV 1.88 compile of test targets (feature gpu, no run)
@@ -310,7 +324,7 @@ jobs:
       # 0.62 / 0.9872 (medium: 0.17 / 0.9913 and 0.13 / 0.9927);
       # worst ROI SSIM 0.9704 unit@12,5 (medium 0.9674 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today all 115 scenes of `run.sh --list-scenes`. clouds_low and
+      # high, today all 121 scenes of `run.sh --list-scenes`. clouds_low and
       # clouds_medium set their own lower quality, so web and Rust draw them
       # without MSAA: their reference is llvmpipe with 0 samples
       # (reference.mjs). `animals` joined
@@ -436,10 +450,20 @@ jobs:
       # (medium 0.14-0.18 / 0.9906-0.9937), worst ROI SSIM 0.9329 line:7#0 of
       # hidpi_half (medium 0.9082 of hidpi_double). Lines are held at 1 px in
       # the web page (tools/web_compare/README.md, "Display scale").
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 115 scenes)
+      # battle_towers_stone / _palisade / _destroyed / _volley (the wall towers
+      # standing, broken and firing, R-CLAUDE-R3D-D1-BITWA-WIEZE-20261231):
+      # 0.17-0.37 / 0.9829-0.9884, worst ROI SSIM 0.9492 shot@tower:70/tail; a
+      # missing tower, a broken tower left standing and missing javelins fail
+      # (README, "Wall towers").
+      # battle_machines_strike and battle_machines_recoil (ram lunge and catapult
+      # stones 64 ms apart, R-CLAUDE-R3D-D1-BITWA-MACHINY-20261231): 0.14 / 0.9945
+      # in high (medium 0.30 / 0.9909 and 0.9908); another moment, rams or stones
+      # without motion and a stone left out fail (README, "Siege machines in
+      # motion").
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 121 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered reveal_land reveal_rivers deferred_token battle_shots battle_shots_siege terrain_flat terrain_relief terrain_water battle_breach_wall battle_breach_gate battle_breach_palisade hidpi_quarter hidpi_half hidpi_double
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered reveal_land reveal_rivers deferred_token battle_shots battle_shots_siege terrain_flat terrain_relief terrain_water battle_breach_wall battle_breach_gate battle_breach_palisade hidpi_quarter hidpi_half hidpi_double battle_towers_stone battle_towers_palisade battle_towers_destroyed battle_towers_volley battle_machines_strike battle_machines_recoil
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |
