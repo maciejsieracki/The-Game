@@ -30,9 +30,9 @@ Zarzuty 1-6 Evaluatora: odpowiedzi w `16-obrona-r2.md`. Pamięć kursora na heks
 
 ## Runda 3 (obrona)
 
-- Reset `World::cursor_at` przy każdym wejściu mapy innym niż ruch (`map_input`, runtime.rs:969): pokryty testem `a_press_drops_the_cursor_kept_for_a_hex` (usunięcie linii 969 → test czerwony).
-- Tryb budowy stawiający (miasto / ulepszenie / cud) daje kursor `default` także przy zaznaczonej jednostce: test `a_placing_build_mode_gives_the_default_cursor` (wyłączenie gałęzi build w `hover_at`, runtime.rs:736 → test czerwony). Kod produkcyjny tej rundy bez zmian; zmienione są tylko testy i ten plik.
-- Zmiany stanu silnika w oknie: reload (`World::reload`, runtime.rs:488) oraz Escape (`clear_selection`, runtime.rs:869), który trafia przez `map_input` i czyści kursor przed zmianą. Pozostałe wywołania `engine.handle` w gpu3d nie zostały prześledzone pod kątem zmiany stanu bez reloadu (patrz 20-obrona-r3.md, zarzut 3). Ścieżki nieprześledzone wprost (co najmniej): `siege_lead.rs:444` (`engine.handle` w domknięciu `close` po `clear_old_battle`) oraz w `siege_lead.rs` `close()` (l. 463-478): gałąź `led None` i gałąź `replaced` kończą się bez `LoopCmd::SessionChanged` (tylko `camera_changed`, albo nic). Dla tych ścieżek nie ma dowodu „zmiana przez reload”; nie zostały prześledzone.
+- Reset `World::cursor_at` przy każdym wejściu mapy innym niż ruch (`map_input`, runtime.rs:1049): pokryty testem `a_press_drops_the_cursor_kept_for_a_hex` (runtime.rs:3081). Czerwoność tego testu po usunięciu linii 1049 NIE_ZMIERZONO w tej poprawce dokumentacyjnej (Evaluator rundy 3, 19-evaluator-r3.md: bez tej linii wszystkie testy były zielone, przed dodaniem tego testu).
+- Tryb budowy stawiający (miasto / ulepszenie / cud) daje kursor `default` także przy zaznaczonej jednostce: test `a_placing_build_mode_gives_the_default_cursor` (wyłączenie gałęzi build w `hover_at`, runtime.rs:795 → test czerwony, zmierzone w 25-final-control-r4.md; test: runtime.rs:3123). Kod produkcyjny tej rundy bez zmian; zmienione są tylko testy i ten plik.
+- Zmiany stanu silnika w oknie: reload (`World::reload`, runtime.rs:522, czyszczenie cursor_at l. 531) oraz Escape (`clear_selection`, runtime.rs:928, wywołanie z `map_input` w gałęzi Escape, runtime.rs:1132), który trafia przez `map_input` i czyści kursor przed zmianą. Pozostałe wywołania `engine.handle` w gpu3d nie zostały prześledzone pod kątem zmiany stanu bez reloadu (patrz 20-obrona-r3.md, zarzut 3). Ścieżki nieprześledzone wprost (co najmniej): `siege_lead.rs:463` (`engine.handle` w `give_up`, po `clear_old_battle` l. 460) oraz w `siege_lead.rs` `close()` (l. 482-497): gałąź `led None` i gałąź `replaced` kończą się bez `LoopCmd::SessionChanged` (tylko `camera_changed`, albo nic). Dla tych ścieżek nie ma dowodu „zmiana przez reload”; nie zostały prześledzone.
 
 ## Runda 4 (obrona): audyt wywołań `engine.handle` względem `World::cursor_at`
 
@@ -40,32 +40,32 @@ Zarzut 1 Evaluatora (23-evaluator-r4.md). Każde wywołanie z listy prześledzon
 
 | Miejsce | Kontekst | Zmiana stanu silnika? | Czy kursor na heks zostaje nieaktualny? | Wynik |
 |---|---|---|---|---|
-| battle_camera.rs:354 | `#[cfg(test)]` od battle_camera.rs:286 | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
+| battle_camera.rs:355 | `#[cfg(test)]` od battle_camera.rs:286 | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
 | field_battle.rs:62 | `try_send`, `#[cfg(test)]` od field_battle.rs:23 | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
 | move_anim.rs:275 | `#[cfg(test)]` od move_anim.rs:193 (`send` test) | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
-| build_ghost.rs:426 | `Window::send`, `#[cfg(test)]` od build_ghost.rs:262 | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
-| state_event.rs:150 | `mod tests` od state_event.rs:126 | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
+| build_ghost.rs:427 | `Window::send`, `#[cfg(test)]` od build_ghost.rs:262 | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
+| state_event.rs:154 | `mod tests` od state_event.rs:130 | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
 | arrival.rs:200 | `#[cfg(test)]` od arrival.rs:173 (`send`) | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
-| siege_lead.rs, `send` (`engine.handle`, l. ok. 384) | krok i koniec bitwy oblężenia, wywoływany z `tick_frame` (runtime.rs:1600) | TAK: `StepSiegeBattle`, `FinishSiegeBattle` zmieniają stan; wynik zapisywany bez `SessionChanged` | TAK (brak reloadu; w trakcie bitwy `idle` wyłącza odczyt `cursor_at`, po zamknięciu bitwy stary wpis mógł zostać) | BYŁO BŁĘDEM: naprawione (poniżej) |
-| siege_lead.rs, `give_up` / `close` (`engine.handle` w domknięciu `close`) | zakończenie bitwy po błędzie lub zmianie sesji | TAK: `AbortSiegeBattle` / `FinishSiegeBattle` | TAK | BYŁO BŁĘDEM: naprawione (poniżej) |
+| siege_lead.rs:391, `send` (`engine.handle`; flaga `engine_touched` l. 389) | krok i koniec bitwy oblężenia, wywoływany z `tick_frame` (runtime.rs:1700) | TAK: `StepSiegeBattle`, `FinishSiegeBattle` zmieniają stan; wynik zapisywany bez `SessionChanged` | TAK (brak reloadu; w trakcie bitwy `idle` wyłącza odczyt `cursor_at`, po zamknięciu bitwy stary wpis mógł zostać) | BYŁO BŁĘDEM: naprawione (poniżej) |
+| siege_lead.rs:463, `give_up` (`engine.handle`; flaga l. 457) oraz `close` (l. 482) | zakończenie bitwy po błędzie lub zmianie sesji | TAK: `AbortSiegeBattle` / `FinishSiegeBattle` | TAK | BYŁO BŁĘDEM: naprawione (poniżej) |
 | siege_lead.rs:176 (`Led::replaced`) | `GetState` | NIE (odczyt) | nie | OK |
-| recovery.rs:235 (`end_siege`) | awaria wątku, wywoływane z `World::end_failed_battle` | TAK (zakończenie bitwy) | TAK | NAPRAWIONE: `end_failed_battle` czyści `cursor_at` (runtime.rs:462) |
-| runtime.rs:883 (`World::clear_selection`) | Escape przez `map_input` | TAK | nie: `map_input` czyści `cursor_at` przed wejściem (runtime.rs, blok `if !matches!(input, MouseMove | CursorLeft)`) | OK (runda 3) |
-| map_click.rs:232, 269, 290 (`run_click`) | kliknięcie mapy, wołane tylko z `map_input` (runtime.rs:830) | TAK (komenda kliku) | nie: to wejście inne niż ruch, czyszczone przed wywołaniem | OK (runda 3) |
-| mod.rs:603 (`create_autopilot_session`) | start sesji autopilota | TAK (nowa sesja) | nie: `mod.rs:943` wysyła `LoopCmd::SessionChanged` → reload (`World::reload`, runtime.rs:490 czyści) | OK |
-| lib.rs:233-237 (`engine_command` UI) | komendy interfejsu `main` | TAK | nie: `gpu3d::notify_state_changed` → `SessionChanged` → reload | OK |
-| runtime.rs:2044, 2164, 3221, 3231 | `mod tests` od runtime.rs:1914 | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
-| window_keys.rs:627, plate_pick.rs:199, scene.rs, recovery.rs:386/613 | `#[cfg(test)]` | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
+| recovery.rs:235 (`end_siege`) | awaria wątku, wywoływane z `World::end_failed_battle` | TAK (zakończenie bitwy) | TAK | NAPRAWIONE: `end_failed_battle` czyści `cursor_at` (runtime.rs:503) |
+| runtime.rs:942 (`World::clear_selection`, fn l. 928) | Escape przez `map_input` | TAK | nie: `map_input` czyści `cursor_at` przed wejściem (runtime.rs, blok `if !matches!(input, MouseMove | CursorLeft)`) | OK (runda 3) |
+| map_click.rs:232, 269, 290 (`run_click`) | kliknięcie mapy, wołane z `World::click` (runtime.rs:889, fn l. 868), ten z `map_input` (runtime.rs:1061) | TAK (komenda kliku) | nie: to wejście inne niż ruch, czyszczone przed wywołaniem | OK (runda 3) |
+| mod.rs:653 (`create_autopilot_session`, fn l. 646) | start sesji autopilota | TAK (nowa sesja) | nie: `mod.rs:1014` wysyła `LoopCmd::SessionChanged` → reload (`World::reload`, runtime.rs:531 czyści) | OK |
+| lib.rs:237 (`engine_command` UI, fn l. 215) | komendy interfejsu `main` | TAK | nie: `gpu3d::notify_state_changed` → `SessionChanged` → reload | OK |
+| runtime.rs:2338, 2458, 3515, 3525 | `mod tests` od runtime.rs:2048 | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
+| window_keys.rs:637 (`mod tests` od l. 198), plate_pick.rs:199, scene.rs, recovery.rs:386/613 | `#[cfg(test)]` | tylko test | nie dotyczy produkcji | POZA PRODUKCJĄ |
 
 Wniosek: prześledzenie wykazało dwie realne ścieżki bez reloadu i bez wejścia mapy: bitwę oblężenia w `SiegeLead` (krok, koniec, zamknięcie) oraz awarię wątku z `end_siege`. Pozostałe wywołania produkcyjne kończą się reloadem (`SessionChanged`) albo wejściem mapy innym niż ruch.
 
 ### Poprawka (runda 4)
 
-- `src-tauri/src/gpu3d/siege_lead.rs`: pole `engine_touched`, ustawiane przed `engine.handle` w `send` (ok. l. 382) i w `give_up` (l. 450); metoda `take_engine_touched`.
-- `src-tauri/src/gpu3d/runtime.rs:1600`: w `tick_frame`, po `siege.frame`, `if siege.take_engine_touched() { world.cursor_at = None; }`.
-- `src-tauri/src/gpu3d/runtime.rs:462`: `end_failed_battle` czyści `cursor_at` przed `end_siege`.
-- Test `gpu3d::siege_window_tests::a_siege_command_of_the_window_drops_the_cursor_kept_for_a_hex` (siege_window_tests.rs:215): po kroku bitwy kursor zachowany dla heksu znika. Mutacja (usunięcie bloku z runtime.rs:1600-1602) → test CZERWONY (`panicked at src/gpu3d/siege_window_tests.rs:225`, `0 passed; 1 failed`), po przywróceniu kopii pliku zielony.
-- Helpery testowe `test_keep_cursor` / `test_kept_cursor` (runtime.rs, `#[cfg(test)]`, ok. l. 1158-1167).
+- `src-tauri/src/gpu3d/siege_lead.rs`: pole `engine_touched`, ustawiane przed `engine.handle` w `send` (l. 389, przed `engine.handle` l. 391) i w `give_up` (l. 457, przed `engine.handle` l. 463); metoda `take_engine_touched`.
+- `src-tauri/src/gpu3d/runtime.rs:1700`: w `tick_frame`, po `siege.frame`, `if siege.take_engine_touched() { world.cursor_at = None; }`.
+- `src-tauri/src/gpu3d/runtime.rs:503`: `end_failed_battle` czyści `cursor_at` przed `end_siege`.
+- Test `gpu3d::siege_window_tests::a_siege_command_of_the_window_drops_the_cursor_kept_for_a_hex` (siege_window_tests.rs:215): po kroku bitwy kursor zachowany dla heksu znika. Mutacja (usunięcie bloku z runtime.rs:1700-1702) → test CZERWONY (`panicked at src/gpu3d/siege_window_tests.rs:225`, `0 passed; 1 failed`), po przywróceniu kopii pliku zielony.
+- Helpery testowe `test_keep_cursor` / `test_kept_cursor` (runtime.rs, `#[cfg(test)]`, ok. l. 1248-1257; `#[cfg(test)]` na l. 1248).
 
 ## Zarzut 2 (nit, bez zmiany kodu)
 
