@@ -28,3 +28,6 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 
 ## Dopisek r2 (rozstrzygnięcie D5, po DECISION_REQUIRED z r1)
 „Epoka 9” zostaje: zlecenie poz. 100 I18N-ERA-FORMA (ZADANIA-DZIALOW.md, od orkiestratora) nakazało usunąć podwójną etykietę w napisach zapasowych; web „Epoka Epoka 9” to ta właśnie podwójna etykieta. Dopisz odstępstwo do tools/i18n-web-divergence.json (reason: poz. 100, plik:linia pinu i portu, uczciwie: zlecenie orkiestratora, nie decyzja właściciela) i do tabeli k-odstepstwa; potem run-k04b-units zielony, wpięty w CI z run-logged.sh i bramką, wpis wyjątku usunięty. Bez zmian tekstu portu.
+
+## Dopisek r3 (rozstrzygnięcie D5, po DECISION_REQUIRED z r2)
+Bez zmian strażnika K4 i bez wpisu w rejestrze ani w k-odstepstwa. Użyj istniejącego w harnessach mechanizmu różnicy założonej (jak ROZNICA_ZALOZONA w run-k04-units): jeden jawny przypadek w run-k04b-units (epoka bez nazwy: pin „Epoka Epoka 9”, port „Epoka 9”, powód: poz. 100 I18N-ERA-FORMA, plik:linia), porównanie dokładne po obu stronach (inna wartość po którejkolwiek stronie czerwieni, martwe założenie czerwieni). Potem run-k04b-units zielony, wpięty w CI z run-logged.sh i bramką, wyjątek usunięty, mutacja czerwieni.
