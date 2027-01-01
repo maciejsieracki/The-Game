@@ -415,3 +415,101 @@ fn web_branch_anchors_cover_every_gap_path() {
         );
     }
 }
+
+/// R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (K2 czesc): port `civ_engine::domain::village_rewards` uruchomiony
+/// na TYCH SAMYCH wektorach, ktore wygenerowal uruchomiony kod web (pin `07d2fbd72`). Nie jest to kopia
+/// reguly: kazda asercja porownuje wynik portu z wartoscia z `vectors.json`.
+#[test]
+fn port_functions_match_web_vectors() {
+    use civ_engine::domain::village_rewards::{
+        find_village_reward_spawn_hex, pick_village_reward, should_exclude_unit_reward,
+        village_gold_amount, village_tech_progress, village_unit_for_era, SpawnUnit,
+        VillageRewardKind, VillageRewardSpawnInput,
+    };
+    use std::collections::HashSet;
+
+    let v = vectors();
+
+    for p in arr(&v, "pick") {
+        let got = match pick_village_reward(num(p, "roll"), p["excludeUnit"].as_bool().unwrap()) {
+            VillageRewardKind::Zloto => "zloto",
+            VillageRewardKind::Tech => "tech",
+            VillageRewardKind::Jednostka => "jednostka",
+        };
+        assert_eq!(Some(got), p["kind"].as_str(), "pick {p}");
+    }
+
+    for g in arr(&v, "gold") {
+        let rand_value = num(g, "rand");
+        let got = village_gold_amount(num(g, "era") as i64, || rand_value);
+        assert_eq!(Some(got), g["amount"].as_i64(), "gold {g}");
+    }
+
+    for t in arr(&v, "tech") {
+        let got = village_tech_progress(num(t, "era") as i64);
+        assert_eq!(Some(got), t["progress"].as_i64(), "tech {t}");
+    }
+
+    for u in arr(&v, "unitForEra") {
+        let era = u["era"].as_f64().expect("era").floor() as i64;
+        assert_eq!(village_unit_for_era(era), u["typeId"].as_str(), "unit {u}");
+    }
+
+    for row in arr(&v, "excludeTable") {
+        let spawn_owner = row["spawnHexOwnerId"].as_i64();
+        let got = should_exclude_unit_reward(
+            row["hasSpawnHex"].as_bool().unwrap(),
+            spawn_owner,
+            row["playerOwnerId"].as_i64().unwrap(),
+            row["rewardUnitIsMilitary"].as_bool().unwrap(),
+        );
+        assert_eq!(Some(got), row["exclude"].as_bool(), "exclude {row}");
+    }
+
+    let radius = num(&v["constants"], "spawnMaxRadius") as i32;
+    for s in arr(&v, "spawn") {
+        let input = &s["input"];
+        let name = s["name"].as_str().expect("name");
+        let units: Vec<SpawnUnit> = arr(input, "units")
+            .iter()
+            .map(|u| SpawnUnit {
+                owner_id: u["ownerId"].as_i64().unwrap(),
+                q: u["q"].as_i64().unwrap() as i32,
+                r: u["r"].as_i64().unwrap() as i32,
+                in_garnizon: u["inGarnizon"].as_bool().unwrap(),
+            })
+            .collect();
+        let impassable: HashSet<(i32, i32)> = arr(input, "impassable")
+            .iter()
+            .map(|h| (h[0].as_i64().unwrap() as i32, h[1].as_i64().unwrap() as i32))
+            .collect();
+        let explored: HashSet<(i32, i32)> = arr(input, "exploredHexes")
+            .iter()
+            .map(|h| {
+                let key = h.as_str().expect("explored key");
+                let (q, r) = key.split_once(',').expect("q,r");
+                (q.parse().unwrap(), r.parse().unwrap())
+            })
+            .collect();
+        let hut_q = input["hutQ"].as_i64().unwrap() as i32;
+        let hut_r = input["hutR"].as_i64().unwrap() as i32;
+        let got = find_village_reward_spawn_hex(&VillageRewardSpawnInput {
+            hut_q,
+            hut_r,
+            owner_id: input["ownerId"].as_i64().unwrap(),
+            units: &units,
+            cities: &[],
+            is_passable: |q, r| !impassable.contains(&(q, r)),
+            explored: &explored,
+            max_radius: Some(radius),
+            stack_limit: input["stackLimit"].as_u64().map(|n| n as usize),
+        });
+        let pinned = s["result"].as_object().map(|o| {
+            (
+                o["q"].as_i64().unwrap() as i32,
+                o["r"].as_i64().unwrap() as i32,
+            )
+        });
+        assert_eq!(got, pinned, "spawn {name}");
+    }
+}
