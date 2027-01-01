@@ -234,6 +234,9 @@ jobs:
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04-units-b2 node tools/dom-harness/run-k04-units-b2.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units-b2 exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
+      # K-series harnesses, batch B (R-CLAUDE-D5-HARNESS-K-CI-B): jsdom, no browser. Wiring harnesses take no pin; the two
+      # pin harnesses run at pin repin-ui3-9b019a7d (listed for this job in web-pins.tsv). Red harnesses stay out of CI, with a
+      # reason and the error line in tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails.
       # K-series harnesses, batch B (R-CLAUDE-D5-HARNESS-K-CI-B): jsdom, no browser. Five pin harnesses run at pin
       # repin-ui3-9b019a7d (listed for this job in web-pins.tsv): run-k08c-wiring, run-k08c-podzial-pin, run-k01b,
       # run-k02-styles, run-k05a-units (K-A: pin edb8fb56 is no longer their reference). The other harnesses in this step
