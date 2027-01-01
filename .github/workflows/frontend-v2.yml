@@ -401,7 +401,8 @@ jobs:
       # (measured, EXIT 0). Gating PNG again for any of them is an owner decision once the cause is established.
       # All four harnesses run even when one of them fails (no fail-fast): the exit codes are collected and the step
       # fails at the end, so the PNG evidence of every harness reaches the artifact.
-      # Timing: measured on the 4-core dev box, job with other topics running: ~5.2 min real, ~48 s CPU in all four.
+      # Timing BEFORE the parallel change (sequential run, 4-core dev box, job with other topics running): ~5.2 min real,
+      # ~48 s CPU in all four. Timing AFTER the change (same box, same load, one run each): ~170 s real, ~47 s CPU.
       # The four harnesses run in parallel (R-CLAUDE-D5-CI-NAJWOLNIEJSZY-JOB-20270101): each has its own TMP dir
       # (mkdtemp), its own server on an ephemeral port (listen(0)) and its own --png-dir, so they share nothing but the
       # read-only web export. Their wall time is waiting (the CPU time of all four is ~48 s), so they overlap well.
