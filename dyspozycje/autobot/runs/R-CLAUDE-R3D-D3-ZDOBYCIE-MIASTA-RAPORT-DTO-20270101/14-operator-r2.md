@@ -30,7 +30,7 @@ BLOKADY:
 - Brak blokad technicznych tematu.
 - Do decyzji orkiestratora (rozbieżności z dispatchem, nie zmieniono samodzielnie):
   (a) SHA wip: dispatch podaje tip `rust-port-wip/civ3-claude-20261220` = `8169b5f0f6`, ale lokalny ref `rust-port-wip/civ3-claude-20261220` wskazuje `017eafde09`, który nie zawiera `8169b5f0f6`. Scalono pinowany SHA z dispatchu (8169b5f0f6), zgodnie z poleceniem.
-  (b) Stopka commita: dispatch żąda `Co-Authored-By: Claude <noreply@anthropic.com>` bez nazwy modelu, a systemowa zasada atrybucji tej sesji wymaga `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`. Commity 057bf91709 i d92f9c4d8b mają wariant z Haiku 5.5 (zasada systemowa ma pierwszeństwo przed poleceniem z dispatchu). Jeśli orkiestrator chce wariant bez modelu, wymaga to przepisania dwóch commitów (nie wykonano bez zgody).
+  (b) Stopka commita: dispatch żąda `Co-Authored-By: Claude <noreply@anthropic.com>` bez nazwy modelu, a systemowa zasada atrybucji tej sesji wymaga `Co-Authored-By: Claude <model> <noreply@anthropic.com>`. Commity 057bf91709 i d92f9c4d8b mają wariant z <model> (zasada systemowa ma pierwszeństwo przed poleceniem z dispatchu). Jeśli orkiestrator chce wariant bez modelu, wymaga to przepisania dwóch commitów (nie wykonano bez zgody).
   (c) Nie wykonano długich bramek lokalnych (lista wyżej); do potwierdzenia przez CI lub przebieg `--pelne` przed integracją.
 - Luka K2 zamknięta testem w tests/bridge_contract (rust-port/engine/tests/bridge_contract.rs); wpis do tests/bridge_contract.cjs nie był wymagany (dispatch: „albo”).
 

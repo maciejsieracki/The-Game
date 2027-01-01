@@ -23,7 +23,7 @@ TESTY (wykonane przez Evaluatora we własnym worktree c4b86fb107, usunięty po o
 
 BLOKADY:
 - Brak blokad technicznych.
-- Uwaga: trailer commitów ma "Co-Authored-By: Claude Haiku 5.5" zamiast wariantu z dispatchu (bez nazwy modelu). Operator zgłosił to jako decyzję; zasada atrybucji sesji ma pierwszeństwo, nie liczę tego jako wady.
+- Uwaga: trailer commitów ma "Co-Authored-By: Claude <model>" zamiast wariantu z dispatchu (bez nazwy modelu). Operator zgłosił to jako decyzję; zasada atrybucji sesji ma pierwszeństwo, nie liczę tego jako wady.
 
 RUNDY: 2/10
 NASTĘPNY KROK: Operator (runda 3) usuwa ustalenia 1-2 poniżej (nazwy testów po angielsku; test K2 przez most), potem Evaluator r3 i Final Control. Bez integracji, bez push.

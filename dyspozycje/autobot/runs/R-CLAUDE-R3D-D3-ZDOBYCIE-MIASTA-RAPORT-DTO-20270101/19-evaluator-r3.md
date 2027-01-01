@@ -25,7 +25,7 @@ DEFEKTY I LUKI (każde jako pozycja numerowana w polu findings):
 
 5. [K1, dokument] Tabela K1 w 10-operator-r1.md nadal zawiera wiersz „Surowce magazynu … LUKA: collapsible" oraz punkt „BRAKI DLA D6 (1) flaga collapsible w CaptureRow" — domknięte w 14-operator-r2.md przez aktualizację tekstową, bez przepisania tabeli. Nie blokuje; oczekiwana poprawka: aktualizacja tabeli w runie tematu tak, by pojedynczy dokument był spójny (albo wskazanie aktualnego wiersza w raporcie rundy 3). Pozycja niska.
 
-6. [Spójność trailerów] Commit d18d59f48d i 1e48f7f7dd mają stopkę „Co-Authored-By: Claude <noreply@anthropic.com>" (bez modelu, zgodnie z dispatchem r2), a 057bf91709, d92f9c4d8b, c4b86fb107 mają „Claude Haiku 5.5". Konflikt jest opisany w 14-operator-r2.md (pkt b) i rozstrzygnięty przez orkiestratora; w historii gałęzi są dwa warianty. Nie blokuje; oczekiwana poprawka: decyzja orkiestratora, czy zostawić mieszany stan, czy przepisać przed integracją.
+6. [Spójność trailerów] Commit d18d59f48d i 1e48f7f7dd mają stopkę „Co-Authored-By: Claude <noreply@anthropic.com>" (bez modelu, zgodnie z dispatchem r2), a 057bf91709, d92f9c4d8b, c4b86fb107 mają „Claude <model>". Konflikt jest opisany w 14-operator-r2.md (pkt b) i rozstrzygnięty przez orkiestratora; w historii gałęzi są dwa warianty. Nie blokuje; oczekiwana poprawka: decyzja orkiestratora, czy zostawić mieszany stan, czy przepisać przed integracją.
 
 OCENA KRYTERIÓW:
 - K1 (tabela): spełnione po aktualizacji w 14-operator-r2.md (wiersz collapsible zamknięty, braki nazwane). Zastrzeżenie: pkt 3 i 4 powyżej.
