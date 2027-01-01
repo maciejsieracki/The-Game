@@ -14,6 +14,8 @@ mod city_panel_web_vectors;
 mod data_buildings_tech;
 #[path = "../data_compliance.rs"]
 mod data_compliance;
+#[path = "../found_city_can_web_vectors.rs"]
+mod found_city_can_web_vectors;
 #[path = "../p4_1c_fog_view.rs"]
 mod p4_1c_fog_view;
 #[path = "../p4_1h_move_model.rs"]

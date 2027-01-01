@@ -637,6 +637,28 @@ function listCandidateRefs(repo, patterns) {
   return [...refs].sort();
 }
 
+// Full names of the refs matching the glob patterns whose tip contains sha (sha is an ancestor of the
+// tip, or the tip itself), as one for-each-ref --contains per pattern. Same answer as a merge-base
+// --is-ancestor per ref, without a process per ref.
+function refsContaining(repo, sha, patterns) {
+  const refs = new Set();
+  for (const pattern of patterns) {
+    if (pattern.startsWith('-')) {
+      throw new UsageError(`kandydat bazy "${pattern}" wygl\u0105da na opcj\u0119, a nie na wzorzec referencji`);
+    }
+    const listed = git(repo, ['for-each-ref', '--contains', sha, '--format=%(refname)', pattern]);
+    if (listed.status !== 0) {
+      throw new LintError(`nie mo\u017Cna wylistowa\u0107 kandydat\u00F3w bazy pasuj\u0105cych do "${pattern}": ${listed.stderr}`);
+    }
+    for (const ref of listed.stdout.split('\n')) {
+      if (ref) {
+        refs.add(ref);
+      }
+    }
+  }
+  return refs;
+}
+
 // Zero base: the fallback (the default branch) and the candidates compete. The
 // winner has the fewest commits from its merge-base with head to head, so it is
 // the closest branch that head was cut from. Ties keep the earlier option; the
@@ -1109,10 +1131,12 @@ function lintOneRange({
   // A manual run on an unlinted branch (head inside an unlinted ref): a candidate that already holds
   // head would make its commits look linted there, which is false for a branch the CI never lints.
   // A zero base then compares with the fallback alone, so the unlinted lines are linted.
+  // One for-each-ref --contains over all unlinted refs: a merge-base --is-ancestor per ref (hundreds
+  // of claude-* branches) cost a process each, most of the gate's run time.
   const headOnUnlinted = zeroBase && unlintedRefs.length > 0
-    && listCandidateRefs(repo, unlintedRefs).some((ref) => {
+    && [...refsContaining(repo, headSha, unlintedRefs)].some((ref) => {
       const tip = git(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
-      return tip.status === 0 && isAncestor(repo, headSha, tip.stdout.trim());
+      return tip.status === 0;
     });
   const zeroCandidates = headOnUnlinted ? [] : baseCandidates;
   let baseSha;

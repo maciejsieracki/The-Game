@@ -28,8 +28,11 @@ use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
 use super::hint::{Hint, VeteranTip};
-use super::map_click::{map_cursor_at, run_click, ClickEffect, ClickTracker, MapCursor, MapMouse};
+use super::map_click::{
+    hex_visible, map_cursor_at, run_click, ClickEffect, ClickTracker, MapCursor, MapMouse,
+};
 use super::map_ui::MapUi;
+use super::march_audio::{MarchAudioEvent, UnitsSeen};
 use super::move_anim::{capture, detect, marching_unit, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target, veteran_stars_unit_at};
@@ -384,6 +387,10 @@ pub(crate) struct World {
     /// `seq` of the engine move record the last reload saw (a newer one at
     /// the next reload is a new move order).
     seen_move_seq: Option<u64>,
+    /// `main` was told that a march is on ([`MarchAudioEvent::Start`]) and not yet that it is over.
+    march_sound: bool,
+    /// The units at the last reload, to see what the end of a turn moved.
+    units_seen: Option<UnitsSeen>,
     /// Full `objects` rebuilds of the move glide path (diagnostics / tests).
     object_builds: u64,
     /// Glide frames that rebuilt only the unit part (diagnostics / tests).
@@ -566,7 +573,51 @@ impl World {
             self.move_units = Some(units);
         }
         self.draw = WorldDrawList::build(scene, &self.objects)?;
-        Ok(self.battle.sync_or_report(scene.battle()))
+        let now_seen = scene.units_seen()?;
+        let moved_to = self
+            .units_seen
+            .as_ref()
+            .map_or_else(Vec::new, |before| before.marched_to(&now_seen));
+        self.units_seen = Some(now_seen);
+        // The marches of the other owners the player sees (web `aiVisNow`, `main.ts:42544`).
+        let accents = moved_to
+            .into_iter()
+            .filter(|&(q, r)| hex_visible(scene, HexCoord::new(q, r)))
+            .count();
+        let shown = self.battle.sync_or_report(scene.battle());
+        self.march_sound_of_reload(accents);
+        Ok(shown)
+    }
+
+    /// Tells `main` of the march after a reload: a glide that started is a march
+    /// (`startMarch(stack.length)`), one that the reload dropped is over; then
+    /// `accents` single marches of other owners.
+    fn march_sound_of_reload(&mut self, accents: usize) {
+        let voices = self
+            .move_anim
+            .as_ref()
+            .map(|mv| mv.animation().moving_stack_ids().len());
+        match voices {
+            Some(voices) => {
+                self.march_sound = true;
+                self.tell_march(MarchAudioEvent::Start { voices });
+            }
+            None => self.silence_march(),
+        }
+        for _ in 0..accents {
+            self.tell_march(MarchAudioEvent::Accent { voices: 1 });
+        }
+    }
+
+    fn tell_march(&mut self, event: MarchAudioEvent) {
+        self.to_main.push(MainEvent::MarchAudio(event));
+    }
+
+    /// `stopMarch()` of `main`, once for a march that was told.
+    fn silence_march(&mut self) {
+        if std::mem::take(&mut self.march_sound) {
+            self.tell_march(MarchAudioEvent::Stop);
+        }
     }
 
     /// Takes the interface state of `main` and shows it. A state of an older
@@ -1220,6 +1271,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
     let objects = scene.object_batches(&zoom).unwrap_or_default();
     let draw = WorldDrawList::build(&scene, &objects).unwrap_or_default();
     let seen_move_seq = scene.last_player_move().ok().flatten().map(|m| m.seq);
+    let units_seen = scene.units_seen().ok();
     World {
         objects,
         draw,
@@ -1233,6 +1285,8 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         move_anim: None,
         move_units: None,
         seen_move_seq,
+        march_sound: false,
+        units_seen,
         object_builds: 0,
         unit_builds: 0,
         press: ClickTracker::default(),
@@ -1253,14 +1307,16 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
 }
 
 /// The events of a test world for `main`; its choice "city or unit?" shares
-/// `gate` from now on. The view of the camera for the minimap is left out: it
-/// follows any camera move and `minimap_view_tests` checks it.
+/// `gate` from now on. Two kinds are left out, each with tests of its own: the
+/// view of the camera for the minimap (it follows any camera move,
+/// `minimap_view_tests`) and the march sounds (they follow any glide,
+/// `march_audio_tests`).
 #[cfg(test)]
 pub(crate) fn test_to_main(world: &mut World, gate: &CityPickGate) -> Vec<MainEvent> {
     world.city_pick = gate.clone();
     let sent = std::cell::RefCell::new(Vec::new());
     send_to_main(world, &|event| {
-        if !matches!(event, MainEvent::Minimap(_)) {
+        if !matches!(event, MainEvent::Minimap(_) | MainEvent::MarchAudio(_)) {
             sent.borrow_mut().push(event);
         }
         true
@@ -1703,6 +1759,7 @@ impl std::ops::DerefMut for LastEvents<'_> {
 impl Drop for LastEvents<'_> {
     fn drop(&mut self) {
         let world = &mut *self.world;
+        world.silence_march();
         world.arrival.end(&mut world.to_main);
         if self.failed || std::thread::panicking() {
             if let Some(engine) = &self.engine {
@@ -1777,6 +1834,10 @@ pub(super) fn tick_frame(
         scene.set_pulse_time(now);
     }
     tick_move(state, world, now, report);
+    // The march is over when no glide is in flight (finished, dropped by a failed reload or an error).
+    if world.move_anim.is_none() {
+        world.silence_march();
+    }
     // A battle stops the glide; a window without an area loads nothing.
     let glide = world.move_anim.as_ref().filter(|_| !world.battle.is_open());
     let glide = glide.map(|mv| mv.animation().points().len().saturating_sub(1));
@@ -1840,6 +1901,8 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         move_anim: None,
         move_units: None,
         seen_move_seq: None,
+        march_sound: false,
+        units_seen: None,
         object_builds: 0,
         unit_builds: 0,
         press: ClickTracker::default(),

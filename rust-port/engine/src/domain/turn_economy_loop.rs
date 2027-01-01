@@ -1255,7 +1255,19 @@ pub fn city_science_by_city(state: &PlayableState, owner: PlayerId) -> BTreeMap<
         return out;
     }
     let data = yield_data();
-    let cities: Vec<City> = state.cities.iter().map(state_city).collect();
+    // D6-105: the same Handel splits as in `run_session_economy_tick` (web `resolveCityPodzialHandlu`, turn-economy.ts:1039):
+    // city override from the session state first, then the empire split from the session state.
+    let cities: Vec<City> = state
+        .cities
+        .iter()
+        .map(|c| {
+            let mut city = state_city(c);
+            if let Some(local) = state.economy.city_podzial_handlu.get(&c.id.get()) {
+                local.apply_to(&mut city);
+            }
+            city
+        })
+        .collect();
     let map = session_yield_map(state);
     let terrain = TerrainContext {
         map: &map,
@@ -1305,11 +1317,13 @@ pub fn city_science_by_city(state: &PlayableState, owner: PlayerId) -> BTreeMap<
     let waluta_odkryta = owner_tech.contains("Waluta") || owner_tech.contains("waluta");
     let owner_civ = state_owner_civ(state, owner);
     let is_human = state.players.iter().any(|p| p.id == owner && p.is_human);
-    let owner_split = if is_human {
-        fresh_owner_default_podzial_handlu()
-    } else {
-        ai_seed_podzial_handlu()
-    };
+    // D6-105: empire split stored in the state (web `ownerDefaultPodzialHandlu`); no entry = default from init / seed.
+    let owner_split: CityPodzialHandlu =
+        match state.economy.owner_default_podzial_handlu.get(&owner.get()) {
+            Some(split) => (*split).into(),
+            None if is_human => fresh_owner_default_podzial_handlu(),
+            None => ai_seed_podzial_handlu(),
+        };
     let placed: Vec<PlacedWonderRef> = state
         .placed_world_wonders
         .iter()
@@ -1473,6 +1487,14 @@ pub fn run_session_economy_tick(state: &PlayableState) -> SessionEconomyTick {
         {
             growth.overlay(city);
         }
+        // D6-105: city local Handel split (web `City.podzialHandluOverride` / `podzialHandlu`).
+        if let Some(local) = state
+            .economy
+            .city_podzial_handlu
+            .get(&session_city.id.get())
+        {
+            local.apply_to(city);
+        }
     }
 
     let owners: BTreeSet<PlayerId> = state
@@ -1503,6 +1525,13 @@ pub fn run_session_economy_tick(state: &PlayableState) -> SessionEconomyTick {
     // Web `aiSeedPodzialHandlu` (`ai.ts:7634`, pin `07d2fbd72`) for every AI owner, as `city_science_by_city` does.
     for &ai in &ai_owners {
         def_handlu.insert(ai, ai_seed_podzial_handlu());
+    }
+    // D6-105: empire Handel split stored in the session state (web `ownerDefaultPodzialHandlu`) replaces the
+    // defaults from init / seed; without an entry the defaults stay.
+    for (&owner, split) in &state.economy.owner_default_podzial_handlu {
+        if let Ok(oid) = i64::try_from(owner) {
+            def_handlu.insert(oid, (*split).into());
+        }
     }
     for city in &cities {
         seed_city_owner_defaults_podzial(

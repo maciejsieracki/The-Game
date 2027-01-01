@@ -1,0 +1,106 @@
+# Pelny zestaw silnika: cd rust-port/engine && cargo test --locked --no-fail-fast; SHA f9cb541956 (przed zmianami obrony r2 w tescie p6_ekonomia_tury.rs: tylko zmiana nazw scenariuszy i formatowanie); odfiltrowane do linii Running/test result/FAILED/panicked/EXIT
+     Running unittests src/lib.rs
+test result: ok. 288 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 56.58s
+     Running tests/ai_turn.rs
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/bridge_contract.rs
+test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 43.41s
+     Running tests/p4_1j_general_target_vectors.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/p4_1j_planned_march_bounds.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/p4_1j_planned_march_pin_vectors.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/p4_1j_planned_march_state.rs
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.07s
+     Running tests/p4_364_render_frame.rs
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.36s
+     Running tests/p4_371_reselect.rs
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.14s
+     Running tests/p4_417a_manual_body_vectors.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 37.79s
+     Running tests/p4_save_load_bridge.rs
+test result: ok. 68 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 19.34s
+     Running tests/p6_combat_harness.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/p6_combat_nan_inf.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/p6_d4_biome_stats.rs
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.27s
+     Running tests/p6_d4_deposit_stats.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.68s
+     Running tests/p6_m07a_grow.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+     Running tests/p6_m07b2_coast.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+     Running tests/p6_m07b2_edges.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+     Running tests/p6_m07b2_q2r4.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+     Running tests/p6_m07b3_q3.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.71s
+     Running tests/p6_m07b4_q4.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.30s
+     Running tests/p6_m07b_turn.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests/p6_repin_wojna_2_r4_save.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/p6_repin_wojna_3_hook.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/p6_repin_wojna_d_nav.rs
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/p6_wire_war_state.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/p6_wire_war_state_snapshot.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/p6_zapis_erawar_save.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/p6_zapis_migracje_meta_flags.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/p6_zapis_migracje_snapshot_flags.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/p6_zapis_migracje_snapshot_load.rs
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/parity_suite.rs
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/r3d_podswietlenie_budowy.rs
+test result: ok. 43 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 60.25s
+     Running tests/r3d_sejw_stan_3d.rs
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.63s
+     Running tests/replay.rs
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/save_load.rs
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/suites/g01.rs
+test result: ok. 338 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 284.55s
+     Running tests/suites/g02.rs
+test result: ok. 335 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 55.32s
+     Running tests/suites/g03.rs
+test result: ok. 501 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 489.69s
+     Running tests/suites/g04.rs
+test result: ok. 515 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 131.43s
+     Running tests/suites/g05.rs
+test result: ok. 524 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 99.83s
+     Running tests/suites/g06.rs
+test result: ok. 527 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 86.01s
+     Running tests/suites/g07.rs
+test result: ok. 378 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 261.00s
+     Running tests/suites/g08.rs
+test result: ok. 502 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 309.89s
+     Running tests/suites/g09.rs
+test result: ok. 350 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 158.56s
+     Running tests/suites/g10.rs
+test result: ok. 505 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 242.47s
+     Running tests/suites/g11.rs
+test result: ok. 352 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 231.24s
+     Running tests/suites/g12.rs
+test result: ok. 391 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 97.31s
+     Running tests/suite_guard.rs
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/terrain_movement_fix.rs
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/view_overlays_siege_wonder_save.rs
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.37s
+   Doc-tests civ_engine
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+EXIT=0

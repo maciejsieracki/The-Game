@@ -42,6 +42,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
 use crate::domain::brake_power::objective_power_for_owner;
+use crate::domain::city_capture_report_dto::{
+    build_city_capture_report_dto, capture_report_kind, CityCaptureReportDto,
+};
 use crate::domain::diplomacy::RelationStatus;
 use crate::domain::diplomacy_war_peace_profile::{record_war_city_loss, WarCityRecord};
 use crate::domain::eliminacja::eliminate_owner;
@@ -299,6 +302,10 @@ pub struct CityCaptureResultDto {
     pub siege_ended: bool,
     /// D-ZMA-4: kroki pinu niewykonane (brak pola w stanie / brak portu).
     pub not_applied: Vec<String>,
+    /// R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101 (D3-74): capture report (web `showCityCaptureNotice`).
+    /// `None` when the city did not pass to the captor.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub report: Option<CityCaptureReportDto>,
 }
 
 /// `isCityCaptureBlockedByDefenders` (`barbarians.ts:499-507`): tylko atakujący barbarzyńca, gdy na heksie stoi
@@ -1580,6 +1587,7 @@ fn apply_capture_to_map(
         techs_copied: Vec::new(),
         siege_ended: false,
         not_applied: Vec::new(),
+        report: None,
     };
     // Krok 2: bramka zdobycia (`main.ts:34661-34677`).
     let units: Vec<(i64, i32, i32)> = state
@@ -1728,8 +1736,8 @@ fn apply_capture_to_map(
     // `main.ts:36222-36258`: wiersze raportu (stolica: `capitalReport.rows`, inaczej `buildCityCaptureReportRows`
     // `kind:'zwykle'`) + wiersz straty ludności, potem `recordCityCaptureEvent` (no-op, gdy karta stolicy/eliminacji
     // z tej tury już istnieje).
-    let rows_base: Vec<CaptureRow> = match plunder.rows {
-        Some(rows) => rows.into_iter().map(|r| r.row).collect(),
+    let rows_base: Vec<CaptureReportRow> = match plunder.rows {
+        Some(rows) => rows,
         None => build_city_capture_report_rows(&CityCaptureReportInput {
             kind: "zwykle".to_owned(),
             moc_etykieta: moc_label(),
@@ -1756,15 +1764,15 @@ fn apply_capture_to_map(
             praca_pool_przejeta: 0.0,
         })
         .into_iter()
-        .map(|r| r.row)
         .collect(),
     };
-    let mut report_rows = rows_base;
+    let mut report_rich = rows_base;
     if let Some(r) =
         capture_pop_loss_report_row((f64::from(city.population) - f64::from(pop_after)).max(0.0))
     {
-        report_rows.push(r);
+        report_rich.push(unflagged(r));
     }
+    let report_rows: Vec<CaptureRow> = report_rich.iter().map(|r| r.row.clone()).collect();
     let city_id_web = plunder_id(cid);
     let victim = NoLabels.civ_label(web_owner(old_owner));
     let captor = NoLabels.civ_label(web_owner(atk_owner));
@@ -1781,6 +1789,14 @@ fn apply_capture_to_map(
             eliminated_civ_label: plunder.eliminated_civ_label.as_deref(),
         },
     );
+    out.report = Some(build_city_capture_report_dto(
+        capture_report_kind(out.eliminated_owner_id.is_some(), out.capital_event),
+        &city_id_web,
+        &city.name,
+        hex,
+        plunder.eliminated_civ_label.as_deref(),
+        &report_rich,
+    ));
     out.captured = true;
     // Krok 4: `validateActiveSieges` na stanie po zdobyciu (miasto zdobyte nie jest już oblegane).
     validate_storm_siege(state, cid, atk_owner);
@@ -1962,6 +1978,7 @@ pub fn apply_siege_capitulation(
             .iter()
             .map(|s| (*s).to_owned())
             .collect(),
+        report: None,
     };
     // D-ZMA-6: wyznaczone stolice PRZED zdobyciem (`capitalCityIdByOwner`).
     let designated: BTreeMap<i64, CityId> = state
@@ -2098,8 +2115,8 @@ pub fn apply_siege_capitulation(
     state.record_ever_owned_city(new_pid);
     steps.push("runCapitalCapturePlunder");
     let plunder = capital_plunder(state, cid, old_owner, new_owner, &designated, &mut out)?;
-    let rows_base: Vec<CaptureRow> = match plunder.rows {
-        Some(rows) => rows.into_iter().map(|r| r.row).collect(),
+    let rows_base: Vec<CaptureReportRow> = match plunder.rows {
+        Some(rows) => rows,
         None => build_city_capture_report_rows(&CityCaptureReportInput {
             kind: "zwykle".to_owned(),
             moc_etykieta: moc_label(),
@@ -2125,13 +2142,13 @@ pub fn apply_siege_capitulation(
             praca_pool_przejeta: 0.0,
         })
         .into_iter()
-        .map(|r| r.row)
         .collect(),
     };
-    let mut report_rows = rows_base;
+    let mut report_rich = rows_base;
     if let Some(r) = capture_pop_loss_report_row(f64::from(pop_loss)) {
-        report_rows.push(r);
+        report_rich.push(unflagged(r));
     }
+    let report_rows: Vec<CaptureRow> = report_rich.iter().map(|r| r.row.clone()).collect();
     steps.push("recordCityCaptureEvent");
     let city_id_web = plunder_id(cid);
     let victim = NoLabels.civ_label(web_owner(old_owner));
@@ -2149,6 +2166,14 @@ pub fn apply_siege_capitulation(
             eliminated_civ_label: plunder.eliminated_civ_label.as_deref(),
         },
     );
+    out.report = Some(build_city_capture_report_dto(
+        capture_report_kind(out.eliminated_owner_id.is_some(), out.capital_event),
+        &city_id_web,
+        &city.name,
+        (i32::from(city.position.x()), i32::from(city.position.y())),
+        plunder.eliminated_civ_label.as_deref(),
+        &report_rich,
+    ));
     out.captured = true;
     steps.push("endMapSiege");
     end_map_siege_state(state, cid);
@@ -2266,6 +2291,14 @@ impl CityCaptureReportInput {
 pub struct CaptureReportRow {
     pub row: CaptureRow,
     pub collapsible: bool,
+}
+
+/// Report row without the `collapsible` flag (population, buildings, loot and population loss: web leaves the field out).
+fn unflagged(row: CaptureRow) -> CaptureReportRow {
+    CaptureReportRow {
+        row,
+        collapsible: false,
+    }
 }
 
 fn report_row(label: &str, value: String, tone: &str, group: &str) -> CaptureReportRow {
