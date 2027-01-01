@@ -28,13 +28,10 @@ const linesContaining = (lines, literal) => {
  * @returns {{a:number, b:number, origA:number, origB:number, delta:number, okStart:boolean, okEnd:boolean}}
  */
 export function relocateRange(lines, a, b, start, end = '}') {
-  let a2 = null;
-  if (lines[a - 1]?.includes(start)) a2 = a;
-  else {
-    const c = linesContaining(lines, start);
-    if (c.length === 1) a2 = c[0];
-  }
-  if (a2 === null) return { a, b, origA: a, origB: b, delta: 0, okStart: false, okEnd: false };
+  // Literal must occur exactly once in the pin, also when it sits on the recorded line (duplicate = ambiguous).
+  const c = linesContaining(lines, start);
+  if (c.length !== 1) return { a, b, origA: a, origB: b, delta: 0, okStart: false, okEnd: false };
+  const a2 = c[0];
   const delta = a2 - a;
   const b2 = b + delta;
   return { a: a2, b: b2, origA: a, origB: b, delta, okStart: true, okEnd: lines[b2 - 1] === end };

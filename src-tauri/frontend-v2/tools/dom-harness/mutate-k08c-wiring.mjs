@@ -35,7 +35,7 @@ const MUTANTS = [
   ['getUnitDef-by-id', 'find((u) => u.Jednostka === id)', 'find((u) => u.id === id)'],
   ['getUnitDef-first-unit', 'data?.units.find((u) => u.Jednostka === id)', 'data?.units[0]'],
   ['order-hook-dropped', 'hook: h.getPodzialPracy?.(city.id) ?? null,', 'hook: null,'],
-  ['order-stored-dropped', 'stored: ext.podzialPracy ?? ext.podziałPracy ?? null,', 'stored: null,'],
+  ['order-stored-dropped', 'stored: readStoredPodzialPracy(city),', 'stored: null,'],
   ['order-engine-constant', 'engineParam: h.engineSuwaakPracaBudynki(data),', 'engineParam: 50,'],
   ['split-pct-not-divided', 'h.splitPraca(view.praca, pct / 100)', 'h.splitPraca(view.praca, pct)'],
   ['split-host-zeroed', 'return cityPracaSplitK04b(h.splitPraca(view.praca, pct / 100), src, bounds);', 'return cityPracaSplitK04b({ total: 0, doBudynkow: 0, doPuli: 0 }, src, bounds);'],
