@@ -214,6 +214,9 @@ try {
     try { call(mod.port, portMount); } catch (e) { portErr = String(e); }
     check(`exec.${id}`, `pin-exec vs port (${fn}): outerHTML ${pinMount.innerHTML.length} znaków, wyjątek pin=${pinErr} port=${portErr}`,
       pinErr === null && portErr === null && portMount.innerHTML === pinMount.innerHTML);
+    // R7: klasy montażu (kontener, nie jego dzieci) — porównywane osobno; zabija mutant k08b-owned.ts:34 (classList.add na montażu).
+    check(`exec.${id}.mountClass`, `${id}: klasy kontenera montażu pin vs port (classList)`,
+      pinMount.className === portMount.className);
     check(`exec.${id}.nonEmpty`, `${id}: montaż niepusty`, pinMount.innerHTML.length > 0);
   }
   // Kotwice treści (wykonane z pinu): pusty stan listy budynków i listy jednostek.
