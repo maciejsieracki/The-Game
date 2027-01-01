@@ -804,6 +804,64 @@ test('K2 pin: every CI harness step with --pin-dir is a step of a local gate cha
   }
 });
 
+// Review r1 (D5-BRAMKI-KROK-BEZ-PINU, poz. 188): the pin guard above covers only --pin-dir steps. A harness
+// step without a pin (run-k09a-deps.mjs) can leave the local chain while its documented difference still
+// matches the CI text, so K2 stayed green. This guard covers every CI step that runs a dom-harness script: the
+// script must be run by a local gate chain of its own workflow, or the step is an explicit exception
+// ("wyjatkiHarness" of that workflow, with a reason). An exception that matches no missing step is dead.
+const harnessScriptOf = (text) => text.match(/tools\/dom-harness\/run-[^\s"]+\.mjs/)?.[0] ?? null;
+
+function harnessStepGaps(entry, bramki = map.bramki) {
+  const localText = (entry.lokalne ?? [])
+    .flatMap((name) => (bramki[name]?.polecenia ?? []).map((argv) => argv.join(' ')))
+    .join('\n');
+  const exceptions = entry.wyjatkiHarness ?? [];
+  const steps = (entry.rozbieznosci ?? []).filter((d) => harnessScriptOf(d.wzorzec) !== null);
+  const missing = steps.filter((d) => !localText.includes(harnessScriptOf(d.wzorzec)));
+  const problems = [];
+  for (const step of missing) {
+    if (!exceptions.some((x) => x.wzorzec === step.wzorzec)) {
+      problems.push(`CI step "${step.wzorzec}" runs a harness that no local gate chain of this workflow runs`);
+    }
+  }
+  for (const x of exceptions) {
+    if (String(x.powod ?? '').trim() === '') {
+      problems.push(`exception "${x.wzorzec}" has no reason`);
+    }
+    if (!missing.some((d) => d.wzorzec === x.wzorzec)) {
+      problems.push(`exception "${x.wzorzec}" is dead: it matches no CI harness step missing from the local chain`);
+    }
+  }
+  return problems;
+}
+
+test('K2 harness: every CI dom-harness step is run by a local gate chain of its workflow, or is a justified exception', () => {
+  for (const file of realWorkflowFiles) {
+    assert.deepEqual(harnessStepGaps(map.workflowy[file]).map((p) => `${file}: ${p}`), []);
+  }
+});
+
+test('K2 harness guard: a missing harness step is reported, a justified exception is not, a dead or reason-less one is', () => {
+  const bramki = { g: { polecenia: [['bash', '-c', 'node tools/dom-harness/run-a.mjs && node tools/dom-harness/run-b.mjs --pin-dir x']] } };
+  const rozbieznosci = [
+    { wzorzec: 'node tools/dom-harness/run-a.mjs', powod: 'r' },
+    { wzorzec: 'node tools/dom-harness/run-c.mjs', powod: 'r' },
+    { wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: 'r' },
+  ];
+  const ok = harnessStepGaps({ lokalne: ['g'], rozbieznosci, wyjatkiHarness: [{ wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: 'ok' }] }, bramki);
+  assert.equal(ok.length, 1, ok.join('\n'));
+  assert.ok(ok[0].includes('run-c.mjs'), ok.join('\n'));
+  const dead = harnessStepGaps({ lokalne: ['g'], rozbieznosci, wyjatkiHarness: [
+    { wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: 'ok' },
+    { wzorzec: 'node tools/dom-harness/run-a.mjs', powod: 'ok' },
+  ] }, bramki);
+  assert.ok(dead.some((p) => p.includes('run-a.mjs') && p.includes('dead')), dead.join('\n'));
+  const noReason = harnessStepGaps({ lokalne: ['g'], rozbieznosci, wyjatkiHarness: [
+    { wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: ' ' },
+  ] }, bramki);
+  assert.ok(noReason.some((p) => p.includes('no reason')), noReason.join('\n'));
+});
+
 test('summary: CI-only and long parts are never reported as green (K5)', () => {
   const onlyCi = summarize([{ nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO', powod: 'GPU' }]);
   assert.equal(onlyCi.exitCode, 0);
