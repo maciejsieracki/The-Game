@@ -585,6 +585,16 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 223. RAPORT-WYJATKOW-CI — [HAIKU/medium] (orkiestrator 2027-01-01) przegląd tools/dom-harness-ci-exceptions.json po poz. 124-128: co zostało poza CI i dlaczego.
 224. HARNESS-P5-CZERWONE — [HAIKU/medium] (orkiestrator 2027-01-01) harnessy level1a, level2, c4, cycles, hud-empire oraz run-repin-ui2b, ui2d, ui2e-cycles (pin 86d510c: 703/326/396 różnic): na pinie 07d2fbd72 ustalić, czy różnice to port czy harness; luki portu spisać z właścicielem (D3/D6).
 225. HARNESS-K05B-CI — [HAIKU/medium] (orkiestrator 2027-01-01) wpiąć harnessy K05B (dto, units, copies) w CI; po wejściu poz. 171 na wip.
+226. HARNESS-PIN-EDB8FB56-PRZEPIECIE — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) harnessy K-serii i skrypty npm nadal na pinie edb8fb56 (uwaga poz. 206): spis i przepięcie na 07d2fbd72 tam, gdzie zielone; czerwone z przyczyną.
+227. BRAMKA-JEZYKA-CZAS — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) skrócić bramkę i18n-kod-en po poz. 202 (0,45 s → ok. 56 s) bez zmiany wyniku; pomiar przed i po.
+228. SPRZATANIE-FIXTURES — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) podłączyć fixtures-generatory/repro i check-new-code-en do trackera sprzątania (pozostałości z poz. 199).
+229. README-NARZEDZI-LICZBY — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) tools/README.md: nieaktualne liczby i opis bramek (uwaga FC partii 21); test pilnujący zgodności z mapą.
+230. KOMENTARZE-K08B-LINIE — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) nieaktualne numery linii pinu w komentarzach run-k08b-rail (uwaga poz. 213).
+231. CI-BRIDGE-CACHE-TRAFIENIE — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) drugi pomiar po poz. 214/219: przebieg bridge-probe z trafieniem cache, czas i rozmiar; tylko raport.
+232. CI-CZASY-CHROMIUM — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) czas kroków Chromium w frontend-v2 po wejściu poz. 126/127: pomiar i propozycja podziału bez utraty testów.
+233. OWNED-PURCHASE-PIN-07D2 — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) po wiringu D3 w src/controller: harness owned-purchase na 07d2fbd72 (reszta poz. 205).
+234. REJESTR-D5-STATUSY — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) uporządkować przestarzałe statusy „W TOKU” w sekcji D5 rejestru wg faktycznych gałęzi i wip; tylko rejestr.
+235. WYZWALACZE-NOWYCH-BRAMEK — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) sprawdzić, czy ścieżki nowych kroków (126, 127, 212, 225) są w paths wyzwalaczy CI; strażnik z kontrolą negatywną.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
