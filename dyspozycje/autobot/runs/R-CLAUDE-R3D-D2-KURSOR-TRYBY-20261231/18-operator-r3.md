@@ -1,33 +1,33 @@
-STATUS: PASS-WITH-NOTES
+STATUS: BLOCK
 DOMAIN: GAME
-TEMAT: R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231
-GOAL: Naprawić ustalenia Final Control z rundy 2 (zarzut 1 obrony: błędne identyfikatory wyników scaleń; zarzut 5: weryfikacja inwariantu invalidacji cache kursora; punkt 3: uwaga poza tematem) bez zmiany kodu gry i bez zmian w gra/.
-
-ZMIANY/COMMIT:
-- Ustalenie 1 (naprawione): w 16-obrona-r2.md, punkt 4, podmieniono identyfikatory wyników scaleń.
-  - D2-17 (claude-wip/d2-ladowanie): `git merge-tree --write-tree 8314501aed claude-wip/d2-ladowanie` -> rc 0, wynik da6d37f546360a12f726dd4f5f3e6c4200ca9ea2 (poprzednio błędnie cb97d3b694b65712393336d75a391d49e6551413).
-  - D2-81 (origin/rust-port-wip/claude-d2-bitwa-dzwieki-fc): `git merge-tree --write-tree 8314501aed origin/rust-port-wip/claude-d2-bitwa-dzwieki-fc` -> rc 0, wynik 4c57b78465065233eaf4d813f5269f9065bcf3ec (poprzednio błędnie 43962a2d455db7cf312a89aa0b707e58185a1b75).
-  - Identyfikatory zweryfikowano ponownie przez powtórzenie polecenia; oba scalenia bez konfliktu, zgodnie z FC.
-  - Zmiana wyłącznie tekstowa w dokumentacji rundy. Kod gry nietknięty.
-- Ustalenie 2 (zweryfikowane częściowo, patrz NASTĘPNY KROK): odczyt kodu src-tauri/src/gpu3d/runtime.rs:
-  - Pole `cursor_at` (L377) czyszczone w `World::reload` (L488) i w `map_input` przy każdym wejściu innym niż `MouseMove`/`CursorLeft` (L969).
-  - `SessionChanged` wysyłany po kliknięciu ze zmianą stanu (L991) i z `window_keys.rs:662`.
-  - Nie potwierdzono, że każda zmiana stanu silnika przechodzi jedną z tych dróg. Niezweryfikowane ścieżki: zakończenie bitwy, zakończenie ruchu (`tick_move`, L553, zmienia jednostki sceny), `siege_end.rs`, `recovery.rs`, `field_battle.rs`. Kursor nie jest liczony przy `idle` (bitwa, ruch, panel miasta), więc ryzyko jest ograniczone, ale inwariant nie jest udowodniony.
-  - Koszt `map_cursor_at` nie został zmierzony (dispatch zakazuje natywnego Tauri, a w tej rundzie nie wykonano pomiaru w przeglądarce).
-- Ustalenie 3 (poza tematem, nie blokuje D2-11): `src-tauri/frontend-v2/src/i18n/perf-report-pl-en.test.mjs:68` czerwieni się w dniach 1-9 miesiąca (regex `\d{2}` dla dnia w „Data: 1.01.2027”). Osobny temat, nie zaplanowano w tej rundzie. Próba zapisu sugestii jako zadania w tej sesji nie powiodła się w rundzie 2.
-- Commit: tylko pliki 16-obrona-r2.md i 18-operator-r3.md (git add konkretnych plików). Pliku 17-final-control-r2.md nie dodawano, bo jest nieśledzony i nie należy do tej zmiany.
-
+TEMAT: R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231 (D2-11)
+GOAL: Runda 3/10 (dopisek RUNDA 3/10 z 00-dispatch.md): scalić origin/rust-port-wip/civ3-claude-20261220 (6567348a7) przez merge --no-ff, rozwiązać konflikty tak, by zachować kursory i znaczki żetonu (D2-99) oraz wszystkie testy obu stron; bez nowych funkcji; potem pełne bramki.
+ZMIANY/COMMIT: e144ab860462c0819104a33ad108f01a4a6f2442 (gałąź claude-wip/d2-kursor, worktree /tmp/claude-0/s/463370339795/scratchpad/d2-11), commit scalający, 2 rodzice (HEAD poprzedni 6b5824998 + 6567348a7). Nie wypchnięto.
+- Konflikty: 2 pliki, 3 bloki, wszystkie rozwiązane przez zachowanie obu stron:
+  - src-tauri/src/gpu3d/runtime.rs (blok po siege.frame): zostaje invalidacja kursora `if siege.take_engine_touched() { world.cursor_at = None; }` oraz obsługa gestu z wip `if siege.take_gesture() { world.to_main.push(MainEvent::BattleAudio(BattleAudioEvent::Gesture)); }`, jeden po drugim.
+  - src-tauri/src/gpu3d/siege_lead.rs: pola `engine_touched: bool` i `gesture: bool` obok siebie w strukturze; `engine_touched: false` i `gesture: false` obok siebie w SiegeLead::new.
+- Pliki poza konfliktami scaliły się automatycznie (m.in. input.js, mod.rs). Zmian w gra/: 0. Zmian w src-tauri/src/lib.rs: tak, wchodzą z wip (scalenie), nie z tej rundy.
+- Scalenie wnosi także zmiany z wip poza allowlistą tematu (rust-port/ 84 pliki, .github/, locales/, dyspozycje innych tematów). To skutek scalenia z wip, nie zmiana własna tej rundy; nie usuwano ich.
+- Gałąź zdalna: ls-remote wskazuje 6567348a7; lokalne śledzenie było przestarzałe (1ffb780d1) i zostało odświeżone przez git fetch z nazwą gałęzi (bez pełnego fetchu).
 TESTY:
-- git merge-tree --write-tree 8314501aed claude-wip/d2-ladowanie: rc 0, drzewo da6d37f546360a12f726dd4f5f3e6c4200ca9ea2.
-- git merge-tree --write-tree 8314501aed origin/rust-port-wip/claude-d2-bitwa-dzwieki-fc: rc 0, drzewo 4c57b78465065233eaf4d813f5269f9065bcf3ec.
-- git diff --check: OK (brak błędów białych znaków).
-- Testy cargo i frontend nie były uruchamiane: zmiana dotyczy wyłącznie tekstu raportu, kod gry się nie zmienił. Cargo: nie uruchomiono, więc nie było czego czyścić z CARGO_TARGET_DIR.
-- Pomiar kosztu map_cursor_at: NIE_ZMIERZONO (brak natywnego uruchomienia, zakaz w dispatchu).
-
+- Przed scaleniem: NOT_MERGED (merge-base = e714cfb8359f224474cedc007059c09ccfcc094f, 10 commitów po stronie HEAD, 459 po stronie wip).
+- cargo test --features gpu3d --lib (RUSTUP_TOOLCHAIN=1.100.1, flock, timeout 900): 490 passed, 0 failed, 14 ignored, exit 0. (Poprzednia runda: 451 passed.)
+- cargo clippy --features gpu3d --lib --tests -- -D warnings: exit 0.
+- cargo clippy --lib --tests -- -D warnings (bez cechy): exit 0.
+- cargo fmt --check: exit 0.
+- cargo test --test bridge_contract (rust-port/engine; lib.rs zmienione przez wejście z wip): exit 0.
+- check-new-code-en.mjs --base e714cfb8 --head HEAD: 0 trafień, 676 dodanych linii w 7 plikach, exit 0.
+- frontend-v2: npx tsc --noEmit: exit 0; npm run check: exit 0; npm run harness:i18n: exit 0; npm run typecheck:harness: exit 0; npm run harness:i18n:mutate: exit 0.
+- node --test na 109 plikach *.test.mjs (lista w log-R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231/r3m-testlist.txt): tests 1067, pass 1060, fail 0, cancelled 0.
+- node tools/bramki-przed-push.mjs: WYNIK CZERWONA (kod 1); 30 kroków ZIELONA; 1 CZERWONA; 1 NIE SPRAWDZONO.
+  - CZERWONA: git-diff-check (`git diff --check e714cfb8`): dyspozycje/autobot/runs/R-CLAUDE-D5-TEKSTY-K04CD-20261231/22-operator-r4.md:15: trailing whitespace. Ten plik i ta linia pochodzą z wip (git show 6567348a7:<plik> pokazuje tę samą linię); nie są zmianą tej rundy i leżą poza allowlistą tematu, więc nie zmieniono ich.
+  - NIE SPRAWDZONO: actionlint (brak narzędzia w kontenerze).
+- Nie wykonano: ręcznej weryfikacji kursorów w przeglądarce ani natywnego Tauri (zakaz dispatchu). Testy kursora i znaczków przeszły w cargo test.
+- Log bramki: /tmp/claude-0/s/463370339795/scratchpad/log-R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231/r3m-bramki.log
 BLOKADY:
-- Brak blokad wykonawczych dla zmiany tekstowej.
-- Ustalenie 2: pełna weryfikacja inwariantu invalidacji cache wymaga przejrzenia ścieżek bitwy, siege_end, recovery i field_battle; zostawiono to Evaluatorowi do weryfikacji, zgodnie z punktem 2 FC (nie blokuje).
-
-RUNDY: 3/10
-NASTĘPNY KROK: Evaluator rundy 3 sprawdza: (a) poprawność identyfikatorów w 16-obrona-r2.md punkt 4 (powtórzenie `git merge-tree --write-tree 8314501aed <gałąź>`); (b) inwariant invalidacji `cursor_at` względem ścieżek zmiany stanu silnika wymienionych wyżej, albo wskazanie ścieżki bez invalidacji; (c) ustalenie 3 pozostaje poza tematem i nie wpływa na PASS tematu.
+1. Bramka git-diff-check czerwona z przyczyny spoza tego tematu: trailing whitespace w dyspozycje/autobot/runs/R-CLAUDE-D5-TEKSTY-K04CD-20261231/22-operator-r4.md:15 (wejście z wip). Naprawa wymaga zmiany pliku innego tematu (poza allowlistą) albo wyjątku w procesie. Decyzja: DO DECYZJI CZŁOWIEKA / orkiestratora (poprawić plik w jego temacie albo dopuścić wyjątek dla tej linii).
+2. actionlint niesprawdzony (brak narzędzia).
+3. Pozostałe ślady z dispatchu (rozdział 2. dopisku rundy 2: kursory bez nowych funkcji) nie były przedmiotem tej rundy; bez zmian kodu poza konfliktami.
+RUNDY: 3/10 (ten temat ma już zarejestrowane rundy 4 w katalogu runs, dlatego ta zapisana jest jako 18-operator-r3.md zgodnie z poleceniem; poprzednia treść tego pliku pozostaje w historii gita).
+NASTĘPNY KROK: decyzja w sprawie linii trailing whitespace w 22-operator-r4.md (temat D5-TEKSTY-K04CD); po jej rozstrzygnięciu ponowić git diff --check i bramki-przed-push. Potem Evaluator -> Obrona -> Final Control z tym samym ID. Przed push wymagany osobny krok orkiestratora.
 DEPLOY/PUSH: NIE WYKONANO

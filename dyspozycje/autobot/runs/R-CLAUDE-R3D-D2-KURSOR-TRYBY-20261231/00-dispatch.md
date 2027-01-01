@@ -68,3 +68,6 @@ Pozycja 11 wymaga kursorów wg trybu (ruch, atak, budowa), więc zakaz z rundy 1
 
 ## DOPISEK, RUNDA 3/10 (konflikt z wip po Final Control rundy 2)
 Wip przyjął D2-99 (znaczki żetonu) i scalenie koliduje w src-tauri/src/gpu3d/runtime.rs oraz siege_lead.rs. Scal bieżący origin/rust-port-wip/civ3-claude-20261220 przez merge --no-ff (bez rebase), rozwiąż konflikty tak, by zachować obie funkcje (kursory i znaczki) i wszystkie testy obu stron, potem pełne bramki. Bez nowych funkcji.
+
+## DOPISEK, RUNDA 3/10 (po raporcie Operatora)
+Czerwony git-diff-check z 22-operator-r4.md tematu D5 pochodzi z wip (orkiestrator już go przyjął), nie jest częścią tematu ani blokadą; bramkę diff-check oceniaj dla zmian tematu względem wip (git diff --check origin/rust-port-wip/civ3-claude-20261220...HEAD). To nie jest decyzja właściciela.
