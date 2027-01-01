@@ -8,6 +8,12 @@
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/bramki-przed-push.test.mjs"]]
     },
+    "tools-testy-wszystkie": {
+      "opis": "Wszystkie testy tools/**/*.test.mjs, jeden plik po kolejnym procesie node --test, jak krok Run every tools test file w tools-testy.yml; liczniki zerowych i pominietych testow oraz zgodnosc z indeksem git sprawdza tylko CI",
+      "szybka": false,
+      "katalog": ".",
+      "polecenia": [["bash", "-c", "set -e; for f in $(find tools -type f -name '*.test.mjs' | sort); do node --test \"$f\" >/dev/null || { echo \"FAIL $f\"; exit 1; }; done; echo 'UWAGA-BRAMKI: liczniki zerowych i pominietych testow oraz zgodnosc z indeksem git sprawdza tylko CI (tools-testy.yml)'"]]
+    },
     "bramki-dlugie-testy": {
       "opis": "Testy runnera dlugich bramek (tools/bramki-dlugie.mjs): wybor, lista, kod wyjscia, mutacja czerwieni na atrapach",
       "szybka": true,
@@ -632,6 +638,11 @@
       "bramki": ["bramki-testy"]
     },
     {
+      "opis": "wszystkie testy tools (tools-testy.yml): kazdy plik tools/**/*.test.mjs i mapa bramek (runner zbiorczy)",
+      "wzorce": ["tools/**/*.test.mjs", "tools/**/*.mjs", "tools/**/*.json", ".github/workflows/tools-testy.yml"],
+      "bramki": ["tools-testy-wszystkie"]
+    },
+    {
       "opis": "runner dlugich bramek (tools/bramki-dlugie.mjs) i jego testy",
       "wzorce": ["tools/bramki-dlugie*"],
       "bramki": ["bramki-dlugie-testy"]
@@ -833,8 +844,12 @@
       "tylkoCI": "Pelny zestaw web_compare (wszystkie sceny, high wg listy, check-reference.sh; tools/web_compare/build-web.sh) robi CI. Lokalnie tylko wybrane sceny: bramka web-compare-lokalnie (--pelne, tools/web-compare-lokalnie.mjs)."
     },
     "tools-testy.yml": {
-      "lokalne": [],
-      "tylkoCI": "Runs every tools/**/*.test.mjs file (pattern search, one node process per file, zero-test and skipped counts checked). Local runs: node --test <file> for each file; the gates of the single files stay in their entries above."
+      "lokalne": ["tools-testy-wszystkie"],
+      "rozbieznosci": [
+        {"wzorzec": "node --test \"$file\"", "powod": "Krok CI uruchamia kazdy plik osobno w petli z run-logged.sh i liczy zerowe oraz pominiete testy; lokalna bramka tools-testy-wszystkie robi ta sama petle bez logow i bez tych licznikow (patrz tylkoCI)."},
+        {"wzorzec": "node tools/fixtures-generatory.mjs", "powod": "Odtworzenie wszystkich fixture'ow bajt w bajt wymaga Playwright 1.56.1 i Chromium 141 poza repo oraz pinow z FIXTURES_PIN_TOKEN (tylko CI). Lokalnie: bramka testdata-gen-testy (rejestr i wyjscie generatorow bez zewnetrznych zaleznosci)."}
+      ],
+      "tylkoCI":"Liczniki zerowych i pominietych testow oraz zgodnosc wyszukiwania z indeksem git (krok Run every tools test file) robi tylko CI; lokalna bramka tools-testy-wszystkie uruchamia te same pliki, jeden proces node na plik. Krok Test logs i upload artefaktow: tylko CI."
     },
     "tauri-gpu3d.yml": {
       "lokalne": ["ignorowane-testy", "gpu3d-czasy-testy"],

@@ -847,6 +847,28 @@ test('K2 slow mutation (D5-201): a map without the slow clippy or slow test gate
   assert.ok(slowCoverageGaps(slow, noCrate).length > 0, 'dropping engine-slow-clippy from the crate leaves a slow CI check uncovered');
 });
 
+// K2 negative control (R-CLAUDE-D5-BRAMKI-SKRYPT-W-REPO): a node --test step that appears in tools-testy.yml
+// without a local gate or a documented difference must be reported; the real workflow must not be.
+function uncoveredChecks(workflowText, entry, gates) {
+  const differences = entry.rozbieznosci ?? [];
+  const localGates = (entry.lokalne ?? []).map((name) => gates[name]);
+  return workflowChecks(workflowText).filter((check) => {
+    const local = localGates.some((gate) => (gate.katalog ?? '.') === check.dir
+      && (gate.polecenia ?? []).some((argv) => argv.length === check.command.argv.length
+        && argv.every((token, i) => token === check.command.argv[i])));
+    return !local && !differences.some((d) => check.command.text.includes(d.wzorzec));
+  });
+}
+
+test('K2 tools-testy (negative control): a new node --test step in tools-testy.yml without a local gate is reported, the real workflow is not', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'tools-testy.yml'), 'utf8');
+  const entry = map.workflowy['tools-testy.yml'];
+  assert.deepEqual(uncoveredChecks(text, entry, map.bramki), [], 'the real tools-testy.yml has no uncovered check');
+  const mutated = `${text}\n  nowy-krok-testow:\n    steps:\n      - name: Nowy krok\n        run: node --test tools/nowy-krok.test.mjs\n`;
+  const gaps = uncoveredChecks(mutated, entry, map.bramki);
+  assert.ok(gaps.some((check) => check.command.text.includes('tools/nowy-krok.test.mjs')), `uncovered: ${gaps.map((c) => c.command.text).join(' | ')}`);
+});
+
 test('K2 pin: every CI harness step with --pin-dir is a step of a local gate chain of its workflow', () => {
   for (const file of realWorkflowFiles) {
     const entry = map.workflowy[file];
