@@ -128,7 +128,7 @@ export type EngineCommand =
    */
   | { kind: 'get_diplo_list' }
   /**
-   * `GetGameEnd` (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231): koniec gry (web `buildVictoryScreenData`, `main.ts:43488`).
+   * `GetGameEnd` (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231): end of game (web `buildVictoryScreenData`, `main.ts:43488`).
    * No parameters. Answer: `State` (state unchanged) + `gameEnd`, once the game has ended.
    */
   | { kind: 'get_game_end' }

@@ -5127,7 +5127,7 @@ mod unit_replace_error_tests {
     /// D3-75 KONIEC-GRY-DTO (pin main.ts:43488-43494, victoryScreen.ts:79-83): a defeat saves the screen data at the moment
     /// of the decision (current Victory-phase turn, era, civilization), and the DTO reads them. No end = no DTO.
     #[test]
-    fn koniec_gry_dto_przegrana_niesie_dane_ekranu() {
+    fn game_end_dto_defeat_carries_screen_data() {
         let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
             epoch_id: "kamien".to_owned(),
             ..StartGameParams::default()
@@ -5141,11 +5141,11 @@ mod unit_replace_error_tests {
         game.state
             .cities
             .retain(|city| city.owner_id != HUMAN_PLAYER_ID);
-        game.advance_turn().expect("tura po eliminacji");
+        game.advance_turn().expect("turn after elimination");
         let dto = crate::domain::game_end_view::game_end_dto(&game.state).expect("koniec gry");
         assert_eq!(dto.rodzaj, civ_view_model::GameEndKind::Przegrana);
         assert_eq!(dto.tura, Some(2), "decision turn, not the next one");
-        assert_eq!(dto.udzial_mocy, None, "udzial tylko dla dominacji");
+        assert_eq!(dto.udzial_mocy, None, "share only for dominacja");
         assert_eq!(
             dto.epoka, None,
             "era is not tracked: a named gap, not the start era"
@@ -5159,7 +5159,7 @@ mod unit_replace_error_tests {
             .state
             .koniec_gry_stats
             .clone()
-            .expect("stats przy koncu");
+            .expect("stats at end of game");
         assert_eq!(stats.tura, 2);
         assert_eq!(stats.epoka, None);
     }
@@ -5167,7 +5167,7 @@ mod unit_replace_error_tests {
     /// D3-75: mapping of dominacja and of the named gaps (pin victoryScreen.ts:208-283): the share only for dominacja,
     /// and a missing civilization or an era outside the table give gaps, not zeros.
     #[test]
-    fn koniec_gry_dto_dominacja_i_luki() {
+    fn game_end_dto_dominacja_and_gaps() {
         use crate::domain::game_end_view::{game_end_dto, GameEndStats};
         use crate::domain::victory::{VictoryKind, VictoryResult};
         let mut game = kamien_game();

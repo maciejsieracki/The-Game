@@ -215,7 +215,7 @@ pub enum EngineCommand {
     /// `gra/src/main.ts:43488-43494` @ pin `07d2fbd72`). Answer: `State` (state unchanged) + `gameEnd`, once the game has
     /// ended; without `gameEnd` the game still runs. Read-only: no `StateChanged`, no session generation needed.
     /// Gaps are listed in `gaps`.
-    /// Addytywne: `CONTRACT_VERSION` zostaje 1.
+    /// Additive: `CONTRACT_VERSION` stays 1.
     GetGameEnd,
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
