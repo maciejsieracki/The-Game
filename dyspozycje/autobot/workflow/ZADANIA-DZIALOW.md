@@ -673,6 +673,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 116. PRZEGRANA-OSTATNIE-MIASTO (od orkiestratora): przegrana po utracie ostatniego miasta w bitwie (web main.ts:34027, pin 07d2fbd72) wpiąć w silniku; start po wejściu rundy D3 z D3-75 na wip  ✅ bez zmian kodu — web sprawdza to tylko po ataku barbarzyńców na miasto, którego port nie ma (do D4 razem z atakami barbarzyńców)
 ✅ D6 poz. 104 TURA-EKONOMIA: claude-d6-tura-ekonomia-fc@2946b5a067 — FC PASS-WITH-NOTES r6
 117. RACJE-FOTEL-DOMYSLNY (z FC 104, przy D6-81): domyślne [0] dla fotela gracza w clampie racji i filtrze auto-wyżywienia różni się od webu (utajone)
+118. AI-TEMPO-MIAST (po D6-104): po 180 turach port ma 203 miasta przy 49 cywilizacjach (przed ekonomią 49); sprawdzić wobec web tempo i warunki zakładania miast przez AI (koszt Pracy, limit miast na epokę)
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
