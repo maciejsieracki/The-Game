@@ -307,23 +307,39 @@
       "polecenia": [["node", "tests/bridge_contract.cjs"]]
     },
     "engine-clippy": {
-      "opis": "fmt i clippy -D warnings silnika (rust-engine.yml)",
+      "opis": "fmt i clippy -D warnings silnika (rust-engine.yml, job linux), bez celow wolnych (test = false: suite_slow, p6_d4_relief_seeds, ktore maja osobne bramki engine-slow-*)",
       "szybka": false,
       "katalog": "rust-port/engine",
       "cargo": true,
       "polecenia": [
         ["cargo", "fmt", "--all", "--", "--check"],
-        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"],
-        ["cargo", "clippy", "--locked", "--test", "suite_slow", "--test", "p6_d4_relief_seeds", "--", "-D", "warnings"]
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
       ]
     },
     "engine-testy": {
-      "opis": "Wszystkie testy silnika, w tym parity_suite (rust-engine.yml; dlugie)",
+      "opis": "Testy silnika bez celow wolnych: wszystkie cele --all-targets, w tym parity_suite (rust-engine.yml; dlugie). Cele wolne: engine-slow-testy",
       "szybka": false,
       "katalog": "rust-port/engine",
       "cargo": true,
       "polecenia": [
-        ["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"],
+        ["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]
+      ]
+    },
+    "engine-slow-clippy": {
+      "opis": "Cele wolne silnika (test = false: suite_slow, p6_d4_relief_seeds), fmt nie dotyczy: clippy -D warnings, jak krok Clippy (slow targets) w jobie linux-slow rust-engine.yml. Czas nie zmierzony w tym biegu. --all-targets tych celow nie obejmuje, wiec bez tej bramki nie sa lintowane lokalnie",
+      "szybka": false,
+      "katalog": "rust-port/engine",
+      "cargo": true,
+      "polecenia": [
+        ["cargo", "clippy", "--locked", "--test", "suite_slow", "--test", "p6_d4_relief_seeds", "--", "-D", "warnings"]
+      ]
+    },
+    "engine-slow-testy": {
+      "opis": "Cele wolne silnika (test = false: suite_slow, p6_d4_relief_seeds), cargo test --locked --no-fail-fast, jak krok Slow engine targets w jobie linux-slow rust-engine.yml. DLUGA: szacunek ok. 50 min (wg zadania D5-201; nie zmierzone w tym biegu); --bez-dlugich pokazuje ja jako POMINIETE, --wszystkie i --pelne uruchamiaja",
+      "szybka": false,
+      "katalog": "rust-port/engine",
+      "cargo": true,
+      "polecenia": [
         ["cargo", "test", "--locked", "--test", "suite_slow", "--test", "p6_d4_relief_seeds", "--no-fail-fast"]
       ]
     },
@@ -603,7 +619,7 @@
     {
       "opis": "rust-engine.yml: zmiana i18n uruchamia job silnika (testy i clippy) obok joba civ-i18n",
       "wzorce": ["rust-port/i18n/**"],
-      "bramki": ["engine-clippy", "engine-testy"]
+      "bramki": ["engine-clippy", "engine-testy", "engine-slow-clippy", "engine-slow-testy"]
     },
     {
       "opis": "locales/ jest wbudowane w i18n i w frontend (locales/** w workflow)",
@@ -649,7 +665,7 @@
   "pozaCrate": ["src-tauri/frontend-v2/**"],
   "crate": {
     "rust-port/engine": {
-      "bramki": ["bridge-contract-engine", "engine-clippy", "engine-testy", "engine-grupy-testy"]
+      "bramki": ["bridge-contract-engine", "engine-clippy", "engine-testy", "engine-slow-clippy", "engine-slow-testy", "engine-grupy-testy"]
     },
     "rust-port/view-model": {
       "bramki": ["view-model-clippy", "view-model-testy"]
@@ -770,7 +786,7 @@
       "tylkoCI": "Harness mapa-duza i harness:newgame wymagaja Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH, instalacja w CI); lokalnie nie ma gwarancji srodowiska. Harness Start Rust kreatora (harness:newgame-rust-path) jest lokalna bramka frontend-v2-newgame-rust-path."
     },
     "rust-engine.yml": {
-      "lokalne": ["engine-clippy", "engine-testy", "engine-grupy-testy", "i18n-clippy", "i18n-testy", "rust-testy-po-lint"],
+      "lokalne": ["engine-clippy", "engine-testy", "engine-slow-clippy", "engine-slow-testy", "engine-grupy-testy", "i18n-clippy", "i18n-testy", "rust-testy-po-lint"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --test parity_suite",
