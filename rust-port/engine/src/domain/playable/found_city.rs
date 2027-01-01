@@ -18,7 +18,7 @@
 //! Luki wzgledem webu (tabela K1 w raporcie runu; numery linii na pinie `07d2fbd72`):
 //! * Heks w kregu startu przed pierwszym miastem: web zaklada miasto przez `tryFoundPlayerCityAt`
 //!   (`main.ts:16451`, `isFirstCityForOwner` `main.ts:16483`), port odmawia kodem `first_city_missing`
-//!   (`found_city.rs:144-148`) i kieruje do `found_first_city` (`first_city.rs:92`), ktore zaklada pierwsze miasto
+//!   (`found_city.rs:154-159`, kod w :156) i kieruje do `found_first_city` (`first_city.rs:92`), ktore zaklada pierwsze miasto
 //!   na tym heksie. Rozjazd dotyczy kontraktu komendy (web: jedna sciezka, port: dwie komendy), nie skutku w stanie.
 //! * `found_first_city` (`first_city.rs:92`) nie sprawdza kregu startu, ktory web sprawdza w `canFoundPlayerCityAt`
 //!   (`main.ts:16452`, `validateFirstPlayerCityPlacement` `first-player-city.ts:36-49`); FoundFirstCity zostaje jak dotad.
@@ -39,6 +39,11 @@
 //! pierwsze z remisu) - swiadoma luka, deterministyczna dla komendy mostu.
 //! Odswiezenie mgly (`refreshFog`) zmienia tylko kotwice startu (`refresh_start_anchor`); eksploracja,
 //! `fog_on`, `reveal_all_land` i fotel aktywny zostaja (zarzut 1 rundy 1, testy `found_city_keeps_exploration` i `found_first_city_keeps_exploration`).
+//! Nota o FoundFirstCity (`first_city.rs:138`): ta komenda stosuje ten sam wzorzec (`refresh_start_anchor`), wiec rowniez
+//! zachowuje eksploracje i przelaczniki mgly. Stan przed runda 1 bylo inne: `for_new_game` (`playable.rs:2091-2103`)
+//! resetowal `explored_by_human`, `fog_on = true`, `reveal_all_land = false` i `active_seat`. Odchylenie od dawnego
+//! zachowania FoundFirstCity wynika z zarzutu 1 rundy 1 (przebudowa sesji kasowala eksploracje) i jest swiadome;
+//! jesli wlasciciel chce dawny reset w FoundFirstCity, to decyzja poza tym tematem.
 
 use crate::domain::city_names::pick_next_city_name;
 use crate::domain::dto_bridge::engine_territory_nodes;
