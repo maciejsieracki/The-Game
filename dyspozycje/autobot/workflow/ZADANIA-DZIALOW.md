@@ -572,6 +572,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 212. CI-VERIFY-K08B — [HAIKU/medium] (orkiestrator 2027-01-01) wpiąć verify-k08b-copies w CI (.github w allowliście). ✅ PO FC 2027-01-01 (claude-d5-civk-fc; zawiera k8bv-fc)
 213. KOMENTARZE-PIN-EDB8FB56 — [HAIKU/medium] (orkiestrator 2027-01-01, niski priorytet) stare komentarze o pinie edb8fb56 w k08b-*.ts i dokumentach.
 214. CI-BRIDGE-CONTRACT-PODZIAL-CACHE — [HAIKU/medium] (orkiestrator 2027-01-01) podział joba bridge contract i cache cargo, pomiar przed i po na CI (po wejściu na wip), bez zmniejszania zakresu testów.
+215. I18N-KLUCZE-DYPLOMACJA — [HAIKU/medium] (orkiestrator 2027-01-01, od D3-41) brak kluczy diplomacy.basket.gift_needs_give_item i trade_needs_any_item; teksty 1:1 z weba (pin 07d2fbd72).
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
