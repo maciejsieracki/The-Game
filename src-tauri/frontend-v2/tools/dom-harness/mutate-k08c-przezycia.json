@@ -1,0 +1,14 @@
+{
+  "owned": {
+    "k08b-owned.ts:39": "ROWNOWAZNY (typ, nie kod): mutant zmienia literał 'left' w adnotacji typu `const detailSide: 'left' | 'right'` (pierwszy literał linii; brak mutanta na runtime'owym '.civ-ux-right'). Adnotacja typu jest usuwana przez esbuild: wyjście JS dla źródła oryginalnego i zmutowanego jest bajt w bajt identyczne (dowód: node esbuild.transform, 4073 B, K08C-MUT r1). Runtime'owa zmiana strony karty jest osobno obserwowalna: zamiana gałęzi ? 'right' : 'left' daje FAIL hover.ownedRow.right (60/61)."
+  },
+  "nieZmierzoneNazwaZnacznika": {
+    "owned": {
+      "k08b-owned.ts:78": "NIEZMIERZONE (R4, nazwa znacznika): literał to nazwa znacznika 'details' w el('details', …). Mutant 'details~' rzuca InvalidCharacterError w el() → harness EXIT 2, nie EXIT 1, więc nie jest mierzalny. Nie jest ani zabity, ani udowodniony równoważny (zmiana nazwy znacznika zmienia DOM). Poprzednia podstawiona mierzona wersja (' bld-group-empty') nie liczy się jako zabicie tego ID. Do decyzji orkiestratora: semantyka harnessu (różnica wyjątku przy zgodnym pinie = ZABITA) albo zaakceptowanie NIEZMIERZONE jako odstępstwa od K1.",
+      "k08b-owned.ts:80": "NIEZMIERZONE (R4, nazwa znacznika): literał to nazwa znacznika 'summary' w el('summary', 'bld-group-h'). Mutant 'summary~' rzuca InvalidCharacterError w el() → harness EXIT 2 (nie EXIT 1), więc nie jest mierzalny. Nie jest ani zabity, ani udowodniony równoważny. Poprzednia podstawiona mierzona wersja (' bld-group-h') nie liczy się jako zabicie tego ID. Do decyzji orkiestratora jak dla k08b-owned.ts:78."
+    }
+  },
+  "praca": {
+    "k08c-praca.ts:46": "RÓWNOWAŻNY z założenia (CSS): literał to deklaracje cssText; mutant dopisuje na końcu token '~', który parser CSS odrzuca jako niepoprawną deklarację i pomija (potwierdzone na jsdom: 'font-size:0.88em;margin-bottom:0.35em;~' serializuje się jak bez '~', tak samo w przeglądarce). Harness porównuje outerHTML karty (atrybut style obecny w scenariuszu praca.view), więc wartości font-size/margin-bottom są porównywane; zmiana wartości (nie token) czerwieni harness"
+  }
+}

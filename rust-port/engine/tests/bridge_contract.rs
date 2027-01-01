@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 42] = [
+const COMMAND_KINDS: [&str; 43] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -74,6 +74,7 @@ const COMMAND_KINDS: [&str; 42] = [
     "disband_unit",
     "resolve_field_battle",
     "cancel_field_battle",
+    "get_game_end",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -122,6 +123,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::DisbandUnit { .. } => 39,
         EngineCommand::ResolveFieldBattle => 40,
         EngineCommand::CancelFieldBattle => 41,
+        EngineCommand::GetGameEnd => 42,
     }
 }
 
@@ -258,6 +260,7 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::DisbandUnit { unit_id: 1 },
         EngineCommand::ResolveFieldBattle,
         EngineCommand::CancelFieldBattle,
+        EngineCommand::GetGameEnd,
     ]
 }
 
@@ -2638,4 +2641,98 @@ fn move_unit_segment_ending_two_hexes_from_target_opens_no_window_through_the_br
         "the attack target stays in the plan"
     );
     assert_eq!(moved.response.field_battle, None, "no battle result");
+}
+
+/// R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101 (D3-74), K2: the capture report travels through the bridge in
+/// `siegeBattle.noBattleCapture.capture.report` (the `StartSiegeStorm` response) with camelCase keys, the `collapsible`
+/// flag only where web sets it, victim rows that keep the flag by position, and no `report` key when absent.
+#[test]
+fn city_capture_report_crosses_the_bridge_with_rows_hex_and_collapsible_flag() {
+    use civ_engine::domain::city_capture_apply::{CaptureReportRow, CityCaptureResultDto};
+    use civ_engine::domain::city_capture_report_dto::build_city_capture_report_dto;
+    use civ_engine::domain::siege_battle_apply::{SiegeBattlePayload, SiegeNoBattleCaptureDto};
+    use civ_engine::domain::siege_capture_events::CaptureRow;
+
+    let row = |label: &str, value: &str, group: &str, collapsible: bool| CaptureReportRow {
+        row: CaptureRow {
+            label: label.to_owned(),
+            value: value.to_owned(),
+            tone: Some("gain".to_owned()),
+            group: Some(group.to_owned()),
+        },
+        collapsible,
+    };
+    let rows = vec![
+        row("Population", "+5", "przejete", false),
+        row("Drewno", "+30", "przejete", true),
+    ];
+    let capture = CityCaptureResultDto {
+        captured: true,
+        skipped: None,
+        old_owner_id: 101,
+        new_owner_id: 1,
+        removed_unit_ids: Vec::new(),
+        entered_unit_ids: Vec::new(),
+        population_before: 6,
+        population_after: 5,
+        wonders_transferred: Vec::new(),
+        capital_event: None,
+        eliminated_owner_id: None,
+        treasury_taken: 0.0,
+        techs_copied: Vec::new(),
+        siege_ended: true,
+        not_applied: Vec::new(),
+        report: Some(build_city_capture_report_dto(
+            "zwykle",
+            "city900",
+            "M900",
+            (4, 5),
+            None,
+            &rows,
+        )),
+    };
+    let payload = SiegeBattlePayload::captured_without_battle(
+        900,
+        SiegeNoBattleCaptureDto {
+            consumed_machines: Vec::new(),
+            capture: capture.clone(),
+        },
+    );
+    let encoded = serde_json::to_value(&payload).expect("payload serializes");
+    let report = &encoded["noBattleCapture"]["capture"]["report"];
+    assert_eq!(report["kind"], "zwykle");
+    assert_eq!(report["cityId"], "city900");
+    assert_eq!(report["cityName"], "M900");
+    assert_eq!(report["hex"], json!({"q": 4, "r": 5}));
+    assert!(
+        report.get("eliminatedCivLabel").is_none(),
+        "absent outside elimination"
+    );
+    assert!(report["rows"][0].get("collapsible").is_none());
+    assert_eq!(report["rows"][1]["collapsible"], true);
+    assert_eq!(report["rows"][1]["value"], "+30");
+    assert_eq!(report["victimRows"][1]["value"], "\u{2212}30");
+    assert_eq!(report["victimRows"][1]["collapsible"], true);
+    assert_eq!(report["victimRows"][0]["tone"], "loss");
+
+    let back: SiegeBattlePayload =
+        serde_json::from_value(encoded).expect("payload deserializes back");
+    assert_eq!(back, payload, "the report survives a JSON round trip");
+
+    let mut without_report = capture;
+    without_report.report = None;
+    let encoded_without = serde_json::to_value(SiegeBattlePayload::captured_without_battle(
+        900,
+        SiegeNoBattleCaptureDto {
+            consumed_machines: Vec::new(),
+            capture: without_report,
+        },
+    ))
+    .expect("payload serializes");
+    assert!(
+        encoded_without["noBattleCapture"]["capture"]
+            .get("report")
+            .is_none(),
+        "no capture report means no report key on the wire"
+    );
 }

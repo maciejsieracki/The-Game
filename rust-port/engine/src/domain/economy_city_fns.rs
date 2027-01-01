@@ -205,7 +205,14 @@ pub fn corruption_rate(
 }
 
 /// Budynki redukujace korupcje, w kolejnosci web (`KORUPCJA_REDUKCJA_BUDYNKI`).
-const KORUPCJA_REDUKCJA_BUDYNKI: [&str; 3] = ["sad", "pretorium", "palac"];
+const KORUPCJA_REDUKCJA_BUDYNKI: [&str; 6] = [
+    "sad",
+    "pretorium",
+    "palac",
+    "palac_ii",
+    "palac_iii",
+    "trybunal",
+];
 /// Redukcja za jeden budynek (web `KORUPCJA_REDUKCJA_NA_BUDYNEK`).
 const KORUPCJA_REDUKCJA_NA_BUDYNEK: f64 = 0.30;
 /// Sufit sumy redukcji (web `KORUPCJA_REDUKCJA_SUFIT`).

@@ -108,7 +108,7 @@
     "surowiecOdblokowany_uwaga": "ABC-18: tylko na złożu konia + tech Jeździectwo. PYTANIE-84-B3 (Maciej 2026-07-27): produkcja Koń do magazynu państwa per ulepszenie w terytorium (SUROW-TERYT-01); stawka REALNA = 1/ture. R-ZUZYCIE-SUROWCOW-OBYWATELE-PROD-Q1, korekta balansu Maciej 2026-08-12: 5/turę (było 1/turę). R-EKONOMIA-SUROWCE-SKALA-5X-Q1 (Maciej 2026-08-13): ×5 → 25/turę (było 5/turę).",
     "surowiec_ilosc_tura": 25,
     "teren": "Łąka, Równina",
-    "warunek": "heks ze złożem konia w terytorium (albo po imperialnym odblokowaniu Konia — bez złoża); nakładka Lasu nie przeszkadza.",
+    "warunek": "heks ze złożem konia w terytorium; od epoki Żelaza (3) także bez złoża, po imperialnym odblokowaniu Konia; nakładka Lasu nie przeszkadza.",
     "koszt_praca": 28,
     "tech": "Jeździectwo",
     "odblokowuje": "Koń (jednostki konne)",
@@ -124,6 +124,7 @@
       "handel": 2
     },
     "surowiecOdblokowany": "glina",
+    "zastosowanie_surowca": "Glina idzie do Cegielni (cegła na budowę m.in. Akademii i Sądu) i do Garncarni (ceramika dla Spichlerza).",
     "surowiecOdblokowany_uwaga": "GLINA-Q1=A (Maciej 2026-07-20): stala ilosc glina/ture z ulepszenia. PYTANIE-84-B1/U-18 (Maciej 2026-07-27): stawka REALNA = 20/ture; korekta balansu Maciej 2026-07-29: 15/ture (bylo 20 — magazyn PEŁNY); korekta balansu Maciej 2026-08-09: 4/ture (wyrownanie do kamieniolomu). NIE bonus.glina (2) -- osobne pola. R-ZUZYCIE-SUROWCOW-OBYWATELE-PROD-Q1, korekta balansu Maciej 2026-08-12: 10/turę (było 4/turę). R-EKONOMIA-SUROWCE-SKALA-5X-Q1 (Maciej 2026-08-13): ×5 → 50/turę (było 10/turę). R-EKONOMIA-SUROWCE-SKALA-5X-Q1 Runda 2 (Maciej 2026-08-13, B1): bonus.glina x5 → 10 (bylo 2) -- ten kanal (plon TileYield przez applyImprovementBonus) byl pominiety w Rundzie 1, ktora skalowala tylko surowiec_ilosc_tura wyzej.",
     "surowiec_ilosc_tura": 50,
     "teren": "złoże Gliny",
@@ -142,6 +143,7 @@
       "handel": 2
     },
     "surowiecOdblokowany": "kamien",
+    "zastosowanie_surowca": "Kamień idzie na budowę murów (80), akweduktu (60), świątyni (40) i innych budynków.",
     "surowiecOdblokowany_uwaga": "klucz 'kamien' wg Surowiec='Kamień' w resources.json; produkcja terytorialna bazowo 50/turę (epoka 1), skalowana +50% za epokę (50 / 75 / 113). Historia: R-EKONOMIA-SUROWCE-SKALA-5X-Q1 (2026-08-13) = 50; commit 9175f031f (2026-09-09, Integracja PR #135 H-KAMIENIOLOM-KAMIEN-PRODUKCJA-Q1) podniósł do 200 = REGRES; 2026-10-31 przywrócone 50 decyzją właściciela (R-WEB-SAWMILL-QUARRY-PRODUCTION-50-Q1). ZAŁOŻENIE orkiestratora: skalowanie epoką z 9175f031f bez zmian.",
     "surowiec_ilosc_tura": 50,
     "teren": "Wzgórza, Góry (kamień)",
@@ -200,6 +202,7 @@
       "handel": 3
     },
     "surowiecOdblokowany": "drewno",
+    "zastosowanie_surowca": "Drewno idzie na budowy (np. Stolarnia 25, Port 60) i rekrutację jednostek (np. Wojownik 13).",
     "surowiecOdblokowany_uwaga": "SUROW-TERYT-01 (Maciej 2026-07-23): produkcja per ulepszenie w terytorium, niezaleznie od obsadzenia populacja. PYTANIE-84-B9/U-18 (Maciej 2026-07-27): stawka REALNA = 20/ture; korekta balansu Maciej 2026-07-29: 10/ture (bylo 20 — magazyn PEŁNY); korekta balansu Maciej 2026-08-09: 4/ture (wyrownanie do kamieniolomu). R-ZUZYCIE-SUROWCOW-OBYWATELE-PROD-Q1, korekta balansu Maciej 2026-08-12: 10/turę (było 4/turę). R-EKONOMIA-SUROWCE-SKALA-5X-Q1 (Maciej 2026-08-13): ×5 → 50/turę (było 10/turę). Historia: commit 9175f031f (2026-09-09, PR #135 wiring) podniósł do 200/turę = REGRES; 2026-10-31 przywrócone 50/turę decyzją właściciela (R-WEB-SAWMILL-QUARRY-PRODUCTION-50-Q1). Skalowanie epoką (50 / 75 / 113) bez zmian.",
     "surowiec_ilosc_tura": 50,
     "teren": "Ląd w terytorium (łąka, lasy, wzgórza…)",
@@ -235,9 +238,9 @@
     "nazwa": "Łodzie rybackie",
     "epoka": 1,
     "bonus": {
-      "zywnosc": 2,
-      "praca": 3,
-      "handel": 3
+      "zywnosc": 6,
+      "praca": 6,
+      "handel": 6
     },
     "surowiecOdblokowany": null,
     "surowiecOdblokowany_uwaga": "ryby nie sa osobnym surowcem w resources.json v0.1; plony (zywnosc) jako substytut; DANE moze dodac klucz 'ryby' w przyszlosci",
@@ -258,6 +261,7 @@
       "handel": 3
     },
     "surowiecOdblokowany": "sol",
+    "zastosowanie_surowca": "Sól trafia do magazynu państwa; Spichlerz Królewski wymaga jej i zużywa 25 na turę (econ-params.json:397-402).",
     "surowiecOdblokowany_uwaga": "PYTANIE-84-U21/B2 (Maciej 2026-07-27): produkcja Sól do magazynu państwa per ulepszenie w terytorium (SUROW-TERYT-01); stawka REALNA = 10/ture. Bonus heksa (+1 Żywność, +1 Pieniądz) zostaje obok surowca_ilosc_tura. R-EKONOMIA-SUROWCE-SKALA-5X-Q1 (Maciej 2026-08-13): ×5 → 50/turę (było 10/turę).",
     "surowiec_ilosc_tura": 50,
     "teren": "Wybrzeże, złoże soli (hex.zloze=sol)",
@@ -293,11 +297,11 @@
     },
     "surowiecOdblokowany": null,
     "teren": "każdy przejezdny heks",
-    "warunek": "łączy TYLKO miasta i posterunki (MAPA pilnuje); ruch jednostek 3× szybszy (koszt wejścia ÷3); Handel (plon heksa) +2/turę",
+    "warunek": "łączy TYLKO miasta i posterunki (MAPA pilnuje); ruch jednostek 3× szybszy (koszt wejścia ÷3); Podatek (plon heksa) +2/turę",
     "koszt_praca": 15,
     "tech": "Koło",
     "odblokowuje": "",
-    "uwagi": "R-DROGI-RUCH-HANDEL-Q1 Maciej 2026-08-14: Handel (plon heksa) 1→2/turę (było 1)",
+    "uwagi": "R-DROGI-RUCH-HANDEL-Q1 Maciej 2026-08-14: Podatek (plon heksa) 1→2/turę (było 1)",
     "historia": "Najwcześniejsze drogi to zwykłe ubite ścieżki, wydeptane przez ludzi, zwierzęta juczne i pierwsze wozy, później utwardzane żwirem, drewnem lub warstwami ubitej gliny. Już w Mezopotamii i starożytnym Egipcie budowano proste trakty łączące osady i pola uprawne, a sieć dróg perskich (Droga Królewska, V wiek p.n.e.) umożliwiała szybki przepływ informacji i wojsk na tysiące kilometrów. Takie drogi nie miały jeszcze trwałej nawierzchni kamiennej, ale radykalnie skracały czas podróży i transportu towarów w porównaniu z marszem przez bezdroża. Ich budowa i utrzymanie — karczowanie, wyrównywanie terenu, usypywanie nasypów — było jednym z pierwszych wielkich przedsięwzięć infrastrukturalnych ludzkości, łączącym rozproszone osady w sieci wymiany handlowej."
   },
   "droga_brukowana": {
@@ -312,11 +316,11 @@
     "surowiecOdblokowany": null,
     "upgradeFrom": "droga",
     "teren": "hex z Drogi",
-    "warunek": "upgrade Drogi; ruch jednostek 5× szybszy (koszt wejścia ÷5); Handel (plon heksa) +3/turę; ta sama sieć dróg co Droga",
+    "warunek": "upgrade Drogi; ruch jednostek 5× szybszy (koszt wejścia ÷5); Podatek (plon heksa) +3/turę; ta sama sieć dróg co Droga",
     "koszt_praca": 25,
     "tech": "Drogi brukowane",
     "odblokowuje": "",
-    "uwagi": "T-TECH-9 Maciej 2026-07-04. R-DROGI-RUCH-HANDEL-Q1 Maciej 2026-08-14: ruch z +2 (odejmowanie) na 5× szybszy (dzielenie); Handel (plon heksa) 2→3/turę (było 2)",
+    "uwagi": "T-TECH-9 Maciej 2026-07-04. R-DROGI-RUCH-HANDEL-Q1 Maciej 2026-08-14: ruch z +2 (odejmowanie) na 5× szybszy (dzielenie); Podatek (plon heksa) 2→3/turę (było 2)",
     "historia": "Drogi brukowane, budowane z dopasowanych kamiennych płyt układanych na warstwach żwiru i piasku, to jeden ze szczytowych osiągnięć starożytnej inżynierii — najsłynniejszy przykład to sieć dróg rzymskich, licząca w szczycie imperium ponad 80 tysięcy kilometrów, z Via Appia (312 p.n.e.) jako pierwszą wielką arterią. Rzymianie budowali je w warstwach: fundament z grubego kamienia, warstwy żwiru i piasku, a na wierzchu dopasowane płyty bazaltowe lub granitowe, co dawało nawierzchnię trwałą przez stulecia i odporną na deszcze. Podobne technologie brukowania rozwinęły niezależnie Chiny za dynastii Qin i Han, budując drogi cesarskie łączące odległe prowincje. Brukowana nawierzchnia pozwalała na szybki, całoroczny przejazd wozów i wojsk niezależnie od pogody, co czyniło ją kluczowym narzędziem kontroli i administracji rozległych imperiów."
   },
   "kopalnia_miedzi": {
@@ -327,6 +331,7 @@
       "handel": 5
     },
     "surowiecOdblokowany": "ruda",
+    "zastosowanie_surowca": "Ruda miedzi idzie do Odlewni brązu, a brąz to koszt rekrutacji wojska epoki Brązu.",
     "surowiecOdblokowany_uwaga": "ruda miedzi (Odlewnia brązu); plon 2/t z kopalni_miedzi. SUROW-TERYT-01 (Maciej 2026-07-23): stawka REALNA (nie placeholder) = 2/ture. R-ZUZYCIE-SUROWCOW-OBYWATELE-PROD-Q1, korekta balansu Maciej 2026-08-12: 4/turę (było 2/turę). R-EKONOMIA-SUROWCE-SKALA-5X-Q1 (Maciej 2026-08-13): ×5 → 20/turę (było 4/turę).",
     "surowiec_ilosc_tura": 20,
     "teren": "Wzgórza, Góry, złoże miedzi (hex.zloze=miedz) lub legacy ZlozeRudy",
@@ -345,6 +350,7 @@
       "handel": 5
     },
     "surowiecOdblokowany": "ruda_zelaza",
+    "zastosowanie_surowca": "Ruda żelaza idzie do Odlewni żelaza, a żelazo to koszt rekrutacji wojska epoki Żelaza.",
     "surowiecOdblokowany_uwaga": "Ruda żelaza (Odlewnia żelaza); plon 2/t z kopalni_zelaza. SUROW-TERYT-01 (Maciej 2026-07-23): stawka REALNA = 2/ture. R-ZUZYCIE-SUROWCOW-OBYWATELE-PROD-Q1, korekta balansu Maciej 2026-08-12: 4/turę (było 2/turę). R-EKONOMIA-SUROWCE-SKALA-5X-Q1 (Maciej 2026-08-13): ×5 → 20/turę (było 4/turę).",
     "surowiec_ilosc_tura": 20,
     "teren": "Wzgórza, Góry, złoże żelaza (hex.zloze=zelazo)",
@@ -363,6 +369,7 @@
       "handel": 5
     },
     "surowiecOdblokowany": "ruda_cyny",
+    "zastosowanie_surowca": "Cyna idzie do Odlewni brązu, która z rudy miedzi, drewna i cyny wytapia brąz.",
     "surowiecOdblokowany_uwaga": "Ruda cyny (Odlewnia brązu — TRZECI input konwertera Brązu obok ruda+drewno). Ta sama stawka co Kopalnia miedzi/żelaza dziś (R-EKONOMIA-SUROWCE-SKALA-5X-Q1, Maciej 2026-08-13): 20/turę.",
     "surowiec_ilosc_tura": 20,
     "teren": "Wzgórza, Góry, złoże cyny (hex.zloze=cyna)",
@@ -381,7 +388,8 @@
       "handel": 10
     },
     "surowiecOdblokowany": "zloto",
-    "surowiecOdblokowany_uwaga": "PYTANIE-84-R9/B4 (Maciej 2026-07-27): Złoto do magazynu państwa per ulepszenie w terytorium (SUROW-TERYT-01); stawka REALNA = 1/turę. Mennica zużywa 1 Złoto/turę ze skarbca przy mnożniku handlu→Pieniądz (U-13). R-EKONOMIA-SUROWCE-SKALA-5X-Q1 (Maciej 2026-08-13): Złoto ŚWIADOMIE WYŁĄCZONE z przeskalowania ×5 (waluta/handel, nie surowiec budowlany) — wartość BEZ ZMIAN.",
+    "zastosowanie_surowca": "Złoto jest warunkiem Mennicy: Mennica zużywa 1 sztukę złota na turę (src/game/zloto-access.ts:6).",
+    "surowiecOdblokowany_uwaga": "PYTANIE-84-R9/B4 (Maciej 2026-07-27): Złoto do magazynu państwa per ulepszenie w terytorium (SUROW-TERYT-01); stawka REALNA = 1/turę. Mennica zużywa 1 Złoto/turę ze skarbca przy mnożniku podatku→Pieniądz (U-13). R-EKONOMIA-SUROWCE-SKALA-5X-Q1 (Maciej 2026-08-13): Złoto ŚWIADOMIE WYŁĄCZONE z przeskalowania ×5 (waluta/handel, nie surowiec budowlany) — wartość BEZ ZMIAN.",
     "surowiec_ilosc_tura": 1,
     "teren": "Wzgórza, Góry, złoże złota (hex.zloze=zloto)",
     "warunek": "złoże złota — produkcja do magazynu państwa",

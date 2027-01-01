@@ -1,13 +1,12 @@
 /**
- * R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101 (D3-74): dekoder raportu zdobycia z odpowiedzi mostu.
+ * R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101 (D3-74): decoder of the capture report from the bridge reply.
  *
- * Źródło: `CityCaptureResultDto.report` (Rust `domain/city_capture_report_dto.rs`), pole `capture` w
- * `noBattleCapture`. Pin web `07d2fbd72`: `gra/src/main.ts` ok. 1781-1924 (`buildCityCaptureReportRows`),
- * `gra/src/ui/cityCaptureNotice.ts` ok. 59 (`CaptureReportRow`).
+ * Source: `CityCaptureResultDto.report` (Rust `domain/city_capture_report_dto.rs`), field `capture` in
+ * `noBattleCapture`. Web pin `07d2fbd72`: `gra/src/main.ts` lines 1781-1924 (`buildCityCaptureReportRows`),
+ * `gra/src/ui/cityCaptureNotice.ts` line 59 (`CaptureReportRow`).
  *
- * Dekoder nie liczy niczego: przepisuje wiersze silnika na typ modalu i odrzuca kształt niezgodny z DTO
- * (`null`), zamiast zgadywać. Etykiety i wartości są tekstem z silnika, nie kluczami i18n (patrz raport tematu).
- * EN: decodes the engine capture report into the modal's row type; returns null on any shape mismatch.
+ * The decoder computes nothing: it copies engine rows into the modal row type and returns null on any shape
+ * mismatch instead of guessing. Labels and values are engine text, not i18n keys (see the topic report).
  */
 import type { CaptureReportRow } from '../ui/cityCaptureNotice';
 import type { CityCaptureReportDto } from './bridgeTypes.ts';
@@ -16,12 +15,12 @@ export interface CityCaptureReportView {
   kind: CityCaptureReportDto['kind'];
   cityId: string;
   cityName: string;
-  /** Heks do kamery; konsument (UI „Wejdź do miasta") nie jest w tym temacie. */
+  /** Hex for the camera; the "Enter city" UI consumer is outside this topic. */
   hex: { q: number; r: number };
   eliminatedCivLabel?: string;
   /** Wiersze z perspektywy zdobywcy. */
   rows: CaptureReportRow[];
-  /** Wiersze z perspektywy ofiary (zyski jako straty). */
+  /** Wiersze z ofiary (zyski jako straty). */
   victimRows: CaptureReportRow[];
 }
 
@@ -44,6 +43,10 @@ function decodeRow(value: unknown): CaptureReportRow | null {
     if (typeof value.group !== 'string' || !GROUPS.includes(value.group)) return null;
     row.group = value.group as CaptureReportRow['group'];
   }
+  if (value.collapsible !== undefined) {
+    if (typeof value.collapsible !== 'boolean') return null;
+    row.collapsible = value.collapsible;
+  }
   return row;
 }
 
@@ -59,7 +62,7 @@ function decodeRows(value: unknown): CaptureReportRow[] | null {
 }
 
 /**
- * Dekoduje pole `capture` (`CityCaptureResultDto`). `null` gdy brak raportu albo kształt niezgodny z DTO.
+ * Decodes the `capture` field (`CityCaptureResultDto`). Returns null when there is no report or the shape does not match.
  */
 export function decodeCityCaptureReport(capture: unknown): CityCaptureReportView | null {
   if (!isRecord(capture) || !isRecord(capture.report)) return null;

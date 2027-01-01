@@ -35,6 +35,7 @@ Zasady:
 - `wonder-work.json`: Praca i żywność cudów (wiersz 17; 19 wierszy).
 - `storage-caps.json`: limity magazynu per epoka x poziom trudności (wiersz 18). Liczba Magazynów
   jest wejściem jawnym funkcji, nie kolumną tabeli (P3-19 R4 §3).
+  Generator (pin 07d2fbd72): `tests/p3_storage_caps/gen_storage_caps.mjs` (`--check`).
 
 Odczyt w domenie: `parse_*` i metody `lookup` w `src/data/derived.rs`. Silnik Rust nie ma dziś
 stanów (b) (tempo kosztów, trudność, zniżka cywilizacji jako wejście gry), więc wiersze, dla których

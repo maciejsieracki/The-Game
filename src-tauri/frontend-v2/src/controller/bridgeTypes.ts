@@ -127,6 +127,11 @@ export type EngineCommand =
    * Luki w `gaps`, nie zera.
    */
   | { kind: 'get_diplo_list' }
+  /**
+   * `GetGameEnd` (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231): end of game (web `buildVictoryScreenData`, `main.ts:43488`).
+   * No parameters. Answer: `State` (state unchanged) + `gameEnd`, once the game has ended.
+   */
+  | { kind: 'get_game_end' }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -307,20 +312,22 @@ export interface CityCaptureRequestedDto {
   anchorUnitId: number;
 }
 
-/** `CaptureReportRowDto` (camelCase): wiersz raportu zdobycia (web `CaptureReportRow`, bez `collapsible`). Teksty po polsku z silnika. */
+/** `CaptureReportRowDto` (camelCase): one capture report row (web `CaptureReportRow`). Texts are engine strings in Polish. */
 export interface CaptureReportRowDto {
   label: string;
   value: string;
   tone?: 'gain' | 'loss' | 'info';
   group?: 'przejete' | 'lup' | 'strata';
+  /** Web `collapsible: true` (stock resources in the collapsed section); absent when web does not set it. */
+  collapsible?: boolean;
 }
 
-/** `CityCaptureReportDto` (camelCase), pole `report` w `CityCaptureResultDto` (R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101). */
+/** `CityCaptureReportDto` (camelCase), the `report` field of `CityCaptureResultDto` (R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101). */
 export interface CityCaptureReportDto {
   kind: 'zwykle' | 'stolica' | 'eliminacja';
   cityId: string;
   cityName: string;
-  /** Heks miasta (q, r) do ustawienia kamery; kamera nie jest częścią tego DTO. */
+  /** City hex (q, r) for camera positioning; the camera is not part of this DTO. */
   hex: { q: number; r: number };
   eliminatedCivLabel?: string;
   rows: CaptureReportRowDto[];
@@ -330,7 +337,7 @@ export interface CityCaptureReportDto {
 /** `SiegeNoBattleCaptureDto` (camelCase): a city taken without a battle (`StartSiegeStorm`, pin `main.ts:36830-36834`). */
 export interface SiegeNoBattleCaptureDto {
   consumedMachines: SiegeBattleMachineKindDto[];
-  /** `CityCaptureResultDto` (dekoder raportu: `decodeCityCaptureReport` w `cityCaptureReport.ts`). */
+  /** `CityCaptureResultDto` (report decoder: `decodeCityCaptureReport` in `cityCaptureReport.ts`). */
   capture: BattleNestedDto;
 }
 
@@ -460,6 +467,11 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_diplo_list`.
    */
   diploList?: DiploListBridgeDto;
+  /**
+   * R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231: Rust `BridgeResponse.game_end: Option<GameEndDto>` (camelCase) becomes `?:`.
+   * Present on state answers once the game has ended, and in the `get_game_end` answer. Absent = the game still runs.
+   */
+  gameEnd?: GameEndBridgeDto;
   /**
       * R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: Rust `BridgeResponse.field_battle: Option<FieldBattleOutcome>`
       * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Only the `resolve_field_battle` answer.
@@ -618,6 +630,29 @@ export interface DiploListBridgeDto {
  */
 export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' }> {
   return { kind: 'get_diplo_list' };
+}
+
+/**
+ * `GetGameEnd` (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231). No parameters.
+ */
+export function getGameEnd(): Extract<EngineCommand, { kind: 'get_game_end' }> {
+  return { kind: 'get_game_end' };
+}
+
+/** Kind of game end (Rust `GameEndKind`, `rename_all = "lowercase"`). */
+export type GameEndKindBridge = 'dominacja' | 'nauka' | 'przegrana';
+
+/**
+ * `GameEndDto` from the bridge (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231; `view-model/src/game_end.rs`). A field without
+ * data is omitted, and its name is in `gaps` (in the order of `KNOWN_GAME_END_GAPS`). `udzialMocy` only for `dominacja`.
+ */
+export interface GameEndBridgeDto {
+  rodzaj: GameEndKindBridge;
+  tura?: number;
+  udzialMocy?: number;
+  epoka?: string;
+  cywilizacja?: string;
+  gaps: string[];
 }
 
 /**

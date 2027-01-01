@@ -23,12 +23,12 @@ try {
   const { decodeCityCaptureReport } = await import(pathToFileURL(out).href);
 
   const captorRows = [
-    { label: 'Ludność', value: '+5', tone: 'gain', group: 'przejete' },
-    { label: 'Złoto ze skarbca', value: '+120', tone: 'gain', group: 'lup' },
+    { label: 'Population', value: '+5', tone: 'gain', group: 'przejete' },
+    { label: 'Treasury gold', value: '+120', tone: 'gain', group: 'lup' },
   ];
   const victimRows = [
-    { label: 'Ludność', value: '\u22125', tone: 'loss', group: 'przejete' },
-    { label: 'Złoto ze skarbca', value: '\u2212120', tone: 'loss', group: 'lup' },
+    { label: 'Population', value: '\u22125', tone: 'loss', group: 'przejete' },
+    { label: 'Treasury gold', value: '\u2212120', tone: 'loss', group: 'lup' },
   ];
   const valid = {
     capture: {
@@ -50,11 +50,29 @@ try {
 
   test('keeps the eliminated civilization label for the last city', () => {
     const view = decodeCityCaptureReport({
-      report: { kind: 'eliminacja', cityId: 'city1', cityName: 'Kraków', hex: { q: 0, r: 0 }, eliminatedCivLabel: 'Bizancjum', rows: [], victimRows: [] },
+      report: { kind: 'eliminacja', cityId: 'city1', cityName: 'Krakow', hex: { q: 0, r: 0 }, eliminatedCivLabel: 'Bizancjum', rows: [], victimRows: [] },
     });
     assert.equal(view.kind, 'eliminacja');
     assert.equal(view.eliminatedCivLabel, 'Bizancjum');
     assert.deepEqual(view.rows, []);
+  });
+
+  test('carries the collapsible flag only on the rows where web sets it', () => {
+    const rows = [
+      { label: 'Population', value: '+5', tone: 'gain', group: 'przejete' },
+      { label: 'Drewno', value: '+30', tone: 'gain', group: 'przejete', collapsible: true },
+    ];
+    const victim = [
+      { label: 'Population', value: '\u22125', tone: 'loss', group: 'przejete' },
+      { label: 'Drewno', value: '\u221230', tone: 'loss', group: 'przejete', collapsible: true },
+    ];
+    const view = decodeCityCaptureReport({ report: { ...valid.capture.report, rows, victimRows: victim } });
+    assert.ok(view);
+    assert.deepEqual(view.rows, rows);
+    assert.equal('collapsible' in view.rows[0], false);
+    assert.equal(view.victimRows[1].collapsible, true);
+    const wrongType = { label: 'Drewno', value: '+30', collapsible: 'tak' };
+    assert.equal(decodeCityCaptureReport({ report: { ...valid.capture.report, rows: [wrongType], victimRows: [wrongType] } }), null);
   });
 
   test('returns null when there is no report (no capture)', () => {
@@ -67,8 +85,8 @@ try {
     const bad = (patch) => decodeCityCaptureReport({ report: { ...valid.capture.report, ...patch } });
     assert.equal(bad({ kind: 'pokonany' }), null);
     assert.equal(bad({ hex: { q: 1.5, r: 0 } }), null);
-    assert.equal(bad({ rows: [{ label: 'Łup', value: 1 }] }), null);
-    assert.equal(bad({ rows: [{ label: 'Łup', value: 'brak', tone: 'sukces' }] }), null);
+    assert.equal(bad({ rows: [{ label: 'Loot', value: 1 }] }), null);
+    assert.equal(bad({ rows: [{ label: 'Loot', value: 'brak', tone: 'sukces' }] }), null);
     assert.equal(bad({ victimRows: [] }), null);
   });
 } finally {

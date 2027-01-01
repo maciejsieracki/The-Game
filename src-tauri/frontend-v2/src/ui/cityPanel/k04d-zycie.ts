@@ -1,15 +1,15 @@
 /**
  * K04D (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04D-Q1, runda 1): karty paska gornego — Żywność i Ludność.
  *
- * Pin `gra/src/ui/cityPanel.ts` (edb8fb56): `buildTopBarZywnoscDetailCard` :5582-5650,
- * `buildTopBarLudnoscDetailCard` :5684-5768. 1:1 DOM i tekst (te same helpery prezentacji co pin).
+ * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72): `buildTopBarZywnoscDetailCard` :5771-5839,
+ * `buildTopBarLudnoscDetailCard` :5873-5957. 1:1 DOM i tekst (te same helpery prezentacji co pin).
  *
  * ZALOZENIA K04D (rozstrzygniete w P5-8-K04D.md, nie pytania):
  * - K04D-Z5: `cfg.getEmpireFoodTick` / `getEmpireFoodState` -> `wyzywienie.tick` / `wyzywienie.zapasyPanstwa` (K04C-Z5).
  * - K04D-Z3: `turns` karty Ludnosc = `growth.turnsToNextCitizen` z silnika (ta sama wartosc co K04C-Z5),
  *   nie przeliczana lokalnie przez `growthGainPerTurnSlots`.
- * - Zmienna `tickRow` (pin :5672) nieczytana w pinie — nie portowana.
- * - `empire` (parametr pina :5586) nieczytany w karcie Żywności — usuniety z API.
+ * - Zmienna `tickRow` (pin :5861) nieczytana w pinie — nie portowana.
+ * - `empire` (parametr pina :5775) nieczytany w karcie Żywności — usuniety z API.
  */
 import type { CityPanelK04CDto } from '../../viewmodel/types';
 import { el, appendDetailSection, appendDetailAlgo, gridDetailRow } from './k01b-dom';
@@ -23,7 +23,7 @@ import { pluralCountSelector } from '../pluralCountSelector';
 import { formatWyzwienieLabelK, WYZYWIENIE_SKALA, resolveCityHealthK } from './k04c-model';
 import { t } from '../../i18n'; // i18n-overlay
 
-/** Wejscia karty Żywność (pin :5582). */
+/** Wejscia karty Żywność (pin :5771). */
 export interface ZywnoscCardInputK {
   view: CityView;
   /** `CityPanelDto.food.maxSafePoziom` (pin `cfg.getMaxSafePoziomRacji`). */
@@ -32,7 +32,7 @@ export interface ZywnoscCardInputK {
   wyzywienie: CityPanelK04CDto['wyzywienie'];
 }
 
-/** Pin :5582-5650 `buildTopBarZywnoscDetailCard`. */
+/** Pin :5771-5839 `buildTopBarZywnoscDetailCard`. */
 export function buildTopBarZywnoscDetailCardK(i: ZywnoscCardInputK): HTMLDivElement {
   const { view, maxSafe, wyzywienie } = i;
   const tick = wyzywienie.tick;
@@ -96,7 +96,7 @@ export function buildTopBarZywnoscDetailCardK(i: ZywnoscCardInputK): HTMLDivElem
   return card;
 }
 
-/** Wejscia karty Ludnosc (pin :5684). */
+/** Wejscia karty Ludnosc (pin :5873). */
 export interface LudnoscCardInputK {
   /** Pin `cfg.getEpoch?.(ownerId) ?? 1`. */
   epoka: number;
@@ -116,7 +116,7 @@ export interface LudnoscCardInputK {
   ludnoscAbsolutna: number;
 }
 
-/** Pin :5684-5768 `buildTopBarLudnoscDetailCard`. */
+/** Pin :5873-5957 `buildTopBarLudnoscDetailCard`. */
 export function buildTopBarLudnoscDetailCardK(i: LudnoscCardInputK): HTMLDivElement {
   const view = i.view;
   const maxSafe = i.maxSafe;

@@ -46,7 +46,19 @@ pub struct ConverterRecipe {
     pub output_amount: f64,
     pub throughput_param_key: &'static str,
     pub throughput_fallback: f64,
+    /// Web `throughputEraParamKeys` (`converters.ts`): `(era, key)` of explicit throughput rows
+    /// by the OWNER's era; an empty slice means none (then `throughput_param_key` plus era scaling).
+    pub throughput_era_param_keys: &'static [(u32, &'static str)],
 }
+
+/// No explicit per-era rows (web: the `throughputEraParamKeys` field is absent).
+pub const NO_ERA_PARAM_KEYS: &[(u32, &str)] = &[];
+
+/// Bronze: explicit per-era throughputs (R-WEB-BRONZE-OUTPUT-50-75-Q1; web `converters.ts:99-102`).
+pub const BRAZ_ERA_PARAM_KEYS: &[(u32, &str)] = &[
+    (2, "budynek_huta_braz_epoka2_przepustowosc"),
+    (3, "budynek_huta_braz_epoka3_przepustowosc"),
+];
 
 /// Web `DEFAULT_CONVERTER_RECIPES` (`converters.ts:81-101`), w tej samej kolejnosci.
 pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
@@ -58,6 +70,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 2.0,
         throughput_param_key: "budynek_cegielnia_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: NO_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "garncarnia",
@@ -67,6 +80,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_garncarnia_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: NO_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "huta",
@@ -76,6 +90,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_huta_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: NO_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "odlewnia_brazu",
@@ -85,6 +100,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_huta_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: BRAZ_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "odlewnia_zelaza__braz",
@@ -94,6 +110,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_huta_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: BRAZ_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "odlewnia_zelaza__zelazo",
@@ -103,6 +120,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_odlewnia_zelaza_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: NO_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "wielka_odlewnia__braz",
@@ -112,6 +130,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_huta_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: BRAZ_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "wielka_odlewnia__zelazo",
@@ -121,6 +140,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_odlewnia_zelaza_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: NO_ERA_PARAM_KEYS,
     },
     ConverterRecipe {
         id: "wielka_odlewnia__stal",
@@ -130,6 +150,7 @@ pub const DEFAULT_CONVERTER_RECIPES: [ConverterRecipe; 9] = [
         output_amount: 1.0,
         throughput_param_key: "budynek_wielka_odlewnia_przepustowosc",
         throughput_fallback: 50.0,
+        throughput_era_param_keys: NO_ERA_PARAM_KEYS,
     },
 ];
 
@@ -141,18 +162,40 @@ pub fn default_converter_recipes() -> &'static [ConverterRecipe] {
 /// Web `CONVERTER_ERA_SCALING_PCT`.
 pub const CONVERTER_ERA_SCALING_PCT: f64 = 0.10;
 
+/// Web `converterThroughputEraParamKey` (`converters.ts:177-185`): the row with the highest configured
+/// era `<= e` (e = floor(era) when era > 1, else 1); when there is none, the first configured one.
+/// `None` means the recipe has no explicit rows.
+pub fn converter_throughput_era_param_key(
+    recipe: &ConverterRecipe,
+    era: f64,
+) -> Option<&'static str> {
+    let rows = recipe.throughput_era_param_keys;
+    if rows.is_empty() {
+        return None;
+    }
+    let e: u32 = if era.is_finite() && era > 1.0 {
+        era.floor() as u32
+    } else {
+        1
+    };
+    rows.iter()
+        .filter(|(n, _)| *n <= e)
+        .max_by_key(|(n, _)| *n)
+        .or_else(|| rows.iter().min_by_key(|(n, _)| *n))
+        .map(|(_, key)| *key)
+}
+
 /// Web `converterBuildingIdForRecipe`.
 pub fn converter_building_id_for_recipe(recipe: &ConverterRecipe) -> &'static str {
     recipe.building_id.unwrap_or(recipe.id)
 }
 
-/// Web `CONVERTER_FOUNDRY_ERA_RECIPE_IDS` (`converters.ts:147`): odlewnie skaluja cykle mnoznikiem
-/// m(e) (R-WEB-FOUNDRY-THROUGHPUT-X2-ERA-MULT-Q1). `huta` NIE nalezy do zbioru (plaska).
-pub const CONVERTER_FOUNDRY_ERA_RECIPE_IDS: [&str; 6] = [
-    "odlewnia_brazu",
-    "odlewnia_zelaza__braz",
+/// Web `CONVERTER_FOUNDRY_ERA_RECIPE_IDS` (`converters.ts:148-152`, pin 07d2fbd72): iron and steel foundries
+/// scale their cycles by the multiplier m(e) (R-WEB-FOUNDRY-THROUGHPUT-X2-ERA-MULT-Q1). BRONZE foundries are NOT
+/// in the set: their throughput comes straight from the explicit per-era rows (`throughput_era_param_keys`,
+/// R-WEB-BRONZE-OUTPUT-50-75-Q1). `huta` is flat too.
+pub const CONVERTER_FOUNDRY_ERA_RECIPE_IDS: [&str; 3] = [
     "odlewnia_zelaza__zelazo",
-    "wielka_odlewnia__braz",
     "wielka_odlewnia__zelazo",
     "wielka_odlewnia__stal",
 ];
@@ -346,25 +389,62 @@ pub fn run_converters(
     cur
 }
 
-/// Web `converterThroughputsForOwner` budowany w `simulateResourcePipelineForPreview`
-/// (`turn-economy.ts:1428-1435`): per receptura `loadThroughput` + skalowanie epoka wlasciciela.
+/// ADVANCE path (web `advanceCityEconomy`, `turn-economy.ts:2464-2500`): the fallback for a missing
+/// era row is the recipe's base throughput that was already loaded.
 pub fn converter_throughputs_for_era(
     raw: &Value,
     difficulty: &str,
     era: f64,
 ) -> BTreeMap<String, f64> {
+    converter_throughputs_with_fallback(raw, difficulty, era, false)
+}
+
+/// PREVIEW path (web `simulateResourcePipelineForPreview`, `turn-economy.ts:1500-1510`):
+/// the fallback for a missing era row is `recipe.throughputFallback`, not the base throughput.
+pub fn converter_throughputs_for_era_preview(
+    raw: &Value,
+    difficulty: &str,
+    era: f64,
+) -> BTreeMap<String, f64> {
+    converter_throughputs_with_fallback(raw, difficulty, era, true)
+}
+
+fn converter_throughputs_with_fallback(
+    raw: &Value,
+    difficulty: &str,
+    era: f64,
+    preview: bool,
+) -> BTreeMap<String, f64> {
     let mut out = BTreeMap::new();
     for recipe in default_converter_recipes() {
-        let base = load_throughput(
+        // Web `converterThroughputEraParamKey` plus the frame of `converterThroughputsForEra`: when the recipe has
+        // explicit per-era rows, take them as they are (no era multiplier); otherwise scale by era.
+        // The fallback for the era row depends on the path (see the two functions above).
+        let base_param = load_throughput(
             raw,
             recipe.throughput_param_key,
             difficulty,
             recipe.throughput_fallback,
         );
-        out.insert(
-            recipe.id.to_owned(),
-            converter_throughput_for_era(recipe.id, base, era),
-        );
+        let base = match converter_throughput_era_param_key(recipe, era) {
+            Some(era_key) => load_throughput(
+                raw,
+                era_key,
+                difficulty,
+                if preview {
+                    recipe.throughput_fallback
+                } else {
+                    base_param
+                },
+            ),
+            None => base_param,
+        };
+        let value = if recipe.throughput_era_param_keys.is_empty() {
+            converter_throughput_for_era(recipe.id, base, era)
+        } else {
+            base
+        };
+        out.insert(recipe.id.to_owned(), value);
         // Web `converterThroughputsForEra`: mnoznik wyjscia pod kluczem `<id>#outMult` tylko gdy != 1.
         let m = converter_output_multiplier_for_era(recipe.id, era);
         if m != 1.0 {
@@ -720,5 +800,27 @@ pub fn run_city_economy_resource_phase<T: StockCitySource>(
         drain_params,
         tick,
         garncarnia_surplus_zadowolenie_by_owner: garncarnia,
+    }
+}
+
+#[cfg(test)]
+mod preview_vs_advance_tests {
+    use super::*;
+
+    /// Without a bronze era row: advance takes the recipe base, preview takes `throughputFallback`
+    /// (web `turn-economy.ts:2484` and `:1503`).
+    #[test]
+    fn missing_era_row_fallback_differs_between_preview_and_advance() {
+        let recipe = default_converter_recipes()
+            .iter()
+            .find(|r| !r.throughput_era_param_keys.is_empty())
+            .expect("braz z wierszami epoki");
+        let raw = serde_json::json!({"budynki": {
+            (recipe.throughput_param_key): {"easy": 7, "normal": 7, "hard": 7}
+        }});
+        let advance = converter_throughputs_for_era(&raw, "normal", 2.0);
+        let preview = converter_throughputs_for_era_preview(&raw, "normal", 2.0);
+        assert_eq!(advance[recipe.id], 7.0);
+        assert_eq!(preview[recipe.id], recipe.throughput_fallback);
     }
 }

@@ -89,6 +89,8 @@ W.__TAURI__ = {
     async invoke(command, args) {
       if (command === 'get_language_setting') return 'pl';
       if (command === 'get_map_view' || command === 'focus_map3d') return { available: true, stored: rust.view, view: rust.view };
+      // `boardUp` is the loading board's report for the window order (main.map3dBoard.test.mjs), no input of this screen.
+      if (command === 'gpu3d_input' && args.input.kind === 'boardUp') return null;
       if (command === 'gpu3d_input') { windowInput(JSON.parse(JSON.stringify(args.input))); return null; }
       if (command === 'render_session') {
         rust.calls.push(command);

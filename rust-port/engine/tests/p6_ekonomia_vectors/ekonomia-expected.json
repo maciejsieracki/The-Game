@@ -1,0 +1,945 @@
+{
+ "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+ "scenarios": {
+  "default-build": [
+   {
+    "population": 1,
+    "treasury": 1,
+    "stock": {
+     "drewno": 2,
+     "kamien": 2,
+     "glina": 12
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 5,
+    "built": [],
+    "work": 2,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 2,
+    "stock": {
+     "drewno": 4,
+     "kamien": 4,
+     "glina": 24
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 10,
+    "built": [],
+    "work": 4,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 3,
+    "stock": {
+     "drewno": 6,
+     "kamien": 6,
+     "glina": 36
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 15,
+    "built": [],
+    "work": 6,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 4,
+    "stock": {
+     "drewno": 8,
+     "kamien": 8,
+     "glina": 48
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 20,
+    "built": [],
+    "work": 8,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 5,
+    "stock": {
+     "drewno": 10,
+     "kamien": 10,
+     "glina": 60
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 25,
+    "built": [],
+    "work": 10,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 6,
+    "stock": {
+     "drewno": 12,
+     "kamien": 12,
+     "glina": 72
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 30,
+    "built": [],
+    "work": 12,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 7,
+    "stock": {
+     "drewno": 14,
+     "kamien": 14,
+     "glina": 84
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 17,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 4,
+    "stock": {
+     "drewno": 16,
+     "kamien": 16,
+     "glina": 96
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 24,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 1,
+    "stock": {
+     "drewno": 18,
+     "kamien": 18,
+     "glina": 108
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 31,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": -2,
+    "stock": {
+     "drewno": 20,
+     "kamien": 20,
+     "glina": 120
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 38,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": -5,
+    "stock": {
+     "drewno": 22,
+     "kamien": 22,
+     "glina": 132
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 45,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 2,
+    "treasury": -8,
+    "stock": {
+     "drewno": 24,
+     "kamien": 24,
+     "glina": 144
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 52,
+    "stateFood": 0,
+    "ration": 3
+   }
+  ],
+  "easy-grecy-idle": [
+   {
+    "population": 1,
+    "treasury": -5,
+    "stock": {
+     "drewno": 4,
+     "kamien": 4,
+     "glina": 5
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 6,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -10,
+    "stock": {
+     "drewno": 8,
+     "kamien": 8,
+     "glina": 10
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 12,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -15,
+    "stock": {
+     "drewno": 12,
+     "kamien": 12,
+     "glina": 15
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 18,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -20,
+    "stock": {
+     "drewno": 16,
+     "kamien": 16,
+     "glina": 20
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 24,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -25,
+    "stock": {
+     "drewno": 20,
+     "kamien": 20,
+     "glina": 25
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 30,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -30,
+    "stock": {
+     "drewno": 24,
+     "kamien": 24,
+     "glina": 30
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 36,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -35,
+    "stock": {
+     "drewno": 28,
+     "kamien": 28,
+     "glina": 35
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 42,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -40,
+    "stock": {
+     "drewno": 32,
+     "kamien": 32,
+     "glina": 40
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 48,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -45,
+    "stock": {
+     "drewno": 36,
+     "kamien": 36,
+     "glina": 45
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 54,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -50,
+    "stock": {
+     "drewno": 40,
+     "kamien": 40,
+     "glina": 50
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 60,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -55,
+    "stock": {
+     "drewno": 44,
+     "kamien": 44,
+     "glina": 55
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 66,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -60,
+    "stock": {
+     "drewno": 48,
+     "kamien": 48,
+     "glina": 60
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 72,
+    "stateFood": 0,
+    "ration": 0
+   }
+  ],
+  "fixture-start": [
+   {
+    "population": 1,
+    "treasury": -3,
+    "stock": {
+     "drewno": 7,
+     "kamien": 4
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 4,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -6,
+    "stock": {
+     "drewno": 14,
+     "kamien": 8
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 8,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -9,
+    "stock": {
+     "drewno": 21,
+     "kamien": 12
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 12,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -12,
+    "stock": {
+     "drewno": 28,
+     "kamien": 16
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 16,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -15,
+    "stock": {
+     "drewno": 35,
+     "kamien": 20
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 20,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -18,
+    "stock": {
+     "drewno": 42,
+     "kamien": 24
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 24,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -21,
+    "stock": {
+     "drewno": 49,
+     "kamien": 28
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 28,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -24,
+    "stock": {
+     "drewno": 56,
+     "kamien": 32
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 32,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -27,
+    "stock": {
+     "drewno": 63,
+     "kamien": 36
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 36,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -30,
+    "stock": {
+     "drewno": 70,
+     "kamien": 40
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 40,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -33,
+    "stock": {
+     "drewno": 77,
+     "kamien": 44
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 44,
+    "stateFood": 0,
+    "ration": 0
+   },
+   {
+    "population": 1,
+    "treasury": -36,
+    "stock": {
+     "drewno": 84,
+     "kamien": 48
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [],
+    "work": 48,
+    "stateFood": 0,
+    "ration": 0
+   }
+  ],
+  "hard-egipt-build": [
+   {
+    "population": 1,
+    "treasury": 4,
+    "stock": {
+     "glina": 9
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 3,
+    "built": [],
+    "work": 1,
+    "stateFood": 0,
+    "ration": 4.5
+   },
+   {
+    "population": 1,
+    "treasury": 8,
+    "stock": {
+     "glina": 18
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 6,
+    "built": [],
+    "work": 2,
+    "stateFood": 0,
+    "ration": 4.5
+   },
+   {
+    "population": 1,
+    "treasury": 12,
+    "stock": {
+     "glina": 27
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 9,
+    "built": [],
+    "work": 3,
+    "stateFood": 0,
+    "ration": 4.5
+   },
+   {
+    "population": 1,
+    "treasury": 16,
+    "stock": {
+     "glina": 36
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 12,
+    "built": [],
+    "work": 4,
+    "stateFood": 0,
+    "ration": 4.5
+   },
+   {
+    "population": 1,
+    "treasury": 20,
+    "stock": {
+     "glina": 45
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 15,
+    "built": [],
+    "work": 5,
+    "stateFood": 0,
+    "ration": 4.5
+   },
+   {
+    "population": 2,
+    "treasury": 24,
+    "stock": {
+     "glina": 54
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 18,
+    "built": [],
+    "work": 6,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 2,
+    "treasury": 31,
+    "stock": {
+     "glina": 70
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 23,
+    "built": [],
+    "work": 8,
+    "stateFood": 1,
+    "ration": 3.5
+   },
+   {
+    "population": 2,
+    "treasury": 38,
+    "stock": {
+     "glina": 86
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 28,
+    "built": [],
+    "work": 10,
+    "stateFood": 2,
+    "ration": 3.5
+   },
+   {
+    "population": 3,
+    "treasury": 45,
+    "stock": {
+     "glina": 102
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 33,
+    "built": [],
+    "work": 12,
+    "stateFood": 3,
+    "ration": 3
+   },
+   {
+    "population": 3,
+    "treasury": 54,
+    "stock": {
+     "glina": 123,
+     "drewno": 5,
+     "kamien": 2
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 16,
+    "stateFood": 5,
+    "ration": 3
+   },
+   {
+    "population": 3,
+    "treasury": 59,
+    "stock": {
+     "glina": 144,
+     "drewno": 10,
+     "kamien": 4
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 27,
+    "stateFood": 7,
+    "ration": 3
+   },
+   {
+    "population": 4,
+    "treasury": 64,
+    "stock": {
+     "glina": 165,
+     "drewno": 15,
+     "kamien": 6
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 38,
+    "stateFood": 9,
+    "ration": 3
+   }
+  ],
+  "normal-rzymianie-build": [
+   {
+    "population": 1,
+    "treasury": 3,
+    "stock": {
+     "drewno": 12,
+     "glina": 14
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 6,
+    "built": [],
+    "work": 3,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 6,
+    "stock": {
+     "drewno": 24,
+     "glina": 28
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 12,
+    "built": [],
+    "work": 6,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 9,
+    "stock": {
+     "drewno": 36,
+     "glina": 42
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 18,
+    "built": [],
+    "work": 9,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 12,
+    "stock": {
+     "drewno": 48,
+     "glina": 56
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 24,
+    "built": [],
+    "work": 12,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 15,
+    "stock": {
+     "drewno": 60,
+     "glina": 70
+    },
+    "queue": [
+     "palac"
+    ],
+    "progress": 30,
+    "built": [],
+    "work": 15,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 18,
+    "stock": {
+     "drewno": 72,
+     "glina": 84
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 22,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 17,
+    "stock": {
+     "drewno": 84,
+     "glina": 98
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 31,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 16,
+    "stock": {
+     "drewno": 96,
+     "glina": 112
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 40,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 15,
+    "stock": {
+     "drewno": 108,
+     "glina": 126
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 49,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 14,
+    "stock": {
+     "drewno": 120,
+     "glina": 140
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 58,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 1,
+    "treasury": 13,
+    "stock": {
+     "drewno": 132,
+     "glina": 154
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 67,
+    "stateFood": 0,
+    "ration": 3.5
+   },
+   {
+    "population": 2,
+    "treasury": 12,
+    "stock": {
+     "drewno": 144,
+     "glina": 168
+    },
+    "queue": [],
+    "progress": 0,
+    "built": [
+     "palac"
+    ],
+    "work": 76,
+    "stateFood": 0,
+    "ration": 3
+   }
+  ]
+ }
+}

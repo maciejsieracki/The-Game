@@ -1,39 +1,45 @@
-//! R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101 (D3-74): dane raportu zdobycia miasta w odpowiedzi mostu.
+//! R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101 (D3-74): city capture report data in the bridge response.
 //!
-//! Pin web `07d2fbd72`:
-//! * `gra/src/main.ts` ok. 12760 (`showCityCaptureNoticeDeferred`, heks miasta dla „Wejdź do miasta"),
+//! Web pin `07d2fbd72`:
+//! * `gra/src/main.ts` ok. 12760 (`showCityCaptureNoticeDeferred`, city hex for "Enter city"),
 //! * `gra/src/main.ts` ok. 1781-1924 (`buildCityCaptureReportRows`, `mirrorCaptureReportRowsForVictim`),
 //! * `gra/src/ui/cityCaptureNotice.ts` ok. 59 (`CaptureReportRow`), ok. 233 (`showCityCaptureNotice`).
 //!
-//! Ten moduł TYLKO opakowuje dane: wiersze liczy `city_capture_apply::build_city_capture_report_rows` (albo
-//! ścieżka stolicy/eliminacji z `capital_plunder`), a zapis karty robi `siege_capture_events`. Tu nie ma reguł zdobycia
-//! ani ekonomii — jest projekcja do DTO mostu (camelCase) i wybór rodzaju raportu.
+//! This module ONLY wraps data: rows are computed by `city_capture_apply::build_city_capture_report_rows` (or by the
+//! capital/elimination path of `capital_plunder`), and the card is written by `siege_capture_events`. There are no
+//! capture rules or economy here: it is a projection to the bridge DTO (camelCase) and the choice of report kind.
 //!
-//! Granice jawne (luki dla D6 / UI, nazwane w raporcie tematu):
-//! * pole `collapsible` (web `CaptureReportRow.collapsible`, surowce w zwijanej sekcji) nie istnieje w `CaptureRow`;
-//! * tekst wierszy jest po polsku z silnika (nie klucze i18n) — tabela K1 w raporcie tematu;
-//! * wiersz `group` jest przenoszony, ale panel WYDARZENIA i modal rozstrzyga go po stronie dekodera TS.
+//! Explicit boundaries (gaps for D6 / UI, named in the topic report):
+//! * row text is Polish engine text (not i18n keys) - table K1 in the topic report;
+//! * the `group` field is carried, but the EVENT panel and the modal resolve it on the TS decoder side.
+//!
+//! The `collapsible` flag (web `CaptureReportRow.collapsible`, stock resources in the modal's collapsed section) is
+//! carried by [`CaptureReportRow`] from `city_capture_apply` and reaches the DTO only when `true`.
 
 use serde::{Deserialize, Serialize};
 
-use crate::domain::city_capture_apply::CapitalCaptureKind;
+use crate::domain::city_capture_apply::{CapitalCaptureKind, CaptureReportRow};
 use crate::domain::siege_capture_events::{mirror_capture_report_rows_for_victim, CaptureRow};
 
-/// Web `CaptureReportRow` (bez `collapsible`, patrz nagłówek).
+/// Web `CaptureReportRow` (`label`, `value`, `tone`, `group`, `collapsible`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CaptureReportRowDto {
     pub label: String,
     pub value: String,
-    /// `'gain' | 'loss' | 'info'`; pole nieobecne = `None`.
+    /// `'gain' | 'loss' | 'info'`; absent field = `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tone: Option<String>,
-    /// `'przejete' | 'lup' | 'strata'`; pole nieobecne = `None`.
+    /// Web `collapsible: true` (stock resources in the collapsed section); `false` is left off the wire, as web
+    /// leaves it `undefined`.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub collapsible: bool,
+    /// `'przejete' | 'lup' | 'strata'`; absent field = `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<String>,
 }
 
-/// Heks miasta (współrzędne osiowe silnika), do ustawienia kamery.
+/// City hex (engine axial coordinates), used to position the camera.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CityCaptureHexDto {
     pub q: i32,
@@ -49,9 +55,9 @@ pub struct CityCaptureReportDto {
     /// Web id miasta w karcie (`city<N>`).
     pub city_id: String,
     pub city_name: String,
-    /// Heks miasta po zdobyciu (kamera po „Wejdź do miasta").
+    /// City hex after the capture (camera for "Enter city").
     pub hex: CityCaptureHexDto,
-    /// Web `eliminatedCivLabel`; `None` poza eliminacją.
+    /// Web `eliminatedCivLabel`; `None` outside an elimination.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub eliminated_civ_label: Option<String>,
     /// Wiersze z perspektywy ZDOBYWCY (web `buildCityCaptureReportRows`).
@@ -60,8 +66,8 @@ pub struct CityCaptureReportDto {
     pub victim_rows: Vec<CaptureReportRowDto>,
 }
 
-/// Rodzaj raportu wg web `CityCaptureReportKind`: eliminacja (ostatnie miasto cywilizacji) ma pierwszeństwo,
-/// potem stolica, w pozostałych przypadkach zwykłe zdobycie.
+/// Report kind per web `CityCaptureReportKind`: elimination (the civilization's last city) takes precedence,
+/// then capital, otherwise a regular capture.
 #[must_use]
 pub fn capture_report_kind(
     eliminated_owner: bool,
@@ -76,18 +82,21 @@ pub fn capture_report_kind(
     }
 }
 
-/// Mapuje wiersz silnika na DTO (1:1, bez zmiany etykiet ani wartości).
+/// Maps an engine report row to the DTO (1:1: label, value, tone, group and the `collapsible` flag).
 #[must_use]
-pub fn capture_report_row_dto(row: &CaptureRow) -> CaptureReportRowDto {
+pub fn capture_report_row_dto(row: &CaptureReportRow) -> CaptureReportRowDto {
     CaptureReportRowDto {
-        label: row.label.clone(),
-        value: row.value.clone(),
-        tone: row.tone.clone(),
-        group: row.group.clone(),
+        label: row.row.label.clone(),
+        value: row.row.value.clone(),
+        tone: row.row.tone.clone(),
+        group: row.row.group.clone(),
+        collapsible: row.collapsible,
     }
 }
 
-/// Składa raport DTO z wierszy zapisanych w karcie zdobycia (te same wiersze, które dostaje `recordCityCaptureEvent`).
+/// Builds the report DTO from the capture report rows (the same rows `recordCityCaptureEvent` receives, with the
+/// `collapsible` flag). Web `mirrorCaptureReportRowsForVictim` keeps positions 1:1 and its `...r` copies
+/// `collapsible`, so victim rows take the flag from the same index.
 #[must_use]
 pub fn build_city_capture_report_dto(
     kind: &str,
@@ -95,8 +104,19 @@ pub fn build_city_capture_report_dto(
     city_name: &str,
     hex: (i32, i32),
     eliminated_civ_label: Option<&str>,
-    rows: &[CaptureRow],
+    rows: &[CaptureReportRow],
 ) -> CityCaptureReportDto {
+    let plain: Vec<CaptureRow> = rows.iter().map(|r| r.row.clone()).collect();
+    let victim_rows = mirror_capture_report_rows_for_victim(&plain)
+        .into_iter()
+        .zip(rows)
+        .map(|(row, source)| {
+            capture_report_row_dto(&CaptureReportRow {
+                row,
+                collapsible: source.collapsible,
+            })
+        })
+        .collect();
     CityCaptureReportDto {
         kind: kind.to_owned(),
         city_id: city_id.to_owned(),
@@ -104,23 +124,35 @@ pub fn build_city_capture_report_dto(
         hex: CityCaptureHexDto { q: hex.0, r: hex.1 },
         eliminated_civ_label: eliminated_civ_label.map(str::to_owned),
         rows: rows.iter().map(capture_report_row_dto).collect(),
-        victim_rows: mirror_capture_report_rows_for_victim(rows)
-            .iter()
-            .map(capture_report_row_dto)
-            .collect(),
+        victim_rows,
     }
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn row(label: &str, value: &str, tone: &str, group: &str) -> CaptureRow {
-        CaptureRow {
-            label: label.to_owned(),
-            value: value.to_owned(),
-            tone: Some(tone.to_owned()),
-            group: Some(group.to_owned()),
+    fn row(label: &str, value: &str, tone: &str, group: &str) -> CaptureReportRow {
+        CaptureReportRow {
+            row: CaptureRow {
+                label: label.to_owned(),
+                value: value.to_owned(),
+                tone: Some(tone.to_owned()),
+                group: Some(group.to_owned()),
+            },
+            collapsible: false,
+        }
+    }
+
+    /// Web `collapsible: true`: a stock resource row (`EMPIRE_STOCK_RESOURCE_KEYS`).
+    fn stock_row(label: &str, value: &str) -> CaptureReportRow {
+        CaptureReportRow {
+            collapsible: true,
+            ..row(label, value, "gain", "przejete")
         }
     }
 
@@ -152,11 +184,11 @@ mod tests {
     #[test]
     fn dto_keeps_captor_rows_and_mirrors_victim_rows() {
         let rows = vec![
-            row("Ludność", "+5", "gain", "przejete"),
-            row("Złoto ze skarbca", "+120", "gain", "lup"),
+            row("Population", "+5", "gain", "przejete"),
+            row("Treasury gold", "+120", "gain", "lup"),
             row(
-                "Pula pracy",
-                "przepadła — nie przechodzi na zdobywcę",
+                "Labour pool",
+                "lost, not transferred to the captor",
                 "loss",
                 "strata",
             ),
@@ -172,24 +204,60 @@ mod tests {
     }
 
     #[test]
+    fn collapsible_flag_reaches_captor_and_victim_rows_by_position() {
+        let rows = vec![
+            row("Population", "+5", "gain", "przejete"),
+            stock_row("Drewno", "+30"),
+            stock_row("Stone", "+12"),
+            row("Treasury gold", "+120", "gain", "lup"),
+        ];
+        let dto = build_city_capture_report_dto("zwykle", "city7", "Gniezno", (3, -2), None, &rows);
+        let captor: Vec<bool> = dto.rows.iter().map(|r| r.collapsible).collect();
+        let victim: Vec<bool> = dto.victim_rows.iter().map(|r| r.collapsible).collect();
+        assert_eq!(captor, [false, true, true, false]);
+        assert_eq!(
+            victim, captor,
+            "mirror keeps positions, web spreads collapsible"
+        );
+        assert_eq!(dto.victim_rows[1].value, "\u{2212}30");
+        assert_eq!(dto.victim_rows[1].label, "Drewno");
+    }
+
+    #[test]
+    fn collapsible_is_omitted_on_the_wire_when_false_and_present_when_true() {
+        let rows = vec![
+            row("Population", "+5", "gain", "przejete"),
+            stock_row("Drewno", "+30"),
+        ];
+        let dto = build_city_capture_report_dto("zwykle", "city7", "Gniezno", (3, -2), None, &rows);
+        let v = serde_json::to_value(&dto).expect("serialize");
+        assert!(v["rows"][0].get("collapsible").is_none());
+        assert_eq!(v["rows"][1]["collapsible"], true);
+        assert_eq!(v["victimRows"][1]["collapsible"], true);
+    }
+
+    #[test]
     fn dto_json_is_camel_case_and_omits_absent_optionals() {
         let dto = build_city_capture_report_dto(
             "eliminacja",
             "city1",
-            "Kraków",
+            "Krakow",
             (0, 0),
             Some("Bizancjum"),
-            &[CaptureRow {
-                label: "Łup".to_owned(),
-                value: "brak".to_owned(),
-                tone: None,
-                group: None,
+            &[CaptureReportRow {
+                row: CaptureRow {
+                    label: "Loot".to_owned(),
+                    value: "brak".to_owned(),
+                    tone: None,
+                    group: None,
+                },
+                collapsible: false,
             }],
         );
         let v = serde_json::to_value(&dto).expect("serialize");
         assert_eq!(v["kind"], "eliminacja");
         assert_eq!(v["cityId"], "city1");
-        assert_eq!(v["cityName"], "Kraków");
+        assert_eq!(v["cityName"], "Krakow");
         assert_eq!(v["hex"]["q"], 0);
         assert_eq!(v["eliminatedCivLabel"], "Bizancjum");
         assert!(v["rows"][0].get("tone").is_none());
@@ -197,8 +265,8 @@ mod tests {
         assert!(v["victimRows"].is_array());
     }
 
-    /// Scenariusze przez prawdziwą ścieżkę zdobycia bez bitwy (`apply_capture_without_battle`), ten sam konsument
-    /// co `recordCityCaptureEvent` (web `main.ts:36222-36258`), więc raport DTO powstaje z żywych wierszy silnika.
+    /// Scenarios through the real capture-without-battle path (`apply_capture_without_battle`), the same consumer as
+    /// `recordCityCaptureEvent` (web `main.ts:36222-36258`), so the report DTO is built from live engine rows.
     mod scenarios {
         use super::*;
         use crate::domain::city_capture_apply::{
@@ -217,7 +285,7 @@ mod tests {
         const CAPTOR_CITY: u64 = 902;
         const VICTIM_SECOND_CITY: u64 = 901;
 
-        /// Stan z miastem `CITY` (hex 4,5, pop 6) należącym do `city_owner`; opcjonalnie drugie miasto ofiary.
+        /// State with city `CITY` (hex 4,5, pop 6) owned by `city_owner`; optionally a second victim city.
         fn base(
             status: RelationStatus,
             city_owner: u64,
@@ -301,7 +369,7 @@ mod tests {
             assert!(rep
                 .rows
                 .iter()
-                .any(|r| r.label == "Ludność" && r.value.starts_with('+')));
+                .any(|r| r.label == "Ludność" && r.value.starts_with('+'))); // i18n-allow: asserts the engine row label (Polish engine text)
             assert_eq!(rep.victim_rows.len(), rep.rows.len());
         }
 

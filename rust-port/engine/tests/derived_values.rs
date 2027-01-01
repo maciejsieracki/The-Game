@@ -717,6 +717,30 @@ fn storage_caps_cover_each_era_and_difficulty_once() {
         assert_eq!(diffs.len(), 3);
         assert!(diffs.iter().all(|d| POZIOM_TRUDNOSCI_AXIS.contains(d)));
     }
+    // Values of web pin 07d2fbd72: base 50000 and +20% of the base per warehouse, doubled each era.
+    use civ_engine::domain::turn_economy::economy_upkeep_p1::{
+        owner_resource_capacity_per_type, DEFAULT_OWNER_STORAGE_PARAMS,
+    };
+    for (row, (era, base, bonus)) in table.wiersze.iter().zip([
+        (1_u32, 50_000_u32, 10_000_u32),
+        (2, 100_000, 20_000),
+        (3, 200_000, 40_000),
+    ]) {
+        assert_eq!(row.epoka_ordynal, era);
+        for w in &row.wartosci {
+            assert_eq!(w.surowce_baza_epoki, base, "era {era}");
+            assert_eq!(w.surowce_bonus_na_magazyn_epoki, bonus, "era {era}");
+            // The table agrees with the cap the engine computes.
+            for count in 0..=3_u32 {
+                let cap = owner_resource_capacity_per_type(
+                    f64::from(count),
+                    &DEFAULT_OWNER_STORAGE_PARAMS,
+                    f64::from(era),
+                );
+                assert_eq!(cap, f64::from(base + bonus * count), "era {era} x{count}");
+            }
+        }
+    }
 }
 
 #[test]

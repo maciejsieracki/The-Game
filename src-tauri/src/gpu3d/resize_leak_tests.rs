@@ -215,11 +215,7 @@ impl Gpu {
         let adapter = match pollster::block_on(instance.request_adapter(&options)) {
             Ok(adapter) => adapter,
             Err(err) => {
-                assert!(
-                    std::env::var("REQUIRE_GPU").as_deref() != Ok("1"),
-                    "GPU adapter required: {err}"
-                );
-                report(&format!("SKIPPED [{test}]: no GPU adapter ({err})"));
+                crate::gpu3d::test_gpu::no_adapter(test, &err);
                 return None;
             }
         };

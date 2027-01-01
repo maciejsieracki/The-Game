@@ -27,6 +27,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs'; // R5: jawna tabela odstępstw (rejestr, także szablony)
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -43,6 +44,7 @@ const PIN_LINES = readFileSync(join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')
 const TMP = mkdtempSync(join(argOf('--tmp-dir') ?? tmpdir(), 'k08d-handel-pin-'));
 
 const results = [];
+const odsUzyte = new Set(); // R5: klucze tabeli odstępstw użyte w tym przebiegu
 const check = (id, pin, got, want) => {
   const ok = JSON.stringify(got) === JSON.stringify(want);
   results.push({ id, pin, ok });
@@ -284,7 +286,9 @@ try {
     const portOut = isSlider
       ? runSlider((m) => call({ slider: (c, v, d) => mod.port.renderHandelSlidersPanel(m, c, v, d) }))
       : runCard(() => call({ card: (c, v, d) => mod.port.buildHandelDetailCard(c, v, d) }));
-    check(`exec.${id}`, `pin-exec vs port: HTML (${pinOut.length} znaków)`, portOut, pinOut);
+    const ods = applyOdstepstwa('run-k08d-handel-pin', pinOut); // R5: pin → port tylko dla wpisów tabeli
+    for (const k of ods.uzyte) odsUzyte.add(k);
+    check(`exec.${id}`, `pin-exec vs port: HTML (${pinOut.length} znaków)`, portOut, ods.text);
     check(`exec.${id}.nonEmpty`, 'wynik niepusty', pinOut.length > 0, true);
   }
 
@@ -318,6 +322,8 @@ try {
   const spi = mod.pin.buildHandelDetailCard(city, view, data).outerHTML;
   check('exec.anchor.mennicaSpi', 'ostrzeżenie „Mennica nieaktywna" bez złota', spi.includes('Mennica nieaktywna'), true);
 
+  const odsMartwe = martweWpisy('run-k08d-handel-pin', odsUzyte);
+  check('ods.noDead', `wpisy tabeli odstępstw użyte w porównaniu (martwe: ${odsMartwe.join(', ') || 'brak'})`, odsMartwe.length, 0);
   const fails = results.filter((r) => !r.ok);
   for (const r of results) console.log(`${r.ok ? 'OK  ' : 'FAIL'} ${r.id} | ${r.pin}`);
   console.log(`\nk08d-handel-pin: ${results.length - fails.length}/${results.length} zgodnych`);

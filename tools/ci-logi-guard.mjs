@@ -90,6 +90,50 @@ function stepsOf(job) {
   return steps;
 }
 
+// Rule 5: two run-logged.sh calls of one job must not share a NAME (the wrapper appends to the same log).
+// Static NAMEs are compared as written. A NAME whose $VARs are all loop variables is expanded over the fixed
+// word lists of their "for VAR in WORDS; do" loops of the same job (cartesian product); every expanded name is compared too. A NAME that cannot be
+// resolved statically (e.g. built from a file path) is not checked here: run-logged.sh appends at runtime.
+const RUN_LOGGED_CALL = /run-logged\.sh\s+("?)([^\s"]+)\1\s/;
+const FOR_LOOP = /\bfor\s+([A-Za-z_]\w*)\s+in\s+([^;]+);\s*do\b/;
+
+// Loops are read in line order: a call is expanded over the words of the nearest loop of its variable
+// that precedes it (a later loop with the same variable does not rewrite the earlier call's words).
+export function nameCollisions(file, job) {
+  const loops = new Map();
+  const seen = new Map();
+  const violations = [];
+  for (const line of job.lines) {
+    const trimmed = line.text.trim();
+    if (trimmed.startsWith('#')) continue;
+    const loop = FOR_LOOP.exec(trimmed);
+    if (loop) loops.set(loop[1], loop[2].trim().split(/\s+/));
+    const call = RUN_LOGGED_CALL.exec(trimmed);
+    if (!call) continue;
+    const no = line.no;
+    const name = call[2];
+    const vars = [...name.matchAll(/\$\{?(\w+)\}?/g)].map((m) => m[1]);
+    let names = [name];
+    if (vars.length > 0) {
+      // Every variable must come from a loop with a static word list; otherwise the NAME is runtime-only.
+      // The expansion is the cartesian product over the distinct variables (dom-$h-$k: all pairs).
+      const unique = [...new Set(vars)];
+      if (unique.some((v) => !loops.has(v) || loops.get(v).some((w) => w.includes('$')))) continue;
+      let combos = [{}];
+      for (const v of unique) combos = combos.flatMap((c) => loops.get(v).map((w) => ({ ...c, [v]: w })));
+      names = combos.map((c) => name.replace(/\$\{?(\w+)\}?/g, (_, v) => c[v]));
+    }
+    for (const resolved of names) {
+      if (seen.has(resolved)) {
+        violations.push(`${file}:${no}: job ${job.id} reuses run-logged.sh NAME ${resolved} (first at line ${seen.get(resolved)}); the log would be appended to`);
+      } else {
+        seen.set(resolved, no);
+      }
+    }
+  }
+  return violations;
+}
+
 export function findViolations(workflows) {
   const violations = [];
   for (const [file, text] of workflows) {
@@ -105,6 +149,7 @@ export function findViolations(workflows) {
           violations.push(`${file}:${line.no}: test command in job ${job.id} is not wrapped by run-logged.sh: ${command}`);
         }
       }
+      violations.push(...nameCollisions(file, job));
       if (!wrapped || exempt) continue;
       const steps = stepsOf(job);
       const last = steps.at(-1) ?? [];
