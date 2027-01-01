@@ -561,7 +561,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 203. TESTY-LOCALE — [HAIKU/medium] testy node pod locale pl_PL i en_US (niesprawdzone w poz. 198).
 204. TESTY-DATA-STREFA-2 — [HAIKU/medium] pozostałe 31 z 45 kombinacji data/strefa z poz. 198.
 205. HARNESS-K08C-PIN — [HAIKU/medium] harness run-k08c nie uruchamia się na dostępnych pinach (uwaga FC kodh): przywrócić na pin 07d2fbd72.
-206. HARNESS-MINIMAPA-PIN — [HAIKU/medium] 2 różnice wywołań canvas w minimapie (src/ui/minimapHud.ts:315) na starym pinie: przełączyć harness na pin 07d2fbd72.
+206. HARNESS-MINIMAPA-PIN — [HAIKU/medium] 2 różnice wywołań canvas w minimapie (src/ui/minimapHud.ts:315) na starym pinie: przełączyć harness na pin 07d2fbd72. ✅ PO FC 2027-01-01 (claude-d5-mmap-fc)
 207. HARNESS-JEZYK-DLUG — [HAIKU/medium] (orkiestrator 2027-01-01, niski priorytet) przełożyć na angielski zaległe polskie linie w harnessach D5 (tools/dom-harness*, run-k08c); linie silnika przekazuje orkiestrator osobno.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
