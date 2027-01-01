@@ -458,6 +458,8 @@ impl World {
     /// The loop has failed: the end screen and the panels go away, a siege
     /// battle ends in the engine and `main` hears of it.
     fn end_failed_battle(&mut self, engine: &SharedEngine) {
+        // `end_siege` changes the engine without a reload.
+        self.cursor_at = None;
         let Some(siege) = self.siege.as_mut() else {
             return;
         };
@@ -1152,6 +1154,18 @@ pub(crate) const fn test_battle(world: &mut World) -> &mut BattleOverlay {
     &mut world.battle
 }
 
+/// Keeps `kind` as the cursor of `hex`, as a pointer move over it does.
+#[cfg(test)]
+pub(crate) fn test_keep_cursor(world: &mut World, hex: HexCoord, kind: MapCursor) {
+    world.cursor_at = Some((hex, kind));
+}
+
+/// The cursor kept per hex, if any.
+#[cfg(test)]
+pub(crate) fn test_kept_cursor(world: &World) -> Option<(HexCoord, MapCursor)> {
+    world.cursor_at
+}
+
 /// Lets a test world run the siege battle of `engine`, like `thread_main`.
 #[cfg(test)]
 pub(crate) fn test_siege(
@@ -1581,6 +1595,11 @@ pub(super) fn tick_frame(
         // (`tick_battle`): a window without an area advances no battle time.
         let wall_ms = if state.drawable() { dt * 1000.0 } else { 0.0 };
         siege.frame(state, &mut world.battle, wall_ms, report);
+        // A siege command changes the engine without a reload (a step, or the
+        // end of the battle applied here): the cursor kept per hex is stale.
+        if siege.take_engine_touched() {
+            world.cursor_at = None;
+        }
         let saved = siege.take_saved().map(MainEvent::state_changed);
         world.to_main.extend(saved);
         let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
