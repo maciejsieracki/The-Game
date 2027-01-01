@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 42] = [
+const COMMAND_KINDS: [&str; 43] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -74,6 +74,7 @@ const COMMAND_KINDS: [&str; 42] = [
     "disband_unit",
     "resolve_field_battle",
     "cancel_field_battle",
+    "get_game_end",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -122,6 +123,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::DisbandUnit { .. } => 39,
         EngineCommand::ResolveFieldBattle => 40,
         EngineCommand::CancelFieldBattle => 41,
+        EngineCommand::GetGameEnd => 42,
     }
 }
 
@@ -258,6 +260,7 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::DisbandUnit { unit_id: 1 },
         EngineCommand::ResolveFieldBattle,
         EngineCommand::CancelFieldBattle,
+        EngineCommand::GetGameEnd,
     ]
 }
 
