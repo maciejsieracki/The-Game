@@ -167,13 +167,13 @@
       "polecenia": [["node", "--test", "tools/check-web-compare-high.test.mjs"]]
     },
     "web-compare-podsumowanie-skrypt": {
-      "opis": "Podsumowanie web_compare na biezacym drzewie (tools/web-compare-podsumowanie.mjs, jak krok Web compare summary w rust-renderer.yml (linie 486-489)): czyta tylko pliki; bez wynikow brak danych i ostrzezenia, kod wyjscia 0",
+      "opis": "Podsumowanie web_compare na biezacym drzewie (tools/web-compare-podsumowanie.mjs, jak krok Web compare summary w rust-renderer.yml (linie 943-946)): czyta tylko pliki; bez wynikow brak danych i ostrzezenia, kod wyjscia 0",
       "szybka": true,
       "katalog": ".",
       "polecenia": [["node", "tools/web-compare-podsumowanie.mjs"]]
     },
     "web-compare-podsumowanie-testy": {
-      "opis": "Testy podsumowania web_compare dla kroku Web compare summary w rust-renderer.yml (linie 486-489) (tools/web-compare-podsumowanie.test.mjs): kompletny zielony zestaw, scena czerwona, brak sceny i katalogu, uszkodzony JSON, scena bez ROI, limit 1 MiB",
+      "opis": "Testy podsumowania web_compare dla kroku Web compare summary w rust-renderer.yml (linie 943-946) (tools/web-compare-podsumowanie.test.mjs): kompletny zielony zestaw, scena czerwona, brak sceny i katalogu, uszkodzony JSON, scena bez ROI, limit 1 MiB",
       "szybka": true,
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/web-compare-podsumowanie.test.mjs"]]
@@ -567,7 +567,7 @@
       "bramki": ["web-compare-high-straznik", "web-compare-high-testy"]
     },
     {
-      "opis": "podsumowanie web_compare (krok Web compare summary w rust-renderer.yml (linie 486-489); skrypt tools/web-compare-podsumowanie.mjs czyta SCENES i liste kroku high)",
+      "opis": "podsumowanie web_compare (krok Web compare summary w rust-renderer.yml (linie 943-946); skrypt tools/web-compare-podsumowanie.mjs czyta SCENES i liste kroku high)",
       "wzorce": ["rust-port/renderer/tests/gpu_web_compare.rs", ".github/workflows/rust-renderer.yml", "tools/web-compare-podsumowanie*.mjs", "tools/check-web-compare-high*.mjs"],
       "bramki": ["web-compare-podsumowanie-testy", "web-compare-podsumowanie-skrypt"]
     },

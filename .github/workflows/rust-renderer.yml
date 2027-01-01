@@ -213,14 +213,11 @@ jobs:
         run: cargo test --locked --all-targets --features gpu --no-run
 
   web-compare:
-    name: Web vs Rust screenshot comparison (lavapipe + Chromium)
+    name: "Web vs Rust screenshot comparison (lavapipe + Chromium): medium"
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # Trend baseline (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225): this job alone reads the artifacts of an earlier run
-    # through the Actions API. The workflow level stays contents: read.
     permissions:
       contents: read
-      actions: read
     defaults:
       run:
         working-directory: rust-port/renderer
@@ -280,6 +277,8 @@ jobs:
           test -x "$CHROMIUM_PATH"
           echo "CHROMIUM_PATH=$CHROMIUM_PATH" >> "$GITHUB_ENV"
 
+      # Split of the web compare (R-CLAUDE-D5-CI-WEB-COMPARE-PODZIAL-20270101): medium, low and the two
+      # high shards are parallel jobs of their own; web-compare-summary joins their metrics.
       # Same command and thresholds as tools/web_compare (compare.mjs exits 1
       # when masked MAE > 8, BAD% > 12 or SSIM < 0.90).  A skipped GPU test
       # (no adapter) must fail here, not pass silently.  Scenes: `all` = the
@@ -302,15 +301,113 @@ jobs:
             exit 1
           fi
 
-      # Coverage of the high step below (R-CLAUDE-D5-WEB-COMPARE-LISTA-HIGH-20261225):
-      # every scene of SCENES in tests/gpu_web_compare.rs is in its explicit list
-      # or in tools/web_compare/high-exceptions.txt with a reason. Reads files
-      # only (no GPU, browser or cargo); runs even after a failed medium step.
-      - name: Web compare high list covers every scene
-        if: success() || failure()
-        working-directory: .
-        run: node tools/check-web-compare-high.mjs
+      - name: Upload screenshots, diff and metrics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: web-compare-medium-${{ github.run_id }}
+          path: |
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/*.png
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/metrics.json
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/scene.json
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/web-gl.json
+            ${{ runner.temp }}/web-compare*.log
+          if-no-files-found: warn
+          retention-days: 14
 
+      # Metrics of this job for the summary job (web-compare-summary): metrics.json only, so the
+      # artifact stays small. A scene missing from it is a missing row of the summary, never a green one.
+      - name: Metrics of the medium step for the summary job
+        if: always()
+        run: |
+          out="$RUNNER_TEMP/web-compare-metrics"
+          rm -rf "$out"
+          mkdir -p "$out"
+          for metrics in "$GITHUB_WORKSPACE/rust-port/renderer/target/web_compare/medium"/*/metrics.json; do
+            [ -f "$metrics" ] || continue
+            scene=$(basename "$(dirname "$metrics")")
+            mkdir -p "$out/medium/$scene"
+            cp "$metrics" "$out/medium/$scene/metrics.json"
+          done
+      - name: Upload metrics of the medium step (for the summary job)
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: web-compare-metrics-medium-${{ github.run_id }}
+          path: ${{ runner.temp }}/web-compare-metrics
+          if-no-files-found: ignore
+          retention-days: 14
+
+
+  web-compare-high-1:
+    name: "Web vs Rust screenshot comparison (lavapipe + Chromium): high, shard 1 of 2"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: rust-port/renderer
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_BUILD_JOBS: 2
+      CARGO_TARGET_DIR: ${{ github.workspace }}/rust-port/renderer/target
+    steps:
+      # The `runner` context is not available in job-level `env` (the whole
+      # workflow file was rejected by GitHub with 0 jobs since 2c84eb604,
+      # R-CLAUDE-R3D-CI-SCENY-HIGH-20261222); the paths go via GITHUB_ENV.
+      - name: Work paths under RUNNER_TEMP
+        working-directory: .
+        run: |
+          echo "WEB_COMPARE_WORK=$RUNNER_TEMP/web-compare" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/pw-browsers" >> "$GITHUB_ENV"
+
+      # Shallow checkout (default depth 1). build-web.sh archives the web pin 07d2fbd72,
+      # which is not an ancestor of the checked-out ref, so the pin object is fetched by
+      # name with --depth=1 by web-pins.sh (the pins of this job in web-pins.tsv), the
+      # same way rust-engine does it. Measured 2026-12-25 (gh api, read only, 6 runs each):
+      # full-history checkout 76-130 s, shallow checkout 14-44 s; the pin fetch is not measured yet.
+      - name: Checkout (shallow; the web pin object is fetched below)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Fetch web pin object (build-web.sh archives it)
+        shell: bash
+        working-directory: .
+        run: bash .github/scripts/web-pins.sh fetch web-compare
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+
+      # libegl1 (brings libegl-mesa0 and mesa-libgallium): Chromium draws the
+      # high reference with Mesa llvmpipe through ANGLE `gl-egl`
+      # (R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223). Neither
+      # mesa-vulkan-drivers nor Playwright's own package list contains it.
+      - name: Install Mesa lavapipe (Vulkan adapter for wgpu) and EGL (llvmpipe for Chromium)
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1 libegl1
+
+      - name: Build the web bundle of the pin (outside the repo)
+        run: tools/web_compare/build-web.sh "$WEB_COMPARE_WORK"
+
+      - name: Install Chromium matching the pin playwright-core
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$WEB_COMPARE_WORK/gra/node_modules/playwright-core/cli.js"
+          node "$WEB_COMPARE_WORK/gra/node_modules/playwright-core/cli.js" install chromium
+          CHROMIUM_PATH=$(NODE_PATH="$WEB_COMPARE_WORK/gra/node_modules" node -e "console.log(require('playwright-core').chromium.executablePath())")
+          test -x "$CHROMIUM_PATH"
+          echo "CHROMIUM_PATH=$CHROMIUM_PATH" >> "$GITHUB_ENV"
+
+      # High-quality shards (R-CLAUDE-D5-CI-WEB-COMPARE-PODZIAL-20270101): the explicit high list is split in
+      # two halves of the list order, 62 + 62 scenes; the two steps together name every scene of SCENES
+      # once (tools/check-web-compare-high.mjs, run in web-compare-summary). Measured on CI 2027-01-01 (gh api):
+      # the one-step high ran 21 min 53 s (green run 53181432953), cancelled at 22 min (53191892239).
       # Quality `high` (R-CLAUDE-R3D-ANTYALIASING / AA-PRESETY): web
       # `renderQuality: 'high'` (antialias, shadows) vs Rust QualityTier::High
       # + MSAA 4x, the same compare.mjs thresholds and --require-roi as the
@@ -460,10 +557,10 @@ jobs:
       # in high (medium 0.30 / 0.9909 and 0.9908); another moment, rams or stones
       # without motion and a stone left out fail (README, "Siege machines in
       # motion").
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 124 scenes)
+      - name: Web compare at quality high, shard 1 of 2 (MSAA, llvmpipe reference)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered reveal_land reveal_rivers deferred_token battle_shots battle_shots_siege terrain_flat terrain_relief terrain_water battle_breach_wall battle_breach_gate battle_breach_palisade hidpi_quarter hidpi_half hidpi_double battle_orders battle_orders_preview battle_orders_target battle_towers_stone battle_towers_palisade battle_towers_destroyed battle_towers_volley battle_machines_strike battle_machines_recoil
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |
@@ -475,11 +572,235 @@ jobs:
           fi
           grep -q 'msaa samples=4' "$RUNNER_TEMP/web-compare-high.log" || { echo "::error::high step ran without MSAA 4x"; exit 1; }
 
+
       # Without Mesa's EGL driver the high reference must be an error, never a
       # SwiftShader frame.
       - name: Missing llvmpipe driver is an error (negative test of the high reference)
         if: success() || failure()
         run: tools/web_compare/check-reference.sh "$WEB_COMPARE_WORK" "$CARGO_TARGET_DIR/web_compare/high/terrain"
+
+      - name: Upload screenshots, diff and metrics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: web-compare-high-1-${{ github.run_id }}
+          path: |
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/*.png
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/metrics.json
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/scene.json
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/web-gl.json
+            ${{ runner.temp }}/web-compare*.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      # Metrics of this job for the summary job (web-compare-summary): metrics.json only, so the
+      # artifact stays small. A scene missing from it is a missing row of the summary, never a green one.
+      - name: Metrics of the high step for the summary job
+        if: always()
+        run: |
+          out="$RUNNER_TEMP/web-compare-metrics"
+          rm -rf "$out"
+          mkdir -p "$out"
+          for metrics in "$GITHUB_WORKSPACE/rust-port/renderer/target/web_compare/high"/*/metrics.json; do
+            [ -f "$metrics" ] || continue
+            scene=$(basename "$(dirname "$metrics")")
+            mkdir -p "$out/high/$scene"
+            cp "$metrics" "$out/high/$scene/metrics.json"
+          done
+      - name: Upload metrics of the high step (for the summary job)
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: web-compare-metrics-high-1-${{ github.run_id }}
+          path: ${{ runner.temp }}/web-compare-metrics
+          if-no-files-found: ignore
+          retention-days: 14
+
+
+  web-compare-high-2:
+    name: "Web vs Rust screenshot comparison (lavapipe + Chromium): high, shard 2 of 2"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: rust-port/renderer
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_BUILD_JOBS: 2
+      CARGO_TARGET_DIR: ${{ github.workspace }}/rust-port/renderer/target
+    steps:
+      # The `runner` context is not available in job-level `env` (the whole
+      # workflow file was rejected by GitHub with 0 jobs since 2c84eb604,
+      # R-CLAUDE-R3D-CI-SCENY-HIGH-20261222); the paths go via GITHUB_ENV.
+      - name: Work paths under RUNNER_TEMP
+        working-directory: .
+        run: |
+          echo "WEB_COMPARE_WORK=$RUNNER_TEMP/web-compare" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/pw-browsers" >> "$GITHUB_ENV"
+
+      # Shallow checkout (default depth 1). build-web.sh archives the web pin 07d2fbd72,
+      # which is not an ancestor of the checked-out ref, so the pin object is fetched by
+      # name with --depth=1 by web-pins.sh (the pins of this job in web-pins.tsv), the
+      # same way rust-engine does it. Measured 2026-12-25 (gh api, read only, 6 runs each):
+      # full-history checkout 76-130 s, shallow checkout 14-44 s; the pin fetch is not measured yet.
+      - name: Checkout (shallow; the web pin object is fetched below)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Fetch web pin object (build-web.sh archives it)
+        shell: bash
+        working-directory: .
+        run: bash .github/scripts/web-pins.sh fetch web-compare
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+
+      # libegl1 (brings libegl-mesa0 and mesa-libgallium): Chromium draws the
+      # high reference with Mesa llvmpipe through ANGLE `gl-egl`
+      # (R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223). Neither
+      # mesa-vulkan-drivers nor Playwright's own package list contains it.
+      - name: Install Mesa lavapipe (Vulkan adapter for wgpu) and EGL (llvmpipe for Chromium)
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1 libegl1
+
+      - name: Build the web bundle of the pin (outside the repo)
+        run: tools/web_compare/build-web.sh "$WEB_COMPARE_WORK"
+
+      - name: Install Chromium matching the pin playwright-core
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$WEB_COMPARE_WORK/gra/node_modules/playwright-core/cli.js"
+          node "$WEB_COMPARE_WORK/gra/node_modules/playwright-core/cli.js" install chromium
+          CHROMIUM_PATH=$(NODE_PATH="$WEB_COMPARE_WORK/gra/node_modules" node -e "console.log(require('playwright-core').chromium.executablePath())")
+          test -x "$CHROMIUM_PATH"
+          echo "CHROMIUM_PATH=$CHROMIUM_PATH" >> "$GITHUB_ENV"
+
+      # High shard 2 of 2: the scenes of the second half of the high list (see web-compare-high-1).
+      - name: Web compare at quality high, shard 2 of 2 (MSAA, llvmpipe reference)
+        if: success() || failure()
+        env:
+          WEB_COMPARE_SCENES: map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered reveal_land reveal_rivers deferred_token battle_shots battle_shots_siege terrain_flat terrain_relief terrain_water battle_breach_wall battle_breach_gate battle_breach_palisade hidpi_quarter hidpi_half hidpi_double battle_orders battle_orders_preview battle_orders_target battle_towers_stone battle_towers_palisade battle_towers_destroyed battle_towers_volley battle_machines_strike battle_machines_recoil
+          WEB_COMPARE_QUALITY: high
+          WEB_COMPARE_OUT: high
+        run: |
+          set -o pipefail
+          tools/web_compare/run.sh "$WEB_COMPARE_WORK" 2>&1 | tee "$RUNNER_TEMP/web-compare-high.log"
+          if grep -q 'SKIPPED \[web_compare\]' "$RUNNER_TEMP/web-compare-high.log"; then
+            echo "::error::gpu_web_compare skipped: no wgpu adapter (lavapipe missing)"
+            exit 1
+          fi
+          grep -q 'msaa samples=4' "$RUNNER_TEMP/web-compare-high.log" || { echo "::error::high step ran without MSAA 4x"; exit 1; }
+
+
+      - name: Upload screenshots, diff and metrics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: web-compare-high-2-${{ github.run_id }}
+          path: |
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/*.png
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/metrics.json
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/scene.json
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/web-gl.json
+            ${{ runner.temp }}/web-compare*.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      # Metrics of this job for the summary job (web-compare-summary): metrics.json only, so the
+      # artifact stays small. A scene missing from it is a missing row of the summary, never a green one.
+      - name: Metrics of the high step for the summary job
+        if: always()
+        run: |
+          out="$RUNNER_TEMP/web-compare-metrics"
+          rm -rf "$out"
+          mkdir -p "$out"
+          for metrics in "$GITHUB_WORKSPACE/rust-port/renderer/target/web_compare/high"/*/metrics.json; do
+            [ -f "$metrics" ] || continue
+            scene=$(basename "$(dirname "$metrics")")
+            mkdir -p "$out/high/$scene"
+            cp "$metrics" "$out/high/$scene/metrics.json"
+          done
+      - name: Upload metrics of the high step (for the summary job)
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: web-compare-metrics-high-2-${{ github.run_id }}
+          path: ${{ runner.temp }}/web-compare-metrics
+          if-no-files-found: ignore
+          retention-days: 14
+
+
+  web-compare-low:
+    name: "Web vs Rust screenshot comparison (lavapipe + Chromium): low"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: rust-port/renderer
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_BUILD_JOBS: 2
+      CARGO_TARGET_DIR: ${{ github.workspace }}/rust-port/renderer/target
+    steps:
+      # The `runner` context is not available in job-level `env` (the whole
+      # workflow file was rejected by GitHub with 0 jobs since 2c84eb604,
+      # R-CLAUDE-R3D-CI-SCENY-HIGH-20261222); the paths go via GITHUB_ENV.
+      - name: Work paths under RUNNER_TEMP
+        working-directory: .
+        run: |
+          echo "WEB_COMPARE_WORK=$RUNNER_TEMP/web-compare" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/pw-browsers" >> "$GITHUB_ENV"
+
+      # Shallow checkout (default depth 1). build-web.sh archives the web pin 07d2fbd72,
+      # which is not an ancestor of the checked-out ref, so the pin object is fetched by
+      # name with --depth=1 by web-pins.sh (the pins of this job in web-pins.tsv), the
+      # same way rust-engine does it. Measured 2026-12-25 (gh api, read only, 6 runs each):
+      # full-history checkout 76-130 s, shallow checkout 14-44 s; the pin fetch is not measured yet.
+      - name: Checkout (shallow; the web pin object is fetched below)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Fetch web pin object (build-web.sh archives it)
+        shell: bash
+        working-directory: .
+        run: bash .github/scripts/web-pins.sh fetch web-compare
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+
+      # libegl1 (brings libegl-mesa0 and mesa-libgallium): Chromium draws the
+      # high reference with Mesa llvmpipe through ANGLE `gl-egl`
+      # (R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223). Neither
+      # mesa-vulkan-drivers nor Playwright's own package list contains it.
+      - name: Install Mesa lavapipe (Vulkan adapter for wgpu) and EGL (llvmpipe for Chromium)
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1 libegl1
+
+      - name: Build the web bundle of the pin (outside the repo)
+        run: tools/web_compare/build-web.sh "$WEB_COMPARE_WORK"
+
+      - name: Install Chromium matching the pin playwright-core
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$WEB_COMPARE_WORK/gra/node_modules/playwright-core/cli.js"
+          node "$WEB_COMPARE_WORK/gra/node_modules/playwright-core/cli.js" install chromium
+          CHROMIUM_PATH=$(NODE_PATH="$WEB_COMPARE_WORK/gra/node_modules" node -e "console.log(require('playwright-core').chromium.executablePath())")
+          test -x "$CHROMIUM_PATH"
+          echo "CHROMIUM_PATH=$CHROMIUM_PATH" >> "$GITHUB_ENV"
 
       # Quality `low` (R-CLAUDE-R3D-D1-SCENY-JAKOSC-NISKA-20261230): the game's
       # low map quality is renderQuality + mapDetailQuality low on both sides
@@ -503,12 +824,77 @@ jobs:
           fi
           grep -q 'WEB COMPARE quality=Low msaa samples=1' "$RUNNER_TEMP/web-compare-low.log" || { echo "::error::low step did not draw quality low"; exit 1; }
 
+      - name: Upload screenshots, diff and metrics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: web-compare-low-${{ github.run_id }}
+          path: |
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/*.png
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/metrics.json
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/scene.json
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/web-gl.json
+            ${{ runner.temp }}/web-compare*.log
+          if-no-files-found: warn
+          retention-days: 14
+
+
+  web-compare-summary:
+    name: "Web vs Rust screenshot comparison: summary, coverage guard and trend baseline"
+    needs: [web-compare, web-compare-high-1, web-compare-high-2, web-compare-low]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Reads the metrics of the jobs above and the trend baseline (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225);
+    # the only job of the web compare with actions: read (artifacts of earlier runs and of this run).
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout (scripts and scene lists only, no build)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+
+      # Coverage of the high steps of all shards (R-CLAUDE-D5-WEB-COMPARE-LISTA-HIGH-20261225):
+      # every scene of SCENES in tests/gpu_web_compare.rs is in its explicit list
+      # or in tools/web_compare/high-exceptions.txt with a reason. Reads files
+      # only (no GPU, browser or cargo); runs here, also after a failed shard.
+      - name: Web compare high list covers every scene
+        if: always()
+        working-directory: .
+        run: node tools/check-web-compare-high.mjs
+
+      # Metrics of the medium and high shards (artifacts web-compare-metrics-*) into the result folder of
+      # podsumowanie. A missing artifact leaves its scenes missing in the summary, so the summary is not green.
+      - name: Collect the metrics of the medium and high steps
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          in="$RUNNER_TEMP/web-compare-metrics-in"
+          rm -rf "$in"
+          mkdir -p "$in" "$GITHUB_WORKSPACE/rust-port/renderer/target/web_compare"
+          if ! gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'web-compare-metrics-*' --dir "$in" 2>"$RUNNER_TEMP/metrics-download.err"; then
+            echo "::warning::no metrics artifact downloaded; the summary shows the missing scenes"
+            cat "$RUNNER_TEMP/metrics-download.err" >&2
+          fi
+          for part in "$in"/*; do
+            [ -d "$part" ] || continue
+            cp -R "$part"/. "$GITHUB_WORKSPACE/rust-port/renderer/target/web_compare/"
+          done
+
       # Trend baseline (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225): the metrics.json-only artifact
       # web-compare-baseline-<run_id> of the newest successful push run of this workflow on the wip branch
       # (uploaded by the step "Baseline artifact for the next wip runs"). A failure here leaves a reason in
       # reason.txt and never fails the job; the summary then says "No baseline" with that reason.
       - name: Baseline of the last green run on wip (trend, never fails the job)
-        if: success() || failure()
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -555,30 +941,16 @@ jobs:
       # The trend table "Worse than the last green run" compares with the baseline above
       # (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225); it adds a warning, never a red verdict.
       - name: Web compare summary (every scene of medium and high)
-        if: success() || failure()
+        if: always()
         working-directory: .
         run: node tools/web-compare-podsumowanie.mjs --baseline "$RUNNER_TEMP/web-compare-baseline"
-
-      - name: Upload screenshots, diff and metrics
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: web-compare-${{ github.run_id }}
-          path: |
-            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/*.png
-            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/metrics.json
-            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/scene.json
-            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/web-gl.json
-            ${{ runner.temp }}/web-compare*.log
-          if-no-files-found: warn
-          retention-days: 14
 
       # Baseline of the trend (R-CLAUDE-D5-WEB-COMPARE-TREND-20261225): only from a green push run on the wip
       # branch. Only the metrics.json files and a note of the run and commit, so the artifact stays small.
       # continue-on-error: a failure of the trend baseline never turns the job red.
       - name: Baseline artifact for the next wip runs (green push on wip only)
         id: baseline-out
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220'
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && needs.web-compare.result == 'success' && needs.web-compare-high-1.result == 'success' && needs.web-compare-high-2.result == 'success' && needs.web-compare-low.result == 'success'
         continue-on-error: true
         run: |
           out="$RUNNER_TEMP/web-compare-baseline-out"
@@ -605,7 +977,7 @@ jobs:
           echo "scenes=$count" >> "$GITHUB_OUTPUT"
 
       - name: Upload baseline artifact (green push on wip only)
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && steps.baseline-out.outputs.scenes > 0
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && needs.web-compare.result == 'success' && needs.web-compare-high-1.result == 'success' && needs.web-compare-high-2.result == 'success' && needs.web-compare-low.result == 'success' && steps.baseline-out.outputs.scenes > 0
         continue-on-error: true
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -613,6 +985,7 @@ jobs:
           path: ${{ runner.temp }}/web-compare-baseline-out
           if-no-files-found: error
           retention-days: 30
+
 
   # Test steps after a lint step keep running after a red lint step (see the
   # linux job). This job checks that rule for every workflow; it is cheap and

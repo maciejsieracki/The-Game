@@ -47,6 +47,21 @@ export const TOKEN_EXCEPTIONS = [
     job: 'web-compare',
     reason: 'step "Fetch web pin object" runs web-pins.sh fetch web-compare (git fetch origin <sha>)',
   },
+  {
+    file: 'rust-renderer.yml',
+    job: 'web-compare-high-1',
+    reason: 'step "Fetch web pin object" runs web-pins.sh fetch web-compare (git fetch origin <sha>), split of web-compare (R-CLAUDE-D5-CI-WEB-COMPARE-PODZIAL-20270101)',
+  },
+  {
+    file: 'rust-renderer.yml',
+    job: 'web-compare-high-2',
+    reason: 'step "Fetch web pin object" runs web-pins.sh fetch web-compare (git fetch origin <sha>), split of web-compare (R-CLAUDE-D5-CI-WEB-COMPARE-PODZIAL-20270101)',
+  },
+  {
+    file: 'rust-renderer.yml',
+    job: 'web-compare-low',
+    reason: 'step "Fetch web pin object" runs web-pins.sh fetch web-compare (git fetch origin <sha>), split of web-compare (R-CLAUDE-D5-CI-WEB-COMPARE-PODZIAL-20270101)',
+  },
 ];
 
 const CHECKOUT_USES = /^\s*(?:-\s+)?uses:\s*actions\/checkout@/;
