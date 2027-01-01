@@ -39,6 +39,7 @@ use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene
 use super::siege_end::SiegeEndDesk;
 use super::siege_labels;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
+use super::sign_list::{replace_signs, shows_signs};
 use super::state_event::{MainEvent, UnitArrived};
 use super::window_keys::BattleSignal;
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
@@ -134,6 +135,38 @@ pub struct ThreadArgs {
     pub on_failed: Box<dyn FnOnce(String) + Send>,
     /// Called once when the autopilot finished (the app exits from here).
     pub on_done: Option<Box<dyn FnOnce() + Send>>,
+    /// Called at the first presented frame of every session (not the solid
+    /// frame shown before one) with the generation of that session: `main`
+    /// takes the loading board of that session down then.
+    /// `None` = nothing to tell.
+    pub on_first_frame: Option<FirstFrameHook>,
+}
+
+/// Hook of the first presented frame; the argument is the session generation.
+pub type FirstFrameHook = Arc<dyn Fn(u64) + Send + Sync>;
+
+/// Runs after each present attempt of the render loop. The first-frame hook
+/// fires only for a frame that was really presented while a session scene
+/// exists, and once per scene generation: a new or loaded session gets its own
+/// first frame. `announced` holds the generation announced last. Returns
+/// whether the hook fired.
+pub(crate) fn after_present(
+    outcome: &PresentOutcome,
+    scene_generation: Option<u64>,
+    announced: &mut Option<u64>,
+    hook: Option<&(dyn Fn(u64) + Send + Sync)>,
+) -> bool {
+    let Some(generation) = scene_generation else {
+        return false;
+    };
+    if !matches!(outcome, PresentOutcome::Presented) || *announced == Some(generation) {
+        return false;
+    }
+    *announced = Some(generation);
+    if let Some(hook) = hook {
+        hook(generation);
+    }
+    true
 }
 
 /// Starts the render thread.
@@ -419,6 +452,12 @@ impl WorldDrawList {
         self.frame_slot = self.frame_slot + with.len() - removed;
     }
 
+    /// Puts `signs` in place of the signs at the end of the objects (a camera
+    /// step or a glide frame changes only the tail of the list).
+    fn set_signs(&mut self, signs: &[SharedBatch]) {
+        self.frame_slot = replace_signs(&mut self.batches, self.objects_at, self.frame_slot, signs);
+    }
+
     /// Runs `draw` on the list with `extra` (this frame's billboards) in
     /// the frame slot, then takes them out again.
     fn with_frame<T>(
@@ -579,7 +618,24 @@ impl World {
         if self.move_anim.is_none() {
             self.move_units = None;
         }
+        self.sync_signs()?;
         Ok(true)
+    }
+
+    /// Puts the current signs of the scene at the end of the objects and of
+    /// the cached draw list; nothing when they are already there.
+    fn sync_signs(&mut self) -> Result<(), String> {
+        let Some(scene) = self.scene.as_ref() else {
+            return Ok(());
+        };
+        let signs = scene.sign_batches()?;
+        if shows_signs(&self.objects, &signs) {
+            return Ok(());
+        }
+        let end = self.objects.len();
+        replace_signs(&mut self.objects, 0, end, &signs);
+        self.draw.set_signs(&signs);
+        Ok(())
     }
 
     /// `setZoomLod(dist, minDist, maxDist)` after a camera change
@@ -592,10 +648,13 @@ impl World {
         let (min_dist, max_dist) = controller.dist_limits();
         if let Some(scene) = self.scene.as_mut() {
             scene.set_badge_zoom_lod(focus.dist)?;
+            // `applyGeneralRingLod` / `applySmallPartLod` of the stars run in
+            // every web frame, not only on a zoom level change.
+            scene.set_sign_lod(focus.dist, rig.client_rect().height);
         }
         let zoom = zoom_flags_at(focus.dist, min_dist, max_dist);
         if zoom == self.zoom {
-            return Ok(());
+            return self.sync_signs();
         }
         self.zoom = zoom;
         if let Some(scene) = self.scene.as_mut() {
@@ -1618,6 +1677,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         renew,
         on_failed: _,
         on_done,
+        on_first_frame: first_frame,
     } = args;
     let mut state = LoopState::new(size.0, size.1);
     let mut world = World {
@@ -1659,6 +1719,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
     let mut battle_signal = BattleSignal::new(battle_to_main);
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
+    let mut announced_generation: Option<u64> = None;
     let mut clock = Clock::new(Instant::now());
     let mut shown = true;
     let mut attempts = Attempts::default();
@@ -1807,6 +1868,13 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
                     if world.scene.is_some() {
                         autopilot_frames += 1;
                     }
+                    // The solid frame before a session does not count: the panel stays until the map.
+                    after_present(
+                        &outcome,
+                        world.scene.as_ref().map(SessionScene::generation),
+                        &mut announced_generation,
+                        first_frame.as_deref(),
+                    );
                 }
                 PresentOutcome::Skipped(_) | PresentOutcome::Lost => {
                     with_stats(&stats, |s| {
@@ -1934,6 +2002,167 @@ mod tests {
         let expected = CLEAR_COLOR.map(|c| (c * 255.0).round() as u8);
         assert_eq!(img.pixel(2, 1), Some(expected));
         assert_eq!(expected[3], 255);
+    }
+
+    // Decision of `after_present` for each present outcome; the loop calls it
+    // with the real `PresentOutcome` values.
+    #[test]
+    fn first_frame_hook_fires_only_on_a_presented_session_frame() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+        // Runs one present attempt with a fresh `announced` (a new session).
+        let run = |outcome: PresentOutcome, generation: Option<u64>| -> usize {
+            let calls = Arc::new(AtomicUsize::new(0));
+            let counter = Arc::clone(&calls);
+            let hook = move |_: u64| {
+                counter.fetch_add(1, Ordering::SeqCst);
+            };
+            let mut announced = None;
+            after_present(&outcome, generation, &mut announced, Some(&hook));
+            calls.load(Ordering::SeqCst)
+        };
+        assert_eq!(
+            run(PresentOutcome::Presented, None),
+            0,
+            "solid frame before a session"
+        );
+        assert_eq!(
+            run(PresentOutcome::Skipped("test"), Some(1)),
+            0,
+            "skipped frame is not shown"
+        );
+        assert_eq!(
+            run(PresentOutcome::Lost, Some(1)),
+            0,
+            "lost surface is not shown"
+        );
+        assert_eq!(
+            run(PresentOutcome::Presented, Some(1)),
+            1,
+            "first session frame"
+        );
+
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = Arc::clone(&calls);
+        let hook = move |_: u64| {
+            counter.fetch_add(1, Ordering::SeqCst);
+        };
+        let mut announced = None;
+        after_present(
+            &PresentOutcome::Presented,
+            Some(7),
+            &mut announced,
+            Some(&hook),
+        );
+        after_present(
+            &PresentOutcome::Presented,
+            Some(7),
+            &mut announced,
+            Some(&hook),
+        );
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            1,
+            "later frames of the same session do not call it again"
+        );
+        after_present(
+            &PresentOutcome::Presented,
+            Some(8),
+            &mut announced,
+            Some(&hook),
+        );
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            2,
+            "a new session announces its own first frame"
+        );
+    }
+
+    // `main` matches the signal to its board by the generation, so the hook gets
+    // the generation of the scene that was presented.
+    #[test]
+    fn first_frame_hook_gets_the_generation_of_the_presented_session() {
+        use std::sync::{Arc, Mutex};
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&seen);
+        let hook = move |generation: u64| log.lock().expect("log").push(generation);
+        let mut announced = None;
+        for generation in [7, 7, 8] {
+            after_present(
+                &PresentOutcome::Presented,
+                Some(generation),
+                &mut announced,
+                Some(&hook),
+            );
+        }
+        assert_eq!(*seen.lock().expect("log"), [7, 8]);
+    }
+
+    // The call site in `thread_main` runs only inside the GPU loop, so it is
+    // checked as text: the call must appear exactly once. The needle is split so
+    // this test's own source does not match it.
+    #[test]
+    fn first_frame_hook_is_called_from_the_render_loop() {
+        let src = include_str!("runtime.rs");
+        let call = concat!(
+            "after_present(\n",
+            "                        &outcome,\n",
+            "                        world.scene.as_ref().map(SessionScene::generation),\n",
+            "                        &mut announced_generation,\n",
+            "                        first_frame.as_deref(),"
+        );
+        assert_eq!(
+            src.matches(call).count(),
+            1,
+            "the render loop must call after_present once"
+        );
+    }
+
+    // Covers only the helper contract (once per scene generation, never twice).
+    #[test]
+    fn first_frame_hook_runs_once_when_called() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = Arc::clone(&calls);
+        let hook = move |_: u64| {
+            counter.fetch_add(1, Ordering::SeqCst);
+        };
+        let mut announced = None;
+        assert!(after_present(
+            &PresentOutcome::Presented,
+            Some(3),
+            &mut announced,
+            Some(&hook)
+        ));
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            1,
+            "the first frame hides the panel"
+        );
+        assert!(!after_present(
+            &PresentOutcome::Presented,
+            Some(3),
+            &mut announced,
+            Some(&hook)
+        ));
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            1,
+            "later frames do not call it again"
+        );
+        assert!(!after_present(
+            &PresentOutcome::Presented,
+            Some(3),
+            &mut announced,
+            None
+        ));
+        assert!(after_present(
+            &PresentOutcome::Presented,
+            Some(4),
+            &mut announced,
+            None
+        ));
     }
 
     #[test]
@@ -3165,6 +3394,8 @@ mod tests {
             let part = self.frames.scene.unit_object_batches().expect("units");
             self.draw.splice_objects(self.units.clone(), &part);
             self.units.end = self.units.start + part.len();
+            let signs = self.frames.scene.sign_batches().expect("signs");
+            self.draw.set_signs(&signs);
             id
         }
 
@@ -3313,9 +3544,285 @@ mod tests {
         // A glide frame moves one token.
         let before = w.draw.batches.clone();
         let id = w.glide(3);
-        let own = [format!("unit:{id}#"), format!("plate:{id}/")];
+        let own = [
+            format!("unit:{id}#"),
+            format!("plate:{id}/"),
+            format!("owner:{id}/"),
+        ];
         let own = own.each_ref().map(String::as_str);
         of(&w.new_batches(&before, "glide"), &own);
+    }
+
+    /// A window loop over a session frame whose units carry every sign
+    /// (`test_sign_frame`).
+    struct SignWindow {
+        lp: SelectionLoop,
+        map: civ_client::MapStatic,
+        dto: civ_view_model::RenderLayersDto,
+    }
+
+    /// Sign kinds of the web and the label prefixes of the list.
+    const SIGN_KINDS: [&str; 6] = [
+        "stars",
+        "commander",
+        "barracks",
+        "forge",
+        "owner",
+        "general",
+    ];
+
+    impl SignWindow {
+        fn new() -> Self {
+            let mut lp = SelectionLoop::new();
+            let scene = test_scene_mut(&mut lp.world);
+            let (map, dto) = scene.test_sign_frame();
+            let map = scene.test_show(&map, &dto);
+            let mut w = Self { lp, map, dto };
+            w.recompose();
+            w.camera(10.0);
+            w
+        }
+
+        /// The list of a new state (`World::reload`, without the engine).
+        fn recompose(&mut self) {
+            let world = &mut self.lp.world;
+            let scene = world.scene.as_ref().expect("scene");
+            world.objects = scene.object_batches(&world.zoom).expect("objects");
+            world.draw = WorldDrawList::build(scene, &world.objects).expect("draw");
+        }
+
+        /// A new frame of `self.dto`.
+        fn apply(&mut self) {
+            let (map, dto) = (&self.map, &self.dto);
+            test_scene_mut(&mut self.lp.world).test_apply(map, dto);
+            self.recompose();
+        }
+
+        /// Looks at the unit 9301 from `dist`, as a frame of the loop does.
+        fn camera(&mut self, dist: f64) {
+            let hex = self.hex(9301);
+            self.lp.rig.apply(&WindowInput::FocusHex {
+                q: hex.q,
+                r: hex.r,
+                dist: Some(dist),
+            });
+            self.lp.world.set_zoom_lod(&self.lp.rig).expect("lod");
+        }
+
+        fn hex(&self, id: u64) -> civ_view_model::HexCoord {
+            let unit = self.dto.units.iter().find(|u| u.id.get() == id);
+            unit.expect("unit").hex
+        }
+
+        fn scene(&self) -> &SessionScene {
+            test_scene(&self.lp.world)
+        }
+
+        fn drawn(&self) -> &[SharedBatch] {
+            &self.lp.world.draw.batches
+        }
+
+        /// The drawn batches of the sign `kind` of unit `id`.
+        fn sign(&self, kind: &str, id: u64) -> Vec<SharedBatch> {
+            let (a, b) = (format!("{kind}:{id}/"), format!("{kind}:{id}#"));
+            let hit = |x: &&SharedBatch| x.label.starts_with(&a) || x.label.starts_with(&b);
+            self.drawn().iter().filter(hit).cloned().collect()
+        }
+
+        /// Batches per [`SIGN_KINDS`] of unit `id`.
+        fn signs_of(&self, id: u64) -> [usize; 6] {
+            SIGN_KINDS.map(|k| self.sign(k, id).len())
+        }
+
+        /// Every sign batch of the drawn list.
+        fn all_signs(&self) -> Vec<SharedBatch> {
+            let hit = |b: &&SharedBatch| super::super::sign_list::is_sign(b);
+            self.drawn().iter().filter(hit).cloned().collect()
+        }
+
+        /// The drawn list equals the plain exports of the renderer.
+        fn assert_list_is_exported(&self, event: &str) {
+            let (_, world) = self.scene().exported_batches(&self.lp.world.zoom);
+            assert!(self.drawn() == world, "{event}: list == exports");
+        }
+
+        /// Translation of the first instance of the first batch.
+        fn at(batches: &[SharedBatch]) -> [f64; 3] {
+            let m = batches.first().expect("a batch").matrices[0];
+            [12, 13, 14].map(|i| f64::from(m[i]))
+        }
+    }
+
+    /// R-CLAUDE-R3D-D2-ZNACZKI-ZETONU-20261231: the draw list of the window
+    /// holds every sign the web hangs on a token (`units.ts:6204-6237`): two
+    /// meshes per veteran star, the commander star, one quad per badge and
+    /// for the owner medallion, the 7-hex band of a general. A unit outside
+    /// `visibleIds` or outside the frame (fog of war) has none.
+    #[test]
+    fn window_list_draws_every_token_sign_and_none_of_a_hidden_unit() {
+        let mut w = SignWindow::new();
+        // [stars, commander, barracks, forge, owner, general]
+        assert_eq!(
+            w.signs_of(9301),
+            [6, 0, 1, 1, 1, 0],
+            "3 stars, levels 3 / 1"
+        );
+        assert_eq!(w.signs_of(9302), [2, 2, 0, 0, 1, 1], "1 star, commander");
+        assert_eq!(w.signs_of(9303), [0, 0, 0, 0, 1, 0], "no level");
+        assert_eq!(w.signs_of(9304), [4, 0, 0, 0, 1, 0], "foreign owner");
+        assert_eq!(w.signs_of(9305), [0; 6], "not in visibleIds");
+        w.assert_list_is_exported("first frame");
+
+        // The general leaves the frame (fog of war): all its signs go, the
+        // others stay the very batches.
+        let kept = w.sign("stars", 9301);
+        let gone = civ_view_model::UnitId::try_new(9302).expect("id");
+        w.dto.units.retain(|u| u.id != gone);
+        w.dto.stacks.visible_ids.retain(|&id| id != gone);
+        w.apply();
+        assert_eq!(w.signs_of(9302), [0; 6], "gone with the unit");
+        assert!(!w.drawn().iter().any(|b| b.label.starts_with("general:")));
+        let now = w.sign("stars", 9301);
+        assert!(kept.iter().zip(&now).all(|(a, b)| Arc::ptr_eq(a, b)));
+        w.assert_list_is_exported("unit gone");
+
+        // Still in the frame, but hidden under the stack.
+        let hidden = civ_view_model::UnitId::try_new(9301).expect("id");
+        w.dto.stacks.visible_ids.retain(|&id| id != hidden);
+        w.apply();
+        assert_eq!(w.signs_of(9301), [0; 6], "hidden under its stack");
+        w.assert_list_is_exported("hidden");
+    }
+
+    /// A glide frame of `World::tick_move` carries the signs and the band
+    /// along with their unit; the signs of the standing units stay.
+    #[test]
+    fn window_signs_follow_the_march_of_their_unit() {
+        use super::super::move_anim::DetectedMove;
+        let mut w = SignWindow::new();
+        let from = w.hex(9302);
+        let taken: std::collections::HashSet<_> = w.dto.units.iter().map(|u| u.hex).collect();
+        let near = [(1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1)];
+        let to = near
+            .iter()
+            .map(|&(q, r)| civ_view_model::HexCoord {
+                q: from.q + q,
+                r: from.r + r,
+            })
+            .find(|h| !taken.contains(h))
+            .expect("free neighbour");
+        let before = w.all_signs();
+        let token = |w: &SignWindow| {
+            let t = w.scene().units().expect("units").token("9302");
+            let (x, y, z) = t.expect("token").position();
+            [x, y, z]
+        };
+        let start = token(&w);
+        let at = ["stars", "commander", "owner"].map(|k| SignWindow::at(&w.sign(k, 9302)));
+        let band = w.sign("general", 9302)[0].clone();
+        let mv = DetectedMove {
+            id: "9302".to_owned(),
+            stack: vec!["9302".to_owned()],
+            from: HexCoord::new(from.q, from.r),
+            path: vec![HexCoord::new(to.q, to.r)],
+        };
+        let units = test_scene_mut(&mut w.lp.world).units_mut().expect("units");
+        w.lp.world.move_anim = Some(ActiveMove::start(units, &mv, 0.0));
+        test_scene_mut(&mut w.lp.world).set_gliding(true);
+
+        let mut frames = 0;
+        for step in 1..=200 {
+            let moving = w.lp.world.tick_move(f64::from(step) * 0.02).expect("tick");
+            if !moving {
+                break;
+            }
+            frames += 1;
+            w.assert_list_is_exported("glide");
+            let d: Vec<f64> = token(&w).iter().zip(start).map(|(a, b)| a - b).collect();
+            for (k, was) in ["stars", "commander", "owner"].into_iter().zip(at) {
+                let now = SignWindow::at(&w.sign(k, 9302));
+                for i in 0..3 {
+                    assert!(
+                        (now[i] - was[i] - d[i]).abs() < 1e-5,
+                        "{k} follows axis {i}"
+                    );
+                }
+            }
+            // The band follows the ground position (x, z); its height stays.
+            let ring = w.sign("general", 9302);
+            let m = ring[0].matrices[0];
+            let was = band.matrices[0];
+            for (i, axis) in [(12, 0), (14, 2)] {
+                assert!((f64::from(m[i] - was[i]) - d[axis]).abs() < 1e-5, "band");
+            }
+            for b in w.all_signs() {
+                let own = b.label.contains(":9302");
+                let same = before.iter().any(|a| Arc::ptr_eq(a, &b));
+                assert_eq!(same, !own, "{} after a glide frame", b.label);
+            }
+        }
+        assert!(frames > 3, "the march takes several frames: {frames}");
+        let d: Vec<f64> = token(&w).iter().zip(start).map(|(a, b)| a - b).collect();
+        assert!(d[0].hypot(d[2]) > 1.0, "the unit moved: {d:?}");
+    }
+
+    /// The camera standing builds nothing; far out the web hides the stars
+    /// (`applySmallPartLod`) and widens the band (`applyGeneralRingLod`), the
+    /// badges and the medallion stay; a step within a zoom level builds no
+    /// list.
+    #[test]
+    fn window_signs_follow_the_camera_lod_without_rebuilding() {
+        let mut w = SignWindow::new();
+        let width = |w: &SignWindow| {
+            let ring = w.sign("general", 9302);
+            let xs: Vec<f32> = ring[0].positions.iter().step_by(3).copied().collect();
+            let max = xs.iter().copied().fold(f32::MIN, f32::max);
+            let zs = ring[0].positions.iter().skip(2).step_by(3).copied();
+            (max, zs.fold(f32::MIN, f32::max))
+        };
+        let near_width = width(&w);
+        let exports = w.scene().sign_exports();
+        let drawn = w.drawn().to_vec();
+        let builds = list_builds();
+        for _ in 0..5 {
+            w.camera(10.0);
+        }
+        assert_eq!(w.scene().sign_exports(), exports, "standing camera");
+        assert_eq!(list_builds(), builds, "standing camera");
+        assert!(drawn.iter().zip(w.drawn()).all(|(a, b)| Arc::ptr_eq(a, b)));
+        assert_eq!(drawn.len(), w.drawn().len());
+
+        // Zoom out in small steps, every step checked against the exports.
+        let (mut inside_level, mut dist) = (false, 10.0);
+        let mut stars_at_far = true;
+        for _ in 0..80 {
+            let (zoom, builds) = (w.lp.world.zoom, list_builds());
+            let stars = w.sign("stars", 9301).len();
+            dist *= 1.06;
+            w.camera(dist);
+            w.assert_list_is_exported("zoom out");
+            stars_at_far = !w.sign("stars", 9301).is_empty();
+            if w.lp.world.zoom == zoom {
+                assert_eq!(list_builds(), builds, "no list inside a level");
+                inside_level |= stars != w.sign("stars", 9301).len();
+            }
+        }
+        assert!(!stars_at_far, "stars gone far out");
+        assert!(inside_level, "the stars went inside one zoom level");
+        assert_eq!(
+            w.signs_of(9301),
+            [0, 0, 1, 1, 1, 0],
+            "badges and medallion stay"
+        );
+        assert_eq!(w.signs_of(9302), [0, 0, 0, 0, 1, 1], "band stays");
+        let far_width = width(&w);
+        assert!(
+            far_width.0 > near_width.0 && far_width.1 > near_width.1,
+            "band wider far out: {near_width:?} -> {far_width:?}"
+        );
+        w.camera(10.0);
+        assert_eq!(w.signs_of(9301), [6, 0, 1, 1, 1, 0], "back near");
+        w.assert_list_is_exported("back near");
     }
 
     /// Criterion 1 for the billboards: a frame with a still camera draws the

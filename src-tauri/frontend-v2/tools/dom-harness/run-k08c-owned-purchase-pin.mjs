@@ -10,15 +10,17 @@
  * PORT: `src/ui/cityPanel/k08b-owned.ts`, `src/ui/cityPanel/k08b-purchase.ts`.
  * Zależności obu wersji identyczne: importy portu (ta sama lista co w nagłówkach partii), delegaty `k08b-deps.ts` przez
  * `dep()` z `k06b-deps.ts`, wiring `installK08cWiring` (`controller/k08cWiring.ts`). Hosty TEST: silnik = atrapy
- * neutralne (K08C-Z5); scenariusze są TYLKO ścieżkami bez delegatów regułowych (puste listy), bo ścieżka z budynkami
- * wymaga K06B (`appendOwnedBuildingRow`, `sumOwnedBuildingsUpkeep` z silnika) — NIE_ZMIERZONO w tej rundzie.
+ * neutralne (K08C-Z5); K08C-MUT r1: dodano scenariusze ścieżki „budynki wybudowane” (built>0), rival, data=null, W4 z jednostką/kolejką
+ * oraz obserwację kart szczegółów (hover → docki/podgląd). Delegaty reguł w tych scenariuszach są TESTOWE (stałe wartości,
+ * te same dla pinu i portu): `groupBuiltBuildingIds`, `sumOwnedBuildingsUpkeep` (services wiringu), port reguł K01B
+ * (`ustawRegulyKontrolera`), atrapy K06B wiersza budynku (głośne przy wywołaniu, bez cichej wartości). Ikony marki: prawdziwe SVG.
  *
  * Porównanie: outerHTML montażu pin-exec vs port, każdy scenariusz; kotwice treści pinu; wiring `stubbed` = 5 atrap.
  * Użycie (z katalogu `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/run-k08c-owned-purchase-pin.mjs --pin-dir <PIN_DIR> [--tmp-dir <katalog poza repo>]
  * EXIT 0 <=> brak różnic i kotwice zgodne; 1 <=> >=1 różnica; 2 <=> błąd harnessu.
  */
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -112,12 +114,18 @@ try {
     [
       `import ${JSON.stringify(setup)};`,
       `import { installK08cWiring } from ${JSON.stringify(join(V2_ROOT, 'src/controller/k08cWiring.ts'))};`,
-      `import { dep, setK06bDeps } from ${P('k06b-deps.ts')};`,
+      `import { dep, setK06bDeps, K06B_FN_NAMES } from ${P('k06b-deps.ts')};`,
+      `import { attachHoverDetail as attachHoverDetailReal, attachInteractiveDetail as attachInteractiveDetailReal, setHoverDetailDocks as setHoverDetailDocksReal, showHoverDetailNow as showHoverDetailNowReal } from ${JSON.stringify(join(V2_ROOT, 'src/ui/hoverDetailDock.ts'))};`,
+      `import { ustawRegulyKontrolera } from ${P('k01b-reguly.ts')};`,
       `import * as pinMod from ${JSON.stringify(pinExec)};`,
       `import * as ownedMod from ${P('k08b-owned.ts')};`,
       `import * as purchaseMod from ${P('k08b-purchase.ts')};`,
       '// Reguły TEST: neutralne (K08C-Z5) — brak liczenia; produkcja/kontekst = puste obiekty.',
-      'export const NEUTRAL_RULES = new Proxy({} as Record<string, unknown>, { get: (_t, k) => (k === "getProd" ? () => ({ rekrutacja: [], kolejka: [] }) : k === "productionCtxForCity" || k === "ownerSurowcePoolFor" ? () => ({}) : () => undefined) });',
+      // K08C-MUT r1: getProd czyta (globalThis).__K08C_PROD (scenariusz kolejki rekrutacji; domyślnie puste, jak dotąd).
+      // K08C-MUT r1: port reguł K01B (zasobowe utrzymanie budynków, używane przez sumOwnedBuildingsResourceUpkeep).
+      // Stała testowa (drewno 2/budynek), ta sama dla pinu i portu; brak innych metod = jawny błąd, nie cicha wartość.
+      'ustawRegulyKontrolera(new Proxy({ addResourceCosts: (t: any, a: any) => { for (const [k, v] of Object.entries(a)) t[k] = (t[k] ?? 0) + (v as number); }, buildingResourceUpkeep: () => ({ drewno: 2 }), stockResourceLabel: (k: string) => k } as any, { get: (t: any, k: any) => (typeof k === "string" ? (t[k] ?? (() => { throw new Error("K08C-MUT: brak atrapy reguły " + k); })) : undefined) }) as any);',
+      'export const NEUTRAL_RULES = new Proxy({} as Record<string, unknown>, { get: (_t, k) => (k === "getProd" ? () => (globalThis as any).__K08C_PROD ?? ({ rekrutacja: [], kolejka: [] }) : k === "productionCtxForCity" || k === "ownerSurowcePoolFor" ? () => ({}) : () => undefined) });',
       'export const cfgObj: Record<string, any> = { getBuiltBuildingIds: () => [], getCities: () => [], getProd: () => ({ rekrutacja: [], kolejka: [] }) };',
       'export const wiring = installK08cWiring({',
       '  rerender: () => undefined,',
@@ -131,14 +139,41 @@ try {
       '  freshWealthState: () => ({ poziom: 0 }),',
       '  stockResourceLabel: (k: string) => k,',
       '  rules: NEUTRAL_RULES as any,',
-      '} as any);',
+      '} as any, {',
+      // K08C-MUT r1: testowe usługi reguł dla ścieżki „budynki wybudowane" (built>0). Ten SAM delegat dostają pin (kod webu
+      // przez dep()) i port, więc porównanie pin vs port pozostaje właściwe; wartości są stałe i celowo niezerowe (sumy,
+      // grupa z wpisem i pustą grupą). Bez tych usług atrapy K08C-Z5 rzucają dla wejścia niepustego.
+      '  groupBuiltBuildingIds: (built: any[]) => [{ grupa: "Gospodarka", ids: built.slice(0, 1) }, { grupa: "Wojsko", ids: [] }],',
+      '  sumOwnedBuildingsUpkeep: (built: any[]) => built.length * 3,',
+      '});',
       `export const depNames = ${JSON.stringify(['sumOwnedBuildingsUpkeep', 'groupBuiltBuildingIds', 'appendRecruitMilitaryResourceStrip', 'purchasableUnits', 'sortByUnitPowerDescending', 'getUnitDef', 'recruitPanelPurchasableUnits', 'empireRekruciTotal'])};`,
       'export const depsCallable = depNames.slice(0, 6).map((n) => { try { return typeof dep(n) === "function"; } catch { return false; } });',
       '// REPIN-UI-2-G r2: delegaty nowych nazw webu 86d510c66, których installK08cWiring (controller, poza allowlistą UI-2-G) jeszcze nie dostarcza → luka K09C (P5-REPIN-UI-2 §7).',
       'export const wiringGap = depNames.slice(6).filter((n) => { try { dep(n); return false; } catch { return true; } });',
       '// Atrapy TESTOWE dla luki (ta sama wartość po obu stronach): lista jednostek pusta, pula rekrutów 71717 (→ "71,7k").',
+      // K08C-MUT r1: pozostałe delegaty K06B (wiersz budynku wybudowanego, k06b-kolejki) — atrapy GŁOŚNE (rzucają przy
+      // wywołaniu), a tylko wskazane mają neutralną implementację (identyczną dla pinu i portu). Brak atrapy = błąd harnessu.
+      'const K06B_MISSING = K06B_FN_NAMES.filter((n) => { try { dep(n); return false; } catch { return true; } });',
+      'setK06bDeps(Object.fromEntries(K06B_MISSING.map((n) => [n, (...a: any[]) => { throw new Error("K08C-MUT: brak atrapy K06B " + n); }])) as any);',
+      'setK06bDeps({',
+      '  appendBuildingInlineIcon: () => undefined,',
+      '  attachHoverDetail: attachHoverDetailReal,',
+      // Wiersz budynku (k06b-kolejki) — atrapy testowe o stałych wartościach (pin i port dostają to samo):
+      '  filterRuntimeActiveBuiltIds: (ids: string[]) => ids,',
+      '  loadSpichlerzDrainParams: () => ({}),',
+      '  resolveOwnedBuildingInactiveStatus: () => ({ inactive: false, tooltip: "" }),',
+      '  buildingOwnedLevel: () => 1,',
+      '  buildingUpkeepDisplay: () => ({ gold: 0, resources: {} }),',
+      '  formatBuildingUpkeepRowHtml: () => "<span class=\\"upk-stub\\">upk</span>",',
+      '  buildingOwnedBonusCompactHtml: () => "",',
+      '  buildingConverterProductionDisplay: () => null,',
+      '  buildBuildingDetailCard: (def: any) => { const d = (globalThis as any).document.createElement("div"); d.className = "bld-detail-stub"; d.textContent = "detail:" + def.id; return d; },',
+      '  showHoverDetailNow: showHoverDetailNowReal,',
+      '  attachInteractiveDetail: attachInteractiveDetailReal,',
+      '});',
       'setK06bDeps({ recruitPanelPurchasableUnits: () => (globalThis as any).__K08C_UNITS ?? [], empireRekruciTotal: () => 71717 });',
       'export const setDeps = setK06bDeps;',
+      'export const setDocks = setHoverDetailDocksReal;',
       'export const pin = pinMod;',
       'export const port = { renderBuildingsOwned: ownedMod.renderBuildingsOwned, renderBuildingsOwnedRightPanel: ownedMod.renderBuildingsOwnedRightPanel, renderPurchasableUnits: purchaseMod.renderPurchasableUnits };',
       '',
@@ -169,8 +204,23 @@ try {
             if (!a.path.startsWith(join(V2_ROOT, 'src') + '/')) return undefined;
             const src = readFileSync(a.path, 'utf8');
             if (!src.includes('import.meta.glob(')) return undefined;
+            // K08C-MUT r1: glob ikon marki (`brandAssets.ts`: './brand/**/*.svg', query ?raw) dostaje PRAWDZIWE pliki SVG
+            // z katalogu (jak Vite), a nie pusty słownik — inaczej `cityPanelChipIcon` zwraca '' po obu stronach i zmiana
+            // identyfikatora ikony nie jest widoczna w HTML. Pozostałe glob-y: bez zmian (pusty słownik).
+            const brandDir = join(dirname(a.path), 'brand');
+            const svgDict = {};
+            if (a.path.endsWith(join('src', 'ui', 'icons', 'brandAssets.ts'))) {
+              const walk = (dir, rel) => {
+                for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                  if (ent.isDirectory()) walk(join(dir, ent.name), `${rel}${ent.name}/`);
+                  else if (ent.name.endsWith('.svg')) svgDict[`./brand/${rel}${ent.name}`] = readFileSync(join(dir, ent.name), 'utf8');
+                }
+              };
+              walk(brandDir, '');
+            }
+            const dictLit = JSON.stringify(svgDict);
             return {
-              contents: src.split('import.meta.glob(').join('((..._g: any[]) => ({} as Record<string, any>))('),
+              contents: src.split('import.meta.glob(').join(`((..._g: any[]) => (${dictLit} as Record<string, any>))(`),
               loader: 'ts',
             };
           });
@@ -187,7 +237,8 @@ try {
 
   check('wiring.stubbed', 'installK08cWiring: atrapy regułowe (K08C-Z5)',
     JSON.stringify([...mod.wiring.stubbed].sort()) === JSON.stringify([
-      'appendRecruitMilitaryResourceStrip', 'groupBuiltBuildingIds', 'purchasableUnits', 'sortByUnitPowerDescending', 'sumOwnedBuildingsUpkeep',
+      // K08C-MUT r1: groupBuiltBuildingIds i sumOwnedBuildingsUpkeep dostarczone testowo (services), stąd poza atrapami.
+      'appendRecruitMilitaryResourceStrip', 'purchasableUnits', 'sortByUnitPowerDescending',
     ]));
   check('wiring.depsCallable', 'sześć delegatów K06B (k08b-deps) wywoływalnych po wiringu', mod.depsCallable.every(Boolean));
   check('wiring.gap', `luka wiringu K09C (nazwy webu bez delegatu w installK08cWiring): ${JSON.stringify(mod.wiringGap)}`, JSON.stringify(mod.wiringGap) === JSON.stringify(['recruitPanelPurchasableUnits', 'empireRekruciTotal']));
@@ -195,15 +246,52 @@ try {
   const city = { id: 7, ownerId: 0, name: 'A', owner: 0 };
   const data = { buildings: [], units: [] };
   const mk = () => document.createElement('div');
+  // K08C-MUT r1: dane gry z budynkami (tylko do wyboru ścieżek; grupowanie i sumy idą przez usługi testowe wiringu),
+  // miasto rywala (isMeCity=false) i reset stanu globalnego między scenariuszami.
+  const dataB = {
+    buildings: [
+      { id: 101, nazwa: 'Spichlerz', maksPoziom: 1, nazwyPoziomow: [], upgradeFrom: '' },
+      { id: 102, nazwa: 'Cegielnia', maksPoziom: 1, nazwyPoziomow: [], upgradeFrom: '' },
+    ],
+    units: [],
+  };
+  const cityRival = { id: 8, ownerId: 1, name: 'B', owner: 1 };
+  const builtSetup = () => { mod.cfgObj.getBuiltBuildingIds = () => [101, 102]; };
+  const resetScenario = () => {
+    mod.cfgObj.getBuiltBuildingIds = () => [];
+    delete globalThis.__K08C_UNITS;
+    delete globalThis.__K08C_PROD;
+  };
   const scenarios = [
     ['owned.empty', (f, m) => f.renderBuildingsOwned(m, city, data), () => { mod.cfgObj.getBuiltBuildingIds = () => []; }],
     ['owned.compact', (f, m) => f.renderBuildingsOwned(m, city, data, { compact: true }), () => { mod.cfgObj.getBuiltBuildingIds = () => []; }],
     ['ownedRight.empty', (f, m) => f.renderBuildingsOwnedRightPanel(m, city, data), () => { mod.cfgObj.getBuiltBuildingIds = () => []; }],
     ['purchase.empty', (f, m) => f.renderPurchasableUnits(m, city, data), () => { mod.cfgObj.getBuiltBuildingIds = () => []; }],
     ['purchase.w4', (f, m) => f.renderPurchasableUnits(m, city, data, { w4: true }), () => { mod.cfgObj.getBuiltBuildingIds = () => []; }],
+    // ─── K08C-MUT r1: scenariusze domykające przeżycia partii owned/purchase (k08b-owned/purchase) ───────────────────
+    // Ścieżka „budynki wybudowane" (built>0): dwa id, usługi testowe grupowania/sumy (wiring.services), dane gry z budynkami.
+    ['owned.built', (f, m) => f.renderBuildingsOwned(m, city, dataB), builtSetup],
+    ['owned.builtCompact', (f, m) => f.renderBuildingsOwned(m, city, dataB, { compact: true }), builtSetup],
+    ['owned.builtFill', (f, m) => f.renderBuildingsOwned(m, city, dataB, { scrollFill: true }), builtSetup],
+    ['owned.builtVisible', (f, m) => f.renderBuildingsOwned(m, city, dataB, { visibleRows: 3 }), builtSetup],
+    // Gałąź else (data=null): cztery wiersze zastępcze „spichlerz/cegielnia/…" (tylko !compact).
+    ['owned.noData', (f, m) => f.renderBuildingsOwned(m, city, null), builtSetup],
+    // Prawa karta: montaż w .civ-ux-right (detailSide 'right').
+    ['ownedRight.built', (f, m) => f.renderBuildingsOwnedRightPanel(m, city, dataB), builtSetup],
+    ['purchase.noData', (f, m) => f.renderPurchasableUnits(m, city, null), () => {}],
+    ['purchase.noDataW4', (f, m) => f.renderPurchasableUnits(m, city, null, { w4: true }), () => {}],
+    // Miasto rywala (ownerId 1): gałąź „niedostępny zakup".
+    ['purchase.rival', (f, m) => f.renderPurchasableUnits(m, cityRival, dataB), () => {}],
+    // W4 z jedną jednostką i kolejką rekrutacji: gałęzie cls green/blue wskaźników.
+    ['purchase.w4Units', (f, m) => f.renderPurchasableUnits(m, city, dataB, { w4: true }), () => {
+      globalThis.__K08C_UNITS = [{ kind: 'jednostka', id: 'Wojownik', koszt: 10 }];
+      globalThis.__K08C_PROD = { rekrutacja: [{ id: 'Wojownik' }], kolejka: [] };
+      mod.setDeps({ appendRecruitMilitaryResourceStrip: () => undefined, findUnitDef: () => undefined });
+    }],
   ];
   for (const [id, call, setup2] of scenarios) {
     const fn = id.startsWith('purchase') ? 'renderPurchasableUnits' : id.startsWith('ownedRight') ? 'renderBuildingsOwnedRightPanel' : 'renderBuildingsOwned';
+    resetScenario();
     setup2();
     const pinMount = mk();
     let pinErr = null;
@@ -214,8 +302,53 @@ try {
     try { call(mod.port, portMount); } catch (e) { portErr = String(e); }
     check(`exec.${id}`, `pin-exec vs port (${fn}): outerHTML ${pinMount.innerHTML.length} znaków, wyjątek pin=${pinErr} port=${portErr}`,
       pinErr === null && portErr === null && portMount.innerHTML === pinMount.innerHTML);
+    // R7: klasy montażu (kontener, nie jego dzieci) — porównywane osobno; zabija mutant k08b-owned.ts:34 (classList.add na montażu).
+    check(`exec.${id}.mountClass`, `${id}: klasy kontenera montażu pin vs port (classList)`,
+      pinMount.className === portMount.className);
     check(`exec.${id}.nonEmpty`, `${id}: montaż niepusty`, pinMount.innerHTML.length > 0);
   }
+  // K08C-MUT r1: karty szczegółów (hover → dock w body, opóźnienie 220–260 ms), pin vs port. Dock budowany leniwie.
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Pływający podgląd (hoverDetailDock.floatEl) jest tworzony raz i dołączany do body; nie czyścimy body (odłączyłoby go),
+  // tylko jego zawartość przed każdym najechaniem — pusty wynik = karta się nie pokazała (błąd, nie „zgodność").
+  const hoverTip = () => document.getElementById('civ-hover-detail-float');
+  // Stałe docki (lewy/prawy): strona karty = dock, do którego trafia treść (detailSide/sideHint obserwowalne w HTML).
+  const dockL = document.createElement('div');
+  const dockR = document.createElement('div');
+  document.body.appendChild(dockL);
+  document.body.appendChild(dockR);
+  const hoverSnap = async (anchor) => {
+    mod.setDocks({ left: dockL, right: dockR });
+    if (hoverTip()) hoverTip().innerHTML = '';
+    anchor.dispatchEvent(new dom.window.MouseEvent('mouseenter'));
+    await sleep(350);
+    const snap = [dockL.innerHTML, dockR.innerHTML, hoverTip()?.innerHTML ?? ''].join('|');
+    anchor.dispatchEvent(new dom.window.MouseEvent('mouseleave'));
+    await sleep(450);
+    return snap;
+  };
+  const shown = (snap) => snap.replace(/\|/g, '').length > 0;
+  resetScenario();
+  builtSetup();
+  // Montaż w prawej kolumnie (.civ-ux-right): detailSide 'right' dla kart wierszy budynków.
+  const rightMount = () => { const w = document.createElement('div'); w.className = 'civ-ux-right'; const m = mk(); w.appendChild(m); return m; };
+  const rp = rightMount(); mod.pin.renderBuildingsOwned(rp, city, dataB);
+  const rt = rightMount(); mod.port.renderBuildingsOwned(rt, city, dataB);
+  const rowP = rp.querySelector('.bld-owned-row'); const rowT = rt.querySelector('.bld-owned-row');
+  const hovRowP = rowP ? await hoverSnap(rowP) : '';
+  const hovRowT = rowT ? await hoverSnap(rowT) : '';
+  if (process.env.K08C_DEBUG) console.log("DBG", JSON.stringify([hovRowP.split("|").map((x) => x.length), hovRowT.split("|").map((x) => x.length), hovRowP.split("|")[0].slice(-300), hovRowT.split("|")[1].slice(0, 300)]));
+  check('hover.ownedRow.right', `karta szczegółów wiersza budynku w .civ-ux-right: pin vs port (${hovRowP.length} znaków w dokach/podglądzie)`, !!rowP && !!rowT && shown(hovRowP) && hovRowP === hovRowT);
+  resetScenario();
+  // Karta „Rekrutacja" w W4 bez danych gry (gałąź !data karty szczegółów, k08b-purchase.ts:40-41).
+  const wp = mk(); mod.pin.renderPurchasableUnits(wp, city, null, { w4: true });
+  const wt = mk(); mod.port.renderPurchasableUnits(wt, city, null, { w4: true });
+  const infoP = wp.querySelector('.civ-w4-panel-detail'); const infoT = wt.querySelector('.civ-w4-panel-detail');
+  const hovInfoP = infoP ? await hoverSnap(infoP) : '';
+  const hovInfoT = infoT ? await hoverSnap(infoT) : '';
+  check('hover.purchaseInfo.noData', `karta „Rekrutacja" (W4, data=null): pin vs port (${hovInfoP.length} znaków w dokach/podglądzie)`, !!infoP && !!infoT && shown(hovInfoP) && hovInfoP === hovInfoT);
+  resetScenario();
+
   // Kotwice treści (wykonane z pinu): pusty stan listy budynków i listy jednostek.
   mod.cfgObj.getBuiltBuildingIds = () => [];
   const emptyOwned = mk();

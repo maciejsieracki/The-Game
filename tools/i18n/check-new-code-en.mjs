@@ -43,7 +43,14 @@
 //   node tools/i18n/check-new-code-en.mjs --base <rev> [--head <rev>]
 //        [--mode error|warn] [--fallback-base <rev>] [--push]
 //        [--base-candidate <ref-pattern>]... [--own-branch <name>]
+//        [--unlinted-ref <ref-pattern>]...
 //        [--repo <dir>] [--json] [--check-merged-side]
+//
+// Unlinted refs (--unlinted-ref, glob patterns as for --base-candidate): branches that the
+// CI does not lint on push (rust-port-wip/claude-*). A line a merge brings in from such a
+// branch was never linted, so a commit reachable from an unlinted tip, and not from the
+// base, a candidate or the fallback, counts as an own commit even when it is not on the
+// first-parent path of head. Without the option nothing changes.
 //
 // Environment equivalents: LANG_LINT_BASE, LANG_LINT_HEAD, LANG_LINT_MODE,
 // LANG_LINT_FALLBACK_BASE, LANG_LINT_OWN_BRANCH. Command-line values win. The own
@@ -716,6 +723,33 @@ function ownCommits(repo, headSha, baseSha, excluded, { merges = false } = {}) {
   return listed.stdout.split('\n').filter(Boolean);
 }
 
+// Commits of base..head (all parents, merges left out) that an unlinted ref also reaches,
+// where the unlinted ref has them beyond base and the excluded tips. Such a commit came in
+// through a merge from a branch the CI does not lint on push, so it is counted as own.
+function unlintedOwnCommits(repo, headSha, baseSha, excluded, patterns) {
+  const tips = new Set();
+  for (const ref of listCandidateRefs(repo, patterns)) {
+    const resolved = git(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+    if (resolved.status === 0) {
+      tips.add(resolved.stdout.trim());
+    }
+  }
+  if (tips.size === 0) {
+    return [];
+  }
+  const inRange = git(repo, ['rev-list', '--no-merges', headSha, '--not', baseSha, ...excluded]);
+  if (inRange.status !== 0) {
+    throw new LintError(`nie mo\u017Cna wylistowa\u0107 commit\u00F3w ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)}: ${inRange.stderr}`);
+  }
+  const headSide = new Set(inRange.stdout.split('\n').filter(Boolean));
+  // One rev-list over all unlinted tips: a repository can hold hundreds of such branches.
+  const listed = git(repo, ['rev-list', '--no-merges', ...tips, '--not', baseSha, ...excluded]);
+  if (listed.status !== 0) {
+    throw new LintError(`nie mo\u017Cna wylistowa\u0107 commit\u00F3w ga\u0142\u0119zi bez CI na pushu: ${listed.stderr}`);
+  }
+  return listed.stdout.split('\n').filter((sha) => sha && headSide.has(sha));
+}
+
 // Parents of a commit, full shas (empty for a root commit).
 function parentsOf(repo, sha) {
   const listed = git(repo, ['rev-list', '--parents', '-n', '1', sha]);
@@ -1034,6 +1068,7 @@ export function judgeAddedLine(file, text) {
 function lintOneRange({
   repo = process.cwd(), base, head = 'HEAD', fallbackBase, baseCandidates = [], push = false,
   ownTip = null, skipOwn = new Set(), checkMergedSide = false, ownBranch = undefined,
+  unlintedRefs = [],
 } = {}) {
   if (!base) {
     throw new UsageError('--base jest wymagany (albo LANG_LINT_BASE); podaj rewizj\u0119 bazy, np. --base <sha>');
@@ -1052,10 +1087,19 @@ function lintOneRange({
     );
   }
   const headSha = resolveCommit(repo, head, '--head');
+  // A manual run on an unlinted branch (head inside an unlinted ref): a candidate that already holds
+  // head would make its commits look linted there, which is false for a branch the CI never lints.
+  // A zero base then compares with the fallback alone, so the unlinted lines are linted.
+  const headOnUnlinted = zeroBase && unlintedRefs.length > 0
+    && listCandidateRefs(repo, unlintedRefs).some((ref) => {
+      const tip = git(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+      return tip.status === 0 && isAncestor(repo, headSha, tip.stdout.trim());
+    });
+  const zeroCandidates = headOnUnlinted ? [] : baseCandidates;
   let baseSha;
   if (zeroBase) {
     const choice = chooseZeroBase({
-      repo, headSha, fallbackBase, candidatePatterns: baseCandidates, ownBranch,
+      repo, headSha, fallbackBase, candidatePatterns: zeroCandidates, ownBranch,
     });
     notes.push(...choice.notes);
     baseSha = choice.sha;
@@ -1087,7 +1131,7 @@ function lintOneRange({
   const diffFrom = push && !zeroBase ? baseSha : mergeBase;
 
   const excluded = candidateExclusions({
-    repo, headSha, candidatePatterns: baseCandidates,
+    repo, headSha, candidatePatterns: zeroCandidates,
   });
   if (excluded.length > 0) {
     notes.push(
@@ -1129,7 +1173,19 @@ function lintOneRange({
   // With the merge pass (--check-merged-side) a merge head is counted by that pass, not as a
   // merge left unlinted here. Without it the head is one more merge not linted, as on base.
   const headIsMerge = checkMergedSide && ownTip === null && headParents.length > 1 ? 1 : 0;
-  const commits = notChecked ? [] : ownCommits(repo, ownFrom, baseSha, excludedAll).filter((sha) => !skipOwn.has(sha));
+  const firstParentOwn = notChecked ? [] : ownCommits(repo, ownFrom, baseSha, excludedAll);
+  const unlintedOwn = notChecked || unlintedRefs.length === 0
+    ? []
+    : unlintedOwnCommits(repo, ownFrom, baseSha, excludedAll, unlintedRefs);
+  if (unlintedOwn.length > 0) {
+    notes.push(
+      `${unlintedOwn.length} commit(s) reached through a merge from an unlinted branch (${unlintedRefs.join(', ')}) are counted: ` +
+        'that branch is not linted on push, so its lines were never checked',
+    );
+  }
+  const commits = notChecked
+    ? []
+    : [...new Set([...firstParentOwn, ...unlintedOwn])].filter((sha) => !skipOwn.has(sha));
   const mergesListed = notChecked ? [] : ownCommits(repo, ownFrom, baseSha, excludedAll, { merges: true });
   // Head adds nothing to the base (for example, head is the tip of a candidate branch): say so with
   // the SHA, so an empty count is not read as "checked and clean". Notes above already cover the rest.
@@ -1386,6 +1442,7 @@ const VALUE_OPTIONS = new Map([
   ['--mode', 'mode'],
   ['--fallback-base', 'fallbackBase'],
   ['--base-candidate', 'baseCandidates'],
+  ['--unlinted-ref', 'unlintedRefs'],
   ['--own-branch', 'ownBranch'],
   ['--repo', 'repo'],
 ]);
@@ -1398,6 +1455,7 @@ export function parseArgs(argv, env = {}) {
     fallbackBase: env.LANG_LINT_FALLBACK_BASE,
     ownBranch: env.LANG_LINT_OWN_BRANCH,
     baseCandidates: [],
+    unlintedRefs: [],
     repo: process.cwd(),
     json: false,
     push: false,
@@ -1425,8 +1483,8 @@ export function parseArgs(argv, env = {}) {
     if (value === undefined || value.startsWith('--')) {
       throw new UsageError(`${arg} wymaga warto\u015Bci`);
     }
-    if (key === 'baseCandidates') {
-      opts.baseCandidates.push(value);
+    if (key === 'baseCandidates' || key === 'unlintedRefs') {
+      opts[key].push(value);
     } else {
       opts[key] = value;
     }

@@ -22,6 +22,21 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pinFileLabel, rangeForPinDir } from './repin-ui2g-rev.mjs'; // REPIN-UI-2-G r2 (Z6): etykieta = rewizja faktycznego --pin-dir
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs'; // R-CLAUDE-D5-HARNESS-CZERWONE-K-B r4: jawna tabela odstępstw
+import { rawPlugin, brandGlobPlugin } from './esbuild-vite-plugins.mjs';
+
+/** Plugin: `../uiParams` w porcie -> stub z JSON-em pinu (ten sam zestaw parametrow po obu stronach; jak run-k06a-units). */
+const uiParamsStub = {
+  name: 'uiparams-stub',
+  setup(build) {
+    build.onResolve({ filter: /(^|\/)uiParams$/ }, (a) => ({ path: a.path, namespace: 'uistub' }));
+    build.onLoad({ filter: /.*/, namespace: 'uistub' }, () => ({
+      contents: `export const UI_PARAMS = ${JSON.stringify(PIN_UI_PARAMS)};`,
+      loader: 'js',
+    }));
+  },
+};
+
 import { JSDOM } from 'jsdom';
 
 const args = process.argv.slice(2);
@@ -121,6 +136,8 @@ function makeFixture(variant) {
     getProd: () => ({ kolejka: [], rekrutacja: [] }),
     gameData: () => ({ jednostki: {}, budynki: {} }),
     tileYield: () => ({ zywnosc: 1, praca: 2, handel: 0 }),
+    // K06B-OKOLICA: liczbowa kopia ringsTiles z pinu (cityPanel.ts:9867); atrapa zwracała napis i psuła odmianę „pól”.
+    ringsTiles: (R, rings) => { let n = 0; for (let k = 1; k <= rings; k++) n += 6 * (R + k); return n; },
     cityPanelChipIconWrap: (n) => `<chip ${n}>`,
     cpInlineIcons: () => '<ic>',
     setShowEraBuildingPreview: (on) => { state.showEra = on; log.push(['setShowEraBuildingPreview', [on]]); },
@@ -190,8 +207,11 @@ function buildCases(F) {
   add('renderTopBarGarrison', (m) => [m.mount, city2], { units });
   add('buildGarnizonDetailCard', () => [units, 1, 0, 0], { units });
   add('buildGarnizonDetailCard', () => [null, 0], {});
-  add('buildOkolicaDetailCard', () => [city, { Rwork: 2, tryb: 'auto', reczne: {}, worked: [], map: {}, illegalReczneKeys: new Set() }], {});
-  add('buildOkolicaDetailCard', () => [city2, { Rwork: 1, tryb: 'reczny', reczne: { '1,0': 2 }, worked: [{ q: 1, r: 0 }], map: {} }], {});
+  // K06B-OKOLICA (R-CLAUDE-D5-HARNESS-K06B-OKOLICA-20261231): atrapa opts pomijała clickHint (wymagany typem string),
+  // więc clickHint.trim() rzucał TypeError po obu stronach i porównanie kończyło się na err. Opts budowane jak w
+  // wywołaniu zależności portu (k07b-p1.ts:584) i pinu (cityPanel.ts:10012): pełne pola, bez pominięć.
+  add('buildOkolicaDetailCard', () => [city, { Rwork: 2, workedCount: 0, tilesInRange: 19, borderR: 0, focus: 'zywnosc', tryb: 'auto', clickHint: 'Pełny zasięg (~19 pól) na mapie świata. Klik heks = przypisz/zabierz pracownika.', reczne: {}, worked: [], map: {}, illegalReczneKeys: new Set() }], {});
+  add('buildOkolicaDetailCard', () => [city2, { Rwork: 1, workedCount: 1, tilesInRange: 7, borderR: 1, focus: 'produkcja', tryb: 'reczny', clickHint: `Pełny zasięg (~${1 + 3 * 1 * (1 + 1) + 6 * (1 + 1)} pól) na mapie świata. Klik heks = przypisz/zabierz pracownika.`, reczne: { '1,0': 2 }, worked: [{ q: 1, r: 0 }], map: {} }], {});
   add('appendOkolicaYieldLabel', () => [svg(), { cx: 1, cy: 2, hex: { terenBazowy: 'Laka' }, isCity: false }, 10], {});
   add('setGarrisonLabelPinned', () => [label(), true], {});
   add('setGarrisonLabelPinned', () => [label(), false], {});
@@ -300,6 +320,7 @@ globalThis.window = dom.window;
 globalThis.document = dom.window.document;
 let exitCode = 0;
 let comparisons = 0;
+const odsUzyte = new Set(); // klucze tabeli odstępstw użyte w tym przebiegu
 let diffs = 0;
 const report = [];
 
@@ -338,7 +359,7 @@ try {
     ].join('\n'),
   );
   const v2Bundle = join(tmp, 'v2.mjs');
-  await esbuild.build({ plugins: [i18nPlugin], entryPoints: [v2Entry], outfile: v2Bundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
+  await esbuild.build({ plugins: [i18nPlugin, uiParamsStub, rawPlugin, brandGlobPlugin], entryPoints: [v2Entry], outfile: v2Bundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
 
   globalThis.__K06B_FIX = makeFixture({});
   const P = await import(pathToFileURL(pinBundle).href);
@@ -389,7 +410,9 @@ try {
       }
     }
     comparisons++;
-    const a = JSON.stringify(results.pin);
+    const odsPin = applyOdstepstwa('run-k06b-units', JSON.stringify(results.pin)); // pin → port tylko dla wpisów tabeli
+    for (const k of odsPin.uzyte) odsUzyte.add(k);
+    const a = odsPin.text;
     const b = JSON.stringify(results.v2);
     if (a !== b) {
       diffs++;
@@ -411,6 +434,8 @@ try {
     }
   }
 
+  const odsMartwe = martweWpisy('run-k06b-units', odsUzyte);
+  if (odsMartwe.length) { console.error(`MARTWE WPISY ODSTĘPSTW: ${odsMartwe.join(', ')}`); diffs += odsMartwe.length; }
   console.log(JSON.stringify({ comparisons, diffs, units: DOM_UNITS.length, pinFile: pinFileLabel(PIN_DIR), portDir: 'src/ui/cityPanel' }, null, 1));
   if (report.length) {
     // Podsumowanie różnic: pole, błędy po obu stronach, pierwsza rozbieżna pozycja dziennika.

@@ -480,6 +480,64 @@ fn wektory_pinu_pelnej_bitwy_bajt_w_bajt() {
     }
 }
 
+/// D5-143 (K2, determinizm bit w bit): ten sam wektor uruchomiony dwa razy w tym samym procesie daje identyczny wynik
+/// bitwy: zwycięzcę, turę, wyłom, liczbę rzutów RNG, kolejność i bity HP każdej jednostki oraz `SessionOutcome` w całości.
+/// Pokrywa tryb przewijania (`skip`) i tryb czasu rzeczywistego (`realtime`, klatki 16 ms). Bez `#[ignore]`, bez skracania.
+#[test]
+fn determinizm_dwa_przebiegi_bit_w_bit() {
+    let doc = vectors();
+    let data = pin_session_data();
+    let list = doc["vectors"].as_array().unwrap();
+    for mode in ["skip", "realtime"] {
+        let v = list
+            .iter()
+            .find(|v| v["mode"] == mode)
+            .unwrap_or_else(|| panic!("brak wektora trybu {mode}"));
+        let name = v["name"].as_str().unwrap();
+        let a = run_vector(v, &data).unwrap_or_else(|e| panic!("{name}: błąd sesji {e:?}"));
+        let b = run_vector(v, &data).unwrap_or_else(|e| panic!("{name}: błąd sesji {e:?}"));
+        let bits = |o: &SessionOutcome| -> Vec<(String, Side, u64, u64, bool, bool, bool)> {
+            o.units
+                .iter()
+                .map(|u| {
+                    (
+                        u.roster_id.clone(),
+                        u.side,
+                        u.hp.to_bits(),
+                        u.max_hp.to_bits(),
+                        u.dead,
+                        u.routed,
+                        u.removed,
+                    )
+                })
+                .collect()
+        };
+        assert_eq!(
+            bits(&a),
+            bits(&b),
+            "{name} ({mode}): bity HP/stanu jednostek różnią się"
+        );
+        assert_eq!(
+            winner_pin(a.winner),
+            winner_pin(b.winner),
+            "{name} ({mode}): zwycięzca"
+        );
+        assert_eq!(a.round_no, b.round_no, "{name} ({mode}): tura końca");
+        assert_eq!(
+            a.rolls_drawn, b.rolls_drawn,
+            "{name} ({mode}): liczba rzutów RNG"
+        );
+        assert_eq!(
+            a.wall_ever_breached, b.wall_ever_breached,
+            "{name} ({mode}): wyłom"
+        );
+        assert_eq!(
+            a, b,
+            "{name} ({mode}): pełny SessionOutcome różni się między przebiegami"
+        );
+    }
+}
+
 /// FRAME-QUANT-Q1 (D-FQ-1): odcinek czasu ciała kończy się w pierwszej klatce, która go pokrywa. Pin nie przesuwa `vNow`
 /// w `_drainTimers` (`battleScene.ts:9616-9634`), a kroki `_raf` wykonuje raz na klatkę (`_runFastForward` `:9426-9435`),
 /// więc przy klatce 16 ms: krok `_doMove` 240 ms (bez zmian), cios `localT >= 150` w 160, koniec lunge `>= 260` w 272,
