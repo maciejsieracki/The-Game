@@ -85,6 +85,7 @@ jobs:
             --base "$BASE_SHA" \
             --fallback-base "origin/$DEFAULT_BRANCH" \
             --base-candidate 'refs/remotes/origin/rust-port-wip/civ3-*' \
+            --unlinted-ref 'refs/remotes/origin/rust-port-wip/claude-*' \
             --own-branch "$OWN_BRANCH" \
             "${PUSH_FLAG[@]}"
 
