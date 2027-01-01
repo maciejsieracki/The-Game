@@ -25,3 +25,9 @@ src-tauri/frontend-v2/src/controller/bridgeTypes*.ts (tylko nowe pola), ten kata
 - Zakres jak web: AI (main.ts:42537), zwiadowca (43693), G7 (43644), awans epoki z nauki — w temacie; potem usunąć NOT_IMPLEMENTED.
   Hot-seat (D6-33), wykluczenie terytorialne (brak właściciela heksu w stanie) i komunikat UI: jawne luki z plikiem i linią.
 - „Szybkie bramki” = node tools/bramki-przed-push.mjs --base origin/rust-port-wip/civ3-claude-20261220 --cel-cargo <target>.
+
+## Dopisek D6 po rundzie 4 (zawężenie zakresu tego tematu)
+Ścieżki zależne od mechanik, których port nie ma, wychodzą z tematu jako jawne luki do swoich pozycji: zwiadowca G6 (auto-eksploracja
+w turze, D6-109), G7 (kontynuacja marszu w końcu tury, D6-23), awans epoki z nauki (D6-36). W zakresie zostają: marsz gracza, AI,
+zapis/wczytanie, nagrody. NOT_IMPLEMENTED w playable.rs może zostać, jeśli jego tekst mówi prawdę o tym, czego brakuje.
+Kryteria K1-K4 oceniać dla zakresu zawężonego.
