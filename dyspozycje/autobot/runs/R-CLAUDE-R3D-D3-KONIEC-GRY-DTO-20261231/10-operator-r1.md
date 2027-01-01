@@ -56,6 +56,6 @@ NASTĘPNY KROK: Evaluator (przegląd kodu i zgodność z pinem, w szczególnośc
 DEPLOY/PUSH: NIE WYKONANO
 
 ODCHYLENIA OD DISPATCHU (jawnie):
-- Stopka commita: dispatch wskazywał Co-Authored-By: Claude <noreply@anthropic.com> bez nazwy modelu. Zastosowano stopkę z atrybucją sesji z instrukcji systemowej (Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com> oraz Claude-Session). Do decyzji orkiestratora, jeśli ma obowiązywać wariant z dispatchu.
+- Stopka commita: dispatch wskazywał Co-Authored-By: Claude <noreply@anthropic.com> bez nazwy modelu. Zastosowano stopkę z atrybucją sesji z instrukcji systemowej (Co-Authored-By: Claude <model> <noreply@anthropic.com> oraz Claude-Session). Do decyzji orkiestratora, jeśli ma obowiązywać wariant z dispatchu.
 - Język: komentarze i nazwy testów po angielsku (wymóg dispatchu i bramki i18n); dane gry w cudzysłowach i w backtickach dopuszczone wg reguł checkera.
 - Raport nie został zacommitowany (plik nieśledzony w worktree), zgodnie z zapisem narzędziem Write.
