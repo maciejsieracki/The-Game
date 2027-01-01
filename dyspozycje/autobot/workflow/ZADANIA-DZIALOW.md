@@ -676,6 +676,10 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 ✅ D6 poz. 104 TURA-EKONOMIA: claude-d6-tura-ekonomia-fc@2946b5a067 — FC PASS-WITH-NOTES r6
 117. RACJE-FOTEL-DOMYSLNY (z FC 104, przy D6-81): domyślne [0] dla fotela gracza w clampie racji i filtrze auto-wyżywienia różni się od webu (utajone)
 118. AI-TEMPO-MIAST (po D6-104): po 180 turach port ma 203 miasta przy 49 cywilizacjach (przed ekonomią 49); sprawdzić wobec web tempo i warunki zakładania miast przez AI (koszt Pracy, limit miast na epokę)
+✅ D6 P3-DANE-PIN (obejmuje poz. 51, 62, 64-67): claude-d6-p3-dane-fc — FC PASS-WITH-NOTES r6
+119. AI-SKLAD-ARMII-PORT: brak portu web game/ai-army-composition.ts (45 kluczy sklad_armii_* bez logiki) i propozycji wymiany surowców AI (web ai.ts:6207)
+120. KREATOR-USTAWIENIA-DO-SILNIKA: auto_build_enabled, fog_reveal_key_f, player_epoch_war nie są przyjmowane przez StartGameParams (z D2/D5)
+121. KARTY-DANE-FRONT: building-cards-top5.json i tech-cards-top5.json — frontend-v2 importuje z nieistniejącego katalogu data/ (D3/D5)
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
