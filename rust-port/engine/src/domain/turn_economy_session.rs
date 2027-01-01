@@ -35,7 +35,9 @@ use crate::domain::production_units::{
 use crate::domain::siege_transfer_q5::{
     apply_live_safe_ration_for_city, is_city_auto_wyzywienie_enabled,
 };
-use crate::domain::terrain::city_founding::p6_6b::cities::{City, FoodBuffer, WealthState};
+use crate::domain::terrain::city_founding::p6_6b::cities::{
+    City, CityPodzialHandlu, FoodBuffer, WealthState,
+};
 use crate::domain::turn_economy::economy_upkeep_p2::{build_unit_food_table, load_upkeep_params};
 use crate::domain::turn_economy_advance::difficulty_enum;
 use crate::domain::turn_economy_empirefood::{
@@ -71,6 +73,55 @@ pub struct PlayableCityGrowth {
     pub wealth_pool: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wealth_immunity_turns: Option<f64>,
+}
+
+/// D6-105: podzial Handlu w postaci zapisu (web `CityPodzialHandlu`, pola `procentPieniadz` / `procentNauka` /
+/// `procentLuksus`, `cities.ts:21`). Zapis przechowuje wartosci juz znormalizowane przez web.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayablePodzialHandlu {
+    pub procent_pieniadz: f64,
+    pub procent_nauka: f64,
+    pub procent_luksus: f64,
+}
+
+impl From<PlayablePodzialHandlu> for CityPodzialHandlu {
+    fn from(p: PlayablePodzialHandlu) -> Self {
+        CityPodzialHandlu {
+            procent_nauka: p.procent_nauka,
+            procent_pieniadz: p.procent_pieniadz,
+            procent_luksus: p.procent_luksus,
+        }
+    }
+}
+
+impl From<CityPodzialHandlu> for PlayablePodzialHandlu {
+    fn from(p: CityPodzialHandlu) -> Self {
+        PlayablePodzialHandlu {
+            procent_pieniadz: p.procent_pieniadz,
+            procent_nauka: p.procent_nauka,
+            procent_luksus: p.procent_luksus,
+        }
+    }
+}
+
+/// D6-105: lokalny podzial Handlu miasta (web `City.podzialHandluOverride` + `City.podzialHandlu`).
+/// Brak wpisu w stanie = miasto bez override, czyli podzial imperium (`resolveCityPodzialHandlu`).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayableCityPodzialHandlu {
+    #[serde(rename = "override", default)]
+    pub podzial_override: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub podzial: Option<PlayablePodzialHandlu>,
+}
+
+impl PlayableCityPodzialHandlu {
+    /// Brak `podzial` przy wlaczonym override nie nadpisuje podzialu imperium (web: `resolveCityPodzialHandlu`).
+    pub(crate) fn apply_to(&self, city: &mut City) {
+        city.podzial_handlu_override = Some(self.podzial_override);
+        city.podzial_handlu = self.podzial.map(CityPodzialHandlu::from);
+    }
 }
 
 impl PlayableCityGrowth {
@@ -611,5 +662,133 @@ pub(crate) fn pay_praca_upkeep(state: &mut PlayableState, tick: &SessionEconomyT
         } else if owner == HUMAN_PLAYER_ID.get() {
             state.economy.praca_pool_by_owner.insert(owner, 0.0);
         }
+    }
+}
+
+#[cfg(test)]
+mod podzial_handlu_stan_tests {
+    //! D6-105: podzial Handlu w stanie sesji (`economy.owner_default_podzial_handlu`, `economy.city_podzial_handlu`)
+    //! wchodzi do tury ekonomii 1:1 z webem `resolveCityPodzialHandlu` (`empire-handel-split.ts:21`).
+    use super::*;
+    use crate::domain::playable::{PlayableGame, StartGameParams};
+    use crate::domain::turn_economy_loop::run_session_economy_tick;
+
+    fn founded_state() -> PlayableState {
+        PlayableGame::new_with_founded_start_city(StartGameParams::default())
+            .expect("new game with founded start city")
+            .state()
+            .clone()
+    }
+
+    fn split(pieniadz: f64, nauka: f64, luksus: f64) -> PlayablePodzialHandlu {
+        PlayablePodzialHandlu {
+            procent_pieniadz: pieniadz,
+            procent_nauka: nauka,
+            procent_luksus: luksus,
+        }
+    }
+
+    fn outcome(state: &PlayableState) -> crate::domain::turn_economy_wire::GameEconomyTickOutcome {
+        run_session_economy_tick(state).outcome
+    }
+
+    fn city_id(state: &PlayableState) -> u64 {
+        state.cities.first().expect("founded city").id.get()
+    }
+
+    #[test]
+    fn owner_default_in_state_changes_the_economy_tick() {
+        let base = founded_state();
+        let mut changed = base.clone();
+        changed
+            .economy
+            .owner_default_podzial_handlu
+            .insert(HUMAN_PLAYER_ID.get(), split(10.0, 20.0, 70.0));
+        assert_ne!(
+            outcome(&base),
+            outcome(&changed),
+            "a changed empire split must reach the economy tick"
+        );
+    }
+
+    #[test]
+    fn local_override_beats_owner_default_and_flag_off_ignores_it() {
+        let x = split(60.0, 20.0, 20.0);
+        let y = split(10.0, 20.0, 70.0);
+        let owner = HUMAN_PLAYER_ID.get();
+        let city = city_id(&founded_state());
+
+        // Override on with Y over owner default X == owner default Y with no override.
+        let mut local_on = founded_state();
+        local_on
+            .economy
+            .owner_default_podzial_handlu
+            .insert(owner, x);
+        local_on.economy.city_podzial_handlu.insert(
+            city,
+            PlayableCityPodzialHandlu {
+                podzial_override: true,
+                podzial: Some(y),
+            },
+        );
+        let mut owner_y = founded_state();
+        owner_y
+            .economy
+            .owner_default_podzial_handlu
+            .insert(owner, y);
+        assert_eq!(outcome(&local_on), outcome(&owner_y));
+
+        // Override off with Y over owner default X == owner default X with no local entry.
+        let mut local_off = founded_state();
+        local_off
+            .economy
+            .owner_default_podzial_handlu
+            .insert(owner, x);
+        local_off.economy.city_podzial_handlu.insert(
+            city,
+            PlayableCityPodzialHandlu {
+                podzial_override: false,
+                podzial: Some(y),
+            },
+        );
+        let mut owner_x = founded_state();
+        owner_x
+            .economy
+            .owner_default_podzial_handlu
+            .insert(owner, x);
+        assert_eq!(outcome(&local_off), outcome(&owner_x));
+    }
+
+    #[test]
+    fn podzial_fields_round_trip_and_old_saves_stay_byte_compatible() {
+        let plain = founded_state();
+        let plain_json = serde_json::to_string(&plain).expect("serialize plain state");
+        assert!(
+            !plain_json.contains("ownerDefaultPodzialHandlu")
+                && !plain_json.contains("cityPodzialHandlu"),
+            "empty podzial maps are not written"
+        );
+        let restored: PlayableState =
+            serde_json::from_str(&plain_json).expect("old save without podzial fields");
+        assert!(restored.economy.owner_default_podzial_handlu.is_empty());
+        assert!(restored.economy.city_podzial_handlu.is_empty());
+
+        let mut set = founded_state();
+        set.economy
+            .owner_default_podzial_handlu
+            .insert(HUMAN_PLAYER_ID.get(), split(10.0, 20.0, 70.0));
+        set.economy.city_podzial_handlu.insert(
+            city_id(&set),
+            PlayableCityPodzialHandlu {
+                podzial_override: true,
+                podzial: Some(split(30.0, 30.0, 40.0)),
+            },
+        );
+        let json = serde_json::to_string(&set).expect("serialize state with podzial");
+        let back: PlayableState = serde_json::from_str(&json).expect("restore state with podzial");
+        assert_eq!(
+            back.economy, set.economy,
+            "podzial fields survive save and load"
+        );
     }
 }

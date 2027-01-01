@@ -1473,6 +1473,14 @@ pub fn run_session_economy_tick(state: &PlayableState) -> SessionEconomyTick {
         {
             growth.overlay(city);
         }
+        // D6-105: lokalny podzial Handlu miasta (web `City.podzialHandluOverride` / `podzialHandlu`).
+        if let Some(local) = state
+            .economy
+            .city_podzial_handlu
+            .get(&session_city.id.get())
+        {
+            local.apply_to(city);
+        }
     }
 
     let owners: BTreeSet<PlayerId> = state
@@ -1503,6 +1511,13 @@ pub fn run_session_economy_tick(state: &PlayableState) -> SessionEconomyTick {
     // Web `aiSeedPodzialHandlu` (`ai.ts:7634`, pin `07d2fbd72`) for every AI owner, as `city_science_by_city` does.
     for &ai in &ai_owners {
         def_handlu.insert(ai, ai_seed_podzial_handlu());
+    }
+    // D6-105: podzial Handlu imperium zapisany w stanie sesji (web `ownerDefaultPodzialHandlu`) zastepuje
+    // domyslne z init / seed; brak wpisu zostaje przy domyslnych.
+    for (&owner, split) in &state.economy.owner_default_podzial_handlu {
+        if let Ok(oid) = i64::try_from(owner) {
+            def_handlu.insert(oid, (*split).into());
+        }
     }
     for city in &cities {
         seed_city_owner_defaults_podzial(
