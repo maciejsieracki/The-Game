@@ -1,0 +1,5 @@
+# K3 pomiar web: <DIR>/pin/gra/src/game/post-battle-map.ts (applyPostBattleMap)
+# korytarz r=0, q=0..3 przechodni; A start (1,0), obrona na (2,0), straty 0
+W1 atakujacy wygrywa: winner=atakujacy A=(2,0) D=(3,0) ruchA=1
+W2 obronca wygrywa: winner=obronca A=(1,0) D=(2,0) ruchA=1
+W3 remis: winner=remis A=(0,0) D=(3,0) ruchA=1

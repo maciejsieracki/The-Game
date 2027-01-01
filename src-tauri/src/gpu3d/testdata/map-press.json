@@ -21,5 +21,5 @@
   {"name": "the middle button", "hex": [128, 60], "gesture": "middle", "closes": true, "events": ["press"]},
   {"name": "a release without a press", "hex": [128, 60], "gesture": "release", "closes": false, "events": []},
   {"name": "wheel, hover, a camera key", "hex": [128, 60], "inputs": [{"kind": "wheel", "x": 400, "y": 250, "deltaY": 100}, {"kind": "mouseMove", "x": 300, "y": 200}, {"kind": "cursorLeft"}, {"kind": "keyDown", "key": "d"}, {"kind": "keyUp", "key": "d"}], "closes": false, "events": []},
-  {"name": "a battle over the map", "before": "battle", "hex": [128, 60], "gesture": "click", "closes": false, "events": []}
+  {"name": "a battle over the map", "before": "battle", "hex": [128, 60], "gesture": "click", "closes": false, "events": ["gesture"]}
 ]

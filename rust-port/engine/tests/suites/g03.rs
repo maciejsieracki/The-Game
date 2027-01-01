@@ -26,6 +26,8 @@ mod p6_badania_gracza_replay;
 mod p6_brake_inputs_vectors;
 #[path = "../p6_d4_civ_pm_count.rs"]
 mod p6_d4_civ_pm_count;
+#[path = "../p6_d4_overlay_deposits.rs"]
+mod p6_d4_overlay_deposits;
 #[path = "../p6_dyplo_multiwar2_tick.rs"]
 mod p6_dyplo_multiwar2_tick;
 #[path = "../p6_dyplomacja_multiwar3_g.rs"]

@@ -7,10 +7,10 @@
 //! seed and checks that terrain, forest, deposits, rivers and paths are equal, so the input is not copied from
 //! the port.
 //!
-//! Known gap (D4-21): clay and horses that the web keeps in the hex overlay (`Nakladka.ZlozeGliny`,
-//! `.ZlozeKonia`) do not exist in the session state. The test then expects the web result without those
-//! overlays (`bezNakladekZloz`), and [`overlay_deposit_gap_has_a_measured_extent`] checks what differs and on
-//! which hexes.
+//! Clay and horses that the web keeps in the hex overlay (`Nakladka.ZlozeGliny`, `.ZlozeKonia`) are in the
+//! session state (R-CLAUDE-D4-ZLOZA-NAKLADKA-STAN-20261231), so the expected result is the web one on its real
+//! map. `bezNakladekZloz` (the web without those overlays) is what the port gives when they are removed from
+//! the state ([`overlay_deposits_change_the_highlight_like_in_the_web`]).
 
 #[path = "../src/bridge.rs"]
 #[allow(dead_code)]
@@ -21,7 +21,7 @@ mod render_session;
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::time::Instant;
 
 use bridge::{
@@ -236,11 +236,9 @@ fn hexes(dto: &BuildHighlightDto) -> Vec<Hex> {
     dto.hexes.iter().map(|h| (h.q, h.r)).collect()
 }
 
-/// Web result on the map the session state can hold: without overlay deposits where they change the result.
+/// Web result on the web map.
 fn expected(case: &Value, key: &str) -> Vec<Hex> {
-    let gap = &case["bezNakladekZloz"];
-    let has_gap = gap.as_object().expect("obiekt").contains_key(key);
-    web_hexes(if has_gap { gap } else { &case["wynik"] }, key)
+    web_hexes(&case["wynik"], key)
 }
 
 fn web_hexes(results: &Value, key: &str) -> Vec<Hex> {
@@ -379,6 +377,20 @@ fn session_map_has_the_web_terrain_deposits_and_rivers() {
         let want_paths: Vec<&str> = list(&m["sciezki"]).iter().map(text).collect();
         assert!(!deposits.is_empty() && !rivers.is_empty() && !paths.is_empty());
         assert_eq!(deposits, strings(&m["zloza"]), "{} zloza", m["nazwa"]);
+        let overlays: BTreeSet<String> = features
+            .hexes
+            .iter()
+            .filter_map(|h| {
+                let overlay = h.overlay_deposit.as_deref()?;
+                Some(format!("{}:{overlay}", at(h.position)))
+            })
+            .collect();
+        assert_eq!(
+            overlays,
+            strings(&m["zlozaNakladka"]),
+            "{} zlozaNakladka",
+            m["nazwa"]
+        );
         assert_eq!(rivers, strings(&m["rzeki"]), "{} rzeki", m["nazwa"]);
         assert_eq!(paths, want_paths, "{} sciezki", m["nazwa"]);
     }
@@ -403,44 +415,47 @@ fn podswietlenie_rowne_webowi_dla_kazdego_ulepszenia() {
     }
 }
 
-/// Gap D4-21 measured: the web on the full map differs from what the port is expected to give only on hexes
-/// with an overlay deposit. There the port does not offer the clay pit (clay) or the stud farm (horses), and it
-/// offers sheep, which the web rules out (`isOwceBaseTerrain`, `improvement-build.ts:523`). No other key changes.
+/// The frame depends on the overlay deposits: without them in the state the port gives the web result without
+/// them (`bezNakladekZloz`), which differs from the full one in the clay pit, the stud farm and the sheep.
 #[test]
-fn overlay_deposit_gap_has_a_measured_extent() {
-    let mut keys_with_gap = BTreeSet::new();
+fn overlay_deposits_change_the_highlight_like_in_the_web() {
+    let mut keys_with_difference = BTreeSet::new();
     for m in list(&vectors()["mapy"]) {
-        let overlays: BTreeMap<Hex, &str> = list(&m["zlozaNakladka"])
-            .iter()
-            .map(|z| {
-                let (at, overlay) = text(z).split_once(':').expect("q,r:nakladka");
-                (hex(at), overlay)
-            })
-            .collect();
+        let base = base_state(m);
         for case in list(&m["przypadki"]) {
-            for key in case["bezNakladekZloz"].as_object().expect("obiekt").keys() {
+            let without = case["bezNakladekZloz"].as_object().expect("obiekt");
+            if without.is_empty() {
+                continue;
+            }
+            let mut state = case_state(&base, case);
+            for hex in &mut state.map.features.hexes {
+                hex.overlay_deposit = None;
+            }
+            let mut fog = PlayableFogSession::for_new_game(&state);
+            for key in without.keys() {
+                // The stud farm rule gap is checked on the full map (`known_rule_gap`).
+                if known_rule_gap(case, key) {
+                    continue;
+                }
                 let label = name(m, case, key);
-                let web: BTreeSet<Hex> = web_hexes(&case["wynik"], key).into_iter().collect();
-                let port: BTreeSet<Hex> = expected(case, key).into_iter().collect();
-                assert_ne!(web, port, "{label}");
-                for at in web.difference(&port) {
-                    let want = match key.as_str() {
-                        "glinianka" => "zloze_gliny",
-                        "stadnina" => "zloze_konia",
-                        _ => panic!("{label}: port nie wskazuje {at:?}"),
-                    };
-                    assert_eq!(overlays.get(at), Some(&want), "{label} {at:?}");
-                }
-                for at in port.difference(&web) {
-                    assert_eq!(key, "owce", "{label}: port wskazuje ponad web {at:?}");
-                    assert!(overlays.contains_key(at), "{label} {at:?}");
-                }
-                keys_with_gap.insert(key.clone());
+                let got = hexes(
+                    &build_render_frame(&state, &mut fog, PlayerId::new(HUMAN), &ui(key))
+                        .expect("ramka")
+                        .overlays
+                        .build_highlight,
+                );
+                let want = web_hexes(&case["bezNakladekZloz"], key);
+                assert_eq!(got, want, "{label}");
+                assert_ne!(want, expected(case, key), "{label}");
+                keys_with_difference.insert(key.clone());
             }
         }
     }
     assert_eq!(
-        keys_with_gap.iter().map(String::as_str).collect::<Vec<_>>(),
+        keys_with_difference
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
         ["glinianka", "owce", "stadnina"]
     );
 }

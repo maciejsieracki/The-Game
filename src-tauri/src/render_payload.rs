@@ -11,6 +11,9 @@
 //! * `map.riverEdges`: sparse `[hexIndex, [edges]]` for hexes with a non-empty
 //!   `rzekaKrawedzie`;
 //! * `frame.hexState`: sparse list of `{ "i": hexIndex, ...fields != default }`;
+//! * `frame.hexOverlays`: `[nakladka, [hexIndex, ...]]` for the hexes whose ONLY non-default field is a
+//!   deposit overlay (clay, horses; hundreds to thousands per map), so they are not listed in `hexState`
+//!   (keeps the response within its size limit); omitted when empty;
 //! * `frame.fog`: flat run-length `[state, length, ...]`;
 //! * remaining frame layers (`viewer`, `turn`, `owners`, `cities`, ...) unchanged.
 //!
@@ -142,8 +145,12 @@ pub struct CompactFrame {
     pub viewer: ViewerDto,
     /// `PlayableState.turn`.
     pub turn: u32,
-    /// Hexes different from the default hex.
+    /// Hexes different from the default hex, except those listed in `hex_overlays`.
     pub hex_state: Vec<SparseHex>,
+    /// Hexes that differ from the default hex only by a deposit overlay: `[nakladka, [hexIndex, ...]]`,
+    /// indices strictly ascending, groups in the order of their first hex.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hex_overlays: Vec<(Nakladka, Vec<u32>)>,
     /// Flat `[state, runLength, ...]` (state codes `0/1/2`) over all hexes.
     pub fog: Vec<u32>,
     /// Owners.
@@ -170,8 +177,17 @@ pub struct CompactFrame {
 }
 
 fn is_default_hex(hex: &HexDynDto) -> bool {
-    hex.nakladka == Nakladka::Brak
-        && hex.ulepszenie == Ulepszenie::Brak
+    hex.nakladka == Nakladka::Brak && is_default_beside_overlay(hex)
+}
+
+/// The overlays of `hex_overlays`: every `Nakladka` except `brak` and the forest.
+fn is_deposit_overlay(overlay: Nakladka) -> bool {
+    !matches!(overlay, Nakladka::Brak | Nakladka::Las)
+}
+
+/// Every field except `nakladka` has its default value.
+fn is_default_beside_overlay(hex: &HexDynDto) -> bool {
+    hex.ulepszenie == Ulepszenie::Brak
         && hex.ulepszenia.is_none()
         && hex.improvement_key.is_none()
         && hex.zloze.is_none()
@@ -327,12 +343,20 @@ pub fn decode_map(map: &CompactMap) -> Result<MapViewDto, DecodeError> {
 /// Encodes the dynamic layers into their compact form.
 #[must_use]
 pub fn encode_frame(frame: &RenderLayersDto) -> CompactFrame {
-    let hex_state = frame
-        .hex_state
-        .iter()
-        .enumerate()
-        .filter(|(_, hex)| !is_default_hex(hex))
-        .map(|(index, hex)| SparseHex {
+    let mut hex_state = Vec::new();
+    let mut hex_overlays: Vec<(Nakladka, Vec<u32>)> = Vec::new();
+    for (index, hex) in frame.hex_state.iter().enumerate() {
+        if is_default_hex(hex) {
+            continue;
+        }
+        if is_deposit_overlay(hex.nakladka) && is_default_beside_overlay(hex) {
+            match hex_overlays.iter_mut().find(|(o, _)| *o == hex.nakladka) {
+                Some((_, indices)) => indices.push(index_u32(index)),
+                None => hex_overlays.push((hex.nakladka, vec![index_u32(index)])),
+            }
+            continue;
+        }
+        hex_state.push(SparseHex {
             i: index_u32(index),
             nakladka: (hex.nakladka != Nakladka::Brak).then_some(hex.nakladka),
             ulepszenie: (hex.ulepszenie != Ulepszenie::Brak).then_some(hex.ulepszenie),
@@ -343,13 +367,14 @@ pub fn encode_frame(frame: &RenderLayersDto) -> CompactFrame {
             terraces: hex.terraces,
             covering_improvement: hex.covering_improvement,
             road_mask: hex.road_mask,
-        })
-        .collect();
+        });
+    }
     CompactFrame {
         contract_version: frame.contract_version,
         viewer: frame.viewer,
         turn: frame.turn,
         hex_state,
+        hex_overlays,
         fog: rle(
             frame.fog.state.iter().copied().map(FogState::code),
             u32::from,
@@ -395,6 +420,25 @@ pub fn decode_frame(frame: &CompactFrame, cells: usize) -> Result<RenderLayersDt
             covering_improvement: entry.covering_improvement,
             road_mask: entry.road_mask,
         };
+    }
+    for (overlay, indices) in &frame.hex_overlays {
+        if !is_deposit_overlay(*overlay) {
+            return err("hexOverlays lists an overlay that is not a deposit");
+        }
+        let mut previous: Option<u32> = None;
+        for &index in indices {
+            if previous.is_some_and(|last| index <= last) {
+                return err("hexOverlays indices are not strictly ascending");
+            }
+            previous = Some(index);
+            let Some(slot) = hex_state.get_mut(index as usize) else {
+                return err(format!("hexOverlays index {index} out of range"));
+            };
+            if !is_default_hex(slot) {
+                return err(format!("hexOverlays index {index} is already set"));
+            }
+            slot.nakladka = *overlay;
+        }
     }
     if !frame.fog.len().is_multiple_of(2) {
         return err("fog has an odd length");
@@ -537,6 +581,11 @@ mod tests {
             .map(|_| serde_json::to_value(default_hex()).expect("default hex"))
             .collect();
         hex_state[3]["nakladka"] = json!("las");
+        // Overlay-only deposits (`hexOverlays`) and one deposit on a hex with a road (stays in `hexState`).
+        hex_state[5]["nakladka"] = json!("zloze_konia");
+        hex_state[12]["nakladka"] = json!("zloze_gliny");
+        hex_state[14]["nakladka"] = json!("zloze_konia");
+        hex_state[15]["nakladka"] = json!("zloze_gliny");
         hex_state[5]["ulepszenie"] = json!("droga_brukowana");
         hex_state[5]["roadMask"] = json!(42);
         hex_state[9]["ulepszenia"] = json!([]);
@@ -599,6 +648,26 @@ mod tests {
                 .expect("decode");
         assert_eq!(back_map, map);
         assert_eq!(back_frame, frame);
+        assert_eq!(
+            compact["frame"]["hexOverlays"],
+            json!([["zloze_gliny", [12, 15]], ["zloze_konia", [14]]])
+        );
+
+        let malformed = |overlays: serde_json::Value| {
+            let mut value = compact.clone();
+            value["frame"]["hexOverlays"] = overlays;
+            decode_session(&serde_json::from_value(value).expect("compact parses"))
+                .expect_err("malformed hexOverlays")
+                .0
+        };
+        assert!(malformed(json!([["las", [12]]])).contains("not a deposit"));
+        assert!(malformed(json!([["zloze_gliny", [15, 12]]])).contains("ascending"));
+        assert!(malformed(json!([["zloze_gliny", [24]]])).contains("out of range"));
+        assert!(malformed(json!([["zloze_gliny", [3]]])).contains("already set"));
+        assert!(
+            malformed(json!([["zloze_gliny", [12]], ["zloze_konia", [12]]]))
+                .contains("already set")
+        );
 
         let render = |value: &serde_json::Value| {
             let mut text = serde_json::to_string_pretty(value).expect("pretty");
