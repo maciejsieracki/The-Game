@@ -86,21 +86,6 @@ const WYJATKI_STOS_PONAD_LIMIT: &[Wyjatek] = &[
     },
 ];
 
-/// BRAK PORTU (nie zachowanie weba): `serde_json` bez cechy `float_roundtrip` czyta czesc ulamkow z bledem
-/// ostatniego bitu, a `JSON.parse` weba jest dokladny. Kandydat D6/D3 w raporcie tematu; po naprawie test
-/// `wyjatek_ulamek_...` zglosi martwy wyjatek i pozycje trzeba usunac.
-const WYJATKI_OSTATNI_BIT: &[Wyjatek] = &[
-    Wyjatek {
-        pole: "units[].hp",
-        powod: "web zapisuje jednostki 1:1 (main.ts:37237) i czyta je JSON.parse (save.ts:682); port gubi \
-                ostatni bit",
-    },
-    Wyjatek {
-        pole: "stacks.vitalsByRepId[][]",
-        powod: "suma HP tych samych jednostek; web main.ts:37237, save.ts:682",
-    },
-];
-
 /// Liscie, ktore scenariusz glowny ([`scena`]) zostawia z wartoscia domyslna (`null`, `false`, `0`, `""`, `[]`)
 /// we WSZYSTKICH ramkach, wiec ich porownanie niczego nie dowodzi. Powod przy kazdej pozycji. Pozycja, ktorej
 /// w ramkach nie ma albo ktora dostala prawdziwa wartosc, czerwieni test ([`nieaktualne_wpisy`]).
@@ -1147,10 +1132,10 @@ fn okno_3d_po_szturmie_wraca_z_zapisu() {
     sprawdz_wyjatki("po szturmie", &roznice_fotela(&przed, &po, FOTEL_1), &[]);
 }
 
-/// Wyjatek nazwany, BRAK PORTU: ulamkowe HP wraca z bledem ostatniego bitu (niewidocznym na ekranie, ale to
-/// nie jest "dokladnie to samo"). Roznica wieksza niz blad zaokraglenia czerwieni test.
+/// Web stores units 1:1 (`main.ts:37237`) and reads them with `JSON.parse` (`save.ts:682`), so fractional HP
+/// comes back from a save bit for bit (`serde_json` feature `float_roundtrip`).
 #[test]
-fn wyjatek_ulamek_hp_gubi_ostatni_bit_przy_odczycie_json() {
+fn unit_hp_fraction_returns_from_a_save_bit_for_bit() {
     let mut s = scena();
     let id = s.wolna_1;
     zmien_stan(&mut s.b, |st| {
@@ -1168,9 +1153,10 @@ fn wyjatek_ulamek_hp_gubi_ostatni_bit_przy_odczycie_json() {
     let po = ramka(&mut wczytaj_w_nowej_sesji(&zapisz(&mut s.b)), FOTEL_1, &ui);
     let mut r = BTreeMap::new();
     roznice(&json_dto(&przed), &json_dto(&po), "", &mut r);
-    sprawdz_wyjatki("ulamek HP", &r, WYJATKI_OSTATNI_BIT);
-    assert!(
-        hp(&przed).to_bits().abs_diff(hp(&po).to_bits()) == 1,
+    sprawdz_wyjatki("ulamek HP", &r, &[]);
+    assert_eq!(
+        hp(&przed).to_bits(),
+        hp(&po).to_bits(),
         "HP {} -> {}",
         hp(&przed),
         hp(&po)

@@ -17,7 +17,13 @@
 //       For ODLOZONA only code lines count: lines starting with `//` are ignored (codeOnly);
 //       block comments (slash-star form) and trailing comments after code are NOT ignored (over-strict: FAIL, never a bypass).
 //       ODLOZONA also checks wiring (`wiringCalls` in wiringDirs): the port functions of gpu/part_lod.rs
-//       (small_part_cutoff, unit_batches_lod, city_batches_lod) must NOT be referenced from production code.
+//       (small_part_cutoff, unit_batches_lod, city_batches_lod) must NOT be referenced from production code,
+//       except for the calls listed in `wired`. A `wired` entry is one port call the frame does make
+//       (R-CLAUDE-R3D-D2-ZNACZKI-ZETONU-20261231: the window cuts off the unit token stars with
+//       small_part_cutoff). It exempts only `call` in `path`, and only while all of these hold, else FAIL:
+//       `then` follows `after` in `path` (the call is still there), `path` holds exactly `occurrences`
+//       references (a new one is a new wiring), and `caller.contains` is in `caller.path` (the frame still
+//       reaches it). Every other file and every other port function stays forbidden.
 //       wiringDirs = rust-port/renderer/src, src-tauri/src and the production src of the crates that depend
 //       on the renderer (rust-port/client, view-model, i18n, spike-gpu-embed). ONLY these dirs are scanned;
 //       other crates are not checked for wiring.
@@ -102,6 +108,31 @@ function walk(dir, out = []) {
   return out;
 }
 
+/** Errors of one `wired` entry of an ODLOZONA anchor (empty = the listed call is wired exactly as stated). */
+function wiredErrors(w, wiringCalls, env) {
+  if (!w.path || !w.call || !w.after || !w.then || !Number.isInteger(w.occurrences) || !w.caller?.path || !w.caller?.contains) {
+    return ['wired entry needs path, call, occurrences, after, then and caller {path, contains}'];
+  }
+  const errs = [];
+  if (!wiringCalls.includes(w.call)) errs.push(`wired call "${w.call}" is not listed in wiringCalls`);
+  if (!w.then.includes(`${w.call}(`)) errs.push(`wired "then" does not contain the call "${w.call}("`);
+  const raw = env.read(w.path);
+  if (raw == null) return [...errs, `missing ${w.path} (wired)`];
+  const src = codeOnly(raw);
+  const i = src.indexOf(w.after);
+  if (i < 0 || !src.slice(i, i + 400).includes(w.then)) {
+    errs.push(`${w.path}: "${w.then}" missing after "${w.after}" (wired call removed? update plan/manifest)`);
+  }
+  const found = (src.match(new RegExp(`(?<!\\bfn\\s+)\\b${w.call}\\b`, 'g')) ?? []).length;
+  if (found !== w.occurrences) {
+    errs.push(`${w.path}: ${found} references of "${w.call}", expected ${w.occurrences} (new wiring? update plan/manifest)`);
+  }
+  if (!codeOnly(env.read(w.caller.path) ?? '').includes(w.caller.contains)) {
+    errs.push(`${w.caller.path}: "${w.caller.contains}" missing (the frame no longer reaches the wired call)`);
+  }
+  return errs;
+}
+
 /** Returns the list of errors (empty = OK) and the list of skips. */
 export function verify(m, env) {
   const errs = [];
@@ -151,6 +182,11 @@ export function verify(m, env) {
           if (src.includes(p)) errs.push(`C3: ${tag}ODLOZONA, ale ${f} zawiera "${p}" (luka podjęta? zaktualizuj plan/manifest)`);
         }
       }
+      // Wired calls: the port calls the frame does make. Each must still be there, no more and no less.
+      const wired = a.wired ?? [];
+      for (const w of wired) {
+        errs.push(...wiredErrors(w, a.wiringCalls ?? [], env).map((e) => `C3: ${tag}${e}`));
+      }
       // Wiring check: a port function that is called from production code means the frame is wired (update plan).
       for (const dir of a.wiringDirs ?? []) {
         const wfiles = env.list(dir);
@@ -159,6 +195,7 @@ export function verify(m, env) {
           if (isTestPath(f)) continue;
           const src = codeOnly(env.read(f) ?? '');
           for (const name of a.wiringCalls ?? []) {
+            if (wired.some((w) => w.path === f && w.call === name)) continue;
             if (isWired(src, name)) errs.push(`C3: ${tag}ODLOZONA, but ${f} references "${name}" outside its definition and import (port wired in production? update plan/status)`);
           }
         }
@@ -222,7 +259,11 @@ function realEnv() {
 
 /** Env with the file rust-port/renderer/src/<rel> patched in memory: `from` -> `to` (`from` must occur). */
 function readPatch(env, rel, from, to, after = '') {
-  const target = `rust-port/renderer/src/${rel}`;
+  return patchFile(env, `rust-port/renderer/src/${rel}`, from, to, after);
+}
+
+/** Env with the repo file `target` patched in memory: `from` -> `to` (`from` must occur). */
+function patchFile(env, target, from, to, after = '') {
   const orig = env.read(target);
   const a = orig == null ? -1 : orig.indexOf(after);
   const i = a < 0 ? -1 : orig.indexOf(from, a);
@@ -243,6 +284,10 @@ function addFile(env, dir, rel, text) {
 
 function selfTest(env) {
   const clone = () => JSON.parse(JSON.stringify(manifest));
+  // The wired star cut-off (src-tauri): the file with the call and the file of the window that reaches it.
+  const scene = 'src-tauri/src/gpu3d/scene.rs';
+  const runtime = 'src-tauri/src/gpu3d/runtime.rs';
+  const inScene = (text) => patchFile(env, scene, 'pub fn set_sign_lod(', `${text}\n    pub fn set_sign_lod(`);
   // Negative controls (each MUST yield no FAIL): comments, definitions, plain re-exports and
   // test code outside the scanned src dirs are not wiring.
   const negatives = [
@@ -252,6 +297,7 @@ function selfTest(env) {
     ['port definition only (fn small_part_cutoff, not a reference)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/probe_def.rs', 'pub fn small_part_cutoff(d: f64) -> f64 { d }')]],
     ['plain pub use re-export in src (exposes the port, no call)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/probe_reexport.rs', 'pub use super::part_lod::{unit_batches_lod, city_batches_lod};')]],
     ['port call in tests/ outside the scanned src dirs (test code, not scanned)', (m) => [m, addFile(env, 'rust-port/renderer/tests', 'probe.rs', 'fn t() { let _ = unit_batches_lod(&u, 1.0); }')]],
+    ['comment naming small_part_cutoff in the wired file (not a reference)', (m) => [m, inScene('// small_part_cutoff(1.0, 60.0, 900.0)')]],
   ];
   let negOk = 0;
   for (const [name, f] of negatives) {
@@ -289,6 +335,22 @@ function selfTest(env) {
     ['L3 wiring: alias by use-rename (use ... as ulod)', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/rename_probe.rs', 'use crate::gpu::part_lod::unit_batches_lod as ulod;')]],
     ['L3 wiring: one-line use + call on the same line (use ...; fn w() { unit_batches_lod(..) })', (m) => [m, addFile(env, 'rust-port/renderer/src', 'gpu/oneline_probe.rs', 'use crate::gpu::part_lod::unit_batches_lod; fn w(u: &MapUnitRenderer) { let _ = unit_batches_lod(u, 1.0); }')]],
     ['L3 wiring: wiringCalls removed from manifest', (m) => { m.rustAnchors[2].wiringCalls = []; return [m, env]; }],
+    // Wired star cut-off: removing it, widening it or mis-stating it in the manifest MUST fail.
+    ['L3 wired: star cut-off call removed from set_sign_lod', (m) => [m, patchFile(env, scene, 'Some(small_part_cutoff(dist, FOV_DEG, viewport_h))', 'None')]],
+    ['L3 wired: star cut-off call moved out of set_sign_lod', (m) => {
+      const moved = inScene('fn moved() { let _ = small_part_cutoff(1.0, 60.0, 900.0); }');
+      return [m, patchFile(moved, scene, 'Some(small_part_cutoff(dist, FOV_DEG, viewport_h))', 'None')];
+    }],
+    ['L3 wired: window no longer calls set_sign_lod', (m) => [m, patchFile(env, runtime, 'scene.set_sign_lod(', 'scene.sign_batches(')]],
+    ['L3 wired: second small_part_cutoff reference in the wired file', (m) => [m, inScene('fn wiring_probe() { let _ = small_part_cutoff(1.0, 60.0, 900.0); }')]],
+    ['L3 wired: unit_batches_lod call in the wired file', (m) => [m, inScene('fn wiring_probe() { let _ = unit_batches_lod(&u, 1.0); }')]],
+    ['L3 wired: city_batches_lod call in the wired file', (m) => [m, inScene('fn wiring_probe() { let _ = city_batches_lod(&c, 1.0); }')]],
+    ['L3 wired: small_part_cutoff call in another src-tauri file', (m) => [m, addFile(env, 'src-tauri/src', 'probe_cutoff.rs', 'fn w() { let _ = small_part_cutoff(1.0, 60.0, 900.0); }')]],
+    ['L3 wired: entry removed from manifest', (m) => { delete m.rustAnchors[2].wired; return [m, env]; }],
+    ['L3 wired: call not listed in wiringCalls', (m) => { m.rustAnchors[2].wiringCalls = ['unit_batches_lod', 'city_batches_lod']; return [m, env]; }],
+    ['L3 wired: entry without then', (m) => { delete m.rustAnchors[2].wired[0].then; return [m, env]; }],
+    ['L3 wired: then without the call', (m) => { m.rustAnchors[2].wired[0].then = 'self.sign_cutoff = Some('; return [m, env]; }],
+    ['L3 wired: nonexistent wired file', (m) => { m.rustAnchors[2].wired[0].path = 'src-tauri/src/gpu3d/missing.rs'; return [m, env]; }],
     ['unknown status', (m) => { m.rustAnchors[2].status = 'ZAMKNIETA?'; return [m, env]; }],
     ['render dir in frontend-v2', (m) => [m, { ...env, hasRenderDir: true }]],
     ['three import in src', (m) => [m, { ...env, threeImports: ['x.ts'] }]],
@@ -316,7 +378,10 @@ if (process.argv.includes('--self-test')) {
   }
   process.exit(selfTest(env) ? 0 : 1);
 }
-const { errs, skips } = verify(manifest, env);
+const { errs: errsRaw, skips } = verify(manifest, env);
+// --require-web (CI): a missing web ref is a FAIL, never a SKIP (the pins of the job must be fetched first).
+const requireWeb = process.argv.includes('--require-web');
+const errs = requireWeb && skips.length ? [...errsRaw, ...skips.map((s) => `${s} (--require-web: SKIP = FAIL)`)] : errsRaw;
 for (const s of skips) console.log(`SKIP ${s}`);
 for (const e of errs) console.log(`FAIL ${e}`);
 console.log(errs.length ? `verify-repin-render3-scope: FAIL (${errs.length})` : `verify-repin-render3-scope: OK (${manifest.files.length} plików webu, ${manifest.rustAnchors.length} kotwic Rust${skips.length ? ', C2 SKIP' : ''})`);

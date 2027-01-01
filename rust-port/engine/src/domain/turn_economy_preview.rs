@@ -29,7 +29,7 @@ use crate::domain::turn_economy_advance::{
 };
 use crate::domain::turn_economy_resources::{
     apply_stolarnia_drewno_map_inflow, converter_building_id_for_recipe,
-    converter_throughputs_for_era, default_converter_recipes, run_converters,
+    converter_throughputs_for_era_preview, default_converter_recipes, run_converters,
     runtime_active_built_ids_for_city, ConverterRecipe, ResourceTickResolvers, WorkedMagazynYield,
 };
 use crate::domain::turn_economy_territory::{
@@ -193,7 +193,8 @@ pub fn simulate_resource_pipeline_for_preview(
         }
 
         // Faza 2 (`:1520-1537`): konwertery na kopii puli; bramka runtime widzi biezaca pule.
-        let throughputs = converter_throughputs_for_era(raw, input.difficulty, era(owner_id));
+        let throughputs =
+            converter_throughputs_for_era_preview(raw, input.difficulty, era(owner_id));
         for c in cities.iter().filter(|c| c.owner_id == owner_id) {
             let active = runtime_active_built_ids_for_city(
                 built_of(c),

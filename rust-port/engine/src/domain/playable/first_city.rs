@@ -21,6 +21,7 @@ use super::{
 };
 use crate::data::units_combat::parse_units;
 use crate::domain::city_names::pick_next_city_name;
+use crate::domain::civ_matrix::ai_data::{embedded_sources, is_kopia_typu_obronna, CivGameData};
 use crate::domain::diplomacy::{CivilizationPair, Relation};
 use crate::domain::hex::HexCoord;
 use crate::domain::map_generator::{GeneratedMap, Terrain};
@@ -383,6 +384,10 @@ impl PlayableGame {
         let reserved: HashSet<PlayerId> = plan.spawn_cities.iter().map(|sc| sc.owner_id).collect();
         let credibility = starting_credibility(ctx.difficulty);
         let pools = session_city_name_pools();
+        // Web `civAiProfilMapy` (`main.ts:11135`): only a civilisation with the defensive profile of the
+        // civ matrix (`ai_profil_obronna`) makes its own city states defensive type copies.
+        let rival_is_type_copy =
+            is_kopia_typu_obronna(&embedded_sources(), &CivGameData::default(), &rival_civ);
         let mut founded = 0_usize;
         for hex in candidates {
             if founded >= target {
@@ -412,8 +417,7 @@ impl PlayableGame {
             if !plan.simplified_diplomacy_owners.contains(&owner) {
                 plan.simplified_diplomacy_owners.push(owner);
             }
-            // Rywal tego samego typu to kopia typu gracza (web `civAiProfilMapy == kopia_typu_obronna`).
-            if !plan.typ_city_copy_owners.contains(&owner) {
+            if rival_is_type_copy && !plan.typ_city_copy_owners.contains(&owner) {
                 plan.typ_city_copy_owners.push(owner);
             }
             let base = start_relation_for_player_same_civ_city_state();
@@ -469,6 +473,12 @@ impl PlayableGame {
         let pools = session_city_name_pools();
         let credibility = starting_credibility(ctx.difficulty);
         let mut bonus_granted: HashSet<PlayerId> = HashSet::new();
+        // R-CLAUDE-D4-STOLICA-PIERWSZA-20261231: civilisation types whose capital stands on the map. The spawn
+        // list puts the capital of a type before its city states (`cluster_compute.rs` `cities_with_state`, and
+        // the substitute capital of the promotion in `start_position.rs`), so a city state of a type without a
+        // standing capital is skipped (web `cluster-spawn.ts:335-402` removes the whole type). Asserted by the
+        // spawn-order test in `tests/p6_d4_capital_first.rs`.
+        let mut standing_capital_types: HashSet<String> = HashSet::new();
         for spawn in to_spawn {
             let is_city_state = plan.simplified_diplomacy_owners.contains(&spawn.owner_id)
                 || plan.typ_city_copy_owners.contains(&spawn.owner_id);
@@ -478,6 +488,9 @@ impl PlayableGame {
                 .find(|entry| entry.owner_id == spawn.owner_id)
                 .map(|entry| entry.civ_id.clone())
                 .unwrap_or_default();
+            if is_city_state && !standing_capital_types.contains(&civ_id) {
+                continue;
+            }
             let name = if civ_id.is_empty() {
                 spawn.name.clone()
             } else {
@@ -523,6 +536,9 @@ impl PlayableGame {
                 }
             }
             self.push_city(spawn.owner_id, spawn.position, name, is_capital);
+            if is_capital {
+                standing_capital_types.insert(civ_id.clone());
+            }
             if plan.cluster_capital_owner_ids.contains(&spawn.owner_id)
                 && bonus_granted.insert(spawn.owner_id)
             {

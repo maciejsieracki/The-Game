@@ -162,12 +162,50 @@ fn plan_json(plan: &PlayableStartPlan) -> Value {
     })
 }
 
+/// Owner of the human seat (the player's capital is founded first, `found_first_city`).
+const HUMAN_OWNER: PlayerId = PlayerId::new(1);
+
+/// Civilisation of a session owner: the player's own, or the type the start plan gave the AI owner.
+fn civ_of(game: &PlayableGame, plan: &PlayableStartPlan, owner: PlayerId) -> Option<String> {
+    if owner == HUMAN_OWNER {
+        return Some(game.state().params.civ_id.clone());
+    }
+    plan.ai_owners
+        .iter()
+        .find(|entry| entry.owner_id == owner)
+        .map(|entry| entry.civ_id.clone())
+}
+
+/// Civilisations whose capital stands in the session.
+fn standing_capital_civs(game: &PlayableGame, plan: &PlayableStartPlan) -> BTreeSet<String> {
+    game.state()
+        .cities
+        .iter()
+        .filter(|city| city.is_capital)
+        .filter_map(|city| civ_of(game, plan, city.owner_id))
+        .collect()
+}
+
+/// R-CLAUDE-D4-STOLICA-PIERWSZA-20261231 (approved deviation from the web, pin `07d2fbd72`): a city state
+/// of a civilisation whose capital is refused is not founded, so the web's city is missing here. Only the
+/// deviation is accepted: a non-capital city of a civilisation without a standing capital.
+fn is_dropped_city_state(
+    game: &PlayableGame,
+    plan: &PlayableStartPlan,
+    standing: &BTreeSet<String>,
+    owner: PlayerId,
+) -> bool {
+    !plan.cluster_capital_owner_ids.contains(&owner)
+        && civ_of(game, plan, owner).is_some_and(|civ| !standing.contains(&civ))
+}
+
 /// Positions the session refused, in the order of the web calls: same-type candidates, then the planned
 /// foreign cities.
 fn port_rejected(
     map: &GeneratedMap,
     plan: &PlayableStartPlan,
     game: &PlayableGame,
+    standing: &BTreeSet<String>,
     core: PositionDto,
 ) -> Vec<Value> {
     let founded: BTreeSet<(u16, u16)> = game
@@ -197,6 +235,7 @@ fn port_rejected(
                 .iter()
                 .any(|city| city.owner_id == c.owner_id && city.position == c.position)
         })
+        .filter(|c| !is_dropped_city_state(game, plan, standing, c.owner_id))
         .map(|c| pair(c.position));
     rivals.chain(foreign).collect()
 }
@@ -239,20 +278,52 @@ fn check_case(case: &Value) -> Vec<String> {
             })
             .collect();
         let web = list(founding, "cities");
-        if &cities != web {
-            let missing: Vec<&Value> = web.iter().filter(|c| !cities.contains(c)).collect();
-            let extra: Vec<&Value> = cities.iter().filter(|c| !web.contains(c)).collect();
+        let standing = standing_capital_civs(&game, &plan);
+        // Exact comparison, order and multiplicity included, with the web list minus the approved deviation.
+        let expected: Vec<Value> = web
+            .iter()
+            .filter(|c| {
+                let owner = PlayerId::new(c[0].as_u64().expect("owner") + OWNER_ID_SHIFT);
+                !is_dropped_city_state(&game, &plan, &standing, owner)
+            })
+            .cloned()
+            .collect();
+        if cities != expected {
             errors.push(format!(
-                "{tag}: {kind}: cities: port {} web {}; missing {missing:?}; extra {extra:?}",
-                cities.len(),
-                web.len()
+                "{tag}: {kind}: cities: port {cities:?} != web without dropped city states {expected:?}"
             ));
         }
+        // Invariant of R-CLAUDE-D4-STOLICA-PIERWSZA-20261231: every city state (not a capital) belongs to a
+        // civilisation whose capital stands on the map. Same-type rival cities are not city states.
+        for city in game.state().cities.iter().filter(|c| {
+            !c.is_capital
+                && (plan.simplified_diplomacy_owners.contains(&c.owner_id)
+                    || plan.typ_city_copy_owners.contains(&c.owner_id))
+        }) {
+            let guarded =
+                civ_of(&game, &plan, city.owner_id).is_some_and(|c| standing.contains(&c));
+            if !guarded {
+                errors.push(format!(
+                    "{tag}: {kind}: city state {} of owner {} stands without the capital of its type",
+                    city.name,
+                    web_owner(city.owner_id)
+                ));
+            }
+        }
+        // The port never asks `canFoundCity` for a city state of a civilisation without its capital, so the
+        // web's refusal of such a hex is not repeated (the deviation of R-CLAUDE-D4-STOLICA-PIERWSZA-20261231).
+        let dropped_hexes: Vec<Value> = plan
+            .spawn_cities
+            .iter()
+            .filter(|c| is_dropped_city_state(&game, &plan, &standing, c.owner_id))
+            .map(|c| pair(c.position))
+            .collect();
         let web_rejected: Vec<Value> = list(founding, "rejected")
             .iter()
             .map(|r| json!([r[1], r[2]]))
+            .filter(|hex| !dropped_hexes.contains(hex))
             .collect();
-        let rejected = port_rejected(&map, &plan, &game, core);
+        let rejected = port_rejected(&map, &plan, &game, &standing, core);
         if rejected != web_rejected {
             errors.push(format!(
                 "{tag}: {kind}: rejected: port {rejected:?} != web {web_rejected:?}"

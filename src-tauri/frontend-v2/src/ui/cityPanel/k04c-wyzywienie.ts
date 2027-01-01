@@ -1,7 +1,7 @@
 /**
  * K04C (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04C-Q1, runda 1, batch 4a): karta „Wyżywienie i wzrost — szczegóły”.
  *
- * Pin `gra/src/ui/cityPanel.ts` (edb8fb56) `buildRacjeWzrostDetailCard` :5474-5579. 1:1 DOM i tekst.
+ * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72) `buildRacjeWzrostDetailCard` :5663-5768. 1:1 DOM i tekst.
  * ZALOZENIA K04C-Z5 (wejscia z silnika, nie liczone w UI):
  * - `fed` = `CityPanelDto.growth.fed` (pin `resolveCityFedForUi`, ktore czyta `tick.perCityRows`);
  * - `bd` = skladniki WZROST% juz przyciete do `maxSafe` (pin `clampedGrowthBreakdown(view, maxSafe)`,
@@ -40,7 +40,7 @@ export interface WyzywienieCardInputK {
   wyzywienie: CityPanelK04CDto['wyzywienie'];
 }
 
-/** Pin :5474-5579 `buildRacjeWzrostDetailCard`. */
+/** Pin :5663-5768 `buildRacjeWzrostDetailCard`. */
 export function buildWyzywienieDetailCardK(i: WyzywienieCardInputK): HTMLDivElement {
   const view = i.view;
   const maxSafe = i.maxSafe;
@@ -86,9 +86,9 @@ export function buildWyzywienieDetailCardK(i: WyzywienieCardInputK): HTMLDivElem
   gridDetailRow(g2, t('k04c-wyzywienie-zdrowie'), `${signed(bd.zdrowie)}%`);
   gridDetailRow(g2, t('k04c-wyzywienie-szczescie'), `${signed(bd.szczescie)}%`);
   gridDetailRow(g2, t('k04c-wyzywienie-cywilizacja'), `${signed(bd.cywilizacja)}%`);
-  // R-ZUZYCIE-SUROWCOW-OBYWATELE: 7. składnik WZROST% (pin :5527-5530).
+  // R-ZUZYCIE-SUROWCOW-OBYWATELE: 7. składnik WZROST% (pin :5716-5719).
   gridDetailRow(g2, t('k04c-wyzywienie-zaopatrzenie-obywateli'), `${signed(bd.zaopatrzenie)}%`);
-  // P-ETYKIETA-KARTA-4750-MIESZANE-SEPARATORY (pin :5531-5535): suma tym samym formaterem co składniki.
+  // P-ETYKIETA-KARTA-4750-MIESZANE-SEPARATORY (pin :5720-5724): suma tym samym formaterem co składniki.
   gridDetailRow(g2, t('k04c-wyzywienie-lacznie'), fed ? `${signed(bd.total)}%` : /*q'*/`— ${t('k04c-wyzywienie-glod')}`);
   gridDetailRow(g2, t('k04c-wyzywienie-postep-do-1-obywatela'), `${fmtDecPl(view.wzrostUlamkowy)} / 1`);
   gridDetailRow(

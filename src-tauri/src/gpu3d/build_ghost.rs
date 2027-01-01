@@ -965,7 +965,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [{what}]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter(what, &err);
                 return None;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),

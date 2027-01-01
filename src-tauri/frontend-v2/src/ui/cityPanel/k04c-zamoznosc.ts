@@ -1,7 +1,7 @@
 /**
  * K04C (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04C-Q1, runda 1, batch 4a): karta „Zamożność — ściąga”.
  *
- * Pin `gra/src/ui/cityPanel.ts` (edb8fb56) `buildWealthDetailCard` :4824-4944. 1:1 DOM i tekst.
+ * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72) `buildWealthDetailCard` :5006-5127. 1:1 DOM i tekst.
  * Wszystkie wartosci reguł (cap, prog, mnoznik, zadowolenie, rownowaga, pula, etaW, zamIn, atCap, parametry
  * zamoznosci) przychodza z `CityPanelDto.wealth`, `CityPanelDto.panelInputs.wealth` i `CityPanelK04CDto.zamoznosc`
  * (K04C-Z4). Estymaty „Spółdzielnia / koszt utrzymania” zostaja jak w pinie (zaokraglenie z pieniadza miasta i
@@ -48,7 +48,7 @@ export interface ZamoznoscCardInputK {
   params: WealthParamsDto;
 }
 
-/** Pin :4824-4944 `buildWealthDetailCard`. */
+/** Pin :5006-5127 `buildWealthDetailCard`. */
 export function buildZamoznoscDetailCardK(i: ZamoznoscCardInputK): HTMLDivElement {
   const p = i.params;
   const { poziom, pula, cap, prog, atCap, epoch, zamIn, etaW } = i;

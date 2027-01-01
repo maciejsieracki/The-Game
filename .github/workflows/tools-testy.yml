@@ -101,9 +101,13 @@ jobs:
           total_skip=0
           total_todo=0
           runs=0
+          file_no=0
           for file in "${files[@]}"; do
             rc=0
-            name="node-test-$(printf '%s' "$file" | tr -c 'A-Za-z0-9._-' '_')"
+            # The number makes NAME unique: the sanitized path alone is not injective
+            # (tools/a/b.test.mjs and tools/a_b.test.mjs both give ..._a_b..), and run-logged.sh appends to the log.
+            file_no=$((file_no + 1))
+            name="node-test-$(printf '%03d' "$file_no")-$(printf '%s' "$file" | tr -c 'A-Za-z0-9._-' '_')"
             log="$logdir/$name.log"
             "$rl" "$name" node --test "$file" >/dev/null 2>&1 || rc=$?
             tests=$(awk '$1 == "#" && $2 == "tests" { n = $3 } END { print n + 0 }' "$log")

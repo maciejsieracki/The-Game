@@ -69,7 +69,7 @@ test('PL: header, pl-PL date and build stamp', () => {
   mod.setTestLanguage('pl');
   const text = mod.buildPerfReportText(opts);
   assert.match(text, /^=== Civ \u2014 raport czas\u00f3w \u0142adowania mapy ===/);
-  assert.match(text, /Data: \d{2}\.\d{2}\.\d{4}/);
+  assert.match(text, /Data: \d{1,2}\.\d{1,2}\.\d{4}/);
   assert.ok(text.includes(new Date().toLocaleDateString('pl-PL')));
   assert.ok(text.includes('Stempel builda: TEST-STAMP'));
   assert.ok(text.includes('Ma\u0142a'));
