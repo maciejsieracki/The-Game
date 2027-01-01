@@ -29,6 +29,7 @@ import { JSDOM } from 'jsdom';
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
 import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs';
+import { anchorLine, relocateRange } from './pin-relocate.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -73,16 +74,18 @@ const PIN_ANCHORS = [
 let exitCode = 0;
 try {
   const pinExecText = [];
+  const relocated = [];
   for (const [name, a, b, start, end] of PIN_RANGES) {
-    const okStart = PIN_LINES[a - 1]?.includes(start) ?? false;
-    const okEnd = PIN_LINES[b - 1] === end;
-    check(`pin.range.${name}`, `cityPanel.ts:${a}-${b}`, [okStart, okEnd], [true, true]);
-    if (!okStart || !okEnd) throw new Error(`zakres ${name} ${a}-${b} nie pasuje do pinu`);
-    pinExecText.push(...PIN_LINES.slice(a - 1, b));
+    const r = relocateRange(PIN_LINES, a, b, start, end);
+    relocated.push(r);
+    check(`pin.range.${name}`, `cityPanel.ts:${r.a}-${r.b}`, [r.okStart, r.okEnd], [true, true]);
+    if (!r.okStart || !r.okEnd) throw new Error(`zakres ${name} ${a}-${b} nie pasuje do pinu`);
+    pinExecText.push(...PIN_LINES.slice(r.a - 1, r.b));
   }
   PIN_ANCHORS.forEach(([line, lit], i) => {
-    const hit = PIN_LINES[line - 1]?.includes(lit.trim()) ?? false;
-    check(`pin.anchor.${i + 1}`, `cityPanel.ts:${line} ${lit}`, hit, true);
+    const at = anchorLine(line, relocated);
+    const hit = PIN_LINES[at - 1]?.includes(lit.trim()) ?? false;
+    check(`pin.anchor.${i + 1}`, `cityPanel.ts:${at} ${lit}`, hit, true);
   });
 
   // ─── bundle: PIN-EXEC (verbatim) + PORT + wiring TEST ─────────────────────────────────────────────────────────────

@@ -25,6 +25,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
+import { anchorLine, relocateRange } from './pin-relocate.mjs';
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
 
@@ -63,14 +64,18 @@ const PIN_ANCHORS = [
 let exitCode = 0;
 try {
   const pinText = [];
+  const relocated = [];
   for (const [name, a, b, start] of PIN_RANGES) {
-    const okStart = PIN_LINES[a - 1]?.includes(start) ?? false;
-    const okEnd = PIN_LINES[b - 1] === '}';
-    check(`pin.range.${name}`, `cityPanel.ts:${a}-${b}`, okStart && okEnd);
-    if (!okStart || !okEnd) throw new Error(`zakres ${name} ${a}-${b} nie pasuje do pinu`);
-    pinText.push(...PIN_LINES.slice(a - 1, b));
+    const r = relocateRange(PIN_LINES, a, b, start, '}');
+    relocated.push(r);
+    check(`pin.range.${name}`, `cityPanel.ts:${r.a}-${r.b}`, r.okStart && r.okEnd);
+    if (!r.okStart || !r.okEnd) throw new Error(`zakres ${name} ${a}-${b} nie pasuje do pinu`);
+    pinText.push(...PIN_LINES.slice(r.a - 1, r.b));
   }
-  PIN_ANCHORS.forEach(([line, lit], i) => check(`pin.anchor.${i + 1}`, `cityPanel.ts:${line} ${lit}`, PIN_LINES[line - 1]?.includes(lit) ?? false));
+  PIN_ANCHORS.forEach(([line, lit], i) => {
+    const at = anchorLine(line, relocated);
+    check(`pin.anchor.${i + 1}`, `cityPanel.ts:${at} ${lit}`, PIN_LINES[at - 1]?.includes(lit) ?? false);
+  });
 
   // ─── bundle ──────────────────────────────────────────────────────────────────────────────────────────────────────
   const setup = join(TMP, 'setup.ts');
