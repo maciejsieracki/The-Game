@@ -35,6 +35,7 @@ use super::battle_panels::Panels;
 use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
 use super::city_panel::{CityPanelClick, CITY_PANEL_EVENT};
 use super::city_pick::{ToMain, CITY_PICK_EVENT};
+use super::foreign_city_pick::{self, FOREIGN_CITY_PICK_EVENT};
 use super::minimap_view::{MinimapView, VIEWPORT_EVENT};
 use super::panel_window;
 use super::siege_end::{self, SIEGE_END_EVENT};
@@ -83,6 +84,9 @@ pub enum MainEvent {
     CityPick(ToMain),
     CityAttack(Box<CityAttack>),
     CityPanel(CityPanelClick),
+    /// The choice "information or diplomacy?" of a foreign city
+    /// ([`super::foreign_city_pick`]).
+    ForeignCityPick(foreign_city_pick::ToMain),
     State(StateChanged),
     Arrived(UnitArrived),
     Press(MapPressed),
@@ -115,6 +119,7 @@ impl MainEvent {
             Self::CityPick(_) => CITY_PICK_EVENT,
             Self::CityAttack(_) => CITY_ATTACK_EVENT,
             Self::CityPanel(_) => CITY_PANEL_EVENT,
+            Self::ForeignCityPick(_) => FOREIGN_CITY_PICK_EVENT,
             Self::State(_) => STATE_EVENT,
             Self::Arrived(_) => ARRIVED_EVENT,
             Self::Press(_) => PRESS_EVENT,

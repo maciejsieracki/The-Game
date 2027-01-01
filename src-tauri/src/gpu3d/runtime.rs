@@ -27,6 +27,7 @@ use super::battle_audio::{self, BattleAudioEvent};
 use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
+use super::foreign_city_pick;
 use super::hint::Hint;
 use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
 use super::map_ui::MapUi;
@@ -394,6 +395,8 @@ pub(crate) struct World {
     city_pick: CityPickGate,
     /// Number of the last click that opened it.
     city_pick_seq: u64,
+    /// The open choice of [`Self::city_pick`] is the one of a foreign city.
+    city_pick_foreign: bool,
     /// Events for `main`, sent by the loop ([`send_to_main`]).
     to_main: Vec<MainEvent>,
     /// Events of a march, which wait for its end.
@@ -846,6 +849,7 @@ impl World {
         }
         if let ClickEffect::CityPick(pick) = &effect {
             self.city_pick_seq = id;
+            self.city_pick_foreign = false;
             self.city_pick.open(id);
             let pick = pick.clone();
             self.to_main
@@ -857,6 +861,15 @@ impl World {
         if let ClickEffect::CityPanel(click) = &effect {
             self.to_main.push(MainEvent::CityPanel(*click));
         }
+        if let ClickEffect::ForeignCity(pick) = &effect {
+            self.city_pick_seq = id;
+            self.city_pick_foreign = true;
+            self.city_pick.open(id);
+            let pick = pick.clone();
+            self.to_main.push(MainEvent::ForeignCityPick(
+                foreign_city_pick::ToMain::Open { pick },
+            ));
+        }
         Ok(effect)
     }
 
@@ -864,7 +877,16 @@ impl World {
     /// was open.
     fn cancel_city_pick(&mut self) -> bool {
         let id = self.city_pick.take();
-        let close = id.map(|id| MainEvent::CityPick(ToMain::Close { id }));
+        // The gate is shared by both choices: the close goes to the window
+        // that is open.
+        let foreign = std::mem::take(&mut self.city_pick_foreign);
+        let close = id.map(|id| {
+            if foreign {
+                MainEvent::ForeignCityPick(foreign_city_pick::ToMain::Close { id })
+            } else {
+                MainEvent::CityPick(ToMain::Close { id })
+            }
+        });
         self.to_main.extend(close);
         id.is_some()
     }
@@ -1003,7 +1025,8 @@ fn map_input(
                 ClickEffect::None
                 | ClickEffect::CityPick(_)
                 | ClickEffect::CityAttack(_)
-                | ClickEffect::CityPanel(_),
+                | ClickEffect::CityPanel(_)
+                | ClickEffect::ForeignCity(_),
             ) => {}
             Ok(ClickEffect::Changed { .. }) => {
                 if let Some(scene) = world.scene.as_ref() {
@@ -1115,6 +1138,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         march_sent: false,
         city_pick: CityPickGate::default(),
         city_pick_seq: 0,
+        city_pick_foreign: false,
         to_main: Vec::new(),
         arrival: Arrival::default(),
         map_ui: None,
@@ -1483,7 +1507,11 @@ pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> boo
         (world.show_hint)(hint);
     }
     for event in world.to_main.drain(..) {
-        let asks = matches!(event, MainEvent::CityPick(_));
+        let asks = matches!(
+            event,
+            MainEvent::CityPick(_)
+                | MainEvent::ForeignCityPick(foreign_city_pick::ToMain::Open { .. })
+        );
         let ends = matches!(event, MainEvent::SiegeEnd(_));
         if to_main(event) {
             continue;
@@ -1700,6 +1728,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
             .map(|s| s.city_pick.clone())
             .unwrap_or_default(),
         city_pick_seq: 0,
+        city_pick_foreign: false,
         to_main: Vec::new(),
         arrival: Arrival::default(),
         map_ui: None,

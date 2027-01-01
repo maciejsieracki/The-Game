@@ -46,6 +46,7 @@ pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
 pub mod field_battle;
+pub mod foreign_city_pick;
 pub mod hint;
 #[cfg(test)]
 mod map_block_tests;

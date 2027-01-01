@@ -5,7 +5,7 @@
   {"name": "the own city with units", "hex": [126, 63], "gesture": "click", "closes": true, "events": ["press", "open"]},
   {"name": "the map under the choice city or unit", "before": "pick", "hex": [126, 63], "gesture": "click", "closes": true, "events": ["press", "close"]},
   {"name": "the own city without units", "units": [[1, [128, 60]], [2, [128, 60]]], "hex": [126, 63], "gesture": "click", "closes": true, "events": ["press", "openCityPanel"]},
-  {"name": "a foreign city", "units": [[2, [124, 64]]], "hex": [121, 64], "gesture": "click", "closes": true, "events": ["press"]},
+  {"name": "a foreign city", "units": [[2, [124, 64]]], "hex": [121, 64], "gesture": "click", "closes": true, "events": ["press", "openForeignCity"]},
   {"name": "off the map, nothing selected", "hex": null, "gesture": "click", "closes": true, "events": ["press"]},
   {"name": "off the map, a unit selected", "select": 2, "hex": null, "gesture": "click", "closes": true, "events": ["press", "state"]},
   {"name": "a march", "units": [[2, [128, 60]]], "select": 2, "hex": [129, 60], "gesture": "click", "closes": true, "events": ["press"], "later": ["state"]},

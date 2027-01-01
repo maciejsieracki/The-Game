@@ -594,7 +594,10 @@ test('a failed read keeps the view and the next event works', async () => {
 const PRESSES = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/map-press.json'), 'utf8'));
 const PRESS_EVENT = 'map3d://map-press';
 const PICK_EVENT = 'map3d://city-pick';
+const FOREIGN_PICK_EVENT = 'map3d://foreign-city-pick';
 const { open: PICK } = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/city-pick.json'), 'utf8'));
+/** `ForeignCityPick` of `foreign_city_pick.rs` for the foreign city of the fixture. */
+const FOREIGN_PICK = { id: 1, cityId: 1, cityName: 'Ostia', cityPopulation: 1, civName: 'Rome', diplomacyAvailable: true };
 let focused = true;
 W.document.hasFocus = () => focused;
 /** The player clicks into the 3D window; `main` gets the focus back with a click on it. */
@@ -616,6 +619,7 @@ test('each gesture on the map closes the open army list exactly when the web doe
     state: () => play({ state: after, events: [{}] }),
     open: () => emit(PICK_EVENT, { ...PICK, pick: { ...PICK.pick, ...session() } }),
     close: () => emit(PICK_EVENT, { kind: 'close', id: PICK.pick.id }),
+    openForeignCity: () => emit(FOREIGN_PICK_EVENT, { kind: 'open', pick: { ...FOREIGN_PICK, ...session() } }),
     openCityPanel: () => emit('map3d://city-panel', { kind: 'open', ...session(), cityId: 1 }),
     // The click under the panel, here without one: its own tests are in `main.cityPanel.test.mjs`.
     hex: () => emit('map3d://city-panel', { kind: 'hex', ...session(), q: 128, r: 60 }),
@@ -631,10 +635,12 @@ test('each gesture on the map closes the open army list exactly when the web doe
     const calls = await callsOf(() => { for (const event of names) events[event](); });
     assert.equal(list() === null, closes, name);
     // Only an order and the choice read the engine; the press alone reads nothing.
-    const reads = { press: [], state: readsOf(['one']), open: ['get_state'], close: [], openCityPanel: ['get_city_panel'], hex: [], gesture: [] };
+    const reads = { press: [], state: readsOf(['one']), open: ['get_state'], close: [], openCityPanel: ['get_city_panel'], openForeignCity: [], hex: [], gesture: [] };
     assert.deepEqual(calls, names.flatMap((event) => reads[event]), name);
     assert.equal($('.civ-cup') !== null, names.includes('open'), name);
+    assert.equal($('.civ-cfp') !== null, names.includes('openForeignCity'), name);
     if (names.includes('open')) await callsOf(events.close);
+    if (names.includes('openForeignCity')) await callsOf(() => emit(FOREIGN_PICK_EVENT, { kind: 'close', id: FOREIGN_PICK.id }));
     assert.equal($('.civ-ux-frame') !== null, names.includes('openCityPanel'), name);
     if (names.includes('openCityPanel')) await callsOf(() => $('#civ-v-map-close').click());
   }

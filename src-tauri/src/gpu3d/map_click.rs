@@ -43,6 +43,7 @@ use super::camera::{CameraRig, WindowInput};
 use super::city_attack::{has_wall, CityAttack};
 use super::city_panel::CityPanelClick;
 use super::city_pick::CityPick;
+use super::foreign_city_pick::ForeignCityPick;
 use super::hint::{FoundRefusal, Hint};
 use super::plate_pick::map_target;
 use super::scene::SessionScene;
@@ -147,6 +148,9 @@ pub enum ClickOrder<'a> {
         /// Their representative.
         unit_id: u64,
     },
+    /// `offerForeignCityInteraction` (`main.ts:32613-32623`): a visible
+    /// foreign city, nothing selected and no attack.
+    ForeignCity { city: &'a PlayableCity },
     /// `showCityAttackChoice` (`main.ts:32524-32531`).
     CityAttack {
         city: &'a PlayableCity,
@@ -186,6 +190,9 @@ pub enum ClickEffect {
     CityAttack(Box<CityAttack>),
     /// The city panel of `main` opens or gets the click; nothing has changed.
     CityPanel(CityPanelClick),
+    /// The player has to choose between the information and the diplomacy of
+    /// a foreign city; nothing has changed.
+    ForeignCity(Box<ForeignCityPick>),
 }
 
 /// Runs a click against the engine of `scene` under one engine lock, so the
@@ -283,6 +290,11 @@ pub fn run_click(
                 city_id: city.id.get(),
             }));
         }
+        Some(ClickOrder::ForeignCity { city }) => {
+            let number = (pick_id, scene.generation());
+            let pick = ForeignCityPick::new(number, adapter.state(), city);
+            return Ok(pick.map_or(ClickEffect::None, |p| ClickEffect::ForeignCity(Box::new(p))));
+        }
     };
     let moves = |e: &EngineBridge<CivEngineAdapter>| e.adapter().last_player_move().map(|m| m.seq);
     let before = moves(&engine);
@@ -369,7 +381,10 @@ pub fn click_order<'a>(
             if let Some(attacker) = board.attacker(city, selected.as_ref().map(|s| s.unit)) {
                 return board.city_attack(city, attacker);
             }
-            let selected = selected?;
+            // Nothing selected: the web offers the choice (`:32613-32623`).
+            let Some(selected) = selected else {
+                return Some(ClickOrder::ForeignCity { city });
+            };
             let no_route = Hint::no_route_to_city(&city.name);
             Some(match selected.hex_next_to(hit) {
                 Some(near) => march_or(selected.march(near, None), no_route),
@@ -755,6 +770,7 @@ mod tests {
     use crate::bridge::BridgeResponse;
     use crate::gpu3d::city_panel::CITY_PANEL_EVENT;
     use crate::gpu3d::city_pick::{answer, FromMain, CITY_PICK_EVENT};
+    use crate::gpu3d::foreign_city_pick::FOREIGN_CITY_PICK_EVENT;
     use crate::gpu3d::pacing::{FramePlan, LoopCmd, LoopState};
     use crate::gpu3d::runtime::{
         handle_cmd, send_to_main, test_battle, test_draw_is_fresh, test_move_anim,
@@ -1100,6 +1116,16 @@ mod tests {
             self.sent(CITY_PICK_EVENT)
         }
 
+        /// The choice "information or diplomacy?" that the last click
+        /// opened, answered with the cancel button of its window; `None` = none opened.
+        fn close_foreign_pick(&mut self) -> Option<Value> {
+            let opened = self.sent(FOREIGN_CITY_PICK_EVENT).pop()?;
+            let id = opened["pick"]["id"].clone();
+            let cancel = json!({ "kind": "cityPickClosed", "id": id, "focusMap": true });
+            self.answer(&cancel);
+            Some(opened)
+        }
+
         /// The events about a changed game.
         fn state_events(&mut self) -> Vec<Value> {
             self.sent(STATE_EVENT)
@@ -1431,6 +1457,9 @@ mod tests {
         let far = (124, 64);
         let mut w = Window::with(&[(WARRIOR, far)]);
         w.refuses(OSTIA, "nothing selected");
+        // The click opened the choice of the foreign city: its window
+        // answers first, and the map takes the next click again.
+        assert!(w.close_foreign_pick().is_some());
         w.select(WARRIOR);
         assert!(hex_visible(test_scene(&w.world), HexCoord::new(121, 64)));
         assert!(reloaded(w.click(OSTIA)));
@@ -1462,6 +1491,37 @@ mod tests {
         assert!(!hex_visible(test_scene(&w.world), HexCoord::new(117, 69)));
         w.select(WARRIOR);
         w.refuses(city, "city in the fog");
+    }
+
+    /// Visible foreign city, nothing selected: the choice "information or
+    /// diplomacy?" opens with the city and the civilization of its owner
+    /// (`offerForeignCityInteraction`, `main.ts:32613-32623`); the state does
+    /// not change and the map takes no click until the choice is answered.
+    /// With a unit selected the click does not open it.
+    #[test]
+    fn click_on_a_visible_foreign_city_without_selection_offers_the_choice() {
+        let mut w = Window::with(&[(WARRIOR, (124, 64))]);
+        assert!(hex_visible(
+            test_scene(&w.world),
+            HexCoord::new(OSTIA.0, OSTIA.1)
+        ));
+        let name = city_name(&w, OSTIA);
+        w.refuses(OSTIA, "a visible foreign city, nothing selected");
+        let opened = w.close_foreign_pick().expect("the choice opens");
+        assert_eq!(opened["kind"], "open");
+        assert_eq!(opened["pick"]["cityName"], name);
+        assert_eq!(opened["pick"]["diplomacyAvailable"], true);
+        assert_eq!(opened["pick"]["id"], 1);
+        assert!(!opened["pick"]["civName"]
+            .as_str()
+            .unwrap_or_default()
+            .is_empty());
+
+        // With a unit selected the click does not open the choice.
+        let mut w = Window::with(&[(WARRIOR, (124, 64))]);
+        w.select(WARRIOR);
+        assert!(reloaded(w.click(OSTIA)), "selected: the march, as before");
+        assert_eq!(w.close_foreign_pick(), None);
     }
 
     /// The first city: a click in the lit circle founds it, and so does the
@@ -2056,6 +2116,8 @@ mod tests {
         assert_eq!(w.sent(CITY_PANEL_EVENT), NONE, "drag");
         w.click(OSTIA);
         assert_eq!(w.sent(CITY_PANEL_EVENT), NONE, "foreign city");
+        // Its choice "information or diplomacy?" is answered, as in its window.
+        assert!(w.close_foreign_pick().is_some());
         w.select(SCOUT);
         assert!(reloaded(w.click(ROME)));
         assert!(w.gliding());
@@ -2422,7 +2484,7 @@ mod tests {
         #[serde(default)]
         inputs: Vec<Value>,
         closes: bool,
-        /// `press`, `state`, or the kind of a [`CITY_PICK_EVENT`].
+        /// `press`, `state`, `openCityPanel`, `openForeignCity`, or the kind of a [`CITY_PICK_EVENT`].
         events: Vec<String>,
         /// What a march tells when it has arrived.
         #[serde(default)]
@@ -2440,6 +2502,7 @@ mod tests {
                     PRESS_EVENT => "press",
                     STATE_EVENT => "state",
                     CITY_PANEL_EVENT if payload["kind"] == "open" => "openCityPanel",
+                    FOREIGN_CITY_PICK_EVENT if payload["kind"] == "open" => "openForeignCity",
                     _ => payload["kind"].as_str().expect("kind"),
                 };
                 (name.to_owned(), payload["sessionGeneration"].as_u64())

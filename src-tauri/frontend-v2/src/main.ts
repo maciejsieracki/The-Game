@@ -43,6 +43,7 @@ import { createCameraFocus } from './controller/cameraFocus.ts';
 import { createCityAttack } from './controller/cityAttack.ts';
 import { createCityPanelHost } from './controller/cityPanelHost.ts';
 import { createCityPick } from './controller/cityPick.ts';
+import { createForeignCityPick } from './controller/foreignCityPick.ts';
 import { listenMapPress } from './controller/mapPress.ts';
 import { createSiegeEnd } from './controller/siegeEnd.ts';
 import { createMapStateRefresh, listenMinimapView, listenUnitArrived } from './controller/mapStateEvents.ts';
@@ -442,7 +443,7 @@ async function boot(): Promise<void> {
     send: (command: FocusCommand) => controller.send(command as EngineCommand),
     renderSession,
     isTurnEnding: () => endTurn.busy,
-    isCityPickOpen: () => cityPick.active || siegeEnd.active || fieldBattle.active || cityPanelHost.active,
+    isCityPickOpen: () => cityPick.active || foreignCityPick.active || siegeEnd.active || fieldBattle.active || cityPanelHost.active,
     closeCityPanel: () => cityPanelHost.close(false),
     isCityPanelOpen: () => cityPanelHost.active,
     diploList,
@@ -486,6 +487,7 @@ async function boot(): Promise<void> {
       if (siegeEnd.active || fieldBattle.active) return; // `isBattleSceneOpen`
       // Pressed before the choice is on the screen; later the window itself takes Escape.
       if (cityPick.active) cityPick.close(true);
+      else if (foreignCityPick.active) foreignCityPick.close(true);
       else if (is3dGame()) focusPanels.dismissSelection();
     },
     endTurn: () => { if (!siegeEnd.active && !fieldBattle.active) void endTurn.run(); },
@@ -504,7 +506,7 @@ async function boot(): Promise<void> {
     camera: cameraFocus,
     mapUi,
     panels: focusPanels,
-    closeChoices: () => cityPick.close(false),
+    closeChoices: () => { cityPick.close(false); foreignCityPick.close(false); },
     coverPage: (covered) => {
       app.style.visibility = covered ? 'hidden' : '';
       app.toggleAttribute('inert', covered);
@@ -519,6 +521,12 @@ async function boot(): Promise<void> {
     sessionGeneration: () => activeGeneration,
     panels: focusPanels,
     openCityPanel: (cityId) => cityPanelHost.open(Number(cityId)),
+  });
+  // Click on a visible foreign city with no unit selected in the 3D window.
+  const foreignCityPick = createForeignCityPick({
+    transport: tauriTransport,
+    canUse: () => is3dGame() && !saveLoad.busy && !siegeEnd.active && !fieldBattle.active,
+    sessionGeneration: () => activeGeneration,
   });
   // Click on a foreign city with a wall in the 3D window.
   const cityAttack = createCityAttack({
@@ -540,6 +548,7 @@ async function boot(): Promise<void> {
     is3dView: () => mapViewToggle.status().view === '3d',
     closeChoices: () => {
       cityPick.close(false);
+      foreignCityPick.close(false);
       cityAttack.close();
       cityPanelHost.close(false);
       focusPanels.hideLists(); // in the web no list is open over a battle
@@ -551,6 +560,7 @@ async function boot(): Promise<void> {
     refresh: () => focusPanels.refresh((state, rendered) => refreshSession(state, rendered)),
     closeChoices: () => {
       cityPick.close(false);
+      foreignCityPick.close(false);
       cityAttack.close();
       cityPanelHost.close(false);
       focusPanels.hideLists();
@@ -849,6 +859,7 @@ async function boot(): Promise<void> {
     console.error('frontend-v2: the new game did not start', error);
     closeWizard();
     cityPick.close(false);
+    foreignCityPick.close(false);
     cityAttack.close();
     cityPanelHost.close(false);
     diploList.drop();
@@ -925,6 +936,7 @@ async function boot(): Promise<void> {
             activeAttempt = attempt;
             mapUi.newSession(activeGeneration);
             cityPick.close(false);
+            foreignCityPick.close(false);
             cityAttack.close();
             cityPanelHost.close(false);
             diploList.drop();
