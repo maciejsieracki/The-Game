@@ -25,6 +25,8 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { bundle } from './build.mjs';
+import { isApprovedText, loadApprovedTextPairs } from './approved-text.mjs';
+import { pinLabelOf } from './pin-label.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -33,11 +35,13 @@ const argOf = (k) => {
 };
 const PIN_DIR = argOf('--pin-dir');
 const JSON_OUT = argOf('--json');
+const PIN_LABEL_ARG = argOf('--pin-label');
 if (!PIN_DIR) {
   console.error('Użycie: node tools/dom-harness/run.mjs --pin-dir <katalog z gra/src i gra/data z edb8fb56>');
   process.exit(2);
 }
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
+const PIN_LABEL = pinLabelOf({ pinLabel: PIN_LABEL_ARG, pinDir: PIN_DIR });
 const PIN_SRC = resolve(PIN_DIR, 'gra/src');
 const PIN_DATA = resolve(PIN_DIR, 'gra/data');
 
@@ -127,7 +131,7 @@ try {
     unitCategoryNameOnly[u.Jednostka] = categoryOf(u.Jednostka ?? '', '', false, undefined);
   }
   const catalog = {
-    contentHash: 'harness-pin-edb8fb56',
+    contentHash: `harness-pin-${PIN_LABEL}`,
     buildings: buildingsJson, units: unitsJson, tech: techJson, terrainImprovements: {}, wonders: [], counters: {},
     civs: civsJson, cityNamesPools: {}, powerParams: {}, uiParams: uiParamsJson, wiki: {},
     constants: {
@@ -169,15 +173,12 @@ try {
   // Zatwierdzone odstępstwa tekstu od weba: rejestr tools/i18n-web-divergence.json (decyzje właściciela, pl).
   // Różnica jest zatwierdzona, gdy po podmianie webValue→value (ta sama postać JSON co w kanonicznej
   // serializacji) obie strony są identyczne, czyli nie ma innej różnicy w tym porównaniu.
-  const APPROVED_TEXT = JSON.parse(readFileSync(join(V2_ROOT, 'tools/i18n-web-divergence.json'), 'utf8')).entries
-    .filter((e) => e.lang === 'pl' && typeof e.webValue === 'string' && typeof e.value === 'string' && e.webValue !== e.value)
-    .map((e) => ({ web: JSON.stringify(e.webValue).slice(1, -1), v2: JSON.stringify(e.value).slice(1, -1) }));
-  const isApprovedText = (a, b) => APPROVED_TEXT.some(({ web, v2 }) => a.includes(web) && b.includes(v2)
-    && a.split(web).join('\u0000') === b.split(v2).join('\u0000'));
+  // Ograniczenie: zwalnia wyłącznie dosłowne dopasowanie z pary webValue→value (tools/dom-harness/approved-text.mjs).
+  const APPROVED_TEXT = loadApprovedTextPairs(join(V2_ROOT, 'tools/i18n-web-divergence.json'));
   function record(mod, label, a, b) {
     const r = R(mod);
     r.cases++;
-    if (a !== b && isApprovedText(a, b)) {
+    if (a !== b && isApprovedText(a, b, APPROVED_TEXT)) {
       r.approvedText = (r.approvedText ?? 0) + 1;
       return;
     }
@@ -752,9 +753,9 @@ try {
     for (const ex of r.examples) console.log(`   RÓŻNICA ${ex.label} @${ex.at}\n     pin: ${ex.pin}\n     v2 : ${ex.v2}`);
     for (const nm of r.notMeasured) console.log(`   NIE_ZMIERZONO: ${nm}`);
   }
-  console.log(`dom-harness: pin=edb8fb56 modułów=${rows.length} przypadków=${totalCases} różnic=${totalDiffs} kolizji_kategorii=${catCollisions.length} jsdomErrors=${jsdomErrors.length}`);
+  console.log(`dom-harness: pin=${PIN_LABEL} modułów=${rows.length} przypadków=${totalCases} różnic=${totalDiffs} kolizji_kategorii=${catCollisions.length} jsdomErrors=${jsdomErrors.length}`);
   if (jsdomErrors.length) console.log('jsdomErrors (unikalne): ' + [...new Set(jsdomErrors)].slice(0, 5).join(' | '));
-  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ pin: 'edb8fb56', totalCases, totalDiffs, modules: rows }, null, 2) + '\n');
+  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ pin: PIN_LABEL, totalCases, totalDiffs, modules: rows }, null, 2) + '\n');
   exitCode = totalDiffs === 0 ? 0 : 1;
 } catch (err) {
   console.error('dom-harness: BŁĄD', err?.stack ?? err);
