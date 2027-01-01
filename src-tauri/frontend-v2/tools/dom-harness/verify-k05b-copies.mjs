@@ -2,14 +2,14 @@
 /**
  * verify-k05b-copies.mjs — bramka kopii jednostek K05B (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K05B-Q1).
  *
- * Dla każdego bloku `// pin 07d2fbd72 gra/src/ui/cityPanel.ts:A-B` w `src/ui/cityPanel/k05b-*.ts` sprawdza:
- *   TEXT   — linie bloku są bajtowo równe liniom A..B pinu (z komentarzami), z jedynym dopuszczonym wyjątkiem:
- *            `export ` przed deklaracją najwyższego poziomu (`function`/`const`) — dokładnie jedna taka linia;
- *   COVER  — każda jednostka z listy partii (`BATCHES`, z zakresami pinu) ma dokładnie jeden blok, bez duplikatów;
- *   CONST  — stałe K05B-Z2 w `k05b-host.ts` mają tę samą wartość co linie pinu `game/cities.ts` (578, 581);
- *   NEG    — testy negatywne: zmiana znaku w treści, usunięty komentarz w bloku i brak markera wykrywane jako FAIL.
+ * For each block `// pin 07d2fbd72 gra/src/ui/cityPanel.ts:A-B` in `src/ui/cityPanel/k05b-*.ts` it checks:
+ *   TEXT   — block lines are byte-equal to pin lines A..B (comments included), with one allowed exception:
+ *            `export ` before the top-level declaration (`function`/`const`) — exactly one such line;
+ *   COVER  — every unit in the batch list (`BATCHES`, with pin ranges) has exactly one block, no duplicates;
+ *   CONST  — K05B-Z2 constants in `k05b-host.ts` equal the values on pin lines of `game/cities.ts` (578, 581);
+ *   NEG    — negative tests: a changed sign in the body, a removed comment in a block and a missing marker are detected as FAIL.
  *
- * Użycie (z katalogu `src-tauri/frontend-v2/`):
+ * Usage (from directory `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/verify-k05b-copies.mjs --pin-dir <PIN_DIR> [--batch <n>]   (domyślnie: wszystkie partie)
  *   <PIN_DIR> = katalog poza repo z `git archive 07d2fbd72 gra/src gra/data`.
  * EXIT 0 <=> OK; 1 <=> >=1 FAIL; 2 <=> błąd użycia.
@@ -27,7 +27,7 @@ const argOf = (k) => {
 };
 const PIN_DIR = argOf('--pin-dir');
 if (!PIN_DIR) {
-  console.error('Użycie: node tools/dom-harness/verify-k05b-copies.mjs --pin-dir <katalog z gra/src i gra/data z 07d2fbd72>');
+  console.error('Usage: node tools/dom-harness/verify-k05b-copies.mjs --pin-dir <directory with gra/src and gra/data from 07d2fbd72>');
   process.exit(2);
 }
 const ONLY_BATCH = argOf('--batch');
@@ -100,7 +100,7 @@ function compareBlockB2(block, pinLines) {
   const want = pinLines.slice(block.a - 1, block.b);
   while (want.length && want[want.length - 1].trim() === '') want.pop();
   const exported = block.lines.filter((l) => /^export (function|const) /.test(l)).length;
-  if (exported > 1) errs.push(`więcej niż jedno dopuszczone 'export ' (${exported})`);
+  if (exported > 1) errs.push(`more than one allowed 'export ' (${exported})`);
   const body = block.lines.map((l) => (/^export (function|const) /.test(l) ? l.slice(7) : l));
   const d = lcsDiff(want, body);
   if (JSON.stringify(d.pinOnly) !== JSON.stringify(B2.pinOnly) || JSON.stringify(d.portOnly) !== JSON.stringify(B2.portOnly)) {
@@ -133,7 +133,7 @@ export function compareBlock(block, pinLines) {
     errs.push(`linia ${i + 1}: pin ${JSON.stringify(p)} != port ${JSON.stringify(q)}`);
     if (errs.length > 5) break;
   }
-  if (exportCount > 1) errs.push(`więcej niż jedno dopuszczone 'export ' (${exportCount})`);
+  if (exportCount > 1) errs.push(`more than one allowed 'export ' (${exportCount})`);
   return errs;
 }
 
@@ -214,7 +214,7 @@ for (const [name, line] of [['HANDEL_PCT_STEP', 554]]) {
 
 // NEG: testy negatywne bramki TEXT (na pierwszej jednostce partii 1).
 {
-  // appendPodzialHandlu (4836-4916): zawiera `>` w treści i komentarze `//` między liniami.
+  // appendPodzialHandlu (4836-4916): contains `>` in the body and `//` comments between lines.
   const blk = allBlocks.find((x) => x.a === 4836 && x.b === 4916);
   if (!blk) {
     report(false, 'NEG: brak bloku appendPodzialHandlu');
