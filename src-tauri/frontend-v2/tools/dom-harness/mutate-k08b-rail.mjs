@@ -52,8 +52,8 @@ const MUTANTS = [
   ['owned-count-default', 'liczba budynków domyślnie 1', 'built?.length ?? 0', 'built?.length ?? 1', false],
   ['owned-label', 'etykieta paska zmieniona', 'Budynki w mieście (${count}) — pokaż szczegóły', 'Budynki (${count}) — pokaż szczegóły', false],
   ['rail-vert-w3-swap', 'klasa w3 przy vertical zamieniona', "'civ-v-icon-rail civ-v-icon-rail-vert civ-v-icon-rail-w3' : 'civ-v-icon-rail civ-v-icon-rail-vert'", "'civ-v-icon-rail civ-v-icon-rail-vert' : 'civ-v-icon-rail civ-v-icon-rail-vert civ-v-icon-rail-w3'", false],
-  ['scale-const', 'scalePx zastąpione zerem (gałąź iconPx martwa w pinie: pin :11616 + :11629 else-if)', 'Math.round(getK07aScalePx() * ', 'Math.round(0 * ', true],
-  // r2: ścieżka klik/hover paska „Budynki” (pin :9287-9291) i jej argumenty
+  ['scale-const', 'scalePx replaced by zero (iconPx branch dead in pin: pin :11952 (iconPx) + :11969 else-if)', 'Math.round(getK07aScalePx() * ', 'Math.round(0 * ', true],
+  // r2: click/hover path of the "Budynki" bar (pin :9607-9611) and its arguments
   ['owned-no-stop', 'klik bez stopPropagation', '    e.stopPropagation();\n', '', false],
   ['owned-click-side', 'klik: dok prawy zamiast lewego', "data), 'left');", "data), 'right');", false],
   ['owned-click-data', 'klik: data→null (karta bez danych)', 'showHoverDetailNow(bar, () => buildOwnedBuildingsDetailCard(city, data),', 'showHoverDetailNow(bar, () => buildOwnedBuildingsDetailCard(city, null),', false],

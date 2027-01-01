@@ -93,7 +93,7 @@ try {
     [
       "import { attachInteractiveDetail } from '../hoverDetailDock';",
       `import { CP_EMOJI_DETECT, cpInlineIcons } from ${k01a};`,
-      '// --- verbatim pin 86d510c66 gra/src/ui/cityPanel.ts (zakresy: 922-929, 11848-11852, 11854-11873) ---',
+      '// --- verbatim pin 9b019a7d8 gra/src/ui/cityPanel.ts (ranges: 922-929, 11848-11852, 11854-11873) ---',
       ...pinExecText,
       '// --- koniec verbatim ---',
       'export { appendSectionTitleWithDetails, resolveDetailSideHint };',
