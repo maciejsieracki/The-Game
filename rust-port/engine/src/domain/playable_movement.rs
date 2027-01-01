@@ -739,11 +739,12 @@ pub fn execute_march_segment_for_unit(
         unit.position = to;
         unit.movement = left;
     }
-    // R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (runda 2): web `checkVillageRewardsAlongPath(result.movePath)`
+    // R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (round 2): web `checkVillageRewardsAlongPath(result.movePath)`
     // (`main.ts:31643`) and G7 (`main.ts:43644`) for the player: every unique hex of the traversed route, in route order.
-    // Uwaga: port uzywa trasy po przycieciu do limitu stosu (`move_path`), web G4 uzywa trasy przed przycieciem.
-    // Bramka: tylko glowne miejsce ludzkie (`is_primary_human_owner`), bo nauka z wioski i `current_research`
-    // dzialaja na tym miejscu; drugie miejsce ludzkie (D6-33) nie dostaje nagrod z wiosek (luka jawna).
+    // As in web: the route is the one trimmed to the stack limit (`move_path`, main.ts:31614-31617), and the hook runs
+    // after trimming (main.ts:31643).
+    // Gate: primary human seat only (`is_primary_human_owner`), because village science and `current_research`
+    // act on that seat; the second human seat (D6-33) gets no village rewards (explicit gap).
     let mut village_notice: Option<String> = None;
     if is_human_owner(state, owner) && is_primary_human_owner(owner) {
         let explored: HashSet<(i32, i32)> = fog
@@ -753,8 +754,8 @@ pub fn execute_march_segment_for_unit(
             .unwrap_or_default();
         let (seed, turn) = (state.params.seed, state.turn);
         // The result (whether a village was collected) does not change the segment outcome; rewards are state effects.
-        // Blad nagrody nie przerywa marszu, ale nie jest tracony: wioska zostaje na mapie (rollback w sesji)
-        // i komunikat trafia do statusu po zakonczeniu odcinka.
+        // A reward error does not stop the march, but it is not lost: the village stays on the map (session rollback)
+        // and the message goes to the status after the segment ends.
         if let Err(error) = village_rewards_session::check_village_rewards_along_path(
             state,
             &explored,

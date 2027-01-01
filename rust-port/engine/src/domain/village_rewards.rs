@@ -1,4 +1,4 @@
-//! Nagrody z wiosek neutralnych (goodie huts): czysta logika portu 1:1 z web `gra/src/game/villageRewards.ts`
+//! Neutral village rewards (goodie huts): pure port logic 1:1 from web `gra/src/game/villageRewards.ts`
 //! (pin `07d2fbd72`).
 //!
 //! Scope of this module: pure functions only (no session state, no RNG, no rendering).
@@ -12,14 +12,14 @@
 //! Applying a reward to session state (treasury, science, unit spawn, removing the village from the map) is in
 //! `village_rewards_session.rs` (round 2, player path on a march; round 4: AI movement through `exec_move`, G5).
 //! Known gaps (explicit): scouts (G6, auto-exploration is not in the turn loop), the march at end of turn
-//! (G7, w porcie wykonywany jest tylko pierwszy odcinek przy rozkazie), awans epoki z nauki (D6-36), hot-seat
+//! (G7, the port executes only the first segment when the order is given), era advance from research (D6-36), hot-seat
 //! (second human seat), exclusion of military units on foreign territory (the state has no hex owner),
 //! UI message/event. `PlayableGame` reports `villageRewardsEnabled:PARTIAL` with this gap list (playable.rs:510).
 
 use super::pathfinding::{can_unit_occupy_city_hex, CityHexRef};
 use std::collections::HashSet;
 
-/// Kategoria nagrody (web `VillageRewardKind`).
+/// Reward category (web `VillageRewardKind`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VillageRewardKind {
     Zloto,
@@ -27,7 +27,7 @@ pub enum VillageRewardKind {
     Jednostka, // i18n-allow: variant mirrors web VillageRewardKind key
 }
 
-/// Wagi kategorii nagrody (web `VILLAGE_REWARD_WEIGHT_*`), suma = 1.
+/// Reward category weights (web `VILLAGE_REWARD_WEIGHT_*`), sum = 1.
 pub const VILLAGE_REWARD_WEIGHT_GOLD: f64 = 0.5;
 pub const VILLAGE_REWARD_WEIGHT_TECH: f64 = 0.3;
 pub const VILLAGE_REWARD_WEIGHT_UNIT: f64 = 0.2;
@@ -179,7 +179,7 @@ pub fn find_village_reward_spawn_hex<P: Fn(i32, i32) -> bool>(
         ring = next_ring;
     }
 
-    // Web sortuje: dist asc, odkryty przed nieodkrytym, potem q, potem r.
+    // Web sorts: dist asc, explored before unexplored, then q, then r.
     candidates.sort_by(|a, b| {
         a.0.cmp(&b.0)
             .then_with(|| b.1.cmp(&a.1))

@@ -1,17 +1,17 @@
-//! R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (runda 2): wykonanie nagrody z wioski neutralnej na stanie sesji.
+//! R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (round 2): applying the reward of a neutral village to the session state.
 //!
-//! Pin: `07d2fbd72`, web `checkVillageRewardAt` (`gra/src/main.ts:31794-31974`) i `checkVillageRewardsAlongPath`
+//! Pin: `07d2fbd72`, web `checkVillageRewardAt` (`gra/src/main.ts:31794-31974`) and `checkVillageRewardsAlongPath`
 //! (`main.ts:31976-31989`). Pure functions (category roll, amount, science progress, unit choice, spawn hex search)
-//! heksu spawnu) sa w [`super::village_rewards`]; ten modul je skleja ze stanem sesji.
+//! live in [`super::village_rewards`]; this module combines them with the session state.
 //!
 //! Scope of this round (player path):
-//! - zdjecie wioski z mapy (`map.features`, web `hex.wioska.istnieje = false`, `ludnosc = 0`); zapis stanu
-//!   obejmuje zmiane, wiec zlupiona wioska nie wraca po zapisie i wczytaniu (web `lootedVillageHexKeys`);
+//! - village removed from the map (`map.features`; web `hex.wioska.istnieje = false`, `ludnosc = 0`); the saved state
+//!   includes the change, so a looted village does not come back after save and load (web `lootedVillageHexKeys`);
 //! - reward: gold (player treasury), science (`grant_village_science`, `researchStep` at once), unit
-//!   (`PlayableUnit` na heksie spawnu, `economy.units` gdy typ inny niz `Wojownik`), fallback na zloto
+//!   (`PlayableUnit` on the spawn hex, `economy.units` when the type is not `Wojownik`), fallback to gold
 //!   (web fallbacks: no active research; no space or unit);
 //! - rolls: stream injected as `FnMut() -> f64` (web `Math.random`); consumption order as in the web:
-//!   roll kategorii, potem (tylko dla zlota lub fallbacku zlota) roll kwoty.
+//!   category roll, then (only for gold or the gold fallback) amount roll.
 //!
 //! AI and city-state movement (web G5, `main.ts:42537`) is hooked in `ai_turn_exec::exec_move` (round 4).
 //! Known gaps (explicit): scouts (G6), march at end of turn (G7), immediate `researchStep` for AI (here: pool +
@@ -20,7 +20,10 @@
 //! second human seat (D6-33 HOT-SEAT): the player-path hook (`playable_movement`) gates the owner with
 //! [`is_primary_human_owner`], because research (`current_research`, `grant_village_science`) works only on the
 //! primary seat. Village rewards are not executed for the second human seat (explicit gap).
-//! Bledy nagrody (`Err`) cofaja zdjecie wioski z mapy; wywolujacy dostaje `Err` i moze je zglosic.
+//! AI hook in the harness without a session (`ai_turn_exec::execute_ai_commands_with`, `run_phase_with`) passes an
+//! empty set of explored hexes (the game path passes the real set, `playable.rs`): only the spawn-hex choice of the
+//! AI reward is affected (explicit gap, 22-operator-r4.md item 8).
+//! Reward errors (`Err`) restore the village removed from the map; the caller gets `Err` and may report it.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
@@ -42,7 +45,7 @@ use crate::domain::village_rewards::{
 };
 use crate::domain::{PlayerId, PositionDto, UnitId};
 
-/// Strumien losowan nagrod dla jednego heksu: pochodny od ziarna gry, tury i wspolrzednych, wiec zapis i
+/// Reward roll stream for one hex: derived from the game seed, the turn and the coordinates, so save and
 /// the same input always gives the same result (no counter in the state). Web uses `Math.random`; the port injects this stream.
 pub fn village_rolls(seed: u32, turn: u32, q: i32, r: i32) -> Rng {
     let mixed = seed
@@ -53,16 +56,16 @@ pub fn village_rolls(seed: u32, turn: u32, q: i32, r: i32) -> Rng {
     Rng::from_seed(mixed)
 }
 
-/// Wynik wejscia na wioske: czy zebrano (web zwraca `boolean`) i jaka nagroda.
+/// Result of entering a village: whether it was collected (web returns `boolean`) and which reward.
 #[derive(Debug, Clone, PartialEq)]
 pub enum VillageRewardOutcome {
-    /// Heks bez wioski (albo juz zlupiony): nic sie nie dzieje.
+    /// Hex without a village (or already looted): nothing happens.
     NoVillage,
     /// Gold: amount (player treasury or `ai_treasury_by_owner`).
     Gold { amount: i64 },
-    /// Postep nauki: kwota i technologie ukonczone od razu przez `researchStep`.
+    /// Science progress: amount and the technologies completed at once by `researchStep`.
     Science { amount: i64, completed: Vec<String> },
-    /// Postep nauki dla AI: pula zasilona, wykonanie badan w fazie AI (luka, zob. modul).
+    /// Science progress for AI: pool credited, research executed in the AI phase (gap, see module).
     AiScience { amount: i64 },
     /// Reward unit on the spawn hex.
     Unit {
@@ -79,13 +82,13 @@ fn is_human(state: &PlayableState, owner: PlayerId) -> bool {
         .any(|player| player.is_human && player.id == owner)
 }
 
-/// Wspolrzedne heksu jako `(q, r)` (`PositionDto.x` = q, `.y` = r).
+/// Hex coordinates as `(q, r)` (`PositionDto.x` = q, `.y` = r).
 fn key_of(position: PositionDto) -> (i32, i32) {
     (i32::from(position.x()), i32::from(position.y()))
 }
 
-/// Web `checkVillageRewardAt(q, r, ownerId)` na stanie sesji. `explored` = odkryte heksy wlasciciela
-/// (web `exploredHexes`). `rolls` = wstrzykiwany strumien losowan (web `Math.random`).
+/// Web `checkVillageRewardAt(q, r, ownerId)` on the session state. `explored` = the owner's explored hexes
+/// (web `exploredHexes`). `rolls` = injected roll stream (web `Math.random`).
 ///
 /// Returns `Ok(VillageRewardOutcome::NoVillage)` when there is no village on the hex; the state is then unchanged.
 /// If the reward fails (`Err` from the atomic science step), the village returns to the map with its previous population:
@@ -98,8 +101,8 @@ pub fn check_village_reward_at(
     owner: PlayerId,
     rolls: &mut impl FnMut() -> f64,
 ) -> Result<VillageRewardOutcome, PlayableError> {
-    // Luka jawna (hot-seat, D6-33): drugie miejsce ludzkie nie dostaje nagrod z wiosek. Guard tu, a nie tylko
-    // w haku marszu, zamyka publiczna funkcje: wioska zostaje na mapie, a losowania nie sa zuzywane.
+    // Explicit gap (hot-seat, D6-33): the second human seat gets no village rewards. Guard here, not only
+    // in the march hook, closes the public function: the village stays on the map and no rolls are consumed.
     if is_human(state, owner) && !is_primary_human_owner(owner) {
         return Ok(VillageRewardOutcome::NoVillage);
     }
@@ -133,7 +136,7 @@ pub fn check_village_reward_at(
     }
 }
 
-/// Czesc nagrody po zdjeciu wioski z mapy (od losowania kategorii). Bledy pochodza tylko z krokow atomowych.
+/// Part of the reward after the village is removed from the map (from the category roll on). Errors come only from atomic steps.
 fn apply_village_reward(
     state: &mut PlayableState,
     explored: &HashSet<(i32, i32)>,
@@ -149,7 +152,7 @@ fn apply_village_reward(
         .floor()
         .max(1.0) as i64;
 
-    // Web `findVillageRewardSpawnHex` liczone raz, przed losowaniem (main.ts:31823-31833).
+    // Web `findVillageRewardSpawnHex` computed once, before the roll (main.ts:31823-31833).
     let unit_type = village_unit_for_era(era);
     let spawn = unit_type.and_then(|_| find_spawn(state, explored, q, r, raw_owner));
     // The state has no hex owner (`ma_wlasciciela = false`): the exclusion never applies.
@@ -208,7 +211,7 @@ fn apply_village_reward(
     Ok(outcome)
 }
 
-/// Web `grantGold` (main.ts:31811-31819): kwota z `villageGoldAmount(era)` (jeden roll) i zapis do skarbca.
+/// Web `grantGold` (main.ts:31811-31819): amount from `villageGoldAmount(era)` (one roll) and credit to the treasury.
 fn grant_gold(
     state: &mut PlayableState,
     owner: PlayerId,
@@ -319,7 +322,7 @@ fn base_ruch(type_id: &str) -> f64 {
         .map_or(2.0, |record| record.ruch as f64)
 }
 
-/// Web `checkVillageRewardsAlongPath(hexes, ownerId)` (main.ts:31976-31989): kazdy unikalny heks trasy raz,
+/// Web `checkVillageRewardsAlongPath(hexes, ownerId)` (main.ts:31976-31989): each unique hex of the route once,
 /// in route order. Returns `true` when at least one village was collected.
 pub fn check_village_rewards_along_path(
     state: &mut PlayableState,
@@ -346,7 +349,7 @@ pub fn check_village_rewards_along_path(
 
 #[cfg(test)]
 mod tests {
-    //! Testy rundy 2 (R-CLAUDE-D6-WIOSKI-NAGRODY-20270101). Oczekiwania liczone z pinu `07d2fbd72`:
+    //! Round 2 tests (R-CLAUDE-D6-WIOSKI-NAGRODY-20270101). Expectations computed from pin `07d2fbd72`:
     //! `villageGoldAmount(era)` = `round((20 + floor(rand * 31)) * era)` (era >= 1, mnoznik 1 za epoke),
     //! `pickVillageReward(roll)`: roll < 0.5 gold, < 0.8 science, the rest unit (`villageRewards.ts:79-88`).
     use super::*;
@@ -409,7 +412,7 @@ mod tests {
 
     fn scripted(values: &[f64]) -> impl FnMut() -> f64 + '_ {
         let mut iter = values.iter().copied();
-        move || iter.next().expect("za malo losowan w skrypcie")
+        move || iter.next().expect("script has too few rolls")
     }
 
     fn era_of(state: &PlayableState) -> i64 {
@@ -422,7 +425,7 @@ mod tests {
         village_at(&mut state, 2);
         let era = era_of(&state);
         let before = state.economy.treasury;
-        // roll kategorii 0.1 -> zloto; roll kwoty 0.5 -> baza 20 + floor(0.5 * 31) = 35.
+        // category roll 0.1 -> gold; amount roll 0.5 -> base 20 + floor(0.5 * 31) = 35.
         let mut rolls = scripted(&[0.1, 0.5]);
         let outcome = check_village_reward_at(
             &mut state,
@@ -432,10 +435,13 @@ mod tests {
             PlayerId::new(HUMAN),
             &mut rolls,
         )
-        .expect("nagroda");
+        .expect("reward");
         assert_eq!(outcome, VillageRewardOutcome::Gold { amount: 35 * era });
         assert!((state.economy.treasury - before - (35 * era) as f64).abs() < 1e-9);
-        assert!(!has_village(&state, 2), "zlupiona wioska znika z mapy");
+        assert!(
+            !has_village(&state, 2),
+            "looted village disappears from the map"
+        );
     }
 
     #[test]
@@ -453,7 +459,7 @@ mod tests {
         )
         .expect("pierwsza wizyta");
         let after_first = state.clone();
-        let mut never = || -> f64 { panic!("druga wizyta nie losuje") };
+        let mut never = || -> f64 { panic!("second visit does not roll") };
         let outcome = check_village_reward_at(
             &mut state,
             &HashSet::new(),
@@ -482,10 +488,10 @@ mod tests {
             PlayerId::new(HUMAN),
             &mut rolls,
         )
-        .expect("nagroda");
+        .expect("reward");
         match village_unit_for_era(era) {
             Some(type_id) => {
-                // Bez zajetych heksow: sort (dist 1, nieodkryty, q asc) -> (1, 0).
+                // No occupied hexes: sort (dist 1, undiscovered, q asc) -> (1, 0).
                 assert_eq!(
                     outcome,
                     VillageRewardOutcome::Unit {
@@ -498,7 +504,7 @@ mod tests {
                 assert_eq!(spawned.owner_id, PlayerId::new(HUMAN));
                 assert_eq!(spawned.kind, PlayableUnitKind::Warrior);
                 assert_eq!(spawned.position, PositionDto::new(1, 0));
-                // Web `units.push({... ruch, ruchLeft: 0})` (main.ts:31926-31936): bez ruchu w turze pojawienia.
+                // Web `units.push({... ruch, ruchLeft: 0})` (main.ts:31926-31936): no movement in the turn it appears.
                 assert_eq!(
                     spawned.movement.get(),
                     0.0,
@@ -527,7 +533,7 @@ mod tests {
             PlayerId::new(HUMAN),
             &mut rolls,
         )
-        .expect("nagroda");
+        .expect("reward");
         assert!(
             matches!(outcome, VillageRewardOutcome::Unit { .. }),
             "era 1 yields a reward unit"
@@ -563,7 +569,7 @@ mod tests {
             PlayerId::new(HUMAN),
             &mut rolls,
         )
-        .expect("nagroda");
+        .expect("reward");
         assert_eq!(outcome, VillageRewardOutcome::Gold { amount: 20 * era });
     }
 
@@ -572,7 +578,7 @@ mod tests {
         use crate::domain::player_research::FORCE_VILLAGE_SCIENCE_ERROR;
         let mut state = plains_corridor(5);
         village_at(&mut state, 2);
-        // Badanie w toku, zeby galaz nauki doszla do kroku atomowego.
+        // Research in progress, so the science branch reaches the atomic step.
         state
             .economy
             .human_research_by_owner
@@ -580,7 +586,7 @@ mod tests {
             .or_default()
             .current = Some("rolnictwo".to_owned());
         FORCE_VILLAGE_SCIENCE_ERROR.with(|flag| flag.set(true));
-        // roll kategorii 0.6 -> nauka; test seam wymusza blad `grant_village_science`.
+        // category roll 0.6 -> science; test seam forces an error in `grant_village_science`.
         let mut rolls = scripted(&[0.6]);
         let result = check_village_reward_at(
             &mut state,
@@ -591,10 +597,10 @@ mod tests {
             &mut rolls,
         );
         FORCE_VILLAGE_SCIENCE_ERROR.with(|flag| flag.set(false));
-        assert!(result.is_err(), "blad kroku nauki wraca do wywolujacego");
+        assert!(result.is_err(), "science step error returns to the caller");
         assert!(
             has_village(&state, 2),
-            "wioska zostaje na mapie po bledzie nagrody"
+            "village stays on the map after the reward error"
         );
         let population = state
             .map
@@ -603,7 +609,7 @@ mod tests {
             .iter()
             .find(|hex| hex.position == PositionDto::new(2, 0))
             .map(|hex| hex.village_population);
-        assert_eq!(population, Some(1), "populacja wioski przywrocona");
+        assert_eq!(population, Some(1), "village population restored");
     }
 
     #[test]
@@ -615,13 +621,13 @@ mod tests {
 
     #[test]
     fn check_village_reward_at_refuses_secondary_human_seat() {
-        // Nit z zarzutu 2 (runda 2): publiczna funkcja nie moze zaliczyc nauki na glownym miejscu dla drugiego
-        // miejsca ludzkiego. Pusty skrypt losowan: kazde zuzycie losowania wywola `expect` i przerwie test.
+        // Nit from review finding 2 (round 2): the public function must not credit science to the primary seat for the second
+        // human seat. Empty roll script: every roll consumption calls `expect` and aborts the test.
         let mut state = plains_corridor(5);
         village_at(&mut state, 2);
         state.players.push(PlayablePlayer {
             id: PlayerId::new(2),
-            name: "Drugie miejsce".to_owned(),
+            name: "Second seat".to_owned(),
             civilization: "test".to_owned(),
             is_human: true,
         });
@@ -635,7 +641,7 @@ mod tests {
             &mut rolls,
         );
         assert_eq!(result, Ok(VillageRewardOutcome::NoVillage));
-        assert!(has_village(&state, 2), "wioska zostaje na mapie");
+        assert!(has_village(&state, 2), "village stays on the map");
         assert_eq!(
             state
                 .economy
@@ -649,7 +655,7 @@ mod tests {
 
     #[test]
     fn ai_move_over_village_loots_it_and_pays_ai_owner() {
-        // Web `checkVillageRewardsAlongPath(path, u.ownerId)` (main.ts:42537) dla ruchu AI: wioska zniknie z mapy,
+        // Web `checkVillageRewardsAlongPath(path, u.ownerId)` (main.ts:42537) for AI movement: the village disappears from the map,
         // and the reward goes to the treasury/science pool/unit of the AI owner (not the player).
         use crate::domain::ai_turn::AiCommand;
         use crate::domain::ai_turn_exec::execute_ai_commands_explored;
@@ -674,7 +680,10 @@ mod tests {
         }];
         let report = execute_ai_commands_explored(&mut state, ai, &commands, None, &HashSet::new());
         assert_eq!(report.moved, 1, "ruch AI wykonany");
-        assert!(!has_village(&state, 2), "ruch AI przez wioske zbiera ja");
+        assert!(
+            !has_village(&state, 2),
+            "AI move through the village collects it"
+        );
         assert!(
             (state.economy.treasury - treasury_before).abs() < 1e-9,
             "player treasury untouched"
@@ -714,16 +723,19 @@ mod tests {
         let mut game = PlayableGame::from_state(state);
         game.select_unit(900).expect("zaznaczenie");
         game.move_unit(900, PositionDto::new(3, 0))
-            .expect("ruch przez wioske");
-        assert!(!has_village(game.state(), 2), "ruch przez wioske zbiera ja");
-        // Stan sesji (w tym `map.features`) przechodzi przez serde bez regeneracji mapy z ziarna, wiec
-        // zlupiona wioska zostaje zlupiona po wczytaniu. Sciezka `save_json`/`load_json` jest
-        // `cfg(not(test))` i nie jest tu wykonywana.
-        let saved = serde_json::to_string(game.state()).expect("zapis stanu");
-        let loaded: PlayableState = serde_json::from_str(&saved).expect("wczytanie stanu");
+            .expect("move through the village");
+        assert!(
+            !has_village(game.state(), 2),
+            "move through the village collects it"
+        );
+        // The session state (including `map.features`) goes through serde without regenerating the map from the seed, so
+        // the looted village stays looted after loading. The `save_json`/`load_json` path is
+        // `cfg(not(test))` and is not executed here.
+        let saved = serde_json::to_string(game.state()).expect("save state");
+        let loaded: PlayableState = serde_json::from_str(&saved).expect("load state");
         assert!(
             !has_village(&loaded, 2),
-            "zlupiona wioska nie wraca po wczytaniu"
+            "looted village does not come back after load"
         );
     }
 

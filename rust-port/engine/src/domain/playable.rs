@@ -3322,8 +3322,8 @@ impl PlayableGame {
                     self.hex_clearing = clearing_before;
                     return Err(error);
                 }
-                // R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (runda 4): odkryte heksy glownego miejsca (web `explored`)
-                // dla nagrod z wiosek ruchu AI (`checkVillageRewardsAlongPath`, `main.ts:42537`).
+                // R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (round 4): explored hexes of the primary seat (web `explored`)
+                // for village rewards from AI movement (`checkVillageRewardsAlongPath`, `main.ts:42537`).
                 let explored_ai: std::collections::HashSet<(i32, i32)> = self
                     .fog
                     .explored_by_human

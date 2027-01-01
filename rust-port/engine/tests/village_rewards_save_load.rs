@@ -1,8 +1,8 @@
-//! R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (runda 4, K3): zlupiona wioska nie wraca po zapisie i wczytaniu.
+//! R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (round 4, K3): a looted village does not come back after save and load.
 //!
-//! Sciezka testu idzie przez most (`SaveGame` / `LoadGame`, `src/bridge.rs`), a nie przez `serde_json` na stanie:
-//! to jest produkcyjna droga zapisu i wczytania (web `buildSaveGameSnapshot` `main.ts:37171`, `restoreGameFromSave`
-//! `main.ts:46225`, `lootedVillageHexKeys` `main.ts:31802`). Kontrola: wioska nieodwiedzona zostaje po wczytaniu.
+//! The test path goes through the bridge (`SaveGame` / `LoadGame`, `src/bridge.rs`), not through `serde_json` on the state:
+//! this is the production save and load route (web `buildSaveGameSnapshot` `main.ts:37171`, `restoreGameFromSave`
+//! `main.ts:46225`, `lootedVillageHexKeys` `main.ts:31802`). Control: an unvisited village stays after loading.
 
 #![allow(dead_code)]
 
@@ -103,11 +103,14 @@ fn looted_village_stays_looted_after_save_and_load_through_bridge() {
     let mut game = PlayableGame::from_state(corridor_with_two_villages());
     game.select_unit(900).expect("zaznaczenie");
     game.move_unit(900, PositionDto::new(3, 0))
-        .expect("ruch przez wioske");
-    assert!(!village_on(game.state(), 2), "ruch zbiera wioske (2, 0)");
-    assert!(village_on(game.state(), 4), "kontrola: (4, 0) nietknieta");
+        .expect("move through the village");
+    assert!(
+        !village_on(game.state(), 2),
+        "move collects the village (2, 0)"
+    );
+    assert!(village_on(game.state(), 4), "control: (4, 0) untouched");
 
-    // Zapis przez most.
+    // Save through the bridge.
     let mut saver = EngineBridge::new(CivEngineAdapter::from_game(game));
     let dispatch = send(&mut saver, EngineCommand::SaveGame).expect("SaveGame");
     let save = dispatch
@@ -116,7 +119,7 @@ fn looted_village_stays_looted_after_save_and_load_through_bridge() {
         .clone()
         .expect("odpowiedz niesie saveGame");
 
-    // Wczytanie przez most do innej sesji startowej.
+    // Load through the bridge into a different start session.
     let mut loader = EngineBridge::new(CivEngineAdapter::with_fixture_map());
     send(
         &mut loader,
@@ -133,10 +136,10 @@ fn looted_village_stays_looted_after_save_and_load_through_bridge() {
 
     assert!(
         !village_on(state, 2),
-        "zlupiona wioska (2, 0) nie wraca po wczytaniu"
+        "looted village (2, 0) does not come back after load"
     );
     assert!(
         village_on(state, 4),
-        "nietknieta wioska (4, 0) zostaje po wczytaniu (kontrola zapisu mapy)"
+        "untouched village (4, 0) stays after load (map save control)"
     );
 }

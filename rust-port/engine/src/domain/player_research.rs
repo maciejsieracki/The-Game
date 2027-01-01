@@ -375,8 +375,8 @@ thread_local! {
     pub(crate) static FORCE_VILLAGE_SCIENCE_ERROR: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// Czy `owner` to glowne miejsce ludzkie (`HUMAN_OWNER_ID`), na ktorym dzialaja badania. Nagroda nauki z wioski
-/// ([`grant_village_science`]) i [`current_research`] sa czytane i pisane tylko dla tego miejsca
+/// Whether `owner` is the primary human seat (`HUMAN_OWNER_ID`), where research runs. The village science reward
+/// ([`grant_village_science`]) and [`current_research`] are read and written only for this seat
 /// (`plan_of`/`store_player_state`), so the reward hook must gate the owner with this condition.
 pub fn is_primary_human_owner(owner: PlayerId) -> bool {
     owner == human_owner_id()
@@ -408,10 +408,10 @@ pub fn run_turn_step(state: &mut PlayableState) -> Result<Vec<ResearchCompletion
     Ok(result.completed)
 }
 
-/// Nagroda nauki z wioski (web `checkVillageRewardAt`, galaz `tech`, `main.ts:31861-31893`): dolicza `amount` do
-/// into the owner's research pool and runs `researchStep` at once (no turn income, as in the web, where the reward does not wait
-/// na koniec tury). Atomowe: przy `Err` stan bez zmian. Zwraca ukonczone technologie.
-/// Dotyczy wylacznie glownego miejsca ludzkiego ([`is_primary_human_owner`]); wywolujacy bramkuje wlasciciela.
+/// Village science reward (web `checkVillageRewardAt`, `tech` branch, `main.ts:31861-31893`): adds `amount` to
+/// the owner's research pool and runs `researchStep` at once (no turn income, as in the web, where the reward does not wait
+/// until the end of the turn). Atomic: on `Err` the state is unchanged. Returns the completed technologies.
+/// Applies only to the primary human seat ([`is_primary_human_owner`]); the caller gates the owner.
 pub fn grant_village_science(
     state: &mut PlayableState,
     amount: f64,
