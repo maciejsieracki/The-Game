@@ -601,7 +601,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 236. BRAMKI-WYBOR-HARNESY-K — [HAIKU/medium] (orkiestrator 2027-01-01) zmiana .github/workflows/frontend-v2.yml wybiera lokalnie bramki frontend-v2-harnesy-k/kb/kc. ✅ PO FC 2027-01-01 (claude-d5-bwhk-fc; kc po partii 26)
 237. MAPSTATE-CZEKANIE-NA-ZDARZENIE — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) main.mapState.test.mjs: stałe okna wait(40)/wait(20) zastąpić czekaniem na stan (kandydat z poz. 217), z dowodem na sztucznym opóźnieniu. ✅ PO FC 2027-01-01 (mpcz-fc)
 238. TESTY-SPRZATANIE-TMPDIR — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) testy tools zostawiają rust-testy-po-lint-* i fixtures-repro-ref-cache w TMPDIR (uwaga poz. 228).
-239. REFSCONTAINING-TEST — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) test regresyjny dla refsContaining w strażniku języka (uwaga FC poz. 227).
+239. REFSCONTAINING-TEST — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) test regresyjny dla refsContaining w strażniku języka (uwaga FC poz. 227). ✅ PO FC 2027-01-01 (rfct-fc)
 240. PIN-CACHE-ZAPIS-ATOMOWY — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) fixtures-repro: zapis tarballa pinu przez plik tymczasowy i rename, kontrola niepełnego pliku (nit poz. 218).
 241. CI-FIXTURE-POMIAR-PO — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) po wejściu poz. 218 na wip: 3 przebiegi tools-testy, czas kroku reprodukcji i joba vs 148 s / 233 s; tylko raport.
 242. CI-WINDOWS-POMIAR-2 — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) drugi pomiar poz. 220 po co najmniej 5 zielonych przebiegach windows; tylko raport.
