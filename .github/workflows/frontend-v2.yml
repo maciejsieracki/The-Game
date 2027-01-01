@@ -255,6 +255,7 @@ jobs:
           node tools/dom-harness/run-k08d-wealth-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08d-wealth-pin exited with code $?"; k_rc=1; }
           node tools/dom-harness/run-k09a-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k09a-pin exited with code $?"; k_rc=1; }
           node tools/dom-harness/run-k08c-praca-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-praca-pin exited with code $?"; k_rc=1; }
+          node tools/dom-harness/run-k08c-owned-purchase-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-owned-purchase-pin exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)

@@ -24,6 +24,8 @@ const argOf = (k) => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
 };
+// R7: nazwane powody przeżyć (klucz: id mutanta). Bez wpisu przeżycie jest NIEUZASADNIONE.
+const PRZEZYCIA = JSON.parse(readFileSync(new URL('./mutate-k07a-przezycia.json', import.meta.url), 'utf8'));
 const PIN_DIR = argOf('--pin-dir');
 if (!PIN_DIR) {
   console.error('Użycie: node tools/dom-harness/mutate-k07a-units.mjs --pin-dir <PIN_DIR> [--part K/N] [--out <plik>]');
@@ -135,13 +137,15 @@ try {
     } catch (err) {
       status = err.status === 1 ? 'ZABITA' : 'NIE_ZMIERZONO';
     }
-    results.push({ id, grupa, desc, status });
+    // R7: przeżycie dopuszczalne tylko z nazwanym powodem w mutate-k07a-przezycia.json (nie w P5-8-K07A.md, poza allowlistą tematu).
+    results.push({ id, grupa, desc, status, ...(status === 'PRZEZYLA' && PRZEZYCIA[id] ? { powod: PRZEZYCIA[id] } : {}) });
   }
 } finally {
   rmSync(MUT, { force: true });
 }
 const count = (s) => results.filter((r) => r.status === s).length;
 const summary = {
+  przezyteUzasadnione: results.filter((r) => r.status === 'PRZEZYLA' && r.powod).length,
   part: PART ?? 'all',
   mutantow: results.length,
   zabite: count('ZABITA'),

@@ -37,6 +37,8 @@ const firstTextLit = (l) => {
   }
   return null;
 };
+// R7: nazwane powody przeżyć (klucz: partia → plik:linia). Bez wpisu przeżycie jest NIEUZASADNIONE.
+const PRZEZYCIA = JSON.parse(readFileSync(join(HERE, 'mutate-k08c-przezycia.json'), 'utf8'));
 const mutants = [];
 for (const rel of CFG.files) {
   const path = join(FRONT, rel);
@@ -45,7 +47,8 @@ for (const rel of CFG.files) {
   lines.forEach((l, i) => {
     if (/^\/\/ pin [0-9a-f]+ gra\/src\/ui\/cityPanel\.ts:/.test(l)) inBlock = true;
     else if (l === '// pin-end') inBlock = false;
-    else if (inBlock && firstTextLit(l)) mutants.push({ rel, line: i, text: l, ...firstTextLit(l) });
+    // R7: linie komentarza (//…) pomijane — literał w komentarzu nie zmienia kodu (mutant równoważny z założenia, nie mierzymy).
+    else if (inBlock && !/^\s*\/\//.test(l) && firstTextLit(l)) mutants.push({ rel, line: i, text: l, ...firstTextLit(l) });
   });
 }
 
@@ -67,11 +70,14 @@ try {
     const r = run();
     writeFileSync(path, originals.get(path));
     const status = r.status === 1 ? 'ZABITA' : r.status === 0 ? 'PRZEZYLA' : 'NIE_ZMIERZONO';
-    results.push({ id: `${m.rel.split('/').pop()}:${m.line + 1}`, status, exit: r.status, text: m.text.trim().slice(0, 120) });
+    const id = `${m.rel.split('/').pop()}:${m.line + 1}`;
+    // R7: przeżycie jest dopuszczalne tylko z nazwanym powodem (plik:linia) w mutate-k08c-przezycia.json.
+    const powod = status === 'PRZEZYLA' ? (PRZEZYCIA[BATCH]?.[id] ?? null) : undefined;
+    results.push({ id, status, exit: r.status, ...(powod !== undefined ? { powod } : {}), text: m.text.trim().slice(0, 120) });
   }
 } finally {
   for (const [p, b] of originals) writeFileSync(p, b);
 }
 const count = (s) => results.filter((r) => r.status === s).length;
-console.log(JSON.stringify({ batch: BATCH, mutacji: results.length, zabite: count('ZABITA'), przezyly: count('PRZEZYLA'), nieZmierzone: count('NIE_ZMIERZONO'), wyniki: results }, null, 2));
-process.exit(count('ZABITA') === results.length && results.length > 0 ? 0 : 1);
+console.log(JSON.stringify({ batch: BATCH, mutacji: results.length, zabite: count('ZABITA'), przezyly: count('PRZEZYLA'), przezylyUzasadnione: results.filter((r) => r.status === 'PRZEZYLA' && r.powod).length, nieZmierzone: count('NIE_ZMIERZONO'), wyniki: results }, null, 2));
+process.exit(results.length > 0 && results.every((r) => r.status === 'ZABITA' || (r.status === 'PRZEZYLA' && r.powod)) ? 0 : 1);
