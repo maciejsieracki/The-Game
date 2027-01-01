@@ -2,7 +2,7 @@
 /**
  * verify-k08b-copies.mjs — bramka wierności KOPII tekstowych K08B (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, runda 1).
  *
- * Każdy blok w `src/ui/cityPanel/k08b-*.ts` jest poprzedzony markerem `// pin edb8fb56 gra/src/ui/cityPanel.ts:A-B`
+ * Each block in `src/ui/cityPanel/k08b-*.ts` is preceded by the marker `// pin 9b019a7d8 gra/src/ui/cityPanel.ts:A-B` (K08B_PIN)
  * i zamknięty linią `// pin-end`. Treść bloku musi odpowiadać liniom A..B pinu po podstawieniach `k08b-subs.mjs`
  * (`applySubs`) i normalizacji `export ` (po obu stronach).
  *
@@ -51,7 +51,7 @@ for (const s of LINE_SUBS) {
 }
 
 // Bloki w porcie.
-// R-RUSTPORT-REPIN-UI-2-G-Q1 r2: marker pin edb8fb56 albo web 86d510c66 (repin-ui2g-rev.mjs); --pin-dir = katalog tej rewizji.
+// Marker pin = K08B_PIN (9b019a7d8); --pin-dir = checkout of that pin. Older pins (edb8fb56, 86d510c66) are rejected.
 // Marker pin must equal the batch pin (K08B_PIN); a block from another pin is a PIN failure, not silent.
 const markerRe = /^\/\/ pin ([0-9a-f]{7,40}) gra\/src\/ui\/cityPanel\.ts:(\d+)-(\d+)$/;
 const blocks = [];
