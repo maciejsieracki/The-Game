@@ -1,7 +1,7 @@
 /**
  * K04C (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04C-Q1, runda 1, batch 4a): karta „Porządek — szczegóły”.
  *
- * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72) `buildPorzadekDetailCard` :3427-3549. 1:1 DOM i tekst.
+ * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72) `buildPorzadekDetailCard` :3609-3731. 1:1 DOM i tekst.
  * Wartosci stanu porzadku (SzPct, PrawPct, maksima, pasmo) przychodza z `CityPanelK04CDto.porzadek` i `dto.order`
  * (K04C-Z1); pasmo `bandKey` z silnika zamiast lokalnego `porPctBand`. Zero reguł gry w tym module.
  */
@@ -35,7 +35,7 @@ export interface PorzadekCardInputK {
   porzadek: CityPanelK04CDto['porzadek'];
 }
 
-/** Pin :3427 — opisy pasm (kopia tekstu 1:1). */
+/** Pin :3609 — opisy pasm (kopia tekstu 1:1). */
 const BAND_EXPLAIN: Record<OrderBandKeyDto, string> = {
   get lad() { return t('k04c-porzadek-90-porzadku-bonus-do'); },
   get spokoj() { return t('k04c-porzadek-70-89-normalna-gra'); },
@@ -45,7 +45,7 @@ const BAND_EXPLAIN: Record<OrderBandKeyDto, string> = {
   get bunt_skrajny() { return t('k04c-porzadek-bunt-skrajny'); },
 };
 
-/** Pin :3427-3549 `buildPorzadekDetailCard`. */
+/** Pin :3609-3731 `buildPorzadekDetailCard`. */
 export function buildPorzadekDetailCardK(i: PorzadekCardInputK): HTMLDivElement {
   const p = i.porzadek;
   const por = i.porPct;
@@ -73,7 +73,7 @@ export function buildPorzadekDetailCardK(i: PorzadekCardInputK): HTMLDivElement 
       ? `${Math.round(sz)}${t('k04c-porzadek-szczescie-szmax-pkt', { szczescie: String(Math.round(i.szczescie)), szMax: String(Math.round(p.szMax)) })}`
       : `${Math.round(sz)}%`,
   );
-  // Pin :3455-3457 (evaluator R1 zarzut 1): `porzadek` to LEGACY pole = netto pkt PRAWA, nie „Porządek łącznie”.
+  // Pin :3637-3639 (evaluator R1 zarzut 1): `porzadek` to LEGACY pole = netto pkt PRAWA, nie „Porządek łącznie”.
   gridDetailRow(
     g0, t('k04c-porzadek-prawo'),
     p.prawMax != null
@@ -96,7 +96,7 @@ export function buildPorzadekDetailCardK(i: PorzadekCardInputK): HTMLDivElement 
   if (i.szLines && i.szLines.length > 0) {
     appendDetailSection(card, t('k04c-porzadek-skladniki-szczescia'));
     const gs = appendDetailGrid(card);
-    // Pin :3489: to samo zaokrąglenie prezentacyjne co w karcie Religii i w bloku Szczęścia.
+    // Pin :3671: to samo zaokrąglenie prezentacyjne co w karcie Religii i w bloku Szczęścia.
     for (const l of szLinesDoWyswietlenia([...i.szLines]) ?? []) {
       gridDetailRow(gs, l.label, `${l.value >= 0 ? '+' : ''}${l.value}`);
     }

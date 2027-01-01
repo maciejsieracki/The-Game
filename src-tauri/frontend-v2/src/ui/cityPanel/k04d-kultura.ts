@@ -1,13 +1,13 @@
 /**
  * K04D (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04D-Q1, runda 1): karty paska gornego — Kultura i Religia.
  *
- * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72): `buildTopBarKulturaDetailCard` :5949-5990,
- * `buildTopBarReligiaDetailCard` :5992-6046. 1:1 DOM i tekst.
+ * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72): `buildTopBarKulturaDetailCard` :6138-6179,
+ * `buildTopBarReligiaDetailCard` :6181-6235. 1:1 DOM i tekst.
  *
  * ZALOZENIA K04D (rozstrzygniete w P5-8-K04D.md):
  * - Dane stanu miasta (`cfg.getCultureState`, `cfg.getReligionState`) z K04C-Z2 (`k04c.kultura.culture/religion`).
  * - Skala Szczescia epoki (`kultReligScaleForEra`) z K04C-Z3 (`k04c.kultura.skalaSzEpoki`).
- * - `relParams` (pin :6003, `loadReligionParams`) NIEczytany w karcie pina — nie portowany.
+ * - `relParams` (pin :6192, `loadReligionParams`) NIEczytany w karcie pina — nie portowany.
  */
 import type { CityView } from './k01b-t';
 import type { EmpireHudSnap } from './k01a-fundament';
@@ -17,7 +17,7 @@ import { appendDetailGrid } from './k03-detail';
 import { signed } from './k01a-fundament';
 import { t } from '../../i18n'; // i18n-overlay
 
-/** Wejscia karty Kultura (pin :5949). */
+/** Wejscia karty Kultura (pin :6138). */
 export interface KulturaCardInputK {
   view: CityView;
   empire: EmpireHudSnap;
@@ -25,7 +25,7 @@ export interface KulturaCardInputK {
   culture: CultureDetailDto | null;
 }
 
-/** Pin :5949-5990 `buildTopBarKulturaDetailCard`. */
+/** Pin :6138-6179 `buildTopBarKulturaDetailCard`. */
 export function buildTopBarKulturaDetailCardK(i: KulturaCardInputK): HTMLDivElement {
   const { view, empire, culture } = i;
   const empRate = Math.round(empire.kulturaRate ?? view.kultura);
@@ -65,7 +65,7 @@ export function buildTopBarKulturaDetailCardK(i: KulturaCardInputK): HTMLDivElem
   return card;
 }
 
-/** Wejscia karty Religia (pin :5992). */
+/** Wejscia karty Religia (pin :6181). */
 export interface ReligiaCardInputK {
   empire: EmpireHudSnap;
   /** `CityPanelK04CDto.kultura.religion` (K04C-Z3); `null` = brak stanu religii. */
@@ -74,7 +74,7 @@ export interface ReligiaCardInputK {
   skalaSzEpoki: number;
 }
 
-/** Pin :5992-6046 `buildTopBarReligiaDetailCard` (bez `view` i `relParams` — nieczytane w pinie). */
+/** Pin :6181-6235 `buildTopBarReligiaDetailCard` (bez `view` i `relParams` — nieczytane w pinie). */
 export function buildTopBarReligiaDetailCardK(i: ReligiaCardInputK): HTMLDivElement {
   const { empire, religion: relSt } = i;
   const relName = empire.stateReligion ?? relSt?.dominujaca ?? '—';

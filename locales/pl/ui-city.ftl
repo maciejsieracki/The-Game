@@ -541,7 +541,7 @@ k04c-zamoznosc-cap-w-1-pula = limit: W+1, pula maleje o próg, pula mnoży się 
 k04c-zamoznosc-mnoznik-skarbca-rosnie-z = Mnożnik skarbca rośnie z poziomem W — stosowany do pieniędzy miasta (nie do nauki).
 k04c-zamoznosc-skad-bierze-sie-wplyw = Skąd bierze się wpływ do puli
 k04c-zamoznosc-brutto-z-pol-bonus = brutto z pól + bonus Targowiska → handel netto (po korupcji, opcjonalnie ×Waluta).
-k04c-zamoznosc-podzial-daninalblgen-handel-za = Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handel netto → wpływ do puli zamożności.
+k04c-zamoznosc-podzial-daninalblgen-handel-za = Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × podatek netto → wpływ do puli zamożności.
 k04c-zamoznosc-wiecej-na-skarb-mniej = Więcej % na Skarb = mniej { $HANDEL_ZAMOZNOSC } = wolniejszy W, ale więcej 💰 od razu.
 k04c-zamoznosc-wiecej-na-handel-zamoznosc = Więcej % na { $HANDEL_ZAMOZNOSC } = szybszy W, ale mniej gotówki — ×Skarb rośnie z opóźnieniem.
 k04c-zamoznosc-trade-off-wiecej-na = Trade-off: więcej % na { $HANDEL_ZAMOZNOSC } = wolniejszy skarbiec dziś, ale wyższe W jutro mnoży podatki.
@@ -618,9 +618,9 @@ k04d-gospodarka-glownie-pola-z-nauka = Głównie pola z nauką + budynki
 k04d-gospodarka-udzial-handlu = Udział podatku
 k04d-gospodarka-handlu-netto-nauka = % podatku netto → nauka
 k04d-gospodarka-z-handlu-szac = z podatku (szac.)
-k04d-gospodarka-nauka-plony-budynki-handlu = nauka rośnie o: plony + budynki + % handlu
+k04d-gospodarka-nauka-plony-budynki-handlu = nauka rośnie o: plony + budynki + % podatku
 k04d-gospodarka-panel-badan-mapa-wydajesz = Panel badań (mapa) — wydajesz bank na tech.
-k04d-gospodarka-podzial-handlu-wiecej-na = Podział handlu → więcej % na Naukę = szybsze tech, mniej złota.
+k04d-gospodarka-podzial-handlu-wiecej-na = Podział podatku → więcej % na Naukę = szybsze tech, mniej złota.
 k04d-gospodarka-buduj-biblioteke-przypisuj-na = Buduj Bibliotekę, przypisuj 👤 na pola z nauką.
 
 # src/ui/cityPanel/k04d-kultura.ts

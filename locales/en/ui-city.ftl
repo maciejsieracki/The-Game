@@ -531,7 +531,7 @@ k04c-zamoznosc-cap-w-1-pula = limit: W+1, pool falls by the threshold, pool is m
 k04c-zamoznosc-mnoznik-skarbca-rosnie-z = The treasury multiplier grows with level W — applied to the city's money (not to science).
 k04c-zamoznosc-skad-bierze-sie-wplyw = Where the pool inflow comes from
 k04c-zamoznosc-brutto-z-pol-bonus = gross from hexes + Market bonus → net trade (after corruption, optionally ×Currency).
-k04c-zamoznosc-podzial-daninalblgen-handel-za = { $daninaLblGen } split: %{ $HANDEL_ZAMOZNOSC } × net trade → inflow to the wealth pool.
+k04c-zamoznosc-podzial-daninalblgen-handel-za = { $daninaLblGen } split: %{ $HANDEL_ZAMOZNOSC } × net tax → inflow to the wealth pool.
 k04c-zamoznosc-wiecej-na-skarb-mniej = More % to Treasury = less { $HANDEL_ZAMOZNOSC } = slower W, but more 💰 right away.
 k04c-zamoznosc-wiecej-na-handel-zamoznosc = More % to { $HANDEL_ZAMOZNOSC } = faster W, but less cash — ×Treasury grows with a delay.
 k04c-zamoznosc-trade-off-wiecej-na = Trade-off: more % to { $HANDEL_ZAMOZNOSC } = a slower treasury today, but a higher W tomorrow multiplies taxes.
@@ -608,9 +608,9 @@ k04d-gospodarka-glownie-pola-z-nauka = Mainly science hexes + buildings
 k04d-gospodarka-udzial-handlu = Tax share
 k04d-gospodarka-handlu-netto-nauka = % of net tax → science
 k04d-gospodarka-z-handlu-szac = from tax (est.)
-k04d-gospodarka-nauka-plony-budynki-handlu = science grows by: yields + buildings + % of trade
+k04d-gospodarka-nauka-plony-budynki-handlu = science grows by: yields + buildings + % of tax
 k04d-gospodarka-panel-badan-mapa-wydajesz = Research panel (map) — you spend the bank on a tech.
-k04d-gospodarka-podzial-handlu-wiecej-na = Trade split → more % to Science = faster tech, less gold.
+k04d-gospodarka-podzial-handlu-wiecej-na = Tax split → more % to Science = faster tech, less gold.
 k04d-gospodarka-buduj-biblioteke-przypisuj-na = Build a Library, assign 👤 to science hexes.
 
 # src/ui/cityPanel/k04d-kultura.ts

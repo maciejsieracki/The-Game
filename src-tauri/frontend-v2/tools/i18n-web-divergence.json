@@ -896,14 +896,6 @@
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, REJESTR-RUST.md:4233 (pozycja 4, D5-41 → D5-44), wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {
-      "key": "k04c-zamoznosc-podzial-daninalblgen-handel-za",
-      "lang": "pl",
-      "kind": "nazwa-z-kodu",
-      "webValue": "Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handelNetto → wpływ do puli zamożności.",
-      "value": "Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handel netto → wpływ do puli zamożności.",
-      "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
-    },
-    {
       "key": "k08e-karty-b-przelicza-na-szpct-i",
       "lang": "pl",
       "kind": "nazwa-z-kodu",

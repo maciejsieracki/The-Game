@@ -7,9 +7,6 @@
  * wektorze. To NIE jest porownanie 1:1 z pinem na zywo (pin liczy lokalnie i wola silnik; patrz P5-8-K04C.md,
  * sekcja „NIE_ZMIERZONO”). Harness sprawdza, ze karty produkuja tekst zgodny z pinem dla zadanych wejsc.
  *
- * UWAGA (D5-144b r4): numery `:NNNN` przy wektorach w tym pliku to linie z edb8fb56 i NIE zostaly jeszcze przemierzone do 07d2fbd72
- * (funkcje przesunely sie o ok. +180..+190 wierszy). Wyjatki wyrownane do 07d2fbd72 maja zapis `07d2fbd72:NNNN`. Przemierzenie: otwarte.
- *
  * Uzycie (z katalogu `src-tauri/frontend-v2/`): node tools/dom-harness/run-k04c-units.mjs
  * EXIT 0 <=> wszystkie wektory zielone; 1 <=> >=1 bledny wektor; 2 <=> blad harnessu.
  */
@@ -198,124 +195,124 @@ try {
     results.push({ name, ok: !has, detail: `brak wiersza "${label}"` });
   };
 
-  // Porzadek — pin :3427-3549
+  // Porzadek — pin :3609-3731
   const pz = build(() => K.porz.buildPorzadekDetailCardK(PORZADEK_BASE));
-  expectRow('porz:por-lacznie', pz, 'Porządek łącznie', '62% — Napięcie'); // pin :3448
-  expectRow('porz:szczescie-max', pz, 'Szczęście', '70% (14/20 pkt)'); // pin :3450-3452
-  expectRow('porz:prawo-legacy-pkt', pz, 'Prawo', '46% (9/20 pkt)'); // pin :3458-3462 (state.porzadek)
-  expectRow('porz:szlines-display', pz, 'Budynki', '+7.7'); // pin :3489 szPktDisplay
-  expectRow('porz:prawlines', pz, 'Garnizon', '-2'); // pin :3497-3498
-  expectText('porz:band-note', pz, '50–69% — lekkie napięcie: praca spada o ~5%. Czas reagować, zanim spadnie dalej.'); // pin :3474-3477
-  expectText('porz:chain-danina-lower', pz, '1. Suwak Zamożność (podatek) → wyższy udział zamożności'); // pin :3506
-  expectText('porz:actions-procent', pz, '(obecnie 15% — im wyżej'); // pin :3530
-  expectText('porz:actions-garnizon', pz, '(obecnie 3 jedn. w garnizonie)'); // pin :3532
+  expectRow('porz:por-lacznie', pz, 'Porządek łącznie', '62% — Napięcie'); // pin :3630
+  expectRow('porz:szczescie-max', pz, 'Szczęście', '70% (14/20 pkt)'); // pin :3632-3634
+  expectRow('porz:prawo-legacy-pkt', pz, 'Prawo', '46% (9/20 pkt)'); // pin :3640-3644 (state.porzadek)
+  expectRow('porz:szlines-display', pz, 'Budynki', '+7.7'); // pin :3671 szPktDisplay
+  expectRow('porz:prawlines', pz, 'Garnizon', '-2'); // pin :3679-3680
+  expectText('porz:band-note', pz, '50–69% — lekkie napięcie: praca spada o ~5%. Czas reagować, zanim spadnie dalej.'); // pin :3656-3659
+  expectText('porz:chain-danina-lower', pz, '1. Suwak Zamożność (podatek) → wyższy udział zamożności'); // pin :3688
+  expectText('porz:actions-procent', pz, '(obecnie 15% — im wyżej'); // pin :3712
+  expectText('porz:actions-garnizon', pz, '(obecnie 3 jedn. w garnizonie)'); // pin :3714
   const pzNoSzMax = build(() => K.porz.buildPorzadekDetailCardK({ ...PORZADEK_BASE, porzadek: { ...PORZADEK_BASE.porzadek, szMax: null, prawMax: null, bandKey: 'bunt_skrajny' } }));
-  expectRow('porz:szczescie-bez-max', pzNoSzMax, 'Szczęście', '70%'); // pin :3453
-  expectRow('porz:prawo-bez-max', pzNoSzMax, 'Prawo', '46%'); // pin :3462
-  expectText('porz:band-skrajny', pzNoSzMax, '<10% — alert krytyczny, 2 tury grace → potem rebelia AI (odbicie wojskiem).'); // pin :3480
+  expectRow('porz:szczescie-bez-max', pzNoSzMax, 'Szczęście', '70%'); // pin :3635
+  expectRow('porz:prawo-bez-max', pzNoSzMax, 'Prawo', '46%'); // pin :3644
+  expectText('porz:band-skrajny', pzNoSzMax, '<10% — alert krytyczny, 2 tury grace → potem rebelia AI (odbicie wojskiem).'); // pin :3662
   const pzRevolt = build(() => K.porz.buildPorzadekDetailCardK({ ...PORZADEK_BASE, revoltWarning: true, revoltGraceRemaining: 2, rebelActive: true }));
-  expectRow('porz:alert-buntu', pzRevolt, 'Alert buntu', '2 tur(y) na reakcję'); // pin :3464-3466
-  expectRow('porz:rebelia', pzRevolt, 'Rebelia', 'Miasto pod kontrolą rebeliantów'); // pin :3467-3469
-  expectAbsentRow('porz:brak-alertu', pz, 'Alert buntu'); // pin :3464 (warunek warningu)
+  expectRow('porz:alert-buntu', pzRevolt, 'Alert buntu', '2 tur(y) na reakcję'); // pin :3646-3648
+  expectRow('porz:rebelia', pzRevolt, 'Rebelia', 'Miasto pod kontrolą rebeliantów'); // pin :3649-3651
+  expectAbsentRow('porz:brak-alertu', pz, 'Alert buntu'); // pin :3646 (warunek warningu)
 
-  // Kultura i Religia — pin :3836-3990
+  // Kultura i Religia — pin :4018-4172
   const kl = build(() => K.kult.buildKulturaDetailCardK(KULTURA_BASE));
-  expectRow('kult:suma', kl, 'Suma kultury', '30'); // pin :3888
-  expectRow('kult:przyrost', kl, 'Przyrost', '+4'); // pin :3889
-  expectRow('kult:zasieg', kl, 'Zasięg granic', '+2 pierścieni'); // pin :3890
-  expectRow('kult:nastepny-prog', kl, 'Następny próg', '50 pkt kultury'); // pin :3892-3893
-  expectRow('kult:skladnik-zrodla', kl, 'Teatr', '+2'); // pin :3898
-  expectRow('kult:skala-epoki', kl, 'Skala Sz tej epoki', '±23 pkt — 100% własnej +23, 100% obcej −23'); // pin :3934
-  expectRow('kult:prog-dominacji', kl, 'Próg dominacji', '>50% wyznawców (opis składu; Szczęście liczy się z udziału)'); // pin :3933
-  expectRow('kult:konwersja', kl, 'Konwersja po podboju', '10% (+5% ze Świątynią)'); // pin :3941
-  expectRow('kult:wplyw-sz', kl, 'Wpływ na Szczęście', '-7.7 pkt'); // pin :3965-3966 (religiaSzPunkty)
-  expectRow('kult:szerzenie', kl, 'Szerzenie', '+1 wiernych'); // pin :3967-3968
-  expectRow('kult:dominujaca', kl, 'Dominująca', 'Politeizm'); // pin :3963
-  expectRow('kult:udzial', kl, 'Udział wyznawców', '70%'); // pin :3964
-  expectRow('kult:skladnik-religii', kl, 'Świątynia', '+3'); // pin :3974
-  expectRow('kult:skład-kultury-konwersja', kl, 'Obca', '20% · konwersja w toku'); // pin :3876-3879
-  expectRow('kult:skład-wyznawcow-obca', kl, 'Animizm', '30% · obca wiara'); // pin :3953-3956
-  expectText('kult:footnote-konwersja', kl, 'udział kultury właściciela rośnie co turę'); // pin :3881-3882
-  expectText('kult:footnote-obca-wiara', kl, 'Po podboju obca wiara stopniowo ustępuje religii państwa'); // pin :3958-3959
+  expectRow('kult:suma', kl, 'Suma kultury', '30'); // pin :4070
+  expectRow('kult:przyrost', kl, 'Przyrost', '+4'); // pin :4071
+  expectRow('kult:zasieg', kl, 'Zasięg granic', '+2 pierścieni'); // pin :4072
+  expectRow('kult:nastepny-prog', kl, 'Następny próg', '50 pkt kultury'); // pin :4074-4075
+  expectRow('kult:skladnik-zrodla', kl, 'Teatr', '+2'); // pin :4080
+  expectRow('kult:skala-epoki', kl, 'Skala Sz tej epoki', '±23 pkt — 100% własnej +23, 100% obcej −23'); // pin :4116
+  expectRow('kult:prog-dominacji', kl, 'Próg dominacji', '>50% wyznawców (opis składu; Szczęście liczy się z udziału)'); // pin :4115
+  expectRow('kult:konwersja', kl, 'Konwersja po podboju', '10% (+5% ze Świątynią)'); // pin :4123
+  expectRow('kult:wplyw-sz', kl, 'Wpływ na Szczęście', '-7.7 pkt'); // pin :4147-4148 (religiaSzPunkty)
+  expectRow('kult:szerzenie', kl, 'Szerzenie', '+1 wiernych'); // pin :4149-4150
+  expectRow('kult:dominujaca', kl, 'Dominująca', 'Politeizm'); // pin :4145
+  expectRow('kult:udzial', kl, 'Udział wyznawców', '70%'); // pin :4146
+  expectRow('kult:skladnik-religii', kl, 'Świątynia', '+3'); // pin :4156
+  expectRow('kult:skład-kultury-konwersja', kl, 'Obca', '20% · konwersja w toku'); // pin :4058-4061
+  expectRow('kult:skład-wyznawcow-obca', kl, 'Animizm', '30% · obca wiara'); // pin :4135-4138
+  expectText('kult:footnote-konwersja', kl, 'udział kultury właściciela rośnie co turę'); // pin :4063-4064
+  expectText('kult:footnote-obca-wiara', kl, 'Po podboju obca wiara stopniowo ustępuje religii państwa'); // pin :4140-4141
   const klBrak = build(() => K.kult.buildKulturaDetailCardK({ ...KULTURA_BASE, culture: null, religion: null }));
-  expectRow('kult:estymata-plonow', klBrak, 'Przyrost z plonów', '+5'); // pin :3901-3904
-  expectText('kult:brak-religii', klBrak, 'Brak danych silnika (hak getReligionState) — wartości z parametów powyżej.'); // pin :3978-3979
+  expectRow('kult:estymata-plonow', klBrak, 'Przyrost z plonów', '+5'); // pin :4083-4086
+  expectText('kult:brak-religii', klBrak, 'Brak danych silnika (hak getReligionState) — wartości z parametów powyżej.'); // pin :4160-4161
   const klBrakPlonow = build(() => K.kult.buildKulturaDetailCardK({ ...KULTURA_BASE, culture: null, kulturaZPlonow: null }));
-  expectAbsentRow('kult:bez-widoku-brak-estymaty', klBrakPlonow, 'Przyrost z plonów'); // pin :3901 (warunek `view`)
+  expectAbsentRow('kult:bez-widoku-brak-estymaty', klBrakPlonow, 'Przyrost z plonów'); // pin :4083 (warunek `view`)
 
-  // Zamożność — pin :4824-4944
+  // Zamożność — pin :5006-5127
   const zm = build(() => K.zam.buildZamoznoscDetailCardK(ZAMOZNOSC_BASE));
-  expectText('zam:summary', zm, 'W2 · pula 40 / 100 · ×Skarb 1.25'); // pin :4858-4859
-  expectRow('zam:pasek', zm, 'Pasek (główny widok)', '40 / 100 — ile zebrano z puli potrzebnej do W3'); // pin :4871-4873
-  expectRow('zam:prog-awansu', zm, 'Próg awansu', '100 💰 w puli → awans na W3 (zostaje 50% puli)'); // pin :4876-4878
-  expectRow('zam:postep', zm, 'Postęp paska', '→ W3: 40 / 100 (40%)'); // pin :4884-4886
-  expectRow('zam:mnoznik-przecinek', zm, 'Mnożnik skarbca', '×1,25'); // pin :4887
-  expectRow('zam:wplyw-szcz', zm, 'Wpływ na szczęście', '+1 zadowolonych'); // pin :4888
-  expectRow('zam:kolejny', zm, 'Kolejny poziom W', 'W3 za ok. 6 tur przy ~10 💰/turę do puli (udział „Zamożność” w Podatku)'); // pin :4889-4892 (tury(6)='tur' — sprawdza tekst)
-  expectRow('zam:do-puli', zm, '→ do puli zamożności', '~+10'); // pin :4906 (spolEst=round(50*20/100))
-  expectRow('zam:koszt-utrzymania', zm, '→ koszt utrzymania W', '~+10'); // pin :4907 (utrzymEst=round(0.2*50))
-  expectRow('zam:saldo', zm, 'Saldo puli', '0 (rośnie)'); // pin :4909-4910 (net 0 => rośnie)
-  expectText('zam:wzor-rownowaga', zm, 'Równowaga(W) = 10% + (W/cap)×(30%−10%)'); // pin :4899
-  expectRow('zam:szczescie-mechanika', zm, 'Szczęście', 'W=0: -2; dalej floor(W × 4 / cap epoki) — max +4 w każdej epoce (cap 5)'); // pin :4921
+  expectText('zam:summary', zm, 'W2 · pula 40 / 100 · ×Skarb 1.25'); // pin :5040-5041
+  expectRow('zam:pasek', zm, 'Pasek (główny widok)', '40 / 100 — ile zebrano z puli potrzebnej do W3'); // pin :5053-5055
+  expectRow('zam:prog-awansu', zm, 'Próg awansu', '100 💰 w puli → awans na W3 (zostaje 50% puli)'); // pin :5058-5060
+  expectRow('zam:postep', zm, 'Postęp paska', '→ W3: 40 / 100 (40%)'); // pin :5066-5068
+  expectRow('zam:mnoznik-przecinek', zm, 'Mnożnik skarbca', '×1,25'); // pin :5069
+  expectRow('zam:wplyw-szcz', zm, 'Wpływ na szczęście', '+1 zadowolonych'); // pin :5070
+  expectRow('zam:kolejny', zm, 'Kolejny poziom W', 'W3 za ok. 6 tur przy ~10 💰/turę do puli (udział „Zamożność” w Podatku)'); // pin :5071-5074 (tury(6)='tur' — sprawdza tekst)
+  expectRow('zam:do-puli', zm, '→ do puli zamożności', '~+10'); // pin :5088 (spolEst=round(50*20/100))
+  expectRow('zam:koszt-utrzymania', zm, '→ koszt utrzymania W', '~+10'); // pin :5089 (utrzymEst=round(0.2*50))
+  expectRow('zam:saldo', zm, 'Saldo puli', '0 (rośnie)'); // pin :5091-5092 (net 0 => rośnie)
+  expectText('zam:wzor-rownowaga', zm, 'Równowaga(W) = 10% + (W/cap)×(30%−10%)'); // pin :5081
+  expectRow('zam:szczescie-mechanika', zm, 'Szczęście', 'W=0: -2; dalej floor(W × 4 / cap epoki) — max +4 w każdej epoce (cap 5)'); // pin :5103
   const zmCap = build(() => K.zam.buildZamoznoscDetailCardK({ ...ZAMOZNOSC_BASE, poziom: 5, pula: 0, atCap: true, etaW: null, pieniadzMiasta: null }));
-  expectRow('zam:cap-pasek', zmCap, 'Pasek (główny widok)', 'Pełny — osiągnięto max W w tej epoce'); // pin :4871-4872
-  expectRow('zam:cap-prog', zmCap, 'Próg awansu', 'Brak — cap epoki'); // pin :4877
-  expectRow('zam:brak-podgladu', zmCap, 'Pieniądz miasta', '— (brak podglądu tury)'); // pin :4913
-  expectRow('zam:cap-kolejny', zmCap, 'Kolejny poziom W', 'Maks. poziom w tej epoce'); // pin :4890
+  expectRow('zam:cap-pasek', zmCap, 'Pasek (główny widok)', 'Pełny — osiągnięto max W w tej epoce'); // pin :5053-5054
+  expectRow('zam:cap-prog', zmCap, 'Próg awansu', 'Brak — cap epoki'); // pin :5059
+  expectRow('zam:brak-podgladu', zmCap, 'Pieniądz miasta', '— (brak podglądu tury)'); // pin :5095
+  expectRow('zam:cap-kolejny', zmCap, 'Kolejny poziom W', 'Maks. poziom w tej epoce'); // pin :5072
 
-  // Wyzywienie i wzrost — pin :5474-5579
+  // Wyzywienie i wzrost — pin :5663-5768
   const wyzFed = build(() => K.wyz.buildWyzywienieDetailCardK({ view: VIEW_BASE, population: 7, maxSafe: 3, bd: BD_BASE, fed: true, turnsDoNastepnego: 3, wyzywienie: WYZ_BASE }));
-  expectRow('wyz:obywatele', wyzFed, 'Obywatele (sloty)', '7'); // pin :5503
-  expectRow('wyz:ludnosc-abs', wyzFed, 'Ludność absolutna', '≈ 12.3 tys. osób'); // pin :5504
-  expectRow('wyz:skala-epoki', wyzFed, 'Skala epoki', '1 obywatel = 200'); // pin :5505
-  expectRow('wyz:produkcja', wyzFed, 'Produkcja brutto', '+10 🍞/t'); // pin :5509
-  expectRow('wyz:koszt-racji', wyzFed, 'Koszt wyżywienia', '−9 🍞/t (Wyżywienie 3)'); // pin :5510 (cityFoodSplit bez przyciecia: racje=round(kosztRacji)=9)
-  expectRow('wyz:wyzywienie-podsum', wyzFed, 'Wyżywienie', '2 🍞/miesz. · +1%'); // pin :5515-5516
-  expectRow('wyz:lacznie-fed', wyzFed, 'Łącznie', '+4%'); // pin :5535
-  expectRow('wyz:postep', wyzFed, 'Postęp do +1 obywatela', '0,50 / 1'); // pin :5536 (fmtDecPl)
-  expectRow('wyz:kolejny-za', wyzFed, 'Kolejny obywatel', 'za ≈ 3 tury'); // pin :5542-5545
-  expectText('wyz:spichlerz-budynek', wyzFed, '+2% WZROST · limit ludności 12 bez Akweduktu · niższy koszt racji (Ceramika −25%, pełny II −50%)'); // pin :5556
-  expectRow('wyz:magazyn-stan', wyzFed, 'W magazynie', '120 / 500 🍞'); // pin :5570
-  expectRow('wyz:uprawa', wyzFed, 'Uprawa i hodowla', '+10 🍞'); // pin :5566 (Math.round(10.4))
+  expectRow('wyz:obywatele', wyzFed, 'Obywatele (sloty)', '7'); // pin :5692
+  expectRow('wyz:ludnosc-abs', wyzFed, 'Ludność absolutna', '≈ 12.3 tys. osób'); // pin :5693
+  expectRow('wyz:skala-epoki', wyzFed, 'Skala epoki', '1 obywatel = 200'); // pin :5694
+  expectRow('wyz:produkcja', wyzFed, 'Produkcja brutto', '+10 🍞/t'); // pin :5698
+  expectRow('wyz:koszt-racji', wyzFed, 'Koszt wyżywienia', '−9 🍞/t (Wyżywienie 3)'); // pin :5699 (cityFoodSplit bez przyciecia: racje=round(kosztRacji)=9)
+  expectRow('wyz:wyzywienie-podsum', wyzFed, 'Wyżywienie', '2 🍞/miesz. · +1%'); // pin :5704-5705
+  expectRow('wyz:lacznie-fed', wyzFed, 'Łącznie', '+4%'); // pin :5724
+  expectRow('wyz:postep', wyzFed, 'Postęp do +1 obywatela', '0,50 / 1'); // pin :5725 (fmtDecPl)
+  expectRow('wyz:kolejny-za', wyzFed, 'Kolejny obywatel', 'za ≈ 3 tury'); // pin :5731-5734
+  expectText('wyz:spichlerz-budynek', wyzFed, '+2% WZROST · limit ludności 12 bez Akweduktu · niższy koszt racji (Ceramika −25%, pełny II −50%)'); // pin :5745
+  expectRow('wyz:magazyn-stan', wyzFed, 'W magazynie', '120 / 500 🍞'); // pin :5759
+  expectRow('wyz:uprawa', wyzFed, 'Uprawa i hodowla', '+10 🍞'); // pin :5755 (Math.round(10.4))
   const wyzGlod = build(() => K.wyz.buildWyzywienieDetailCardK({ view: VIEW_BASE, population: 7, maxSafe: 3, bd: BD_BASE, fed: false, turnsDoNastepnego: null, wyzywienie: { ...WYZ_BASE, tick: null, wyzwienieSummary: null, zapasyPanstwa: 130 } }));
-  expectRow('wyz:glod-lacznie', wyzGlod, 'Łącznie', '— (głód)'); // pin :5535
-  expectRow('wyz:glod-kolejny', wyzGlod, 'Kolejny obywatel', 'brak — głód'); // pin :5543
-  expectAbsentRow('wyz:brak-magazynu', wyzGlod, 'W magazynie'); // pin :5563 (if tick)
+  expectRow('wyz:glod-lacznie', wyzGlod, 'Łącznie', '— (głód)'); // pin :5724
+  expectRow('wyz:glod-kolejny', wyzGlod, 'Kolejny obywatel', 'brak — głód'); // pin :5732
+  expectAbsentRow('wyz:brak-magazynu', wyzGlod, 'W magazynie'); // pin :5752 (if tick)
   const wyzPop = build(() => K.wyz.buildWyzywienieDetailCardK({ view: { ...VIEW_BASE, atPopCap: true }, population: 7, maxSafe: 3, bd: BD_BASE, fed: true, turnsDoNastepnego: 0, wyzywienie: WYZ_BASE }));
-  expectRow('wyz:limit-ludnosci', wyzPop, 'Kolejny obywatel', 'limit ludności'); // pin :5542
+  expectRow('wyz:limit-ludnosci', wyzPop, 'Kolejny obywatel', 'limit ludności'); // pin :5731
   const wyzTura = build(() => K.wyz.buildWyzywienieDetailCardK({ view: VIEW_BASE, population: 7, maxSafe: 3, bd: BD_BASE, fed: true, turnsDoNastepnego: 0, wyzywienie: WYZ_BASE }));
-  expectRow('wyz:w-tej-turze', wyzTura, 'Kolejny obywatel', 'w tej turze'); // pin :5544
+  expectRow('wyz:w-tej-turze', wyzTura, 'Kolejny obywatel', 'w tej turze'); // pin :5733
   const wyzTick130 = build(() => K.wyz.buildWyzywienieDetailCardK({ view: VIEW_BASE, population: 7, maxSafe: 3, bd: BD_BASE, fed: true, turnsDoNastepnego: 3, wyzywienie: { ...WYZ_BASE, zapasyPanstwa: 130 } }));
-  expectRow('wyz:magazyn-panstwa-priorytet', wyzTick130, 'W magazynie', '130 / 500 🍞'); // pin :5570 `st?.zapasyPanstwa ?? tick.zapasyPo`
+  expectRow('wyz:magazyn-panstwa-priorytet', wyzTick130, 'W magazynie', '130 / 500 🍞'); // pin :5759 `st?.zapasyPanstwa ?? tick.zapasyPo`
   const wyzBezSpichlerza = build(() => K.wyz.buildWyzywienieDetailCardK({ view: { ...VIEW_BASE, maSpichlerz: false, maAkwedukt: false }, population: 7, maxSafe: 3, bd: BD_BASE, fed: true, turnsDoNastepnego: 3, wyzywienie: WYZ_BASE }));
-  results.push({ name: 'wyz:brak-sekcji-budynkow', ok: !text(wyzBezSpichlerza).includes('Budynki wpływające na wzrost') && !text(wyzBezSpichlerza).includes('limit ludności 12 bez Akweduktu'), detail: 'brak sekcji „Budynki wpływające na wzrost” gdy brak Spichlerza/Akweduktu (pin :5552)' });
+  results.push({ name: 'wyz:brak-sekcji-budynkow', ok: !text(wyzBezSpichlerza).includes('Budynki wpływające na wzrost') && !text(wyzBezSpichlerza).includes('limit ludności 12 bez Akweduktu'), detail: 'brak sekcji „Budynki wpływające na wzrost” gdy brak Spichlerza/Akweduktu (pin :5741)' });
 
-  // Model — pin :3050, :1637, :3281, :170
+  // Model — pin :3222, :1797, :3463, :176
   const M = K.model;
 
   // Wektory domykajace przezyte mutacje (mutate-k04c-units.mjs, runda 2 / Operator-pomiary): granice i brzegi wejsc.
   const pzZero = build(() => K.porz.buildPorzadekDetailCardK({ ...PORZADEK_BASE, porzadek: { ...PORZADEK_BASE.porzadek, prawLines: [{ id: 'z', label: 'Zero', value: 0 }] } }));
-  expectRow('porz:skladnik-zero', pzZero, 'Zero', '+0'); // pin :3497-3498 (`value >= 0`)
+  expectRow('porz:skladnik-zero', pzZero, 'Zero', '+0'); // pin :3679-3680 (`value >= 0`)
   const klProg = build(() => K.kult.buildKulturaDetailCardK({ ...KULTURA_BASE, culture: { ...CULTURE_BASE, kulturaSuma: 50 } }));
-  expectRow('kult:prog-granica', klProg, 'Następny próg', '120 pkt kultury'); // pin :3892 (`t > suma`, suma == próg 50)
+  expectRow('kult:prog-granica', klProg, 'Następny próg', '120 pkt kultury'); // pin :4074 (`t > suma`, suma == próg 50)
   const klSzZero = build(() => K.kult.buildKulturaDetailCardK({ ...KULTURA_BASE, religion: { ...RELIGION_BASE, wplywSzczescieSzPkt: 0 } }));
-  expectRow('kult:wplyw-zero', klSzZero, 'Wpływ na Szczęście', '+0 pkt'); // pin :3966 (`>= 0`)
+  expectRow('kult:wplyw-zero', klSzZero, 'Wpływ na Szczęście', '+0 pkt'); // pin :4148 (`>= 0`)
   const klDom = build(() => K.kult.buildKulturaDetailCardK({ ...KULTURA_BASE, religion: { ...RELIGION_BASE, dominujaca: 'Animizm' } }));
-  expectRow('kult:dominujaca-z-dto', klDom, 'Dominująca', 'Animizm'); // pin :3963 (`relState.dominujaca`, nie stateReligion)
-  expectRow('zam:pula-do-W', zm, 'Pula zamożności', '40 / 100 do W3'); // pin :4883
+  expectRow('kult:dominujaca-z-dto', klDom, 'Dominująca', 'Animizm'); // pin :4145 (`relState.dominujaca`, nie stateReligion)
+  expectRow('zam:pula-do-W', zm, 'Pula zamożności', '40 / 100 do W3'); // pin :5065
   const wyzRacje = rows(wyzFed).filter(([l]) => l === 'Wyżywienie')[1];
-  results.push({ name: 'wyz:racje-wzrost', ok: wyzRacje !== undefined && wyzRacje[1] === '−1%', detail: `Wyżywienie (WZROST, 2. wiersz) => "${wyzRacje?.[1]}" (oczekiwano "−1%"); pin :5521` });
-  expectRow('wyz:wojsko', wyzFed, 'Wojsko', '−1 🍞'); // pin :5569
+  results.push({ name: 'wyz:racje-wzrost', ok: wyzRacje !== undefined && wyzRacje[1] === '−1%', detail: `Wyżywienie (WZROST, 2. wiersz) => "${wyzRacje?.[1]}" (oczekiwano "−1%"); pin :5710` });
+  expectRow('wyz:wojsko', wyzFed, 'Wojsko', '−1 🍞'); // pin :5758
   const healthLines = M.resolveCityHealthK({ total: 2, lines: [{ label: 'x', value: 2 }, { label: 'y', value: -1 }] });
-  results.push({ name: 'model:health-lines', ok: healthLines.lines.length === 2 && healthLines.lines[1].value === -1, detail: 'resolveCityHealthK: linie przepisane z DTO (pin :3282-3283)' });
+  results.push({ name: 'model:health-lines', ok: healthLines.lines.length === 2 && healthLines.lines[1].value === -1, detail: 'resolveCityHealthK: linie przepisane z DTO (pin :3464-3465)' });
   results.push({ name: 'model:szPkt-round1', ok: M.religiaSzPunktyK(-7.666666666666666) === -7.7, detail: 'religiaSzPunktyK(-7.6666) === -7.7 (pin szPktDisplay)' });
   results.push({ name: 'model:szPkt-plus', ok: M.religiaSzPunktyK(23) === 23, detail: 'religiaSzPunktyK(23) === 23' });
   const snap = { pracaRate: 3 };
-  results.push({ name: 'model:empire-snap-engine', ok: M.resolveEmpireSnapK(snap, 9) === snap, detail: 'snapshot z silnika zwracany bez zmian (pin :1638-1639)' });
-  results.push({ name: 'model:empire-snap-fallback', ok: JSON.stringify(M.resolveEmpireSnapK(null, 9)) === '{"zloto":9}', detail: 'brak snapshotu => {zloto} (pin :1641)' });
+  results.push({ name: 'model:empire-snap-engine', ok: M.resolveEmpireSnapK(snap, 9) === snap, detail: 'snapshot z silnika zwracany bez zmian (pin :1798-1799)' });
+  results.push({ name: 'model:empire-snap-fallback', ok: JSON.stringify(M.resolveEmpireSnapK(null, 9)) === '{"zloto":9}', detail: 'brak snapshotu => {zloto} (pin :1801)' });
   const health = M.resolveCityHealthK({ total: 2, lines: [{ label: 'x', value: 2 }] });
-  results.push({ name: 'model:health', ok: health.total === 2 && health.fromEngine === true, detail: 'resolveCityHealthK: total + fromEngine (pin :3282-3283)' });
-  results.push({ name: 'model:wyz-label-przecinek', ok: M.formatWyzwienieLabelK(2.5) === '2,5' && M.formatWyzwienieLabelK(3) === '3' && M.formatWyzwienieLabelK(9) === '6', detail: 'formatWyzwienieLabelK: 2,5 / 3 / clamp 9→6 (pin :170-173, :135)' });
+  results.push({ name: 'model:health', ok: health.total === 2 && health.fromEngine === true, detail: 'resolveCityHealthK: total + fromEngine (pin :3464-3465)' });
+  results.push({ name: 'model:wyz-label-przecinek', ok: M.formatWyzwienieLabelK(2.5) === '2,5' && M.formatWyzwienieLabelK(3) === '3' && M.formatWyzwienieLabelK(9) === '6', detail: 'formatWyzwienieLabelK: 2,5 / 3 / clamp 9→6 (pin :176-179, :140)' });
 
   const odsMartwe = martweWpisy('run-k04c-units', odsUzyte);
   results.push({ name: 'ods.noDead', ok: odsMartwe.length === 0, detail: `wpisy tabeli odstępstw użyte (martwe: ${odsMartwe.join(', ') || 'brak'})` });
