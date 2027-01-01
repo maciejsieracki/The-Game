@@ -310,7 +310,7 @@ pub fn run_click(
 }
 
 /// `currentVisible().has(key)` of the shown frame.
-fn hex_visible(scene: &SessionScene, hex: HexCoord) -> bool {
+pub(super) fn hex_visible(scene: &SessionScene, hex: HexCoord) -> bool {
     let (w, h) = scene.map_size();
     let (Ok(q), Ok(r)) = (u32::try_from(hex.q), u32::try_from(hex.r)) else {
         return false;
@@ -2763,8 +2763,8 @@ mod tests {
             }
             let sent = std::cell::RefCell::new(Vec::new());
             let to_main = |event| {
-                // Not the view of the camera (`minimap_view_tests`).
-                if !matches!(event, MainEvent::Minimap(_)) {
+                // Not the view of the camera (`minimap_view_tests`) nor the march sounds (`march_audio_tests`).
+                if !matches!(event, MainEvent::Minimap(_) | MainEvent::MarchAudio(_)) {
                     sent.borrow_mut().push(event);
                 }
                 true
