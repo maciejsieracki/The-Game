@@ -13,8 +13,8 @@
 //! - losowanie: strumien wstrzykiwany jako `FnMut() -> f64` (web `Math.random`); kolejnosc zuzycia jak web:
 //!   roll kategorii, potem (tylko dla zlota lub fallbacku zlota) roll kwoty.
 //!
-//! Luki jawne (poza ta runda, zob. raport operatora): AI / miasto-panstwo (`ownerId > 0`, web G5),
-//! zwiadowca (G6), natychmiastowy `researchStep` dla AI (tu: pula + `ai_research_current_by_owner`),
+//! Ruch AI / miasta-panstwa (web G5, `main.ts:42537`) jest podpiety w `ai_turn_exec::exec_move` (runda 4).
+//! Luki jawne: zwiadowca (G6), marsz w koncu tury (G7), natychmiastowy `researchStep` dla AI (tu: pula + `ai_research_current_by_owner`),
 //! wykluczenie jednostki wojskowej na obcym terytorium (stan nie ma wlasciciela heksu: `None` = brak
 //! wykluczenia), komunikat/zdarzenie dla UI, awans epoki z nauki (`reconcilePlayerEraFromResearch`);
 //! drugie miejsce ludzkie (D6-33 HOT-SEAT): hak na sciezce gracza (`playable_movement`) bramkuje wlasciciela

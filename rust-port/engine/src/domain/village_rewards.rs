@@ -10,10 +10,11 @@
 //! - `find_village_reward_spawn_hex`  <- `findVillageRewardSpawnHex`    (villageRewards.ts:181-228)
 //!
 //! Realizacja nagrody na stanie sesji (skarbiec, nauka, spawn jednostki, zdjęcie wioski z mapy) jest w
-//! `village_rewards_session.rs` (runda 2, ścieżka gracza na marszu). Czego jeszcze brak (luki jawne):
-//! wejścia AI / miasto-państwo (G5), zwiadowca (G6), hot-seat poza marszem, wykluczenie jednostki
-//! wojskowej na obcym terytorium (stan nie ma właściciela heksu). `PlayableGame` nadal raportuje
-//! `villageRewardsEnabled:NOT_IMPLEMENTED`, dopóki te ścieżki nie są podpięte.
+//! `village_rewards_session.rs` (runda 2, ścieżka gracza na marszu; runda 4: ruch AI przez `exec_move`, G5).
+//! Czego jeszcze brak (luki jawne): zwiadowca (G6, auto-eksploracja nie jest w pętli tury), marsz w końcu tury
+//! (G7, w porcie wykonywany jest tylko pierwszy odcinek przy rozkazie), awans epoki z nauki (D6-36), hot-seat
+//! (drugie miejsce ludzkie), wykluczenie jednostki wojskowej na obcym terytorium (stan nie ma właściciela heksu),
+//! komunikat/zdarzenie UI. `PlayableGame` nadal raportuje `villageRewardsEnabled:NOT_IMPLEMENTED` (playable.rs:510).
 
 use super::pathfinding::{can_unit_occupy_city_hex, CityHexRef};
 use std::collections::HashSet;

@@ -14,8 +14,8 @@
 //!
 //! What it does NOT check: the behaviour of the session reward (`checkVillageRewardAt`, `main.ts:31794`) is
 //! tested in `domain/village_rewards_session.rs` (round 2), not against these vectors. Round 2 wires it into the
-//! human march path only (G4/G7/G8/G9 collapse to one hook there); AI (G5), scouts (G6) and hot-seat are not
-//! wired, and `PlayableGame` still reports `villageRewardsEnabled:NOT_IMPLEMENTED` (`domain/playable.rs:510`).
+//! human march path (G4/G7/G8/G9 collapse to one hook there) and to the AI move executor (G5, round 4); scouts
+//! (G6), the end-of-turn march (G7) and hot-seat are not wired, and `PlayableGame` still reports `villageRewardsEnabled:NOT_IMPLEMENTED` (`domain/playable.rs:510`).
 //! The port's pure functions (`rust-port/engine/src/domain/village_rewards.rs`, commit 448fc2eb5e) are
 //! `pick_village_reward`, `village_gold_amount`, `village_tech_progress`, `village_unit_for_era`,
 //! `should_exclude_unit_reward` and `find_village_reward_spawn_hex`. `port_functions_match_web_vectors`
