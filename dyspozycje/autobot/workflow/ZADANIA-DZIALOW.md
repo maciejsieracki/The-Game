@@ -112,7 +112,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 10. KLAWIATURA-KAMERA — [OPUS/low] skróty klawiszowe kamery (WASD/strzałki/zoom) jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawiatura-kamera-fc@9c61b9e45, scalone na wip
 11. KURSOR-TRYBY — [OPUS/low] kursor nad mapą wg trybu (ruch, atak, budowa) jak web. ▶ w toku
 12. TOOLTIP-HEKSA-3D — [OPUS/low] podpowiedź heksa po najechaniu w oknie 3D (dane jak hexContextTooltip web). ▶ przejęte przez orkiestratora (R-CLAUDE-P4-TOOLTIP-HEKSA-3D), D2 nie zaczyna
-13. MENU-KONTEKSTOWE — [OPUS/low] prawy klik na heksie/jednostce jak web.
+13. MENU-KONTEKSTOWE — [OPUS/low] prawy klik na heksie/jednostce jak web. ▶ w toku
 14. MINIMAPA-KAMERA — [OPUS/low] minimapa ↔ kamera 3D (klik przesuwa kamerę, prostokąt widoku) jak web. ✅ -fc 6dda2dd29d
 15. FOCUS-UTRATA-OKNA — [OPUS/low] zachowanie pętli przy utracie fokusu/minimalizacji (pauza klatek jak web rAF). ✅ -fc de7eb60cde
 16. DOUBLE-CLICK-I-DRAG — [OPUS/low] przeciąganie mapy i dwuklik jak web (progi z weba). ✅ -fc 666943f7d3
@@ -184,7 +184,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 82. BITWA-USTAWIENIA-ZEBATKA — [OPUS/low] menu zębatki w bitwie (paski HP i morale, muzyka, efekty) nad oknem 3D jak web (pin 07d2fbd72, gra/src/battle/battleScene.ts:3288-3329, :10980); po poz. 52 węzeł B, na warstwie z D2-52A. ⏸ W KOLEJCE
 83. BITWA-RECZNA-WEJSCIE — [OPUS/low] klawisz R włącza ręczne dowodzenie, a klik, ramka zaznaczenia, kursor i spacja sterują oddziałami w oknie 3D jak web (pin 07d2fbd72, gra/src/battle/battleScene.ts:17406-17428, :12360-12383, :11549-11575); najpierw ustalić, jakich komend brakuje w silniku. ⏸ W KOLEJCE
 84. DIAGNOSTYKA-F9-MAP3D — [OPUS/low] F9 pokazuje licznik klatek i obciążenia okna 3D, a F10 panel diagnostyczny, z obu okien, jak web (pin 07d2fbd72, gra/src/main.ts:32130-32140, dane :44342); niski priorytet. ⏸ W KOLEJCE
-85. MGLA-KLAWISZE-F-M — [OPUS/low] klawisze F i M (odkrycie mapy i lądu) działają w obu oknach z tą samą bramką trybu testowego i ustawieniem co web (pin 07d2fbd72, gra/src/main.ts:43954-43977, :13577-13600); niski priorytet. ▶ w toku
+85. MGLA-KLAWISZE-F-M — [OPUS/low] klawisze F i M (odkrycie mapy i lądu) działają w obu oknach z tą samą bramką trybu testowego i ustawieniem co web (pin 07d2fbd72, gra/src/main.ts:43954-43977, :13577-13600); niski priorytet. ⛔ BLOK: brak komendy silnika przełączającej fog_on i reveal_all_land (rust-port/engine)
 86. AWARIA-3D-BEZ-ZAPISU-2D — [OPUS/low] awaria okna 3D przełącza na widok 2D tylko na tę sesję i nie nadpisuje wyboru gracza; w web odzyskanie grafiki wraca do 3D (pin 07d2fbd72, gra/src/main.ts:16010 webglcontextrestored); dziś gpu3d zapisuje „2d” i gra zostaje w 2D po restarcie (z D2-7); razem z poz. 18. — ✅ -fc
 87. NOWA-JEDNOSTKA-KAMERA — [OPUS/low] po wyprodukowaniu jednostki okno 3D zaznacza ją i przenosi do niej kamerę bez zmiany zoomu jak web (pin 07d2fbd72, gra/src/main.ts:14985-15000). — ✅ -fc
 88. DZWIEK-WODY-KAMERA — [OPUS/low] odgłosy rzeki i morza zależą od tego, ile wody widzi kamera okna 3D (próbka co 0,5 s), jak web (pin 07d2fbd72, gra/src/main.ts:44310-44319 computeWaterView, setAmbienceWaterView); razem z odtwarzaczem dźwięku z poz. 81 (w miejsce poz. 80). ⏸ W KOLEJCE
