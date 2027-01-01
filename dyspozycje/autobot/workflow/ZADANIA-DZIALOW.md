@@ -579,7 +579,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 217. FLAKE-MAPSTATE — [HAIKU/medium] (orkiestrator 2027-01-01) niestabilność main.mapState z poz. 198 (nie odtworzona): 20 powtórzeń, przyczyna albo zapis w rejestrze.
 218. CI-CACHE-FIXTURE — [HAIKU/medium] (orkiestrator 2027-01-01) skrócić job Fixture generators (mediana 218 s, poz. 211) przez cache; pomiar przed i po.
 219. CI-CZASY-PO-PODZIALE — [HAIKU/medium] (orkiestrator 2027-01-01) po wejściu poz. 214 na wip: czasy bridge-contract i bridge-probe oraz trafienia cache, porównanie z 993 s. ✅ PO FC 2027-01-01 (claude-d5-cpp-fc; 993 s → 522 s, bez trafienia cache)
-220. CI-CZASY-WINDOWS — [HAIKU/medium] (orkiestrator 2027-01-01) czasy jobów windows z przebiegów na wip (w próbce poz. 211 nie było ani jednego); czy poz. 200 dała zysk.
+220. CI-CZASY-WINDOWS — [HAIKU/medium] (orkiestrator 2027-01-01) czasy jobów windows z przebiegów na wip (w próbce poz. 211 nie było ani jednego); czy poz. 200 dała zysk. ✅ PO FC 2027-01-01 (claude-d5-cwin-fc; za mało danych na wniosek o zysku)
 221. BRAMKI-POLACZENIE — [HAIKU/medium] (orkiestrator 2027-01-01) po integracji bdsm-fc i bsr-fc: pełny przebieg lokalnego skryptu bramek na wip, porównanie kroków z CI.
 222. BIALE-ZNAKI-WIP — [HAIKU/medium] (orkiestrator 2027-01-01) git diff --check czerwony na wip (zgłoszenie D3-41): usunąć w plikach D5, listę pozostałych przekazać orkiestratorowi. ✅ PO FC 2027-01-01 (claude-d5-bzn-fc; reszta trafień poza D5 przekazana)
 223. RAPORT-WYJATKOW-CI — [HAIKU/medium] (orkiestrator 2027-01-01) przegląd tools/dom-harness-ci-exceptions.json po poz. 124-128: co zostało poza CI i dlaczego.
