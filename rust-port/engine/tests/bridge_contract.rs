@@ -2745,7 +2745,8 @@ fn city_capture_report_wire_shape_under_no_battle_capture_key() {
 fn bridge_with_capturable_city() -> EngineBridge<CivEngineAdapter> {
     use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
     use civ_engine::domain::playable::{
-        MovementPoints, PlayableCity, PlayableReplaceUnit, PlayableSiegeMachineKind, PlayableTerrain,
+        MovementPoints, PlayableCity, PlayableReplaceUnit, PlayableSiegeMachineKind,
+        PlayableTerrain,
     };
     use civ_engine::domain::PlayerId;
     use civ_engine::{
