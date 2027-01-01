@@ -96,6 +96,10 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 87. MODELE-BRAZ-G7 — [SONNET/high] modele jednostek epoki brązu z partii G7 (zaakceptowane, wgrane w wersji webowej na main) przenieść 1:1 do rust-port/renderer; dowód obrazowy web_compare jak przy MODELE-KAMIEN.
 88. MODELE-BRAZ-G8 — [SONNET/high] modele jednostek epoki brązu z partii G8 (zaakceptowane, wgrane w wersji webowej na main) przenieść 1:1 do rust-port/renderer; dowód obrazowy web_compare jak przy MODELE-KAMIEN.
 89. MODELE-BRAZ-G9 — [SONNET/high] modele jednostek epoki brązu z partii G9 (zaakceptowane, wgrane w wersji webowej na main) przenieść 1:1 do rust-port/renderer; dowód obrazowy web_compare jak przy MODELE-KAMIEN.
+90. ZNACZNIK-STOS-XN — [SONNET/high] (orkiestrator 2027-01-01) plakietka ×N dla stosu jednostek na mapie 3D 1:1 jak web (pin 07d2fbd72; najpierw znajdź źródło w gra/src), scena web_compare.
+91. IKONA-GLOD — [SONNET/high] (orkiestrator 2027-01-01) czaszka głodu przy mieście/jednostce na mapie 3D jak web; brak danych w DTO zgłoś do D3.
+92. IKONA-DEFICYT — [SONNET/high] (orkiestrator 2027-01-01) moneta deficytu na mapie 3D jak web; brak danych w DTO zgłoś do D3.
+93. GLIF-BAGNO — [SONNET/high] (orkiestrator 2027-01-01) bagno na mapie 3D jak web (dziś brak glifu), porównanie z webem.
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
