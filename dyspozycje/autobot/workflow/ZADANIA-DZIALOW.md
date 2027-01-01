@@ -597,6 +597,18 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 234. REJESTR-D5-STATUSY — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) uporządkować przestarzałe statusy „W TOKU” w sekcji D5 rejestru wg faktycznych gałęzi i wip; tylko rejestr.
 235. WYZWALACZE-NOWYCH-BRAMEK — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) sprawdzić, czy ścieżki nowych kroków (126, 127, 212, 225) są w paths wyzwalaczy CI; strażnik z kontrolą negatywną. ✅ PO FC 2027-01-01 (claude-d5-wnb-fc; brak luk, sam raport)
 236. BRAMKI-WYBOR-HARNESY-K — [HAIKU/medium] (orkiestrator 2027-01-01) zmiana .github/workflows/frontend-v2.yml wybiera lokalnie bramki frontend-v2-harnesy-k/kb/kc. ✅ PO FC 2027-01-01 (claude-d5-bwhk-fc; kc po partii 26)
+237. MAPSTATE-CZEKANIE-NA-ZDARZENIE — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) main.mapState.test.mjs: stałe okna wait(40)/wait(20) zastąpić czekaniem na stan (kandydat z poz. 217), z dowodem na sztucznym opóźnieniu.
+238. TESTY-SPRZATANIE-TMPDIR — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) testy tools zostawiają rust-testy-po-lint-* i fixtures-repro-ref-cache w TMPDIR (uwaga poz. 228).
+239. REFSCONTAINING-TEST — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) test regresyjny dla refsContaining w strażniku języka (uwaga FC poz. 227).
+240. PIN-CACHE-ZAPIS-ATOMOWY — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) fixtures-repro: zapis tarballa pinu przez plik tymczasowy i rename, kontrola niepełnego pliku (nit poz. 218).
+241. CI-FIXTURE-POMIAR-PO — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) po wejściu poz. 218 na wip: 3 przebiegi tools-testy, czas kroku reprodukcji i joba vs 148 s / 233 s; tylko raport.
+242. CI-WINDOWS-POMIAR-2 — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) drugi pomiar poz. 220 po co najmniej 5 zielonych przebiegach windows; tylko raport.
+243. JEZYK-DLUG-D5-PLAN — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) wg trybu --report: podział ok. 22 tys. trafień D5 na katalogi i partie do tłumaczenia, z priorytetem; tylko raport.
+244. VERIFY-K08B-NAGLOWEK — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) nagłówek verify-k08b-copies wymienia tylko rail|title, skrypt ma 4 partie (uwaga poz. 212).
+245. CLEAN-BINARIES-BRAMKA — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) tools/clean-test-binaries.test.sh poza lokalną bramką tools-testy-wszystkie: dodać albo zapisać powód.
+246. HARNESSY-UI2-NAPRAWA — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) po poz. 224: naprawa błędów harnessu dla czerwonych ui2b/ui2d/ui2e-cycles i P5, wpięcie zielonych w CI.
+247. CI-CZASY-PO-PARTII-26 — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) po partii 26: czasy jobów z 10 przebiegów wip, porównanie z poz. 211; tylko raport.
+248. BRAMKI-PELNY-BIEG-2 — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) pełny bieg --wszystkie na świeżym wip z czasem per bramka (po poz. 227), porównanie z poz. 197.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
