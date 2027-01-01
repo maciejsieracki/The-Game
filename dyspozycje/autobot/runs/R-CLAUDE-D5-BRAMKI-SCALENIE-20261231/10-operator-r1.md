@@ -5,7 +5,7 @@ GOAL: Scalić claude-d5-kbp-fc (26d5e6ef31) i claude-d5-okol-fc (56d8fba45c) w g
 ZMIANY/COMMIT:
 - 63d36f69d4 — merge --no-ff origin/rust-port-wip/claude-d5-kbp-fc (konflikt: tools/bramki-przed-push.map.json, węzeł workflowy.frontend-v2.yml). Rozwiązanie obustronne: klucz wyjatkiHarness z kbp (krok tile-yield `node tools/dom-harness/run-tile-yield.mjs`) oraz lista lokalne z HEAD zawierająca frontend-v2-repin-render3. Plik jest poprawnym JSON (walidacja json.load).
 - a38382b37e — merge --no-ff origin/rust-port-wip/claude-d5-okol-fc (bez konfliktów; dodane m.in. K08C mutanty, K06B okolica, prove-k08c-owned-39-rownowaznosc.mjs).
-- Commit z niniejszym raportem: SHA w polu commit (ostatni commit gałęzi).
+- Commit z niniejszym raportem: 53521c7e53 (HEAD gałęzi claude-wip/d5-bsc w chwili oceny Evaluatora, komunikat „Raport Operatora R1: scalenie kbp i okol w d5-bsc …”). SHA commita obrony nadaje orkiestrator.
 - Gałąź: claude-wip/d5-bsc (lokalnie, w worktree /tmp/claude-0/s/978716030049/scratchpad/wt-bsc). Allowlista: tools/**, katalog runu, pliki z merge. gra/ nietknięte; brak git add -A.
 TESTY:
 - PRZED (merge-tree):
@@ -26,7 +26,7 @@ TESTY:
   - Pomiary PRZED/PO dla czasów: nie wykonano porównania w tych samych warunkach (brak bazowego pomiaru dla tego tematu); czas CPU (user) nie zmierzony. Wynik: wall jak wyżej, bez porównania.
   - Cargo: nie uruchamiano, CARGO_TARGET_DIR nie powstał (brak .target do usunięcia).
   - Pełny `tools/bramki-przed-push.mjs --wszystkie` NIE uruchomiony (ciężkie bramki cargo poza zakresem dispatchu; zastąpione poleceniami bramek K-series i testami z mapy powyżej).
-- Uwaga procesowa: pierwszy commit merge kbp wykonano z `--no-verify` (brak hooków w repo do sprawdzenia przy merge; nie wpływa na wynik testów). Commit okol ma już poprawne trailery.
+- Uwaga procesowa: pierwszy commit merge kbp (63d36f69d4) wykonano z `--no-verify`. Sprawdzone w obronie R1: `git config core.hooksPath` puste, brak `.husky/` i `.githooks/` w repo, więc nie było hooka do pominięcia; nie wpływa na wynik testów. Odnotowane także w 12-obrona-r1.md. Commit okol ma już poprawne trailery.
 BLOKADY: brak. Uwaga: gałęzi nie pushowano i nie mergowano do wip (zgodnie z granicami).
 RUNDY: 1/10
 NASTĘPNY KROK: Evaluator R1 — weryfikacja scalenia (diff map.json względem obu stron, K1–K3 powyżej), potem Final Control. Bez integracji do wip przez Operatora.
