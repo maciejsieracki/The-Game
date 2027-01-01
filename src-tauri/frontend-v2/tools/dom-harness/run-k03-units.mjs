@@ -33,7 +33,7 @@ const argOf = (k) => {
 };
 const PIN_DIR = argOf('--pin-dir');
 if (!PIN_DIR) {
-  console.error('Uzycie: node tools/dom-harness/run-k03-units.mjs --pin-dir <katalog z gra/src i gra/data z edb8fb56>');
+  console.error('Uzycie: node tools/dom-harness/run-k03-units.mjs --pin-dir <katalog z gra/src i gra/data z 9b019a7d8>');
   process.exit(2);
 }
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));

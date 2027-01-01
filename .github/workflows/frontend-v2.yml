@@ -241,8 +241,9 @@ jobs:
           ${{ github.workspace }}/.github/scripts/run-logged.sh harness-newgame-rust-path npm run harness:newgame-rust-path -- --pin-dir "$pin_dir"
 
       # K-series harnesses that pass at pin edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A): jsdom, no browser. The pin is pin-manifest,
-      # exported with git archive as in the step above. Red harnesses stay out of CI, with a reason and the error line in
-      # tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails; the step fails at the end.
+      # exported with git archive as in the step above. Exception: run-k03-units and run-k01a use web 9b019a7d8
+      # (repin UI-3-E, R-CLAUDE-D5-HARNESS-K01A-K03-20270101); their reference dir is $web9b_dir, see the comment inside the step.
+      # Red harnesses stay out of CI, with a reason and the error line in tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails; the step fails at the end.
       - name: K-series harnesses (jsdom, pin-manifest)
         timeout-minutes: 3
         shell: bash
