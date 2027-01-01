@@ -16,55 +16,12 @@
 //! The `collapsible` flag (web `CaptureReportRow.collapsible`, stock resources in the modal's collapsed section) is
 //! carried by [`CaptureReportRow`] from `city_capture_apply` and reaches the DTO only when `true`.
 
-use serde::{Deserialize, Serialize};
+pub use civ_view_model::city_capture_report::{
+    CaptureReportRowDto, CityCaptureHexDto, CityCaptureReportDto,
+};
 
 use crate::domain::city_capture_apply::{CapitalCaptureKind, CaptureReportRow};
 use crate::domain::siege_capture_events::{mirror_capture_report_rows_for_victim, CaptureRow};
-
-/// Web `CaptureReportRow` (`label`, `value`, `tone`, `group`, `collapsible`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CaptureReportRowDto {
-    pub label: String,
-    pub value: String,
-    /// `'gain' | 'loss' | 'info'`; absent field = `None`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub tone: Option<String>,
-    /// Web `collapsible: true` (stock resources in the collapsed section); `false` is left off the wire, as web
-    /// leaves it `undefined`.
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub collapsible: bool,
-    /// `'przejete' | 'lup' | 'strata'`; absent field = `None`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub group: Option<String>,
-}
-
-/// City hex (engine axial coordinates), used to position the camera.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CityCaptureHexDto {
-    pub q: i32,
-    pub r: i32,
-}
-
-/// City capture report: what web shows in `showCityCaptureNotice` / `showCaptureReportNotice`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CityCaptureReportDto {
-    /// Web `'zwykle' | 'stolica' | 'eliminacja'` (patrz [`capture_report_kind`]).
-    pub kind: String,
-    /// Web city id on the card (`city<N>`).
-    pub city_id: String,
-    pub city_name: String,
-    /// City hex after the capture (camera for "Enter city").
-    pub hex: CityCaptureHexDto,
-    /// Web `eliminatedCivLabel`; `None` outside an elimination.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub eliminated_civ_label: Option<String>,
-    /// Rows from the CAPTOR's perspective (web `buildCityCaptureReportRows`).
-    pub rows: Vec<CaptureReportRowDto>,
-    /// Rows from the VICTIM's perspective (web `mirrorCaptureReportRowsForVictim`): same balance, gains shown as losses.
-    pub victim_rows: Vec<CaptureReportRowDto>,
-}
 
 /// Report kind per web `CityCaptureReportKind`: elimination (the civilization's last city) takes precedence,
 /// then capital, otherwise a regular capture.
@@ -126,10 +83,6 @@ pub fn build_city_capture_report_dto(
         rows: rows.iter().map(capture_report_row_dto).collect(),
         victim_rows,
     }
-}
-
-fn is_false(value: &bool) -> bool {
-    !*value
 }
 
 #[cfg(test)]

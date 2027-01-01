@@ -29,6 +29,7 @@
 #![warn(missing_docs)]
 
 pub mod battle;
+pub mod city_capture_report;
 pub mod city_panel;
 pub mod diplo_list;
 pub mod game_end;

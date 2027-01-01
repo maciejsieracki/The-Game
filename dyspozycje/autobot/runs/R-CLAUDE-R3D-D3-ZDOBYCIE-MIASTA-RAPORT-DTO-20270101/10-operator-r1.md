@@ -25,7 +25,7 @@ TABELA K1 (pole powiadomienia -> reguła weba -> zapis Rust -> jest/brak):
 | eliminatedCivLabel | notice opts | `eliminated_civ_label` z `plunder` | jest (dodane) |
 | Ludność +N | main.ts ok. 1781-1800 | `build_city_capture_report_rows` (grupa przejete) | jest |
 | Budynki +N | j.w. | j.w. | jest |
-| Surowce magazynu (przejete, collapsible) | main.ts ok. 1805-1815, `EMPIRE_STOCK_RESOURCE_KEYS` | wiersze `city_stock` są; flaga `collapsible` NIE istnieje w `CaptureRow` | LUKA: `collapsible` (DTO nie niesie; modal wszystkie wiersze pokaże jako główne) |
+| Surowce magazynu (przejete, collapsible) | main.ts ok. 1805-1815, `EMPIRE_STOCK_RESOURCE_KEYS` | wiersze `city_stock` są; flaga `collapsible` NIE istnieje w `CaptureRow` | ZAMKNIĘTE w rundzie 2 (stan aktualny, patrz `14-operator-r2.md`, tabela K1 i `17-final-control-r2.md`): `CaptureReportRowDto.collapsible` w DTO (tylko gdy `true`), test `collapsible_flag_reaches_captor_and_victim_rows_by_position` |
 | Złoto ze skarbca / Punkty nauki / Technologie / Moc | main.ts ok. 1826-1833 | wiersze łupu zwykłego (zerowe pomijane) i stolicy z `plunder.rows` | jest |
 | Żywność ze spichlerza (eliminacja, limit pojemności) | main.ts ok. 1836-1848 | ścieżka eliminacji przez `plunder.rows` | jest po ścieżce; pozycji nie weryfikowano osobno |
 | Łup: brak / przepadł (barbarzyńca) | main.ts ok. 1838-1840 | `build_city_capture_report_rows` | jest |
@@ -37,7 +37,7 @@ TABELA K1 (pole powiadomienia -> reguła weba -> zapis Rust -> jest/brak):
 | Teksty wierszy | CaptureReportRow.label/value po polsku w webie | polskie stringi w silniku, NIE klucze i18n | BRAK kluczy i18n (dispatch: „teksty jako klucze") -> dług |
 | Brak zdobycia | warunek bramki | `report: None` (pole pomijane) | jest |
 
-BRAKI DLA D6 (nazwane, nie ruszane): (1) flaga `collapsible` w `CaptureRow`; (2) `eliminationSpectacleByLabel` w silniku; (3) klucze i18n zamiast polskich tekstów silnika; (4) rozstrzygnięcie wojny AI-AI przy zdobyciu (D-ZMA-7, już w kodzie jako błąd) — bez zmian.
+BRAKI DLA D6 (nazwane, nie ruszane; flaga `collapsible` zamknięta w rundzie 2, patrz tabela K1): (1) `eliminationSpectacleByLabel` w silniku; (2) klucze i18n zamiast polskich tekstów silnika; (3) rozstrzygnięcie wojny AI-AI przy zdobyciu (D-ZMA-7, już w kodzie jako błąd) — bez zmian.
 
 KROKI:
 1. Tabela K1: powyżej.
