@@ -93,12 +93,12 @@ type Expect<T extends true> = T;
 // ─── 1. Komplet wariantów EngineCommand ──────────────────────────────────────
 
 /**
- * Podzbiór `COMMAND_KINDS` z `rust-port/engine/tests/bridge_contract.rs:34` (47 rodzajów po stronie Rust).
- * Ta lista obejmuje 34 z 47 rodzajów. Brakujące 13 (dług sprzed tematu, nie regresja):
+ * Subset of `COMMAND_KINDS` from `rust-port/engine/tests/bridge_contract.rs:34` (47 kinds on the Rust side).
+ * This list covers 34 of the 47 kinds. The missing 13 are older debt, not a regression:
  * build_improvement, clear_selection, dequeue_research_target, enqueue_city_production,
  * enqueue_research_target, get_human_research, get_new_game_catalog, promote_city_production,
  * remove_city_production, reorder_research_plan, set_city_production_paused, set_research_target,
- * undo_improvement. Kolejność jak w tablicy poniżej.
+ * undo_improvement. Order as in the array below.
  */
 const RUST_COMMAND_KINDS = [
   'create_session',
