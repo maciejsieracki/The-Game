@@ -1,5 +1,7 @@
 # Tabela: test gpu3d bez adaptera, sposób pomijania PRZED i PO
 
+Stan aktualny (runda 6, po scaleniu `2aed559019`): 47 testów kończy się błędem przy `REQUIRE_GPU=1` bez adaptera, 5 testów siege zostaje jako BRAK (D6). Liczby z rund 1-5 niżej są historyczne; aktualny pomiar w sekcji „Runda 6” na końcu pliku.
+
 Pomiar PRZED: `REQUIRE_GPU=1`, wymuszony brak adaptera (`WGPU_BACKEND=vulkan VK_ICD_FILENAMES=/nonexistent/icd.json`), baza `5173292df`, `cargo test --features gpu3d --lib gpu3d` (log: `log-…/before-forced-require.log`): 304 zdanych, 10 niezdanych, 14 ignorowanych. 39 testów przechodzi CICHO (linia `SKIPPED` na stderr, wynik `ok`).
 
 Pomiar PO (runda 2): ten sam tryb, zmiana w worktree (log: `log-…/after-forced-require-r2.log`): 275 zdanych, 44 niezdanych, 14 ignorowanych, łącznie 333 uruchomione (+5 testów `gpu3d::test_gpu`). Bez `REQUIRE_GPU` (log: `log-…/after-forced-noreq-r2.log`): 319 zdanych, 0 niezdanych, 14 ignorowanych. 34 testy z grupy A kończą się błędem `GPU adapter required [...]`; 10 niezdanych z PRZED pozostaje niezdanych bez zmian (grupa B). Liczba cichych pominięć: 39 → 5; pozostałe 5 to testy siege w grupie BRAK (poniżej), czekające na D6.
@@ -10,11 +12,13 @@ Runda 3 (dopisek właściciela, RUNDA 3/10): scalono wip `3b3a0c000a` (`git merg
 
 Pomocnik: `src-tauri/src/gpu3d/test_gpu.rs`, funkcja `no_adapter(what, err)`. Bez `REQUIRE_GPU=1`: wiersz `SKIPPED [what]: no GPU adapter (err)` na prawdziwym stderr (przed zmianą część linii szła przez `eprintln!`, którego libtest nie pokazuje dla testu zdanego, więc CI nie widziało pominięcia). Z `REQUIRE_GPU=1`: panika `GPU adapter required [what]`.
 
-## Grupa A: pominięcie CICHE przed (39 testów): 34 błąd PO, 5 BRAK (siege, czeka na D6)
+## Grupa A: pominięcie CICHE przed (39 testów w pierwotnym pomiarze, plus LOD i 2 testy napisu oblężenia z wip): 37 błąd PO, 5 BRAK (siege, czeka na D6)
 
 | Test | Plik:linia PRZED | PRZED przy REQUIRE_GPU=1 | PO |
 |---|---|---|---|
 | runtime::tests::window_loop_drops_solids_and_shore_from_level_2_like_the_web (helper `LodLoop::new`, wprowadzony przez wip D2-93) | runtime.rs:2633 | nie było w bazie; w wip: `SKIPPED` (eprintln), ok | błąd (`no_adapter`, runda 3) |
+| siege_label_tests::window_redraw_places_the_label_by_css_pixels_at_any_pixel_ratio (wprowadzony przez wip D2-94) | siege_label_tests.rs:359 | nie było w bazie; w wip: `SKIPPED` (eprintln), ok | błąd (`no_adapter`, runda 6) |
+| siege_label_tests::window_picture_shows_the_siege_label_near_and_far (wprowadzony przez wip D2-94) | siege_label_tests.rs:439 | nie było w bazie; w wip: `SKIPPED` (eprintln), ok | błąd (`no_adapter`, runda 6) |
 | scene::tests::session_renders_offscreen_when_a_gpu_exists | scene.rs:1817 | ok (SKIPPED) | błąd |
 | scene::tests::window_frame_hides_unknown_relief_and_shows_known_land | scene.rs:1908 | ok (SKIPPED) | błąd |
 | scene::tests::window_labels_plates_and_city_badges_follow_fog_and_camera | scene.rs:2074 | ok (SKIPPED) | błąd |
@@ -125,3 +129,19 @@ Pomiar wykonany przez Final Control rundy 4 na `ab44fbcf3c7edb3186ce72f06c168ecb
   7. `stray_request_next_to_a_call_is_caught_by_the_count` (dodany w `2b0ce64852`)
 
 Poprzednia lista w sekcji „Wynik rundy 3” wymieniała 5 strażników; brakujące to pozycje 5 i 7.
+
+## Runda 6: scalenie z partią 9 (`2aed559019`), commit kodu `aa2e7281c1`
+
+Po scaleniu (`git merge --no-ff`, bez konfliktów) dwa nowe miejsca pomijania w `siege_label_tests.rs` (D2-94) pisały własną linię przez `eprintln!`. Oba wywołują teraz `test_gpu::no_adapter`; gałąź `Err(other) => panic!` bez zmian. Innych nowych miejsc pomijania z wip nie ma (`grep` po `SKIPPED [`, `new_headless()`, `request_adapter(` w `src-tauri/src/gpu3d`).
+
+D6 53+54 nie jest w `2aed559019` (`253fc75b49` nie jest przodkiem), więc nazwany wyjątek `UNMIGRATED_SITE` zostaje, a `siege_tests.rs` jest identyczny z wersją z `2aed559019`.
+
+| Przebieg `cargo test --features gpu3d --lib` (toolchain 1.100.1) | Wynik |
+|---|---|
+| `gpu3d::`, wymuszony brak adaptera, `REQUIRE_GPU=1` | 314 zdanych, 47 niezdanych, 14 ignorowanych; 47 paniki `GPU adapter required [...]`, 0 linii `SKIPPED` |
+| `gpu3d::`, wymuszony brak adaptera, bez `REQUIRE_GPU` | 361 zdanych, 0 niezdanych, 14 ignorowanych; 47 linii `SKIPPED [...]: no GPU adapter` |
+| `gpu3d::` bez `siege_tests`, normalnie | 308 zdanych, 0 niezdanych, 10 ignorowanych |
+| `gpu3d::siege_tests`, normalnie | 53 zdanych, 0 niezdanych, 4 ignorowane |
+| poza `gpu3d::`, normalnie | 92 zdanych, 0 niezdanych |
+
+Mutacja: przywrócenie `eprintln!` w `siege_label_tests.rs:359` daje czerwień `skips_go_through_the_one_helper` i `every_adapter_request_is_a_skip_site_or_fails_loudly` (5 pozostałych zielonych); plik przywrócony z kopii.
