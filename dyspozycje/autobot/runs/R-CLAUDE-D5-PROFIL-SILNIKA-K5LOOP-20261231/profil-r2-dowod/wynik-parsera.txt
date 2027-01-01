@@ -1,0 +1,51 @@
+samples 90 with worker stack 90 BFS inclusive 53
+--- innermost project frame (top 25)
+15 src/domain/siege_tactics_pathstep.rs:104 first_step_along_path_to_attack<civ_engine::domain::siege_ta
+9 src/domain/siege_tactics_pathstep.rs:117 first_step_along_path_to_attack<civ_engine::domain::siege_ta
+7 src/domain/siege_tactics_inputs_terrain.rs:47 norm_terrain
+6 src/domain/siege_tactics_pathstep.rs:111 first_step_along_path_to_attack<civ_engine::domain::siege_ta
+5 src/domain/siege_tactics_inputs_terrain.rs:66 ccc_rank
+5 src/domain/battle_setup_terrain.rs:489 at_f
+2 src/domain/siege_tactics_loop.rs:2535 {closure#0}
+2 src/domain/siege_tactics_pathstep.rs:36 in_bounds
+2 src/domain/siege_tactics_pathstep.rs:97 first_step_along_path_to_attack<civ_engine::domain::siege_ta
+2 src/domain/siege_tactics_walk.rs:148 bfs_first_step<civ_engine::domain::siege_tactics_walk::walk_
+2 src/domain/siege_tactics_inputs_terrain.rs:36 norm_terrain
+2 src/domain/siege_tactics_walk.rs:163 bfs_first_step<civ_engine::domain::siege_tactics_walk::walk_
+2 src/domain/siege_tactics_pathstep.rs:100 first_step_along_path_to_attack<civ_engine::domain::siege_ta
+1 src/domain/battle_setup_terrain.rs:453 {closure#0}
+1 src/domain/siege_tactics_advance.rs:108 {closure#0}<civ_engine::domain::siege_tactics_loop::ProdAdva
+1 src/domain/siege_tactics_loop.rs:3992 {closure#0}<civ_engine::domain::siege_battle_session::Sessio
+1 src/domain/siege_tactics_approach.rs:127 siege_shooter_threats<civ_engine::domain::siege_tactics_loop
+1 src/domain/siege_tactics_pathstep.rs:49 finish
+1 src/domain/siege_tactics_loop.rs:2435 first_step_along_path_to_attack<civ_engine::domain::siege_ta
+1 src/domain/siege_tactics_walk.rs:148 bfs_first_step<civ_engine::domain::siege_tactics_atk::first_
+1 src/domain/siege_tactics_loop.rs:1229 apply<civ_engine::domain::siege_tactics_loop::ProdBody<civ_e
+1 src/domain/siege_tactics_loop.rs:3644 advance_enter<civ_engine::domain::siege_battle_session::Sess
+1 src/domain/siege_tactics_clock.rs:146 drain_timers<civ_engine::domain::siege_tactics_loop::LoopTim
+1 src/domain/battle_setup_terrain.rs:485 at_f
+1 src/domain/battle_setup_terrain.rs:451 get_index
+--- innermost project frame inside BFS (top 15)
+5 src/domain/battle_setup_terrain.rs:489 at_f
+2 src/domain/siege_tactics_loop.rs:2535 {closure#0}
+2 src/domain/siege_tactics_pathstep.rs:36 in_bounds
+1 src/domain/battle_setup_terrain.rs:453 {closure#0}
+1 src/domain/siege_tactics_advance.rs:108 {closure#0}<civ_engine::domain::siege_tactics_loop
+1 src/domain/siege_tactics_pathstep.rs:49 finish
+1 src/domain/battle_setup_terrain.rs:451 get_index
+1 src/domain/siege_tactics_autobatch.rs:53 js_bits
+1 src/domain/siege_tactics_pathstep.rs:48 finish
+1 src/domain/siege_tactics_loop.rs:2565 can_attack_from
+1 src/domain/siege_tactics_loop.rs:2525 live_enemies
+--- pathstep lines appearing in stacks (inclusive, top 15)
+16 src/domain/siege_tactics_pathstep.rs:104
+10 src/domain/siege_tactics_pathstep.rs:117
+7 src/domain/siege_tactics_pathstep.rs:114
+6 src/domain/siege_tactics_pathstep.rs:118
+6 src/domain/siege_tactics_pathstep.rs:111
+4 src/domain/siege_tactics_pathstep.rs:100
+2 src/domain/siege_tactics_pathstep.rs:36
+2 src/domain/siege_tactics_pathstep.rs:97
+1 src/domain/siege_tactics_pathstep.rs:49
+1 src/domain/siege_tactics_pathstep.rs:103
+1 src/domain/siege_tactics_pathstep.rs:48
