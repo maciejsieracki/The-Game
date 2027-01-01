@@ -2771,6 +2771,9 @@ queue and the selection and calls `_refreshQueuedOrderVisuals`; a preview comes 
 `pointermove` on the canvas (`_updateOrderPreview`, with the move ghosts). The Rust side calls
 `refresh_queued_order_visuals` / `update_order_preview`, the functions of the port. The window
 does not call them: the port runs no manual battle (`SessionError::ManualModeNotPorted`).
+The board, not the port, says how many arrows a scene has (one per order, and under the pointer
+one per selected unit): the Rust side asserts that number and the page gets the orders whatever
+the port drew.
 
 | scene | arrows |
 |---|---|
@@ -2786,9 +2789,11 @@ three.js drew them (colour, opacity, sort point; `arrowDraw`).
 
 Equal depth: two arrows on each other have the same sort point; three.js draws the older object
 first. The tree order of the scene has the `orderPreview` group before the arrows at rest, so
-the port drew the preview below a red attack-move arrow (measured before the fix:
-`order@11:shaft` MAE 14.07, 8 differences in `arrowDraw`; `battle_orders_target` failed the
-draw order check). `gpu::battle_batches` lists the order-line batches in node creation order.
+the port drew the preview below a red attack-move arrow. `gpu::battle_batches` lists the
+order-line batches in node creation order. Without that, in `medium` and `high`:
+`battle_orders_preview` has 4 differences in `arrowDraw` and its frame (the same as with
+`order-reversed`) fails the ROIs `order@11:shaft` and `preview@11:shaft` with MAE 14.67;
+`battle_orders_target` fails the draw order check (2 wrong pairs).
 
 | negative (Rust frame only) | fails by |
 |---|---|

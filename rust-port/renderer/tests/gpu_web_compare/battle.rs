@@ -1606,6 +1606,11 @@ pub fn run(ctx: &GpuContext, scene: &str) {
         billboard_all(&mut s.field.field.scene, &units, eye);
     }
     let arrows = give_orders(b, &mut s);
+    // What the board orders, not what the port drew: an arrow per order and,
+    // under the pointer, an arrow per selected unit.
+    let previews = b.commands.hover.map_or(0, |_| b.commands.selected.len());
+    let ordered = b.commands.list.len() + previews;
+    assert_eq!(arrows.len(), ordered, "order arrows of {scene:?}");
     let points: Vec<Value> = board_points()
         .iter()
         .zip(start.iter().zip(at(&view)))
@@ -1636,7 +1641,8 @@ pub fn run(ctx: &GpuContext, scene: &str) {
     if b.siege.is_some() {
         json["brickWall"] = brick_wall();
     }
-    if !arrows.is_empty() {
+    let has_orders = !b.commands.list.is_empty();
+    if has_orders {
         json["orders"] = orders_json(b, &s, &view, &canvas);
     }
     if let Some(name) = spoil(&mut s, &arrows) {
@@ -1656,7 +1662,7 @@ pub fn run(ctx: &GpuContext, scene: &str) {
     json["objects"] = object_lines(&s).into();
     let batches = battle_batches(&s.field.field);
     json["drawOrder"] = draw_order_json(&batches, &s.field.camera, b.css);
-    if !arrows.is_empty() {
+    if has_orders {
         json["arrowDraw"] = arrow_draw(&s, &batches, &arrows, b.css).into();
     }
     let draw = |field: &BattleField| {

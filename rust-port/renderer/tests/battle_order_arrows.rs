@@ -1,8 +1,8 @@
 //! R-CLAUDE-R3D-D1-BITWA-ROZKAZY-20261231: the battle order arrows of the port against the
 //! web `battle/battleScene.ts` of pin `07d2fbd72` — shape, colour and draw order of the arrows at
 //! rest (`_refreshQueuedOrderVisuals`: move, attack, attack-move, each also queued) and of the
-//! previews (`_updateOrderPreview`: over a tile and over an enemy), with arrows that lie exactly
-//! on each other. Vectors: `tests/order_arrows_fixtures/orders.json` (`gen_orders.ts`, run of the
+//! previews (`_updateOrderPreview`: over a tile and over an enemy, and one preview after
+//! another), with arrows that lie exactly on each other. Vectors: `tests/order_arrows_fixtures/orders.json` (`gen_orders.ts`, run of the
 //! web code and of the sort of three.js r169).
 
 use civ_renderer::battle::field::{FieldScene, TerrainGrid, BF_COLS, BF_ROWS};
@@ -146,14 +146,12 @@ fn play(d: &Value, case: &Value) -> (FieldScene, OrderLayer) {
         .iter()
         .map(|v| text(v).to_owned())
         .collect();
-    let id = text(&case["id"]);
-    let preview = &d["previews"][id.trim_start_matches("rest-after-")];
-
     let mut fs = FieldScene::new();
     let mut layer = OrderLayer::create(&mut fs.scene, ROOT);
     fs.init_deploy_ghost_layer();
     for step in list(&case["steps"]) {
-        if text(step) == "rest" {
+        let step = text(step);
+        if step == "rest" {
             refresh_queued_order_visuals(
                 &mut fs.scene,
                 &mut layer,
@@ -165,6 +163,7 @@ fn play(d: &Value, case: &Value) -> (FieldScene, OrderLayer) {
             );
             continue;
         }
+        let preview = &d["previews"][step];
         let destinations: Vec<(String, i32, i32)> = preview["dest"]
             .as_array()
             .map_or(&[][..], Vec::as_slice)
@@ -323,7 +322,7 @@ fn shape_differences(fs: &FieldScene, layer: &OrderLayer, web: &[Value]) -> Vec<
 fn order_arrow_shapes_and_colours_match_web() {
     let d = fixture();
     let cases = list(&d["cases"]);
-    assert_eq!(cases.len(), 5);
+    assert_eq!(cases.len(), 6);
     for case in cases {
         let (fs, layer) = play(&d, case);
         let id = text(&case["id"]);

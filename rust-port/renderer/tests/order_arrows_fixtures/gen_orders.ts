@@ -78,7 +78,7 @@ camera.updateMatrixWorld(true);
 const projScreen = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
 
 type Preview = { sel: string[]; hover?: string; tile: [number, number]; dest?: [string, number, number][] };
-function instance(preview: Preview | null): any {
+function instance(): any {
   const inst: any = Object.create(P);
   inst.scene = new THREE.Scene();
   inst.terrainMap = tm;
@@ -95,19 +95,21 @@ function instance(preview: Preview | null): any {
   inst._playerControlSide = () => 'atk';
   inst.deployPhase = false;
   inst._deployDrag = null;
-  if (preview) {
-    const find = (id: string) => [...inst.atk, ...inst.def].find((u: any) => u.bu.id === id);
-    inst._selectedUnits = new Set(preview.sel);
-    inst._isManualInputActive = () => true;
-    inst._pickUnitAtScreen = () => (preview.hover ? find(preview.hover) : null);
-    inst._pickGroundTile = () => ({ col: preview.tile[0], row: preview.tile[1] });
-    inst.occByKey = new Map<string, any>();
-    for (const u of [...inst.atk, ...inst.def]) if (!u.dead) inst.occByKey.set(`${u.q},${u.r}`, u);
-    inst._moveDestinationsForSelection = () => new Map((preview.dest ?? []).map(([id, col, row]) => [id, { col, row }]));
-    inst._liveGroupMemberIds = () => [];
-    inst._passableForUnit = (_ru: any, col: number, row: number) => tm.passable(col, row);
-  }
   return inst;
+}
+
+// Puts the pointer and the selection of `preview` on the instance.
+function point(inst: any, preview: Preview): void {
+  const find = (id: string) => [...inst.atk, ...inst.def].find((u: any) => u.bu.id === id);
+  inst._selectedUnits = new Set(preview.sel);
+  inst._isManualInputActive = () => true;
+  inst._pickUnitAtScreen = () => (preview.hover ? find(preview.hover) : null);
+  inst._pickGroundTile = () => ({ col: preview.tile[0], row: preview.tile[1] });
+  inst.occByKey = new Map<string, any>();
+  for (const u of [...inst.atk, ...inst.def]) if (!u.dead) inst.occByKey.set(`${u.q},${u.r}`, u);
+  inst._moveDestinationsForSelection = () => new Map((preview.dest ?? []).map(([id, col, row]) => [id, { col, row }]));
+  inst._liveGroupMemberIds = () => [];
+  inst._passableForUnit = (_ru: any, col: number, row: number) => tm.passable(col, row);
 }
 
 // FNV-1a of the bytes of the Float32 positions; a value under 1e-12 counts as 0 (the sines of
@@ -181,20 +183,26 @@ const MOVE: Preview = { sel: ['a0', 'a2', 'a3', 'b1'], tile: [36, 72],
 // d0 is the target of a1; b0 marches elsewhere, b1 has no order.
 const ATTACK: Preview = { sel: ['a0', 'a1', 'b0', 'b1'], hover: 'd0', tile: [40, 72] };
 
+const previews: Record<string, Preview> = { 'move-preview': MOVE, 'attack-preview': ATTACK };
+
+// A step is `rest` (`_refreshQueuedOrderVisuals`) or the name of a preview (`_updateOrderPreview`).
 const cases: unknown[] = [];
-for (const [id, preview, steps] of [
-  ['rest', null, ['rest']],
-  ['move-preview', MOVE, ['rest', 'preview']],
-  ['attack-preview', ATTACK, ['rest', 'preview']],
+for (const [id, steps] of [
+  ['rest', ['rest']],
+  ['move-preview', ['rest', 'move-preview']],
+  ['attack-preview', ['rest', 'attack-preview']],
   // A unit finishes a move while the pointer rests: the arrows at rest are made again, after
   // the preview.
-  ['rest-after-move-preview', MOVE, ['rest', 'preview', 'rest']],
-  ['rest-after-attack-preview', ATTACK, ['rest', 'preview', 'rest']],
-] as [string, Preview | null, string[]][]) {
-  const inst = instance(preview);
+  ['rest-after-move-preview', ['rest', 'move-preview', 'rest']],
+  ['rest-after-attack-preview', ['rest', 'attack-preview', 'rest']],
+  // The pointer moves on: the second preview takes the place of the first.
+  ['preview-moved', ['rest', 'move-preview', 'attack-preview']],
+] as [string, string[]][]) {
+  const inst = instance();
   for (const s of steps) {
-    if (s === 'rest') inst._refreshQueuedOrderVisuals();
-    else inst._updateOrderPreview(0, 0);
+    if (s === 'rest') { inst._refreshQueuedOrderVisuals(); continue; }
+    point(inst, previews[s]!);
+    inst._updateOrderPreview(0, 0);
   }
   cases.push({ id, steps, arrows: arrows(inst), drawOrder: drawOrder(inst) });
 }
@@ -207,7 +215,7 @@ const out = {
   enemies: enemies().map(unit),
   queued: QUEUED,
   viewProj: Array.from(projScreen.elements),
-  previews: { 'move-preview': MOVE, 'attack-preview': ATTACK },
+  previews,
   cases,
 };
 const dir = process.argv[2] ?? '.';

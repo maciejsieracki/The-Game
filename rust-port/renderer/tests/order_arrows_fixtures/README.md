@@ -29,3 +29,4 @@ sha256sum $S/out/orders.json                              # = MANIFEST.sha256
 | `move-preview` | arrows at rest, then the preview over a tile; three preview arrows lie exactly on arrows at rest (move, attack-move, queued move) |
 | `attack-preview` | arrows at rest, then the preview over an enemy |
 | `rest-after-*` | the same, then the arrows at rest made again (a unit finishes a move while the pointer rests): the preview is now the older one and lies below |
+| `preview-moved` | arrows at rest, then the preview over a tile, then over an enemy: only the second preview stays (`_clearOrderPreview`) |
