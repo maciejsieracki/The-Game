@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 45] = [
+const COMMAND_KINDS: [&str; 47] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -75,6 +75,8 @@ const COMMAND_KINDS: [&str; 45] = [
     "resolve_field_battle",
     "cancel_field_battle",
     "validate_trade_basket_sides",
+    "toggle_dev_fog_full",
+    "toggle_dev_reveal_all_land",
     "get_power_ranking",
     "get_game_end",
 ];
@@ -126,8 +128,10 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::ResolveFieldBattle => 40,
         EngineCommand::CancelFieldBattle => 41,
         EngineCommand::ValidateTradeBasketSides { .. } => 42,
-        EngineCommand::GetPowerRanking => 43,
-        EngineCommand::GetGameEnd => 44,
+        EngineCommand::ToggleDevFogFull => 43,
+        EngineCommand::ToggleDevRevealAllLand => 44,
+        EngineCommand::GetPowerRanking => 45,
+        EngineCommand::GetGameEnd => 46,
     }
 }
 
@@ -269,6 +273,8 @@ fn every_command() -> Vec<EngineCommand> {
             give_items: Vec::new(),
             receive_items: Vec::new(),
         },
+        EngineCommand::ToggleDevFogFull,
+        EngineCommand::ToggleDevRevealAllLand,
         EngineCommand::GetPowerRanking,
         EngineCommand::GetGameEnd,
     ]
@@ -2704,4 +2710,90 @@ fn validate_trade_basket_sides_answers_over_the_bridge_without_changing_state() 
         value.get("diploList").is_none(),
         "sibling fields stay absent"
     );
+}
+
+/// R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: the fog switches travel through the bridge (web `toggleDevFogFull`,
+/// `main.ts:13577`, and `toggleDevRevealAllLand`, `main.ts:13592`, pin `07d2fbd72`). Table of web behaviour:
+/// F flips `fogOn` and F-off clears `revealAllLand`; M flips `revealAllLand` and M-on forces `fogOn`. The answer carries
+/// the flags in `fogToggle`, the state is unchanged and no `StateChanged` is emitted; the next render layers read the flags.
+#[test]
+fn fog_switches_flip_through_the_bridge_and_answer_the_flags() {
+    assert_eq!(
+        serde_json::to_value(EngineCommand::ToggleDevFogFull).expect("serialize")["kind"],
+        json!("toggle_dev_fog_full")
+    );
+    assert_eq!(
+        serde_json::to_value(EngineCommand::ToggleDevRevealAllLand).expect("serialize")["kind"],
+        json!("toggle_dev_reveal_all_land")
+    );
+
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    // Without a session the switches are refused (no fog session).
+    let err = bridge
+        .handle(BridgeRequest::new(
+            "fog-none",
+            EngineCommand::ToggleDevFogFull,
+        ))
+        .expect_err("no session");
+    assert_eq!(err.code, BridgeErrorCode::EngineRejected);
+
+    let created = bridge
+        .handle(BridgeRequest::new(
+            "create",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("create session succeeds");
+    let generation = created
+        .response
+        .session_generation
+        .expect("successful create returns a session generation");
+
+    // Each case: (command, expected fogOn, expected revealAllLand) after the switch, and the layers fogActive.
+    let cases = [
+        (EngineCommand::ToggleDevFogFull, false, false),
+        (EngineCommand::ToggleDevRevealAllLand, true, true),
+        (EngineCommand::ToggleDevFogFull, false, false),
+        (EngineCommand::ToggleDevRevealAllLand, true, true),
+        (EngineCommand::ToggleDevRevealAllLand, true, false),
+        (EngineCommand::ToggleDevFogFull, false, false),
+        (EngineCommand::ToggleDevFogFull, true, false),
+        (EngineCommand::ToggleDevRevealAllLand, true, true),
+    ];
+    for (command, fog_on, reveal) in cases {
+        let kind = command_kind(&command);
+        let dispatch = bridge
+            .handle(BridgeRequest::new(kind, command).with_session_generation(generation))
+            .unwrap_or_else(|error| panic!("{kind} succeeds: {error:?}"));
+        assert!(dispatch.events.is_empty(), "{kind} emits no StateChanged");
+        assert_eq!(dispatch.response.session_generation, Some(generation));
+        let flags = dispatch.response.fog_toggle.expect("fogToggle answer");
+        assert_eq!(flags.fog_on, fog_on, "{kind}: fogOn");
+        assert_eq!(flags.reveal_all_land, reveal, "{kind}: revealAllLand");
+        let wire = serde_json::to_value(&dispatch.response).expect("json odpowiedzi");
+        assert_eq!(wire["fogToggle"]["fogOn"], json!(fog_on));
+        assert_eq!(wire["fogToggle"]["revealAllLand"], json!(reveal));
+
+        let layers = bridge
+            .handle(
+                BridgeRequest::new("layers", EngineCommand::GetRenderLayers { seat: None })
+                    .with_session_generation(generation),
+            )
+            .expect("render layers");
+        let BridgeResult::RenderLayers { layers } = layers.response.result else {
+            panic!("render layers answer");
+        };
+        assert_eq!(layers.fog_active, fog_on || reveal, "{kind}: fog render");
+        assert_eq!(layers.reveal.reveal_all_land, reveal, "{kind}: land reveal");
+    }
+
+    // Without sessionGeneration the switch is refused, like the other session commands.
+    let err = bridge
+        .handle(BridgeRequest::new(
+            "fog-no-gen",
+            EngineCommand::ToggleDevFogFull,
+        ))
+        .expect_err("sessionGeneration required");
+    assert_eq!(err.code, BridgeErrorCode::EngineRejected);
 }

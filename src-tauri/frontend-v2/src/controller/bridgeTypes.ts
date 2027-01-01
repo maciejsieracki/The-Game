@@ -98,6 +98,16 @@ export type EngineCommand =
    */
   | { kind: 'cancel_field_battle' }
   /**
+   * `ToggleDevFogFull` (R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101; web `toggleDevFogFull`, `main.ts:13577`, F key).
+   * Answer: `State` (state unchanged) + `fogToggle`; no `stateChanged`. Requires `sessionGeneration`.
+   */
+  | { kind: 'toggle_dev_fog_full' }
+  /**
+   * `ToggleDevRevealAllLand` (R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101; web `toggleDevRevealAllLand`, `main.ts:13592`, M key).
+   * Answer: `State` (state unchanged) + `fogToggle`; no `stateChanged`. Requires `sessionGeneration`.
+   */
+  | { kind: 'toggle_dev_reveal_all_land' }
+  /**
    * `FoundFirstCity { #[serde(default, skip_serializing_if)] position }` (R-CLAUDE-SESJA-AI-B-20261220): pierwsze miasto
    * człowieka (web `tryFoundPlayerCityAt`). Brak `position` = `start_plan.playerStartHex`; klucz pomijany, gdy brak.
    */
@@ -492,6 +502,17 @@ export interface EngineBridgeResponse<S = unknown> {
       * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Only the `resolve_field_battle` answer.
    */
   fieldBattle?: FieldBattleOutcomeDto;
+  /**
+   * R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101: Rust `BridgeResponse.fog_toggle: Option<FogToggleDto>`
+   * (camelCase) → `?:`. Only the `toggle_dev_fog_full` / `toggle_dev_reveal_all_land` answers.
+   */
+  fogToggle?: FogToggleDto;
+}
+
+/** Rust `FogToggleDto` (camelCase): state of the session fog switches (web `fogOn`, `revealAllLand`). */
+export interface FogToggleDto {
+  fogOn: boolean;
+  revealAllLand: boolean;
 }
 
 /** Rust `FieldBattleWinner` (`snake_case`): result of the automatic field battle resolution. */
@@ -776,6 +797,13 @@ export function getRenderFrame(
 /** `StartSiegeStorm { city_id, unit_id }`. */
 export function startSiegeStorm(cityId: number, unitId: number): Extract<EngineCommand, { kind: 'start_siege_storm' }> {
   return { kind: 'start_siege_storm', city_id: cityId, unit_id: unitId };
+}
+
+/** Fog switch commands (`ToggleDevFogFull` / `ToggleDevRevealAllLand`); no parameters. */
+export function fogToggleCommand(
+  switchKind: 'fog' | 'land',
+): Extract<EngineCommand, { kind: 'toggle_dev_fog_full' | 'toggle_dev_reveal_all_land' }> {
+  return { kind: switchKind === 'fog' ? 'toggle_dev_fog_full' : 'toggle_dev_reveal_all_land' };
 }
 
 /** Komenda `found_first_city`; bez `position` JSON = `{kind}` (pole `position` pomijane, nie `null`). */

@@ -1,0 +1,34 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101 (D3-83), runda 3/10 (obrona)
+GOAL: Odpowiedzieć na zarzuty 1-4 Evaluatora (19-evaluator-r3.md) dowodami, uruchomić brakujące bramki na scalonym stanie 29107e432e, poprawić opis licznika w raporcie operatora i komentarz w bridgeTypes.typetest.ts. Bez push, merge, PR i zmian w gra/.
+
+ZMIANY/COMMIT: commit tematu w worktree (gałąź claude-wip/d3-fog), parent 29107e432e. Allowlista: src-tauri/frontend-v2/src/controller/bridgeTypes.typetest.ts (komentarz nad RUST_COMMAND_KINDS, bez zmiany kodu typów); dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-FOG-PRZELACZNIKI-KOMENDA-20270101/20-obrona-r3.md (ten raport). Poprawka opisu w 18-operator-r3.md (plik nieśledzony, edytowany w miejscu, nie w commicie). gra/: 0 zmian. git diff --check: rc=0.
+
+TESTY (na stanie 29107e432e, przed commitem obrony; CARGO_TARGET_DIR prywatny w wt-fog/.target, usunięty przez skrypt po bramkach; CARGO_INCREMENTAL=0, -j2):
+- view-model `cargo fmt --check` + `cargo clippy --locked --all-targets -- -D warnings` (1.100.1 domyślny): rc=0
+- client `cargo fmt --check` + `cargo clippy --locked --all-targets -- -D warnings`: rc=0
+- renderer `cargo fmt --check` + `cargo clippy --locked --all-targets -- -D warnings` + wariant `--features gpu`: rc=0
+- client `cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"`: rc=0 (m.in. 27 passed, 37 passed, 3 passed, 7 passed, bez FAIL) oraz `cargo test --locked --test engine_bridge_renderer "bridge::"`: rc=0
+- renderer `cargo test --locked --all-targets --features gpu`: rc=0 (uwaga: mapa bramki podaje wariant bez `--features gpu`; uruchomiono wariant z cechą, bo to jest komenda CI w rust-renderer.yml, job linux; wariant bez cechy nie był osobno uruchamiany)
+- gpu3d-lokalnie `node tools/gpu3d-filtr.mjs --baza 1648002572` (cargo test --locked --features gpu3d, src-tauri, REQUIRE_GPU=1, szeregowo): rc=0, ZIELONA, 498 passed, 0 failed, 14 ignored; pełny zestaw (regula filtra: 26 z 29 modułów = cały zestaw)
+- Z rundy 3 Evaluatora i Operatora, bez zmian w tej obronie (nie powtarzane): engine fmt/clippy -D warnings, engine check 1.88.0, engine --lib 295 passed, bridge_contract 73 passed, engine pełny `cargo +1.88.0 test` 4827 passed / 1 failed (p6, patrz zarzut 2), src-tauri clippy rc=0 i test 498 passed, frontend typecheck/check/controller 329 passed, node tests/bridge_contract.cjs PASS.
+- Po zmianie obrony: `npm run typecheck` (frontend-v2, tsc --noEmit): rc=0. `git diff --check`: rc=0.
+
+BLOKADY: brak blokad technicznych tematu. Nie uruchomiono (dłuższe, wymagają --pelne): engine-slow-clippy, engine-slow-testy (cele wolne: suite_slow, p6_d4_relief_seeds), bridge-contract-cjs jako osobna pozycja mapy (tę samą komendę `node tests/bridge_contract.cjs` uruchomili Operator i Evaluator: PASS). actionlint: brak narzędzia w środowisku. Pełny przebieg `node tools/bramki-przed-push.mjs --base 1648002572` bez --pelne nadal zwraca exit 2 (pozycje długie i tylko-CI), więc K4 „bez czerwonych” jest spełnione dla wszystkich pozycji uruchomionych, a pozycje wymienione powyżej wymagają decyzji Final Control (przyjęcie przebiegu niepełnego albo uruchomienie --pelne).
+
+RUNDY: 3/10 (obrona rundy 3; bez nowej rundy)
+
+NASTĘPNY KROK: Evaluator (weryfikacja poprawek zarzutów 1-3 i komentarza) i Final Control (decyzja w sprawie zarzutu 1 – niepełne bramki slow – oraz zarzutu 4 – trailer). Integracja i READY_FOR_DEPLOY wyłącznie po Final Control przez orkiestrator.
+
+DEPLOY/PUSH: NIE WYKONANO
+
+ODPOWIEDZI NA ZARZUTY:
+
+1. PRZYJMUJĘ — uruchomiono brakujące bramki: renderer-clippy (rc=0, także z --features gpu), client-clippy (rc=0), view-model-clippy (rc=0), client-testy (rc=0, oba kroki), renderer-testy (rc=0, wariant z --features gpu, komenda CI), gpu3d-lokalnie (rc=0, 498 passed, 14 ignored). Dowody: logi w /tmp/claude-0/s/895838939024/scratchpad/obrona-r3/ (summary.txt, renderer-clippy.log, client-testy.log, renderer-testy.log, gpu3d-lokalnie.log). Nie uruchomiono engine-slow-clippy i engine-slow-testy (cele wolne, tylko --pelne) – to jest NIEPEŁNOŚĆ do decyzji Final Control, nie zielony wynik dla tych pozycji.
+
+2. ODRZUCAM (jako regresję tematu) — wada istnieje na bazie, nie wynika z diffu. Dowody: (a) `git diff --quiet 1648002572 HEAD -- rust-port/engine/tests/p6_siege_tactics_inputs_terrain.rs rust-port/engine/src/domain/siege_tactics_inputs_terrain.rs` zwraca równość (plik testu i funkcja norm_terrain są bajt w bajt jak w bazie); (b) `git diff --quiet 1648002572 HEAD -- rust-port/engine/tests/data` zwraca równość (wektory i dane bez zmian); (c) w diffie tematu nie ma żadnego pliku z normalizacją (20 plików: bridge.rs, playable.rs, bridge_contract.rs, bridgeTypes*.ts, commands.ts, fogToggle*.ts, runs/*); (d) komentarz w pliku testu (linie 85-91) opisuje mechanizm: 20 punktów kodowych różni się między Unicode w `char::to_lowercase` rustc 1.100.1 (Unicode 17) a ICU Node 22, a wektor normAllFnv powstał z ICU, więc test jest zależny od wersji toolchaina; (e) CI uruchamia testy silnika tylko na 1.100.1 (.github/workflows/rust-engine.yml, toolchain 1.100.1 w linii 77, 156, 223), a msrv.yml robi wyłącznie `cargo check` na 1.88. Przebiegu samej bazy 1648002572 na 1.88.0 nie wykonano; identyczność wejść (pkt a-b) przy tym samym toolchainie daje ten sam wynik.
+
+3. PRZYJMUJĘ — poprawki: (a) 18-operator-r3.md, linia 9: usunięte błędne „32 ze strony tematu + get_power_ranking”; teraz: baza 1648002572 ma 31 wpisów (w tym get_power_ranking z wip), temat dodaje 2 rodzaje (toggle_dev_fog_full, toggle_dev_reveal_all_land), 31 + 2 = 33; lista obejmuje 33 z 46 rodzajów COMMAND_KINDS w Rust; (b) bridgeTypes.typetest.ts, linie 92-99: komentarz nad RUST_COMMAND_KINDS przepisany zgodnie z faktem, wymienia 13 brakujących rodzajów (build_improvement, clear_selection, dequeue_research_target, enqueue_city_production, enqueue_research_target, get_human_research, get_new_game_catalog, promote_city_production, remove_city_production, reorder_research_plan, set_city_production_paused, set_research_target, undo_improvement) i oznacza je jako dług sprzed tematu. Dowód liczby: skrypt porównujący listę Rust (bridge_contract.rs:34-82, 46 wpisów) z listą TS (33 wpisy) daje dokładnie te 13 brakujących i 0 nadmiarowych. Zachowano `_ThirtyThreeKinds` i `_KindsMatchRust` bez zmian (kod typów nietknięty).
+
+4. DO DECYZJI CZŁOWIEKA — konflikt instrukcji, nie wada kodu. Dispatch r3 żąda trailera „Co-Authored-By: Claude <noreply@anthropic.com>” bez nazwy modelu; instrukcja atrybucji systemowej tej sesji wymaga „Co-Authored-By: Claude <model> <noreply@anthropic.com>” i linii Claude-Session. Obrona (ten commit) stosuje wariant systemowy, zgodnie z regułą, że tekst obliczony przez skrypt nie ma mocy zgody użytkownika. Trailer commita 29107e432e pozostaje bez zmian (nie przepisywano historii). Decyzja dla Final Control, czy wymagać wariantu z dispatchu (amend/rebase na osobną autoryzację).

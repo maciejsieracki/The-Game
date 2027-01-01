@@ -27,6 +27,7 @@
  */
 import type {
   BattleNestedDto,
+  FogToggleDto,
   BattleWinnerDto,
   CityCaptureRequestedDto,
   EngineBridgeResponse,
@@ -91,7 +92,14 @@ type Expect<T extends true> = T;
 
 // ─── 1. Komplet wariantów EngineCommand ──────────────────────────────────────
 
-/** `COMMAND_KINDS` z `rust-port/engine/tests/bridge_contract.rs:34-54` (22 warianty po `get_tile_yield`; Rust ma dodatkowo `get_new_game_catalog` poza tą listą), kolejność jak w tablicy poniżej. */
+/**
+ * Podzbiór `COMMAND_KINDS` z `rust-port/engine/tests/bridge_contract.rs:34` (47 rodzajów po stronie Rust).
+ * Ta lista obejmuje 34 z 47 rodzajów. Brakujące 13 (dług sprzed tematu, nie regresja):
+ * build_improvement, clear_selection, dequeue_research_target, enqueue_city_production,
+ * enqueue_research_target, get_human_research, get_new_game_catalog, promote_city_production,
+ * remove_city_production, reorder_research_plan, set_city_production_paused, set_research_target,
+ * undo_improvement. Kolejność jak w tablicy poniżej.
+ */
 const RUST_COMMAND_KINDS = [
   'create_session',
   'add_player',
@@ -124,10 +132,12 @@ const RUST_COMMAND_KINDS = [
   'resolve_field_battle',
   'cancel_field_battle',
   'validate_trade_basket_sides',
+  'toggle_dev_fog_full',
+  'toggle_dev_reveal_all_land',
   'get_game_end',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _KindsCount = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 32>>;
+export type _KindsCount = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 34>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -162,6 +172,9 @@ export const COMMAND_FIXTURES = {
   disband_unit: [{ kind: 'disband_unit', unit_id: 1 }],
   resolve_field_battle: [{ kind: 'resolve_field_battle' }],
   cancel_field_battle: [{ kind: 'cancel_field_battle' }],
+  // bridge_contract.rs `fog_switches_flip_through_the_bridge_and_answer_the_flags` (wire kinds of the two F/M switches)
+  toggle_dev_fog_full: [{ kind: 'toggle_dev_fog_full' }],
+  toggle_dev_reveal_all_land: [{ kind: 'toggle_dev_reveal_all_land' }],
   // bridge_contract.rs:163 i 1394 (`{"kind":"found_first_city"}`); `position` opcjonalne, klucz pomijany
   found_first_city: [{ kind: 'found_first_city' }, { kind: 'found_first_city', position: { x: 3, y: 1 } }],
   // bridge.rs `GetFieldPower { unit_ids }` (A1): lista id w kolejności żądania; pusta dozwolona
@@ -691,6 +704,7 @@ export type _EngineResponse = Expect<
       powerRanking?: PowerRankingBridgeDto;
       gameEnd?: GameEndBridgeDto;
       fieldBattle?: FieldBattleOutcomeDto;
+      fogToggle?: FogToggleDto;
     }
   >
 >;
@@ -715,6 +729,7 @@ export type _NarrowResponse = Expect<
       powerRanking?: PowerRankingBridgeDto;
       gameEnd?: GameEndBridgeDto;
       fieldBattle?: FieldBattleOutcomeDto;
+      fogToggle?: FogToggleDto;
     }
   >
 >;
