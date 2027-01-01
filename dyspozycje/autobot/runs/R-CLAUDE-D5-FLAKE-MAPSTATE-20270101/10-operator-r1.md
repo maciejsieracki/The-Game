@@ -1,0 +1,74 @@
+# 10-operator-r1 — R-CLAUDE-D5-FLAKE-MAPSTATE-20270101
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-FLAKE-MAPSTATE-20270101
+GOAL: Poz. 217: niestabilność `src-tauri/frontend-v2/src/main.mapState.test.mjs` (z poz. 198, nie odtworzona): 20 powtórzeń, przyczyna albo zapis w rejestrze.
+
+## ZMIANY/COMMIT
+
+Brak zmian w kodzie i w teście (K2, gałąź „nie odtworzono, bez zmian kodu”). Jedyny plik commitowany: ten raport, w katalogu runu (allowlista: katalog runu).
+
+Baza: `5018a5b10b`. Worktree: `/tmp/claude-0/s/978716030049/scratchpad/wt-flms`, gałąź `claude-wip/d5-flms`. Przed raportem `git status` czysty poza raportem, `git diff --check` czysto.
+
+Mutacja diagnostyczna (sekcja „Wrażliwość”) wykonana na KOPII testu `src/zz-flms-mut.test.mjs`, usuniętej po pomiarze. Oryginał nietknięty.
+
+## Ustalenia wejściowe (K1: odtworzenie warunków)
+
+- Dispatch wskazuje poz. 198 z gałęzi `rust-port-wip/claude-d5-tdat-fc` (pobrane `git fetch`). Z raportów tam: `R-CLAUDE-D5-TESTY-DATA-STREFA-20261231/13-final-control-r1.md` i `14-operator-r2.md`.
+- Jedyna czerwień w tych raportach: `kD` (data 2027-01-01T12:00Z, `TZ=Pacific/Kiritimati`, LANG=C): `main.mapState.test.mjs` 135/136 na poziomie pliku, 14 subtestów zielonych, `rc=1`, ponowienie 3/3 zielone. Helper `until()` (linie 193–199, 400 x 5 ms) wskazany jako podejrzany.
+- Uwaga rejestrowa: etykieta `kD` jest w tych raportach niespójna. `10-operator-r1.md` definiuje kD jako 2027-01-28 23:59Z, UTC, pl_PL. `13-final-control-r1.md` definiuje kD jako 2027-01-01T12:00Z, Pacific/Kiritimati. W tym raporcie przyjęto definicję FC (ta, w której wystąpiła czerwień). Obie wersje należy rozstrzygnąć przy zamykaniu poz. 217.
+- Poz. 198 jako taka (`perf-report-pl-en.test.mjs:72`, regex `\d{2}`) jest naprawiona commitem `0c0a988037` (poza tym tematem). Ten temat dotyczy wyłącznie flake'a `main.mapState`.
+- Ślad z innego raportu: `R-CLAUDE-D5-CI-FRONTEND-SCIEZKI-20261224/22-operator-r4.md`, BLOKADA 1. Ten sam test „each gesture on the map closes the open army list exactly when the web does” failował 2/6 przebiegów pod obciążeniem (wariant probe) i 0/4 bez obciążenia. Mechanizm tam nie ustalono.
+
+## Środowisko pomiaru
+
+- Węzeł Node v22.24.0, 4 rdzenie współdzielone z innymi tematami. `npm ci` w `src-tauri/frontend-v2` worktree (60 pakietów, rc 0).
+- Preload zegara poza repo: `/tmp/claude-0/s/978716030049/scratchpad/flms/fakedate.mjs` (stały offset `Date.now` do `FAKE_NOW_ISO`, zegar płynie).
+- Skrypty: `/tmp/claude-0/s/978716030049/scratchpad/flms/run.sh` (seria, opcjonalnie obciążenie 6 pętli), `/tmp/claude-0/s/978716030049/scratchpad/flms/run2.sh` (2 równoległe procesy na iterację, 12 pętli obciążających).
+- Cargo: nie uruchamiano (test frontendowy, bez silnika). Katalog `.target` nie powstał.
+
+## TABELA WYNIKÓW (K1)
+
+| warunki | przebiegi | wynik | czas wall (s) |
+|---|---|---|---|
+| Bazowe, bez daty/TZ (preload daty, domyślna TZ) | 2 | 2/2 zielone: 23 pass, 0 fail, 1 pominięty (pomiar na żądanie) | ok. 14,5 (user 7,6, sys 0,5 — jedyny pomiar CPU, 1 przebieg) |
+| kD: 2027-01-01T12:00Z, Pacific/Kiritimati, bez obciążenia | 20 | **20/20 zielone** | 14,4–15,3 |
+| kD + 6 pętli obciążających | 20 | **20/20 zielone** | 18,9–33,6 |
+| kD + 12 pętli obciążających, 2 równoległe procesy testu na iterację | 20 iteracji = 40 przebiegów | **40/40 zielone** | (nie mierzono per przebieg) |
+
+Łącznie 80 przebiegów w warunkach poz. 198 (kD) i pod obciążeniem: 0 czerwieni. Czerwień z raportu FC (135/136, 8,6 s, rc=1 na poziomie pliku) NIE została odtworzona.
+
+Uwaga do pomiaru: nie mierzono CPU (user+sys) osobno dla każdej serii; w tabeli podano wall czas serii. Czasy pod obciążeniem nie są porównywalne z bazowymi (współdzielony host).
+
+## WRAŻLIWOŚĆ (mutacja diagnostyczna, kopia testu, usunięta)
+
+Na kopii testu do mocka `engine_command` dodano sztuczne opóźnienie `setTimeout` (zmienna `FLMS_DELAY_MS`), kD:
+
+- 0 ms: rc 0, 23 pass, 0 fail.
+- 60 ms: rc 1, 7 pass, **16 fail** (m.in. „the game of the fixture…”, „a march…”, „the selection of the 3D window…”, `AssertionError`).
+
+Wniosek: test jest wrażliwy na opóźnienie odpowiedzi silnika większe niż okno `wait(40)` w `callsOf` (linia ~202–207) i `wait(20)` w `openList`/`rebuilt`. Mock `invoke` jest oparty na mikrozadaniach (promise), więc samo `invoke` nie zależy od timerów. Okno czasowe ma znaczenie dopiero wtedy, gdy ścieżka main.ts zawiera makrozadanie (np. `await import(...)` w linii 180–184 i 889 `src/main.ts`, jeśli bundler go nie spłaszczy; `setTimeout` map3d w linii 241). To jest kandydat na mechanizm flake'a, ale NIE został potwierdzony: w 80 przebiegach z obciążeniem nie wystąpił.
+
+## ANALIZA ŹRÓDEŁ NIEDETERMINIZMU (K2, bez zmian kodu)
+
+1. **Stałe okno czasowe `wait(40)` w `callsOf`** (linia ~205): asercje o liście wywołań silnika (`assert.deepEqual(calls, …)`) zakładają, że każda reakcja na zdarzenie zakończy się w 40 ms. Pod obciążeniem makrozadanie w ścieżce main.ts może przekroczyć okno. Skutek: brakujące wywołania w bieżącym kroku albo ich przeniesienie do następnego `callsOf` (który zeruje `rust.calls` dopiero na początku, więc opóźnione wywołanie trafia w kolejny krok). Zgodne z objawem „failuje w 1 z 136” i „2 z 6 pod obciążeniem”. Poprawka (gdyby zaszła potrzeba, jako osobny temat): czekać na zdarzenie (np. `until` po stanie wywołań), a nie na czas.
+2. **`until()`** (linie 194–199): 400 x `wait(5)`, czyli limit liczony w iteracjach, nie w czasie. Pod obciążeniem to limit ok. 2 s lub dłuższy, więc samo `until` raczej nie daje fałszywego timeoutu. Nie jest to źródło pewne.
+3. **Zegar i strefa**: plik sam nie używa `Date`, TZ ani locale (sprawdzone w raporcie FC: brak). Czerwień kD pojawia się przy danych zależnych od daty w bundlu main.ts lub innych modułach, nie w samym teście. Nie potwierdzone, bo nie udało się wywołać czerwieni.
+4. **Czerwień na poziomie pliku przy 14 zielonych subtestach** (raport FC): wskazuje na błąd poza subtestem (np. nieobsłużone odrzucenie promise po zakończeniu testu albo asercja w callbacku działającym po `test.after`/`W.close()`). Brak odtworzenia, więc nie potwierdzono. To jest najtańsze do sprawdzenia w następnej rundzie: uruchomić z `--test-reporter=spec` i przy czerwieni zapisać pełny stderr.
+5. **Stan współdzielony między subtestami**: `rust` (obiekt globalny), `focused`, `redraws`, `dots`, `W.__TAURI__` są współdzielone przez cały plik. Opóźnione wywołania z jednego subtestu mogą zanieczyścić kolejny. Zgodne z punktem 1.
+
+## BLOKADY I OGRANICZENIA
+
+- Flake NIE został odtworzony w 80 przebiegach w warunkach poz. 198. Przyczyna nie została ustalona. Nie wprowadzono poprawki, bo K2 wymaga poprawki wyłącznie po odtworzeniu.
+- Brak danych CPU (user+sys) dla każdej serii obciążonej; jeden pomiar bazowy: user 7,6 s, sys 0,5 s.
+- Etykieta `kD` w raportach tematu TESTY-DATA-STREFA jest niespójna (patrz wyżej). Decyzja o definicji kD należy do Final Control.
+- Nie zamknięto poz. 217 w rejestrze: rejestr jest po stronie orkiestratora.
+
+## NASTĘPNY KROK
+
+Final Control: przyjąć wynik jako „nie odtworzono w 80 przebiegach kD/obciążenie (twarde dane), analiza w tym raporcie” albo zlecić kolejną rundę z ukierunkowanym zbieraniem stderr przy czerwieni (punkt 4) i ujednoliceniem definicji kD. Poprawka `wait(40)` → oczekiwanie na zdarzenie pozostaje kandydatem, ale nie jest uzasadniona bez odtworzenia.
+
+RUNDY: 1/10
+
+DEPLOY/PUSH: NIE WYKONANO
