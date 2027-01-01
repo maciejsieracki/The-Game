@@ -254,7 +254,7 @@
       "polecenia": [["npm", "run", "verify:repin-render3", "--", "--require-web"], ["npm", "run", "verify:repin-render3:mutate"]]
     },
     "frontend-v2-harnesy-k": {
-      "opis": "Harnesy K-serii zielone przy pinie edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A), ten sam krok co frontend-v2.yml: run-k03 bez pinu, potem run-k03-units i run-k01a z pinem web repin-ui3-9b019a7d (git archive 9b019a7d8; run-k01a z --sel-pin-dir edb8fb56), potem run-k02-breakdown, run-k02-units, run-k04-units, run-k04-units-b2, run-k04b-units z --pin-dir z git archive, na koncu run-cityux (R-CLAUDE-D5-HARNESS-P5-CI-20270101) z tym samym pinem edb8fb56. Pomiar CI-like: ok. 3,7 s wall, bez przegladarki; run-cityux ok. 4,0 s real, 4,9 s user (pomiar 2027-01-01).",
+      "opis": "Harnesy K-serii zielone przy pinie edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A), ten sam krok co frontend-v2.yml: run-k03 bez pinu, potem run-k03-units i run-k01a z pinem web repin-ui3-9b019a7d (git archive 9b019a7d8; run-k01a z --sel-pin-dir edb8fb56), potem run-k02-breakdown, run-k02-units, run-k04-units, run-k04-units-b2, run-k04b-units z --pin-dir z git archive, na koncu run-cityux (R-CLAUDE-D5-HARNESS-P5-CI-20270101) z tym samym pinem edb8fb56. Pomiar CI-like sprzed dodania run-cityux: ok. 3,7 s wall, bez przegladarki. Sam run-cityux (pin edb8fb56, 2027-01-01, trzy pomiary w roznym obciazeniu rownoleglych tematow): 4,0-5,1 s real, 4,8-5,3 s user.",
       "szybka": true,
       "katalog": "src-tauri/frontend-v2",
       "narzedzia": ["npm", "git"],
