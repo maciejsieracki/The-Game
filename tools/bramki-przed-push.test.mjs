@@ -1570,7 +1570,7 @@ test('D5-OPISY: the descriptions name the CI step of the web compare summary as 
   assert.ok(yml.includes(`- name: ${stepName}\n`), 'CI step name of the web compare summary');
   const mapText = readFileSync(path.join(REPO_ROOT, 'tools', 'bramki-przed-push.map.json'), 'utf8');
   assert.ok(!mapText.includes('Step Summary'), 'no description names the step "Step Summary", which CI does not have');
-  const cited = mapText.split('Web compare summary w rust-renderer.yml (linie 486-489)').length - 1;
+  const cited = mapText.split('Web compare summary w rust-renderer.yml (linie 943-946)').length - 1;
   assert.equal(cited, 3, 'the three descriptions cite the step by its CI name and the lines of the step');
 });
 

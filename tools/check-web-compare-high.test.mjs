@@ -78,10 +78,45 @@ test('high step: only the WEB_COMPARE_SCENES line of the high step is read, not 
   assert.deepEqual(parseHighList(WORKFLOW_TEXT), ['terrain', 'rivers', 'fog']);
 });
 
-test('high step: a missing step, two steps and an empty list are harness errors', () => {
-  assert.throws(() => parseHighList('        run: echo\n'), /found 0/);
-  assert.throws(() => parseHighList(`${WORKFLOW_TEXT}${WORKFLOW_TEXT}`), /found 2/);
+test('high steps: a missing step, a step with two lists and an empty list are harness errors', () => {
+  assert.throws(() => parseHighList('        run: echo\n'), /no step named/);
   assert.throws(() => parseHighList(WORKFLOW_TEXT.replace('terrain rivers fog', '')), /no scene/);
+  const twoLists = WORKFLOW_TEXT.replace('          WEB_COMPARE_QUALITY: high', '          WEB_COMPARE_SCENES: fog\n          WEB_COMPARE_QUALITY: high');
+  assert.throws(() => parseHighList(twoLists), /expected one WEB_COMPARE_SCENES line/);
+});
+
+// Shards (R-CLAUDE-D5-CI-WEB-COMPARE-PODZIAL-20270101): one step per shard, lists joined in file order.
+const shard = (n, scenes) => [
+  `      - name: Web compare at quality high, shard ${n} of 2 (MSAA, llvmpipe reference)`,
+  '        if: success() || failure()',
+  '        env:',
+  `          WEB_COMPARE_SCENES: ${scenes}`,
+  '        run: |',
+  '          tools/web_compare/run.sh',
+  '      - name: Next step',
+  '        run: echo shard',
+  '',
+].join('\n');
+
+test('shards: two high steps that are disjoint and together name every scene are covered', () => {
+  const text = `${shard(1, 'terrain rivers')}${shard(2, 'fog')}`;
+  const high = parseHighList(text);
+  assert.deepEqual(high, ['terrain', 'rivers', 'fog']);
+  assert.deepEqual(checkCoverage({ source: ['terrain', 'rivers', 'fog'], high, exceptions: [] }), []);
+});
+
+test('shards: a scene left out of both shards is a violation (negative control)', () => {
+  const high = parseHighList(`${shard(1, 'terrain rivers')}${shard(2, 'rivers')}`);
+  const violations = checkCoverage({ source: ['terrain', 'rivers', 'fog'], high, exceptions: [] });
+  assert.ok(violations.some((v) => /scene fog has no high entry/.test(v)), violations.join('\n'));
+  assert.ok(violations.some((v) => /scene rivers is listed twice/.test(v)), violations.join('\n'));
+});
+
+test('shards: a scene in two shards is a violation even when every scene is named', () => {
+  const high = parseHighList(`${shard(1, 'terrain rivers')}${shard(2, 'fog terrain')}`);
+  const violations = checkCoverage({ source: ['terrain', 'rivers', 'fog'], high, exceptions: [] });
+  assert.ok(violations.some((v) => /scene terrain is listed twice in the high steps/.test(v)), violations.join('\n'));
+  assert.equal(violations.length, 1, violations.join('\n'));
 });
 
 test('exceptions: comments and blank lines are skipped, the reason is the rest of the line', () => {
@@ -135,7 +170,7 @@ test('coverage: an exception or a high entry that names an unknown scene is a vi
     high: ['terrain', 'rivers', 'ghost'],
     exceptions: parseExceptions('phantom some reason\n'),
   });
-  assert.ok(violations.some((v) => /high step lists scene ghost/.test(v)), violations.join('\n'));
+  assert.ok(violations.some((v) => /high steps list scene ghost/.test(v)), violations.join('\n'));
   assert.ok(violations.some((v) => /names scene phantom/.test(v)), violations.join('\n'));
 });
 
