@@ -271,6 +271,8 @@ jobs:
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04-units node tools/dom-harness/run-k04-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04-units-b2 node tools/dom-harness/run-k04-units-b2.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units-b2 exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04b-units node tools/dom-harness/run-k04b-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04b-units exited with code $?"; k_rc=1; }
+          # run-cityux (R-CLAUDE-D5-HARNESS-P5-CI-20270101): green at pin-manifest edb8fb56 (cityUxFrame.ts, 164 cases, 0 diffs).
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-cityux node tools/dom-harness/run-cityux.mjs --pin-dir "$pin_dir" || { echo "::error::run-cityux exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
       # K-series harnesses, batch B (R-CLAUDE-D5-HARNESS-K-CI-B): jsdom, no browser. Five pin harnesses run at pin
