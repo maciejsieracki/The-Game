@@ -515,6 +515,16 @@ test('pins: every run leaves the pin commit in the pins repository, and git show
         assert.equal(gitIn(pins, ['show', `${pinSha}:gra/src/a.txt`]), 'pin source', 'git show of a pin path reads the pin');
         assert.ok((await readFile(tars.get(pinSha))).length > 0, 'the archive of the pin is written');
       }
+      // A run in a work directory that already holds the archive of the pin must still fetch it: with the origin
+      // unreachable the run has to fail. A path that reused an existing archive and skipped git fetch (the
+      // R-CLAUDE-D5-FIXTURES-CACHE-FIX defect) would succeed here and fail this test.
+      const unreachable = 'http://127.0.0.1:9/no-such-origin.git';
+      gitIn(consumer, ['remote', 'set-url', 'origin', unreachable]);
+      await assert.rejects(
+        captureOutput(() => withToken(undefined, () => fetchPins([pinSha], join(root, 'work-1'), consumer))),
+        /cannot fetch pin/,
+        'a run with an existing archive in its work directory did not fetch the pin',
+      );
     } finally {
       origin.server.close();
     }
