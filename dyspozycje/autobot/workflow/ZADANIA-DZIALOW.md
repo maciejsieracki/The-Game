@@ -207,6 +207,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 101. KOSZYK-HANDLU-TRANSPORT — [HAIKU/medium] brak transportu z frontu do mostu dla validateTradeBasketSides; podłączyć jak web (pin 07d2fbd72); start po integracji claude-d3-dyplomacja-koszyk-fc (z D3-41, od orkiestratora). ⏸ W KOLEJCE
 102. PPM-W-MARSZU — [SONNET/high] prawy klik w oknie 3D w trakcie marszu nie przerywa animacji ani dźwięku, tylko czyści zaznaczenie jak web (pin 07d2fbd72, gra/src/main.ts:32354-32356, :7138, :7090); dziś przeładowanie po Dismiss ucina animację i daje Stop (z FC D2-96, od orkiestratora). ▶ w toku
 103. WIOSKA-NAGRODA-KOMUNIKAT — [HAIKU/medium] po partii 28: komunikat o nagrodzie z wioski (D6-111) w UI 1:1 jak web (pin 07d2fbd72); gdy brakuje pola z silnika, zgłosić D3 (od orkiestratora). ⏸ W KOLEJCE
+104. PANEL-INFORMACJA-POLA — [HAIKU/medium] po partii 30: panel „Informacja” obcego miasta (i panel heksa w main) 1:1 jak web (pin 07d2fbd72, gra/src/main.ts:6788 buildHexContextPanelMessage, :13284, :13688); brakuje: hexWorkedForMagazyn, cityIsCityState/startCityState, konImperialUnlocked, hasBuiltOwnStudNeighbor, daninaLabel, playerCivType, miejsce panelu w HUD jak refreshD1bHud, skrót B przy panelu; brakujące dane silnika zlecić D3 (z D2-72, od orkiestratora). ⏸ W KOLEJCE
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
