@@ -6,7 +6,7 @@
  * Bramka `verify-k08b-copies.mjs` sprawdza wynik względem pinu (ten sam `k08b-subs.mjs`).
  *
  * Użycie (z katalogu `src-tauri/frontend-v2/`):
- *   node tools/dom-harness/gen-k08b-port.mjs --pin-dir <PIN_DIR> [--batch rail|title] [--out <plik.ts>]
+ *   node tools/dom-harness/gen-k08b-port.mjs --pin-dir <PIN_DIR> [--batch rail|title|owned|purchase] [--out <plik.ts>]
  * Domyślny `--out`: `src/ui/cityPanel/k08b-rail.ts` (partia `rail`); `--batch title` -> `k08b-title.ts`.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
