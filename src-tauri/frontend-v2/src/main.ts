@@ -17,7 +17,6 @@ import type { RenderSessionSnapshot } from './rendering/renderPayload.ts';
 import { renderVisibleMapSvg } from './rendering/visibleMapSvg.ts';
 import { attachHexInfoSlot } from './controller/hexInfoSlot.ts';
 import type { HexInfoSlot } from './controller/hexInfoSlot.ts';
-import { isPostBattleSummaryOpen } from './ui/postBattleSummary.ts';
 import { createFoundFirstCityAction, foundFirstCityAvailability } from './controller/foundFirstCity.ts';
 import { showHintMessage } from './controller/hintToast.ts';
 import { createUnplacedCivsNotice } from './controller/unplacedCivsNotice.ts';
@@ -178,6 +177,8 @@ async function boot(): Promise<void> {
   const { createDiploListPanel } = await import('./controller/diploListMount.ts');
   const { createCityListPanel } = await import('./controller/cityListMount.ts');
   const { createFieldBattle } = await import('./controller/fieldBattle.ts');
+  // The summary module reads the catalog when evaluated (`ui/leaderPortraits.ts`): import it after the catalog, as above.
+  const { isPostBattleSummaryOpen } = await import('./ui/postBattleSummary.ts');
   const shell = node('section');
   shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:24px;min-width:320px;';
   // Ekran startowy jest `inert`, gdy otwarty jest kreator (nakładka zasłania przełącznik; Tab wraca pod spód).
