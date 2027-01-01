@@ -42,6 +42,9 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "tools/check-web-pins-ci.probe.mjs"
       - "tools/check-web-pins-ci.test.mjs"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: push na gałęziach rust-port-wip/claude-* nie uruchamia tego workflow (ręcznie: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "src-tauri/frontend-v2/**"
       - "gra/**"

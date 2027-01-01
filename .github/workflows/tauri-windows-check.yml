@@ -42,6 +42,9 @@ name: Tauri Windows cargo check (--locked, default, gpu3d and no default feature
       - "tools/cargo-lock-wersje*.mjs"
       - ".github/workflows/tauri-windows-check.yml"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: push na gałęziach rust-port-wip/claude-* nie uruchamia tego workflow (ręcznie: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "src-tauri/src/**"
       - "src-tauri/Cargo.toml"

@@ -98,6 +98,9 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "tools/ignorowane-testy-lista.json"
       - "tools/gpu3d-czasy.mjs"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: push na gałęziach rust-port-wip/claude-* nie uruchamia tego workflow (ręcznie: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "src-tauri/**"
       - "rust-port/engine/**"

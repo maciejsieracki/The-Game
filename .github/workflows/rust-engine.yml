@@ -10,6 +10,9 @@ name: Rust engine (Linux + Windows parity)
       - ".github/scripts/web-pins.sh"
       - ".github/scripts/web-pins.tsv"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: push na gałęziach rust-port-wip/claude-* nie uruchamia tego workflow (ręcznie: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "rust-port/engine/**"
       - "rust-port/i18n/**"

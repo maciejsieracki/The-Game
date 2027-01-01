@@ -7,7 +7,8 @@ name: Tools tests (node --test, every tools/**/*.test.mjs)
 # (.github/workflows, Cargo.toml, rust-port/, src-tauri/), so a list of paths would be
 # long and would miss the next file that reads something new. The job runs in about
 # 20-45 seconds (measured locally: 20-25 s in a clean clone, up to 45 s on a machine
-# loaded by other jobs), so it runs on every push and every pull request.
+# loaded by other jobs), so it runs on every push (not to rust-port-wip/claude-*: R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231,
+# started by hand with workflow_dispatch there) and every pull request.
 #
 # Duplicate runs (J5 of R-CLAUDE-D5-CI-TESTY-TOOLS-20261230). A test step is removed from its
 # workflow only where this job covers it in full: the same files are read, the runner and the
@@ -37,6 +38,9 @@ name: Tools tests (node --test, every tools/**/*.test.mjs)
 # so this job runs it) fails when a tracked *.test.sh is run by no workflow step and no local gate.
 "on":
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: push na gałęziach rust-port-wip/claude-* nie uruchamia tego workflow (ręcznie: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
   pull_request:
   workflow_dispatch:
 
