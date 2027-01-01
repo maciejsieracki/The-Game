@@ -15,6 +15,9 @@ name: Cargo --locked guard (workflows + lockfiles)
       - "tools/msrv-spojnosc*.mjs"
       - "!gra/**"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - ".github/workflows/**"
       - "**/Cargo.toml"

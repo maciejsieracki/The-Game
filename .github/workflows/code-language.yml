@@ -8,11 +8,15 @@ name: Code language (new lines in English, blocking)
       - "tools/**"
       - ".github/**"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "rust-port/**"
       - "src-tauri/**"
       - "tools/**"
       - ".github/**"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -66,7 +70,8 @@ jobs:
       # were linted when their own branch was pushed, so this step does not repeat it.
       - name: Lint added lines (blocking mode)
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          # workflow_dispatch has no before: the zero revision selects the zero-base path (fallback = default branch, candidates compete).
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '0000000000000000000000000000000000000000' }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           OWN_BRANCH: ${{ github.head_ref || github.ref_name }}
           EVENT_NAME: ${{ github.event_name }}
