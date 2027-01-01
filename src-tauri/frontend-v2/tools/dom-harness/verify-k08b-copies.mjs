@@ -13,7 +13,8 @@
  *   EXPORT  deklaracje najwyższego poziomu w pliku = jednostki partii (żadnej osieroconej kopii).
  *
  * Użycie (z katalogu `src-tauri/frontend-v2/`):
- *   node tools/dom-harness/verify-k08b-copies.mjs --pin-dir <PIN_DIR> [--batch rail|title] [--port <plik>] [--json <plik>]
+ *   node tools/dom-harness/verify-k08b-copies.mjs --pin-dir <PIN_DIR> [--batch rail|title|owned|purchase] [--port <plik>] [--json <plik>]
+ *   (default --batch rail; batches = BATCHES in k08b-subs.mjs: rail -> k08b-rail.ts, title -> k08b-title.ts, owned -> k08b-owned.ts, purchase -> k08b-purchase.ts)
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pinnedBytes } from '../i18n-overlay.mjs';
