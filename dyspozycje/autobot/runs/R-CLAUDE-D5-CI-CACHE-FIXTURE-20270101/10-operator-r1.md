@@ -47,7 +47,7 @@ Dlaczego checkout i Playwright/Chromium nie są objęte cache w tej rundzie:
 1. Warunki: ten sam workflow tools-testy, job „Fixture generators”; przebiegi na wip; zapisać load average i liczbę równoległych jobów z `gh run list`.
 2. Przebieg 1 (miss): zapis cache pod kluczem `fixtures-pins-<hash web-pins.tsv>`. Przebiegi 2 i 3 (hit): ten sam klucz, trafienie w kroku "Cache the pinned web sources…".
 3. Metryki z `gh api .../actions/runs/<id>/jobs` (started_at/completed_at): (a) krok „Reproduce every fixture generator”, (b) cały job; (c) potwierdzenie trafienia cache w logu kroku (brak wpisów fetch pinów).
-4. Porównanie: mediana z PRZED: 233 s z próbki 6 przebiegów (ostatnie 6 zielonych na wip, run 53162329606 i pozostałe 5; 00-dispatch podaje 218 s z szerszego zbioru), bez rozbicia kroków dla 4 z 6 vs mediana z 2 przebiegów hit. Dla kroku Reproduce: PRZED 117–148 s (2 rozbite runy) vs PO — bez wstępnego szacunku.
+4. Porównanie: mediana PRZED podana w 00-dispatch to 218 s (szerszy zbiór przebiegów; niezweryfikowana w tym raporcie). Ten raport nie wylicza własnej mediany: rozbite kroki istnieją tylko dla 2 przebiegów (53162329606: 227 s, 53164479143: 214 s). Przebiegów PO (miss/hit na wip) nie ma, więc brak jakiejkolwiek mediany PO. Dla kroku Reproduce: PRZED 117–148 s (2 rozbite runy) vs PO — bez wstępnego szacunku.
 5. Zapis: czas wall i user z przebiegów CI (jeśli dostępne) oraz liczba równoległych jobów. Szacunek kierunku (spadek o koszt pinów) jest hipotezą do sprawdzenia, nie wynikiem.
 
 Kontrola negatywna (cache pusty/uszkodzony wymusza pobranie): test „pin cache: … empty cache file is fetched again” oraz nowy test „pin cache: a non-empty cache file that is not a tar is fetched again and repaired” (tools/fixtures-repro.test.mjs), oba pass.
