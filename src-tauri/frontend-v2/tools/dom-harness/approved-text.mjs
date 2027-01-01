@@ -1,18 +1,18 @@
-// Zatwierdzone odstępstwa tekstu od weba dla harnessu DOM (run.mjs).
+// Approved text divergences from the web for the DOM harness (run.mjs).
 //
-// Źródło: rejestr tools/i18n-web-divergence.json (decyzje właściciela). Bierzemy tylko wpisy pl, w których
-// webValue !== value. Zwolnienie różnicy działa na postaci JSON stringa (ta sama postać, którą `ser`/`canon`
-// w run.mjs zapisują dla tekstów węzłów DOM i wartości string), więc cudzysłów w tekście jest tam `\"`
-// po obu stronach i dopasowuje się tak samo w gałęzi `JSON:` jak w gałęzi `HTML:`.
+// Source: registry tools/i18n-web-divergence.json (owner decisions). We take only pl entries where
+// webValue !== value. Approval works on the JSON string form (the same form that `ser`/`canon`
+// in run.mjs write for DOM node texts and string values), so a double quote in the text is `\"` there
+// on both sides and matches the same way in the `JSON:` branch as in the `HTML:` branch.
 //
-// Zwolnienie jest ścisłe: różnica jest zwolniona, tylko gdy po podmianie wystąpień webValue (strona pin)
-// i value (strona v2) obie strony są identyczne. Inna różnica w tym samym stringu NIE jest zwalniana.
-// Ograniczenie: dopasowanie jest dosłowne (substring), nie semantyczne; wpis zwalnia każdy string zawierający
-// dokładnie ten tekst, więc rejestr musi mieć wpisy o dostatecznie pełnym tekście.
+// Approval is strict: a difference is approved only when, after replacing occurrences of webValue (pin side)
+// and value (v2 side), both sides are identical. Another difference in the same string is NOT approved.
+// Limitation: matching is literal (substring), not semantic; an entry approves every string containing
+// exactly that text, so the registry must have entries with sufficiently complete text.
 
 import { readFileSync } from 'node:fs';
 
-/** Pary {web, v2} w postaci JSON (bez zewnętrznych cudzysłowów), z wpisów pl o różnym webValue i value. */
+/** Pairs {web, v2} in JSON form (without the outer quotes), from pl entries with a different webValue and value. */
 export function approvedTextPairs(entries) {
   return entries
     .filter((e) => e.lang === 'pl' && typeof e.webValue === 'string' && typeof e.value === 'string' && e.webValue !== e.value)
@@ -24,7 +24,7 @@ export function loadApprovedTextPairs(registryPath) {
   return approvedTextPairs(JSON.parse(readFileSync(registryPath, 'utf8')).entries);
 }
 
-/** Prawda, gdy różnica a !== b jest w całości wyjaśniona jedną parą zatwierdzoną. */
+/** True when the difference a !== b is fully explained by one approved pair. */
 export function isApprovedText(a, b, pairs) {
   return pairs.some(({ web, v2 }) => a.includes(web) && b.includes(v2)
     && a.split(web).join('\u0000') === b.split(v2).join('\u0000'));

@@ -3,7 +3,7 @@
  * run-k08b-rail.mjs — harness DOM partii `rail` K08B (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, runda 1).
  *
  * Port (`src/ui/cityPanel/k08b-rail.ts`) jest bundlowany esbuildem (z emulacją `?raw` / `import.meta.glob` jak w
- * `run-k08a-units.mjs`) i wywoływany w jsdom. Oczekiwane wartości = semantyka pinu `edb8fb56`
+ * `run-k08a-units.mjs`) and run in jsdom. Expected values = semantics of pin `9b019a7d8`
  * (`gra/src/ui/cityPanel.ts`, linia w opisie każdego wektora), NIE wynik portu.
  * Zależności: `setK08aDeps` z rejestratorem (clearGarrisonPanel, rerender, disposeHoverDetailDock, isCityUxFrameOpen),
  * `setK05bHost` z `cfg.getBuiltBuildingIds`, stan `activeCityPanelTab`/`scalePx` przez akcesory K08A/K07A.

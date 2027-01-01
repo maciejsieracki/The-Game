@@ -192,7 +192,11 @@ jobs:
       CARGO_INCREMENTAL: 0
       CARGO_PROFILE_DEV_DEBUG: 0
       CARGO_PROFILE_TEST_DEBUG: 0
-      CARGO_BUILD_JOBS: 2
+      # Compile parallelism (was 2). Assumed: windows-latest has 4 vCPU. This is an assumption, not read from
+      # the job log or the API. The job's longest step, "All engine targets", spent 17m32s in the test-profile build
+      # with 2 jobs (run 53102623723);
+      # the test set is unchanged. Wall time after the change is measured on the first CI run.
+      CARGO_BUILD_JOBS: 4
     steps:
       # Windows: git z core.autocrlf=true zamienia LF -> CRLF w manifeście TSV
       # i fixture'ach; testy engine (assets_manifest.rs) porównują bajty/nagłówek.

@@ -45,6 +45,7 @@ import type {
   TurnEventsBridgeDto as TurnEventsBridgeDtoT,
   DiploListBridgeDto as DiploListBridgeDtoT,
   BasketSidesValidationBridgeDto as BasketSidesValidationBridgeDtoT,
+  PowerRankingBridgeDto as PowerRankingBridgeDtoT,
   GameEndBridgeDto as GameEndBridgeDtoT,
   FieldBattleOutcomeDto as FieldBattleOutcomeDtoT,
 } from './bridgeTypes';
@@ -160,6 +161,8 @@ export interface BridgeResponse<S = unknown> {
   diploList?: DiploListBridgeDtoT;
   /** `ValidateTradeBasketSides` → `basket_validation: Option<BasketSidesValidationDto>` (`skip_serializing_if`, so optional). */
   basketValidation?: BasketSidesValidationBridgeDtoT;
+  /** `GetPowerRanking` → `power_ranking: Option<PowerRankingDto>` (`skip_serializing_if`, so optional). */
+  powerRanking?: PowerRankingBridgeDtoT;
   /** `GetGameEnd` → `game_end: Option<GameEndDto>` (`skip_serializing_if`, so optional). */
   gameEnd?: GameEndBridgeDtoT;
   /** `ResolveFieldBattle` → `field_battle: Option<FieldBattleOutcome>` (`skip_serializing_if`, so optional). */

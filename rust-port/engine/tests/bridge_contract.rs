@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 44] = [
+const COMMAND_KINDS: [&str; 45] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -75,6 +75,7 @@ const COMMAND_KINDS: [&str; 44] = [
     "resolve_field_battle",
     "cancel_field_battle",
     "validate_trade_basket_sides",
+    "get_power_ranking",
     "get_game_end",
 ];
 
@@ -125,7 +126,8 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::ResolveFieldBattle => 40,
         EngineCommand::CancelFieldBattle => 41,
         EngineCommand::ValidateTradeBasketSides { .. } => 42,
-        EngineCommand::GetGameEnd => 43,
+        EngineCommand::GetPowerRanking => 43,
+        EngineCommand::GetGameEnd => 44,
     }
 }
 
@@ -267,6 +269,7 @@ fn every_command() -> Vec<EngineCommand> {
             give_items: Vec::new(),
             receive_items: Vec::new(),
         },
+        EngineCommand::GetPowerRanking,
         EngineCommand::GetGameEnd,
     ]
 }

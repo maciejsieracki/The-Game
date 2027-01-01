@@ -1,6 +1,6 @@
 /**
- * k08b-deps.ts (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, runda 3): delegaty K08B do funkcji pinu `edb8fb56`, których
- * nie ma jeszcze w porcie w kształcie pinu (K08B-Z7). Plik RĘCZNY (nie generowany, poza bramką kopii).
+ * k08b-deps.ts (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, round 3): K08B delegates to functions of pin `9b019a7d8`
+ * that are not yet ported in the pin's shape (K08B-Z7). Hand-written file (not generated, outside the copy gate).
  *
  * Każdy delegat idzie przez `dep` z `k06b-deps.ts`, czyli przez ten sam obiekt zależności co K06B (`setK06bDeps`).
  * Brak delegatu = wyjątek `K06B: brak delegatu <nazwa>` (cicha wartość domyślna jest zakazana).
