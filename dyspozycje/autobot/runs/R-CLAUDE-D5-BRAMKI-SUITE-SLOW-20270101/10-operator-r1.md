@@ -22,7 +22,7 @@ Dane PO (K1):
 - git diff --check f28b2ee05c: czysto.
 - Wszystkie 27 plikow tools/**/*.test.mjs (find tools -name '*.test.mjs'): 27/27 zielone, 0 failing. Pliki testow bramki-przed-push: 86 testow zielonych po zmianie (PRZED 95 lacznie z bramki-dlugie).
 
-TESTY: 
+TESTY:
 - node --test tools/bramki-przed-push.test.mjs: 86/86 pass (w tym 2 nowe testy K2 slow).
 - Pelna petla tools/**/*.test.mjs: 27 plikow, 0 failing.
 - Mutacja K2: in-memory (kopia mapy, usuniecie engine-slow-testy lub wpisu crate engine-slow-clippy) -> test wykrywa luke. Plik mapy na dysku nie byl mutowany w tym kroku.
