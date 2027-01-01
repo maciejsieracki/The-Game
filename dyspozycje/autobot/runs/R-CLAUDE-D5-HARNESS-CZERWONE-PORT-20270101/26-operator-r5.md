@@ -20,9 +20,9 @@ TESTY:
   - COVER 55/55 (wszystkie asercje pokrycia spełnione na webie).
   - Wnioski do K1 (ui2b, 07d2fbd72): merge i ai zgodne; split, picker, siege i PIX różne. Klasyfikacja w sekcji K1.
 - Pomiar ui2d (HEAD, kod bez zmian od f60b3c2101 — potwierdzone `git diff f60b3c2101 HEAD -- src-tauri/frontend-v2/tools` pusty): logi-r6/ui2d-07d2fbd72.out — różnic=357, przypadków=797 (zgodne z logi-r3 i r6).
-- Pomiar ui2e-cycles (HEAD, j.w.): logi-r6/ui2e-cycles-07d2fbd72.out — różnic=1412, przypadków=9335, approved=0 (zgodne z r3).
+- Pomiar ui2e-cycles (HEAD, j.w.): logi-r6/ui2e-cycles-07d2fbd72.out — różnic=1412, przypadków=9335, approved=0 (zgodne z r3 na pinie 07d2fbd72). Uwaga (obrona r5, zarzut 1): ten sam harness na pinie 86d510c66 dał 78 różnic (logi-r3/ui2e-cycles-86d510c.out) — rozbicie w sekcji „K1 — UZUPEŁNIENIE (obrona r5)”.
 - node --test tools/*.test.mjs (frontend-v2), logi-r7/node-test-tools-r5.txt: tests=238, pass=233, fail=0, skipped=5, EXIT 0 (strażniki zielone).
-- Bramka języka: `node tools/i18n/check-new-code-en.mjs --base 2eb058a2` → new-code-en: 0 hit(s); 1 warning (run-repin-ui2b.mjs:151, token „Jednostk” w kluczu danych gry `units.json`, oznaczony i18n-allow, nieblokujący, pozostawiony: nazwa pola/wartości gry); exit 0.
+- Bramka języka: `node tools/i18n/check-new-code-en.mjs --base 2eb058a2` → new-code-en: 0 hit(s); 1 warning (run-repin-ui2b.mjs:152, token „Jednostk” w kluczu danych gry `units.json`; marker `i18n-allow` w tej samej linii nie dispensuje ostrzeżeń, dispensacja dotyczy tylko blokad — check-new-code-en.mjs:1332; ostrzeżenie zaakceptowane, nieblokujące, klucza gry nie zmieniam); exit 0. (Korekta obrony r5: numer linii 151 → 152.)
 - node --check run-repin-ui2b.mjs: OK. git diff --check: czysto.
 - Cargo: nie uruchamiano (brak zmian w Rust); brak CARGO_TARGET_DIR do usunięcia. Natywnej aplikacji Tauri nie uruchamiano.
 
@@ -36,6 +36,52 @@ K1 — KLASYFIKACJA (stan po rundzie 5):
 - ui2d (357) — rozbicie w finding 4. Klasy A-D, E z 24 bez zmian; nieustalone H, I, J, L, M z 24 pozostają nieustalone (nieprzeklasyfikowane w tej rundzie — zakres poza listą FC r4).
 - level1a, level2, c4, cycles, hud-empire: pomiary z logi-r4 (pin 07d2fbd72) odtworzone w 25-final-control-r4 (FC), zgodne; klasyfikacja A-M jak w 24-obrona-r4.md.
 - K1 NIE jest domknięte w całości: nieustalone wprost pozostają H (split ui2b), I (siege ui2b), J (pageerror e.target?.closest, 28 w ui2d i jsdom w cycles/hud/level2), L (level2 jsdomErrors 354, consoleErrors 150), M (moduły bez przykładowej klasyfikacji). Zgodnie z K1 są oznaczone jako nieustalone, nie zgadywane.
+
+K1 — UZUPEŁNIENIE (obrona r5, zarzuty Evaluatora r5 1–5; źródło każdej wartości w nawiasie)
+
+Pin obecny (repo): edb8fb56 — `src-tauri/frontend-v2/tools/pin-manifest.json:2` (`"pin": "edb8fb56"`). Dla level1a, level2, c4, cycles, hud-empire to jest „obecny pin”. Dla ui2b, ui2d, ui2e-cycles harnessy były uruchamiane na 86d510c66 (logi-r4/run-ui2b-86.sh; logi-r3/ui2e-cycles-86d510c.out). Pin docelowy dispatchu: 07d2fbd72.
+
+Tabela liczb (wartość: [źródło]; „kod r3” = kod harnessu z czasu logi-r3, NIE przemierzony na HEAD):
+| harness | edb8fb56 (obecny) | 86d510c66 | 07d2fbd72 |
+|---|---|---|---|
+| level1a | 210 z 3618 przyp. [logi-r3/level1a-edb8fb56.out:78, kod r3] | n/d | 153 (approved 297) [pomiar Evaluatora r5 = 27-evaluator-r5.md; logi-r4/level1a-07d2fbd72.out:81] |
+| level2 | 473 z 1784 przyp. (jsdom 354, console 150) [logi-r3/level2-edb8fb56.out:135, kod r3] | n/d | 682 z 1798 (approved 52) [logi-r4/level2-07d2fbd72.out:162, log] |
+| c4 | 22 z 1649 przyp. (jsdom 75) [logi-r3/c4-edb8fb56.out:49, kod r3] | n/d | 1005 z 1670 (approved 0) [logi-r4/c4-07d2fbd72.out:163, log] |
+| cycles | 2731 z 6394 przyp. [logi-r3/cycles-edb8fb56.out:83, kod r3] | n/d | 1408 z 6448 (approved 4; przed zatw. 1412) [logi-r4/cycles-07d2fbd72.out:80, log] |
+| hud-empire | 842 z 927 przyp. [logi-r3/hud-empire-edb8fb56.out:55, kod r3] | n/d | 825 z 925 (approved 0) [logi-r4/hud-empire-07d2fbd72.out:40, log] |
+| ui2b | n/d (nie mierzono na edb8fb56) | 703 = merge 31 + split 0 + picker 0 + siege 668 + PIX 4 [logi-r5/ui2b-86d510c66.out] | 1014 = split 166 + picker 172 + siege 668 + PIX 8 [logi-r7/ui2b-07d2fbd72-run1/run2.out; pomiar Evaluatora r5 zgodny] |
+| ui2d | n/d | 326 z 797 [logi-r3/ui2d-86d510c.out] | 357 z 797 [logi-r6/ui2d-07d2fbd72.out; pomiar Evaluatora r5 zgodny] |
+| ui2e-cycles | n/d | 78 z 9335 [logi-r3/ui2e-cycles-86d510c.out] | 1412 z 9335 [logi-r3/ui2e-cycles-07d2fbd72.out; logi-r6/ui2e-cycles-07d2fbd72.out; log] |
+
+Zastrzeżenie (zarzut 3): kolumna edb8fb56 i wiersze level1a/level2/c4/cycles/hud-empire z kolumny 07d2fbd72 pochodzą z różnych wersji kodu harnessu (r3 vs r4) i z różnych pinów. Liczby przypadków różnią się (cycles 6394 vs 6448, level2 1784 vs 1798, c4 1649 vs 1670, hud-empire 927 vs 925), więc NIE są bezpośrednio porównywalne między kolumnami bez ponownego pomiaru na tym samym kodzie. Ponowny pomiar edb8fb56 nie był wykonany w r5 (poza zakresem tej obrony); wartości z logów r3 są zaznaczone jako „kod r3”.
+
+ui2e-cycles — rozbicie przyczyn na obu pinach (zarzut 1)
+- 86d510c66 = 78 różnic, wszystkie w `diplomacyTradeBasket.ts` (Audience 0, Negotiation 0; logi-r3/ui2e-cycles-86d510c.out, linie RÓŻNICA koszyk#41, 5 przykładów).
+  - Przyczyna U1 (F, dryf wersji webu): odmiana „tura/tury” dla 22 tur. Pin 86d510c66: `gra/src/ui/formatPl.ts:3` `n >= 2 && n <= 4 ? 'jednostki' : 'jednostek'` (odmiana uproszczona; pin daje „przez 22 tur”). Port: „przez 22 tury” (CLDR, zgodny z 07d2fbd72 `gra/src/ui/formatPl.ts:2-6`). Werdykt: DRYF WERSJI WEBU, port zgodny z 07d2fbd72. Dowód: 5 przykładów, wszystkie koszyk#41 (open, klik#0, klik#1); pozostałe 73 rekordy: PRZYCZYNA NIEUSTALONA (nie zrzucono wszystkich rekordów).
+- 07d2fbd72 = 1412 różnic = Audience 186 + Basket 1226 (Negotiation 0).
+  - Przyczyna U2 (PORT, kandydat): elementy web obecne tylko na 07d2fbd72. `cdb-res-mode-hint` — `gra/src/ui/diplomacyTradeBasket.ts:1444`; `da-war-cap-note` — `gra/src/ui/diplomacyAudience.ts:678` (CSS) i `:1276` (span). Na 86d510c66 i edb8fb56 ich nie ma (git grep: 0 trafień). W `src-tauri/frontend-v2/src` brak obu (git grep HEAD: 0 trafień). Przykłady: koszyk — pin zawiera akapit „Jednorazowo — nie pojawi się w Aktywnych traktatach”, port go nie ma (logi-r3/ui2e-cycles-07d2fbd72.out, pierwsze RÓŻNICE koszyk); audiencja#0 — pin zawiera `.da-war-cap-note`, port nie (logi-r3/ui2e-cycles-07d2fbd72.out, RÓŻNICA audiencja#0). Werdykt: PORT (luka: funkcja web nieportowana), właściciel D3/D6. Zakres: dowód dla przykładów i dla obecności elementu; pełny rozkład 1412 rekordów na elementy: PRZYCZYNA NIEUSTALONA (JSON zachowuje 5 przykładów na moduł).
+  - Skok 78 → 1226 w koszyku jest zgodny z U2 (nowy element web), a nie z U1 (U1 dotyczy 78 rekordów na 86d510c66).
+
+ui2d — przypisanie grup 327 do klas (zarzut 2; źródło: logi-r6/ui2d-07d2fbd72.out, linie grup; suma 120+10+1+15+160+20+1 = 327)
+- building 160 → klasa B (PORT): przykład #0 web zawiera `"key":"top5"` (`gra/src/ui/entityCards/buildingAdapter.ts:109-111`), port `src-tauri/frontend-v2/src/ui/entityCards/buildingAdapter.ts:120, :132-133` (top3). Dowód przykładowy; 160 rekordów = diffs, per-rekord nie zrzucono. Właściciel D3/D6.
+- hex 120 → NIEUSTALONA (klasa M): `ui/hexContextTooltip.ts`, przykład #1 (web `cp-possible`, „Trzoda → plony miasta”); port nie zbadany.
+- unit 10 → NIEUSTALONA (M): `ui/preBattle.ts`, stos jednostek (`sp-unit-stack-bar`, „Ruch: 2 z 2”); port nie zbadany.
+- css 1 → NIEUSTALONA (M): CSS `.sp-unit-stack-bar` (preBattle); port nie zbadany.
+- bm 15 → NIEUSTALONA (M): `ui/buildModeHud.ts` (przykład web opisuje własny zakres 0–100% — tekst ze znacznikiem P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1); port nie zbadany.
+- improvement 20 + improvementCopy 1 → NIEUSTALONA (M), ta sama klasa co c4 improvementAdapter (22, M).
+- PIX hex+unit (2) → NIEUSTALONA (M), te same panele co grupy hex i unit.
+- pageErrors 28 → klasa J (PRZYCZYNA NIEUSTALONA, `e.target?.closest is not a function`, strona web).
+- Suma: 327 + 28 + PIX 2 = 357 (linie 674-676 bez wkładu, jak w finding 4 r4).
+- Tabela K1 dla ui2d: B (160, PORT kandydat), M (167: hex, unit, css, bm, improvement, improvementCopy), J (28), PIX (2, M).
+
+ui2b split/siege na dwóch pinach (uzupełnienie H/I; bez zmiany werdyktu)
+- split: 0 na 86d510c66 (logi-r5/ui2b-86d510c66.out), 166 na 07d2fbd72 → różnica pojawia się wraz ze zmianą webu między pinami; port zgadza się z 86d510c66. Przyczyna nadal NIEUSTALONA co do elementu (H).
+- siege: 668 na obu pinach → różnica port–web niezależna od pinu (I), nadal NIEUSTALONA.
+
+ui2b 07d2fbd72: r3 (1006) vs r5/r7 (1014) — zmiana harnessu (zarzut 5)
+- Picker: r3 = 164 (logi-r3/ui2b-07d2fbd72.out, linia picker), r5/r7 = 172 (logi-r7/ui2b-07d2fbd72-run1.out, linia picker). Delta +8 = picker.
+- Przyczyna: kod r3 = stan commita d6cc431792, gdzie web dostaje `moneyCost: o.surcharge` (run-repin-ui2b.mjs:215 w tym commicie, obejście H6). Commit 9138af4a74 (obrona r3) zmienił fixture na `moneyCost: o.surcharge + sc.stara` (:216, STARA_KOSZT=30), a commit 1601496184 ustawił STARA_KOSZT=5 z units.json (fixture :229 w tym commicie; HEAD: :230). Stąd inna wartość moneyCost po stronie web, inne PNG web (picker-0-hoplita: 197702 B vs 197209 B) i inny webVectorsSha256 (d6577fbf… vs 08b83e89…; hash liczony z wektorów web, run-repin-ui2b.mjs:588).
+- Wniosek: ui2b r3 (1006) NIE jest porównywalne z r5/r7 (1014). Pin 07d2fbd72 jest ten sam; zmiana to fixture pickera. Pozostałe kroki (ai, merge, split, siege, PIX) identyczne w obu.
 
 ODPOWIEDZI NA ZARZUTY FC r4 (25-final-control-r4.md)
 
@@ -51,7 +97,7 @@ ODPOWIEDZI NA ZARZUTY FC r4 (25-final-control-r4.md)
    - gra/src/ui/unitReplacePicker.ts:158 „Koszt = pełna rekrutacja nowej jednostki”; :181-182 (affordable = skarb >= moneyCost); :211 (koszt = moneyCost); :229 (Za mało Pieniądza (skarb/moneyCost)).
    Port (frontend-v2): src-tauri/frontend-v2/src/ui/unitReplacePicker.ts:29 (reguła dopłaty `opts.skarb >= o.surcharge`), :170 (affordable = o.affordable && !blockedReason), :194-195 (koszt = surcharge).
    Wniosek: na 07d2fbd72 port nie odwzorowuje webu (luka względem celu), właściciel D3/D6. Semantyka dopłaty portu odpowiada webowi 86d510c66 (gra/src/ui/unitReplacePicker.ts:143 tego pinu: „Dopłata = koszt nowej − koszt starej”) — to różnica wersji webu i nie usprawiedliwia portu na 07d2fbd72.
-   Fixture harnessu (run-repin-ui2b.mjs:222-229, moneyCost = surcharge + stara) nie jest dowodem i nie została zmieniona: modeluje wejście portu. Różnice picker (172) są prawdziwe po stronie portu.
+   Fixture harnessu (korekta obrony r5: transformacja jest w run-repin-ui2b.mjs:230 i działa TYLKO po stronie web: `moneyCost = o.surcharge + sc.stara`; port dostaje `affordable = sc.skarb >= o.surcharge`; komentarz zmieniony w :223-229). Kierunek werdyktu PORT wynika z kodu webu (gra/src/ui/unitReplacePicker.ts:22-23, :181-183; gra/src/main.ts:8018 `moneyCost: unit.money`); WIELKOŚĆ różnic picker (172) zależy od fixture i od STARA_KOSZT=5 (gra/data/units.json:8). Różnice są mierzone, nie maskowane.
 
 3. (tabela w 24 i 22) — PRZYJĘTE. Dodano wiersz ui2b HEAD z pinem 07d2fbd72 i logami r7 do tabeli 24-obrona-r4.md; w 22-operator-r4.md dodano punkt o ui2b z pinem.
 

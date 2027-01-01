@@ -144,8 +144,8 @@ for (const n of [1, 2, 3, 15, 16, 20, 45]) {
 SCENES.push({ id: 'split-nodest', kind: 'split', n: 5, dests: [], hexLabel: 'X', steps: [] });
 // Recruitment cost of the replaced unit ("Wojownik") read from the GAME DATA of the web pin: gra/data/units.json, money-cost
 // field (its key is a Polish game-data key, i18n-allowed below). 07d2fbd72: units.json line 8 = 5; same value on 86d510c66.
-// (Round 5 fix: a block-comment opener left open here swallowed the picker and siege scene definitions. The per-kind
-// scene count check below guards against that regression.)
+// (An unclosed block-comment opener here would swallow the picker and siege scene definitions; the per-kind
+// scene count check below exits with code 2 in that case.)
 const MONEY_COST_KEY = 'Pieniądz (koszt)'; // i18n-allow: game-data field key in gra/data/units.json
 const STARA_KOSZT = (() => {
   const units = JSON.parse(readFileSync(join(resolve(WEB_DIR), 'gra/data/units.json'), 'utf8'));
@@ -220,13 +220,13 @@ const LIB = () => {
       } else if (sc.kind === 'split') {
         U.sp.showArmySplitPanel({ hexLabel: sc.hexLabel, units: units(sc.n, false), destHexes: sc.dests, onSplit: act('onSplit'), onCancel: act('onCancel') });
       } else if (sc.kind === 'picker') {
-        // Web pin 07d2fbd72 (gra/src/ui/unitReplacePicker.ts:22-23, :158, :181-183, :211) reads moneyCost as the FULL
-        // recruitment cost. ASSUMPTION NOT CONFIRMED ON WEB 07d2fbd72: surcharge = new cost - old cost (STARA_KOSZT from units.json),
-        // so the full web cost of the new unit = surcharge + STARA_KOSZT. 07d2fbd72 has no such surcharge formula; this only converts
-        // the inputs so both sides receive the same numbers. On 86d510c66 the web picker uses the surcharge wording of the new-minus-old
-        // cost (unitReplacePicker.ts:143) and the picker then matches with 0 differences, which is the evidence for this assumption there.
-        // The port DTO receives only the surcharge and computes affordable = skarb >= surcharge (port gap P5, locales/pl/ui-panels.ftl:130).
-        // This difference is measured, not masked: it shows up as ui2b differences (U5), not as a fixture-forced match.
+        // Web pin 07d2fbd72 reads moneyCost as the FULL recruitment cost (gra/src/ui/unitReplacePicker.ts:22-23, :158, :181-183, :211;
+        // gra/src/main.ts:8018 moneyCost: unit.money). The fixture gives the web side moneyCost = surcharge + STARA_KOSZT
+        // (gra/data/units.json:8, Wojownik = 5). The port receives only the surcharge and computes affordable = skarb >= surcharge
+        // (port gap P5, locales/pl/ui-panels.ftl:130). The direction of that gap follows from the web code; its size (picker differences)
+        // depends on this fixture conversion and on STARA_KOSZT. On 86d510c66 the web label uses the surcharge wording
+        // (unitReplacePicker.ts:143) and the picker has 0 differences (logi-r5/ui2b-86d510c66.out). The gap is measured, not masked:
+        // it shows up as ui2b differences (U5).
         const options = U.side === 'web' ? sc.options.map((o) => ({ ...o, moneyCost: o.surcharge + sc.stara })) : sc.options.map((o) => ({ ...o, affordable: sc.skarb >= o.surcharge }));
         U.rp.showUnitReplacePicker({ unitName: 'Wojownik & <co>', options, skarb: sc.skarb, onPick: act('onPick'), onCancel: sc.cancel ? act('onCancel') : undefined });
       } else if (sc.kind === 'siege') {
@@ -508,7 +508,7 @@ function coverage(vec) {
 let exitCode = 0;
 let browser = null;
 try {
-  // Scene count per kind (negative control: a silently dropped group, e.g. by an unclosed block comment, exits with code 2).
+  // Scene count per kind: a scene group that is silently dropped (e.g. by an unclosed block comment) makes the run exit with code 2.
   const EXPECTED_SCENES = { merge: 24, split: 14, picker: 22, siege: 132 };
   for (const [kind, expected] of Object.entries(EXPECTED_SCENES)) {
     const got = SCENES.filter((s) => s.kind === kind).length;
