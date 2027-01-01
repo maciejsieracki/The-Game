@@ -1227,7 +1227,7 @@ try {
     for (const nm of r.notMeasured) console.log(`   NIE_ZMIERZONO: ${nm}`);
     for (const a of r.v2Assertions ?? []) if (!a.ok) console.log(`   ASERCJA_V2_NIESPEŁNIONA: ${a.check}`);
   }
-  console.log(`run-repin-ui2e-cycles: web=${PIN_DIR} modułów=${rows.length} przypadków=${totalCases} różnic=${totalDiffs} approved=${totalApproved} jsdomErrors=${jsdomErrors.length} consoleErrors=${consoleErrors.length}`);
+  console.log(`run-repin-ui2e-cycles: web=${PIN_DIR} modułów=${rows.length} przypadków=${totalCases} różnic=${totalDiffs} approved=${totalApproved} jsdomErrors=${jsdomErrors.length} consoleErrors=${consoleErrors.length}`); // i18n-allow: legacy Polish summary line, format consumed by mutate scripts
   if (jsdomErrors.length) console.log('jsdomErrors (unikalne): ' + [...new Set(jsdomErrors)].slice(0, 12).join(' | '));
   if (consoleErrors.length) console.log('consoleErrors (unikalne): ' + [...new Set(consoleErrors)].slice(0, 5).join(' | '));
   if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ web: 'origin/main', totalCases, totalDiffs, totalApproved, modules: rows }, null, 2) + '\n');

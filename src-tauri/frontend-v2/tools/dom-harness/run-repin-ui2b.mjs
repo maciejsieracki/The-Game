@@ -143,17 +143,17 @@ for (const n of [1, 2, 3, 15, 16, 20, 45]) {
 }
 SCENES.push({ id: 'split-nodest', kind: 'split', n: 5, dests: [], hexLabel: 'X', steps: [] });
 /**
- * Recruitment cost of the replaced unit ("Wojownik") read from the GAME DATA of the web pin: `gra/data/units.json`,
- * field "Pieniądz (koszt)" (07d2fbd72: units.json:8 = 5; the same value on 86d510c66:8). Read from `--web-dir`, not hard-coded.
- */
+// Recruitment cost of the replaced unit ("Wojownik") read from the GAME DATA of the web pin: gra/data/units.json, money-cost
+// field (its key is a Polish game-data key, i18n-allowed below). 07d2fbd72: units.json line 8 = 5; same value on 86d510c66.
+const MONEY_COST_KEY = 'Pieniądz (koszt)'; // i18n-allow: game-data field key in gra/data/units.json
 const STARA_KOSZT = (() => {
   const units = JSON.parse(readFileSync(join(resolve(WEB_DIR), 'gra/data/units.json'), 'utf8'));
   const w = units.find((u) => u.Jednostka === 'Wojownik');
-  if (!w || typeof w['Pieniądz (koszt)'] !== 'number') {
-    console.error('MISSING: gra/data/units.json -> Wojownik "Pieniądz (koszt)" (numeric)');
+  if (!w || typeof w[MONEY_COST_KEY] !== 'number') {
+    console.error('MISSING: units.json entry Wojownik has no numeric money-cost field');
     process.exit(2);
   }
-  return w['Pieniądz (koszt)'];
+  return w[MONEY_COST_KEY];
 })();
 const OPTS = [
   { id: 'hoplita', name: 'Hoplita', icon: '🛡', surcharge: 20, atk: 4, def: 6, hpMax: 10 },
@@ -222,8 +222,8 @@ const LIB = () => {
         // Web pin 07d2fbd72 (gra/src/ui/unitReplacePicker.ts:22-23, :158, :181-183, :211) reads moneyCost as the FULL
         // recruitment cost. ASSUMPTION NOT CONFIRMED ON WEB 07d2fbd72: surcharge = new cost - old cost (STARA_KOSZT from units.json),
         // so the full web cost of the new unit = surcharge + STARA_KOSZT. 07d2fbd72 has no such surcharge formula; this only converts
-        // the inputs so both sides receive the same numbers. On 86d510c66 the web uses "Dopłata = koszt nowej − koszt starej"
-        // (unitReplacePicker.ts:143) and the picker then matches with 0 differences, which is the evidence for this assumption there.
+        // the inputs so both sides receive the same numbers. On 86d510c66 the web picker uses the surcharge wording of the new-minus-old
+        // cost (unitReplacePicker.ts:143) and the picker then matches with 0 differences, which is the evidence for this assumption there.
         // The port DTO receives only the surcharge and computes affordable = skarb >= surcharge (port gap P5, locales/pl/ui-panels.ftl:130).
         // This difference is measured, not masked: it shows up as ui2b differences (U5), not as a fixture-forced match.
         const options = U.side === 'web' ? sc.options.map((o) => ({ ...o, moneyCost: o.surcharge + sc.stara })) : sc.options.map((o) => ({ ...o, affordable: sc.skarb >= o.surcharge }));
