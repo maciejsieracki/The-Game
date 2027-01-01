@@ -74,7 +74,8 @@ const TYPES = { 1: 'Zwiadowca', 2: 'Wojownik' };
 const MOVES = { 1: 3, 2: 2 };
 const NEW_GAME = step('a click outside the start circle').state;
 /** Fake Rust: `own` = the own part of the engine state, as in the fixture. */
-const rust = { generation: 0, turn: 1, own: NEW_GAME, calls: [], inputs: [], inFlight: 0, most: 0, hold: {}, listeners: new Map(), unplaced: 0 };
+// `pending`: engine calls answering now (an answer held on purpose by `holdNext` is not pending); `started`: all calls.
+const rust = { generation: 0, turn: 1, own: NEW_GAME, calls: [], inputs: [], inFlight: 0, most: 0, pending: 0, started: 0, hold: {}, listeners: new Map(), unplaced: 0 };
 const state = () => ({
   sessionId: `s-${rust.generation}`,
   turn: rust.turn,
@@ -146,26 +147,10 @@ W.__TAURI__ = {
     },
   },
   core: {
-    async invoke(command, args) {
-      if (command === 'get_language_setting') return 'pl';
-      if (command === 'get_map_view') return { available: true, stored: '3d', view: '3d' };
-      if (command === 'gpu3d_input') { rust.inputs.push(args.input); return null; }
-      const kind = command === 'render_session' ? command : args.request.command.kind;
-      rust.calls.push(kind);
-      if (command === 'render_session') {
-        rust.inFlight += 1;
-        rust.most = Math.max(rust.most, rust.inFlight);
-        try {
-          if (args.sessionGeneration !== rust.generation) throw new Error('stale');
-          const answer = answerFrame(args.sessionGeneration); // the state at the moment of the question
-          await rust.hold[kind]?.shift();
-          return answer;
-        } finally { rust.inFlight -= 1; }
-      }
-      assert.equal(command, 'engine_command');
-      const answer = await engineCommand(args.request);
-      await rust.hold[kind]?.shift();
-      return answer;
+    invoke(command, args) {
+      rust.pending += 1;
+      rust.started += 1;
+      return answerInvoke(command, args).finally(() => { rust.pending -= 1; });
     },
   },
 };
@@ -174,6 +159,34 @@ function holdNext(kind) {
   let release;
   (rust.hold[kind] ??= []).push(new Promise((done) => { release = done; }));
   return release;
+}
+/** Waits for the held answer of `kind`, if there is one; meanwhile the call is not pending. */
+async function holdFor(kind) {
+  const held = rust.hold[kind]?.shift();
+  if (!held) return;
+  rust.pending -= 1;
+  try { await held; } finally { rust.pending += 1; }
+}
+async function answerInvoke(command, args) {
+  if (command === 'get_language_setting') return 'pl';
+  if (command === 'get_map_view') return { available: true, stored: '3d', view: '3d' };
+  if (command === 'gpu3d_input') { rust.inputs.push(args.input); return null; }
+  const kind = command === 'render_session' ? command : args.request.command.kind;
+  rust.calls.push(kind);
+  if (command === 'render_session') {
+    rust.inFlight += 1;
+    rust.most = Math.max(rust.most, rust.inFlight);
+    try {
+      if (args.sessionGeneration !== rust.generation) throw new Error('stale');
+      const answer = answerFrame(args.sessionGeneration); // the state at the moment of the question
+      await holdFor(kind);
+      return answer;
+    } finally { rust.inFlight -= 1; }
+  }
+  assert.equal(command, 'engine_command');
+  const answer = await engineCommand(args.request);
+  await holdFor(kind);
+  return answer;
 }
 const emit = (name, payload) => { for (const handler of rust.listeners.get(name) ?? []) handler({ payload: structuredClone(payload) }); };
 /** What the 3D window does in a step of the fixture: the engine changes, then the events leave. */
@@ -198,11 +211,25 @@ async function until(what, predicate) {
   }
   assert.fail(`timeout: ${what}`);
 }
+/**
+ * Waits until no engine call answers and none has started during four polls in a row. A loop that asks the engine on a
+ * timer (the deselection of Escape asks every 10 ms) is seen as busy, because each of its calls starts in the window.
+ */
+async function settle() {
+  let quiet = 0;
+  let started = rust.started;
+  for (let i = 0; i < 2000 && quiet < 4; i += 1) {
+    await wait(10);
+    quiet = rust.pending === 0 && rust.started === started ? quiet + 1 : 0;
+    started = rust.started;
+  }
+  assert.equal(quiet, 4, 'settle: engine calls still going');
+}
 /** Engine calls made by `action`, after everything it started has settled. */
 async function callsOf(action) {
   Object.assign(rust, { calls: [], inputs: [], most: 0 });
   await action();
-  await wait(40);
+  await settle();
   return rust.calls;
 }
 const press = (key, code = key) => W.document.body.dispatchEvent(
@@ -218,14 +245,16 @@ const view = () => $('#app > section');
 async function openList() {
   $('.civ-map-toolbar [data-act="army"]').click();
   await until('army list', list);
-  await wait(20);
+  await settle();
 }
 async function rebuilt(action) {
   const before = view();
   action();
   await until('new view', () => view() !== before && $('.civ-minimap-hud'));
-  await wait(20);
+  await settle();
 }
+/** The engine call of the last action is on its way and its answer is held: the test can go on. */
+const untilHeld = () => until('the held read', () => rust.inFlight === 1);
 const startGame = () => rebuilt(() => { void globalThis.__flowConfig.onStart({ civId: 'rzymianie' }); });
 /** A game with the capital; the units stand in it. */
 async function startWithCity() {
@@ -334,12 +363,12 @@ test('the player loses nothing: settings, picked hex, scroll, focus', async () =
     }
   }
   assert.deepEqual([outline.getAttribute('data-q'), outline.getAttribute('data-r')], [String(q), String(r)]);
-  await wait(30);
+  await settle();
   const info = $('[data-hex-selection]');
   assert.doesNotMatch(info.textContent, /Wojownik/);
   const data = $$('#app details').at(-1);
   data.open = true;
-  await wait(20);
+  await settle();
   assert.match(data.textContent, /"ruchLeft": 2/);
   await openList();
   list().querySelector('.sl-scroll').scrollTop = 37;
@@ -444,12 +473,12 @@ test('a quick series: one read on the way, one waiting, the last state wins', as
   const answers = [holdNext('render_session')];
   const calls = await callsOf(async () => {
     play(step('a march'));
-    await wait(10);
+    await untilHeld();
     for (const name of ['a march for the next turns', 'Escape cancels the march and the selection', 'the scout marches']) play(step(name));
     const last = structuredClone(step('the scout marches'));
     last.state.units[0].hex = [129, 60];
     play(last);
-    await wait(20);
+    await settle();
     assert.equal(rust.inFlight, 1);
     assert.equal(redraws, before, 'nothing is shown yet');
     for (const answer of answers) answer();
@@ -467,7 +496,7 @@ test('an old answer that comes after the new turn is dropped', async () => {
   assert.equal(turn.units[0].movement, 3);
   assertShown(turn, 'the new turn');
   answerOld();
-  await wait(40);
+  await settle();
   assertShown(turn, 'the new turn stays');
   await openList();
   assertShown(turn, 'the army list');
@@ -478,11 +507,11 @@ test('an order given while the turn is ending is shown after the older answer', 
   await startWithCity();
   const answerTurn = holdNext('render_session');
   press('n', 'KeyN');
-  await wait(20); // the answer for the new turn is on its way, without the march below
+  await untilHeld(); // the answer for the new turn is on its way, without the march below
   const before = view();
   await callsOf(async () => {
     play(step('a march'));
-    await wait(20);
+    await settle();
     answerTurn();
     await until('the new turn', () => view() !== before);
   });
@@ -494,10 +523,10 @@ test('an order given while main founds the city is shown after the older answer;
   const answerFound = holdNext('render_session');
   const before = view();
   foundButton().click();
-  await wait(20);
+  await untilHeld();
   await callsOf(async () => {
     play(step('a march'));
-    await wait(20);
+    await settle();
     answerFound();
     await until('the view after founding', () => view() !== before);
   });
@@ -515,10 +544,10 @@ test('events of another session: an old one is ignored, one of a game being load
   const answerLoad = holdNext('render_session');
   const before = view();
   $('[data-action="load-game"]').click();
-  await wait(20);
+  await untilHeld();
   await callsOf(async () => {
     play(step('a march')); // in the loaded game, which main does not show yet
-    await wait(20);
+    await settle();
     assert.equal(view(), before);
     assertShown(step('the first city').state, 'the old game stays on the screen');
     answerLoad();
@@ -536,9 +565,9 @@ test('an order in a new game which main is still opening is shown after the open
   const before = view();
   await callsOf(async () => {
     void globalThis.__flowConfig.onStart({ civId: 'rzymianie' });
-    await wait(20);
+    await untilHeld();
     play(step('the first city'));
-    await wait(20);
+    await settle();
     assert.equal(view(), before);
     answerNew();
     await until('the new game', () => view() !== before);
@@ -555,7 +584,7 @@ test('commands of main are not read again; Escape goes to the 3D window once', a
   const calls = await callsOf(async () => {
     press('Escape'); // closes the list
     press('Escape');
-    await wait(5);
+    await settle();
     play(step('Escape cancels the march and the selection'));
   });
   assert.deepEqual(rust.inputs, [{ kind: 'keyDown', key: 'Escape' }]);
@@ -663,7 +692,7 @@ test('a list opened just after the press stays open when the news of the press i
   toMain();
   const answer = holdNext('render_session');
   medallion().click();
-  await wait(10);
+  await untilHeld();
   pressMap();
   answer();
   await until('the list', list);
@@ -684,7 +713,7 @@ test('a press while the list is being read: it does not open; the next click ope
   const answer = holdNext('render_session');
   await callsOf(async () => {
     medallion().click();
-    await wait(10);
+    await untilHeld();
     toMap();
     pressMap();
     answer();
