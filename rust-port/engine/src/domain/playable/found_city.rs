@@ -18,7 +18,7 @@
 //! Luki wzgledem webu (tabela K1 w raporcie runu; numery linii na pinie `07d2fbd72`):
 //! * Heks w kregu startu przed pierwszym miastem: web zaklada miasto przez `tryFoundPlayerCityAt`
 //!   (`main.ts:16451`, `isFirstCityForOwner` `main.ts:16483`), port odmawia kodem `first_city_missing`
-//!   (`found_city.rs:154-159`, kod w :156) i kieruje do `found_first_city` (`first_city.rs:92`), ktore zaklada pierwsze miasto
+//!   (`found_city.rs:159-164`, kod w :161) i kieruje do `found_first_city` (`first_city.rs:92`), ktore zaklada pierwsze miasto
 //!   na tym heksie. Rozjazd dotyczy kontraktu komendy (web: jedna sciezka, port: dwie komendy), nie skutku w stanie.
 //! * `found_first_city` (`first_city.rs:92`) nie sprawdza kregu startu, ktory web sprawdza w `canFoundPlayerCityAt`
 //!   (`main.ts:16452`, `validateFirstPlayerCityPlacement` `first-player-city.ts:36-49`); FoundFirstCity zostaje jak dotad.
@@ -77,7 +77,7 @@ fn rejected(code: &'static str, reason: impl Into<String>) -> PlayableError {
 }
 
 /// Kod maszynowy odmowy: tekst powodu z `canFoundCity` (`state::p6_6b::cities::can_found_city`, teksty jak
-/// `cities.ts:1163-1368`).
+/// `cities.ts:1262-1332`).
 fn refusal_code(reason: &str) -> &'static str {
     match reason {
         "poza mapa" => "out_of_map",

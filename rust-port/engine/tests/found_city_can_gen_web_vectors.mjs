@@ -1,5 +1,5 @@
 // R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K3, runda 3): wektory `canFoundCity` z URUCHOMIONEGO KODU WEBA
-// na pinie `07d2fbd72` (`gra/src/game/cities.ts:1163` `canFoundCity`, stale `MIN_CITY_DISTANCE*`, `countsTowardCityFoundingLimit`).
+// na pinie `07d2fbd72` (`gra/src/game/cities.ts:1262` `canFoundCity`, stale `MIN_CITY_DISTANCE*`, `countsTowardCityFoundingLimit`).
 //
 // Zakres: morze (w tym plytkie), gory, poza mapa, teren z lasem, zwykla i miasto-panstwowa odleglosc, foundingCityState,
 // clusterStartSlot, limit miast per epoka (era, foundedByOwner, gameConfig brak/pusty), withinTerritory (odmowa, wywolania),
