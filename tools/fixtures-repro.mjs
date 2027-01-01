@@ -19,7 +19,7 @@
 // Patches are applied only to scratch copies (battle3d/dynamics_a5_gen.patch).
 
 import { execFile } from 'node:child_process';
-import { appendFile, cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -385,7 +385,11 @@ export function pinFetchError(sha, err, token = process.env[PIN_TOKEN_ENV]) {
 
 // Shallow-fetches the pins (one fetch of depth 1 per SHA) into a throwaway repository and writes
 // `git archive` tarballs of gra/src and gra/data. Returns Map<sha, tarPath>.
-export async function fetchPins(shas, work, repoRoot = REPO_ROOT) {
+// pinCacheDir (optional, CI cache FIXTURES_PIN_CACHE): the tarball of a SHA is kept there under its full
+// SHA, so a later run reuses it without the network fetch. A SHA is immutable and the file name is the
+// SHA, so a cached tarball is the archive of that commit; an empty or missing file is fetched again.
+// Nothing of the pin token goes into the cache (the archive runs without it).
+export async function fetchPins(shas, work, repoRoot = REPO_ROOT, pinCacheDir = undefined) {
   const pinRepo = join(work, 'pins');
   await mkdir(pinRepo, { recursive: true });
   await git(['init', '--quiet', pinRepo]);
@@ -393,17 +397,35 @@ export async function fetchPins(shas, work, repoRoot = REPO_ROOT) {
   const tars = new Map();
   const env = pinFetchEnv();
   for (const sha of shas) {
+    const tar = join(work, `pin-${sha}.tar`);
+    const cached = pinCacheDir ? join(pinCacheDir, `pin-${sha}.tar`) : undefined;
+    if (cached && (await isNonEmptyFile(cached))) {
+      await copyFile(cached, tar);
+      tars.set(sha, tar);
+      continue;
+    }
     try {
       await git(['-C', pinRepo, 'fetch', '--no-tags', '--depth=1', url.trim(), sha], { env });
     } catch (err) {
       throw pinFetchError(sha, err);
     }
     await git(['-C', pinRepo, 'cat-file', '-e', `${sha}^{commit}`]);
-    const tar = join(work, `pin-${sha}.tar`);
     await execFileP('bash', ['-c', `git -C "$1" archive --format=tar "$2" gra/src gra/data > "$3"`, 'bash', pinRepo, sha, tar], { timeout: 600000, env: withoutPinToken(process.env) });
+    if (cached) {
+      await mkdir(pinCacheDir, { recursive: true });
+      await copyFile(tar, cached);
+    }
     tars.set(sha, tar);
   }
   return tars;
+}
+
+async function isNonEmptyFile(path) {
+  try {
+    return (await stat(path)).size > 0;
+  } catch {
+    return false;
+  }
 }
 
 // Makes sure the scratch ref directory holds three@0.169.0 and esbuild@0.24.0 with the pinned
@@ -701,7 +723,7 @@ async function runStepsLinks(S, refscript) {
 
 // Runs the recipes. Throws Error with `.unavailable = true` when a pin or the dependencies cannot be
 // prepared (the caller reports NOT CHECKED). Returns { ok, problems, results }.
-export async function runReproduction({ root, only, work, cacheDir, repoRoot = REPO_ROOT } = {}) {
+export async function runReproduction({ root, only, work, cacheDir, pinCacheDir, repoRoot = REPO_ROOT } = {}) {
   const ownWork = work === undefined;
   const W = ownWork ? await mkdtemp(join(tmpdir(), 'fixtures-repro-')) : work;
   const S = join(W, 'S');
@@ -724,7 +746,7 @@ export async function runReproduction({ root, only, work, cacheDir, repoRoot = R
     }
     let tars;
     try {
-      tars = shas.size > 0 ? await fetchPins([...new Set(shas.values())], W, repoRoot) : new Map();
+      tars = shas.size > 0 ? await fetchPins([...new Set(shas.values())], W, repoRoot, pinCacheDir) : new Map();
     } catch (err) {
       err.unavailable = true;
       err.message = `pin fetch failed: ${err.message.split('\n')[0]}`;

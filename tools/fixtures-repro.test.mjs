@@ -496,6 +496,50 @@ test('public origin, no token: the pin is fetched as before and no authorization
   }
 });
 
+test('pin cache: a cached tarball of the SHA is reused without a fetch; an empty cache file is fetched again', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'pin-cache-'));
+  try {
+    const { served, pinSha } = await makeOrigin(root);
+    const cacheDir = join(root, 'pin-cache');
+    const cachedFile = join(cacheDir, `pin-${pinSha}.tar`);
+    const first = await startOrigin(served, null);
+    const consumer = await consumerFor(root, first.url);
+    let firstBytes;
+    try {
+      const work = join(root, 'work-1');
+      await mkdir(work, { recursive: true });
+      const { result: tars } = await captureOutput(() => withToken(undefined, () => fetchPins([pinSha], work, consumer, cacheDir)));
+      assert.ok(first.seen.length > 0, 'the first run must fetch the pin');
+      firstBytes = await readFile(tars.get(pinSha));
+      assert.deepEqual(await readFile(cachedFile), firstBytes, 'the cache holds the archive of the SHA');
+    } finally {
+      first.server.close();
+    }
+
+    // The origin is closed now: a run that reuses the cache must not need it.
+    const work2 = join(root, 'work-2');
+    await mkdir(work2, { recursive: true });
+    const { result: tars2 } = await captureOutput(() => withToken(undefined, () => fetchPins([pinSha], work2, consumer, cacheDir)));
+    assert.deepEqual(await readFile(tars2.get(pinSha)), firstBytes, 'a cache hit gives the same bytes as the fetch');
+
+    // Negative control: an empty cache file is not a hit; the pin is fetched again and the file is repaired.
+    await writeFile(cachedFile, '');
+    const second = await startOrigin(served, null);
+    try {
+      gitIn(consumer, ['remote', 'set-url', 'origin', second.url]);
+      const work3 = join(root, 'work-3');
+      await mkdir(work3, { recursive: true });
+      await captureOutput(() => withToken(undefined, () => fetchPins([pinSha], work3, consumer, cacheDir)));
+      assert.ok(second.seen.length > 0, 'an empty cache file must not be used');
+      assert.deepEqual(await readFile(cachedFile), firstBytes, 'the cache file is written again');
+    } finally {
+      second.server.close();
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('private origin with a token: the token is sent and the pin is fetched', async () => {
   const root = await mkdtemp(join(tmpdir(), 'pin-token-'));
   const token = 'tok-good-7f3a';

@@ -231,6 +231,15 @@ jobs:
           path: ${{ runner.temp }}/fixtures-repro-ref-cache
           key: fixtures-three-0.169.0-esbuild-0.24.0-node22
 
+      # R-CLAUDE-D5-CI-CACHE-FIXTURE-20270101: the pinned web sources (git archive per full SHA, tools/fixtures-repro.mjs
+      # fetchPins) are cached. The key is the pin list; a SHA is immutable, so a cached tarball is the archive of that commit.
+      # Measured locally before this change: the pin fetch took 79 s of the 148 s reproduction step.
+      - name: Cache the pinned web sources of the fixture recipes
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/fixtures-pin-cache
+          key: fixtures-pins-${{ hashFiles('.github/scripts/web-pins.tsv') }}
+
       # Round 3 (R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231): the BROWSER generators need Chromium 141 from
       # playwright 1.56.1 (chromium-1194). Installed the same way as frontend-v2.yml (outside the repository).
       # Round 4 (R-CLAUDE-D5-FIXTURES-BROWSER-CI-20261231): the five BROWSER recipes (labels, raster, text,
@@ -272,6 +281,7 @@ jobs:
       - name: Reproduce every fixture generator
         env:
           FIXTURES_REPRO_CACHE: ${{ runner.temp }}/fixtures-repro-ref-cache
+          FIXTURES_PIN_CACHE: ${{ runner.temp }}/fixtures-pin-cache
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           FIXTURES_PIN_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node tools/fixtures-generatory.mjs
