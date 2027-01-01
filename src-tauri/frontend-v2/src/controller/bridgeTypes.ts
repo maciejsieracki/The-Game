@@ -307,10 +307,30 @@ export interface CityCaptureRequestedDto {
   anchorUnitId: number;
 }
 
+/** `CaptureReportRowDto` (camelCase): wiersz raportu zdobycia (web `CaptureReportRow`, bez `collapsible`). Teksty po polsku z silnika. */
+export interface CaptureReportRowDto {
+  label: string;
+  value: string;
+  tone?: 'gain' | 'loss' | 'info';
+  group?: 'przejete' | 'lup' | 'strata';
+}
+
+/** `CityCaptureReportDto` (camelCase), pole `report` w `CityCaptureResultDto` (R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101). */
+export interface CityCaptureReportDto {
+  kind: 'zwykle' | 'stolica' | 'eliminacja';
+  cityId: string;
+  cityName: string;
+  /** Heks miasta (q, r) do ustawienia kamery; kamera nie jest częścią tego DTO. */
+  hex: { q: number; r: number };
+  eliminatedCivLabel?: string;
+  rows: CaptureReportRowDto[];
+  victimRows: CaptureReportRowDto[];
+}
+
 /** `SiegeNoBattleCaptureDto` (camelCase): a city taken without a battle (`StartSiegeStorm`, pin `main.ts:36830-36834`). */
 export interface SiegeNoBattleCaptureDto {
   consumedMachines: SiegeBattleMachineKindDto[];
-  /** `CityCaptureResultDto`, not expanded (as in `SiegeBattleResultDto.capture`). */
+  /** `CityCaptureResultDto` (dekoder raportu: `decodeCityCaptureReport` w `cityCaptureReport.ts`). */
   capture: BattleNestedDto;
 }
 

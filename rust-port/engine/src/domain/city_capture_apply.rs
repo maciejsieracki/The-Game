@@ -42,6 +42,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
 use crate::domain::brake_power::objective_power_for_owner;
+use crate::domain::city_capture_report_dto::{
+    build_city_capture_report_dto, capture_report_kind, CityCaptureReportDto,
+};
 use crate::domain::diplomacy::RelationStatus;
 use crate::domain::diplomacy_war_peace_profile::{record_war_city_loss, WarCityRecord};
 use crate::domain::eliminacja::eliminate_owner;
@@ -299,6 +302,10 @@ pub struct CityCaptureResultDto {
     pub siege_ended: bool,
     /// D-ZMA-4: kroki pinu niewykonane (brak pola w stanie / brak portu).
     pub not_applied: Vec<String>,
+    /// R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101 (D3-74): raport zdobycia (web `showCityCaptureNotice`).
+    /// `None` gdy miasto nie przeszło na zdobywcę.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub report: Option<CityCaptureReportDto>,
 }
 
 /// `isCityCaptureBlockedByDefenders` (`barbarians.ts:499-507`): tylko atakujący barbarzyńca, gdy na heksie stoi
@@ -1580,6 +1587,7 @@ fn apply_capture_to_map(
         techs_copied: Vec::new(),
         siege_ended: false,
         not_applied: Vec::new(),
+        report: None,
     };
     // Krok 2: bramka zdobycia (`main.ts:34661-34677`).
     let units: Vec<(i64, i32, i32)> = state
@@ -1781,6 +1789,14 @@ fn apply_capture_to_map(
             eliminated_civ_label: plunder.eliminated_civ_label.as_deref(),
         },
     );
+    out.report = Some(build_city_capture_report_dto(
+        capture_report_kind(out.eliminated_owner_id.is_some(), out.capital_event),
+        &city_id_web,
+        &city.name,
+        hex,
+        plunder.eliminated_civ_label.as_deref(),
+        &report_rows,
+    ));
     out.captured = true;
     // Krok 4: `validateActiveSieges` na stanie po zdobyciu (miasto zdobyte nie jest już oblegane).
     validate_storm_siege(state, cid, atk_owner);
@@ -1962,6 +1978,7 @@ pub fn apply_siege_capitulation(
             .iter()
             .map(|s| (*s).to_owned())
             .collect(),
+        report: None,
     };
     // D-ZMA-6: wyznaczone stolice PRZED zdobyciem (`capitalCityIdByOwner`).
     let designated: BTreeMap<i64, CityId> = state
@@ -2149,6 +2166,14 @@ pub fn apply_siege_capitulation(
             eliminated_civ_label: plunder.eliminated_civ_label.as_deref(),
         },
     );
+    out.report = Some(build_city_capture_report_dto(
+        capture_report_kind(out.eliminated_owner_id.is_some(), out.capital_event),
+        &city_id_web,
+        &city.name,
+        (i32::from(city.position.x()), i32::from(city.position.y())),
+        plunder.eliminated_civ_label.as_deref(),
+        &report_rows,
+    ));
     out.captured = true;
     steps.push("endMapSiege");
     end_map_siege_state(state, cid);
