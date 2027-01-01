@@ -328,6 +328,26 @@ jobs:
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04d-units node tools/dom-harness/run-k04d-units.mjs || { echo "::error::run-k04d-units exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
+      # K05B harnesses (R-CLAUDE-D5-HARNESS-K05B-CI-20270101): jsdom, no browser. The units harness and the copies check run at
+      # web pin 07d2fbd72 (repin-r4-07d2fbd7, listed for frontend-v2 in .github/scripts/web-pins.tsv); the DTO harness reads only
+      # the port sources. Red harnesses stay out of CI, with a reason in tools/dom-harness-ci-exceptions.json.
+      - name: K05B harnesses (jsdom, pin repin-r4-07d2fbd7)
+        timeout-minutes: 3
+        shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha repin-r4-07d2fbd7)"
+          pin_dir="$RUNNER_TEMP/pin-k05b"
+          rm -rf "$pin_dir"
+          mkdir -p "$pin_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          k_rc=0
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k05b-dto node tools/dom-harness/run-k05b-dto.mjs || { echo "::error::run-k05b-dto exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k05b-units node tools/dom-harness/run-k05b-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k05b-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-k05b-copies node tools/dom-harness/verify-k05b-copies.mjs --pin-dir "$pin_dir" || { echo "::error::verify-k05b-copies exited with code $?"; k_rc=1; }
+          exit "$k_rc"
+
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}
         env:
