@@ -817,7 +817,9 @@ function harnessStepGaps(entry, bramki = map.bramki) {
     .join('\n');
   const exceptions = entry.wyjatkiHarness ?? [];
   const steps = (entry.rozbieznosci ?? []).filter((d) => harnessScriptOf(d.wzorzec) !== null);
-  const missing = steps.filter((d) => !localText.includes(harnessScriptOf(d.wzorzec)));
+  // Match the whole CI command (script and its arguments), not the script name alone: a local chain that runs
+  // the same script with other arguments (e.g. without --pin-dir) must not satisfy the CI step.
+  const missing = steps.filter((d) => !localText.includes(d.wzorzec));
   const problems = [];
   for (const step of missing) {
     if (!exceptions.some((x) => x.wzorzec === step.wzorzec)) {
@@ -835,7 +837,10 @@ function harnessStepGaps(entry, bramki = map.bramki) {
   return problems;
 }
 
-test('K2 harness: every CI dom-harness step is run by a local gate chain of its workflow, or is a justified exception', () => {
+// Scope note (review r1, finding 2): this guard only inspects CI steps that have a documented difference ("rozbieznosci").
+// Completeness over all CI checks is enforced by the K2 test above, which requires every non-local CI check to match
+// a documented difference. Together: a dom-harness CI step is either a local gate step, or a difference that this guard checks.
+test('K2 harness: every CI dom-harness step with a documented difference is run by a local gate chain of its workflow, or is a justified exception', () => {
   for (const file of realWorkflowFiles) {
     assert.deepEqual(harnessStepGaps(map.workflowy[file]).map((p) => `${file}: ${p}`), []);
   }
@@ -860,6 +865,10 @@ test('K2 harness guard: a missing harness step is reported, a justified exceptio
     { wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: ' ' },
   ] }, bramki);
   assert.ok(noReason.some((p) => p.includes('no reason')), noReason.join('\n'));
+  // Same script, different arguments: the local chain runs run-b.mjs --pin-dir x, the CI step runs run-b.mjs --pin-dir y.
+  const otherArgs = harnessStepGaps({ lokalne: ['g'], rozbieznosci: [{ wzorzec: 'node tools/dom-harness/run-b.mjs --pin-dir y', powod: 'r' }] }, bramki);
+  assert.equal(otherArgs.length, 1, otherArgs.join('\n'));
+  assert.ok(otherArgs[0].includes('run-b.mjs --pin-dir y'), otherArgs.join('\n'));
 });
 
 test('summary: CI-only and long parts are never reported as green (K5)', () => {
