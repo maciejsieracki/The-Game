@@ -9,7 +9,7 @@ ZMIANY/COMMIT: Obrona r2 (zarzuty 1–5 z 11-evaluator-r1 / zlecenia rundy 2).
     - linie 207–213: komentarz H6 przepisany jako OBEJŚCIE FIXTURE (opis poniżej); kod fixtury bez zmian.
     - linia 570: pole `source` w JSON wyjściowym nie zawiera już stałego „86d510c66”; bierze nazwę katalogu z `--web-dir` i wskazuje `webVectorsSha256` jako identyfikację wersji (zarzut 4 / H7).
   - dyspozycje/autobot/runs/R-CLAUDE-D5-HARNESS-CZERWONE-PORT-20270101/16-obrona-r2.md (ten plik).
-  - Commit obrony: HEAD gałęzi claude-wip/d5-hcz po tej rundzie (pełny SHA w polu `commit` odpowiedzi StructuredOutput).
+  - Commity obrony r2 na gałęzi claude-wip/d5-hcz: c5c73d7f5f (raport 16-obrona-r2.md + poprawki H6/H7/P5) oraz ae299924f3 (poprawka komentarzy do bramki języka, 2 trafienia → 0). Pełny SHA końcowego HEAD w polu `commit` odpowiedzi StructuredOutput.
   Nie zmieniano: src/** (port Rust), gra/, .github/, tools/i18n-web-divergence.json, WERSJE, parity-v2, 14-operator-r2.md.
   Plik 11-evaluator-r1.md pozostaje nieśledzony i NIE wchodzi do commita.
   Sondy H5 (zarzut 5) zostały usunięte z drzewa roboczego po pomiarze; wyniki w sekcji TESTY.
@@ -39,7 +39,8 @@ TESTY:
     - `node --test tools/dom-harness/*.test.mjs` (w src-tauri/frontend-v2): pass 119, fail 0.
     - `node tools/check-dom-harness-ci.mjs`: ok; harness files reached from CI: 67; run-*.mjs outside CI with an entry: 17; exit 0.
     - `git diff --check` (worktree): czysto.
-    - `node tools/i18n/check-new-code-en.mjs --base 2eb058a2ce4a555fb11b36bd77206b93ed2634a3`: 0 trafień; 100 linii dodanych w 10 plikach, mode=error. Nowe komentarze i komunikaty w tej rundzie są po angielsku.
+    - `node tools/i18n/check-new-code-en.mjs --base 2eb058a2ce4a555fb11b36bd77206b93ed2634a3`: po poprawce ae299924f3 — 0 trafień; 105 linii dodanych w 10 plikach, mode=error. Poprzedni wpis tej sekcji („0 trafień”) był BŁĘDNY: w c5c73d7f5f bramka zgłaszała 2 trafienia (polskie znaki w nowych komentarzach run-repin-ui2b.mjs:208 „pełna” i :211 „Dopłata”). Naprawiono w ae299924f3 (tylko komentarze, kod bez zmian); bramka czyta zacommitowaną treść, więc pomiar po commicie.
+    - `node --test tools/dom-harness/*.test.mjs` po ae299924f3: pass 119, fail 0.
     - ui2b `--kinds picker` na pinie 07d2fbd72 (przed zmianą samego stringu `source`): scenariusze pickera przeszły; pierwsza linia PIX wypisana. Przebieg zakończył się błędem „--out wymaga pełnego zestawu scen” — to zachowanie zamierzone (--out nie działa z --kinds), nie błąd harnessu.
     - cargo: nie uruchamiano (brak zmian w Rust; CARGO_TARGET_DIR nie utworzony). Natywnej aplikacji Tauri nie uruchamiano.
 BLOKADY:
