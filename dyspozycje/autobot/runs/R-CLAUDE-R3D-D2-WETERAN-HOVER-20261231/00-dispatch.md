@@ -76,3 +76,6 @@ Krok 1 (pick gwiazdek, commit „veteran_stars_unit_at”) jest zrobiony. Teraz 
 
 ## DOPISEK, RUNDA 6/10 (Sonnet medium)
 Zrobione: krok 1 (pick, plate_pick::veteran_stars_unit_at) i krok 2 (teksty w locales). Dokończ w tej rundzie całość: krok 5 (ruch kursora w runtime.rs), kroki 3-4 (dymek, moduł frontu z testem), test pętli okna (fixturę z jednostką z gwiazdkami zbuduj w teście), tabela.md i bramki. Czekanie na wspólną blokadę cargo jest normalne: uruchamiaj cargo z długim limitem w tle i nie kończ rundy z tego powodu.
+
+## DOPISEK, RUNDA 7/10 (konflikt z wip po Final Control rundy 6)
+Scalenie z bieżącym wip koliduje w src-tauri/src/gpu3d/runtime.rs. Scal origin/rust-port-wip/civ3-claude-20261220 przez merge --no-ff (bez rebase), rozwiąż konflikty tak, by zachować obie strony (zachowanie i wszystkie testy), pełne bramki na scalonym drzewie. Bez nowych funkcji. Zakres i git diff --check licz względem wip (3 kropki).
