@@ -1,0 +1,86 @@
+{
+  "web": "origin/main",
+  "totalCases": 9335,
+  "totalDiffs": 78,
+  "modules": [
+    {
+      "module": "diplomacyAudience.ts",
+      "cases": 224,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [
+        "muzyka dyplomacji (`startDiplomacyMusic(otherCivId)`/`stopDiplomacyMusic`) — pin: odtwarzacz nie gra (muzyka gry nie uruchomiona), v2: usługa audio niezainstalowana; nie wpływa na DOM",
+        "eksploracja wewnątrz koszyka/modalu otwartego z audiencji — tylko pierwszy poziom (koszyk eksplorowany osobno w `diplomacyTradeBasket.ts`)"
+      ],
+      "domCases": 182,
+      "approvedText": 1,
+      "domEmpty": 15
+    },
+    {
+      "module": "diplomacyNegotiationModal.ts",
+      "cases": 171,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 138,
+      "domEmpty": 54
+    },
+    {
+      "module": "diplomacyTradeBasket.ts",
+      "cases": 8940,
+      "diffs": 78,
+      "examples": [
+        {
+          "label": "koszyk#41(treaty,5,pelny):open",
+          "at": 29802,
+          "pin": "er\">\"na turę\"</span><span class=\"da-deal-total\">\"łącznie 220 Drewno przez 22 tur\"</span></div><div class=\"cdb-row-qty\" data-idx=\"0\" data-side=\"give\"><button class=\"cdb-row-qty-step dip-muted-btn\" data-delta=\"-10\" title=\"",
+          "v2": "er\">\"na turę\"</span><span class=\"da-deal-total\">\"łącznie 220 Drewno przez 22 tury\"</span></div><div class=\"cdb-row-qty\" data-idx=\"0\" data-side=\"give\"><button class=\"cdb-row-qty-step dip-muted-btn\" data-delta=\"-10\" title="
+        },
+        {
+          "label": "koszyk#41(treaty,5,pelny):klik#0",
+          "at": 29802,
+          "pin": "er\">\"na turę\"</span><span class=\"da-deal-total\">\"łącznie 220 Drewno przez 22 tur\"</span></div><div class=\"cdb-row-qty\" data-idx=\"0\" data-side=\"give\"><button class=\"cdb-row-qty-step dip-muted-btn\" data-delta=\"-10\" title=\"",
+          "v2": "er\">\"na turę\"</span><span class=\"da-deal-total\">\"łącznie 220 Drewno przez 22 tury\"</span></div><div class=\"cdb-row-qty\" data-idx=\"0\" data-side=\"give\"><button class=\"cdb-row-qty-step dip-muted-btn\" data-delta=\"-10\" title="
+        },
+        {
+          "label": "koszyk#41(treaty,5,pelny):klik#1",
+          "at": 29802,
+          "pin": "er\">\"na turę\"</span><span class=\"da-deal-total\">\"łącznie 220 Drewno przez 22 tur\"</span></div><div class=\"cdb-row-qty\" data-idx=\"0\" data-side=\"give\"><button class=\"cdb-row-qty-step dip-muted-btn\" data-delta=\"-10\" title=\"",
+          "v2": "er\">\"na turę\"</span><span class=\"da-deal-total\">\"łącznie 220 Drewno przez 22 tury\"</span></div><div class=\"cdb-row-qty\" data-idx=\"0\" data-side=\"give\"><button class=\"cdb-row-qty-step dip-muted-btn\" data-delta=\"-10\" title="
+        },
+        {
+          "label": "koszyk#41(treaty,5,pelny):klik#2",
+          "at": 29802,
+          "pin": "er\">\"na turę\"</span><span class=\"da-deal-total\">\"łącznie 220 Drewno przez 22 tur\"</span></div><div class=\"cdb-row-qty\" data-idx=\"0\" data-side=\"give\"><button class=\"cdb-row-qty-step dip-muted-btn\" data-delta=\"-10\" title=\"",
+          "v2": "er\">\"na turę\"</span><span class=\"da-deal-total\">\"łącznie 220 Drewno przez 22 tury\"</span></div><div class=\"cdb-row-qty\" data-idx=\"0\" data-side=\"give\"><button class=\"cdb-row-qty-step dip-muted-btn\" data-delta=\"-10\" title="
+        },
+        {
+          "label": "koszyk#41(treaty,5,pelny):klik#3",
+          "at": 29801,
+          "pin": "er\">\"na turę\"</span><span class=\"da-deal-total\">\"łącznie 220 Drewno przez 22 tur\"</span></div><div class=\"cdb-row-qty\" data-idx=\"0\" data-side=\"give\"><button class=\"cdb-row-qty-step dip-muted-btn\" data-delta=\"-10\" title=\"",
+          "v2": "er\">\"na turę\"</span><span class=\"da-deal-total\">\"łącznie 220 Drewno przez 22 tury\"</span></div><div class=\"cdb-row-qty\" data-idx=\"0\" data-side=\"give\"><button class=\"cdb-row-qty-step dip-muted-btn\" data-delta=\"-10\" title="
+        }
+      ],
+      "notMeasured": [
+        "koszyk#1(trade,14,pelny): kliknięto 70 z 72 elementów (limit przypadków)",
+        "koszyk#7(trade,14,limit): kliknięto 70 z 138 elementów (limit przypadków)",
+        "koszyk#23(treaty,7,minimalny): kliknięto 70 z 128 elementów (limit przypadków)",
+        "koszyk#41(treaty,5,pelny): kliknięto 70 z 73 elementów (limit przypadków)",
+        "szybka-umowa(pelny): kliknięto 20 z 59 elementów (limit przypadków)",
+        "szybka-umowa(sredni): kliknięto 20 z 43 elementów (limit przypadków)",
+        "szybka-umowa(limit): kliknięto 20 z 138 elementów (limit przypadków)",
+        "pola `validation`/`currencyForbiddenWar`/`treatyPw` w wyniku `basketSummary` — UI ich nie czyta (wartości atrapy harnessu)"
+      ],
+      "domCases": 1774,
+      "approvedText": 317,
+      "domEmpty": 135,
+      "v2Assertions": [
+        {
+          "check": "v2 woła zapytania Rust: basketSummary (2), treatyBasketSummary (1), basketSumPn (7)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    }
+  ]
+}

@@ -9,7 +9,8 @@
  *   unitReplacePicker.ts     port DOM (pole `blockedReason`; `affordable` z DTO)
  *   siegeMapPanel.ts         port DOM (`SiegePanelDto.milicjaRegen`, bez „~” przy Milicji)
  *
- * WEB:  moduły z URUCHOMIONEGO weba — katalog `git archive origin/main gra/src gra/data` (`--web-dir`), spakowane
+ * WEB:  modules from the RUNNING web — directory from `git archive <sha> gra/src gra/data` (`--web-dir`; sha = pin,
+ *       e.g. 86d510c66 or 07d2fbd72), packed
  *       `build.mjs` i wykonane w Chromium (Playwright, `/opt/node-tools`), serwowane po HTTP z localhost.
  * PORT: moduły `src/ui/**` frontend-v2 (`--src`), ten sam `build.mjs`, ta sama instancja Chromium.
  * Wejście portu DOM = „Rust”: `affordable = skarb >= surcharge`; `SiegePanelDto` z tych samych liczb, które web dostaje
@@ -33,6 +34,7 @@
  * `--kinds ai,merge,split,picker,siege` — podzbiór scen (używa `mutate-repin-ui2b.mjs`).
  *
  * Użycie (z `src-tauri/frontend-v2/`):
+ *   git archive <sha> gra/src gra/data | tar -x -C <WEB_DIR>   (sha = pin web, np. 07d2fbd72)
  *   node tools/dom-harness/run-repin-ui2b.mjs --web-dir <WEB_DIR> [--src <src>] [--out <plik>] [--out-full <plik>]
  *        [--png-dir <dir>] [--kinds <lista>] [--tmp-dir <dir>] [--chromium <ścieżka>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
@@ -55,7 +57,7 @@ const argOf = (k) => {
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const WEB_DIR = argOf('--web-dir');
 if (!WEB_DIR) {
-  console.error('Użycie: node tools/dom-harness/run-repin-ui2b.mjs --web-dir <katalog z gra/src origin/main> [--src <src>] [--out <plik>]');
+  console.error('Usage: node tools/dom-harness/run-repin-ui2b.mjs --web-dir <dir with gra/src and gra/data from git archive <sha>, e.g. 07d2fbd72> [--src <src>] [--out <file>]');
   process.exit(2);
 }
 const SRC = resolve(argOf('--src') ?? join(V2_ROOT, 'src'));

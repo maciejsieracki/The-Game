@@ -1,0 +1,79 @@
+unitCardStatus.ts            przypadki= 2271 różnice=0
+diplomacyDealDisplay.ts      przypadki=  552 różnice=4
+   RÓŻNICA item(zloto,zloto,{"perTurn":true,"turns":4}) @547
+     pin: /span><span class="da-deal-total">"łącznie 160 ¤ przez 4 tur"</span>
+     v2 : /span><span class="da-deal-total">"łącznie 160 ¤ przez 4 tury"</span>
+   RÓŻNICA item(surowiec_ilosc,drewno,{"perTurn":true,"turns":4}) @591
+     pin: n><span class="da-deal-total">"łącznie 12 Drewno przez 4 tur"</span>
+     v2 : n><span class="da-deal-total">"łącznie 12 Drewno przez 4 tury"</span>
+   RÓŻNICA item(surowiec_ilosc,Zelazo,{"perTurn":true,"turns":4}) @456
+     pin: an><span class="da-deal-total">"łącznie 4 Żelazo przez 4 tur"</span>
+     v2 : an><span class="da-deal-total">"łącznie 4 Żelazo przez 4 tury"</span>
+   RÓŻNICA item(surowiec_ilosc,konopie <x>,{"perTurn":true,"turns":4}) @665
+     pin: pan class="da-deal-total">"łącznie 8 Konopie <x> przez 4 tur"</span>
+     v2 : pan class="da-deal-total">"łącznie 8 Konopie <x> przez 4 tury"</span>
+orderPanel.ts                przypadki=   73 różnice=0 asercje_v2=3/3 DOM_puste=0/3
+unitRecruitCard.ts           przypadki=   79 różnice=79 DOM_puste=0/78
+   RÓŻNICA CSS @50
+     pin: JSON:"\n.civ-cs .unit-recruit-compact-row{display:grid;grid-template-columns:1.65em minmax(0,1fr) auto;\n  grid-template-areas:\"icon text actions\" \"icon cost actions\"
+     v2 : JSON:"\n.civ-cs .unit-recruit-compact-row{display:flex;flex-wrap:nowrap;align-items:center;gap:0.3em;\n  min-height:0;padding:0.14em 0.3em;margin-bottom:0.14em;overflow:h
+   RÓŻNICA card(Wojownik,#1) @495
+     pin: 16 16v4"></path></svg></div><div class="unit-compact-text"><span class="bld-compact-name">"Wojownik «etykieta 1»"</span><span class="unit-compact-meta">"Miecznik · Kamień"</span></
+     v2 : 16 16v4"></path></svg></div><div class="unit-compact-text"><div class="unit-compact-head"><span class="bld-compact-name" title="Wojownik «etykieta 1»">"Wojownik «etykieta 1»"</span
+   RÓŻNICA card(Procarz,#2) @487
+     pin: 0 .01 0"></path></svg></div><div class="unit-compact-text"><span class="bld-compact-name">"Procarz «etykieta 2»"</span><span class="unit-compact-meta">"Procarz · Brąz"</span></div>
+     v2 : 0 .01 0"></path></svg></div><div class="unit-compact-text"><div class="unit-compact-head"><span class="bld-compact-name" title="Procarz «etykieta 2»">"Procarz «etykieta 2»"</span><
+   RÓŻNICA card(Oszczepnik,#3) @470
+     pin: .5 9 13"></path></svg></div><div class="unit-compact-text"><span class="bld-compact-name">"Oszczepnik «etykieta 3»"</span><span class="unit-compact-meta">"Oszczepnik · Kamień"</spa
+     v2 : .5 9 13"></path></svg></div><div class="unit-compact-text"><div class="unit-compact-head"><span class="bld-compact-name" title="Oszczepnik «etykieta 3»">"Oszczepnik «etykieta 3»"</
+   RÓŻNICA card(Łucznik,#4) @487
+     pin: 4 3-4 3"></path></svg></div><div class="unit-compact-text"><span class="bld-compact-name">"Łucznik «etykieta 4»"</span><span class="unit-compact-meta">"Łucznik · Kamień"</span></di
+     v2 : 4 3-4 3"></path></svg></div><div class="unit-compact-text"><div class="unit-compact-head"><span class="bld-compact-name" title="Łucznik «etykieta 4»">"Łucznik «etykieta 4»"</span><
+cityAttackChoice.ts          przypadki=   16 różnice=0 asercje_v2=1/1 DOM_puste=12/16
+postBattleSummary.ts         przypadki=   24 różnice=0 asercje_v2=2/2 DOM_puste=16/24
+siegeMapPanel.ts             przypadki=  114 różnice=114 asercje_v2=1/1 DOM_puste=0/114
+   RÓŻNICA show#0.qfalse.mefalse.null @9942
+     pin: iv><div>"Oblegających: "<b>"0"</b></div><div>"Atrycja: "<b>"−1"</b>"/turę"</div><div class="full">"Milicja przy szturmie: ~"<b>"1"</b></div></div><div class="civ-smp-mach"><div cla
+     v2 : iv><div>"Oblegających: "<b>"0"</b></div><div>"Atrycja: "<b>"brak (zapasy)"</b></div><div class="full">"Milicja przy szturmie: "<b>"1"</b></div></div><div class="civ-smp-mach"><div 
+   RÓŻNICA show#0.qfalse.mefalse.Enter @9942
+     pin: iv><div>"Oblegających: "<b>"0"</b></div><div>"Atrycja: "<b>"−1"</b>"/turę"</div><div class="full">"Milicja przy szturmie: ~"<b>"1"</b></div></div><div class="civ-smp-mach"><div cla
+     v2 : iv><div>"Oblegających: "<b>"0"</b></div><div>"Atrycja: "<b>"brak (zapasy)"</b></div><div class="full">"Milicja przy szturmie: "<b>"1"</b></div></div><div class="civ-smp-mach"><div 
+   RÓŻNICA show#0.qfalse.mefalse.1 @9942
+     pin: iv><div>"Oblegających: "<b>"0"</b></div><div>"Atrycja: "<b>"−1"</b>"/turę"</div><div class="full">"Milicja przy szturmie: ~"<b>"1"</b></div></div><div class="civ-smp-mach"><div cla
+     v2 : iv><div>"Oblegających: "<b>"0"</b></div><div>"Atrycja: "<b>"brak (zapasy)"</b></div><div class="full">"Milicja przy szturmie: "<b>"1"</b></div></div><div class="civ-smp-mach"><div 
+   RÓŻNICA show#0.qfalse.mefalse.2 @9942
+     pin: iv><div>"Oblegających: "<b>"0"</b></div><div>"Atrycja: "<b>"−1"</b>"/turę"</div><div class="full">"Milicja przy szturmie: ~"<b>"1"</b></div></div><div class="civ-smp-mach"><div cla
+     v2 : iv><div>"Oblegających: "<b>"0"</b></div><div>"Atrycja: "<b>"brak (zapasy)"</b></div><div class="full">"Milicja przy szturmie: "<b>"1"</b></div></div><div class="civ-smp-mach"><div 
+   RÓŻNICA show#0.qfalse.mefalse.3 @9942
+     pin: iv><div>"Oblegających: "<b>"0"</b></div><div>"Atrycja: "<b>"−1"</b>"/turę"</div><div class="full">"Milicja przy szturmie: ~"<b>"1"</b></div></div><div class="civ-smp-mach"><div cla
+     v2 : iv><div>"Oblegających: "<b>"0"</b></div><div>"Atrycja: "<b>"brak (zapasy)"</b></div><div class="full">"Milicja przy szturmie: "<b>"1"</b></div></div><div class="civ-smp-mach"><div 
+diploUiSkin.ts               przypadki=  352 różnice=0 DOM_puste=1/1
+icons/iconRegistry.ts        przypadki=   48 różnice=0
+mapUnitHudSkin.ts            przypadki=   10 różnice=0 DOM_puste=1/1
+armyMergePanel.ts            przypadki=   12 różnice=12 DOM_puste=12/12
+   RÓŻNICA show#0.null @273
+     pin: :flex;align-items:center;justify-content:center;\n  padding:16px;box-sizing:border-box;overflow:hidden;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .
+     v2 : :flex;align-items:center;justify-content:center;\n  padding:24px;box-sizing:border-box;overflow:hidden;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .
+   RÓŻNICA show#0.Enter @273
+     pin: :flex;align-items:center;justify-content:center;\n  padding:16px;box-sizing:border-box;overflow:hidden;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .
+     v2 : :flex;align-items:center;justify-content:center;\n  padding:24px;box-sizing:border-box;overflow:hidden;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .
+   RÓŻNICA show#0.Escape @273
+     pin: :flex;align-items:center;justify-content:center;\n  padding:16px;box-sizing:border-box;overflow:hidden;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .
+     v2 : :flex;align-items:center;justify-content:center;\n  padding:24px;box-sizing:border-box;overflow:hidden;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .
+   RÓŻNICA show#0.merge @273
+     pin: :flex;align-items:center;justify-content:center;\n  padding:16px;box-sizing:border-box;overflow:hidden;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .
+     v2 : :flex;align-items:center;justify-content:center;\n  padding:24px;box-sizing:border-box;overflow:hidden;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .
+   RÓŻNICA show#0.sep @273
+     pin: :flex;align-items:center;justify-content:center;\n  padding:16px;box-sizing:border-box;overflow:hidden;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .
+     v2 : :flex;align-items:center;justify-content:center;\n  padding:24px;box-sizing:border-box;overflow:hidden;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .
+icons/wikiBookIcon.ts        przypadki=    5 różnice=0
+powerOverlayHud.ts           przypadki=   19 różnice=0 DOM_puste=0/4
+armyListHud.ts               przypadki=   23 różnice=0 asercje_v2=1/1 DOM_puste=0/23
+bottomBarHud.ts              przypadki=    8 różnice=0 DOM_puste=0/8
+cityListHud.ts               przypadki=    7 różnice=0 DOM_puste=0/7
+empireOverlayHud.ts          przypadki=    5 różnice=1 DOM_puste=0/5
+   RÓŻNICA culture#1 @2123
+     pin: ięg"</th></tr><tr><td>"Rzym <x>"</td><td>"200"</td><td>"3 hex"</td></tr><tr><td>"Ostia"</td><td>"140"</td><td>"2 hex"</td></tr></tbody></table><p style="font-size:11px;color:#7a849
+     v2 : ięg"</th></tr><tr><td>"Rzym <x>"</td><td>"200"</td><td>"3 heksy"</td></tr><tr><td>"Ostia"</td><td>"140"</td><td>"2 heksy"</td></tr></tbody></table><p style="font-size:11px;color:#7
+dom-harness-level1a: pin-dir=/tmp/claude-0/s/978716030049/scratchpad/pin-edb8fb56 modules=17 cases=3618 diffs=210 jsdomErrors=0
+exit=1

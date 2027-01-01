@@ -2,7 +2,7 @@ STATUS: PASS-WITH-NOTES
 DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-HARNESS-CZERWONE-PORT-20270101
 GOAL: Poz. 224 — harnessy run-level1a, run-level2, run-c4, run-cycles, run-hud-empire oraz run-repin-ui2b, ui2d, ui2e-cycles: na pinie web 07d2fbd72 ustalić, czy różnice to port czy harness; luki portu spisać z właścicielem (D3/D6).
-ZMIANY/COMMIT: worktree /tmp/claude-0/s/978716030049/scratchpad/wt-hcz, gałąź claude-wip/d5-hcz, baza 2eb058a2ce. Commit: SHA w polu commit odpowiedzi StructuredOutput (commit runda 2 po wpisie tej sekcji).
+ZMIANY/COMMIT: worktree /tmp/claude-0/s/978716030049/scratchpad/wt-hcz, gałąź claude-wip/d5-hcz, baza 2eb058a2ce. Commit operatora r2: fd3513ef951ff06d370561efde927bf2bc38b2bb (przodek HEAD claude-wip/d5-hcz; korekta FC r2 zarzut 3). Sprostowanie: SHA a8a1a48be4 z pierwotnej wersji tej sekcji nie jest przodkiem 5a6cb1e838 i nie jest właściwym SHA; poprawny SHA to fd3513ef951ff06d370561efde927bf2bc38b2bb.
   Allowlista (src-tauri/frontend-v2/tools/dom-harness/**, katalog runu). Zmienione pliki:
   - tools/dom-harness/run-level2.mjs, run-c4.mjs, run-cycles.mjs, run-hud-empire.mjs — pkt 4 FC: linia podsumowania i pole `pin` w JSON biorą `PIN_DIR` (zamiast sztywnego `edb8fb56`), jak w run-level1a.mjs. Linia podsumowania po angielsku (bramka języka; parsery mutate-*.mjs szukają prefiksu `dom-harness-<nazwa>:` oraz linii per-moduł `różnice=`, nie pól podsumowania — sprawdzone).
   - tools/dom-harness/run-repin-ui2b.mjs — pkt 5 FC (COVER-FAIL „picker dostępna: Enter wybiera”): fixture opcji pickera dla strony web dostaje `moneyCost: o.surcharge` (web 07d2fbd72 `gra/src/ui/unitReplacePicker.ts:181-183` liczy dostępność z `o.moneyCost`; fixture podawał tylko `surcharge`, więc web wyszarzał wszystkie pozycje). Port bez zmian (dostępność z `affordable` jak dotąd). Przyczyna: HARNESS (dryf pinu: 86d510c czytał `surcharge`).
@@ -36,7 +36,7 @@ TESTY:
   - `node --test tools/dom-harness/*.test.mjs` (w src-tauri/frontend-v2): pass 119, fail 0.
   - `node tools/check-dom-harness-ci.mjs` (w src-tauri/frontend-v2): ok; harness files reached from CI: 67; run-*.mjs outside CI with an entry: 17; exit 0.
   - `git diff --check` (w worktree): czysto.
-  - `node tools/i18n/check-new-code-en.mjs --base 2eb058a2ce4a555fb11b36bd77206b93ed2634a3` (przed commitem): 0 trafień; 89 linii dodanych w 9 plikach; mode=error. Po commicie (HEAD a8a1a48be4, po poprawce komentarza w run-repin-ui2b.mjs na angielski): 0 trafień.
+  - `node tools/i18n/check-new-code-en.mjs --base 2eb058a2ce4a555fb11b36bd77206b93ed2634a3` (przed commitem): 0 trafień; 89 linii dodanych w 9 plikach; mode=error. Po commicie (commit fd3513ef951ff06d370561efde927bf2bc38b2bb, po poprawce komentarza w run-repin-ui2b.mjs na angielski): 0 trafień — ta wartość była błędna, patrz sprostowanie w 18-operator-r3.md (w c5c73d7f5f/ae299924f3 bramka zgłaszała 2 trafienia; naprawiono w ae299924f3).
   - cargo: nie uruchamiano (brak zmian w Rust); CARGO_TARGET_DIR nie utworzony.
   - Natywnej aplikacji Tauri nie uruchamiano.
 BLOKADY / WERDYKTY PRZYCZYN (K1):
