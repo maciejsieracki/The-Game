@@ -31,6 +31,7 @@
 pub mod battle;
 pub mod city_panel;
 pub mod diplo_list;
+pub mod game_end;
 pub mod ids;
 pub mod map;
 pub mod overlays;
@@ -54,6 +55,10 @@ pub use city_panel::{
 };
 pub use diplo_list::{
     validate_diplo_list, DiploListDto, DiploListEntryDto, DiploListInvalid, KNOWN_DIPLO_LIST_GAPS,
+};
+pub use game_end::{
+    validate_game_end, GameEndDto, GameEndInvalid, GameEndKind, GAP_GAME_END_CYWILIZACJA,
+    GAP_GAME_END_EPOKA, GAP_GAME_END_TURA, GAP_GAME_END_UDZIAL_MOCY, KNOWN_GAME_END_GAPS,
 };
 pub use ids::{
     CityId, HexCoord, IdOutOfRange, OwnerRef, PlayerId, UnitId, BARBARIAN_OWNER_JSON, MAX_SAFE_ID,

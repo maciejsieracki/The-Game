@@ -76,6 +76,15 @@ export type EngineCommand =
   /** `DisbandUnit { unit_id: u64 }` (R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231): disband one human unit. */
   | { kind: 'disband_unit'; unit_id: number }
   /**
+      * `ResolveFieldBattle` (R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224; web `onAuto` -> `doMapAutoResolve`): resolves the
+      * field battle waiting after a march attack. Answer: `State` + `fieldBattle`. Without an open window: `engine_rejected`.
+   */
+  | { kind: 'resolve_field_battle' }
+  /**
+   * `CancelFieldBattle` (web `onCancel` -> `hidePreBattle()`): closes the pre-battle window without resolving it.
+   */
+  | { kind: 'cancel_field_battle' }
+  /**
    * `FoundFirstCity { #[serde(default, skip_serializing_if)] position }` (R-CLAUDE-SESJA-AI-B-20261220): pierwsze miasto
    * człowieka (web `tryFoundPlayerCityAt`). Brak `position` = `start_plan.playerStartHex`; klucz pomijany, gdy brak.
    */
@@ -118,6 +127,11 @@ export type EngineCommand =
    * Luki w `gaps`, nie zera.
    */
   | { kind: 'get_diplo_list' }
+  /**
+   * `GetGameEnd` (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231): end of game (web `buildVictoryScreenData`, `main.ts:43488`).
+   * No parameters. Answer: `State` (state unchanged) + `gameEnd`, once the game has ended.
+   */
+  | { kind: 'get_game_end' }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -298,6 +312,13 @@ export interface CityCaptureRequestedDto {
   anchorUnitId: number;
 }
 
+/** `SiegeNoBattleCaptureDto` (camelCase): a city taken without a battle (`StartSiegeStorm`, pin `main.ts:36830-36834`). */
+export interface SiegeNoBattleCaptureDto {
+  consumedMachines: SiegeBattleMachineKindDto[];
+  /** `CityCaptureResultDto`, not expanded (as in `SiegeBattleResultDto.capture`). */
+  capture: BattleNestedDto;
+}
+
 /** `SiegeBattleResultDto` (camelCase): wynik `FinishSiegeBattle`. */
 export interface SiegeBattleResultDto {
   winner: BattleWinnerDto;
@@ -332,6 +353,8 @@ export interface SiegeBattlePayload {
   result?: SiegeBattleResultDto;
   setup?: BattleNestedDto;
   towerShooter?: SiegeTowerShooterDto;
+  /** Capture without a battle (only the `StartSiegeStorm` response, phase `applied`, no scene). */
+  noBattleCapture?: SiegeNoBattleCaptureDto;
   speedIdx?: number;
   speedMul?: number;
 }
@@ -349,6 +372,7 @@ export type SiegeBattleErrorDto =
   | { code: 'city_tile_missing'; cityId: number }
   | { code: 'no_defenders_wall_intact'; cityId: number }
   | { code: 'no_defenders_capture_requested'; cityId: number }
+  | { code: 'city_without_wall'; cityId: number }
   | { code: 'not_finished' }
   | { code: 'session'; detail: string }
   | { code: 'adapter'; detail: string }
@@ -421,6 +445,65 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_diplo_list`.
    */
   diploList?: DiploListBridgeDto;
+  /**
+   * R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231: Rust `BridgeResponse.game_end: Option<GameEndDto>` (camelCase) becomes `?:`.
+   * Present on state answers once the game has ended, and in the `get_game_end` answer. Absent = the game still runs.
+   */
+  gameEnd?: GameEndBridgeDto;
+  /**
+      * R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: Rust `BridgeResponse.field_battle: Option<FieldBattleOutcome>`
+      * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Only the `resolve_field_battle` answer.
+   */
+  fieldBattle?: FieldBattleOutcomeDto;
+}
+
+/** Rust `FieldBattleWinner` (`snake_case`): result of the automatic field battle resolution. */
+export type FieldBattleWinnerDto = 'none' | 'tie' | 'attacker' | 'defender';
+
+/**
+ * Rust `FieldBattleOutcome` (`field_battle.rs`, camelCase): result of `resolve_field_battle`. `mAtk` / `mDef` = combat
+ * strength of the sides (`rosterFieldPowerM` / `effectiveDefenderM`), straty w procentach (`resolveAutoBattleByPower`),
+    * deaths by unit id.
+ */
+export interface FieldBattleOutcomeDto {
+  winner: FieldBattleWinnerDto;
+  mAtk: number;
+  mDef: number;
+  lossAtkPct: number;
+  lossDefPct: number;
+  deadAttackerIds: number[];
+  deadDefenderIds: number[];
+}
+
+/**
+    * Rust `PlayableFieldBattle` (`field_battle.rs`, camelCase): the `fieldBattle` field of the game STATE (field battle pre-battle
+    * window waiting after a march with attack). Present only while the window is open (`skip_serializing_if`). `atkStart` = positions of
+    * the attackers at the moment of opening, `[id, q, r]`. `structBonusPct` = fort 100 / outpost 50 / 0 (web `dStructBonus4`);
+    * `preBattleSzanseAtkPct` = the attacker's odds in percent (web `szanse4`).
+ */
+export interface FieldBattleWindowDto {
+  attackerUnitId: number;
+  defenderUnitId: number;
+  battleQ: number;
+  battleR: number;
+  atkRosterIds: number[];
+  defRosterIds: number[];
+  atkStart: [number, number, number][];
+  terrain: string;
+  canRetreat: boolean;
+  structBonusPct: number;
+  preBattleSzanseAtkPct: number;
+}
+
+/**
+ * Game state fields for the field battle (additive): `fieldBattle` only while the window is open, the counter whenever > 0.
+ * Not intersected into a `PlayableState` type: the state shape is outside #411 and this repo has no such TS type
+ * (`EngineBridgeResult<S = unknown>` above, `S` = `PlayableState`). The shape is pinned by
+ * `FIELD_BATTLE_STATE_FIELDS` in `bridgeTypes.typetest.ts`; attach it where the state type is declared.
+ */
+export interface FieldBattleStateFieldsDto {
+  fieldBattle?: FieldBattleWindowDto;
+  fieldBattlesResolved?: number;
 }
 
 // ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────
@@ -525,6 +608,29 @@ export interface DiploListBridgeDto {
  */
 export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' }> {
   return { kind: 'get_diplo_list' };
+}
+
+/**
+ * `GetGameEnd` (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231). No parameters.
+ */
+export function getGameEnd(): Extract<EngineCommand, { kind: 'get_game_end' }> {
+  return { kind: 'get_game_end' };
+}
+
+/** Kind of game end (Rust `GameEndKind`, `rename_all = "lowercase"`). */
+export type GameEndKindBridge = 'dominacja' | 'nauka' | 'przegrana';
+
+/**
+ * `GameEndDto` from the bridge (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231; `view-model/src/game_end.rs`). A field without
+ * data is omitted, and its name is in `gaps` (in the order of `KNOWN_GAME_END_GAPS`). `udzialMocy` only for `dominacja`.
+ */
+export interface GameEndBridgeDto {
+  rodzaj: GameEndKindBridge;
+  tura?: number;
+  udzialMocy?: number;
+  epoka?: string;
+  cywilizacja?: string;
+  gaps: string[];
 }
 
 /**

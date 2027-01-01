@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 40] = [
+const COMMAND_KINDS: [&str; 43] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -72,6 +72,9 @@ const COMMAND_KINDS: [&str; 40] = [
     "reorder_research_plan",
     "get_human_research",
     "disband_unit",
+    "resolve_field_battle",
+    "cancel_field_battle",
+    "get_game_end",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -118,6 +121,9 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::ReorderResearchPlan { .. } => 37,
         EngineCommand::GetHumanResearch => 38,
         EngineCommand::DisbandUnit { .. } => 39,
+        EngineCommand::ResolveFieldBattle => 40,
+        EngineCommand::CancelFieldBattle => 41,
+        EngineCommand::GetGameEnd => 42,
     }
 }
 
@@ -252,6 +258,9 @@ fn every_command() -> Vec<EngineCommand> {
         },
         EngineCommand::GetHumanResearch,
         EngineCommand::DisbandUnit { unit_id: 1 },
+        EngineCommand::ResolveFieldBattle,
+        EngineCommand::CancelFieldBattle,
+        EngineCommand::GetGameEnd,
     ]
 }
 
@@ -2304,4 +2313,332 @@ fn get_city_panel_rejects_an_unknown_city_without_a_state_change() {
         state_from(&created.response.result),
         "state unchanged after a rejected query"
     );
+}
+
+/// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: the bridge resolves the field battle with `move_unit` commands (with attack) ->
+/// `resolve_field_battle`; the state carries `fieldBattle` only while the window is open, and the response `field_battle` only after the resolution.
+#[test]
+fn field_battle_bridge_answers_with_state_and_outcome() {
+    use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
+    use civ_engine::domain::playable::MovementPoints;
+    use civ_engine::domain::PlayerId;
+    use civ_engine::{
+        PlayableGame, PlayableMap, PlayablePlayer, PlayableTerrain, PlayableTile, PlayableUnit,
+        PlayableUnitKind, PositionDto, UnitId,
+    };
+    let mut state = PlayableGame::new(StartGameParams::default())
+        .expect("scenariusz startowy")
+        .state()
+        .clone();
+    let tile = |x: u16| PlayableTile {
+        position: PositionDto::new(x, 0),
+        terrain: PlayableTerrain::Plains,
+        forest: false,
+        passable: PlayableTerrain::Plains.is_passable(),
+    };
+    let unit = |id: u64, owner: u64, x: u16| PlayableUnit {
+        id: UnitId::new(id),
+        owner_id: PlayerId::new(owner),
+        kind: PlayableUnitKind::Warrior,
+        position: PositionDto::new(x, 0),
+        movement: MovementPoints::new(1.0),
+        movement_max: MovementPoints::new(1.0),
+        selected: false,
+    };
+    state.map = PlayableMap {
+        width: 4,
+        height: 1,
+        tiles: (0..4).map(tile).collect(),
+        improvements: Vec::new(),
+        features: Default::default(),
+    };
+    state.cities.clear();
+    state.units = vec![unit(900, 1, 0), unit(950, 2, 2)];
+    state.players.push(PlayablePlayer {
+        id: PlayerId::new(2),
+        name: "AI".to_owned(),
+        civilization: "player-2".to_owned(),
+        is_human: false,
+    });
+    state.planned_marches.clear();
+    state.economy = Default::default();
+    state.war.diplomacy.set_relation(
+        CivilizationPair::new(PlayerId::new(1), PlayerId::new(2)),
+        Relation::new(0.0, 0.0, RelationStatus::War),
+    );
+    let mut game = PlayableGame::from_state(state);
+    game.select_unit(900).expect("zaznaczenie");
+    let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(game));
+
+    let moved = bridge
+        .handle(BridgeRequest::new(
+            "march",
+            EngineCommand::MoveUnit {
+                unit_id: 900,
+                destination: civ_engine::PositionDto::new(2, 0),
+                attack_unit_id: Some(950),
+            },
+        ))
+        .expect("move_unit with attack");
+    assert!(
+        moved.response.field_battle.is_none(),
+        "response without a result"
+    );
+    let window = serde_json::to_value(state_from(&moved.response.result)).expect("json stanu");
+    assert_eq!(window["fieldBattle"]["defenderUnitId"], json!(950));
+    assert_eq!(window["fieldBattle"]["canRetreat"], json!(true));
+    // K1 through the bridge: the march plan with force is cleared when the window opens (web `clearPlannedMarch`,
+    // `force = true`, `main.ts:31051-31056`). The key is skipped when the list is empty (`skip_serializing_if`).
+    assert!(
+        window.get("plannedMarches").is_none(),
+        "K1: the march plan is cleared when the battle window opens"
+    );
+
+    let resolved = bridge
+        .handle(BridgeRequest::new(
+            "resolve",
+            EngineCommand::ResolveFieldBattle,
+        ))
+        .expect("resolve_field_battle");
+    let outcome = resolved
+        .response
+        .field_battle
+        .clone()
+        .expect("battle result");
+    let after = serde_json::to_value(state_from(&resolved.response.result)).expect("json stanu");
+    assert!(after.get("fieldBattle").is_none(), "window closed");
+    assert_eq!(after["fieldBattlesResolved"], json!(1));
+    let wire = serde_json::to_value(&resolved.response).expect("json odpowiedzi");
+    assert_eq!(
+        wire["fieldBattle"]["winner"],
+        serde_json::to_value(outcome.winner).expect("winner json")
+    );
+
+    let err = bridge
+        .handle(BridgeRequest::new(
+            "cancel-none",
+            EngineCommand::CancelFieldBattle,
+        ))
+        .expect_err("no window");
+    assert_eq!(err.code, BridgeErrorCode::EngineRejected);
+}
+
+/// Bridge with the pre-battle window in the field (K5/K6, round 1 defence): game state with unit 900 of player 1 and enemy 950 of player 2,
+/// `at_war` sets the war (web: `playerIsAtWarWith`). Without war a `MoveUnit` with attack is refused for lack of consent.
+fn bridge_with_pre_battle_window(at_war: bool) -> EngineBridge<CivEngineAdapter> {
+    use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
+    use civ_engine::domain::playable::MovementPoints;
+    use civ_engine::domain::PlayerId;
+    use civ_engine::{
+        PlayableGame, PlayableMap, PlayablePlayer, PlayableTerrain, PlayableTile, PlayableUnit,
+        PlayableUnitKind, PositionDto, UnitId,
+    };
+    let mut state = PlayableGame::new(StartGameParams::default())
+        .expect("scenariusz startowy")
+        .state()
+        .clone();
+    let tile = |x: u16| PlayableTile {
+        position: PositionDto::new(x, 0),
+        terrain: PlayableTerrain::Plains,
+        forest: false,
+        passable: PlayableTerrain::Plains.is_passable(),
+    };
+    let unit = |id: u64, owner: u64, x: u16| PlayableUnit {
+        id: UnitId::new(id),
+        owner_id: PlayerId::new(owner),
+        kind: PlayableUnitKind::Warrior,
+        position: PositionDto::new(x, 0),
+        movement: MovementPoints::new(1.0),
+        movement_max: MovementPoints::new(1.0),
+        selected: false,
+    };
+    state.map = PlayableMap {
+        width: 4,
+        height: 1,
+        tiles: (0..4).map(tile).collect(),
+        improvements: Vec::new(),
+        features: Default::default(),
+    };
+    state.cities.clear();
+    state.units = vec![unit(900, 1, 0), unit(950, 2, 2)];
+    state.players.push(PlayablePlayer {
+        id: PlayerId::new(2),
+        name: "AI".to_owned(),
+        civilization: "player-2".to_owned(),
+        is_human: false,
+    });
+    state.planned_marches.clear();
+    state.economy = Default::default();
+    if at_war {
+        state.war.diplomacy.set_relation(
+            CivilizationPair::new(PlayerId::new(1), PlayerId::new(2)),
+            Relation::new(0.0, 0.0, RelationStatus::War),
+        );
+    }
+    let mut game = PlayableGame::from_state(state);
+    game.select_unit(900).expect("zaznaczenie");
+    EngineBridge::new(CivEngineAdapter::from_game(game))
+}
+
+/// K6 (round 1 defence, point 8): the refusal of war consent has its own machine code `war_consent_required` (not
+/// `engine_rejected`), and the game state is identical before and after the refusal.
+#[test]
+fn move_with_attack_without_war_has_war_consent_required_code_without_state_change() {
+    let mut bridge = bridge_with_pre_battle_window(false);
+    let before = serde_json::to_value(state_from(
+        &bridge
+            .handle(BridgeRequest::new("stan-przed", EngineCommand::GetState))
+            .expect("stan przed")
+            .response
+            .result,
+    ))
+    .expect("json stanu");
+    let err = bridge
+        .handle(BridgeRequest::new(
+            "march-without-war",
+            EngineCommand::MoveUnit {
+                unit_id: 900,
+                destination: civ_engine::PositionDto::new(2, 0),
+                attack_unit_id: Some(950),
+            },
+        ))
+        .expect_err("atak bez wojny");
+    assert_eq!(err.code, BridgeErrorCode::WarConsentRequired);
+    let wire = serde_json::to_value(&err).expect("error json");
+    assert_eq!(wire["code"], json!("war_consent_required"));
+    let after = serde_json::to_value(state_from(
+        &bridge
+            .handle(BridgeRequest::new("stan-po", EngineCommand::GetState))
+            .expect("stan po")
+            .response
+            .result,
+    ))
+    .expect("json stanu");
+    assert_eq!(before, after, "refusal does not change the state");
+}
+
+/// K5 (round 1 defence): the field pre-battle window is modal (web `showPreBattle`), so a storm from the map
+/// (`StartSiegeStorm`) is refused and the window stays open.
+#[test]
+fn start_siege_storm_in_field_battle_window_is_refused() {
+    let mut bridge = bridge_with_pre_battle_window(true);
+    bridge
+        .handle(BridgeRequest::new(
+            "march",
+            EngineCommand::MoveUnit {
+                unit_id: 900,
+                destination: civ_engine::PositionDto::new(2, 0),
+                attack_unit_id: Some(950),
+            },
+        ))
+        .expect("march with attack: window open");
+    let err = bridge
+        .handle(BridgeRequest::new(
+            "storm",
+            EngineCommand::StartSiegeStorm {
+                city_id: 1,
+                unit_id: 900,
+            },
+        ))
+        .expect_err("storm in the field battle window");
+    assert_eq!(err.code, BridgeErrorCode::EngineRejected);
+    let state = serde_json::to_value(state_from(
+        &bridge
+            .handle(BridgeRequest::new("stan", EngineCommand::GetState))
+            .expect("stan")
+            .response
+            .result,
+    ))
+    .expect("json stanu");
+    assert_eq!(state["fieldBattle"]["defenderUnitId"], json!(950));
+}
+
+/// K1 through the bridge (R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224, round 3 finding 7): the march with attack goes only
+/// through the `MoveUnit` command. The first segment ends at distance 2 from the target, which was visible at the order
+/// thanks to the human spotter on x=5 (sight 2 reaches x=3). No window is opened and the attack plan stays (web
+/// `tryLaunchMarchAttack`, `main.ts:31134-31135`, checks `hexDistance <= 1` after the segment).
+#[test]
+fn move_unit_segment_ending_two_hexes_from_target_opens_no_window_through_the_bridge() {
+    use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
+    use civ_engine::domain::playable::MovementPoints;
+    use civ_engine::domain::PlayerId;
+    use civ_engine::{
+        PlayableGame, PlayableMap, PlayablePlayer, PlayableTerrain, PlayableTile, PlayableUnit,
+        PlayableUnitKind, PositionDto, UnitId,
+    };
+    let mut state = PlayableGame::new(StartGameParams::default())
+        .expect("start scenario")
+        .state()
+        .clone();
+    let tile = |x: u16| PlayableTile {
+        position: PositionDto::new(x, 0),
+        terrain: PlayableTerrain::Plains,
+        forest: false,
+        passable: PlayableTerrain::Plains.is_passable(),
+    };
+    let unit = |id: u64, owner: u64, x: u16| PlayableUnit {
+        id: UnitId::new(id),
+        owner_id: PlayerId::new(owner),
+        kind: PlayableUnitKind::Warrior,
+        position: PositionDto::new(x, 0),
+        movement: MovementPoints::new(1.0),
+        movement_max: MovementPoints::new(1.0),
+        selected: false,
+    };
+    state.map = PlayableMap {
+        width: 6,
+        height: 1,
+        tiles: (0..6).map(tile).collect(),
+        improvements: Vec::new(),
+        features: Default::default(),
+    };
+    state.cities.clear();
+    state.units = vec![unit(900, 1, 0), unit(950, 2, 3), unit(902, 1, 5)];
+    state.players.push(PlayablePlayer {
+        id: PlayerId::new(2),
+        name: "AI".to_owned(),
+        civilization: "player-2".to_owned(),
+        is_human: false,
+    });
+    state.planned_marches.clear();
+    state.economy = Default::default();
+    state.war.diplomacy.set_relation(
+        CivilizationPair::new(PlayerId::new(1), PlayerId::new(2)),
+        Relation::new(0.0, 0.0, RelationStatus::War),
+    );
+    let mut game = PlayableGame::from_state(state);
+    game.select_unit(900).expect("selection");
+    let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(game));
+
+    let moved = bridge
+        .handle(BridgeRequest::new(
+            "march-two-hexes",
+            EngineCommand::MoveUnit {
+                unit_id: 900,
+                destination: PositionDto::new(3, 0),
+                attack_unit_id: Some(950),
+            },
+        ))
+        .expect("move_unit with attack: target visible at the order");
+    let after = state_from(&moved.response.result);
+    assert!(
+        after.field_battle.is_none(),
+        "distance 2 after the segment: no window"
+    );
+    assert_eq!(
+        after
+            .units
+            .iter()
+            .find(|unit| unit.id.get() == 900)
+            .map(|unit| unit.position),
+        Some(PositionDto::new(1, 0)),
+        "the segment ran to the end of the movement"
+    );
+    assert_eq!(after.planned_marches.len(), 1, "the march plan stays");
+    assert_eq!(
+        after.march_attack_targets.get(&UnitId::new(900)),
+        Some(&UnitId::new(950)),
+        "the attack target stays in the plan"
+    );
+    assert_eq!(moved.response.field_battle, None, "no battle result");
 }

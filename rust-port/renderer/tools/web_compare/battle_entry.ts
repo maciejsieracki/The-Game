@@ -16,10 +16,23 @@
 // armies, so `_placeUnits` spawns the units. What a battle would do to them is
 // started by the methods of the class: `_doMove` and `_doMeleeAttack` at their
 // moments, `_moveDeployUnit` for a unit moved in the deploy phase, and the two bar
-// updates after a value was set. The battle itself (`play`) never starts, so no
-// turn is planned and the only random number that reaches the picture, the hit
-// roll of `_singleBlow` (:8960), is not drawn: it falls 150 ms into a blow
-// (`BLOW_HIT_T`) and `now` lies before it.
+// updates after a value was set. The battle_shots* scenes
+// (R-CLAUDE-R3D-D1-BITWA-POCISKI-20261231) start the projectiles the same way:
+// `_doRangedAttack`, `_attackWallTile` (the catapult stone) and `_fireOneTower`;
+// their blows come 380 / 700 ms later, after the picture. The battle itself
+// (`play`) never starts, so no turn is planned and the only random number that
+// reaches the picture, the hit roll of `_singleBlow` (:8960), is not drawn: it
+// falls 150 ms into a blow (`BLOW_HIT_T`) and `now` lies before it.
+// The battle_breach_* scenes (R-CLAUDE-R3D-D1-BITWA-WYLOM-20261231) call
+// `_breachWallTile` / `_breachGate` of the class on the built board; the frame
+// is drawn before and after, and every ROI of a fallen part has to change.
+// The battle_towers_* scenes (R-CLAUDE-R3D-D1-BITWA-WIEZE-20261231) break a wall
+// tower with `_destroyTowerAtRow` and start the volley with `_fireSiegeTowers`
+// (the picture is taken before the first blow lands); `towerData` compares the
+// towers (place, broken, hidden) and the projectiles as numbers.
+// The battle_machines_* scenes (R-CLAUDE-R3D-D1-BITWA-MACHINY-20261231) start
+// the siege machines the same way: `_attackGate` (the ram lunge, `_animateRam`)
+// and `_attackWallTile` (the catapult stone, `_spawnCatapultBoulder`).
 import * as THREE from 'three';
 import { BattleScene } from './battle/battleScene';
 import { buildSiegeWall } from './battle/siegeWall';
@@ -110,6 +123,16 @@ const army = (list: any[] | undefined): any[] => (list ?? []).map((u) => {
   };
 });
 
+// One shot of the tower of `row`, with the shooter `_fireSiegeTowers` passes
+// (`battleScene.ts:4210-4219`).
+function fireTower(b: any, row: number): void {
+  const t = b.siegeTowers.find((x: any) => x.row === row);
+  const shooter = b.towerShooterRow;
+  if (!t || !shooter) throw new Error(`web_compare tower: row ${row}`);
+  b._fireOneTower(t, shooter, String(shooter.Jednostka ?? 'Strzelec'),
+    Number(shooter.Health ?? shooter.health ?? 1) || 1);
+}
+
 const unitOf = (b: any, id: number) => [...b.atk, ...b.def].find((ru: any) => ru.bu.id === String(id));
 
 // Position, facing and bars of every unit, by name (`unit_values` of
@@ -124,6 +147,41 @@ function unitValues(b: any): Record<string, number[]>[] {
     hp: fill(ru.hpBarFg), morale: fill(ru.moraleBarFg), ammo: fill(ru.ammoBarFg),
     side: (ru.hpBarGroup.children[0].material as THREE.MeshBasicMaterial).color.toArray(),
   }));
+}
+
+// Towers and projectiles (`tower_data` of tests/gpu_web_compare/battle.rs):
+// the projectiles in launch order, as the class keeps them.
+function towerData(b: any): any {
+  return {
+    towers: b.siegeTowers.map((t: any) => ({ row: t.row, destroyed: t.destroyed,
+      visible: t.mesh.visible, pos: t.mesh.position.toArray() })),
+    shots: b.projectiles.map((p: any) => ({ t0: p.t0, from: p.from.toArray(), to: p.to.toArray(),
+      pos: p.mesh.position.toArray(), visible: p.mesh.visible })),
+  };
+}
+
+const TOWER_TOL = 1e-6;
+function compareTowers(web: any, rust: any): number {
+  let max = 0;
+  const bad: string[] = [];
+  for (const key of ['towers', 'shots']) {
+    const a = web[key];
+    const c = rust[key];
+    if (a.length !== c.length) bad.push(`${key}: ${a.length} in the web, ${c.length} in Rust`);
+    a.forEach((x: any, i: number) => {
+      for (const [field, v] of Object.entries(x)) {
+        const w = c[i]?.[field];
+        const [n, m] = [[v].flat(), [w].flat()] as [any[], any[]];
+        const d = n.length === m.length && m.every((k) => k !== undefined)
+          ? Math.max(...n.map((k, j) => (typeof k === 'number' ? Math.abs(k - m[j]) : k === m[j] ? 0 : Infinity)))
+          : Infinity;
+        if (d !== Infinity) max = Math.max(max, d);
+        if (!(d <= TOWER_TOL)) bad.push(`${key}[${i}] ${field} web ${n} rust ${m}`);
+      }
+    });
+  }
+  fail('towers', bad);
+  return max;
 }
 
 const UNIT_TOL = 1e-6;
@@ -147,6 +205,38 @@ const compareLines = (what: string, web: string[], rust: string[]) => fail(what,
   ...(web.length === rust.length ? [] : [`${web.length} in the web, ${rust.length} in Rust`]),
   ...web.flatMap((l, i) => (l === rust[i] ? [] : [`#${i} web "${l}" rust "${rust[i]}"`])),
 ]);
+
+// The pixels of the last render, rows from the bottom.
+function pixels(renderer: any): Uint8Array {
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  const data = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+  gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  return data;
+}
+
+// `assert_breach_shows` of tests/gpu_web_compare/battle.rs: the same share of
+// the pixels of every fallen ROI (BAD_DELTA 48 of compare.mjs) has to change.
+const BREACH_MIN_CHANGED = 0.05;
+function breachShows(renderer: any, rois: any[], before: Uint8Array, after: Uint8Array): Record<string, number> {
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  const [width, height] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
+  const out: Record<string, number> = {};
+  for (const r of rois.filter((roi) => roi.breach)) {
+    let changed = 0;
+    for (let y = r.y; y < r.y + r.h; y++) {
+      for (let x = r.x; x < r.x + r.w; x++) {
+        const p = ((height - 1 - y) * width + x) * 4;
+        const delta = Math.max(...[0, 1, 2].map((c) => Math.abs(before[p + c]! - after[p + c]!)));
+        if (delta > 48) changed++;
+      }
+    }
+    out[r.label] = changed / (r.w * r.h);
+  }
+  const bad = Object.entries(out).filter(([, share]) => !(share >= BREACH_MIN_CHANGED));
+  fail('breach does not show', bad.map(([label, share]) => `${label} ${share}`));
+  if (!Object.keys(out).length) throw new Error('web_compare breach: no ROI');
+  return out;
+}
 
 const POINT_TOL_PX = 0.1;
 function points(b: any, sc: any, key: 'start' | 'end'): number {
@@ -194,9 +284,17 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
   for (wall = sc.timeline ? 1000 : 0; sc.timeline; wall += 16) {
     runFrame();
     const vNow = b._now();
-    for (const { at, move, melee } of sc.timeline.steps) {
+    for (const { at, move, melee, shot, stone, tower, destroy, volley, ram } of sc.timeline.steps) {
       if (at !== vNow) continue;
       if (move) b._doMove(unitOf(b, move[0]), move[1], move[2], () => {});
+      else if (shot) b._doRangedAttack(unitOf(b, shot[0]), unitOf(b, shot[1]), () => {});
+      else if (stone) b._attackWallTile(unitOf(b, stone[0]), stone[1], () => {});
+      else if (tower) fireTower(b, tower[0]);
+      else if (destroy) b._destroyTowerAtRow(destroy[0]);
+      else if (ram) b._attackGate(unitOf(b, ram[0]), () => {});
+      // Called inside a frame, as `_beginTurn` is (from a timer): the drain fires
+      // the shot without delay at this moment.
+      else if (volley) { b._fireSiegeTowers(); b._drainTimers(); }
       else b._doMeleeAttack(unitOf(b, melee[0]), unitOf(b, melee[1]), () => {});
     }
     if (vNow >= sc.timeline.now) {
@@ -205,9 +303,24 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
     }
   }
   renderer.render = render;
+  let breach: Record<string, number> | undefined;
+  let before: Uint8Array | undefined;
+  if (sc.breach) {
+    renderer.render(scene, b.camera);
+    before = pixels(renderer);
+    w.__PNG_BEFORE = b.canvas.toDataURL('image/png');
+    for (const step of sc.breach) {
+      if (step.gate) b._breachGate();
+      else b._breachWallTile(step.row);
+    }
+    const after = [...b.terrainMap.tiles];
+    fail('tiles after the breach', sc.battle.tilesAfter.flatMap((t: number, i: number) =>
+      (t === after[i] ? [] : [`tile ${i} web ${after[i]} rust ${t}`])));
+  }
   // The class loop draws before the animation callbacks of the same frame, so this
   // frame (no time passes) shows them at `now`, with the bars turned to the camera.
   runFrame();
+  if (before) breach = breachShows(renderer, sc.roi, before, pixels(renderer));
   const png = b.canvas.toDataURL('image/png');
 
   const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -225,8 +338,10 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
   };
   const drawOrder = checkDrawOrder({ camera: b.camera, renderer, scene }, sc.drawOrder, sc.webOnlyAllowed);
   let unitDelta;
+  let towerDelta;
   if (!sc.webOnlyAllowed) {
     if (sc.units) unitDelta = compareUnits(unitValues(b), sc.units);
+    if (sc.towerData) towerDelta = compareTowers(towerData(b), sc.towerData);
     compareLines('settings', settings(b), sc.settings);
     compareLines('objects', objects(scene), sc.objects);
   }
@@ -250,6 +365,7 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
 
   w.__PNG = png;
   w.__CAM = { pos: b.camera.position.toArray(), dist: b.camDist, points: sc.points.length, maxDeltaPx: { start, end },
-    tiles: tiles.length, objects: sc.objects.length, units: sc.units?.length, unitDelta, drawOrder };
+    tiles: tiles.length, objects: sc.objects.length, units: sc.units?.length, unitDelta, drawOrder, breach,
+    towers: sc.towerData && { towers: sc.towerData.towers.length, shots: sc.towerData.shots.length, towerDelta } };
   w.__DONE = true;
 })().catch((e) => { w.__ERR = String((e && e.stack) || e); });

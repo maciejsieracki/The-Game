@@ -54,6 +54,8 @@ mod p6_m10_v8sort;
 mod p6_m14_range;
 #[path = "../p6_m16_doc.rs"]
 mod p6_m16_doc;
+#[path = "../p6_marsz_bitwa.rs"]
+mod p6_marsz_bitwa;
 #[path = "../p6_power_improvements.rs"]
 mod p6_power_improvements;
 #[path = "../p6_produkcja_kolejka_vectors.rs"]

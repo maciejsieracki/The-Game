@@ -1,0 +1,27 @@
+{
+ "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+ "turns": [
+  {
+   "treasury": {
+    "0": -12,
+    "101": 0
+   },
+   "work": {},
+   "population": {
+    "city900": 0,
+    "city910": 0
+   }
+  },
+  {
+   "treasury": {
+    "0": -24,
+    "101": 0
+   },
+   "work": {},
+   "population": {
+    "city900": 0,
+    "city910": 0
+   }
+  }
+ ]
+}

@@ -586,10 +586,10 @@ test('mutation: || true added to the real clippy commands of rust-lint.yml is re
 
 test('mutation: continue-on-error added to the real cargo test steps of rust-lint.yml is reported', () => {
   const mutated = RUST_LINT.replace(
-    /^( {8})(run: cargo test --locked --all-targets --no-fail-fast)$/gm,
+    /^( {8})(run: \$\{\{ github\.workspace \}\}\/\.github\/scripts\/run-logged\.sh \S+ cargo test --locked --all-targets --no-fail-fast)$/gm,
     '$1continue-on-error: true\n$1$2',
   );
-  const n = (RUST_LINT.match(/^ {8}run: cargo test --locked --all-targets --no-fail-fast$/gm) || []).length;
+  const n = (RUST_LINT.match(/^ {8}run: \$\{\{ github\.workspace \}\}\/\.github\/scripts\/run-logged\.sh \S+ cargo test --locked --all-targets --no-fail-fast$/gm) || []).length;
   assert.ok(n >= 1);
   const found = bypassFindings([{ file: 'rust-lint.yml', text: mutated }]);
   assert.equal(found.length, n);
@@ -687,7 +687,8 @@ test('mutation: job-level if: false placed after the steps of view-model-tests i
 
 // ---- round 2: errexit, background, if conditions, step names, Windows default shell ----
 
-const TEST_RUN_LINE = '        run: cargo test --locked --all-targets --no-fail-fast';
+// The view-model test step, as wrapped by run-logged.sh (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231).
+const TEST_RUN_LINE = '        run: ${{ github.workspace }}/.github/scripts/run-logged.sh view-model-tests cargo test --locked --all-targets --no-fail-fast';
 
 test('mutation: shell: bash {0} with echo done after the view-model cargo test is reported', () => {
   const mutated = RUST_LINT.replace(

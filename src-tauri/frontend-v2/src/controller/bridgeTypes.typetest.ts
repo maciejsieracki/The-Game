@@ -38,7 +38,11 @@ import type {
   CityPanelBridgeDto,
   TurnEventBridgeDto,
   TurnEventsBridgeDto,
+  GameEndBridgeDto,
   DiploListBridgeDto,
+  FieldBattleOutcomeDto,
+  FieldBattleWindowDto,
+  FieldBattleStateFieldsDto,
   DiploListEntryBridgeDto,
   HexResourceProductionDto,
   HexYieldDeltaDto,
@@ -113,9 +117,12 @@ const RUST_COMMAND_KINDS = [
   'get_turn_events',
   'get_diplo_list',
   'disband_unit',
+  'resolve_field_battle',
+  'cancel_field_battle',
+  'get_game_end',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentySevenKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 27>>;
+export type _ThirtyKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 30>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -148,6 +155,8 @@ export const COMMAND_FIXTURES = {
   cancel_planned_march: [{ kind: 'cancel_planned_march', unit_id: 1, force: false }],
   // R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: `{"kind":"disband_unit","unit_id":1}` (bridge_contract.rs `every_command`)
   disband_unit: [{ kind: 'disband_unit', unit_id: 1 }],
+  resolve_field_battle: [{ kind: 'resolve_field_battle' }],
+  cancel_field_battle: [{ kind: 'cancel_field_battle' }],
   // bridge_contract.rs:163 i 1394 (`{"kind":"found_first_city"}`); `position` opcjonalne, klucz pomijany
   found_first_city: [{ kind: 'found_first_city' }, { kind: 'found_first_city', position: { x: 3, y: 1 } }],
   // bridge.rs `GetFieldPower { unit_ids }` (A1): lista id w kolejności żądania; pusta dozwolona
@@ -162,6 +171,8 @@ export const COMMAND_FIXTURES = {
   get_turn_events: [{ kind: 'get_turn_events' }],
   // bridge.rs `handle_answers_the_diplo_list_read_only` (moduł `city_panel_bridge_tests`): `{"kind":"get_diplo_list"}`
   get_diplo_list: [{ kind: 'get_diplo_list' }],
+  // bridge.rs `handle_answers_the_game_end_read_only` (module `city_panel_bridge_tests`): `{"kind":"get_game_end"}`
+  get_game_end: [{ kind: 'get_game_end' }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -321,6 +332,7 @@ export const SIEGE_ERROR_FIXTURES = [
   { code: 'city_tile_missing', cityId: 7 },
   { code: 'no_defenders_wall_intact', cityId: 8 },
   { code: 'no_defenders_capture_requested', cityId: 9 },
+  { code: 'city_without_wall', cityId: 10 },
   { code: 'not_finished' },
   { code: 'session', detail: 'AlreadyFinished' },
   { code: 'adapter', detail: 'x' },
@@ -342,6 +354,27 @@ export const BRIDGE_ERROR_FIXTURE = {
   message: 'no battle in progress',
   siegeBattle: { code: 'no_active_battle' },
 } satisfies BridgeError;
+/** K6 (round 1 defence): the refusal of war consent has the code `war_consent_required` (bridge_contract.rs, `move_with_attack_without_war...`). */
+export const BRIDGE_ERROR_WAR_CONSENT = {
+  code: 'war_consent_required',
+  message: 'war consent required',
+} satisfies BridgeError;
+/** K7 (round 1 defence): the field battle window in the game state (`PlayableFieldBattle`, bridge_contract.rs `field_battle_bridge_answers...`). */
+export const FIELD_BATTLE_WINDOW_FIXTURE = {
+  attackerUnitId: 900,
+  defenderUnitId: 950,
+  battleQ: 2,
+  battleR: 0,
+  atkRosterIds: [900],
+  defRosterIds: [950],
+  atkStart: [[900, 0, 0]],
+  terrain: 'Równina', // i18n-allow: game data terrain label (terrain-combat table)
+  canRetreat: true,
+  structBonusPct: 0,
+  preBattleSzanseAtkPct: 50,
+} satisfies FieldBattleWindowDto;
+export const FIELD_BATTLE_STATE_FIELDS = { fieldBattle: FIELD_BATTLE_WINDOW_FIXTURE, fieldBattlesResolved: 1 } satisfies FieldBattleStateFieldsDto;
+export type _FieldBattleWindowCamel = Expect<Equal<keyof FieldBattleWindowDto, 'attackerUnitId' | 'defenderUnitId' | 'battleQ' | 'battleR' | 'atkRosterIds' | 'defRosterIds' | 'atkStart' | 'terrain' | 'canRetreat' | 'structBonusPct' | 'preBattleSzanseAtkPct'>>;
 /** Błąd spoza bitwy: bez klucza `siegeBattle` (bridge_contract.rs:269-280). */
 export const BRIDGE_ERROR_PLAIN = { code: 'invalid_request', message: 'requestId must contain …' } satisfies BridgeError;
 
@@ -467,6 +500,8 @@ export type _CmdMoveUnit = Expect<
 export type _CmdCancelMarch = Expect<
   Equal<Cmd<'cancel_planned_march'>, { kind: 'cancel_planned_march'; unit_id: number; force: boolean }>
 >;
+export type _CmdResolveFieldBattle = Expect<Equal<Cmd<'resolve_field_battle'>, { kind: 'resolve_field_battle' }>>;
+export type _CmdCancelFieldBattle = Expect<Equal<Cmd<'cancel_field_battle'>, { kind: 'cancel_field_battle' }>>;
 export type _CmdFoundFirstCity = Expect<
   Equal<Cmd<'found_first_city'>, { kind: 'found_first_city'; position?: PositionDto }>
 >;
@@ -476,6 +511,7 @@ export type _CmdUnitCard = Expect<Equal<Cmd<'get_unit_card'>, { kind: 'get_unit_
 export type _CmdCityPanel = Expect<Equal<Cmd<'get_city_panel'>, { kind: 'get_city_panel'; city_id: number }>>;
 export type _CmdTurnEvents = Expect<Equal<Cmd<'get_turn_events'>, { kind: 'get_turn_events' }>>;
 export type _CmdDiploList = Expect<Equal<Cmd<'get_diplo_list'>, { kind: 'get_diplo_list' }>>;
+export type _CmdGameEnd = Expect<Equal<Cmd<'get_game_end'>, { kind: 'get_game_end' }>>;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
 export type _CmdDeclareWar = Expect<Equal<Cmd<'declare_war'>, { kind: 'declare_war'; declarer: number; target: number }>>;
@@ -558,6 +594,10 @@ export type _Payload = Expect<
       result?: SiegeBattleResultDto;
       setup?: BattleNestedDto;
       towerShooter?: SiegeTowerShooterDto;
+      noBattleCapture?: {
+        consumedMachines: ('taran' | 'wieza')[];
+        capture: BattleNestedDto;
+      };
       speedIdx?: number;
       speedMul?: number;
     }
@@ -575,6 +615,7 @@ export type _SiegeError = Expect<
     | { code: 'city_tile_missing'; cityId: number }
     | { code: 'no_defenders_wall_intact'; cityId: number }
     | { code: 'no_defenders_capture_requested'; cityId: number }
+    | { code: 'city_without_wall'; cityId: number }
     | { code: 'not_finished' }
     | { code: 'session'; detail: string }
     | { code: 'adapter'; detail: string }
@@ -619,6 +660,8 @@ export type _EngineResponse = Expect<
       cityPanel?: CityPanelBridgeDto;
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
+      gameEnd?: GameEndBridgeDto;
+      fieldBattle?: FieldBattleOutcomeDto;
     }
   >
 >;
@@ -639,6 +682,8 @@ export type _NarrowResponse = Expect<
       cityPanel?: CityPanelBridgeDto;
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
+      gameEnd?: GameEndBridgeDto;
+      fieldBattle?: FieldBattleOutcomeDto;
     }
   >
 >;

@@ -42,6 +42,9 @@ name: Tauri Windows cargo check (--locked, default, gpu3d and no default feature
       - "tools/cargo-lock-wersje*.mjs"
       - ".github/workflows/tauri-windows-check.yml"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "src-tauri/src/**"
       - "src-tauri/Cargo.toml"
@@ -77,7 +80,7 @@ permissions:
 
 # Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
-  group: tauri-windows-check-${{ github.workflow }}-${{ github.ref }}
+  group: tauri-windows-check-${{ github.workflow }}-${{ github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:

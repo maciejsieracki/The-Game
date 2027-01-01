@@ -20,7 +20,8 @@ use civ_engine::domain::playable::{
     PlayableTile, PlayableUnit, PlayableUnitKind, StartGameParams,
 };
 use civ_engine::domain::playable_map_gen::{
-    playable_terrain_of, session_generated_map, SESSION_MAP_GENERATOR_CURRENT,
+    playable_terrain_of, session_generated_map, session_generated_world, session_web_gen_options,
+    SESSION_MAP_GENERATOR_CURRENT,
 };
 use civ_engine::domain::playable_movement::{ruch_mapa_from_state, teren_of};
 use civ_engine::domain::render_frame::{session_render_frame, snapshot_map_of, RenderUiParams};
@@ -111,14 +112,24 @@ fn session_map_keeps_every_generator_terrain_and_forest() {
                 session_generated_map(&params, SESSION_MAP_GENERATOR_CURRENT).expect("generator");
             let game = PlayableGame::new(params).expect("session");
             assert_same_map(game.state(), &generated, &format!("{world_type} {seed}"));
-            // The render snapshot (map view, frame) shows the same terrain and overlay.
+            // The render snapshot (map view, frame) shows the same terrain and the overlay of the
+            // generator hex (forest or a deposit).
+            let p = &game.state().params;
+            let generator = session_generated_world(
+                &p.map_size,
+                &p.world_type_id,
+                p.seed,
+                &session_web_gen_options(p),
+            )
+            .expect("generator world");
             let snapshot = snapshot_map_of(game.state());
             for (tile, (key, hex)) in game.state().map.tiles.iter().zip(&snapshot.hexes) {
                 let web = teren_of(tile.terrain).web_value();
                 *seen.entry((web, tile.forest)).or_default() += 1;
                 assert_eq!(*key, format!("{},{}", tile.position.x(), tile.position.y()));
                 assert_eq!(hex.teren_bazowy, web);
-                assert_eq!(hex.nakladka, if tile.forest { "las" } else { "brak" });
+                let source = generator.hexes.get(key).expect("generator hex");
+                assert_eq!(hex.nakladka, source.overlay.key(), "{key}");
             }
         }
     }

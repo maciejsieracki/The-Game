@@ -24,6 +24,8 @@ const argOf = (k) => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
 };
+// R7: nazwane powody przeżyć (klucz: id mutanta). Bez wpisu przeżycie jest NIEUZASADNIONE.
+const PRZEZYCIA = JSON.parse(readFileSync(new URL('./mutate-k07a-przezycia.json', import.meta.url), 'utf8'));
 const PIN_DIR = argOf('--pin-dir');
 if (!PIN_DIR) {
   console.error('Użycie: node tools/dom-harness/mutate-k07a-units.mjs --pin-dir <PIN_DIR> [--part K/N] [--out <plik>]');
@@ -82,7 +84,7 @@ const MUTANTS = [
   ['rs-zloto-src', 'pole', 'skarbiec: pierwszeństwo cfg.getTreasury', 'String(Math.round(empire.zloto ?? cfg.getTreasury?.(city.ownerId) ?? 0)),', 'String(Math.round(cfg.getTreasury?.(city.ownerId) ?? empire.zloto ?? 0)),'],
   ['rs-nauka-branch', 'pole', 'gałąź nauki imperium odwrócona', 'if (empire.nauka != null) {', 'if (empire.nauka == null) {'],
   ['rs-w3-flag', 'pole', 'tryb w3 odwrócony', '  if (w3) {', '  if (!w3) {'],
-  ['rs-manpower-order', 'pole', 'rekruci: bieżący/maks zamienione', '${formatManpower(mpSnap.manpowerBiezacy)}/${formatManpower(mpSnap.manpowerMax)}', '${formatManpower(mpSnap.manpowerMax)}/${formatManpower(mpSnap.manpowerBiezacy)}'],
+  ['rs-manpower-order', 'pole', 'rekruci: bieżący/maks zamienione', '${formatManpowerCompact(mpSnap.manpowerBiezacy)}/${formatManpowerCompact(mpSnap.manpowerMax)}', '${formatManpowerCompact(mpSnap.manpowerMax)}/${formatManpowerCompact(mpSnap.manpowerBiezacy)}'],
   ['rs-order-threshold', 'brzeg', 'porządek: próg 60 → >60', "porPct >= 60 ? 'green' : 'gold'", "porPct > 60 ? 'green' : 'gold'"],
   ['rs-food-zero', 'brzeg', 'żywność netto: zero zielone', "view.zywnoscNetto > 0 ? 'green' : view.zywnoscNetto < 0 ? 'red' : 'gold'", "view.zywnoscNetto >= 0 ? 'green' : view.zywnoscNetto < 0 ? 'red' : 'gold'"],
   // Adaptery K07A-Z3/Z4 (wejścia DTO i akcesory).
@@ -135,13 +137,15 @@ try {
     } catch (err) {
       status = err.status === 1 ? 'ZABITA' : 'NIE_ZMIERZONO';
     }
-    results.push({ id, grupa, desc, status });
+    // R7: przeżycie dopuszczalne tylko z nazwanym powodem w mutate-k07a-przezycia.json (nie w P5-8-K07A.md, poza allowlistą tematu).
+    results.push({ id, grupa, desc, status, ...(status === 'PRZEZYLA' && PRZEZYCIA[id] ? { powod: PRZEZYCIA[id] } : {}) });
   }
 } finally {
   rmSync(MUT, { force: true });
 }
 const count = (s) => results.filter((r) => r.status === s).length;
 const summary = {
+  przezyteUzasadnione: results.filter((r) => r.status === 'PRZEZYLA' && r.powod).length,
   part: PART ?? 'all',
   mutantow: results.length,
   zabite: count('ZABITA'),
@@ -151,4 +155,6 @@ const summary = {
 };
 if (OUT) writeFileSync(resolve(OUT), JSON.stringify(summary, null, 1) + '\n');
 console.log(JSON.stringify(summary, null, 1));
-process.exit(count('NIE_ZMIERZONO') === 0 ? 0 : 1);
+// R7/r7-obrona: exit 0 tylko gdy brak NIE_ZMIERZONO i każde przeżycie ma nazwany powód (jak mutate-k08c-literals.mjs).
+const przezyteBezPowodu = results.filter((r) => r.status === 'PRZEZYLA' && !r.powod).length;
+process.exit(results.length > 0 && count('NIE_ZMIERZONO') === 0 && przezyteBezPowodu === 0 ? 0 : 1);
