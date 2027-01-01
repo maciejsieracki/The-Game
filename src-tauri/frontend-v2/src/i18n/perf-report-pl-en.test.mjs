@@ -71,7 +71,6 @@ test('PL: header, pl-PL date and build stamp', () => {
   assert.match(text, /^=== Civ \u2014 raport czas\u00f3w \u0142adowania mapy ===/);
   // The exact pl-PL date of today: pl-PL writes the day without a leading zero on days 1-9.
   assert.ok(text.includes(`Data: ${new Date().toLocaleDateString('pl-PL')}`));
-  assert.ok(text.includes(new Date().toLocaleDateString('pl-PL')));
   assert.ok(text.includes('Stempel builda: TEST-STAMP'));
   assert.ok(text.includes('Ma\u0142a'));
 });
