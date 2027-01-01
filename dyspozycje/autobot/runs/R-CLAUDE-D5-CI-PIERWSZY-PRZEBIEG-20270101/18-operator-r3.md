@@ -37,6 +37,8 @@ DEPLOY/PUSH: NIE WYKONANO
 
 Odczyt API: **2027-01-01T09:12:12Z**. Dla każdej nazwy workflow (nazwa z API) najnowszy przebieg `completed` wg daty utworzenia.
 
+Tabela jest **migawką z chwili odczytu (2027-01-01T09:12:12Z)**, nie stanem bieżącym. Po tym odczycie pojawił się przebieg `Tools tests` 53117878780 (SHA ddca2bbeeb, status in_progress, utworzony 2027-01-01T09:14:18Z, wg `gh api repos/maciejsieracki/The-Game/actions/runs?branch=rust-port-wip/civ3-claude-20261220`). Nie zmienia on wiersza „Tools tests” w tabeli, bo nie był jeszcze zakończony. Ponowny odczyt wymaga nowej rundy.
+
 | Workflow (nazwa z API) | Run ID | Wynik | SHA | Start (UTC) → koniec (UTC) |
 |---|---|---|---|---|
 | Tools tests (node --test, every tools/**/*.test.mjs) | 53116713009 | success | eea53b98c5 | 09:03:12 → 09:06:24 |
@@ -96,8 +98,8 @@ Brak wśród najnowszych zakończonych przebiegów pod bieżącymi nazwami (wszy
   - `rust-port/engine/src/domain/siege_tactics_pathstep.rs:40` → d1437bfdc9 („D5-143 profil silnika K5LOOP …”), temat **D5-143**.
   - `rust-port/engine/tests/p6_k5loop_wiring_a_pin.rs:484` → c0011ea7a7 („D5-143 obrona R1 …”), temat **D5-143**.
   - `src-tauri/frontend-v2/tools/dom-harness/approved-text.mjs:1` → 431317c6c1 („Harness DOM … (poz. 172)”), temat **D5, poz. 172** (`HARNESS-DOM-BAZA`).
-- Sprawdzenie w `dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md` (blob 8566ec3cb2): D5-143 to pozycja 143 w sekcji `## D5 CI-NARZEDZIA-I18N` (linia 503); poz. 172 to sekcja D5 (linia 532). Nagłówki działów to D1–D6; nie istnieje „dział silnika P6”. Słowo „P6” występuje w tym pliku tylko w treści zadań, nie jako dział.
-- Zaznaczenie dla orkiestratora: **właściciel zadania to D5** (po ID). Sama ścieżka `rust-port/engine/src/**` jest w nagłówku sekcji `## D3 SILNIK-DTO` (linia 203), więc zmiana kodu w `siege_tactics_pathstep.rs` ma także wymiar ścieżki D3. Ścieżka `rust-port/engine/tests/**` nie jest przypisana w żadnym nagłówku działu.
+- Sprawdzenie w `dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md` (stan HEAD 55eea89db5; `sed -n` i `grep -n`): nagłówek `## D5 CI-NARZEDZIA-I18N` w linii 359; D5-143 to pozycja 143 w linii 505; poz. 172 (HARNESS-DOM-BAZA) w linii 534. W blobie 8566ec3cb2 te same pozycje są w liniach 357, 503 i 532 (starsza wersja pliku), stąd wcześniejsze numery. Nagłówki działów to D1–D6; nie istnieje „dział silnika P6”. Słowo „P6” występuje w tym pliku tylko w treści zadań, nie jako dział.
+- Zaznaczenie dla orkiestratora: **właściciel zadania to D5** (po ID). Sama ścieżka `rust-port/engine/src/**` jest w nagłówku sekcji `## D3 SILNIK-DTO` (linia 204 w HEAD 55eea89db5; w blobie 8566ec3cb2 linia 203), więc zmiana kodu w `siege_tactics_pathstep.rs` ma także wymiar ścieżki D3. Ścieżka `rust-port/engine/tests/**` nie jest przypisana w żadnym nagłówku działu.
 - Czerwień Rust engine (czerwień 2) ma właściciela D4 po autorstwie commita 34dd272074 (bez zmiany).
 
 ---
