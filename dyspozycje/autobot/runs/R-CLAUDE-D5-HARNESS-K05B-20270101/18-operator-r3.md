@@ -34,7 +34,7 @@ TESTY:
     - verify-repin-ui3-copies.mjs: niezgodnych=0.
     - npx tsc --noEmit -p src-tauri/frontend-v2: bez błędów.
     - git diff --check: czysto.
-    - tools/i18n/check-new-code-en.mjs --mode error --base d868fea602 --fallback-base d868fea602: 0 trafień, 5 ostrzeżeń (nie blokują), EXIT 0.
+    - tools/i18n/check-new-code-en.mjs --mode error --base d868fea602 (na 3a7b454): EXIT 1, 5 trafień (errors), 7 ostrzeżeń. KOREKTA raportu operatora (poprzednio błędnie: „0 trafień, EXIT 0”). Po poprawkach obrony r3 (commit 475b7c5e16): 0 trafień, 7 ostrzeżeń (nie blokują), EXIT 0. Szczegóły: 20-obrona-r3.md.
   Cargo: NIE uruchamiano (brak zmian w Rust); katalog CARGO_TARGET_DIR nie powstał, nic do usunięcia.
 
 BLOKADY:
