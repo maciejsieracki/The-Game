@@ -37,6 +37,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { bundle } from './build.mjs';
+import { k4DomText } from './k4-dom-expand.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -218,6 +219,12 @@ try {
   function record(mod, label, a, b) {
     const r = R(mod);
     r.cases++;
+    // Approved text divergences (tools/i18n-web-divergence.json, as in run-repin-ui2c/ui2e): the port text with
+    // approved pairs replaced by webValue must equal the reference byte for byte; any other difference still counts.
+    if (a !== b && a === k4DomText(b)) {
+      r.approvedText = (r.approvedText ?? 0) + 1;
+      return;
+    }
     if (a !== b) {
       r.diffs++;
       if (STOP_ON_DIFF) throw new StopOnDiff(`${mod}: ${label}`);
