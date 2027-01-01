@@ -27,3 +27,6 @@ Allowlista rozszerzona o src-tauri/frontend-v2/src/ui/cityPanel/k08b-owned.ts or
 
 ## DOPISEK (runda 3) — zgoda orkiestratora na rozszerzenie (tylko frontend)
 Allowlista dodatkowo: k01b-r.ts, k01b-reguly.ts, k08b-owned.ts, k08b-subs.mjs, gen-k08b-port.mjs i wygenerowany port (regeneracja generatorem, nie ręcznie), buildingGroupDisplayLabel i potrzebne locales/testy, verify-k08b-copies.mjs jeśli trzeba dopisać pin 07d2fbd72 (bez osłabiania). NIE ruszać Rusta (silnik, src-tauri/src, DTO/most). Jeśli port wymaga pola lub komendy po stronie Rusta: zrobić wszystko, co da się po stronie frontendu bez atrap udających zgodność, i zgłosić BLOCK z dokładną listą braków (pole/komenda, pin plik:linia, miejsce w porcie).
+
+## DOPISEK (runda 4) — rozstrzygnięcie orkiestratora: wariant B
+Temat zamyka się na trzech harnessach (wiring, praca-pin, podzial-pin) zielonych na 07d2fbd72 i 9b019a7d8. owned-purchase zostaje na pinie 9b019a7d8 do czasu wiringu src/controller (przekazany D3); to nie jest wada tego tematu. Naprawa czerwonego verify-k08b-copies jest osobnym zadaniem (poz. 208). K2 oceniać w tym zakresie.
