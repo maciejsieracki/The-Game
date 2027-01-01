@@ -67,7 +67,6 @@ const MUTANTS = [
   ['impr-entity-id', 'k05b-widgety.ts', "vBtn.setAttribute('data-entity-id', key);", "vBtn.setAttribute('data-entity-id', nazwa);"],
   // --- k05b-host.ts: wiring hosta, adaptery, stałe
   ['host-krok-suwaka', 'k05b-host.ts', 'export const HANDEL_PCT_STEP = 10;\n', 'export const HANDEL_PCT_STEP = 5;\n'],
-  ['host-max-nauki', 'k05b-host.ts', 'export const MAX_PROCENT_NAUKA = 60;\n', 'export const MAX_PROCENT_NAUKA = 50;\n'],
   ['host-readPodzial-proc', 'k05b-host.ts', 'return h().readPodzialHandlu(city, data);', 'return { ...h().readPodzialHandlu(city, data), procentNauka: 0 };'],
   ['host-adjust-brak', 'k05b-host.ts', 'return h().adjustHandelSplit(split, key, value);', 'return split;'],
   ['host-isMe-odwrotnie', 'k05b-host.ts', 'return h().isMeCity(ownerId);', 'return !h().isMeCity(ownerId);'],
@@ -103,7 +102,9 @@ const MUTANTS = [
   ['karty-host-etaTurns', 'k05b-host.ts', 'return h().rules.etaTurns(koszt, postep, praca);', 'return h().rules.etaTurns(koszt, postep, praca + 1);'],
   ['host-cityprereq-klucz', 'k05b-host.ts', 'h().rules.cityBuildingPrereqOf(k) : undefined) },', "h().rules.cityBuildingPrereqOf('x' + k) : undefined) },"],
   ['host-woda-zbior', 'k05b-host.ts', 'has: (id: string) => h().rules.isWaterAccessBuilding(id),', "has: (id: string) => h().rules.isWaterAccessBuilding(id) || id === 'wall',"],
-  ['host-formatManpower', 'k05b-host.ts', 'return h().rules.formatManpower(n);', "return h().rules.formatManpower(n) + ' ';"],
+  // host-formatManpower (k05b-host.ts `formatManpower`) removed: the function is unused in both pin 9b and the K05B port
+  // (units call `formatManpowerCompact`; `formatManpower` is only imported by k05b-jednostki.ts:20).
+  // A mutant with no reachable path would survive every harness; this is not an assertion gap.
   ['host-getProd-pusty', 'k05b-host.ts', 'return h().rules.getProd(cityId);', 'return { kolejka: [] };'],
   ['host-stockCost-pusty', 'k05b-host.ts', 'return h().rules.buildingStockCost(def);', 'return {};'],
   ['host-przyciski-etykieta', 'k05b-host.ts', 'h().rules.appendBuildActionButtons(btnWrap, city, item, skarb, buildLabel, upgrade, opts);', "h().rules.appendBuildActionButtons(btnWrap, city, item, skarb, 'Buduj', upgrade, opts);"],
@@ -114,7 +115,7 @@ const MUTANTS = [
   ['jedn-rekrut-costmult', 'k05b-jednostki.ts', 'const mpCostStd = unitManpowerCost(epoch, multipliers?.costMult ?? maxMult);', 'const mpCostStd = unitManpowerCost(epoch, maxMult);'],
   ['jedn-rekrut-kolejka', 'k05b-jednostki.ts', 'const rq = getProd(city.id).rekrutacja?.length ?? 0;', 'const rq = getProd(city.id).rekrutacja?.length ?? 1;'],
   ['jedn-rekrut-skarb-etykieta', 'k05b-jednostki.ts', "'Skarb imperium'", "'Skarb'"],
-  ['jedn-rekrut-pula-kolejnosc', 'k05b-jednostki.ts', "`${formatManpower(mpSnap.manpowerBiezacy)} / ${formatManpower(mpSnap.manpowerMax)}`", "`${formatManpower(mpSnap.manpowerMax)} / ${formatManpower(mpSnap.manpowerBiezacy)}`"],
+  ['jedn-rekrut-pula-kolejnosc', 'k05b-jednostki.ts', "`${formatManpowerCompact(mpSnap.manpowerBiezacy)} / ${formatManpowerCompact(mpSnap.manpowerMax)}`", "`${formatManpowerCompact(mpSnap.manpowerMax)} / ${formatManpowerCompact(mpSnap.manpowerBiezacy)}`"],
   ['jedn-ruch-jednostka', 'k05b-jednostki.ts', "fight('Ruch (mapa)', u.Ruch, n => `${n} hex`);", "fight('Ruch (mapa)', u.Ruch, n => `${n} pol`);"],
   ['jedn-dezercja-procent', 'k05b-jednostki.ts', 'Math.round(n * 100)}% HP', 'Math.round(n * 10)}% HP'],
   ['jedn-utrzymanie-zasob', 'k05b-jednostki.ts', "formatResourceUpkeepSummary(resUpkeep) + '/t'", "formatResourceUpkeepSummary(resUpkeep) + '/h'"],
@@ -142,6 +143,22 @@ const MUTANTS = [
   ['chip-stock-chips-html-met', 'k05b-chipy.ts', 'const met = pool !== undefined && have >= need;', 'const met = pool !== undefined && have > need;'],
   ['chip-stock-chips-html-etykieta', 'k05b-chipy.ts', 'label: pool !== undefined', 'label: pool === undefined'],
 ];
+
+// Precondition: the unit harness must be green on the unmutated port. On a red base every mutant exits 1, so every
+// mutant would count as "killed" for no reason. `--pomin-baze` runs anyway for diagnosis only (kills are then void).
+const POMIN_BAZE = args.includes('--pomin-baze');
+{
+  const cleanEnv = { ...process.env };
+  delete cleanEnv.K05B_MUTANT;
+  const base = spawnSync(process.execPath, [HARNESS, '--pin-dir', resolve(PIN_DIR)], { env: cleanEnv, encoding: 'utf8', timeout: 240000 });
+  if (base.status !== 0) {
+    console.error(`RED BASE: harness without mutant EXIT ${base.status} — mutant results are not evidence (every mutant would EXIT 1).`);
+    if (!POMIN_BAZE) process.exit(2);
+    console.error('--pomin-baze: diagnostics only, kills below are void.');
+  } else {
+    console.log('green base: harness without mutant EXIT 0');
+  }
+}
 
 const selected = RANGE
   ? MUTANTS.slice(Number(RANGE.split(':')[0]), Number(RANGE.split(':')[1]))

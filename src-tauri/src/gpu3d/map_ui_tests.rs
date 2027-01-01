@@ -298,7 +298,7 @@ impl Gpu {
                 Some(Self { ctx, out })
             }
             Err(e @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d map UI picture]: no GPU adapter ({e})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d map UI picture", &e);
                 None
             }
             Err(e) => panic!("{e}"),

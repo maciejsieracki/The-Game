@@ -179,6 +179,10 @@ pub struct EconParamsBudynki {
     pub budynek_cegielnia_przepustowosc: EconParamsEkonomiaMiastaProgWzrostuWspolczynnik,
     #[serde(rename = "budynek_huta_przepustowosc")]
     pub budynek_huta_przepustowosc: EconParamsEkonomiaMiastaProgWzrostuWspolczynnik,
+    #[serde(rename = "budynek_huta_braz_epoka2_przepustowosc")]
+    pub budynek_huta_braz_epoka2_przepustowosc: EconParamsEkonomiaMiastaProgWzrostuWspolczynnik,
+    #[serde(rename = "budynek_huta_braz_epoka3_przepustowosc")]
+    pub budynek_huta_braz_epoka3_przepustowosc: EconParamsEkonomiaMiastaProgWzrostuWspolczynnik,
     #[serde(rename = "budynek_odlewnia_zelaza_przepustowosc")]
     pub budynek_odlewnia_zelaza_przepustowosc: EconParamsEkonomiaMiastaProgWzrostuWspolczynnik,
     #[serde(rename = "budynek_wielka_odlewnia_przepustowosc")]
@@ -307,10 +311,6 @@ pub struct EconParamsGlobalne {
     pub magazyn_mnoznik_spichlerz: EconParamsEkonomiaMiastaProgWzrostuWspolczynnik,
     #[serde(rename = "utrzymanie_jednostka_standard")]
     pub utrzymanie_jednostka_standard: EconParamsEkonomiaMiastaProgWzrostuWspolczynnik,
-    #[serde(rename = "ai_rush_jednostka_rezerwa_zlota")]
-    pub ai_rush_jednostka_rezerwa_zlota: EconParamsEkonomiaMiastaProgWzrostuWspolczynnik,
-    #[serde(rename = "ai_rush_jednostka_max_na_ture")]
-    pub ai_rush_jednostka_max_na_ture: EconParamsEkonomiaMiastaProgWzrostuWspolczynnik,
     #[serde(rename = "ai_suwaki_deficyt_zywnosc_prog")]
     pub ai_suwaki_deficyt_zywnosc_prog: EconParamsEkonomiaMiastaProgWzrostuWspolczynnik,
     #[serde(rename = "ai_suwaki_nadwyzka_zywnosc_prog")]

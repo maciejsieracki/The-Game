@@ -11,6 +11,16 @@ import path from 'node:path';
 import { loadMap, MAP_PATH } from './bramki-przed-push.mjs';
 import { USAGE, formatList, main, parseArgs, runLongGates, selectLongGates, summarizeRun } from './bramki-dlugie.mjs';
 
+// Accepted long frontend gate (szybka: false, about 2.6 min, needs Chromium). It is allowed by its full name only;
+// any other long frontend-* gate must make the repository check fail.
+const LONG_FRONTEND_EXCEPTION = ['frontend-v2-harnesy-repin'];
+
+function longFrontendOutsideException(map) {
+  return selectLongGates(map, { prefiksy: ['frontend'] })
+    .map((g) => g.nazwa)
+    .filter((n) => !LONG_FRONTEND_EXCEPTION.includes(n));
+}
+
 const fixtureMap = {
   bramki: {
     'client-testy': { opis: 'k', szybka: false, polecenia: [['node', '-e', '0']] },
@@ -135,8 +145,25 @@ test('repository: the real map has long gates for client and bridge, frontend-* 
   const names = selectLongGates(map, { prefiksy: ['client', 'bridge', 'frontend'] }).map((g) => g.nazwa);
   assert.ok(names.some((n) => n.startsWith('client-')), 'client group');
   assert.ok(names.some((n) => n.startsWith('bridge-')), 'bridge group');
-  // D5-165: frontend-v2 gates are quick (szybka: true), so none of them is selected as long.
-  assert.equal(names.some((n) => n.startsWith('frontend-')), false, 'no long frontend group');
+  // D5-165: frontend-v2 gates are quick (szybka: true), except the one accepted long gate below (full name only).
+  assert.deepEqual(longFrontendOutsideException(map), [], 'no long frontend group');
   assert.equal(map.bramki['frontend-v2-testy-node'].szybka, true, 'frontend node tests run in the quick gate');
   assert.equal(main(['--lista', '--tylko', 'client,bridge,frontend'], { map }), 0);
+});
+
+test('repository exception: only frontend-v2-harnesy-repin may be long; a negative control with another long frontend gate turns red', () => {
+  const map = loadMap(MAP_PATH);
+  assert.deepEqual(longFrontendOutsideException(map), []);
+  // Negative control: a second long frontend-* gate (not the accepted one) must be reported.
+  const mutant = structuredClone(map);
+  mutant.bramki['frontend-v2-kontrola-dluga'] = { opis: 'k', szybka: false, polecenia: [['node', '-e', '0']] };
+  assert.deepEqual(longFrontendOutsideException(mutant), ['frontend-v2-kontrola-dluga']);
+  // Exception is by full name: a fixture with only the accepted gate long passes the check.
+  const onlyAccepted = {
+    bramki: {
+      'frontend-v2-szybkie': { opis: 'f', szybka: true, polecenia: [['node', '-e', '0']] },
+      'frontend-v2-harnesy-repin': { opis: 'f', szybka: false, polecenia: [['node', '-e', '0']] },
+    },
+  };
+  assert.deepEqual(longFrontendOutsideException(onlyAccepted), []);
 });

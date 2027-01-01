@@ -698,7 +698,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d copy]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d copy", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -798,7 +798,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d blit formats]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d blit formats", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -828,7 +828,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d next frame]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d next frame", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
@@ -905,7 +905,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [gpu3d stretch]: no GPU adapter ({err})");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d stretch", &err);
                 return;
             }
             Err(other) => panic!("unexpected GPU error: {other}"),

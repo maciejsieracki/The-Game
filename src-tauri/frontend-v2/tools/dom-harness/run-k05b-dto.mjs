@@ -49,7 +49,10 @@ const uiParamsStub = {
   name: 'uiparams-stub',
   setup(b) {
     b.onResolve({ filter: /(^|\/)uiParams$/ }, (a) => ({ path: a.path, namespace: 'uistub' }));
-    b.onLoad({ filter: /.*/, namespace: 'uistub' }, () => ({ contents: 'export const UI_PARAMS = {};', loader: 'js' }));
+    // Modules bundled here read UI_PARAMS at evaluation time (e.g. k07a: panel_miasta.font_scale_domyslna_px).
+    // Same shape as the port's mock catalog (controller/mockCatalog.ts, uiParams.panel_miasta); values do not affect DTO checks.
+    const stub = { panel_miasta: { rush_cost_mnoznik: 1, okolica_promien: 1, okolica_hex_px: 1, font_scale: [{ label: 'MOCK', px: 14 }], font_scale_domyslna_px: 14 }, menu: {}, nowa_gra: {} };
+    b.onLoad({ filter: /.*/, namespace: 'uistub' }, () => ({ contents: `export const UI_PARAMS = ${JSON.stringify(stub)};`, loader: 'js' }));
   },
 };
 const mutantPlugin = {

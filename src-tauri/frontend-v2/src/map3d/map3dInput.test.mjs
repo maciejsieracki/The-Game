@@ -180,6 +180,19 @@ test('several mouse buttons at once send the fixture payloads', () => {
   assert.ok(chords > 300, String(chords));
 });
 
+// Right button alone: the last release comes as `pointerup` (buttons 0) and its `mouseup` sends nothing, because
+// `otherButtonsHeld` is false there. A release with the left still held comes as `mouseup` only (buttonUp).
+// Fixture: mouse-buttons.json, steps "map: +R -R -R" and "map: +L+R -R-L -R". The Rust test
+// `gpu3d::map_click::tests::a_right_release_drops_the_selection` replays the payloads.
+test('the right button release sends the fixture payloads', () => {
+  const { doc, calls } = load({ dpr: 1 });
+  doc.fire('pointerup', { button: 2, buttons: 0, clientX: 610, clientY: 410 });
+  doc.fire('mouseup', { button: 2, buttons: 0, clientX: 610, clientY: 410 });
+  assert.deepEqual(plain(calls.splice(0).map((c) => c.args.input)), [{ kind: 'mouseRelease', button: 2, x: 610, y: 410 }]);
+  doc.fire('mouseup', { button: 2, buttons: 1, clientX: 640, clientY: 400 });
+  assert.deepEqual(plain(calls.splice(0).map((c) => c.args.input)), [{ kind: 'buttonUp', button: 2, x: 640, y: 400 }]);
+});
+
 // The Rust test `gpu3d::siege_tests::battle_keys_do_what_the_fixture_says` replays the payloads.
 test('battle keys V, H and P send the fixture payloads, the keys without a port send what they did', () => {
   for (const { dom, sent, copy } of BATTLE_KEYS) {

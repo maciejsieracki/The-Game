@@ -3,16 +3,20 @@
  * Używane przez `gen-k08b-port.mjs` (generator bloków portu z pinu) i `verify-k08b-copies.mjs` (bramka).
  * Jedno źródło prawdy: generator i bramka nie mogą mieć rozjechanych list.
  *
- * Partie K08B (jednostki DOM bloku K08, pin `edb8fb56`): każda partia = osobny plik `src/ui/cityPanel/k08b-*.ts`.
+ * K08B batches (DOM units of block K08, pin `9b019a7d8`): each batch = a separate file `src/ui/cityPanel/k08b-*.ts`.
  * Partia `rail` (runda 1): 6 jednostek DOM bez zależności od jednostek nieportowanych (patrz P5-8-K08B.md §3).
  *
  * LINE_SUBS: podstawienie PODCIĄGU (substring) w liniach zakresu `a..b` (zakres po `codeEndLine`).
  * Każdy `from` musi wystąpić w zakresie DOKŁADNIE raz (generator i bramka to sprawdzają).
  */
 
+// K08B_PIN: reference pin of every K08B batch (CI job repin-ui3-9b019a7d). Older prose naming edb8fb56 is historical only.
+export const K08B_PIN = '9b019a7d8';
+
 /** Partia `rail`: nazwy jednostek pinu, zakresy (po przycięciu do końca kodu) i plik docelowy. */
 export const BATCH_RAIL = {
   file: 'k08b-rail.ts',
+  pin: K08B_PIN,
   units: [
     { name: 'renderOwnedBuildingsBar', a: 9593, b: 9625 },
     { name: 'renderCityExitFooter', a: 11042, b: 11060 },
@@ -30,6 +34,7 @@ export const BATCH_RAIL = {
  */
 export const BATCH_TITLE = {
   file: 'k08b-title.ts',
+  pin: K08B_PIN,
   units: [
     { name: 'resolveDetailSideHint', a: 11848, b: 11852 },
     { name: 'appendSectionTitleWithDetails', a: 11854, b: 11873 },
@@ -43,13 +48,14 @@ export const BATCH_TITLE = {
  */
 export const BATCH_OWNED = {
   file: 'k08b-owned.ts',
+  pin: K08B_PIN,
   header: `/**
- * K08B-3 (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, runda 3, partia \`owned\`): lista „Budynki w mieście" (pin \`edb8fb56\`,
+ * K08B-3 (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, round 3, batch \`owned\`): list 'Buildings in the city' (pin \`9b019a7d8\`,
  * \`gra/src/ui/cityPanel.ts\`) — \`renderBuildingsOwned\` i prawa karta \`renderBuildingsOwnedRightPanel\`.
  * Jednostki DOM: 2 z zbioru 24 (\`P5-8-K08B.md\` §3, wiersze \`renderBuildingsOwned\` i \`renderBuildingsOwnedRightPanel\`).
  *
  * PLIK GENEROWANY przez \`tools/dom-harness/gen-k08b-port.mjs --batch owned\` (bloki = pin + \`k08b-subs.mjs\`).
- * Edycja ręczna bloku \`// pin edb8fb56 …\` … \`// pin-end\` = FAIL bramki \`verify-k08b-copies.mjs --batch owned\`.
+ * Manual edit of block \`// pin 9b019a7d8 …\` … \`// pin-end\` = FAIL of gate \`verify-k08b-copies.mjs --batch owned\`.
  * Delegaty bez portu: \`k08b-deps.ts\` (K08B-Z7, wiring \`setK06bDeps\`: NIE_ZROBIONE).
  */`,
   imports: `import { BUILDING_UPKEEP_ZERO_LABEL, PH, cityPanelChipIconWrap } from './k01a-fundament';
@@ -73,13 +79,14 @@ import { withW4TabCard } from './k08b-rail';`,
  */
 export const BATCH_PURCHASE = {
   file: 'k08b-purchase.ts',
+  pin: K08B_PIN,
   header: `/**
- * K08B-4 (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, runda 3, partia \`purchase\`): panel „Rekrutuj jednostkę" (pin \`edb8fb56\`,
+ * K08B-4 (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, round 3, batch \`purchase\`): panel 'Recruit unit' (pin \`9b019a7d8\`,
  * \`gra/src/ui/cityPanel.ts\`) — \`renderPurchasableUnits\` (zakładka Rekrutacja, kolumna lewa lub karta W4).
  * Jednostki DOM: 1 z zbioru 24 (\`P5-8-K08B.md\` §3, wiersz \`renderPurchasableUnits\`).
  *
  * PLIK GENEROWANY przez \`tools/dom-harness/gen-k08b-port.mjs --batch purchase\` (bloki = pin + \`k08b-subs.mjs\`).
- * Edycja ręczna bloku \`// pin edb8fb56 …\` … \`// pin-end\` = FAIL bramki \`verify-k08b-copies.mjs --batch purchase\`.
+ * Manual edit of block \`// pin 9b019a7d8 …\` … \`// pin-end\` = FAIL of gate \`verify-k08b-copies.mjs --batch purchase\`.
  * Delegaty bez portu: \`k08b-deps.ts\` (K08B-Z7, wiring \`setK06bDeps\`: NIE_ZROBIONE).
  */`,
   imports: `import { LIST_ROW_HEIGHT_COMPACT, LIST_SCROLL_VISIBLE_CATALOG, cityPanelChipIcon } from './k01a-fundament';

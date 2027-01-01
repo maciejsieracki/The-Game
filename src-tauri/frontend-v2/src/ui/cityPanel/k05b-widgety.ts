@@ -11,7 +11,7 @@ import { openEntityCard } from '../entityCards/renderer';
 import { cfg } from './k05b-host';
 import { t } from '../../i18n'; // i18n-overlay
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:9577-9592
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:9785-9800
 export function renderSplitPane(
   mount: HTMLElement,
   topRender: (row: HTMLElement) => void,
@@ -29,7 +29,7 @@ export function renderSplitPane(
 }
 
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:9679-9711
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:9887-9919
 export function appendGarrisonUnitChip(parent: HTMLElement, u: GarrisonUnit): void {
   const hp = u.health ?? 100;
   const max = u.maxHealth ?? 100;
@@ -64,7 +64,7 @@ export function appendGarrisonUnitChip(parent: HTMLElement, u: GarrisonUnit): vo
 }
 
 
-// pin 9b019a7d8 gra/src/ui/cityPanel.ts:9924-9936
+// pin 07d2fbd72 gra/src/ui/cityPanel.ts:10141-10153
 export function improvementRangeRow(grid: HTMLElement, key: string, nazwa: string, count: number): void {
   const lEl = el('span', 'dc-l');
   lEl.textContent = nazwa;

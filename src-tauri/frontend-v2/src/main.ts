@@ -15,7 +15,8 @@ import type { MapCoord } from './rendering/visibleMap.ts';
 import { decodeRenderSession } from './rendering/renderPayload.ts';
 import type { RenderSessionSnapshot } from './rendering/renderPayload.ts';
 import { renderVisibleMapSvg } from './rendering/visibleMapSvg.ts';
-import { attachHexSelection } from './controller/hexSelection.ts';
+import { attachHexInfoSlot } from './controller/hexInfoSlot.ts';
+import type { HexInfoSlot } from './controller/hexInfoSlot.ts';
 import { createFoundFirstCityAction, foundFirstCityAvailability } from './controller/foundFirstCity.ts';
 import { showHintMessage } from './controller/hintToast.ts';
 import { createUnplacedCivsNotice } from './controller/unplacedCivsNotice.ts';
@@ -179,6 +180,8 @@ async function boot(): Promise<void> {
   const { createDiploListPanel } = await import('./controller/diploListMount.ts');
   const { createCityListPanel } = await import('./controller/cityListMount.ts');
   const { createFieldBattle } = await import('./controller/fieldBattle.ts');
+  // The summary module reads the catalog when evaluated (`ui/leaderPortraits.ts`): import it after the catalog, as above.
+  const { isPostBattleSummaryOpen } = await import('./ui/postBattleSummary.ts');
   const shell = node('section');
   shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:24px;min-width:320px;';
   // Ekran startowy jest `inert`, gdy otwarty jest kreator (nakładka zasłania przełącznik; Tab wraca pod spód).
@@ -657,12 +660,13 @@ async function boot(): Promise<void> {
       : t('session-map-missing'));
     // Gracz bez miasta (web `isAwaitingFirstPlayerCity`): akcja zakłada stolicę na heksie zaznaczonym kliknięciem
     // (R-CLAUDE-MAPA-KLIK-B; web `handleFoundCityMapClick`), a bez zaznaczenia — na heksie startowym z planu Rust.
-    let pickedHex: MapCoord | null = null;
+    // The picked hex lives in the hex panel slot (`controller/hexInfoSlot.ts`), attached once the map is drawn.
+    let hexSlot: HexInfoSlot | null = null;
     const createCityPanel = () => renderFoundFirstCityPanel(document, {
       state,
       sessionGeneration,
       action: foundFirstCity,
-      getSelectedHex: () => pickedHex,
+      getSelectedHex: () => hexSlot?.picked() ?? null,
       t,
       registerRedraw: (draw) => { redraws.push(draw); },
       // Nowy start gry w trakcie zakładania unieważnia wynik (jak render po CreateSession).
@@ -736,23 +740,31 @@ async function boot(): Promise<void> {
     mapFigure.append(svg);
     // Wybór heksa kliknięciem (odwrotna projekcja, R-CLAUDE-MAPA-KLIK-A): obrys + zdarzenie `hexSelected`; część B użyje go do stolicy/panelu kafla.
     // Panel at once, then the yields (`get_tile_yield`) and field power (`get_field_power`) from the engine.
-    const fillHexInfo = (hex: MapCoord, hexInfo: HTMLElement): Promise<void> => presentHexInfo({
+    const fillHexInfo = (hex: MapCoord, hexInfo: HTMLElement, isCurrent: () => boolean): Promise<void> => presentHexInfo({
       doc: document, container: hexInfo, hex, rendered, state, t, tryT, icon: tileIcon,
       send: (command) => controller.send(command),
-      isCurrent: () => pickedHex === hex,
+      isCurrent,
       registerRedraw: (redraw) => { redrawHexInfo = redraw; },
     });
     const hexInfo = node('div');
     hexInfo.setAttribute('data-hex-selection', '');
-    hexInfo.append(bindText(redraws, node('p'), () => t('session-click-hex')));
-    attachHexSelection(svg, {
+    const hexHint = bindText(redraws, node('p'), () => t('session-click-hex'));
+    hexInfo.append(hexHint);
+    // Right click (web `contextmenu`, `main.ts:32218-32230`): nothing happens while the post-battle summary is open.
+    // The gallery and animation flags of the web have no counterpart in this window (no reader in frontend-v2); the
+    // city panel is not under the map `svg`, so the web gate for it is structural. Unit selection (web
+    // `dismissPlayerUnitSelectionIfAny`) goes through the focus panels only in the 3D game, as the Escape key does above.
+    hexSlot = attachHexInfoSlot(svg, {
       width: rendered.map.width,
       height: rendered.map.height,
-      onHexSelected: (hex) => {
-        pickedHex = hex;
-        void fillHexInfo(hex, hexInfo);
+      container: hexInfo,
+      hint: hexHint,
+      fill: fillHexInfo,
+      onPicked: (hex) => {
         if (cityPanel && foundAvailability.available) setFoundCityTarget(cityPanel, hex, foundAvailability.position, t);
       },
+      isBlocked: () => isPostBattleSummaryOpen(),
+      onDismissSelection: () => { if (is3dGame()) focusPanels.dismissSelection(); },
     });
     mapFigure.append(hexInfo);
     result.append(mapFigure);
@@ -795,12 +807,7 @@ async function boot(): Promise<void> {
       for (const draw of redraws) draw();
       renderJson.textContent = '';
       drawRenderJson();
-      if (!pickedHex) return;
-      // The old panel stays until the new one is complete; the copy drops answers still due for the old one.
-      const hex = { ...pickedHex };
-      const next = node('div');
-      pickedHex = hex;
-      void fillHexInfo(hex, next).then(() => { if (pickedHex === hex) hexInfo.replaceChildren(next); });
+      hexSlot?.refill();
     };
     mapState.presented();
     cityPanelHost.refresh();

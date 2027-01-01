@@ -4,10 +4,10 @@
  * runda 3, zarzut Evaluatora 1: dispatch r2(a)).
  *
  * Różnica względem `run-k08b-title.mjs`: tam oczekiwania są spisane z pinu; tutaj pin jest WYKONYWANY.
- *  - PIN-EXEC: trzy funkcje pinu `edb8fb56` (`gra/src/ui/cityPanel.ts`) przepisane BEZ ZMIAN TEKSTU z linii pinu:
- *      878-885   `el`                          (lokalny helper pinu, używany przez blok 7)
- *      11607-11611 `resolveDetailSideHint`
- *      11613-11632 `appendSectionTitleWithDetails`
+ *  - PIN-EXEC: three functions of pin `9b019a7d8` (`gra/src/ui/cityPanel.ts`) copied WITHOUT TEXT CHANGES from the pin lines:
+ *      922-929   `el`                          (local helper of the pin, used by block 7)
+ *      11848-11852 `resolveDetailSideHint`
+ *      11854-11873 `appendSectionTitleWithDetails`
  *    (jedyna operacja: wycięcie linii zakresu z pinu; zakresy są sprawdzane kotwicami startu/końca).
  *  - PORT: `src/ui/cityPanel/k08b-title.ts` (`resolveDetailSideHint`, `appendSectionTitleWithDetails`); `el` = port K01B.
  *  - Zależności (wiring): `attachInteractiveDetail` z `ui/hoverDetailDock` = REJESTRATOR (ta sama granica UI co w

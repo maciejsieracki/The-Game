@@ -34,6 +34,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
+import { pixGate } from './pix-gate.mjs';
 import { expandDivergence } from '../i18n-overlay.mjs';
 
 // K4 (R-CLAUDE-D5-I18N-NUMER-ZGLOSZENIA-20261223): świadome odstępstwa tekstu od webu z `i18n-web-divergence.json`.
@@ -57,6 +58,15 @@ for (const ev of ['uncaughtException', 'unhandledRejection']) {
 }
 
 const args = process.argv.slice(2);
+const PIX_GATE = (() => {
+  try {
+    return pixGate(args);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(2);
+  }
+})();
+if (PIX_GATE.reportOnly) console.log(`PIX-REPORTED (not gated, --pix-report-only): reason: ${PIX_GATE.reason}`);
 const argOf = (k) => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
@@ -300,7 +310,7 @@ try {
       while (i < a.length && a[i] === b[i]) i++;
       at = ` @${i} web=…${a.slice(Math.max(0, i - 60), i + 120)} port=…${b.slice(Math.max(0, i - 60), i + 120)}`;
     }
-    diffs += (domEq ? 0 : 1) + (pixEq ? 0 : 1) + (missing ? 1 : 0) + (empty ? 1 : 0);
+    diffs += (domEq ? 0 : 1) + (pixEq || PIX_GATE.reportOnly ? 0 : 1) + (missing ? 1 : 0) + (empty ? 1 : 0);
     rows.push(`SCENA ${key.padEnd(26)} DOM=${domEq ? 'równy' : 'RÓŻNY'} PNG=${pixEq ? 'równy' : 'RÓŻNY'} (${w.png.length} B, sha256 ${createHash('sha256').update(w.png).digest('hex').slice(0, 12)}) brakujące_selektory=${missing}${empty ? ' PUSTY-DOM' : ''}${at}`);
   }
   if (errors.length) diffs += errors.length;
