@@ -60,7 +60,7 @@ Windows, kompilacja na Rust 1.88, Playwright w przeglądarce) robi tylko CI.
 
 Bramki dlugie (`szybka: false`) uruchamia `tools/bramki-dlugie.mjs` albo
 `bramki-przed-push.mjs --pelne`; dla `tools-testy-wszystkie` to ok. 45 s bez obciążenia hosta, a 62,6 s real
-pod obciążeniem (zależnie od obciążenia hosta; 806 testów w `tools/`).
+pod obciążeniem (zależnie od obciążenia hosta; 932 testy w 27 plikach `tools/**/*.test.mjs`).
 
 ## Testy tego katalogu
 
