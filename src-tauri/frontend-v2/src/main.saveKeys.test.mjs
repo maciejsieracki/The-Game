@@ -323,6 +323,23 @@ inBoth('Ctrl+L lists the slots; the pick is read, loaded and shown', async (win,
   assert.match(toast(), /^Wczytano: «Szybki zapis · Ateny .*» \(tura 1\)\n/); // i18n-allow: web hint
 });
 
+test('the loading board of a slot load names the save; the load button keeps the map size', async () => {
+  await startGame();
+  const boardMeta = () => $('.civ-map-load-overlay .civ-map-load-meta')?.textContent;
+  // Web: `meta.label || slotId`.
+  for (const [label, shown] of [['Rzym · tura 5', '«Rzym · tura 5»'], ['', '«autosave»']]) { // i18n-allow: save label data
+    resetSlots();
+    rust.slots.set('autosave', { content: '{"turn":5}', label, savedAt: '2026-12-31T00:00:00.000Z' });
+    await logOf(() => press(W, CTRL_L));
+    await logOf(() => dialogButton('load').click());
+    assert.equal(boardMeta(), shown);
+  }
+  await logOf(() => press(W, CTRL_S));
+  await logOf(() => loadButton().click());
+  const { width, height } = fixture.map;
+  assert.equal(boardMeta(), `${width}×${height}`, 'the last save of the button has no slot');
+});
+
 inBoth('a list closed without a pick loads nothing and gives the keyboard back', async (win, fromMap) => {
   await startGame();
   resetSlots();

@@ -29,8 +29,8 @@ export interface SaveKeyDeps<S> {
   slots: SaveSlotsStorage;
   /** Generation of the shown session, 0 = none. */
   sessionGeneration(): number;
-  /** Shows a loaded game; `false` = a newer start has taken its place. */
-  showLoaded(outcome: LoadOutcome<S>): boolean;
+  /** Shows a loaded game under the label of its slot; `false` = a newer start has taken its place. */
+  showLoaded(outcome: LoadOutcome<S>, saveLabel: string): boolean;
   /** The quick save is now the last save: the buttons of this window read it. */
   lastSaveChanged(): void;
   /** For a list asked for in the 3D window: it opens in this window, the keyboard goes back to the map afterwards. */
@@ -79,8 +79,9 @@ export function createSaveKeys<S extends SaveLabelState>(deps: SaveKeyDeps<S>): 
     try {
       const meta = (await slots.list()).slots.find((entry) => entry.slotId === slot);
       const outcome = await actions.load<S>(content);
-      if (!deps.showLoaded(outcome)) return;
-      const done = t('quickload-done', { label: meta?.label || slot, turn: String(outcome.state.turn) });
+      const label = meta?.label || slot; // web `loadGameFromSlot`, `:46060`
+      if (!deps.showLoaded(outcome, label)) return;
+      const done = t('quickload-done', { label, turn: String(outcome.state.turn) });
       hint(meta ? `${done}\n${saveContextLine(meta)}` : done, 4500);
       await slots.setLastPlayed(slot).catch(() => {});
     } catch (error) {

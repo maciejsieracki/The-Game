@@ -244,7 +244,9 @@ async function boot(): Promise<void> {
     });
   };
   /** A session starts in `main` (new game or load): its board waits for the first frame of this session. */
-  const beginMap3dBoard = (mode: MapLoadingOverlayMode, state: SessionState, sessionGeneration: number) => {
+  const beginMap3dBoard = (
+    mode: MapLoadingOverlayMode, state: SessionState, sessionGeneration: number, saveLabel?: string,
+  ) => {
     hideMap3dBoard();
     const width = Number(state.map?.width);
     const height = Number(state.map?.height);
@@ -254,6 +256,8 @@ async function boot(): Promise<void> {
       // The session carries no map type label yet: the meta line shows the size only (see the report).
       typLabel: '',
       mode,
+      // A load from a slot shows the label of the save instead of size and type (web `loadGameFromSlot`).
+      saveLabel,
     };
     map3dBoardGeneration = sessionGeneration;
     map3dFirstFramePending = !map3dShownGenerations.has(sessionGeneration);
@@ -458,7 +462,7 @@ async function boot(): Promise<void> {
     actions: saveLoad,
     slots: createTauriSaveSlotsService(tauriTransport),
     sessionGeneration: () => activeGeneration,
-    showLoaded: (outcome) => showLoaded(outcome),
+    showLoaded: (outcome, saveLabel) => showLoaded(outcome, saveLabel),
     lastSaveChanged: () => redrawSaveButtons(),
     mapWindow: {
       bringMainForward: () => { tauriTransport.invoke<void>('gpu3d_input', { input: { kind: 'loadListShown' } }).catch(() => {}); },
@@ -783,7 +787,7 @@ async function boot(): Promise<void> {
   };
 
   /** A loaded game takes the place of the shown one (web `loadGameFromSlot`), also from the start screen. */
-  const showLoaded = (outcome: LoadOutcome<SessionState>): boolean => {
+  const showLoaded = (outcome: LoadOutcome<SessionState>, saveLabel?: string): boolean => {
     // Wczytanie zastępuje sesję: nowa generacja, nowa „próba” (unieważnia wyniki starej sesji).
     const loadAttempt = ++nextStartAttempt;
     latestStartAttempt = loadAttempt;
@@ -799,7 +803,7 @@ async function boot(): Promise<void> {
     diploList.drop();
     cityList.drop();
     siegeEnd.drop();
-    beginMap3dBoard('load', outcome.state, outcome.sessionGeneration);
+    beginMap3dBoard('load', outcome.state, outcome.sessionGeneration, saveLabel);
     presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
     return true;
   };
