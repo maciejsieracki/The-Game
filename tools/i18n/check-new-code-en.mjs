@@ -45,6 +45,15 @@
 //        [--base-candidate <ref-pattern>]... [--own-branch <name>]
 //        [--unlinted-ref <ref-pattern>]...
 //        [--repo <dir>] [--json] [--check-merged-side]
+//   node tools/i18n/check-new-code-en.mjs --report [--head <rev>] [--repo <dir>] [--json]
+//
+// Report mode (--report): not a range check. It judges every in-scope line of the tracked
+// tree at head with the same detection, judging and dispensations, lists the findings
+// grouped by department (dyspozycje/autobot/workflow/DZIALY.md) and never blocks: the exit
+// code is 0 with any number of findings (usage and configuration errors still exit 2, a check
+// that did not finish still exits 3). --base, --mode and the range options are not used.
+// Attribution is by directory (see DEPARTMENT_RULES); the lines are those of the head
+// revision, so the working tree does not change the report.
 //
 // Unlinted refs (--unlinted-ref, glob patterns as for --base-candidate): branches that the
 // CI does not lint on push (rust-port-wip/claude-*). A line a merge brings in from such a
@@ -1436,6 +1445,151 @@ export function lintRange(opts = {}) {
   return result;
 }
 
+// Report of the whole tracked tree (--report). The same detection, judging and
+// dispensations as the blocking check, applied to every in-scope line of the head
+// revision instead of the lines a range adds (no blame, no moved-line pass). Nothing
+// blocks: the exit code is 0 with any number of findings; errors of the check itself
+// keep their codes (2 and 3). Findings are grouped by department (DZIALY.md, the
+// AutoBot departments). The first matching rule wins; a heuristic rule is a guess
+// from the file name and is marked as one in the report.
+const DEPARTMENT_DEFAULT = Object.freeze({ dept: 'D5 CI-NARZEDZIA-I18N', basis: 'regula domyslna' });
+export const DEPARTMENT_RULES = Object.freeze([
+  { dept: 'D1 RENDERER', basis: 'katalog', pattern: /^rust-port\/renderer\// },
+  { dept: 'D1 RENDERER', basis: 'katalog', pattern: /^tools\/web_compare\// },
+  { dept: 'D2 OKNO', basis: 'katalog', pattern: /^src-tauri\/src\/gpu3d\// },
+  { dept: 'D4 MAPGEN', basis: 'katalog', pattern: /^rust-port\/engine\/src\/mapgen\// },
+  {
+    dept: 'D3 SILNIK-DTO',
+    basis: 'heurystyka: nazwa pliku lub katalogu dto, render, bridge',
+    pattern: /^rust-port\/engine\/src\/(?:.*\/)?(?:dto|render|bridge)[^/]*(?:\/|\.rs$)/,
+  },
+  { dept: 'D3 SILNIK-DTO', basis: 'heurystyka: nazwa pliku', pattern: /^src-tauri\/src\/render_payload\.rs$/ },
+  { dept: 'D5 CI-NARZEDZIA-I18N', basis: 'katalog: testy silnika (DZIALY.md, sekcja D5)', pattern: /^rust-port\/engine\/tests\// },
+  { dept: 'D6 ROZGRYWKA', basis: 'katalog: reszta rust-port/engine/src', pattern: /^rust-port\/engine\/src\// },
+]);
+
+// The department of a file and the basis of the assignment.
+export function departmentOf(file) {
+  const rule = DEPARTMENT_RULES.find((entry) => entry.pattern.test(file));
+  return rule ?? DEPARTMENT_DEFAULT;
+}
+
+// The in-scope files of the head revision (tracked, as git lists them).
+function reportFiles(repo, headSha) {
+  const listed = git(repo, ['ls-tree', '-r', '-z', '--name-only', headSha]);
+  if (listed.status !== 0) {
+    throw new LintError(`nie mozna odczytac drzewa ${headSha.slice(0, 12)}: ${listed.stderr}`);
+  }
+  return listed.stdout.split('\0').filter((file) => file !== '' && outOfScopeReason(file) === null);
+}
+
+function reportFileLines(repo, headSha, file) {
+  const shown = git(repo, ['show', `${headSha}:${file}`]);
+  if (shown.status !== 0) {
+    throw new LintError(`nie mozna odczytac ${file} w ${headSha.slice(0, 12)}: ${shown.stderr}`);
+  }
+  return shown.stdout.split('\n');
+}
+
+// Judges every in-scope line of the head revision. Returns the files count, the lines
+// count, the findings (hits and warnings, each with its department) and the dispensed
+// lines with their reason. Dispensations are the same as in the blocking check.
+export function reportTree(opts = {}) {
+  const repo = opts.repo ?? process.cwd();
+  const headSha = resolveCommit(repo, opts.head ?? 'HEAD', '--head');
+  const exceptions = loadExceptionList(repo, headSha);
+  const files = reportFiles(repo, headSha);
+  const result = {
+    head: headSha,
+    files: files.length,
+    linesScanned: 0,
+    quotedSkipped: 0,
+    webSkipped: 0,
+    allowed: [],
+    hits: [],
+    warnings: [],
+  };
+  for (const file of files) {
+    const lines = reportFileLines(repo, headSha, file);
+    result.linesScanned += lines.length;
+    lines.forEach((raw, index) => {
+      const text = raw.replace(/\r$/, '');
+      if (!isPolish(text)) {
+        return;
+      }
+      let judged = text;
+      const citation = EXCLUSIONS.lines.find((rule) => rule.pattern.test(text));
+      if (citation) {
+        judged = text.replace(citation.span, (span) => ' '.repeat(span.length));
+        result.webSkipped += 1;
+      }
+      const verdict = judgeAddedLine(file, judged);
+      if (verdict === null) {
+        return;
+      }
+      if (verdict.severity === 'quoted') {
+        result.quotedSkipped += 1;
+        return;
+      }
+      const { kind } = verdict;
+      const entry = {
+        file,
+        line: index + 1,
+        department: departmentOf(file).dept,
+        kind,
+        severity: verdict.severity,
+        word: verdict.word,
+        fragment: fragmentAround(judged, verdict.index),
+      };
+      if (verdict.severity === 'block' && kind !== 'comment' && kind !== 'test-name') {
+        const marker = EXCLUSIONS.allowMarker.exec(text);
+        if (marker) {
+          result.allowed.push({ ...entry, source: 'inline', reason: marker[1] });
+          return;
+        }
+        const listed = exceptions.get(`${file}\u0000${text.trim()}`);
+        if (listed !== undefined) {
+          result.allowed.push({ ...entry, source: 'list', reason: listed });
+          return;
+        }
+      }
+      (verdict.severity === 'block' ? result.hits : result.warnings).push(entry);
+    });
+  }
+  return result;
+}
+
+// The report as text: a header, the findings grouped by department in file and line
+// order, and a summary line. Always exit 0 in the caller.
+export function reportText(result) {
+  const groups = new Map();
+  for (const finding of [...result.hits, ...result.warnings]) {
+    const list = groups.get(finding.department) ?? [];
+    list.push(finding);
+    groups.set(finding.department, list);
+  }
+  const sortKey = (entry) => `${entry.file}\u0000${String(entry.line).padStart(8, '0')}`;
+  let stdout = `raport: polskie linie w drzewie ${result.head.slice(0, 12)} (tryb raportu, nie blokuje; kod 0)\n`;
+  stdout += `zakres: ${result.files} plikow, ${result.linesScanned} linii; zasady i dopuszczenia jak w trybie blokujacym\n`;
+  stdout += 'zasada dzialow: katalogi wg dyspozycje/autobot/workflow/DZIALY.md; heurystyka po nazwie pliku dla D3 ';
+  stdout += '(rust-port/engine/src: dto, render, bridge; src-tauri/src/render_payload.rs); ';
+  stdout += 'reszta rust-port/engine/src = D6; testy silnika = D5; pozostale pliki = D5 (regula domyslna)\n';
+  for (const dept of [...groups.keys()].sort()) {
+    const list = groups.get(dept).sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : 1));
+    const hits = list.filter((entry) => entry.severity === 'block').length;
+    stdout += `== ${dept}: trafienia ${hits}, ostrzezenia ${list.length - hits}\n`;
+    for (const entry of list) {
+      const label = entry.severity === 'block' ? 'trafienie' : 'ostrzezenie';
+      stdout += `${entry.file}:${entry.line} [${label}, ${KIND_LABEL[entry.kind]}, "${entry.word}"] ${entry.fragment}\n`;
+    }
+  }
+  const allowedByList = result.allowed.filter((entry) => entry.source === 'list').length;
+  stdout += `podsumowanie: trafienia ${result.hits.length}, ostrzezenia ${result.warnings.length}, `
+    + `dopuszczone ${result.allowed.length} (lista ${allowedByList}, inline ${result.allowed.length - allowedByList}), `
+    + `quoted ${result.quotedSkipped}, web ${result.webSkipped}\n`;
+  return stdout;
+}
+
 const VALUE_OPTIONS = new Map([
   ['--base', 'base'],
   ['--head', 'head'],
@@ -1460,11 +1614,16 @@ export function parseArgs(argv, env = {}) {
     json: false,
     push: false,
     checkMergedSide: false,
+    report: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--json') {
       opts.json = true;
+      continue;
+    }
+    if (arg === '--report') {
+      opts.report = true;
       continue;
     }
     if (arg === '--push') {
@@ -1551,6 +1710,15 @@ export function describeFailure(err) {
 export function runCli(argv, env = process.env) {
   try {
     const opts = parseArgs(argv, env);
+    if (opts.report) {
+      // Report mode: nothing blocks, so the exit code is 0 with any findings (--base, --mode
+      // and the range options are not used).
+      const report = reportTree(opts);
+      const stdout = opts.json
+        ? `${JSON.stringify({ mode: 'report', exitCode: 0, ...report }, null, 2)}\n`
+        : reportText(report);
+      return { exitCode: 0, stdout, stderr: '' };
+    }
     const result = lintRange(opts);
     // A not-checked side is never green, in either mode. In error mode a hit wins (1); in warn mode
     // a hit is only a warning, so it does not replace the not-checked code (3).
