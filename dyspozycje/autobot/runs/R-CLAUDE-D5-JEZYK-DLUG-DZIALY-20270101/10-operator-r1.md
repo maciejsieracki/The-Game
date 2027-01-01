@@ -2,11 +2,11 @@ STATUS: PASS-WITH-NOTES
 DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-JEZYK-DLUG-DZIALY-20270101
 GOAL: Poz. 243 (uzupełnienie): (1) U09 rozbić na rozłączne części po ok. 400 trafień (zakresy linii), suma 851; (2) trafienia D5 przypisać wg katalogu kodu do działów (D1 renderer, D2 okno, D3 DTO/most, D4 mapgen, D6 rozgrywka); D5 zostaje z tools, CI i i18n; sprawdzić trafienia z reguły domyślnej (8348) i podać podział. Tylko raport i skrypt w katalogu runu.
-ZMIANY/COMMIT: allowlista = katalog runu `dyspozycje/autobot/runs/R-CLAUDE-D5-JEZYK-DLUG-DZIALY-20270101/`. Nowe pliki: `d5-dzialy.sh` (odtwarza wszystkie liczby tego raportu) i `10-operator-r1.md` (ten raport). Baza: b2830a7fef; commit dispatchu 8ef63f3928 (gałąź claude-wip/d5-jddz). SHA commita tego etapu: pole `commit` wyniku. Poza katalogiem runu: brak zmian; `gra/` nietknięte; kod produktu nietknięty. Źródło materiału: origin/rust-port-wip/claude-d5-jdlp-fc (commit e4c5cfdb2b), katalog R-CLAUDE-D5-JEZYK-DLUG-PLAN-20270101 (d5-partie.sh użyty jako wzór; nowy skrypt liczy inaczej, patrz sekcja 2).
-TESTY: (a) `bash dyspozycje/autobot/runs/R-CLAUDE-D5-JEZYK-DLUG-DZIALY-20270101/d5-dzialy.sh` z korzenia worktree: exit 0, `CHECK OK` dla sumy działów (29582 = suma bramki), sumy D5 (21897 = suma klasyfikacji), U09 (851 = suma części), części ≤ 400. (b) `git diff --check` i bramka języka na zakresie commita: wynik w sekcji 6. Cargo i npm nie uruchamiano (brak zmian w kodzie); nie powstał żaden CARGO_TARGET_DIR do usunięcia.
+ZMIANY/COMMIT: allowlista = katalog runu `dyspozycje/autobot/runs/R-CLAUDE-D5-JEZYK-DLUG-DZIALY-20270101/`. Nowe pliki: `d5-dzialy.sh` (odtwarza wszystkie liczby tego raportu) i `10-operator-r1.md` (ten raport). Baza: b2830a7fef; commit dispatchu 8ef63f3928 (gałąź claude-wip/d5-jddz). Poprawki rundy 1 (odpowiedzi na zarzuty 1–3 w `12-obrona-r1.md`) są w commicie obrony na tej gałęzi. Poza katalogiem runu: brak zmian; `gra/` nietknięte; kod produktu nietknięty. Źródło materiału: origin/rust-port-wip/claude-d5-jdlp-fc (commit e4c5cfdb2b), katalog R-CLAUDE-D5-JEZYK-DLUG-PLAN-20270101 (d5-partie.sh użyty jako wzór; nowy skrypt liczy inaczej, patrz sekcja 2).
+TESTY: (a) `bash dyspozycje/autobot/runs/R-CLAUDE-D5-JEZYK-DLUG-DZIALY-20270101/d5-dzialy.sh` z korzenia worktree: exit 0, `CHECK OK` dla sumy działów (29582 = suma bramki), sumy D5 (21897 = suma klasyfikacji), U09 (851 = suma części), części ≤ 400. (b) `git diff --check` czysto; bramka języka `node tools/i18n/check-new-code-en.mjs --base b2830a7fef --head 0d5f29cbe8 --mode error`: 0 trafień, 0 plików w zakresie (sekcja 6). Cargo i npm nie uruchamiano (brak zmian w kodzie); nie powstał żaden CARGO_TARGET_DIR do usunięcia.
 BLOKADY: brak blokad technicznych. Decyzje właściciela (sporne, nie rozstrzygane tutaj): sekcja 5.
 RUNDY: 1/10
-NASTĘPNY KROK: orkiestrator: (1) zatwierdzić przypisanie testów silnika do D6 (5763 trafień) i pozostałych przeniesień z sekcji 3; (2) rozstrzygnąć 7 plików z identyfikatorami 3D (529 trafień, sekcja 5 pkt 1), zanim partie frontu trafią do D2 lub D5; (3) zaplanować partie U09-a/b/c jako osobne tematy.
+NASTĘPNY KROK: orkiestrator: (1) rozstrzygnąć przypisanie testów silnika `rust-port/engine/tests/*` (5763 trafień, status sporne: D5 czy D6) i pozostałych przeniesień z sekcji 3; (2) rozstrzygnąć 7 plików z identyfikatorami 3D (529 trafień, sekcja 5 pkt 1), zanim partie frontu trafią do D2 lub D5; (3) zaplanować partie U09-a/b/c jako osobne tematy.
 DEPLOY/PUSH: NIE WYKONANO
 
 ## 1. Polecenie i wejście
@@ -18,10 +18,10 @@ Zasada przypisania (DZIALY.md, sekcje D1–D6): pierwszy pasujący wzorzec wygry
 2. `rust-port/engine/tests/suite_*`, `parity_suite*`, `*.sh` → D5 (infrastruktura testów silnika; DZIALY D5 „wolne testy (tylko ich infrastruktura)”).
 3. `rust-port/engine/tests/data_*`, `derived_values*`, `assets_manifest*` → D5, status SPORNE (testy danych: treść gry czy infrastruktura).
 4. `rust-port/engine/tests/r3d_*`, `view_*` → D3 (heurystyka: nazwa DTO/widoku 3D).
-5. pozostałe `rust-port/engine/tests/*` → D6 (katalog rust-port/engine = D6 poza DTO i mapgen, DZIALY).
+5. pozostałe `rust-port/engine/tests/*` → D6, status sporne (DZIALY D6 wymienia `rust-port/engine/src`, nie `tests`; decyzja właściciela).
 6. `rust-port/view-model/*`, `rust-port/client/*` → D3, SPORNE (DTO i most silnik-UI; DZIALY nie nazywa tych katalogów).
 7. `rust-port/spike-gpu-embed/*` → D2, SPORNE (osadzenie GPU w oknie).
-8. `src-tauri/src/render_payload*.rs` → D3 (DZIALY D3 wprost).
+8. `src-tauri/src/render_payload.rs` → D3, katalog/DZIALY (DZIALY D3 wymienia ten plik wprost); `src-tauri/src/render_payload*.rs` (testy, np. `render_payload_fog_tests.rs`) → D3, heurystyka po nazwie.
 9. `src-tauri/frontend-v2/src/rendering/renderPayload*` → D3, SPORNE (DTO renderu w froncie).
 10. wszystko inne → D5, regula domyslna (tools, CI, harnessy, i18n frontu; DZIALY D5). Dotyczy też `src-tauri/frontend-v2/src/ui/**` (7377 trafień): DZIALY przypisuje D2 tylko wywołania 3D frontu; patrz sekcja 5 pkt 1.
 
@@ -31,10 +31,10 @@ Zasada przypisania (DZIALY.md, sekcje D1–D6): pierwszy pasujący wzorzec wygry
 |---|---:|---:|---:|
 | D1 RENDERER | 142 | 142 | 0 |
 | D2 OKNO | 8 | 14 | +6 (sporne) |
-| D3 SILNIK-DTO | 93 | 590 | +497 (katalog 3, heurystyka 191, sporne 303) |
+| D3 SILNIK-DTO | 93 | 590 | +497 (heurystyka 194: r3d_/view_ 191, render_payload_fog_tests 3; sporne 303) |
 | D4 MAPGEN | 11 | 25 | +14 (heurystyka, p6_d4_*) |
 | D5 CI-NARZEDZIA-I18N | 21897 | 15617 | −6280 |
-| D6 ROZGRYWKA | 7431 | 13194 | +5763 (katalog/DZIALY) |
+| D6 ROZGRYWKA | 7431 | 13194 | +5763 (sporne: testy silnika, decyzja właściciela) |
 | Razem | 29582 | 29582 | 0 |
 
 Trafienia D5 po podziale (`d5-dzialy.sh`, sekcja „by department and status”):
@@ -42,10 +42,14 @@ Trafienia D5 po podziale (`d5-dzialy.sh`, sekcja „by department and status”)
 - katalog/DZIALY (D5): 19 (infrastruktura testów silnika);
 - sporne (D5): 185 (testy danych i manifestów zasobów).
 
+Trafienia oznaczone sporne we wszystkich działach: 6257 (D2 6, D3 303, D5 185, D6 5763). Heurystyka: 208 (D3 194, D4 14). Katalog/DZIALY: 19 (D5).
+
 ## 3. Odpowiedź na pytanie o regułę domyślną (8348)
 
 Trafienia D5 poza `rust-port/engine/tests/**` i `src-tauri/frontend-v2/src/ui/**` wynoszą 8348 (= 21897 − 6172 − 7377). Podział:
-- do D3 (sporne): 306 = `rust-port/view-model` 253 (src 213, tests 40), `rust-port/client` 35, `src-tauri/frontend-v2/src/rendering/renderPayload*` 15, `src-tauri/src/render_payload_fog_tests.rs` 3;
+- do D3 (sporne): 303 = `rust-port/view-model` 253 (src 213, tests 40), `rust-port/client` 35, `src-tauri/frontend-v2/src/rendering/renderPayload*` 15;
+- do D3 (heurystyka): 3 = `src-tauri/src/render_payload_fog_tests.rs` (wzorzec nazwy `render_payload*.rs`; DZIALY wymienia wprost tylko `render_payload.rs`, którego w trafieniach nie ma);
+- łącznie do D3 z tej grupy: 306 (sporne 303 + heurystyka 3);
 - do D2 (sporne): 6 = `rust-port/spike-gpu-embed` (src 4, app 2);
 - zostaje w D5 (regula domyslna): 8036 = `src-tauri/frontend-v2/tools/**` (harnessy, dom-harness, native-harness, tools) 6361, `src-tauri/frontend-v2/src/controller` 948 (w tym 240 trafień w 6 plikach z identyfikatorami 3D, sekcja 5), `src-tauri/frontend-v2/src/viewmodel` 216, pozostałe `src-tauri/frontend-v2/src/*` 236 (main*, viewRefresh, newGameWizard 196; rendering 2D 25; i18n 8; battlePanels 7), `tools/**` 137, `.github/workflows` 69, `src-tauri/frontend` (main.js) 67, `rust-port/i18n/tests` 2. Suma 8036.
 
@@ -72,13 +76,14 @@ Części są rozłączne (każdy trafiony wiersz w dokładnie jednej części, z
 2. `rust-port/view-model` (253) i `rust-port/client` (35) jako D3: DZIALY nie wymienia tych katalogów; przypisanie to DTO/most, nie nazwa.
 3. `rust-port/engine/tests/data_*`, `derived_values*`, `assets_manifest*` (185): zostają D5; mogą być treścią gry (D6).
 4. `rust-port/engine/tests/r3d_*`, `view_*` (191) jako D3 i `p6_d4_*` (14) jako D4: heurystyka po nazwie.
-5. `rust-port/engine/tests/*` → D6 (5763): zgodne z zasadą „katalog kodu” z dispatchu, ale DZIALY przy D5 wymienia testy silnika (infrastruktura). To jest decyzja właściciela.
+5. `rust-port/engine/tests/*` → D6 (5763, status sporne): zgodne z zasadą „katalog kodu” z dispatchu, ale DZIALY D6 wymienia `rust-port/engine/src`, a DZIALY D5 wymienia testy silnika jako infrastrukturę (`wolne testy (tylko ich infrastruktura)`, DZIALY.md:10). Przypisanie do D6 nie ma podstawy w DZIALY.md; to decyzja właściciela.
 
 ## 6. Kontrola K1–K3 i bramki
 
 - K1: skrypt odtwarzalny (`d5-dzialy.sh`, exit 0); suma działów = suma bramki (29582); każdy katalog ma podstawę (DZIALY albo treść plików, np. sceneTimingReport.ts sprawdzony w treści); sporne oznaczone (sekcja 5).
 - K2: U09 rozbite na trzy rozłączne części ≤ 400, suma 851 (sekcja 4).
-- K3: zmiany tylko w katalogu runu; `git add` konkretnych plików; bramka języka: patrz wynik commita w polu `summary`; `git diff --check` czysty. Komentarze i komunikaty skryptu po angielsku; etykiety danych (nazwy działów DZIALY, „regula domyslna”, „sporne”) zostają po polsku, bo są identyfikatorami działów i statusów z DZIALY.md i bramki.
+- K3: zmiany tylko w katalogu runu; `git add` konkretnych plików; `git diff --check` czysty.
+- Bramka języka (wynik zmierzony w rundzie 1, po poprawkach obrony): `node tools/i18n/check-new-code-en.mjs --base b2830a7fef --head 0d5f29cbe8 --mode error` → `new-code-en: 0 hit(s); 0 warning(s); 0 in-scope added line(s) in 0 file(s) checked`, rc 0. Zakres jest pusty, bo zmienione pliki (`.md`, `.sh` w `dyspozycje/`) leżą poza zakresem bramki. Wynik dla commita obrony: w `12-obrona-r1.md`. Komentarze i komunikaty skryptu po angielsku; etykiety danych (nazwy działów DZIALY, „regula domyslna”, „sporne”) zostają po polsku, bo są identyfikatorami działów i statusów z DZIALY.md i bramki.
 
 ## 7. Ograniczenia
 

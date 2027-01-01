@@ -35,15 +35,17 @@ dept_of() {
     rust-port/engine/tests/r3d_*|rust-port/engine/tests/view_*)
       printf 'D3 SILNIK-DTO\ttesty DTO/widoku (nazwa r3d_, view_; DZIALY D3 = DTO/most)\theurystyka\n' ;;
     rust-port/engine/tests/*)
-      printf 'D6 ROZGRYWKA\ttesty logiki silnika poza DTO i mapgen (katalog rust-port/engine = D6)\tkatalog/DZIALY\n' ;;
+      printf 'D6 ROZGRYWKA\ttesty silnika poza wzorcami wyzej; DZIALY D6 wymienia rust-port/engine/src (nie tests), a DZIALY D5 wymienia testy silnika jako infrastrukture: decyzja wlasciciela\tsporne\n' ;;
     rust-port/view-model/*)
       printf 'D3 SILNIK-DTO\trust-port/view-model: DTO widoku silnika (most silnik-UI; DZIALY nie nazywa katalogu)\tsporne\n' ;;
     rust-port/client/*)
       printf 'D3 SILNIK-DTO\trust-port/client: klient DTO silnika (DZIALY nie nazywa katalogu)\tsporne\n' ;;
     rust-port/spike-gpu-embed/*)
       printf 'D2 OKNO\tspike osadzenia GPU w oknie (nazwa gpu, okno)\tsporne\n' ;;
+    src-tauri/src/render_payload.rs)
+      printf 'D3 SILNIK-DTO\tsrc-tauri/src/render_payload.rs (DZIALY D3 wymienia ten plik wprost)\tkatalog/DZIALY\n' ;;
     src-tauri/src/render_payload*.rs)
-      printf 'D3 SILNIK-DTO\trender_payload (DZIALY D3: src-tauri/src/render_payload.rs)\tkatalog/DZIALY\n' ;;
+      printf 'D3 SILNIK-DTO\ttesty render_payload (wzorzec nazwy; DZIALY wymienia tylko render_payload.rs)\theurystyka\n' ;;
     src-tauri/frontend-v2/src/rendering/renderPayload*)
       printf 'D3 SILNIK-DTO\tDTO renderu w froncie (renderPayload; DZIALY D3 = DTO)\tsporne\n' ;;
     *)
