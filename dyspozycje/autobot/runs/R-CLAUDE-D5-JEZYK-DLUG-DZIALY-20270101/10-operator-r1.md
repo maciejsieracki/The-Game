@@ -23,7 +23,8 @@ Zasada przypisania (DZIALY.md, sekcje D1–D6): pierwszy pasujący wzorzec wygry
 7. `rust-port/spike-gpu-embed/*` → D2, SPORNE (osadzenie GPU w oknie).
 8. `src-tauri/src/render_payload.rs` → D3, katalog/DZIALY (DZIALY D3 wymienia ten plik wprost); `src-tauri/src/render_payload*.rs` (testy, np. `render_payload_fog_tests.rs`) → D3, heurystyka po nazwie.
 9. `src-tauri/frontend-v2/src/rendering/renderPayload*` → D3, SPORNE (DTO renderu w froncie).
-10. wszystko inne → D5, regula domyslna (tools, CI, harnessy, i18n frontu; DZIALY D5). Dotyczy też `src-tauri/frontend-v2/src/ui/**` (7377 trafień): DZIALY przypisuje D2 tylko wywołania 3D frontu; patrz sekcja 5 pkt 1.
+10. `src-tauri/frontend-v2/src/controller/*`, `viewmodel/*`, `rendering/*`, `battlePanels/*` i pliki bezpośrednio w `src/` → D5, SPORNE (kod aplikacji frontu, nie tools/CI/i18n; runda 2, pkt 6 sekcji 5).
+11. wszystko inne → D5, regula domyslna (tools, CI, harnessy, i18n frontu; DZIALY D5). Dotyczy też `src-tauri/frontend-v2/src/ui/**` (7377 trafień; 289 z nich w plikach 3D ma status sporne, sekcja 5 pkt 1): DZIALY D5 wymienia „i18n frontu”, a trafienia w `ui/` to polskie komentarze i literały; DZIALY przypisuje D2 tylko wywołania 3D frontu.
 
 ## 2. Wynik podziału (suma = 29582 = suma bramki)
 
@@ -38,11 +39,11 @@ Zasada przypisania (DZIALY.md, sekcje D1–D6): pierwszy pasujący wzorzec wygry
 | Razem | 29582 | 29582 | 0 |
 
 Trafienia D5 po podziale (`d5-dzialy.sh`, sekcja „by department and status”):
-- regula domyslna (D5): 15413, w tym `src-tauri/frontend-v2/src/ui/**` 7377 (i18n frontu, zostaje D5);
+- regula domyslna (D5): 13732, w tym `src-tauri/frontend-v2/src/ui/**` 7088 (i18n frontu, zostaje D5; bez 289 trafień 3D, patrz sekcja 5);
 - katalog/DZIALY (D5): 19 (infrastruktura testów silnika);
-- sporne (D5): 185 (testy danych i manifestów zasobów).
+- sporne (D5): 1866 = testy danych i manifestów zasobów 185 + kod aplikacji frontu bez adresu w DZIALY 1392 (sekcja 3) + pliki 3D w `src/ui` 289 (sekcja 5).
 
-Trafienia oznaczone sporne we wszystkich działach: 6257 (D2 6, D3 303, D5 185, D6 5763). Heurystyka: 208 (D3 194, D4 14). Katalog/DZIALY: 19 (D5).
+Trafienia oznaczone sporne we wszystkich działach: 7938 (D2 6, D3 303, D5 1866, D6 5763). Heurystyka: 208 (D3 194, D4 14). Katalog/DZIALY: 19 (D5). Kontrola: 7938 + 208 + 19 + 13732 = 21897 = suma sekcji D5 bramki (`d5-dzialy.sh`, „Disputed hits: 7938”, „Default-rule hits after reassignment: 13732”).
 
 ## 3. Odpowiedź na pytanie o regułę domyślną (8348)
 
@@ -51,9 +52,13 @@ Trafienia D5 poza `rust-port/engine/tests/**` i `src-tauri/frontend-v2/src/ui/**
 - do D3 (heurystyka): 3 = `src-tauri/src/render_payload_fog_tests.rs` (wzorzec nazwy `render_payload*.rs`; DZIALY wymienia wprost tylko `render_payload.rs`, którego w trafieniach nie ma);
 - łącznie do D3 z tej grupy: 306 (sporne 303 + heurystyka 3);
 - do D2 (sporne): 6 = `rust-port/spike-gpu-embed` (src 4, app 2);
-- zostaje w D5 (regula domyslna): 8036 = `src-tauri/frontend-v2/tools/**` (harnessy, dom-harness, native-harness, tools) 6361, `src-tauri/frontend-v2/src/controller` 948 (w tym 240 trafień w 6 plikach z identyfikatorami 3D, sekcja 5), `src-tauri/frontend-v2/src/viewmodel` 216, pozostałe `src-tauri/frontend-v2/src/*` 236 (main*, viewRefresh, newGameWizard 196; rendering 2D 25; i18n 8; battlePanels 7), `tools/**` 137, `.github/workflows` 69, `src-tauri/frontend` (main.js) 67, `rust-port/i18n/tests` 2. Suma 8036.
+- zostaje w D5, status regula domyslna: 6644 = `src-tauri/frontend-v2/tools/**` (harnessy, dom-harness 5334, tools 909, native-harness 118) 6361, `tools/**` 137, `.github/workflows` 69, `src-tauri/frontend` (main.js) 67, `src-tauri/frontend-v2/src/i18n` 8, `rust-port/i18n/tests` 2. Suma 6644;
+- zostaje w D5, status sporne (kod aplikacji frontu, bez adresu w DZIALY; naprawa rundy 2): 1392 = `src-tauri/frontend-v2/src/controller` 948 (w tym 240 trafień w 6 plikach z identyfikatorami 3D), `src-tauri/frontend-v2/src/viewmodel` 216, pliki bezpośrednio w `src-tauri/frontend-v2/src/` 196 (16 plików wg skryptu, m.in. `main.ts`, `viewRefresh.ts` i testy `main.*.test.mjs`), `src-tauri/frontend-v2/src/rendering` (bez renderPayload) 25, `src-tauri/frontend-v2/src/battlePanels` 7. Suma 1392 (reguły `dept_of`: `controller/*|viewmodel/*`, `rendering/*|battlePanels/*`, `src/<plik>`).
 
-Wniosek: z 8348 tylko 312 trafień ma wyraźny adres w innym dziale; reszta to narzędzia, CI i i18n, czyli zakres D5 z DZIALY.
+Suma: 303 + 3 + 6 + 1392 + 6644 = 8348 (= 21897 − 6172 − 7377).
+
+Wniosek: z 8348 tylko 312 trafień ma adres w innym dziale (D3 306, D2 6). 1392 trafień to kod aplikacji frontu (controller, viewmodel, pliki src/, rendering 2D, battlePanels): nie są narzędziami, CI ani i18n, DZIALY nie przypisuje ich D5 ani innemu działowi, więc mają status sporne do decyzji właściciela. 6644 to narzędzia, CI i i18n (zakres D5 z DZIALY).
+Uzasadnienie zostawienia `src-tauri/frontend-v2/src/ui/**` (7377) w D5: DZIALY.md:10 przypisuje D5 „i18n frontu”; trafienia w `ui/` to polskie komentarze i literały (np. `ui/aiCivPicker.ts:5–7` komentarze; `ui/` w raporcie bramki), czyli dług językowy frontu. 289 trafień w `ui/entityCards/renderer.ts` i innych plikach z identyfikatorami 3D ma status sporne (sekcja 5 pkt 1).
 
 Uwaga do liczby 8348 z dispatchu: zgadza się dokładnie z arytmetyką bramki (21897 − 6172 − 7377), więc nie jest przybliżeniem.
 
@@ -72,7 +77,8 @@ Części są rozłączne (każdy trafiony wiersz w dokładnie jednej części, z
 
 ## 5. Sporne (DO DECYZJI; nie przenoszone na siłę)
 
-1. Pliki z identyfikatorami 3D/kamery w froncie (zostają D5, 529 trafień w 7 plikach): `src-tauri/frontend-v2/src/ui/entityCards/renderer.ts` 289, `src-tauri/frontend-v2/src/controller/bridgeTypes.ts` 114, `controller/turnEvents.ts` 46, `controller/siegeEnd.test.mjs` 34, `controller/commands.ts` 31, `controller/cityAttack.test.mjs` 14, `controller/cityPick.test.mjs` 1. Odpowiedź, czy to „wywołania 3D” z DZIALY D2, wymaga decyzji właściciela dla każdej pozycji. Sprawdzone w treści: `ui/sceneTimingReport.ts` to raport czasu mapy bez sond WebGL, więc zostaje D5.
+1. Pliki z identyfikatorami 3D/kamery w froncie (status sporne, kolumna D5, 529 trafień w 7 plikach; 289 z nich dawniej w reguli domyślnej, 240 w `controller/` już w sporne wg pkt 6): `src-tauri/frontend-v2/src/ui/entityCards/renderer.ts` 289, `src-tauri/frontend-v2/src/controller/bridgeTypes.ts` 114, `controller/turnEvents.ts` 46, `controller/siegeEnd.test.mjs` 34, `controller/commands.ts` 31, `controller/cityAttack.test.mjs` 14, `controller/cityPick.test.mjs` 1. Odpowiedź, czy to „wywołania 3D” z DZIALY D2, wymaga decyzji właściciela dla każdej pozycji. Sprawdzone w treści: `ui/sceneTimingReport.ts` to raport czasu mapy bez sond WebGL, więc zostaje D5 (nie jest w zbiorze 7 plików).
+6. Kod aplikacji frontu bez adresu w DZIALY (status sporne, kolumna D5, 1392 trafień; reguły `dept_of` w `d5-dzialy.sh`): `controller/*` 948, `viewmodel/*` 216, pliki bezpośrednio w `src/` 196, `rendering/*` (bez renderPayload) 25, `battlePanels/*` 7. DZIALY nie przypisuje ich D5 ani innemu działowi; decyzja właściciela, czy D2/D3/D1 czy D5.
 2. `rust-port/view-model` (253) i `rust-port/client` (35) jako D3: DZIALY nie wymienia tych katalogów; przypisanie to DTO/most, nie nazwa.
 3. `rust-port/engine/tests/data_*`, `derived_values*`, `assets_manifest*` (185): zostają D5; mogą być treścią gry (D6).
 4. `rust-port/engine/tests/r3d_*`, `view_*` (191) jako D3 i `p6_d4_*` (14) jako D4: heurystyka po nazwie.

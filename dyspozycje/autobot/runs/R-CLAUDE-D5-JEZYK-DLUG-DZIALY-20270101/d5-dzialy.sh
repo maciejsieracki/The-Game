@@ -25,6 +25,11 @@ node tools/i18n/check-new-code-en.mjs --report > "$tmp/report.txt"
 #    (the gate's default rule, kept as D5).
 # ---------------------------------------------------------------------------
 dept_of() {
+  # Files directly in frontend-v2/src (any extension, not subdirectories): app code, not tools/CI/i18n.
+  if [[ "$1" =~ ^src-tauri/frontend-v2/src/[^/]+$ ]]; then
+    printf 'D5 CI-NARZEDZIA-I18N\tfrontend app file directly in src/: app code, not tools, CI or i18n; DZIALY names no department for it (owner decision)\tdisputed\n'
+    return
+  fi
   case "$1" in
     rust-port/engine/tests/p6_d4_*)
       printf 'D4 MAPGEN\tmap generator tests, including script uruchom-mape.sh (name p6_d4_; DZIALY D4 = mapgen tests)\theuristic\n' ;;
@@ -48,6 +53,12 @@ dept_of() {
       printf 'D3 SILNIK-DTO\trender_payload tests (name pattern; DZIALY names only render_payload.rs)\theuristic\n' ;;
     src-tauri/frontend-v2/src/rendering/renderPayload*)
       printf 'D3 SILNIK-DTO\trender DTO in the frontend (renderPayload; DZIALY D3 = DTO)\tdisputed\n' ;;
+    src-tauri/frontend-v2/src/controller/*|src-tauri/frontend-v2/src/viewmodel/*)
+      printf 'D5 CI-NARZEDZIA-I18N\tfrontend app code (controller, viewmodel): not tools, CI or i18n; DZIALY names no department for it (owner decision)\tdisputed\n' ;;
+    src-tauri/frontend-v2/src/rendering/*|src-tauri/frontend-v2/src/battlePanels/*)
+      printf 'D5 CI-NARZEDZIA-I18N\tfrontend app code (2D rendering, battle panels): not tools, CI or i18n; DZIALY names no department for it (owner decision)\tdisputed\n' ;;
+    src-tauri/frontend-v2/src/ui/*)
+      printf 'D5 CI-NARZEDZIA-I18N\tfrontend UI: Polish comments and literals, i18n frontu (DZIALY D5 line 10)\tdefault rule\n' ;;
     *)
       printf 'D5 CI-NARZEDZIA-I18N\tdefault rule: tools, CI, harnesses, frontend i18n (DZIALY D5)\tdefault rule\n' ;;
   esac
@@ -62,10 +73,19 @@ awk '/^== D5 /{on=1; next} /^== /{on=0} on' "$tmp/report.txt" \
 
 d5_total="$(wc -l < "$tmp/d5.tsv")"
 
+# Frontend files naming 3D or camera identifiers (DZIALY gives D2 only the 3D call sites
+# of frontend-v2; which hits are such calls needs an owner decision per file). Their
+# "default rule" hits are marked disputed below.
+grep -rliE 'gpu3d|webgpu|three\.js|from .three|camera|wgpu' src-tauri/frontend-v2/src/ui src-tauri/frontend-v2/src/controller src-tauri/frontend-v2/src/viewmodel 2>/dev/null \
+  | sort > "$tmp/3d-files.txt" || true
+
 # Hits per file, classified once per file.
 : > "$tmp/classified.tsv"
 while read -r count file; do
   cls="$(dept_of "$file")"
+  if grep -qxF -- "$file" "$tmp/3d-files.txt"; then
+    cls="$(printf '%s' "$cls" | awk -F'\t' 'BEGIN { OFS = "\t" } $3 == "default rule" { $2 = $2 "; 3D/camera identifiers: owner decision per file"; $3 = "disputed" } { print }')"
+  fi
   printf '%s\t%s\t%s\t%s\n' "$cls" "$count" "$file" >> "$tmp/classified.tsv"
 done < <(cut -f1 "$tmp/d5.tsv" | sort | uniq -c | awk '{print $1, $2}')
 # classified.tsv columns: dept, basis, status, count, file
@@ -150,14 +170,11 @@ awk -v target="$target" -v total="$u09_total" '
   }' "$tmp/u09.lines"
 
 # ---------------------------------------------------------------------------
-# 6. Disputed frontend hits (not moved): files under src-tauri/frontend-v2 whose text
-#    names a 3D or camera entry point. DZIALY gives D2 only the 3D call sites of
-#    frontend-v2; which hits are such calls needs a per-file decision by the owner.
+# 6. Frontend files naming 3D or camera identifiers (list built before classification;
+#    their default-rule hits are now disputed, kept in the D5 column until decided).
 # ---------------------------------------------------------------------------
 echo
-echo "== Disputed: frontend-v2 files naming 3D/camera identifiers (kept D5, decision needed)"
-grep -rliE 'gpu3d|webgpu|three\.js|from .three|camera|wgpu' src-tauri/frontend-v2/src/ui src-tauri/frontend-v2/src/controller src-tauri/frontend-v2/src/viewmodel 2>/dev/null \
-  | sort > "$tmp/3d-files.txt" || true
+echo "== Disputed: frontend-v2 files naming 3D/camera identifiers (status disputed, decision needed)"
 awk -F'\t' 'NR==FNR { want[$1]=1; next } ($5 in want) { s+=$4; f++ } END { printf "files %d, hits %d\n", f, s }' "$tmp/3d-files.txt" "$tmp/classified.tsv"
 
 echo
