@@ -1,68 +1,81 @@
-STATUS: PASS-WITH-NOTES
+STATUS: FAIL
 DOMAIN: GAME
-TEMAT: R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231
-GOAL: W każdym istniejącym w porcie trybie okno map3d pokazuje ten sam kursor co web (pin 07d2fbd72).
-ZMIANY/COMMIT: stan oceniany c940a328efa93918a7e2d3f7dc93034b35dcaf7f (gałąź claude-wip/d2-kursor). Baza: e714cfb8359f224474cedc007059c09ccfcc094f (merge-base = baza). Zakres = allowlista: 13 plików (src-tauri/src/gpu3d/{map_click.rs,mod.rs,runtime.rs}, src-tauri/frontend-v2/public/map3d/input.js, src-tauri/frontend-v2/src/map3d/map3dCursor.test.mjs, runs/…/tabela.md i dokumenty rundy). Poza allowlistą: brak. Brak zmian w gra/, rust-port/, .github/, src-tauri/src/lib.rs. Brak usuniętych testów (0 usuniętych linii `#[test]`; liczba testów gpu3d/runtime.rs 27 → 32). Usunięte linie (4) to: przypisanie `var api` (zastąpione przez rozszerzony blok), jeden literał w teście mod.rs (rozszerzony o cursor_to_window), import map_click, i `if let Err(e) = badge` (zastąpione blokiem z obsługą błędu kursora).
-TESTY:
-- cargo test --features gpu3d --lib (RUSTUP_TOOLCHAIN=1.100.1, flock): 450 passed, 0 failed, 14 ignored.
-- Mutacja M1 (usunięcie runtime.rs:969 `world.cursor_at = None;` w kopii): a_press_drops_the_cursor_kept_for_a_hex → FAILED (panic "a press drops the kept cursor", runtime.rs:2810). Log: log-R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231-fc/mut1-969.log.
-- Mutacja M2 (wyłączenie gałęzi build w hover_at, runtime.rs:736: `if false && …places()`): a_placing_build_mode_gives_the_default_cursor → FAILED (panic "a city is placed under the pointer", left: []). Log: mut2-build.log.
-- Po mutacjach plik przywrócony z kopii, cmp zgodny (restore.txt: RESTORED-OK).
-- cargo clippy --lib --features gpu3d -- -D warnings: EXIT 0. cargo clippy --lib -- -D warnings: EXIT 0.
-- cargo fmt --check (src-tauri): EXIT 0.
-- git diff --check e714cfb8..HEAD: EXIT 0.
-- node --test src/map3d/{map3dCursor,map3dInput,lang}.test.mjs: 21 pass, 0 fail.
-- node --test wszystkich 103 plików *.test.mjs (lista: log-…-fc/tests-list.txt): 997 testów, 989 pass, 1 fail, 7 skipped. Jedyny FAIL: „PL: header, pl-PL date and build stamp” (src/i18n/perf-report-pl-en.test.mjs:68). Przyczyna: regex /Data: \d{2}\.\d{2}\.\d{4}/ przy dniu 1 (UTC 2027-01-01 → „1.01.2027”, bez zera wiodącego). Plik i jego producent NIE są w diffie: błąd zależny od daty, istniał przed tą rundą.
-- tsc --noEmit (frontend-v2): EXIT 0. npm run check: EXIT 0 (verify-port-completeness: bez_wpisu=0).
-- npm run harness:i18n: WYNIK PASS. npm run harness:i18n:mutate: EXIT 0. npx tsc -p tools/dom-harness/tsconfig.json: EXIT 0.
-- node tools/bramki-przed-push.mjs: EXIT 0, 7 kroków ZIELONE (git-diff-check, i18n-kod-en, ignorowane-testy, frontend-v2-szybkie, frontend-v2-newgame-rust-path, frontend-ci-sciezki-testy, testdata-gen-testy).
-- node tools/i18n/check-new-code-en.mjs --base e714cfb8 --head HEAD: EXIT 0 (0 trafień; 620 dodanych linii w zakresie).
-- Polskie znaki w dodanych liniach kodu (grep diff): 0 trafień.
-- Nie uruchamiano: bridge_contract (lib.rs nie zmieniony, warunek nie zachodzi); natywna aplikacja Tauri (zakaz z dispatchu).
+TEMAT: R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231 (dział D2 OKNO, pozycja D2-11), Final Control rundy 3/10
+GOAL: W każdym istniejącym w porcie trybie okno map3d pokazuje ten sam kursor co web (pin 07d2fbd72). Ta kontrola: stan b12731c3297286f5b2624d3a2a492d2f97847605 (gałąź claude-wip/d2-kursor), zarzuty 1-4 z obrony rundy 3 (20-obrona-r3.md).
 
-ZARZUTY (rozstrzygnięcie):
-1. NAPRAW (naprawione w rundzie 3). Test a_press_drops_the_cursor_kept_for_a_hex istnieje i czerwieni się po usunięciu runtime.rs:969 (M1, zmierzone). Odpowiedź obrony potwierdzona.
-2. NAPRAW (słowo „budowa” usunięte z wiersza „Domyślny”; wiersze budowy oznaczone ZROBIONE; test a_placing_build_mode_gives_the_default_cursor czerwieni się po wyłączeniu gałęzi, M2, zmierzone). Zastrzeżenie: kolumna „Port przed” w wierszu „Budowa, tryb stawiający” jest błędna, patrz ustalenie 1 poniżej.
-3. ODDAL w tej rundzie (informacja, bez poprawki kodu). Potwierdzone: reload (runtime.rs:488) i każde wejście mapy inne niż ruch (runtime.rs:969) czyszczą cursor_at; Escape przechodzi przez map_input. Nie potwierdzone w całości: część engine.handle w produkcji poza reloadem. Sprawdzone przy tej ocenie: siege_lead.rs:444 (AbortSiegeBattle/FinishSiegeBattle przy zamykaniu bitwy oblężniczej) i siege_lead.rs:463-475 (close(): SessionChanged tylko gdy self.led jest Some i nie replaced). Gałąź led None oraz gałąź replaced nie wysyłają SessionChanged; tam zmiana stanu silnika bez reloadu nie jest wykluczona. Skutek ograniczony: cursor_at jest czytany tylko przy ruchu myszy nad heksem poza bitwą, a zamknięcie bitwy zwykle przechodzi przez reload. Ryzyko zostaje zapisane jako otwarte (patrz ustalenie 2), nie blokuje integracji tej rundy.
+## Werdykt
 
-USTALENIA DLA OBRONY (PASS-WITH-NOTES, defenseNeeded=true):
-1. tabela.md, wiersz „Budowa, tryb stawiający”, kolumna „Port przed”: tekst „ZROBIONE w rundzie 2 (gałąź build w hover_at…)” jest fałszywą tezą o stanie przed zmianą. Gałąź build w hover_at istnieje już w e714cfb8359f224474cedc007059c09ccfcc094f:src-tauri/src/gpu3d/runtime.rs:727 (sprawdzone git show). Poprawka: w kolumnie „Port przed” opisać stan przed rundą 2 (kursor okna nie był wysyłany, domyślny kursor z body; gałąź build już istniała w e714cfb8:runtime.rs:727), a słowo „ZROBIONE” i opis rundy 2 zostawić w kolumnie „Port po”.
-2. tabela.md, sekcja „Runda 3 (obrona)”, zarzut 3: dopisać wprost, które ścieżki engine.handle w kodzie produkcyjnym nie zostały prześledzone (co najmniej siege_lead.rs:444 i gałąź led None / replaced w siege_lead.rs close()), i że dla nich nie ma dowodu „zmiana przez reload”. Bez zmiany kodu.
+FAIL, wyłącznie z powodu fałszywej tezy w odpowiedzi na zarzut 1 (20-obrona-r3.md) oraz nieprecyzyjnych odniesień w dokumentach. Kod, scalenie i bramki są zgodne z dispatchem: każde kryterium K1 zmierzone ponownie na b12731c3297286f5b2624d3a2a492d2f97847605 jest spełnione. Poprawka jest dokumentacyjna (bez zmian kodu, bez nowych funkcji). Wymagana kolejna runda 4/10 na tym samym ID: tylko korekta 20-obrona-r3.md i tabela.md według ustaleń 1-3.
 
-NIE SĄ USTALENIAMI TEJ RUNDY (odnotowane w BLOKADACH):
-- Test PL perf-report (powyżej) — błąd zależny od daty, poza diffem, pre-existing. Nie naprawiać w tym temacie; przy integracji bramkę „node --test wszystkich” trzeba powtórzyć w innym dniu albo zgłosić osobno.
+## Weryfikacja zarzutów (numer = numer zarzutu)
 
-TABELA KRYTERIÓW KOŃCOWYCH (K1; kryteria z dispatchu i dopisków rund 2-3, pomiar na c940a328ef):
+1. NAPRAW (scalenie wykonane), z KOREKTĄ ZDANIA. Zmierzone:
+   - `git merge-base 56e51a30cd 042b459c79` = 6567348a7580d8ed0277c125095021363d276741.
+   - `git rev-list --parents -n1 619baf2d19` = 619baf2d19 → parent1 56e51a30cd, parent2 042b459c79 (merge --no-ff).
+   - `git merge-base --is-ancestor 042b459c79 b12731c329`: tak. Lokalny origin/rust-port-wip/civ3-claude-20261220 = 042b459c79 (bez fetch; stan lokalnego remote-tracking ref).
+   - `git ls-files -u | wc -l` = 0.
+   - `git diff --stat 56e51a30cd 619baf2d19 -- src-tauri` = pusty (scalenie nie zmieniło src-tauri). Pliki scalenia poza dyspozycje/: 21, w tym 0 w gpu3d, 17 poza rust-port/.
+   - FALSZ w 20-obrona-r3.md, odpowiedź 1: „git diff 042b459c79 HEAD -- src-tauri/src = 0 linii”. Zmierzone: 5 plików, 553 dodanych / 4 usunięte w src-tauri/src; 7 plików, 676+/5- w src-tauri (to praca tematu ponad tipem wip, nie skutek scalenia). Poprawne zdanie: „scalenie 619baf2d19 nie zmienia src-tauri (`git diff --stat 56e51a30cd 619baf2d19 -- src-tauri` = 0); praca tematu ponad wip: `git diff --stat 042b459c79 b12731c329 -- src-tauri` = 676+/5-”.
+   - Uwaga (nit): merge-commit 619baf2d19 ma w treści „Co-Authored-By: Claude <noreply@anthropic.com>”, a atrybucja sesji z reguł wymaga linii Haiku 5.5. Dotyczy tylko opisu commita; nie blokuje.
+
+2. NAPRAW (wykonane). `node tools/bramki-przed-push.mjs` uruchomiony przez FC w świeżym worktree (b12731c): BRAMKI_RC=0, log: /tmp/claude-0/s/463370339795/scratchpad/log-FC-R3-D2-KURSOR/bramki-fc.log. Szybkie bramki zielone: git-diff-check, i18n-kod-en, ignorowane-testy, frontend-v2-szybkie (typecheck, typecheck:harness, check, harness:i18n, harness:i18n:mutate), frontend-v2-newgame-rust-path, frontend-v2-repin-render3, frontend-v2-testy-node (293-301 s), frontend-ci-sciezki-testy, testdata-gen-testy. Nieuruchomione (długie / tylko CI, wpisane w raporcie bramki): gpu3d-lokalnie, bridge-contract-cjs, src-tauri-clippy oraz pliki CI.
+
+3. NAPRAW (wykonane, potwierdzone przez FC):
+   - `cargo test --test bridge_contract` (rust-port/engine, RUSTUP_TOOLCHAIN=1.100.1): 71 passed, 0 failed, RC=0 (log: .../log-FC-R3-D2-KURSOR/bridge-contract-fc.log).
+   - `cargo fmt --check` (src-tauri): RC=0.
+   - `cargo test --features gpu3d --lib`: 490 passed, 0 failed, 14 ignored, RC=0 (466,95 s; log: .../full-lib-fc.log). Zgodne z obroną.
+   - `cargo test --features gpu3d --lib a_` (3 testy kursora): 3 passed.
+   - Zmiana lib.rs pochodzi z wip: `git diff 6b5824998797 6567348a75 -- src-tauri/src/lib.rs` = dodany test `overlay_only` (+8/-1). W b12731c lib.rs jest identyczny z 042b459c79 (`git diff --stat 042b459c79 b12731c329 -- src-tauri/src/lib.rs` = pusty).
+   - NIE ZMIERZONO przez FC: clippy z cechą i bez (`-D warnings`). Obrona podaje exit 0 w logach r3-clippy-feat2.log i r3-clippy-nofeat3.log; FC ich nie powtórzył (czas, wspólny cargo.lock).
+   - Nit (opis): w 20-obrona-r3.md zdanie „zmiana lib.rs (8+/1-, e144ab8604) pochodzi z wip” jest poprawne, ale zmiana leży poza zakresem 6567..HEAD; patrz zarzut 4.
+
+4. NAPRAW (wykonane), z KOREKTĄ nieprecyzyjnej linii. Zmierzone: `git diff --stat 6567348a75 56e51a30cd` = 7 plików kodu (src-tauri: 5 gpu3d + frontend-v2 input.js + map3dCursor.test.mjs), 676+/5-. To jest zakres poprawny. Zdanie „zmiany wip w tym zakresie: lib.rs 8+/1-” jest niedokładne: zmiana lib.rs nie mieści się w zakresie 6567..HEAD (`git diff 6567348a75 b12731c329 -- src-tauri/src/lib.rs` = pusty); pochodzi z wip między bazą e714cfb8 a 6567348a75. Poprawka: usunąć „lib.rs 8+/1-” z listy zmian wip w zakresie i dopisać osobno.
+
+## Ustalenia do naprawy (runda 4/10, tylko dokumenty, bez zmian kodu)
+
+1. 20-obrona-r3.md, odpowiedź 1: usunąć fałszywe „git diff 042b459c79 HEAD -- src-tauri/src = 0 linii”; zastąpić poprawnymi liczbami z werdyktu pkt 1 (0 dla 56e51a30cd..619baf2d19; 676+/5- dla 042b459c79..b12731c329).
+2. 20-obrona-r3.md, zarzut 4: usunąć „lib.rs 8+/1-” z zakresu 6567..HEAD; zaznaczyć, że zmiana lib.rs pochodzi z wip przed merge-base.
+3. tabela.md: cytowania linii są nieaktualne względem b12731c. Zmierzone w HEAD: reset kursora w map_input = runtime.rs:1049 (cytowane 969); test a_press_drops_the_cursor_kept_for_a_hex = runtime.rs:3081 (cytowane 2787); a_placing_build_mode_gives_the_default_cursor = runtime.rs:3123 (cytowane 2829); gałąź build w hover_at i send_cursor również przesunięte. Zaktualizować wszystkie odniesienia plik:linia w tabela.md i w 20-obrona-r3.md.
+4. Kolejność rund (informacja dla orkiestratora, nie zarzut kodu): stan 56e51a30 i b12731c zawiera już artefakty rundy 4 (22-operator-r4.md, 23-evaluator-r4.md, 24-obrona-r4.md, 25-final-control-r4.md) oraz sekcję „Runda 4 (obrona)” w tabela.md, mimo że ten etap to runda 3/10. Orkiestrator powinien wyjaśnić kolejność przed integracją.
+5. Zgodność polskich znaków w treści commita merge (patrz pkt 1 nit): poprawić stopkę na wymaganą przez reguły (Co-Authored-By Haiku 5.5 + Claude-Session) w następnym commicie dokumentacyjnym.
+
+## K1: tabela kryteriów końca (dispatch + dopiski rund 2 i 3), pomiar na b12731c329
 
 | Kryterium | Pomiar (polecenie i wynik) | Wynik |
 |---|---|---|
-| D1. tabela.md: stan → web plik:linia → port przed i po → ZROBIONE/RÓŻNICA/BRAK W PORCIE | Odczyt tabela.md: 8 wierszy; kolumny obecne; etykiety ZROBIONE (7) i POZA ZAKRESEM (bitwa polowa, zgodnie z dispatchem). Brak etykiet RÓŻNICA/BRAK W PORCIE w wynikach. | spełnione (struktura) |
-| D1a. Poprawność kolumny „Port przed” | Sprawdzenie e714cfb8:runtime.rs:727 — gałąź build istnieje przed rundą; wiersz build ma w „Port przed” tekst o rundzie 2 | NIESPEŁNIONE (1 komórka, ustalenie 1) |
-| D2. Test przez prawdziwą pętlę okna / input.js, czerwieniejący po cofnięciu | M1 (runtime.rs:969 usunięte) → a_press_drops… FAILED; M2 (gałąź build wyłączona) → a_placing… FAILED; node map3dCursor/map3dInput/lang: 21 pass | spełnione |
-| D3a. Istniejące testy nie usunięte ani nie osłabione | git diff e714cfb8..HEAD: 0 usuniętych `#[test]`; jedyna zmiana asercji w istniejącym teście (mod.rs) to rozszerzenie listy | spełnione |
-| D3b. Bramki cargo: cargo test --features gpu3d --lib | 450 passed, 0 failed | spełnione |
-| D3c. Bramki: clippy z cechą i bez, cargo fmt --check, git diff --check | clippy ok (exit 0, obie wersje); fmt exit 0; diff --check exit 0 | spełnione |
-| D3d. node --test na wszystkich *.test.mjs | 997 testów: 989 pass, 1 fail (PL date, pre-existing, dzień 1), 7 skipped | NIESPEŁNIONE (1 błąd poza zakresem, zależny od daty) |
-| D3e. tsc, npm run check, harness:i18n(+mutate), typecheck:harness, bramki-przed-push | wszystkie EXIT 0; bramki-przed-push: 7 ZIELONE | spełnione |
-| D3f. node tools/i18n/check-new-code-en.mjs (kod EN) | exit 0, 0 trafień | spełnione |
-| D3g. bridge_contract (po zmianie lib.rs) | lib.rs nie zmieniony — warunek nie zachodzi | nie dotyczy |
-| D4. Wynikiem rundy jest wdrożenie (push/PR) | Poza zakresem FC (push/deploy zakazane); nie zmierzone | NIE ZMIERZONO (nie do zmierzenia w FC) |
-| D5. Kursory miecz / domek / spinacz / ruch wpięte z web | Testy istnieją i przechodzą: map_cursor_is_a_sword…, map_cursor_enters_an_own_city…, map_cursor_joins_an_own_army…, map_cursor_is_a_move…; zgodność stałych z web mapUnitCursor.ts (CURSOR_MAP_DEFAULT = 'default', mapUnitCursor.ts:52) przez map3dCursor.test.mjs | spełnione |
-| D6. Akcja pod kursorem liczona w src-tauri z danych sesji | map_click.rs (MapCursor, map_cursor_at) + testy powyżej | spełnione |
-| D7. Reguła przeciw samooszukiwaniu: funkcja kursora wywoływana dla okna | send_cursor wywoływana z map_input (runtime.rs:1021, 1046, 1049) i z pętli okna; test window_cursor_is_sent_once_per_change | spełnione |
-| D8. Kursory bitwy polowej poza zakresem | zgodnie z dispatchem, wiersz oznaczony POZA ZAKRESEM | spełnione (poza zakresem) |
-| D9. Natywne okno i Windows | Zakaz natywnego uruchamiania (dispatch) | NIE ZMIERZONO |
-| D10. Próbne scalenia z D2-81 i D2-17 (wypisać) | Brak gałęzi D2-81 i D2-17 w repozytorium lokalnym (git branch: tylko claude-wip/d2-kursor z rodziny d2); próbnego scalenia nie da się wykonać | NIE ZMIERZONO (brak gałęzi) |
+| 1. tabela.md: stan → web plik:linia → port przed/po → ZROBIONE / RÓŻNICA / BRAK W PORCIE | `git show b12731c329:dyspozycje/.../tabela.md`: 8 wierszy, kolumny zgodne; 7 × ZROBIONE, 1 × POZA ZAKRESEM (kursory bitwy polowej, dispatch). Web-cytaty main.ts:32272-32278 i mapUnitCursor.ts:52 zweryfikowane w `git show 07d2fbd72:gra/src/...`. Cytowania linii runtime.rs nieaktualne (ustalenie 3). | SPEŁNIONE (z ustaleniem 3) |
+| 2. Test przez prawdziwą pętlę okna / input.js, czerwieniejący po cofnięciu | Mutacja przez FC: usunięcie runtime.rs:1049 (`world.cursor_at = None;` w map_input) → `cargo test --features gpu3d --lib a_press_drops_the_cursor_kept_for_a_hex`: FAILED, panicked runtime.rs:3104, RC=101. Przywrócono z kopii, cmp identyczny. `node --test src/map3d/map3dCursor.test.mjs`: 6/6 pass. | SPEŁNIONE (1 mutacja powtórzona; pozostałe mutacje tylko z logów obrony, niepowtórzone) |
+| 3. Istniejące testy nie usunięte ani nie osłabione | `git diff 042b459c79 b12731c329 -- src-tauri \| grep -cE '^-\s*#\[(test\|ignore)'` = 0. Zmiany w istniejących testach są wzmocnieniem (lista oczekiwanych fragmentów w teście z dopisanym `cursor_to_window`). | SPEŁNIONE |
+| 4. Bramki zielone, node --test wszystkich *.test.mjs | `node tools/bramki-przed-push.mjs`: BRAMKI_RC=0; frontend-v2-testy-node ZIELONA. | SPEŁNIONE (długie i CI-only poza zakresem lokalnym, patrz „nie zmierzono”) |
+| 5. Wynikiem rundy jest wdrożenie, nie sam pomiar | Kod w HEAD: MapCursor, send_cursor, cursor_to_window, MAP_CURSORS i setCursor w input.js; testy funkcjonalne zielone w pełnym `--lib` (490 passed). | SPEŁNIONE |
+| 6. Dopisek r2: miecz, domek, spinacz, ruch z danych sesji; BRAK z powodem | Wiersze 4-7 tabeli: ZROBIONE z testami (map_cursor_*); map3dCursor.test.mjs: stałe zgodne z mapUnitCursor.ts, 6/6 pass. | SPEŁNIONE |
+| 7. Dopisek r3: scalenie z wip z zachowaniem obu funkcji i wszystkich testów | Merge 619baf2d19 bez konfliktów (ls-files -u = 0); 042b459c79 przodek HEAD; bridge_contract 71/0; full --lib 490/0/14. | SPEŁNIONE |
+| 8. Dopisek r3: diff-check względem wip | `git diff --check 042b459c79 b12731c329`: exit 0. | SPEŁNIONE |
+| 9. Zakaz zmian gra/ | `git diff --name-only 6567348a75 b12731c329 \| grep -c '^gra/'` = 0. | SPEŁNIONE |
+| 10. Allowlista | 7 plików kodu tematu: gpu3d/{map_click,mod,runtime,siege_lead,siege_window_tests}.rs, frontend-v2/public/map3d/input.js, frontend-v2/src/map3d/map3dCursor.test.mjs. Żaden nie jest scene.rs ani siege_tests.rs; wszystkie w allowliście. | SPEŁNIONE |
+| 11. Kod po angielsku (check-new-code-en) | `node tools/i18n/check-new-code-en.mjs --base 042b459c79 --head HEAD`: exit 0, 0 trafień, 676 linii w 7 plikach. Także --base e714cfb8: 0 trafień. | SPEŁNIONE |
+| 12. Brak polskich znaków w nowych liniach kodu tematu | `git diff 042b459c79 b12731c329 -- src-tauri \| grep '^+' \| grep -P '[ąćęłńóśźż…]'`: 0 trafień. | SPEŁNIONE |
+| 13. cargo fmt --check | RUSTUP_TOOLCHAIN=1.100.1, src-tauri: RC=0. | SPEŁNIONE |
 
-BLOKADY:
-- Otwarte dla Obrony: ustalenia 1 i 2 (poprawki dokumentu, bez zmiany kodu).
-- Pre-existing, poza diffem: test „PL: header, pl-PL date and build stamp” (frontend-v2/src/i18n/perf-report-pl-en.test.mjs:68) nie przechodzi 1 dnia miesiąca; do zgłoszenia przy integracji.
-- Nie zmierzone: natywne okno/Windows (D9), wdrożenie (D4), próbne scalenia (D10).
-- Ścieżki engine.handle bez dowodu „zmiana przez reload” (zarzut 3), patrz wyżej.
-- Kursor bitwy polowej: poza zakresem D2-11.
+### Nie zmierzone (osobno, z powodem)
 
-RUNDY: 3/10 (ta ocena to runda 3 tematu; brak zmian kodu przez FC).
-NASTĘPNY KROK: Obrona wprowadza ustalenia 1 i 2 (tabela.md) na c940a328ef lub kolejnym commicie tego samego tematu; potem ponowna ocena FC (ta sama gałąź, ten sam ID). Zarzuty 1 i 2 zamknięte.
-DEPLOY/PUSH: NIE WYKONANO
+- clippy z cechą gpu3d i bez cechy (`-D warnings`): FC nie powtórzył (czas wspólnego cargo.lock); podstawa: logi obrony, exit 0.
+- Okno natywne Tauri i wygląd kursora w systemie (Windows): NIE_ZMIERZONO. Dispatch zakazuje natywnego uruchamiania aplikacji.
+- Długie i CI-only bramki: gpu3d-lokalnie (tylko z --pelne), bridge-contract-cjs, src-tauri-clippy, frontend-v2.yml (Chromium/Playwright), tauri-gpu3d.yml, tauri-windows.yml, msrv.yml, tauri-windows-check.yml. Zapisane jako NIE URUCHOMIONO w logu bramki.
 
-Sprzątanie: worktree /tmp/claude-0/s/463370339795/scratchpad/fc-D2-KURSOR-TRYBY-20261231-r3 usunięty; symlink node_modules usunięty przed usunięciem worktree (node_modules w scratchpad/fe nienaruszony); katalog CARGO_TARGET_DIR /tmp/claude-0/s/463370339795/scratchpad/d2-11/.target usunięty po bramkach. Logi: /tmp/claude-0/s/463370339795/scratchpad/log-R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231-fc/.
+## Uwagi środowiskowe
+
+- Worktree FC (fc-D2-KURSOR-TRYBY-20261231-r3) usunięty; katalog .target usunięty; symlink node_modules usunięty.
+- Logi: /tmp/claude-0/s/463370339795/scratchpad/log-FC-R3-D2-KURSOR/ (bramki-fc.log, bridge-contract-fc.log, full-lib-fc.log, cursor-fc.log, mut-fc.log, fmt-fc.log, i18n-fc.log).
+- Worktree tematu d2-11 ma nieczysty stan sprzed tej kontroli (M 19-evaluator-r3.md); nie dotykano go poza zapisem tego raportu.
+- Nie fetchowano origin (zgodnie z dispatchem). Nie pushowano, nie mergowano, nie tworzono PR. Nie zmieniano gra/.
+
+## RUNDY
+
+3/10 (Final Control tego etapu). Kolejna runda 4/10 na tym samym ID, tylko korekta dokumentów z ustaleń 1-3.
+
+## NASTĘPNY KROK
+
+Obrona rundy 4/10 (korekta 20-obrona-r3.md i tabela.md wg ustaleń 1-3, bez zmian kodu), potem Evaluator i Final Control na tym samym ID. Integracja przez orkiestrator dopiero po PASS/PASS-WITH-NOTES.
+
+## DEPLOY/PUSH: NIE WYKONANO
