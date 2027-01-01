@@ -700,7 +700,7 @@ test('a press while the list is being read: it does not open; the next click ope
   assert.ok(list());
 });
 
-// R-CLAUDE-R3D-D2-FOREIGN-CITY-CLICK-20270101 (round 2 addendum, point 1): "information" at a foreign city opens the hex panel
+// D2-72 (round 2 addendum, point 1): "information" at a foreign city opens the hex panel
 // of the city, as the web `showForeignCityHexContext` does, and closes the choice. Here the real button is clicked.
 test('"information" at a foreign city opens the hex panel of its hex and closes the choice', async () => {
   await startWithCity();

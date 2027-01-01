@@ -1,6 +1,6 @@
 /**
  * controller/foreignCityPick.ts — "information or diplomacy?" after a click on a visible foreign city with no unit
- * selected in the 3D map window (R-CLAUDE-R3D-D2-FOREIGN-CITY-CLICK-20270101). Web: `gra/src/main.ts:13289-13305`
+ * selected in the 3D map window (D2-72). Web: `gra/src/main.ts:13289-13305`
  * (`offerForeignCityInteraction`) and `:32613-32623` @07d2fbd72; the window itself is the ported
  * `ui/cityForeignPick.ts`.
  *
