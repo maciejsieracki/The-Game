@@ -141,7 +141,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 39. BITWA-PASKI-DO-KAMERY — [OPUS/low] paski nad jednostkami obracają się do kamery bitwy jak web battleScene.ts:9258, :9289 (renderer billboard_all, brak wywołania w oknie) (z D2-29). ✅ na wip 95066a56a (FC PASS, runda 1)
 40. BITWA-STRZALKI-PANEL-MIASTA — [OPUS/low] panel miasta otwarty pod bitwą zabiera strzałki lewo/prawo jak web (publiczna metoda w camera.rs) (z D2-29). ✅ na wip 7ba1ad185 (FC PASS-WITH-NOTES, runda 1)
 41. BITWA-MINIMAPA-KAMERA — [OPUS/low] minimapa bitwy przesuwa kamerę bitwy jak web battleScene.ts:11835-11875 (z D2-29). ✅ na wip 9a9e641bf (FC PASS-WITH-NOTES, runda 3)
-42. TESTY-GPU3D-BEZ-ADAPTERA — [OPUS/low] niski priorytet, po poz. 37: 18 testów gpu3d (scene.rs, runtime.rs, present.rs, plate_pick.rs) po cichu pomija się bez adaptera; przy REQUIRE_GPU=1 mają dawać błąd, jak w kroku CI tauri-gpu3d.yml (z D5-35). ✅ -fc 98d55efacb
+42. TESTY-GPU3D-BEZ-ADAPTERA — [OPUS/low] niski priorytet, po poz. 37: 18 testów gpu3d (scene.rs, runtime.rs, present.rs, plate_pick.rs) po cichu pomija się bez adaptera; przy REQUIRE_GPU=1 mają dawać błąd, jak w kroku CI tauri-gpu3d.yml (z D5-35). ✅ -fc e050fa0676
 43. OKNO-MIASTO-CZY-JEDNOSTKA — [OPUS/low] WYSOKI PRIORYTET, po D2-34: klik własnego miasta z jednostkami w oknie 3D otwiera okno wyboru „miasto czy jednostka” jak web (frontend-v2 ui/cityUnitPick.ts); dziś nie da się zaznaczyć jednostki stojącej w mieście, także startowych (z D2-34). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-miasto-jednostka-fc@35db9059f, scalone na wip
 44. SZTURM-PRZYCISK — [OPUS/low] po poz. 8: przycisk szturmu miasta we froncie wysyła StartSiegeStorm, 1:1 z webem (pin 07d2fbd72); dziś nikt nie wysyła tej komendy (z D2-8). ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-szturm-przycisk-fc@1280c5ae3, scalone na wip
 45. BITWA-PANELE — [OPUS/low] po poz. 8: panele HTML bitwy jak web (statystyki oddziałów, ekran końca, łup), 1:1 z webem (pin 07d2fbd72) (z D2-8). ✅ ZROBIONE 2026-12-24 FC PASS (runda 2) -fc rust-port-wip/claude-d2-bitwa-panele-fc@4a771d1d5, scalone na wip
@@ -170,7 +170,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 68. KLAWISZ-B-MIASTO — [OPUS/low] klawisz B zakłada miasto na wskazanym heksie, z okna main i z okna 3D, jak web (pin 07d2fbd72, gra/src/main.ts:43979-44010, heks :32420); dziś port nie zna klawisza B. ⛔ BLOK czeka na komendę silnika zakładającą kolejne miasta (dziś tylko FoundFirstCity, rust-port/engine/src/bridge.rs:139)
 69. KLAWISZE-ZAPISU-MAP3D — [OPUS/low] Ctrl+S i Ctrl+L (Cmd na Macu) zapisują i wczytują grę także wtedy, gdy fokus ma okno 3D, jak web (pin 07d2fbd72, gra/src/main.ts:44013-44024); dziś port nie obsługuje tych skrótów. ✅ -fc 1bc51b718c
 70. PODPOWIEDZI-NAD-MAP3D — [OPUS/low] krótkie komunikaty mapy (brak trasy, brak ruchu, cel w mgle, brak sąsiedniego heksu) widać nad oknem 3D po odrzuconym kliknięciu jak web (pin 07d2fbd72, gra/src/main.ts:17268 showHintMessage, :32560-32710 wywołania); warstwa jak w D2-52A; dziś odmowa jest niema (map_click.rs:159). ✅ -fc af013c7e1a
-71. WETERAN-PODPOWIEDZ-HOVER — [OPUS/low] najechanie na gwiazdki weterana w oknie 3D pokazuje podpowiedź, dla własnych i obcych jednostek, jak web (pin 07d2fbd72, gra/src/main.ts:32242-32260, :32345). ⛔ BLOK gwiazdki weterana nie są rysowane w oknie 3D (brak unit_sign_batches w gpu3d/scene.rs)
+71. WETERAN-PODPOWIEDZ-HOVER — [OPUS/low] najechanie na gwiazdki weterana w oknie 3D pokazuje podpowiedź, dla własnych i obcych jednostek, jak web (pin 07d2fbd72, gra/src/main.ts:32242-32260, :32345). ⏸ W KOLEJCE
 72. OBCE-MIASTO-KLIK — [OPUS/low] klik obcego miasta bez zaznaczonej jednostki otwiera okno wyboru „informacja czy dyplomacja” jak web (pin 07d2fbd72, gra/src/main.ts:13289-13305, wywołanie po :32664); dziś klik nic nie robi. ⏸ W KOLEJCE (przycisk „Dyplomacja” wymaga D6-98)
 73. OBCA-JEDNOSTKA-KLIK — [OPUS/low] klik obcej jednostki bez zaznaczenia otwiera okno „karta jednostki czy dyplomacja” jak web (pin 07d2fbd72, gra/src/main.ts:13308-13330, inspekcja :7066-7078); dziś klik nic nie robi. ⏸ W KOLEJCE (przycisk „Dyplomacja” wymaga D6-98)
 74. ATAK-POLOWY-KLIK — [OPUS/low] klik sąsiedniego wroga lub pustego wrogiego miasta z zaznaczoną jednostką rozpoczyna bitwę polową albo zajęcie miasta jak web (pin 07d2fbd72, gra/src/main.ts:33396-33404, wywołania w :32532-32700); po komendach silnika z D6 i po poz. 50 i 51. ⛔ BLOK czeka na D6 (bitwa polowa, zajęcie miasta) oraz poz. 50 i 51
@@ -545,7 +545,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 193. CI-WOLNE-JOBY-POMIAR — [HAIKU/medium] po wejściu poz. 164: czasy i minuty linux-slow/windows-slow na prawdziwym CI.
 194. KOD-EN-ZAKRES-PUSHU — [HAIKU/medium] bramka języka na pushu wip sprawdza cały zakres before..after, także linie wniesione scaleniami z claude-* (luka z FC D5-186; decyzja orkiestratora; bez pilności). ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-kenz-fc
 195. CI-PIERWSZY-PRZEBIEG — [HAIKU/medium] po wejściu partii 14/15 na wip: odczyt przebiegów na prawdziwym CI (k04c/k04d, ren3, kbp, okol, logi, wyzwalacze); każda czerwień z przyczyną plik:linia.
-196. HARNESS-K04-RESZTA — [HAIKU/medium] pozostałe harnessy k04*: stan, naprawa i wpięcie w CI albo nazwana przeszkoda. ▶ W TOKU 2026-12-31
+196. HARNESS-K04-RESZTA — [HAIKU/medium] pozostałe harnessy k04*: stan, naprawa i wpięcie w CI albo nazwana przeszkoda. ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-k04r-fc
 197. BRAMKI-PELNY-BIEG — [HAIKU/medium] jeden pełny zielony bieg bramki-przed-push --wszystkie z pomiarem czasu per bramka (po npm ci i pobraniu pinów). ▶ W TOKU 2026-12-31
 198. TESTY-DATA-STREFA — [HAIKU/medium] przegląd testów zależnych od daty, strefy czasowej i locale (jak perf-report w dniach 1–9): uruchomienie pod sztuczną datą i TZ, naprawa. ▶ W TOKU 2026-12-31
 199. BRAMKI-DYSK — [HAIKU/medium] zużycie dysku przez bramki (cargo target, node_modules, katalogi /tmp/civ-*): pomiar i automatyczne sprzątanie własnych plików.
@@ -676,6 +676,10 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 ✅ D6 poz. 104 TURA-EKONOMIA: claude-d6-tura-ekonomia-fc@2946b5a067 — FC PASS-WITH-NOTES r6
 117. RACJE-FOTEL-DOMYSLNY (z FC 104, przy D6-81): domyślne [0] dla fotela gracza w clampie racji i filtrze auto-wyżywienia różni się od webu (utajone)
 118. AI-TEMPO-MIAST (po D6-104): po 180 turach port ma 203 miasta przy 49 cywilizacjach (przed ekonomią 49); sprawdzić wobec web tempo i warunki zakładania miast przez AI (koszt Pracy, limit miast na epokę)
+✅ D6 P3-DANE-PIN (obejmuje poz. 51, 62, 64-67): claude-d6-p3-dane-fc — FC PASS-WITH-NOTES r6
+119. AI-SKLAD-ARMII-PORT: brak portu web game/ai-army-composition.ts (45 kluczy sklad_armii_* bez logiki) i propozycji wymiany surowców AI (web ai.ts:6207)
+120. KREATOR-USTAWIENIA-DO-SILNIKA: auto_build_enabled, fog_reveal_key_f, player_epoch_war nie są przyjmowane przez StartGameParams (z D2/D5)
+121. KARTY-DANE-FRONT: building-cards-top5.json i tech-cards-top5.json — frontend-v2 importuje z nieistniejącego katalogu data/ (D3/D5)
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
