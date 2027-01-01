@@ -67,4 +67,5 @@ test('K2: patterns detect code names and do not catch Polish inflection or abbre
   assert.deepEqual(codeNamesIn('Tryb MOCK nie zastępuje zwykłego startu.'), ['word']);
   assert.deepEqual(codeNamesIn('nieznany błąd (odrzucone null/undefined)'), ['word']);
   assert.deepEqual(codeNamesIn('(brak hooka silnika)'), ['word']);
+  assert.deepEqual(codeNamesIn('Równowaga W'), ['word']); // R6: etykieta z kodu bez nawiasów (poz. 44)
 });

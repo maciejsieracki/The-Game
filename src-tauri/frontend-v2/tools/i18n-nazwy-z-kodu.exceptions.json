@@ -17,8 +17,5 @@
   "pl:prr-ov-c": "Perf report diagnostic label: the internal counter name skipLight is kept verbatim; PL text must stay byte-identical (K1).",
   "en:prr-ov-c": "Perf report diagnostic label: the internal counter name skipLight is kept verbatim so EN matches the PL text and the web report.",
   "pl:prr-post-scene": "Perf report diagnostic label: the internal function name finishLoading is kept verbatim; PL text must stay byte-identical (K1).",
-  "en:prr-post-scene": "Perf report diagnostic label: the internal function name finishLoading is kept verbatim so EN matches the PL text and the web report.",
-  "pl:k04c-kultura-brak-danych-silnika-hak": "Nazwa haka silnika getReligionState jest w tekście verbatim jak w webie (pin 07d2fbd72, gra/src/ui/cityPanel.ts:4161). Zgodność 1:1 z webem wymagana przez R-CLAUDE-D5-TEKSTY-K04CD-20261231; nie jest to tekst dla gracza zastępowany słowami.",
-  "pl:k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w": "Zapis formuły „Równowaga(W) = …” jak w webie (pin 07d2fbd72, gra/src/ui/cityPanel.ts:5081); „Równowaga(W)” to oznaczenie wielkości, nie wywołanie funkcji.",
-  "pl:k04c-zamoznosc-w-0-karazero-dalej": "Zapis formuły „floor(W × …)” jak w webie (pin 07d2fbd72, gra/src/ui/cityPanel.ts:5103); „floor(” to notacja formuły z weba, nie wywołanie funkcji."
+  "en:prr-post-scene": "Perf report diagnostic label: the internal function name finishLoading is kept verbatim so EN matches the PL text and the web report."
 }

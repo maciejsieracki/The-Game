@@ -29,7 +29,7 @@ permissions:
 
 # Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
-  group: cargo-locked-${{ github.workflow }}-${{ github.ref }}
+  group: cargo-locked-${{ github.workflow }}-${{ github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:
@@ -52,9 +52,19 @@ jobs:
       # runs in tools-testy.yml, which covers every tools/**/*.test.mjs file.
       - name: Guard self-test
         run: |
-          node --test tools/cargo-locked-check.test.mjs
+          ${{ github.workspace }}/.github/scripts/run-logged.sh cargo-locked-guard-self-test node --test tools/cargo-locked-check.test.mjs
 
       - name: Guard on repository
         run: |
           node tools/cargo-locked-check.mjs
           node tools/msrv-spojnosc.mjs
+
+      # Test logs (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): kept by run-logged.sh; uploaded only when this job failed.
+      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore

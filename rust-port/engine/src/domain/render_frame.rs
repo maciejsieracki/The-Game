@@ -302,7 +302,7 @@ pub const RENDER_FRAME_GAPS: &[RenderFrameGap] = &[
 
 /// Pola ramki z wartoscia webu dla stanu, ktory NIE niesie danego faktu (obrona r1 zarzut 5). To nie sa
 /// rozbieznosci z webem (web w takim stanie daje te same wartosci; wyjatki nazwane w pozycjach
-/// `overlays.buildHighlight`: teren, nakladki zloz i odstep od miast-panstw, oraz `stacks.vitalsByRepId`:
+/// `overlays.buildHighlight`: teren i odstep od miast-panstw, oraz `stacks.vitalsByRepId`:
 /// `fieldPowerM` miast-panstw), ale zrodlo jest stala, nie stan: gdy
 /// [`PlayableState`] dostanie fakt, pozycja musi przejsc na producenta. Kazda pozycja jest tez w tabeli
 /// raportu operatora / obrony.
@@ -350,14 +350,11 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     },
     RenderFrameGap {
         field: "overlays.buildHighlight zrodla spoza stanu",
-        produced: "wonderBuildSites = [], hexClearingStates = {}, tradeRouteKonUnlocked = false; nakladka tylko \
-                   Brak / Las (nakladki zloz zawsze puste)",
+        produced: "wonderBuildSites = [], hexClearingStates = {}, tradeRouteKonUnlocked = false",
         reason: "stan nie ma budow cudow w toku, wycinki lasu ani grantow tras handlowych; web w takim stanie \
                  daje te same wejscia (main.ts:5199-5205, :16293-16325). Zloza (hex.zloze) i rzeki pochodza z \
-                 map.features, teren i las z kafli (8 terenow webu). Rozbieznosc z webem: stan nie ma zloz \
-                 zapisanych w nakladce (Nakladka.ZlozeGliny i .ZlozeKonia; D4-21 i D3-29), wiec port nie \
-                 wskazuje tam glinianki ani stadniny, a owce wskazuje mimo zloza; np. glinianka 65 zamiast \
-                 99, stadnina 0 zamiast 3, owce 15 zamiast 12 (Standardowy, seed 42). Druga rozbieznosc: zakladanie \
+                 map.features, teren i las z kafli (8 terenow webu). Zloza z nakladki (glina, konie) takze z \
+                 map.features. Rozbieznosc z webem: zakladanie \
                  miasta trzyma 5 heksow od kazdego miasta, a web 3 heksy od miasta-panstwa (startCityState, \
                  cities.ts:1303-1305), wiec port wskazuje mniej heksow",
     },
@@ -390,14 +387,32 @@ fn unit_defs() -> Result<&'static HashMap<String, UnitRecord>, RenderFrameError>
     .map_err(|e| RenderFrameError::UnitsData(e.clone()))
 }
 
-/// Session tile -> web (`terenBazowy`, `nakladka`). The state has no deposit overlays, so the overlay is
-/// the forest or nothing.
-fn terrain_labels(tile: &PlayableTile) -> (&'static str, &'static str) {
-    let overlay = if tile.forest { "las" } else { "brak" };
-    (teren_of(tile.terrain).web_value(), overlay)
+/// Web `hex.nakladka` of a session hex: the forest of the tile, else the deposit overlay of the generator
+/// ([`PlayableHexFeatures::overlay_deposit`]: clay, horses), else nothing. A saved value that is not a
+/// deposit is ignored, so it cannot put a forest on the tile.
+fn tile_overlay(tile: &PlayableTile, feature: Option<&PlayableHexFeatures>) -> Overlay {
+    if tile.forest {
+        return Overlay::Las;
+    }
+    feature
+        .and_then(|f| f.overlay_deposit.as_deref())
+        .and_then(Overlay::from_web_value)
+        .filter(|&overlay| overlay != Overlay::Las)
+        .unwrap_or(Overlay::Brak)
 }
 
-/// Pola generatora mapy (`map.features.hexes`: rzeka, wioska, zloze) po pozycji heksa.
+/// Session tile -> web (`terenBazowy`, `nakladka`).
+fn terrain_labels(
+    tile: &PlayableTile,
+    feature: Option<&PlayableHexFeatures>,
+) -> (&'static str, &'static str) {
+    (
+        teren_of(tile.terrain).web_value(),
+        tile_overlay(tile, feature).web_value(),
+    )
+}
+
+/// Generator fields of the map (`map.features.hexes`: river, village, deposits) by hex position.
 fn hex_features_by_position(state: &PlayableState) -> HashMap<PositionDto, &PlayableHexFeatures> {
     state
         .map
@@ -412,7 +427,7 @@ fn hex_features_by_position(state: &PlayableState) -> HashMap<PositionDto, &Play
 /// (`PositionDto.x` = `q`, `.y` = `r`), warstwy ulepszen z `map.improvements`. Pol, ktorych stan nie ma,
 /// nie zgaduje: brak wlasciciela heksa (jak `ruch_hex_of`). Rzeki, wioski i zloza pochodza z
 /// `map.features` (R-CLAUDE-MAPGEN-D2-A-20261222: web `riverPaths`/`riverPathKinds`, `hex.rzeka`,
-/// `hex.wioska`, `hex.zloze`, `hex.zlozeMinEra`).
+/// `hex.wioska`, `hex.zloze`, `hex.zlozeMinEra`, deposit `hex.nakladka`).
 #[must_use]
 pub fn snapshot_map_of(state: &PlayableState) -> SnapshotMap {
     let features = hex_features_by_position(state);
@@ -422,13 +437,13 @@ pub fn snapshot_map_of(state: &PlayableState) -> SnapshotMap {
         .iter()
         .map(|tile| {
             let (q, r) = klucz_of(tile.position);
-            let (teren, nakladka) = terrain_labels(tile);
+            let feature = features.get(&tile.position).copied();
+            let (teren, nakladka) = terrain_labels(tile, feature);
             let layers = state
                 .map
                 .improvements
                 .iter()
                 .find(|entry| entry.position == tile.position);
-            let feature = features.get(&tile.position).copied();
             (
                 hex_key(i64::from(q), i64::from(r)),
                 SnapshotHex {
@@ -1469,8 +1484,11 @@ fn qualifying_wonder_hexes(state: &PlayableState, seat: PlayerId) -> Vec<(i32, i
     .collect()
 }
 
-/// Teren i nakladka kafla stanu dla budowy ulepszen (to samo co [`terrain_labels`]).
-pub(crate) const fn build_terrain(tile: &PlayableTile) -> (ImprovementTerrain, Overlay) {
+/// Terrain and overlay of a session hex for improvement building (same as [`terrain_labels`]).
+pub(crate) fn build_terrain(
+    tile: &PlayableTile,
+    feature: Option<&PlayableHexFeatures>,
+) -> (ImprovementTerrain, Overlay) {
     let terrain = match tile.terrain {
         PlayableTerrain::Grassland => ImprovementTerrain::Grassland,
         PlayableTerrain::Plains => ImprovementTerrain::Plains,
@@ -1481,12 +1499,7 @@ pub(crate) const fn build_terrain(tile: &PlayableTile) -> (ImprovementTerrain, O
         PlayableTerrain::ShallowWater => ImprovementTerrain::ShallowWater,
         PlayableTerrain::Water => ImprovementTerrain::Ocean,
     };
-    let overlay = if tile.forest {
-        Overlay::Las
-    } else {
-        Overlay::Brak
-    };
-    (terrain, overlay)
+    (terrain, tile_overlay(tile, feature))
 }
 
 /// Klucze K6 ulepszen z `PlayableGame` (web `hexClearingStates` i `pendingImprovementsTurn`).
@@ -1508,8 +1521,8 @@ pub(crate) struct ImprovementTurnKeys {
 ///
 /// Zloza i rzeki mapy z `map.features`: `hex.zloze`, `hex.rzeka.obecna`, `map.riverPaths`. Web czyta tu
 /// SUROWE `hex.zloze` (`hexZloze`, `improvement-build.ts:985`), bez `zlozeMinEra` i epoki gracza, wiec
-/// `deposit_min_era` celowo nie jest uzywane. Zloza zapisane w webie w nakladce (`Nakladka.Zloze*`) nie
-/// istnieja w stanie ([`build_terrain`] zna tylko `Brak` i `Las`).
+/// `deposit_min_era` celowo nie jest uzywane. Deposits that the web keeps in the overlay
+/// (`Nakladka.Zloze*`) reach the build map through [`build_terrain`].
 pub(crate) fn improvement_build_state(
     state: &PlayableState,
     turn_keys: &ImprovementTurnKeys,
@@ -1531,14 +1544,15 @@ pub(crate) fn improvement_build_state(
     let mut placed_from_hex: Vec<String> = Vec::new();
     for tile in &state.map.tiles {
         let (q, r) = klucz_of(tile.position);
-        let (terrain, overlay) = build_terrain(tile);
+        let feature = features.get(&tile.position).copied();
+        let (terrain, overlay) = build_terrain(tile, feature);
         let layers = improvements.get(&tile.position);
         let mut hex = BuildHex::new(q, r, terrain, overlay);
         // Web ma na kazdym heksie `hex.ulepszenie` (`Ulepszenie.Brak` = "brak"). Tu `None`: reguly czytaja brak
         // pola tak samo jak "brak", a tekst na kazdym kaflu to 20 tys. alokacji na ramke.
         hex.ulepszenie = layers.and_then(|l| l.ulepszenie.clone());
         hex.ulepszenia = layers.and_then(|l| l.ulepszenia.clone());
-        if let Some(feature) = features.get(&tile.position) {
+        if let Some(feature) = feature {
             hex.zloze.clone_from(&feature.deposit);
             hex.river_present = feature.river;
         }

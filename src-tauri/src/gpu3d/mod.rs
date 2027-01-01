@@ -33,6 +33,7 @@
 
 pub mod arrival;
 pub mod battle;
+pub mod battle_audio;
 pub mod battle_camera;
 pub mod battle_layer;
 pub mod battle_panels;
@@ -65,6 +66,9 @@ mod resize_leak_tests;
 pub mod runtime;
 pub mod scene;
 pub mod siege_end;
+#[cfg(test)]
+mod siege_label_tests;
+pub mod siege_labels;
 pub mod siege_lead;
 #[cfg(test)]
 mod siege_tests;
@@ -238,7 +242,13 @@ impl Gpu3dHandle {
         emit: impl FnOnce(&str, window_keys::MapKey) -> Result<(), E>,
     ) -> Result<(), E> {
         if let Some(key) = game_key {
-            return key.route(&self.stats(), emit);
+            let guards = self.stats();
+            // The web starts its sounds at any key of a battle (`battleScene.ts:3524`), also at
+            // one which its battle does not use.
+            if guards.battle_open && battle_audio::is_gesture(&input) {
+                self.send(LoopCmd::Gesture);
+            }
+            return key.route(&guards, emit);
         }
         self.send_input(input);
         Ok(())
@@ -421,6 +431,7 @@ fn create_and_spawn<R: Runtime>(
         }
     };
     let app = window.app_handle().clone();
+    siege_labels::set_language(stored_language(&app).as_deref());
     let (renew_app, failed_app) = (app.clone(), app.clone());
     let label = if window.label() == WINDOW_LABEL {
         WINDOW_LABEL
@@ -487,6 +498,7 @@ pub fn guarded_commands<R: Runtime>(
         let known = next(invoke);
         if let Some(app) = app {
             let chosen = stored_language(&app);
+            siege_labels::set_language(chosen.as_deref());
             panel_window::set_language(&app, chosen.clone());
             set_map_window_language(&app, chosen.as_deref());
         }
@@ -495,10 +507,12 @@ pub fn guarded_commands<R: Runtime>(
 }
 
 /// The frontend reported the language of the system (`settings::set_system_language`).
-/// Without a stored choice the open 3D window takes it; with a choice nothing changes.
+/// Without a stored choice the open 3D window and the siege labels take it; with a
+/// choice nothing changes.
 pub fn system_language_changed<R: Runtime>(app: &AppHandle<R>) {
     let chosen = stored_language(app);
     if chosen.is_none() {
+        siege_labels::set_language(None);
         set_map_window_language(app, None);
         panel_window::set_language(app, None);
     }

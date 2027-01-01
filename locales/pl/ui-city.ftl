@@ -288,7 +288,12 @@ k04c-kultura-udzial-kultury-wlasciciela = Udział kultury właściciela
 k04c-kultura-suma-kultury = Suma kultury
 k04c-kultura-przyrost = Przyrost
 k04c-kultura-zasieg-granic = Zasięg granic
-k04c-kultura-borderradius-pierscieni = +{ $borderRadius } pierścieni
+k04c-kultura-borderradius-pierscieni = +{ $borderRadius } { $borderRadiusNum ->
+    [one] pierścień
+    [few] pierścienie
+    [many] pierścieni
+   *[other] pierścienia
+  }
 k04c-kultura-nastepny-prog = Następny próg
 k04c-kultura-pkt-kultury = pkt kultury
 k04c-kultura-maksymalny-zasieg = Maksymalny zasięg
@@ -349,7 +354,7 @@ k04c-kultura-szerzenie = Szerzenie
 k04c-kultura-wiernych = wiernych
 k04c-kultura-skladniki-religii = Składniki religii
 k04c-kultura-religia-stan = Religia — stan
-k04c-kultura-brak-danych-silnika-hak = Brak danych silnika (hak getReligionState) — wartości z parametów powyżej.
+k04c-kultura-brak-danych-silnika-hak = Brak danych silnika — wartości z parametrów powyżej.
 k04c-kultura-polityki-plan = Polityki (plan)
 k04c-kultura-odblokowanie-polityk-spoleczny = Odblokowanie polityk społecznych za progi kultury — funkcja planowana; dziś kultura głównie poszerza granice i wpływa na szczęście.
 
@@ -507,7 +512,7 @@ k04c-zamoznosc-wzory = Wzory
 k04c-zamoznosc-skarb-max-1-1 = ×Skarb = max(1, 1 + (W−1) × { $mnoznikNaPoziom })
 k04c-zamoznosc-prog-w-l-l = Próg W(L→L+1) = { $progNaPoziom } × (L+1) × epoka
 k04c-zamoznosc-utrzymanie-rownowaga-w-pieniad = Utrzymanie = procent równowagi × pieniądz miasta
-k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w = Równowaga(W) = { $utrzymanieBaza }% + (W/cap)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
+k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w = Procent równowagi = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
 k04c-zamoznosc-skad-bierze-sie-pula = Skąd bierze się pula
 k04c-zamoznosc-suwak = Suwak
 k04c-zamoznosc-udzialu = % udziału
@@ -525,7 +530,7 @@ k04c-zamoznosc-gdy-pula-spadnie-ponizej = Gdy pula spadnie poniżej 0 → W−1 
 k04c-zamoznosc-rownowaga-w = Procent równowagi
 k04c-zamoznosc-utrzymanieprzyca-pieniedzy-w0 = %→{ $utrzymaniePrzyCa }% pieniędzy (W0→cap)
 k04c-zamoznosc-szczescie = Szczęście
-k04c-zamoznosc-w-0-karazero-dalej = W=0: { $karaZero }; dalej floor(W × { $zadowolenieMax } / cap epoki) — max +{ $zadowolenieMax2 } w każdej epoce (cap { $cap })
+k04c-zamoznosc-w-0-karazero-dalej = W=0: { $karaZero }; dalej ⌊W × { $zadowolenieMax } / limit epoki⌋ — max +{ $zadowolenieMax2 } w każdej epoce (limit { $cap })
 k04c-zamoznosc-kolejnosc-ticku-zamoznosci = Kolejność ticku zamożności
 k04c-zamoznosc-wejscie-strumien-z-daninalblge = Wejście: strumień z { $daninaLblGen } = ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ — nie trafia do skarbca.
 k04c-zamoznosc-koszt-utrzymania-rownowaga-w = Koszt utrzymania = procent równowagi × pieniądz brutto miasta tej tury.
@@ -630,7 +635,12 @@ k04d-kultura-stan-miasta-silnik = Stan miasta (silnik)
 k04d-kultura-suma-kultury = Suma kultury
 k04d-kultura-przyrost = Przyrost
 k04d-kultura-granice = Granice
-k04d-kultura-borderradius-pierscieni-wokol = +{ $borderRadius } pierścieni wokół miasta
+k04d-kultura-borderradius-pierscieni-wokol = +{ $borderRadius } { $borderRadiusNum ->
+    [one] pierścień
+    [few] pierścienie
+    [many] pierścieni
+   *[other] pierścienia
+  } wokół miasta
 k04d-kultura-skad-bierze-sie-kultura = Skąd bierze się kultura
 k04d-kultura-plony-budynki = Plony + budynki
 k04d-kultura-teatr-swiatynia-cuda-patrz = Teatr, Świątynia, cuda — patrz karta miasta.

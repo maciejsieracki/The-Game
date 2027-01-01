@@ -254,18 +254,28 @@ mod tests {
             }),
         };
         let input = parse_input(sender, sent.clone()).expect("accepted");
+        let key = MapKey::from_payload(sender, sent);
+        // A key for `main` pressed under a battle is a gesture of its audio as well.
+        let gesture = key.is_some() && guards.battle_open;
+        let mut gestures = 0;
         let mut event = None;
         handle
-            .take(MapKey::from_payload(sender, sent), input, |name, key| {
+            .take(key, input, |name, key| {
                 event = Some((name.to_owned(), serde_json::to_value(key)?));
                 Ok::<_, serde_json::Error>(())
             })
             .expect("emit");
-        let inputs = rx.try_iter().map(|cmd| match cmd {
-            LoopCmd::Input(input) => input,
+        let inputs = rx.try_iter().filter_map(|cmd| match cmd {
+            LoopCmd::Input(input) => Some(input),
+            LoopCmd::Gesture => {
+                gestures += 1;
+                None
+            }
             other => panic!("{other:?}"),
         });
-        (event, inputs.collect())
+        let inputs = inputs.collect();
+        assert_eq!(gestures, usize::from(gesture), "{sent}");
+        (event, inputs)
     }
 
     /// Each key goes to one place: the event for `main` or the render thread.

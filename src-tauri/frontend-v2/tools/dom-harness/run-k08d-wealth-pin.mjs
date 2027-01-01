@@ -30,6 +30,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs'; // R5: jawna tabela odstępstw (rejestr, także szablony)
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -46,6 +47,13 @@ const PIN_LINES = readFileSync(join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')
 const TMP = mkdtempSync(join(argOf('--tmp-dir') ?? tmpdir(), 'k08d-wealth-pin-'));
 
 const results = [];
+const odsUzyte = new Set(); // R5: klucze tabeli odstępstw użyte w tym przebiegu
+/** Pin → port dla wpisów tabeli odstępstw (rejestr; szablony wg R5). Zwraca tekst pinu po podstawieniu. */
+const odsPin = (t) => {
+  const r = applyOdstepstwa('run-k08d-wealth-pin', t);
+  for (const k of r.uzyte) odsUzyte.add(k);
+  return r.text;
+};
 const check = (id, pin, got, want) => {
   const ok = JSON.stringify(got) === JSON.stringify(want);
   results.push({ id, pin, ok });
@@ -245,7 +253,7 @@ try {
     mod.pin.renderWealth(mPin, city, data, v);
     const mPort = doc.createElement('div');
     mod.port.renderWealth(mPort, city, data, v);
-    check(`exec.${id}`, `pin-exec vs port: renderWealth innerHTML (${mPin.innerHTML.length} znaków)`, mPort.innerHTML, mPin.innerHTML);
+    check(`exec.${id}`, `pin-exec vs port: renderWealth innerHTML (${mPin.innerHTML.length} znaków)`, mPort.innerHTML, odsPin(mPin.innerHTML));
     check(`exec.${id}.nonEmpty`, 'wynik niepusty', mPin.innerHTML.length > 0, true);
     // Karta „i szczegóły" (klik w przycisk nagłówka sekcji): HTML floatu pin vs port.
     const captureDetail = (render) => {
@@ -260,7 +268,7 @@ try {
     };
     const detPin = captureDetail((m) => mod.pin.renderWealth(m, city, data, v));
     const detPort = captureDetail((m) => mod.port.renderWealth(m, city, data, v));
-    check(`exec.${id}.closure`, `karta „i szczegóły” (${detPin.length} znaków): pin = port`, detPort, detPin);
+    check(`exec.${id}.closure`, `karta „i szczegóły” (${detPin.length} znaków): pin = port`, detPort, odsPin(detPin));
   }
 
   // buildWealthDetailCard bezpośrednio: pin (5 argumentów, gameData()) vs port (6 argumentów, data jawnie).
@@ -269,7 +277,7 @@ try {
     const ws = { poziom, pula };
     const pinCard = mod.pin.buildWealthDetailCard(city, ws, 1, params, v).outerHTML;
     const portCard = mod.port.buildWealthDetailCard(city, ws, 1, params, v, DATA).outerHTML;
-    check(`exec.${id}`, `pin-exec vs port: buildWealthDetailCard outerHTML (${pinCard.length} znaków)`, portCard, pinCard);
+    check(`exec.${id}`, `pin-exec vs port: buildWealthDetailCard outerHTML (${pinCard.length} znaków)`, portCard, odsPin(pinCard));
     check(`exec.${id}.nonEmpty`, 'karta niepusta i zawiera „Zamożność — ściąga”', pinCard.includes('Zamożność — ściąga'), true);
   }
 
@@ -284,11 +292,11 @@ try {
     mod.pin.appendWealthCompactStrip(mP, o);
     const mQ = doc.createElement('div');
     mod.port.appendWealthCompactStrip(mQ, o);
-    check(`exec.strip.${i}`, `appendWealthCompactStrip wariant ${i}: innerHTML pin = port (${mP.innerHTML.length} znaków)`, mQ.innerHTML, mP.innerHTML);
+    check(`exec.strip.${i}`, `appendWealthCompactStrip wariant ${i}: innerHTML pin = port (${mP.innerHTML.length} znaków)`, mQ.innerHTML, odsPin(mP.innerHTML));
     check(`exec.strip.${i}.nonEmpty`, 'pasek niepusty', mP.innerHTML.includes('wealth-compact-bar'), true);
     const tP = mod.pin.buildWealthCompactTooltipCard(o).outerHTML;
     const tQ = mod.port.buildWealthCompactTooltipCard(o).outerHTML;
-    check(`exec.tooltip.${i}`, `buildWealthCompactTooltipCard wariant ${i}: outerHTML pin = port`, tQ, tP);
+    check(`exec.tooltip.${i}`, `buildWealthCompactTooltipCard wariant ${i}: outerHTML pin = port`, tQ, odsPin(tP));
   });
 
   // Delegaty (wzory testowe, zgodność nazw i argumentów): loadWealthParams przekazuje difficulty.
@@ -308,6 +316,8 @@ try {
   mod.port.renderWealth(pNoData, { ...cityBase }, null, view);
   check('exec.anchor.noData', 'brak danych parametrów => komunikat, bez paska', pNoData.innerHTML.includes('wealth-compact-bar'), false);
 
+  const odsMartwe = martweWpisy('run-k08d-wealth-pin', odsUzyte);
+  check('ods.noDead', `wpisy tabeli odstępstw użyte w porównaniu (martwe: ${odsMartwe.join(', ') || 'brak'})`, odsMartwe.length, 0);
   const fails = results.filter((r) => !r.ok);
   for (const r of results) console.log(`${r.ok ? 'OK  ' : 'FAIL'} ${r.id} | ${r.pin}`);
   console.log(`\nk08d-wealth-pin: ${results.length - fails.length}/${results.length} zgodnych`);

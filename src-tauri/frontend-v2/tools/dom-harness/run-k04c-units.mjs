@@ -16,6 +16,7 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { bundle } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs'; // R-CLAUDE-D5-TEKSTY-K04CD (runda 2): tabela odstępstw z rejestru
 
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const CITY = join(V2_ROOT, 'src/ui/cityPanel');
@@ -128,6 +129,13 @@ const WYZ_BASE = {
 
 // ---------------------------------------------------------------- bundle + load
 let exitCode = 0;
+const odsUzyte = new Set();
+/** Oczekiwany tekst pinu (web) → tekst portu wg tabeli odstępstw (rejestr). */
+const odsPin = (t) => {
+  const r = applyOdstepstwa('run-k04c-units', t);
+  for (const k of r.uzyte) odsUzyte.add(k);
+  return r.text;
+};
 try {
   const v2Out = join(tmp, 'v2');
   await bundle(
@@ -174,11 +182,13 @@ try {
   const expectRow = (name, card, label, value) => {
     const r = rows(card).find(([l]) => l === label);
     const got = r ? r[1] : '<brak wiersza>';
-    results.push({ name, ok: r !== undefined && got === value, detail: `${label} => "${got}" (oczekiwano "${value}")` });
+    const want = odsPin(value);
+    results.push({ name, ok: r !== undefined && got === want, detail: `${label} => "${got}" (oczekiwano "${want}")` });
   };
   const expectText = (name, card, needle) => {
     const t = text(card);
-    results.push({ name, ok: t.includes(needle), detail: `zawiera "${needle}"` });
+    const want = odsPin(needle);
+    results.push({ name, ok: t.includes(want), detail: `zawiera "${want}"` });
   };
   const expectAbsentRow = (name, card, label) => {
     const has = rows(card).some(([l]) => l === label);
@@ -226,7 +236,7 @@ try {
   expectText('kult:footnote-obca-wiara', kl, 'Po podboju obca wiara stopniowo ustępuje religii państwa'); // pin :3958-3959
   const klBrak = build(() => K.kult.buildKulturaDetailCardK({ ...KULTURA_BASE, culture: null, religion: null }));
   expectRow('kult:estymata-plonow', klBrak, 'Przyrost z plonów', '+5'); // pin :3901-3904
-  expectText('kult:brak-religii', klBrak, 'Brak danych silnika (hak getReligionState)'); // pin :3978-3979
+  expectText('kult:brak-religii', klBrak, 'Brak danych silnika (hak getReligionState) — wartości z parametów powyżej.'); // pin :3978-3979
   const klBrakPlonow = build(() => K.kult.buildKulturaDetailCardK({ ...KULTURA_BASE, culture: null, kulturaZPlonow: null }));
   expectAbsentRow('kult:bez-widoku-brak-estymaty', klBrakPlonow, 'Przyrost z plonów'); // pin :3901 (warunek `view`)
 
@@ -304,6 +314,8 @@ try {
   results.push({ name: 'model:health', ok: health.total === 2 && health.fromEngine === true, detail: 'resolveCityHealthK: total + fromEngine (pin :3282-3283)' });
   results.push({ name: 'model:wyz-label-przecinek', ok: M.formatWyzwienieLabelK(2.5) === '2,5' && M.formatWyzwienieLabelK(3) === '3' && M.formatWyzwienieLabelK(9) === '6', detail: 'formatWyzwienieLabelK: 2,5 / 3 / clamp 9→6 (pin :170-173, :135)' });
 
+  const odsMartwe = martweWpisy('run-k04c-units', odsUzyte);
+  results.push({ name: 'ods.noDead', ok: odsMartwe.length === 0, detail: `wpisy tabeli odstępstw użyte (martwe: ${odsMartwe.join(', ') || 'brak'})` });
   let ok = 0;
   for (const r of results) {
     if (r.ok) ok += 1;

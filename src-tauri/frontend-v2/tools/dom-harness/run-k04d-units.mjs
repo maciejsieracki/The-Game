@@ -16,6 +16,7 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { bundle } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs'; // R-CLAUDE-D5-TEKSTY-K04CD (runda 2): tabela odstępstw z rejestru
 
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const CITY = join(V2_ROOT, 'src/ui/cityPanel');
@@ -87,6 +88,13 @@ const MONEY_SNAP = {
 
 // ---------------------------------------------------------------- bundle + load
 let exitCode = 0;
+const odsUzyte = new Set();
+/** Oczekiwany tekst pinu (web) → tekst portu wg tabeli odstępstw (rejestr). */
+const odsPin = (t) => {
+  const r = applyOdstepstwa('run-k04d-units', t);
+  for (const k of r.uzyte) odsUzyte.add(k);
+  return r.text;
+};
 try {
   const v2Out = join(tmp, 'v2');
   await bundle(
@@ -135,10 +143,12 @@ try {
   const expectRow = (name, card, label, value) => {
     const r = rows(card).find(([l]) => l === label);
     const got = r ? r[1] : '<brak wiersza>';
-    results.push({ name, ok: r !== undefined && got === value, detail: `${label} => "${got}" (oczekiwano "${value}")` });
+    const want = odsPin(value);
+    results.push({ name, ok: r !== undefined && got === want, detail: `${label} => "${got}" (oczekiwano "${want}")` });
   };
   const expectText = (name, card, needle) => {
-    results.push({ name, ok: text(card).includes(needle), detail: `zawiera "${needle}"` });
+    const want = odsPin(needle);
+    results.push({ name, ok: text(card).includes(want), detail: `zawiera "${want}"` });
   };
   const expectAbsentRow = (name, card, label) => {
     results.push({ name, ok: !rows(card).some(([l]) => l === label), detail: `brak wiersza "${label}"` });
@@ -279,6 +289,8 @@ try {
   const relUdzialKolejnosc = build(() => K.kult.buildTopBarReligiaDetailCardK({ empire: EMPIRE_BASE, religion: { ...RELIGION_BASE, udzialPct: 55 }, skalaSzEpoki: 23 }));
   expectRow('rel:udzial-empire-pierwszy', relUdzialKolejnosc, 'Udział wiary', '70% ludności'); // pin :6003 (empire ma pierwszenstwo)
 
+  const odsMartwe = martweWpisy('run-k04d-units', odsUzyte);
+  results.push({ name: 'ods.noDead', ok: odsMartwe.length === 0, detail: `wpisy tabeli odstępstw użyte (martwe: ${odsMartwe.join(', ') || 'brak'})` });
   let ok = 0;
   for (const r of results) {
     if (r.ok) ok += 1;
