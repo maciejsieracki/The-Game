@@ -760,6 +760,15 @@ impl World {
         rig: &CameraRig,
         mouse: MapMouse,
     ) -> Result<ClickEffect, String> {
+        if mouse == MapMouse::Dismiss {
+            // The right button drops the selection as Escape does (`clear_selection`); the city pick stays open,
+            // as in the web `mouseup` of button 2.
+            return Ok(if self.clear_selection(engine)? {
+                ClickEffect::Changed { moved: false }
+            } else {
+                ClickEffect::None
+            });
+        }
         let MapMouse::Release(click) = mouse else {
             let shown = self.scene.as_ref().map(SessionScene::generation);
             self.to_main.extend(shown.map(MainEvent::map_pressed));
