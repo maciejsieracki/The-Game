@@ -1,0 +1,37 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-HARNESS-CZERWONE-PORT-20270101
+GOAL: Poz. 224 — harnessy run-level1a, run-level2, run-c4, run-cycles, run-hud-empire oraz run-repin-ui2b, ui2d, ui2e-cycles: na pinie web 07d2fbd72 ustalić, czy różnice to port czy harness; luki portu spisać z właścicielem (D3/D6).
+ZMIANY/COMMIT: ocenia commit fd3513ef951ff06d370561efde927bf2bc38b2bb (gałąź claude-wip/d5-hcz, baza 2eb058a2ce). Diff kodu względem bazy: wyłącznie src-tauri/frontend-v2/tools/dom-harness/ (build.mjs, k4-dom-expand.mjs, k4-dom-expand.test.mjs, run-level1a/c4/level2/cycles/hud-empire/repin-ui2b/repin-ui2e-cycles.mjs). Allowlista zachowana (tools/** w frontend-v2 + katalog runu). Brak zmian w src/**, gra/, .github/, WERSJE, parity-v2, tools/i18n-web-divergence.json. Reszta diffu to pliki runu (00/10/12/14-*.md). Plik 15-evaluator-r2.md zapisany jako nieśledzony w głównym checkoucie, nie commitowany.
+TESTY:
+  Worktree własny: /tmp/claude-0/s/978716030049/scratchpad/eval-S-CZERWONE-PORT-20270101-r2 (detached fd3513ef), usunięty po ocenie wraz z kopiami pinów. npm ci w src-tauri/frontend-v2 (60 pakietów), usunięte razem z worktree. Cargo nie uruchamiano (brak zmian w Rust). Natywnej aplikacji Tauri nie uruchamiano.
+  - node --test tools/dom-harness/*.test.mjs (src-tauri/frontend-v2): tests 119, pass 119, fail 0 — zgodne z raportem operatora.
+  - node --test tools/*.test.mjs: pass 233, fail 0.
+  - node tools/check-dom-harness-ci.mjs: ok; harness files reached from CI: 67; run-*.mjs outside CI with an entry: 17; exit 0.
+  - node tools/i18n/check-new-code-en.mjs --base 2eb058a2ce (korzeń repo): new-code-en 0 hit(s); 0 warning(s); 100 in-scope added line(s) in 10 file(s); mode=error. (Operator podał 89 linii/9 plików przy commicie d3f97cf6bc; stan HEAD ma więcej linii, wynik 0 trafień.)
+  - git diff --check 2eb058a2ce HEAD -- src-tauri: czysto.
+  - node --check na wszystkich zmienionych plikach .mjs: OK.
+  - Pomiary K1 na pinie 07d2fbd72 (git archive gra/src gra/data, pomiar niezależny, te same liczby co raport operatora):
+    level1a 153 różnic / 3618 przypadków (modułów 17); c4 1005 / 1670 (10); level2 682 / 1798 (26); cycles 1408 / 6448 (7); hud-empire 825 / 925 (4); ui2b 1006, asercje pokrycia 55/55; ui2d 357 (5 modułów, 797 przypadków); ui2e-cycles 1412 (3 moduły, 9335 przypadków).
+    Pin edb8fb56 (git archive): level1a 210 / 3618 — zgodne z raportem. Potwierdzono: edb8fb56 nie zawiera gra/src/ui/aiOwnerProgressFrame.ts (ui2b: BRAK modułu), więc błąd ui2b na edb8 jest prawdziwy.
+  - Nie powtarzałem pomiarów na edb8 dla c4/level2/cycles/hud-empire/ui2d/ui2e ani licznika H5 (sondy record()); liczby H5 (level1a 1 rekord) nie zweryfikowane niezależnie.
+  - Cytowane linie źródeł sprawdzone: gra/src/ui/unitReplacePicker.ts:181-183 (moneyCost w affordability: potwierdzone, linia 181-183 czyta o.moneyCost); gra/src/ui/entityCards/registry.ts:42/49/55 (HIDDEN_BUILDING_CARDS, return null potwierdzone); gra/src/ui/entityCards/buildingAdapter.ts:179 `{ key: 'pieniadz', label: 'Podatek' }` (potwierdzone); port buildingAdapter.ts:146 i locales/pl/ui-cards2.ftl:6 `bar-pieniadz = Pieniądz` (potwierdzone); tools/i18n-web-divergence.json wpis hex-liczba (kind plural, linie ok). Predykat isApprovedText wołany w 6 harnessach (run-level1a:159, run-c4:203, run-level2:200, run-cycles:224, run-hud-empire:255, run-repin-ui2e-cycles:233) — potwierdzone, kierunek pin===k4DomText(v2) zgodny z testami.
+  - Bramki language/CI/diff-check: zielone.
+BLOKADY / WERDYKTY PRZYCZYN (ocena K1–K3):
+  K1: większość grupowania jest w raporcie operatora r2 (H3, H5, H6, P1–P4, U1–U8 jako NIEUSTALONE — dopuszczone przez K1). Zastrzeżenia poniżej (pozycje 1 i 2).
+  K2: zmiany wyłącznie w harnessie; asercje nie osłabione (predykat zatwierdzonych odstępstw to mechanizm już używany w run-repin-ui2c/ui2e; kontrola negatywna obecna: testy 2 i 3 w k4-dom-expand.test.mjs). Żaden harness nie jest zielony na pinie, więc nic nie wpięto w CI — zgodnie z K2. Uwaga: predykat ukrywa różnice zatwierdzone w rejestrze w sześciu harnessach; to zamierzone, ale należy je raportować jako „zatwierdzone odstępstwo”, a nie jako zero różnic.
+  K3: node --test 119/119, check-dom-harness-ci ok, git diff --check czysto, bramka języka 0 trafień.
+  HARNESS (zweryfikowane): H1 (build.mjs existsSync, kod poprawny), H2 (predykat), H3 (PIN_DIR w run-level1a/c4/level2/cycles/hud-empire — zweryfikowane w kodzie), H6 (fixture pickera — patrz pozycja 1), H5 (plural hex-liczba pomijany przez filtr kind!=='plural' w k4-dom-expand.mjs:20 — zgodnie z opisem).
+  PORT: P1, P2, P3, P4 — zgłoszone w raporcie; ocena zgodna z odczytem źródeł (P3 zweryfikowane bajt po bajcie).
+  NIEUSTALONE: U1–U8 jawnie oznaczone w raporcie operatora — dopuszczone przez K1.
+DECISION_REQUIRED: brak.
+RUNDY: 2/10
+NASTĘPNY KROK: (1) Operator r3: doprecyzować w raporcie i w harnessie ui2b picker (pozycja 1 i 2 poniżej). (2) Zatwierdzić w rejestrze lub sklasyfikować rozbieżność tekstu pickera. (3) Poprawić odwołanie do SHA w raporcie r2. (4) Dalej: U1–U8, H5 zastosowanie ekspansji, D3/D6 dla P1–P3.
+DEPLOY/PUSH: NIE WYKONANO
+
+FINDINGS (ustalenia do naprawy, plik:linia, oczekiwana poprawka):
+1. src-tauri/frontend-v2/tools/dom-harness/run-repin-ui2b.mjs:207 (fixture pickera, H6) — poprawka ze strony web dodaje `moneyCost: o.surcharge`, a web 07d2fbd72 traktuje moneyCost jako PEŁNY koszt rekrutacji (gra/src/main.ts:7912 komentarz „Pełny koszt rekrutacji”; gra/src/ui/unitReplacePicker.ts:158 tekst „Koszt = pełna rekrutacja nowej jednostki”). Fixture karmi web dopłatą w polu o pełnym koszcie, więc dostępność jest zgodna z portem, ale web nie jest testowany na swojej prawdziwej semantyce kosztu. Oczekiwana poprawka: w raporcie r3 jawnie opisać to jako obejście fixture (nie jako naprawę harnessu), albo podać pełny koszt (typeId cost) dla strony web i zmierzyć efekt; dopisać to do listy H6.
+2. Nierozstrzygnięta rozbieżność tekstu pickera w ui2b (krok picker, pierwsza różnica): web 07d2fbd72 gra/src/ui/unitReplacePicker.ts:158 „Koszt = pełna rekrutacja nowej jednostki; zachowuje doświadczenie · zużywa ruch tej tury” vs port locales/pl/ui-panels.ftl:130 `urp-hint = Dopłata = koszt nowej − koszt starej · zużywa ruch tej tury`. Brak wpisu w tools/i18n-web-divergence.json (grep po „pełna rekrutacja” i „Dopłata” bez trafień). Raport r2 zalicza to do U5 („reszta nieanalizowana”), a nie do PORT/HARNESS/zatwierdzone. Oczekiwana poprawka: sklasyfikować tę różnicę (PORT z dowodem plik:linia i właścicielem D3/D6, albo zatwierdzone odstępstwo z wpisem w rejestrze, albo HARNESS wraz z dowodem) i dopisać do listy PORT.
+3. 14-operator-r2.md (nagłówek, sekcja ZMIANY/COMMIT) — raport podaje „HEAD a8a1a48be4” jako commit rundy 2. Ten SHA nie jest na gałęzi claude-wip/d5-hcz (jest to wcześniejsza wersja sprzed amend; `git merge-base --is-ancestor a8a1a48be4 HEAD` → nie). Oceniany commit to fd3513ef951ff06d370561efde927bf2bc38b2bb. Oczekiwana poprawka: w raporcie r3 podać właściwy SHA (fd3513ef lub następny).
+4. 14-operator-r2.md, pkt „HARNESS … H7” i nagłówek run-repin-ui2b.mjs — H7 (nagłówek „source: web origin/main 86d510c66” niezależnie od --web-dir) pozostaje niepoprawiony; nit, do zamknięcia albo jawnego odroczenia z numerem.
+5. Nit w raporcie: pozycja „Pkt 1 (FC) … level1a 1 rekord” i „≥5” dla level2/cycles/hud-empire w r1 — r2 koryguje to do 0; nie zweryfikowałem tej sondy niezależnie (poza wynikami pomiarów podanymi wyżej). Oczekiwana poprawka: dołączyć komendę/log sondy do raportu.
