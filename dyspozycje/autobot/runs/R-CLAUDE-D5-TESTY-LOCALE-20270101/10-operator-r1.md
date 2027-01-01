@@ -18,7 +18,10 @@ Dla każdego pliku dodatkowo `env -u LANG -u LC_ALL` przed ustawieniem zmiennych
 
 ## Pomiar PRZED (= jedyny pomiar, brak zmian)
 
-Zakres: 27 plików tools/**/*.test.mjs (root) + 109 plików *.test.mjs w src-tauri/frontend-v2 (src i tools), łącznie 136 plików; każdy plik osobno `node --test <plik>`, jak w tools-testy.yml i frontend-v2.yml. Skrypt: /tmp/claude-0/s/978716030049/scratchpad/locl/run-all.sh; wyniki per plik: /tmp/claude-0/s/978716030049/scratchpad/locl/res-{default,pl,en}.tsv; logi: /tmp/claude-0/s/978716030049/scratchpad/locl/log-*.txt.
+Zakres: 27 plików tools/**/*.test.mjs (root) + 109 plików *.test.mjs w src-tauri/frontend-v2 (src i tools), łącznie 136 plików; każdy plik osobno `node --test <plik>`, jak w tools-testy.yml i frontend-v2.yml. Te 136 plików to zakres uruchamiany przez workflow CI. Repo ma 138 śledzonych plików `*.test.mjs` (`git ls-files '*.test.mjs' | wc -l`); dwa pozostałe nie są uruchamiane przez żaden workflow CI (sprawdzone: brak ich nazw i ścieżek w `.github/workflows/*.yml`, a `find tools` i `find src tools` nie obejmują katalogów `dyspozycje/` ani `rust-port/`):
+- `dyspozycje/autobot/workflow/autobot-temat-wf.test.mjs`: pl_PL.UTF-8 `# pass 55 # fail 0 # skipped 0`; en_US.UTF-8 `# pass 55 # fail 0 # skipped 0`; domyślne locale `# pass 55 # fail 0`;
+- `rust-port/renderer/tools/web_compare/reference.test.mjs`: pl_PL.UTF-8 `# pass 6 # fail 0 # skipped 0`; en_US.UTF-8 `# pass 6 # fail 0 # skipped 0`; domyślne locale `# pass 6 # fail 0`.
+Oba są zielone pod wszystkimi trzema locale, więc wniosek o braku różnic zależnych od locale obejmuje też je. Nie wliczono ich do tabeli poniżej, bo tabela dotyczy zakresu CI. Skrypt: /tmp/claude-0/s/978716030049/scratchpad/locl/run-all.sh; wyniki per plik: /tmp/claude-0/s/978716030049/scratchpad/locl/res-{default,pl,en}.tsv; logi: /tmp/claude-0/s/978716030049/scratchpad/locl/log-*.txt.
 
 | Przebieg | Pliki | exit != 0 | Testy | pass | fail | skip | Czas ściany (suma) |
 |---|---|---|---|---|---|---|---|
@@ -44,7 +47,7 @@ Wniosek: w tym repo żaden test ani narzędzie tools/ nie zależy od locale proc
 ## Bramki (K3)
 
 - `git diff --check` w worktree: czysto (exit 0).
-- `node tools/i18n/check-new-code-en.mjs --base ddca2bbeeb6030f1cf8e72ca79c1256546edefa6`: `new-code-en: 0 hit(s); 0 warning(s); 0 in-scope added line(s) in 0 file(s) checked`, exit 0. (Bez `--base` gate kończy się błędem użycia: wymagany jest --base albo LANG_LINT_BASE.)
+- `node tools/i18n/check-new-code-en.mjs --base ddca2bbeeb6030f1cf8e72ca79c1256546edefa6`: `new-code-en: 0 hit(s); 0 warning(s); 0 in-scope added line(s) in 0 file(s) checked`, exit 0. Uwaga: bramka NIE objęła żadnego pliku kodu. Zakres tego runu (ddca2bb..HEAD) to wyłącznie pliki `.md` w katalogu runu, a bramka sprawdza tylko dodane linie plików kodu, więc "0 trafień" nie jest dowodem czystości kodu. Dla tego runu kod nie został zmieniony, więc wynik jest trywialnie zgodny z K3, ale nie jest to pokrycie kodu. (Bez `--base` gate kończy się błędem użycia: wymagany jest --base albo LANG_LINT_BASE.)
 - Cargo: nie uruchamiano (brak zmian w Rust; brak katalogu .target do usunięcia).
 
 ## Granice
