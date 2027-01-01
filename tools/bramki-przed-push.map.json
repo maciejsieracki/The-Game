@@ -899,7 +899,7 @@
         {"wzorzec": "node --test \"$file\"", "powod": "Krok CI uruchamia kazdy plik osobno w petli z run-logged.sh i liczy zerowe, pominiete i todo testy; lokalna bramka tools-testy-wszystkie robi ta sama petle bez logow, sprawdza plik bez testow, ale nie liczy pominietych i todo (patrz tylkoCI)."},
         {"wzorzec": "node tools/fixtures-generatory.mjs", "powod": "Odtworzenie wszystkich fixture'ow bajt w bajt wymaga Playwright 1.56.1 i Chromium 141 poza repo oraz pinow z FIXTURES_PIN_TOKEN (tylko CI). Lokalnie: bramka testdata-gen-testy (rejestr i wyjscie generatorow bez zewnetrznych zaleznosci)."}
       ],
-      "tylkoCI":"Liczniki pominietych i todo testow oraz zgodnosc wyszukiwania z indeksem git (krok Run every tools test file) robi tylko CI; lokalna bramka tools-testy-wszystkie uruchamia te same pliki, jeden proces node na plik, i sprawdza plik bez testow. Krok Test clean-test-binaries.sh (as root; SKIP = czerwono) robi tylko CI: lokalna bramka clean-test-binaries-testy uruchamia te testy jako zwykly uzytkownik, wiec testy root sa SKIP. Krok Test logs i upload artefaktow: tylko CI."
+      "tylkoCI": "Liczniki pominietych i todo testow oraz zgodnosc wyszukiwania z indeksem git (krok Run every tools test file) robi tylko CI; lokalna bramka tools-testy-wszystkie uruchamia te same pliki, jeden proces node na plik, i sprawdza plik bez testow. Krok Test clean-test-binaries.sh (as root; SKIP = czerwono) robi tylko CI: lokalna bramka clean-test-binaries-testy uruchamia te testy jako zwykly uzytkownik, wiec testy root sa SKIP. Krok Test logs i upload artefaktow: tylko CI."
     },
     "tauri-gpu3d.yml": {
       "lokalne": ["ignorowane-testy", "gpu3d-czasy-testy"],
