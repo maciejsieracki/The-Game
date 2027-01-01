@@ -1450,6 +1450,8 @@ test('L1 real: the i18n gate in a clone without origin/main is NOT CHECKED with 
     assert.equal(cloned.status, 0, cloned.stderr);
     mkdirSync(path.join(clone, 'tools', 'i18n'), { recursive: true });
     copyFileSync(path.join(HERE, 'i18n', 'check-new-code-en.mjs'), path.join(clone, 'tools', 'i18n', 'check-new-code-en.mjs'));
+    // The gate imports the run tracker from tools/sprzatanie-biegu.mjs; the clone needs it too.
+    copyFileSync(path.join(HERE, 'sprzatanie-biegu.mjs'), path.join(clone, 'tools', 'sprzatanie-biegu.mjs'));
 
     const result = runGate(map.bramki['i18n-kod-en'], { root: clone, baseSha: '0'.repeat(40), cargoTarget: () => clone });
     assert.equal(result.status, 'NIE SPRAWDZONO', JSON.stringify(result));

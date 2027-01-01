@@ -4,11 +4,11 @@
 
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   ConfigError, EXCEPTION_LIST_FILE, EXCLUSIONS, LintError, RENAME_LIMIT, SCOPE_PATHSPECS, UsageError, forEachLine,
   git as runGit, hitKind, outOfScopeReason, parseExceptionList, parseUnifiedDiff, rangeDiffArgs,
@@ -1908,4 +1908,47 @@ test('D5-194 manual run on an unlinted branch (zero base): a wip candidate that 
   assert.equal(json.base, root, JSON.stringify(json.notes));
   assert.equal(json.exitCode, 1, JSON.stringify(json.notes));
   assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/c.mjs'], JSON.stringify(json.hits));
+});
+
+// Abort test (K2): a lint run interrupted by SIGTERM removes its own work directory. A directory
+// that existed before the run is a control and must survive. TMPDIR points at a throwaway root,
+// so the test never touches the real temporary directory.
+const ABORT_CHILD = [
+  `const gate = await import(${JSON.stringify(pathToFileURL(SCRIPT).href)});`,
+  'gate.installGateAbortCleanup();',
+  'process.stdout.write(gate.makeWorkDir() + "\\n");',
+  'setInterval(() => {}, 1000);',
+].join('\n');
+
+test('abort: SIGTERM during a lint run removes its work directory; a pre-existing control directory survives', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'gate-abort-root-'));
+  const control = mkdtempSync(path.join(root, 'gate-abort-control-'));
+  try {
+    const child = spawn(process.execPath, ['--input-type=module', '-e', ABORT_CHILD], {
+      env: { ...process.env, TMPDIR: root }, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let out = '';
+    const workDir = await new Promise((resolve, reject) => {
+      child.stdout.on('data', (chunk) => {
+        out += chunk;
+        const end = out.indexOf('\n');
+        if (end >= 0) {
+          resolve(out.slice(0, end));
+        }
+      });
+      child.on('error', reject);
+      child.on('exit', (code) => reject(new Error(`child exited before the abort, code ${code}`)));
+    });
+    assert.equal(path.dirname(workDir), root, workDir);
+    assert.ok(existsSync(workDir), 'work directory exists while the run is active');
+    const exited = new Promise((resolve) => child.on('exit', (code, signal) => resolve({ code, signal })));
+    child.kill('SIGTERM');
+    const { code, signal } = await exited;
+    assert.equal(signal, null);
+    assert.equal(code, 143, 'exit code is 128 + SIGTERM');
+    assert.equal(existsSync(workDir), false, 'work directory removed after SIGTERM');
+    assert.equal(existsSync(control), true, 'directory that existed before the run survives');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
