@@ -241,8 +241,9 @@ jobs:
           ${{ github.workspace }}/.github/scripts/run-logged.sh harness-newgame-rust-path npm run harness:newgame-rust-path -- --pin-dir "$pin_dir"
 
       # K-series harnesses that pass at pin edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A): jsdom, no browser. The pin is pin-manifest,
-      # exported with git archive as in the step above. Red harnesses stay out of CI, with a reason and the error line in
-      # tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails; the step fails at the end.
+      # exported with git archive as in the step above. Exception: run-k03-units and run-k01a use web 9b019a7d8
+      # (repin UI-3-E, R-CLAUDE-D5-HARNESS-K01A-K03-20270101); their reference dir is $web9b_dir, see the comment inside the step.
+      # Red harnesses stay out of CI, with a reason and the error line in tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails; the step fails at the end.
       - name: K-series harnesses (jsdom, pin-manifest)
         timeout-minutes: 3
         shell: bash
@@ -254,8 +255,17 @@ jobs:
           rm -rf "$pin_dir"
           mkdir -p "$pin_dir"
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          # K01A and K03 units (R-CLAUDE-D5-HARNESS-K01A-K03-20270101): the port follows web 9b019a7d8 (repin UI-3-E), the
+          # reference of their markers. pin-manifest (edb8fb56) stays the selection pin of K01A (--sel-pin-dir).
+          web9b_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha repin-ui3-9b019a7d)"
+          web9b_dir="$RUNNER_TEMP/pin-k-series-9b"
+          rm -rf "$web9b_dir"
+          mkdir -p "$web9b_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$web9b_sha" gra/src gra/data | tar -x -C "$web9b_dir"
           k_rc=0
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k03 node tools/dom-harness/run-k03.mjs || { echo "::error::run-k03 exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k03-units node tools/dom-harness/run-k03-units.mjs --pin-dir "$web9b_dir" || { echo "::error::run-k03-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k01a node tools/dom-harness/run-k01a.mjs --pin-dir "$web9b_dir" --sel-pin-dir "$pin_dir" || { echo "::error::run-k01a exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k02-breakdown node tools/dom-harness/run-k02-breakdown.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-breakdown exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k02-units node tools/dom-harness/run-k02-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-units exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04-units node tools/dom-harness/run-k04-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units exited with code $?"; k_rc=1; }
@@ -402,9 +412,15 @@ jobs:
       # (measured, EXIT 0). Gating PNG again for any of them is an owner decision once the cause is established.
       # All four harnesses run even when one of them fails (no fail-fast): the exit codes are collected and the step
       # fails at the end, so the PNG evidence of every harness reaches the artifact.
-      # Timing: measured on the 4-core dev box, job with other topics running: ~5.2 min real, ~48 s CPU in all four.
-      # The 12-minute step timeout and the 25-minute job timeout are set from that measurement. They are NOT verified
-      # on the ubuntu-latest runner (2 vCPU): correct them from the wall time in the first CI run log.
+      # Timing BEFORE the parallel change (sequential run, 4-core dev box, job with other topics running): ~5.2 min real,
+      # ~48 s CPU in all four. Timing AFTER the change (same box, same load, one run each): ~170 s real, ~47 s CPU.
+      # The four harnesses run in parallel (R-CLAUDE-D5-CI-NAJWOLNIEJSZY-JOB-20270101): each has its own TMP dir
+      # (mkdtemp), its own server on an ephemeral port (listen(0)) and its own --png-dir, so they share nothing but the
+      # read-only web export. Their wall time is waiting (the CPU time of all four is ~48 s), so they overlap well.
+      # Each harness log stays under its own name (run-logged.sh dom-repin-<harness>); the step fails when any of them fails.
+      # The 12-minute step timeout and the 25-minute job timeout are set from the old sequential measurement. They are NOT
+      # verified on the ubuntu-latest runner. The vCPU count (assumed 2) is an assumption, not read from the job log
+      # or the API: correct the timeouts from the wall time in the first CI run log.
       - name: Harnesy repin (ui2c, ui3b, ui3c, ui3d; Chromium)
         timeout-minutes: 12
         shell: bash
@@ -420,8 +436,13 @@ jobs:
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
           pix_reason="hypothesis, not established: PNG bytes depend on the runner system fonts or rendering stack (browser build alone refuted: local Chrome for Testing 153 equals local HeadlessChrome 159); measured on run 52827421726 ui3b: 10 PNG pairs differed on the runner"
           repin_rc=0
+          declare -A repin_pid=()
           for h in run-repin-ui2c run-repin-ui3b run-repin-ui3c run-repin-ui3d; do
-            ${{ github.workspace }}/.github/scripts/run-logged.sh dom-repin-$h node "tools/dom-harness/$h.mjs" --web-dir "$pin_dir" --playwright "$PLAYWRIGHT_DIR" --png-dir "$RUNNER_TEMP/repin-pix/$h" --pix-report-only "$pix_reason" || {
+            ${{ github.workspace }}/.github/scripts/run-logged.sh dom-repin-$h node "tools/dom-harness/$h.mjs" --web-dir "$pin_dir" --playwright "$PLAYWRIGHT_DIR" --png-dir "$RUNNER_TEMP/repin-pix/$h" --pix-report-only "$pix_reason" &
+            repin_pid[$h]=$!
+          done
+          for h in run-repin-ui2c run-repin-ui3b run-repin-ui3c run-repin-ui3d; do
+            wait "${repin_pid[$h]}" || {
               echo "::error::$h exited with code $?"
               repin_rc=1
             }

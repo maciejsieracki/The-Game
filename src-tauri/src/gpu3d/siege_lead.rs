@@ -212,6 +212,10 @@ pub struct SiegeLead {
     applied: bool,
     /// Session of a result this window has applied, `main` not told yet.
     saved: Option<u64>,
+    /// An engine command of the siege went out since the last
+    /// [`Self::take_engine_touched`]: the engine may have changed under the
+    /// map without a reload.
+    engine_touched: bool,
     /// The panels were pressed, `main` not told yet.
     gesture: bool,
 }
@@ -229,8 +233,14 @@ impl SiegeLead {
             panels,
             applied: false,
             saved: None,
+            engine_touched: false,
             gesture: false,
         }
+    }
+
+    /// Whether an engine command of the siege went out since the last call.
+    pub fn take_engine_touched(&mut self) -> bool {
+        std::mem::take(&mut self.engine_touched)
     }
 
     /// One window frame, `wall_ms` after the last one. As in the web, the
@@ -376,6 +386,7 @@ impl SiegeLead {
             return Ok(false);
         }
         let request = BridgeRequest::new("gpu3d-siege-battle", command);
+        self.engine_touched = true;
         let dispatch = engine
             .handle(request)
             .map_err(|e| format!("siege battle: {}", e.message))?;
@@ -443,6 +454,7 @@ impl SiegeLead {
     ) {
         let mut replaced = false;
         if let Ok(mut engine) = self.engine.lock() {
+            self.engine_touched = true;
             replaced = self.led.is_some_and(|led| led.replaced(&mut engine));
             // A battle started since then has its own answer in the inbox.
             if !replaced && self.inbox.clear_old_battle() {

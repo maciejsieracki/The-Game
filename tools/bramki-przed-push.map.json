@@ -33,11 +33,11 @@
       "polecenia": [["git", "diff", "--check", "{BAZA}"]]
     },
     "i18n-kod-en": {
-      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; linie wlasnych commitow do HEAD; przy scaleniu HEAD takze linie drugiej strony wzgledem wip; brak obiektu, historii albo strony wip = NIE SPRAWDZONO, nigdy czerwona)",
+      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; linie wlasnych commitow do HEAD; linie scalone z galezi claude-* (--unlinted-ref, jak w CI) sa liczone; przy scaleniu HEAD takze linie drugiej strony wzgledem wip; brak obiektu, historii albo strony wip = NIE SPRAWDZONO, nigdy czerwona)",
       "szybka": true,
       "katalog": ".",
       "kodNieSprawdzono": 3,
-      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*", "--push", "--check-merged-side"]]
+      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*", "--unlinted-ref", "refs/remotes/origin/rust-port-wip/claude-*", "--push", "--check-merged-side"]]
     },
     "i18n-kod-en-testy": {
       "opis": "Testy skryptu sprawdzajacego nowy kod po angielsku",
@@ -254,14 +254,14 @@
       "polecenia": [["npm", "run", "verify:repin-render3", "--", "--require-web"], ["npm", "run", "verify:repin-render3:mutate"]]
     },
     "frontend-v2-harnesy-k": {
-      "opis": "Harnesy K-serii zielone przy pinie edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A), ten sam krok co frontend-v2.yml: run-k03 bez pinu, potem run-k02-breakdown, run-k02-units, run-k04-units, run-k04-units-b2 z --pin-dir z git archive. Pomiar CI-like: ok. 3,7 s wall, bez przegladarki.",
+      "opis": "Harnesy K-serii zielone przy pinie edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A), ten sam krok co frontend-v2.yml: run-k03 bez pinu, potem run-k03-units i run-k01a z pinem web repin-ui3-9b019a7d (git archive 9b019a7d8; run-k01a z --sel-pin-dir edb8fb56), potem run-k02-breakdown, run-k02-units, run-k04-units, run-k04-units-b2 z --pin-dir z git archive. Pomiar CI-like: ok. 3,7 s wall, bez przegladarki.",
       "szybka": true,
       "katalog": "src-tauri/frontend-v2",
       "narzedzia": ["npm", "git"],
       "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
-      "wymagaObiektowGit": ["edb8fb56115e9dec0a58614dfb23ca6173d60c9a"],
-      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin edb8fb56115e9dec0a58614dfb23ca6173d60c9a",
-      "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; node tools/dom-harness/run-k03.mjs && node tools/dom-harness/run-k02-breakdown.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k02-units.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04-units.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04-units-b2.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04b-units.mjs --pin-dir \"$pin_dir\""]]
+      "wymagaObiektowGit": ["edb8fb56115e9dec0a58614dfb23ca6173d60c9a", "9b019a7d89090c7491a4c2ad75278a7a60d42a90"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin edb8fb56115e9dec0a58614dfb23ca6173d60c9a 9b019a7d89090c7491a4c2ad75278a7a60d42a90",
+      "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); web9b_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\" \"$web9b_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; git -C \"$root\" archive 9b019a7d89090c7491a4c2ad75278a7a60d42a90 gra/src gra/data | tar -x -C \"$web9b_dir\"; node tools/dom-harness/run-k03.mjs && node tools/dom-harness/run-k03-units.mjs --pin-dir \"$web9b_dir\" && node tools/dom-harness/run-k01a.mjs --pin-dir \"$web9b_dir\" --sel-pin-dir \"$pin_dir\" && node tools/dom-harness/run-k02-breakdown.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k02-units.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04-units.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04-units-b2.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04b-units.mjs --pin-dir \"$pin_dir\""]]
     },
     "frontend-v2-harnesy-kb": {
       "opis": "Harnesy K-serii, partia B (R-CLAUDE-D5-HARNESS-K-CI-B), ten sam krok co frontend-v2.yml: run-k08a-units bez pinu, potem run-k08c-wiring i run-k08c-podzial-pin z --pin-dir (git archive repin-ui3-9b019a7d), potem run-k08d-wiring, run-k08e-wiring, run-k09a-deps, run-k09a-wiring, run-k09b-wiring bez pinu, potem run-k01b, run-k02-styles i run-k05a-units z --pin-dir (git archive repin-ui3-9b019a7d, jak krok CI partii B). Bez przegladarki. Od D5-187 pod sondami NODE_OPTIONS kroku CI (READ_PROBE: check-frontend-ci-paths.probe.mjs, WEB_PINS_PROBE: check-web-pins-ci.probe.mjs): po harnessach te same dwa strazniki co w CI, na logach tej bramki: odczyty plikow poza frontend-v2 wobec paths (--dynamic) oraz piny git wobec web-pins.tsv dla frontend-v2. Kazdy harness biegnie mimo bledu poprzedniego (jak CI); blad harnessu albo straznika = CZERWONA. Log obejmuje tylko harnessy tej bramki, nie caly job CI. Pomiar CI-like: patrz raport 10-operator-r1.md.",
@@ -307,23 +307,39 @@
       "polecenia": [["node", "tests/bridge_contract.cjs"]]
     },
     "engine-clippy": {
-      "opis": "fmt i clippy -D warnings silnika (rust-engine.yml)",
+      "opis": "fmt i clippy -D warnings silnika (rust-engine.yml, job linux), bez celow wolnych (test = false: suite_slow, p6_d4_relief_seeds, ktore maja osobne bramki engine-slow-*)",
       "szybka": false,
       "katalog": "rust-port/engine",
       "cargo": true,
       "polecenia": [
         ["cargo", "fmt", "--all", "--", "--check"],
-        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"],
-        ["cargo", "clippy", "--locked", "--test", "suite_slow", "--test", "p6_d4_relief_seeds", "--", "-D", "warnings"]
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
       ]
     },
     "engine-testy": {
-      "opis": "Wszystkie testy silnika, w tym parity_suite (rust-engine.yml; dlugie)",
+      "opis": "Testy silnika bez celow wolnych: wszystkie cele --all-targets, w tym parity_suite (rust-engine.yml; dlugie). Cele wolne: engine-slow-testy",
       "szybka": false,
       "katalog": "rust-port/engine",
       "cargo": true,
       "polecenia": [
-        ["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"],
+        ["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]
+      ]
+    },
+    "engine-slow-clippy": {
+      "opis": "Cele wolne silnika (test = false: suite_slow, p6_d4_relief_seeds), fmt nie dotyczy: clippy -D warnings, jak krok Clippy (slow targets) w jobie linux-slow rust-engine.yml. Czas nie zmierzony w tym biegu. --all-targets tych celow nie obejmuje, wiec bez tej bramki nie sa lintowane lokalnie",
+      "szybka": false,
+      "katalog": "rust-port/engine",
+      "cargo": true,
+      "polecenia": [
+        ["cargo", "clippy", "--locked", "--test", "suite_slow", "--test", "p6_d4_relief_seeds", "--", "-D", "warnings"]
+      ]
+    },
+    "engine-slow-testy": {
+      "opis": "Cele wolne silnika (test = false: suite_slow, p6_d4_relief_seeds), cargo test --locked --no-fail-fast, jak krok Slow engine targets w jobie linux-slow rust-engine.yml. DLUGA: szacunek ok. 50 min (wg zadania D5-201; nie zmierzone w tym biegu); --bez-dlugich pokazuje ja jako POMINIETE, --wszystkie i --pelne uruchamiaja",
+      "szybka": false,
+      "katalog": "rust-port/engine",
+      "cargo": true,
+      "polecenia": [
         ["cargo", "test", "--locked", "--test", "suite_slow", "--test", "p6_d4_relief_seeds", "--no-fail-fast"]
       ]
     },
@@ -603,7 +619,7 @@
     {
       "opis": "rust-engine.yml: zmiana i18n uruchamia job silnika (testy i clippy) obok joba civ-i18n",
       "wzorce": ["rust-port/i18n/**"],
-      "bramki": ["engine-clippy", "engine-testy"]
+      "bramki": ["engine-clippy", "engine-testy", "engine-slow-clippy", "engine-slow-testy"]
     },
     {
       "opis": "locales/ jest wbudowane w i18n i w frontend (locales/** w workflow)",
@@ -649,7 +665,7 @@
   "pozaCrate": ["src-tauri/frontend-v2/**"],
   "crate": {
     "rust-port/engine": {
-      "bramki": ["bridge-contract-engine", "engine-clippy", "engine-testy", "engine-grupy-testy"]
+      "bramki": ["bridge-contract-engine", "engine-clippy", "engine-testy", "engine-slow-clippy", "engine-slow-testy", "engine-grupy-testy"]
     },
     "rust-port/view-model": {
       "bramki": ["view-model-clippy", "view-model-testy"]
@@ -723,7 +739,7 @@
       "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-repin-render3", "frontend-v2-harnesy-k", "frontend-v2-harnesy-kb", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "testdata-gen-testy", "apt-install-test", "web-pins-testy"],
       "rozbieznosci": [
         {"wzorzec": "node tools/check-web-pins-ci.mjs --job frontend-v2", "powod": "Straznik pinow weba (CI_WEB_PINS_PROBE_LOG, tools/check-web-pins-ci.probe.mjs): lokalnie biegnie w bramce frontend-v2-harnesy-kb na logu jej harnessow K-B, nie na logu calego jobu CI (inne kroki node nie sa tu odtwarzane). Lista i straznik: bramka web-pins-testy."},
-        {"wzorzec": "node tools/dom-harness/run-k03.mjs", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k03-units.mjs", "powod": "Krok CI harnesu K-serii (pin web repin-ui3-9b019a7d, run-logged.sh): osobne polecenie node. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d8) jest w bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."}, {"wzorzec": "node tools/dom-harness/run-k01a.mjs", "powod": "Krok CI harnesu K01A (--pin-dir web repin-ui3-9b019a7d, --sel-pin-dir edb8fb56, run-logged.sh): osobne polecenie node. Lokalnie ta sama kolejnosc i te same piny jest w bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."}, {"wzorzec": "node tools/dom-harness/run-k03.mjs", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
         {"wzorzec": "node tools/dom-harness/run-k02-breakdown.mjs --pin-dir", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
         {"wzorzec": "node tools/dom-harness/run-k02-units.mjs --pin-dir", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
         {"wzorzec": "node tools/dom-harness/run-k04-units.mjs --pin-dir", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
@@ -770,7 +786,7 @@
       "tylkoCI": "Harness mapa-duza i harness:newgame wymagaja Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH, instalacja w CI); lokalnie nie ma gwarancji srodowiska. Harness Start Rust kreatora (harness:newgame-rust-path) jest lokalna bramka frontend-v2-newgame-rust-path."
     },
     "rust-engine.yml": {
-      "lokalne": ["engine-clippy", "engine-testy", "engine-grupy-testy", "i18n-clippy", "i18n-testy", "rust-testy-po-lint"],
+      "lokalne": ["engine-clippy", "engine-testy", "engine-slow-clippy", "engine-slow-testy", "engine-grupy-testy", "i18n-clippy", "i18n-testy", "rust-testy-po-lint"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --test parity_suite",

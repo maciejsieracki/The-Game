@@ -3011,6 +3011,46 @@ The fix is in `src-tauri` and needs its own topic:
 gives 1283, the web probably 1282. `checkHidpi` does not cover this function
 (`hidpi.rs` computes its own `buffer_size`); the same window topic should.
 
+## Battle order arrows (R-CLAUDE-R3D-D1-BITWA-ROZKAZY-20261231)
+
+`battle_orders`, `battle_orders_preview`, `battle_orders_target` (1920 × 1200, flat meadow,
+wheel −1900): the arrows of the player's orders. The page sets `playerOrder`, the Ctrl/Shift
+queue and the selection and calls `_refreshQueuedOrderVisuals`; a preview comes from a real
+`pointermove` on the canvas (`_updateOrderPreview`, with the move ghosts). The Rust side calls
+`refresh_queued_order_visuals` / `update_order_preview`, the functions of the port. The window
+does not call them: the port runs no manual battle (`SessionError::ManualModeNotPorted`).
+The board, not the port, says how many arrows a scene has (one per order, and under the pointer
+one per selected unit): the Rust side asserts that number and the page gets the orders whatever
+the port drew.
+
+| scene | arrows |
+|---|---|
+| `battle_orders` | move, attack, attack-move, each given at once and queued, and a one-tile arrow |
+| `battle_orders_preview` | move preview over the arrows at rest; 11 lies exactly on its attack-move arrow |
+| `battle_orders_target` | attack preview over an enemy; 11 (march to its tile) and 12 (attack) under it |
+
+ROI per arrow, 16 × 16 px inside it: `order@<unit>:shaft`, `order@<unit>:head`,
+`preview@<unit>:shaft`, `preview@<unit>:head`. A head under more than one other
+layer (several arrows on one tip, a move ghost) has no ROI: removing one of them
+stays within the thresholds. Besides the objects, the page compares the arrow meshes in the order
+three.js drew them (colour, opacity, sort point; `arrowDraw`).
+
+Equal depth: two arrows on each other have the same sort point; three.js draws the older object
+first. The tree order of the scene has the `orderPreview` group before the arrows at rest, so
+the port drew the preview below a red attack-move arrow. `gpu::battle_batches` lists the
+order-line batches in node creation order. Without that, in `medium` and `high`:
+`battle_orders_preview` has 4 differences in `arrowDraw` and its frame (the same as with
+`order-reversed`) fails the ROIs `order@11:shaft` and `preview@11:shaft` with MAE 14.67;
+`battle_orders_target` fails the draw order check (2 wrong pairs).
+
+| negative (Rust frame only) | fails by |
+|---|---|
+| `WEB_COMPARE_DROP_LABEL=order@<unit>` / `preview@<unit>` | both ROIs of that arrow (every arrow, one at a time) |
+| `WEB_COMPARE_BATTLE=order-color` | the arrow ROIs (move and attack colours swapped) |
+| `WEB_COMPARE_BATTLE=order-reversed` | `battle_orders_preview`: ROIs of unit 11 (preview made before the arrows at rest) |
+
+With `WEB_COMPARE_BATTLE_DATA=1` each of them fails in the data comparison of the page.
+
 ## Wall towers (R-CLAUDE-R3D-D1-BITWA-WIEZE-20261231)
 
 Towers of the city wall / palisade (`_placeSiegeTowers`, `battleScene.ts:4158`),
