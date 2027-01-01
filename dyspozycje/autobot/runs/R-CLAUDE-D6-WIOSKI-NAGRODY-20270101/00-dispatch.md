@@ -17,3 +17,11 @@ jednostka, wykluczenia, zniknięcie wioski, komunikat/zdarzenie.
 ## Allowlista
 rust-port/engine/src/** (bez mapgen i render_frame), rust-port/engine/tests/**, rust-port/engine/Cargo.toml (generate.py),
 src-tauri/frontend-v2/src/controller/bridgeTypes*.ts (tylko nowe pola), ten katalog runu. W bridge.rs tylko dodawać. Zakaz gra/.
+
+## Dopisek D6 po rundzie 3 (decyzje działu; nic dla właściciela)
+- K2: web losuje Math.random bez ziarna, więc identyczna sekwencja liczb nie jest wymaganiem. Wymagane: te same rozkłady i ta sama
+  kolejność decyzji (kategoria, potem kwota/jednostka), strumień zapisywalny/deterministyczny w porcie jak dziś. Id jednostki poza kryterium.
+- K3: test przez prawdziwą ścieżkę zapisu i wczytania (jeśli save_json jest cfg(not(test)), test w tests/ lub przez most save_game/load_game).
+- Zakres jak web: AI (main.ts:42537), zwiadowca (43693), G7 (43644), awans epoki z nauki — w temacie; potem usunąć NOT_IMPLEMENTED.
+  Hot-seat (D6-33), wykluczenie terytorialne (brak właściciela heksu w stanie) i komunikat UI: jawne luki z plikiem i linią.
+- „Szybkie bramki” = node tools/bramki-przed-push.mjs --base origin/rust-port-wip/civ3-claude-20261220 --cel-cargo <target>.
