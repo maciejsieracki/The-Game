@@ -1,6 +1,6 @@
-//! R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K2-K4): komenda `found_city { position }` - zalozenie kolejnego
-//! miasta gracza (web `tryFoundPlayerCityAt`, pin `07d2fbd72`, `gra/src/main.ts:16451-16530`).
-//! Testy: koszt Pracy i ludnosci z miasta-zrodla, kody odmow (stan niezmieniony), wire JSON mostu, zapis i wczytanie.
+//! R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K2-K4): command `found_city { position }`, founding a later city
+//! of the human player (web `tryFoundPlayerCityAt`, pin `07d2fbd72`, `gra/src/main.ts:16451-16530`).
+//! Tests: Work and population cost of the source city, refusal codes (state unchanged), bridge wire JSON, save/load.
 
 #[path = "../src/bridge.rs"]
 #[allow(dead_code)]
@@ -29,7 +29,7 @@ fn human_cities(state: &PlayableState) -> Vec<(u64, PositionDto, u32, bool)> {
         .collect()
 }
 
-/// Nowa gra z zalozona stolica, pula Pracy 100 i populacja stolicy `capital_pop`.
+/// A new game with the capital founded, a Work pool of 100 and capital population `capital_pop`.
 fn game_with_capital(capital_pop: u32) -> (PlayableGame, u64) {
     let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
     game.found_first_city(None).expect("first city");
@@ -41,7 +41,7 @@ fn game_with_capital(capital_pop: u32) -> (PlayableGame, u64) {
     (game, capital)
 }
 
-/// Pierwszy heks, na ktorym komenda zaklada miasto (stan gry tej sesji tez sie zmienia).
+/// The first hex where the command founds a city (this session state changes too).
 fn founded_site(game: &mut PlayableGame) -> PositionDto {
     let tiles: Vec<PositionDto> = game
         .state()
@@ -65,8 +65,8 @@ fn refusal(result: Result<(), PlayableError>) -> (&'static str, String) {
     }
 }
 
-/// K2: zalozenie drugiego miasta kosztuje Prace (`foundCityWorkCost`) i 1 ludnosci miasta-zrodla; nowe miasto
-/// nie jest stolica, startuje z populacja 1, a zadna armia nie powstaje (tylko pierwsze miasto dostaje start units).
+/// K2: a second city costs Work (`foundCityWorkCost`) and 1 population of the source city; the new city is not a
+/// capital, starts with population 1 and gets no army (only the first city gets start units).
 #[test]
 fn found_city_charges_work_and_source_population_and_adds_non_capital() {
     let (mut game, capital) = game_with_capital(3);
@@ -103,10 +103,29 @@ fn found_city_charges_work_and_source_population_and_adds_non_capital() {
         units_before,
         "no start units for a later city"
     );
-    assert!(game.state().status.contains("założone"));
+    let source_name = game
+        .state()
+        .cities
+        .iter()
+        .find(|city| city.id.get() == capital)
+        .expect("capital")
+        .name
+        .clone();
+    let city_name = &game
+        .state()
+        .cities
+        .iter()
+        .find(|city| city.position == site)
+        .expect("new city")
+        .name;
+    // Web message with the source city (`main.ts:16517-16522`).
+    assert_eq!(
+        game.state().status,
+        format!("Miasto {city_name} założone! (−1 👤 z {source_name})") // i18n-allow: web text, 1:1
+    );
 }
 
-/// K2/K4: odmowa `canFoundCity` - heks stolicy (odleglosc 0) -> `too_close`; stan (miasta, Praca, populacja) bez zmian.
+/// K2/K4: `canFoundCity` refusal on the capital hex (distance 0) -> `too_close`; cities, Work and population unchanged.
 #[test]
 fn found_city_refuses_too_close_and_keeps_state() {
     let (mut game, capital) = game_with_capital(3);
@@ -132,7 +151,7 @@ fn found_city_refuses_too_close_and_keeps_state() {
     );
 }
 
-/// K2: za mala pula Pracy -> `no_work`, bez zmiany stanu (miasto-zrodlo i pula zostaja).
+/// K2: not enough Work -> `no_work`, no state change.
 #[test]
 fn found_city_refuses_without_work_and_keeps_state() {
     let (mut donor, _) = game_with_capital(3);
@@ -151,7 +170,7 @@ fn found_city_refuses_without_work_and_keeps_state() {
     );
 }
 
-/// K2: miasto-zrodlo z populacja ponizej kosztu +1 (stolica = 1) -> `no_source_city`, bez zmiany stanu.
+/// K2: a source city below cost + 1 (capital = 1) -> `no_source_city`, no state change.
 #[test]
 fn found_city_refuses_without_source_city_and_keeps_state() {
     let (mut donor, _) = game_with_capital(3);
@@ -173,32 +192,45 @@ fn found_city_refuses_without_source_city_and_keeps_state() {
     );
 }
 
-/// K2: bez pierwszego miasta komenda odmawia z kodem `first_city_missing` (wtedy `found_first_city`) na heksie
-/// startu (w kregu, lad). Kolejnosc jak web: powod `canFoundCity` (np. morze na (5,5)) wygrywa przed kregiem startu.
+/// K2: before the first city the command refuses with `first_city_missing` on the start hex (inside the circle,
+/// land). Order as the web: the `canFoundCity` reason (e.g. sea at (5,5)) wins over the start circle.
 #[test]
 fn found_city_refuses_before_first_city() {
     let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
     let before = human_cities(game.state());
-    let start = game.state().start_plan.as_ref().expect("plan startu").player_start_hex;
+    let start = game
+        .state()
+        .start_plan
+        .as_ref()
+        .expect("start plan")
+        .player_start_hex;
     let (code, _) = refusal(game.found_city(start));
     assert_eq!(code, "first_city_missing");
     assert_eq!(human_cities(game.state()), before);
     let (sea_code, _) = refusal(game.found_city(PositionDto::new(5, 5)));
-    assert_eq!(sea_code, "sea", "base canFoundCity przed kregiem startu (web main.ts:12928-12940)");
+    assert_eq!(
+        sea_code, "sea",
+        "canFoundCity wins over the start circle (web main.ts:12928-12940)"
+    );
 }
 
-/// Zarzut 1 (runda 3): przed pierwszym miastem `found_city` stosuje krag startu jak web `validateFirstPlayerCityPlacement`
-/// (`first-player-city.ts:36-48`). Heks spoza kregu -> `first_city_start_reveal_denied` (tekst webowy), heks w kregu
-/// (start) -> `first_city_missing` (pierwsze miasto idzie przez `found_first_city`). Stan bez zmian przy kazdej odmowie.
+/// Before the first city `found_city` applies the start circle as web `validateFirstPlayerCityPlacement`
+/// (`first-player-city.ts:36-48`). A hex outside the circle -> `first_city_start_reveal_denied` (web text), the start
+/// hex -> `first_city_missing`. No state change on any refusal.
 #[test]
 fn found_city_before_first_city_checks_start_reveal() {
     let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
     let before = human_cities(game.state());
-    let plan_start = game.state().start_plan.as_ref().expect("plan startu").player_start_hex;
+    let plan_start = game
+        .state()
+        .start_plan
+        .as_ref()
+        .expect("start plan")
+        .player_start_hex;
     let radius = game.fog_session().start_reveal_radius;
     let start_q = f64::from(i32::from(plan_start.x()));
     let start_r = f64::from(i32::from(plan_start.y()));
-    // Kilka lądowych heksow poza kregiem (odleglosc > promien), wczesniej odrzucanych przez canFoundCity.
+    // A few land hexes outside the circle (distance > radius).
     let outside: Vec<PositionDto> = game
         .state()
         .map
@@ -225,53 +257,82 @@ fn found_city_before_first_city_checks_start_reveal() {
     for position in outside {
         if let Err(PlayableError::FoundCityRejected { code, reason }) = game.found_city(position) {
             if code == "first_city_start_reveal_denied" {
-                assert_eq!(reason, "Nie można założyć: poza oświetlonym obszarem startu");
+                assert_eq!(
+                    reason,
+                    "Nie można założyć: poza oświetlonym obszarem startu" // i18n-allow: web player-facing text
+                );
             }
             codes.insert(code);
         }
-        assert_eq!(human_cities(game.state()), before, "stan bez zmian przy odmowie");
+        assert_eq!(
+            human_cities(game.state()),
+            before,
+            "no state change on a refusal"
+        );
     }
     assert!(
         codes.contains("first_city_start_reveal_denied"),
-        "heks poza kregiem startu odmawia tekstem webowym; kody: {codes:?}"
+        "a hex outside the start circle is refused with the web text; codes: {codes:?}"
     );
     let (start_code, _) = refusal(game.found_city(plan_start));
-    assert_eq!(start_code, "first_city_missing", "heks w kregu startu -> first_city_missing");
-    assert_eq!(human_cities(game.state()), before, "stan bez zmian przy odmowie");
+    assert_eq!(
+        start_code, "first_city_missing",
+        "heks w kregu startu -> first_city_missing"
+    );
+    assert_eq!(
+        human_cities(game.state()),
+        before,
+        "no state change on a refusal"
+    );
 }
 
-/// Zarzut 3 (runda 3): pomiar komentarza w `found_city.rs` - po `found_first_city` kolejki rywali sa puste
-/// (`spawnPendingSameTypeRivals`/`ForeignClusters`, web `main.ts:16501-16502`), a `found_city` dodaje dokladnie jedno miasto.
+/// Measurement for the comment in `found_city.rs`: after `found_first_city` the rival queues are empty
+/// (`spawnPendingSameTypeRivals`/`ForeignClusters`, web `main.ts:16501-16502`); `found_city` adds exactly one city.
 #[test]
 fn found_first_city_drains_rival_queues() {
-    // Stan PRZED found_first_city: kolejki rywali musza byc niepuste, inaczej pomiar "opróżnia" nic nie dowodzi.
+    // Before found_first_city the rival queues must be non-empty, otherwise the measurement proves nothing.
     let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
-    let before = game.state().start_plan.clone().expect("plan startu");
+    let before = game.state().start_plan.clone().expect("start plan");
     let queued_before = !before.spawn_cities.is_empty()
         || before.pending_same_type_rivals > 0
         || !before.pending_same_type_rival_owner_ids.is_empty();
-    assert!(queued_before, "przed found_first_city kolejki rywali niepuste (warunek pomiaru)");
+    assert!(
+        queued_before,
+        "rival queues are non-empty before found_first_city"
+    );
 
-    // Helper zaklada stolice przez `found_first_city(None)` i ustawia pule Pracy.
+    // Found the capital with `found_first_city(None)` and set the Work pool.
     game.found_first_city(None).expect("first city");
     let capital = human_cities(game.state())[0].0;
-    game.set_owner_praca_pool(HUMAN_OWNER, 100.0).expect("praca pool");
-    game.set_city_population_for_scenario(capital, 3).expect("capital population");
+    game.set_owner_praca_pool(HUMAN_OWNER, 100.0)
+        .expect("praca pool");
+    game.set_city_population_for_scenario(capital, 3)
+        .expect("capital population");
 
-    let plan = game.state().start_plan.clone().expect("plan startu");
-    assert!(plan.spawn_cities.is_empty(), "kolejka klastrow obcych pusta po found_first_city");
-    assert_eq!(plan.pending_same_type_rivals, 0, "kolejka rywali tego samego typu pusta");
+    let plan = game.state().start_plan.clone().expect("start plan");
+    assert!(
+        plan.spawn_cities.is_empty(),
+        "the foreign cluster queue is empty after found_first_city"
+    );
+    assert_eq!(
+        plan.pending_same_type_rivals, 0,
+        "the same-type rival queue is empty"
+    );
     assert!(plan.pending_same_type_rival_owner_ids.is_empty());
 
     let cities_before = game.state().cities.len();
     founded_site(&mut game);
-    assert_eq!(game.state().cities.len(), cities_before + 1, "found_city dodaje dokladnie jedno miasto");
-    let plan_after = game.state().start_plan.clone().expect("plan startu");
+    assert_eq!(
+        game.state().cities.len(),
+        cities_before + 1,
+        "found_city adds exactly one city"
+    );
+    let plan_after = game.state().start_plan.clone().expect("start plan");
     assert!(plan_after.spawn_cities.is_empty());
     assert_eq!(plan_after.pending_same_type_rivals, 0);
 }
 
-/// K2: heks morski -> `sea`, gorski -> `mountains` (kody z `canFoundCity`), stan bez zmian.
+/// K2: a sea hex -> `sea`, a mountain hex -> `mountains` (codes from `canFoundCity`), no state change.
 #[test]
 fn found_city_refuses_sea_and_mountains() {
     let (mut game, _) = game_with_capital(3);
@@ -296,17 +357,17 @@ fn found_city_refuses_sea_and_mountains() {
 
     assert_eq!(
         refusal(game.found_city(sea)),
-        ("sea", "Nie można założyć: morze".to_owned())
+        ("sea", "Nie można założyć: morze".to_owned()) // i18n-allow: web player-facing text
     );
     assert_eq!(
         refusal(game.found_city(mountain)),
-        ("mountains", "Nie można założyć: gory".to_owned())
+        ("mountains", "Nie można założyć: gory".to_owned()) // i18n-allow: web player-facing text
     );
     assert_eq!(human_cities(game.state()), before);
 }
 
-/// K4: miasto zalozone przez `found_city` zostaje po zapisie i wczytaniu: `save_json` -> `load_json` daje te same
-/// miasta (nowe miasto, populacja stolicy po kosztcie), a zapis przez most po `LoadGame` jest bajt w bajt taki sam.
+/// K4: a city founded by `found_city` survives save and load: `save_json` -> `load_json` gives the same cities, and
+/// the save through the bridge after `LoadGame` is byte for byte the same.
 #[test]
 fn found_city_survives_save_and_load_through_bridge() {
     let (mut game, capital) = game_with_capital(3);
@@ -335,7 +396,7 @@ fn found_city_survives_save_and_load_through_bridge() {
     assert_eq!(resaved, save, "save -> load -> save is byte for byte");
 }
 
-/// K2: wire JSON komendy `found_city` (pozycja obowiazkowa) i odpowiedz mostu na odmowe.
+/// K2: wire JSON of `found_city` (position required) and the bridge answer on a refusal.
 #[test]
 fn found_city_command_wire_shape() {
     let command: EngineCommand =
@@ -373,8 +434,8 @@ fn found_city_command_wire_shape() {
     );
 }
 
-/// Zarzut 1 (runda 1): zalozenie kolejnego miasta NIE kasuje eksploracji, `fog_on`, `reveal_all_land` ani fotela
-/// aktywnego; kotwica startu mgly zostaje stolica. Web `refreshFog` (`main.ts:13475`) eksploracji nie resetuje.
+/// Founding a later city does not erase exploration, `fog_on`, `reveal_all_land` or the active seat; the fog start
+/// anchor stays on the capital. Web `refreshFog` (`main.ts:13475`) does not reset exploration.
 #[test]
 fn found_city_keeps_exploration() {
     let (mut game, _capital) = game_with_capital(3);
@@ -390,8 +451,8 @@ fn found_city_keeps_exploration() {
         fog.reveal_all_land = true;
         fog.explored_by_human.clone()
     };
-    // Zarzut 2 (runda 3): kotwica przed zalozeniem jest celowo zepsuta (przesunieta o 1000 w q), wiec asercja
-    // nizej dowodzi, ze `refresh_start_anchor` ja przywrocil do stanu po mutacji, a nie tylko zachowal stara wartosc.
+    // The anchor is deliberately broken (shifted by 1000 in q) before founding, so the assertion below shows that
+    // `refresh_start_anchor` restored it instead of merely keeping the old value.
     {
         let (_, fog) = game.fog_session_parts();
         for anchor in fog.player_start_hex_by_owner.values_mut() {
@@ -401,27 +462,24 @@ fn found_city_keeps_exploration() {
     assert_ne!(
         game.fog_session().player_start_hex_by_owner,
         anchor_before,
-        "kotwica zepsuta przed zalozeniem"
+        "anchor broken before founding"
     );
 
     founded_site(&mut game);
 
-    assert_eq!(human_cities(game.state()).len(), 2, "miasto zalozone");
+    assert_eq!(human_cities(game.state()).len(), 2, "city founded");
     let fog = game.fog_session();
-    assert_eq!(
-        fog.explored_by_human, explored_before,
-        "eksploracja zostaje"
-    );
-    assert!(!fog.fog_on, "przelacznik mgly zostaje");
-    assert!(fog.reveal_all_land, "revealAllLand zostaje");
+    assert_eq!(fog.explored_by_human, explored_before, "exploration stays");
+    assert!(!fog.fog_on, "the fog switch stays");
+    assert!(fog.reveal_all_land, "revealAllLand stays");
     assert_eq!(
         fog.active_seat,
         PlayerId::new(HUMAN_OWNER),
-        "fotel aktywny zostaje"
+        "the active seat stays"
     );
     assert_eq!(
         fog.player_start_hex_by_owner, anchor_before,
-        "kotwica odswiezona do stolicy po zalozeniu (refresh_start_anchor)"
+        "anchor refreshed to the capital after founding"
     );
 
     let save = game.save_json().expect("save game");
@@ -429,11 +487,11 @@ fn found_city_keeps_exploration() {
     assert_eq!(
         loaded.fog_session().explored_by_human,
         explored_before,
-        "eksploracja przezywa zapis i wczytanie"
+        "exploration survives save and load"
     );
 }
 
-/// Zarzut 1 (runda 1), wariant pierwszego miasta: `found_first_city` nie kasuje eksploracji ani przelacznikow.
+/// The first-city variant: `found_first_city` does not erase exploration or the fog switches.
 #[test]
 fn found_first_city_keeps_exploration() {
     let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
@@ -457,7 +515,7 @@ fn found_first_city_keeps_exploration() {
     assert!(fog.reveal_all_land);
 }
 
-/// Odleglosc heksowa w ukladzie osiowym (`hexDistance`, `units/setup.ts:354`): `max(|dq|, |dr|, |ds|)`.
+/// Axial hex distance (`hexDistance`, `units/setup.ts:354`): `max(|dq|, |dr|, |ds|)`.
 fn hex_dist(a: PositionDto, b: PositionDto) -> i32 {
     let (dq, dr) = (
         i32::from(a.x()) - i32::from(b.x()),
@@ -466,15 +524,15 @@ fn hex_dist(a: PositionDto, b: PositionDto) -> i32 {
     dq.abs().max(dr.abs()).max((dq + dr).abs())
 }
 
-/// Heksy mapy od najdalszego do najblizszego stolicy (kolejnosc deterministyczna).
+/// Map hexes from farthest to nearest to the capital (deterministic order).
 fn sites_far_to_near(game: &PlayableGame, capital: PositionDto) -> Vec<PositionDto> {
     let mut sites: Vec<PositionDto> = game.state().map.tiles.iter().map(|t| t.position).collect();
     sites.sort_by_key(|p| std::cmp::Reverse((hex_dist(*p, capital), p.x(), p.y())));
     sites
 }
 
-/// Zalozenie kolejnego miasta przy wyczerpanym limicie miast na epoke (web `canFoundCity`: `limit miast na tej
-/// epoce`, `cities.ts:1316-1327`): `cityLimitBase` = 1, stolica zajmuje limit. Odmowa `city_limit`, stan bez zmian.
+/// Founding at the city limit of the era (web `canFoundCity`, `cities.ts:1316-1327`): `cityLimitBase` = 1, the capital
+/// fills it. Refusal `city_limit`, no state change.
 #[test]
 fn found_city_refuses_at_city_limit_and_keeps_state() {
     let mut params = StartGameParams::default();
@@ -484,7 +542,7 @@ fn found_city_refuses_at_city_limit_and_keeps_state() {
     let capital = human_cities(game.state())[0].0;
     game.set_owner_praca_pool(HUMAN_OWNER, 100.0)
         .expect("praca pool");
-    // Powiekszona stolica: terytorium siega dalej, wiec heksy w zasiegu trafiaja w kontrole limitu.
+    // A bigger capital: the territory reaches farther, so hexes in range hit the limit check.
     game.set_city_population_for_scenario(capital, 12)
         .expect("capital population");
     let before = human_cities(game.state());
@@ -500,15 +558,19 @@ fn found_city_refuses_at_city_limit_and_keeps_state() {
                 break;
             }
             Err(PlayableError::FoundCityRejected { .. }) => {}
-            other => panic!("ponad limit miast nie wolno zalozyc: {other:?}"),
+            other => panic!("no founding above the city limit: {other:?}"),
         }
     }
-    assert!(limit_hits > 0, "brak heksu w terytorium, ktory trafilby w limit");
-    assert_eq!(human_cities(game.state()), before, "odmowa nie zmienia miast");
+    assert!(limit_hits > 0, "no hex in the territory hit the limit");
+    assert_eq!(
+        human_cities(game.state()),
+        before,
+        "a refusal does not change cities"
+    );
 }
 
-/// Zalozenie poza terytorium miast gracza (web `withinTerritory` -> `poza terytorium`, `cities.ts:1285`): odmowa
-/// `outside_territory` bez zmiany stanu. Heksy sprawdzane od najdalszego, wiec pierwsze trafienie to poza zasiegiem.
+/// Founding outside the territory of the human cities (web `withinTerritory`, `cities.ts:1312-1314`): refusal
+/// `outside_territory`, no state change. Hexes are tried from the farthest, so the first hit is out of reach.
 #[test]
 fn found_city_refuses_outside_territory_and_keeps_state() {
     let (mut game, capital) = game_with_capital(1);
@@ -527,9 +589,151 @@ fn found_city_refuses_outside_territory_and_keeps_state() {
                 break;
             }
             Err(PlayableError::FoundCityRejected { .. }) => {}
-            other => panic!("heks poza terytorium nie powinien byc dopuszczony: {other:?}"),
+            other => panic!("a hex outside the territory must not be allowed: {other:?}"),
         }
     }
-    assert!(refused, "brak odmowy poza terytorium");
-    assert_eq!(human_cities(game.state()), before, "odmowa nie zmienia miast");
+    assert!(refused, "no refusal outside the territory");
+    assert_eq!(
+        human_cities(game.state()),
+        before,
+        "a refusal does not change cities"
+    );
+}
+
+/// Loads a game with a capital of population 3 whose save carries `layers` on the hex `site`, founds a city there
+/// and returns the improvement entry of the hex afterwards as `(ulepszenie, layers)`.
+fn found_over_layers(site: PositionDto, layers: &[&str]) -> Option<(Option<String>, Vec<String>)> {
+    let (game, _) = game_with_capital(3);
+    let mut save: serde_json::Value =
+        serde_json::from_str(&game.save_json().expect("save game")).expect("save json");
+    let map = find_map(&mut save).expect("map in the save");
+    map.insert(
+        "improvements".to_owned(),
+        serde_json::json!([{
+            "position": {"x": site.x(), "y": site.y()},
+            "ulepszenie": "irygacja",
+            "ulepszenia": layers,
+        }]),
+    );
+    let (mut game, _) = PlayableGame::load_json(&save.to_string()).expect("load game");
+    assert_eq!(game.state().map.improvements.len(), 1, "layers loaded");
+    game.found_city(site).expect("found city");
+    game.state()
+        .map
+        .improvements
+        .iter()
+        .find(|entry| entry.position == site)
+        .map(|entry| {
+            (
+                entry.ulepszenie.clone(),
+                entry.ulepszenia.clone().unwrap_or_default(),
+            )
+        })
+}
+
+/// The saved map object (it has `tiles` and `width`), wherever the save envelope puts it.
+fn find_map(
+    value: &mut serde_json::Value,
+) -> Option<&mut serde_json::Map<String, serde_json::Value>> {
+    let object = value.as_object_mut()?;
+    if object.contains_key("tiles") && object.contains_key("width") {
+        return Some(object);
+    }
+    object.values_mut().find_map(find_map)
+}
+
+/// Matrix B (web `finalizeCityFoundingCore`, `main.ts:16147-16166`): only the `city_keeps_improvement` layers stay
+/// under a new city; a hex with none of them loses its entry.
+#[test]
+fn found_city_keeps_only_matrix_b_layers() {
+    let (mut donor, _) = game_with_capital(3);
+    let site = founded_site(&mut donor);
+
+    let kept = found_over_layers(site, &["farma", "irygacja", "oboz_lowiecki", "tarasy"]);
+    assert_eq!(
+        kept,
+        Some((Some("farma".to_owned()), vec!["farma".to_owned()]))
+    );
+    assert_eq!(found_over_layers(site, &["irygacja"]), None);
+    assert_eq!(found_over_layers(site, &["tarasy"]), None);
+}
+
+/// K2: the bridge returns the refusal as a machine code in `refusal` next to the text.
+#[test]
+fn found_city_bridge_refusal_has_machine_code() {
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    bridge
+        .handle(BridgeRequest::new(
+            "create",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("create_session");
+    let error = bridge
+        .handle(BridgeRequest::new(
+            "sea",
+            EngineCommand::FoundCity {
+                position: PositionDto::new(5, 5),
+            },
+        ))
+        .expect_err("sea is refused");
+    assert_eq!(error.refusal, Some(bridge::BridgeRefusal::Sea));
+    let wire = serde_json::to_value(&error).expect("serializes");
+    assert_eq!(wire["refusal"], "sea");
+    assert_eq!(wire["code"], "engine_rejected");
+}
+
+/// K2: every `found_city` refusal code has a text key in `bridgeTypes.ts`, and the keys listed as pending are
+/// exactly those missing from the Polish and English catalogs.
+#[test]
+fn found_city_refusal_codes_have_text_keys() {
+    use bridge::BridgeRefusal as R;
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("repo file");
+    let types = read("src-tauri/frontend-v2/src/controller/bridgeTypes.ts");
+    let table = |name: &str| {
+        let start = types.find(&format!("export const {name} = ")).expect(name);
+        let end = start + types[start..].find("as const;").expect("as const");
+        types[start..end].to_owned()
+    };
+    let keys = table("FOUND_CITY_REFUSAL_TEXT_KEY");
+    let pending = table("FOUND_CITY_TEXT_KEYS_PENDING");
+    let catalogs = [
+        read("locales/pl/map-hint.ftl"),
+        read("locales/en/map-hint.ftl"),
+    ];
+    let codes = [
+        R::OutOfMap,
+        R::Sea,
+        R::Mountains,
+        R::TooClose,
+        R::OutsideTerritory,
+        R::CityLimit,
+        R::FirstCityStartRevealDenied,
+        R::FirstCityMissing,
+        R::NoStartPlan,
+        R::NoWork,
+        R::NoSourceCity,
+        R::Refused,
+    ];
+    for refusal in codes {
+        let code = serde_json::to_value(refusal).expect("serializes");
+        let code = code.as_str().expect("string");
+        let line = keys
+            .lines()
+            .find(|line| line.trim_start().starts_with(&format!("{code}: '")))
+            .unwrap_or_else(|| panic!("no text key for {code}"));
+        let key = line.split('\'').nth(1).expect("key");
+        for catalog in &catalogs {
+            let in_catalog = catalog
+                .lines()
+                .any(|line| line.starts_with(&format!("{key} =")));
+            assert_eq!(
+                in_catalog,
+                !pending.contains(&format!("'{key}'")),
+                "{key}: catalog entry and pending list disagree"
+            );
+        }
+    }
 }

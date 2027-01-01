@@ -1,61 +1,65 @@
-//! R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K2): zalozenie KOLEJNEGO miasta gracza przez komende
-//! `found_city { position }` (web `tryFoundPlayerCityAt`, pin `07d2fbd72`, `gra/src/main.ts:16451-16530`).
+//! R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K2): founding a LATER city of the human player through the
+//! `found_city { position }` command (web `tryFoundPlayerCityAt`, pin `07d2fbd72`, `gra/src/main.ts:16451-16530`).
 //!
-//! Kolejnosc jak w webie: `canFoundPlayerCityAt` (`canFoundCity` z `foundingTerritoryOpts`: teren, odleglosc,
-//! granica terytorium, limit miast na epoke), `evaluateFoundCityAffordance` (pula Pracy i miasto-zrodlo kosztu
-//! ludnosci), nazwa, odjecie kosztow, zalozenie miasta, sprzatanie wycinki pod miastem (`finalizeCityFounding`)
-//! i odswiezenie mgly oraz kontaktow. Wszystkie odmowy zachodza PRZED jakakolwiek zmiana stanu (web odejmuje koszt
-//! przed `foundCityAt`; tu sprawdzenie jest pelne wczesniej, wiec stan nie zmienia sie przy odmowie).
+//! Order as in the web: `canFoundPlayerCityAt` (`canFoundCity` with `foundingTerritoryOpts`: terrain, distance,
+//! territory border, city limit per era), `evaluateFoundCityAffordance` (Work pool and the source city that pays
+//! population), city name, costs, founding, `finalizeCityFounding` (hex clearing ended; improvement layers kept
+//! only by matrix B) and the fog/contact refresh. Every refusal happens BEFORE any state change (the web takes the
+//! cost before `foundCityAt`; here the checks are complete earlier, so a refusal leaves the state unchanged).
 //!
-//! Przed pierwszym miastem (`isAwaitingFirstPlayerCity`) `canFoundPlayerCityAt` (`main.ts:12934-12940`) przepuszcza
-//! wynik przez `validateFirstPlayerCityPlacement` (`gra/src/game/first-player-city.ts:36-49`): najpierw powod z
-//! `canFoundCity`, potem heks poza kregiem startu -> `first_city_start_reveal_denied` (tekst
-//! `FIRST_CITY_START_REVEAL_DENIED`). Heks w kregu startu web zaklada ta sama sciezka; port zwraca
-//! `first_city_missing`, bo pierwsze miasto idzie wylacznie przez `found_first_city`. Stan przy odmowie bez zmian.
-//! Luka: `found_first_city` (`first_city.rs`) nie sprawdza kregu startu, ktory web sprawdza w `tryFoundPlayerCityAt`
-//! przez `canFoundPlayerCityAt` (`main.ts:16451-16452`); FoundFirstCity zostaje jak dotad (poza zakresem K2).
+//! Before the first city (`isAwaitingFirstPlayerCity`) `canFoundPlayerCityAt` (`main.ts:12934-12940`) passes the
+//! result through `validateFirstPlayerCityPlacement` (`gra/src/game/first-player-city.ts:36-49`): first the
+//! `canFoundCity` reason, then a hex outside the start circle -> `first_city_start_reveal_denied` (text
+//! `FIRST_CITY_START_REVEAL_DENIED`). A hex inside the circle is founded by the web through the same path; the port
+//! answers `first_city_missing`, because the first city goes only through `found_first_city`. No state change.
 //!
-//! Luki wzgledem webu (tabela K1 w raporcie runu; numery linii na pinie `07d2fbd72`):
-//! * Heks w kregu startu przed pierwszym miastem: web zaklada miasto przez `tryFoundPlayerCityAt`
-//!   (`main.ts:16451`, `isFirstCityForOwner` `main.ts:16483`), port odmawia kodem `first_city_missing`
-//!   (`found_city.rs:159-164`, kod w :161) i kieruje do `found_first_city` (`first_city.rs:92`), ktore zaklada pierwsze miasto
-//!   na tym heksie. Rozjazd dotyczy kontraktu komendy (web: jedna sciezka, port: dwie komendy), nie skutku w stanie.
-//! * `found_first_city` (`first_city.rs:92`) nie sprawdza kregu startu, ktory web sprawdza w `canFoundPlayerCityAt`
-//!   (`main.ts:16452`, `validateFirstPlayerCityPlacement` `first-player-city.ts:36-49`); FoundFirstCity zostaje jak dotad.
-//! * Sklad wezlow terytorium: web `foundingTerritoryOpts` (`main.ts:12906-12920`) sklada wezly z `foundingNodesForOwner`
-//!   (`main.ts:5658`), `cityNodesForOwner` (`main.ts:5661`) i `buildAllTerritoryNodes` (`main.ts:5667`) dla obcych fortow.
-//!   Port sklada `engine_territory_nodes` / `founding_nodes_for_owner` w `check_can_found_player_city`. Sklad NIE jest
-//!   porownany z webem: wektory `found_city_can_web_vectors.json` podaja tylko liste `within` (`withinTerritory`), nie wezly.
-//! * `ensureCitySaveDefaults` (`main.ts:16484`, def `gra/src/game/cities.ts:722`; port `state.rs:2901` istnieje, ale
-//!   NIE jest wolany w sciezce zakladania),
-//! * `reconcileAllWorkedTiles` (`main.ts:16489`, sprzatanie wspolnych pol miast tego samego wlasciciela; nieportowane),
+//! Gaps against the web (K1 table in the run report; line numbers on pin `07d2fbd72`):
+//! * First city inside the start circle: web founds it through `tryFoundPlayerCityAt` (`main.ts:16451`,
+//!   `isFirstCityForOwner` `main.ts:16483`), the port refuses with `first_city_missing` (`found_city.rs`, branch
+//!   `if awaiting` in `found_city`) and sends the caller to `found_first_city` (`first_city.rs`). Only the command
+//!   contract differs (web: one path, port: two commands), not the resulting state.
+//! * `found_first_city` does not check the start circle, which the web checks in `canFoundPlayerCityAt`
+//!   (`main.ts:16452`, `validateFirstPlayerCityPlacement` `first-player-city.ts:36-49`). It stays as before.
+//! * Territory node set: web `foundingTerritoryOpts` (`main.ts:12906-12920`) builds nodes from
+//!   `foundingNodesForOwner` (`main.ts:5658`), `cityNodesForOwner` (`main.ts:5661`) and `buildAllTerritoryNodes`
+//!   (`main.ts:5667`) for foreign forts. The port uses `engine_territory_nodes` / `founding_nodes_for_owner` in
+//!   `check_can_found_player_city`. The set is NOT compared with the web: the `found_city_can_web_vectors.json`
+//!   vectors give only the `within` list (`withinTerritory`), not the nodes.
+//! * `ensureCitySaveDefaults` (`main.ts:16484`, def `gra/src/game/cities.ts:722`; a port exists in `state.rs`
+//!   but is NOT called on the founding path),
+//! * `reconcileAllWorkedTiles` (`main.ts:16489`, cleanup of tiles shared by cities of one owner; not ported),
+//! * `city.centerWorkedTile` yield snapshot taken by `applyCityFoundingToHex` before the hex is cleared
+//!   (`gra/src/game/city-hex-clear.ts:90`): `PlayableCity` has no such field,
 //! * `seedCityOwnerDefaults` (`main.ts:16491`), `applyLiveSafeRationForCity` (`main.ts:16495`, def `main.ts:21803`),
-//! * `foundedByOwner` miast przejetych (`cities.ts:1122-1124`: nie licza sie do limitu; port przekazuje `None`,
-//!   tak samo jak `render_frame::FoundCityCtx`, zob. `main.ts:17721`),
-//! * religia/odpornosc przy zakladaniu, przejecie fortow, transfer cudu.
+//! * `foundedByOwner` of captured cities (`cities.ts:1122-1124`: they do not count toward the limit; the port
+//!   passes `None`, like `render_frame::FoundCityCtx`, see `main.ts:17721`),
+//! * religion/immunity at founding, fort takeover, wonder transfer.
 //!
-//! Remis przy wyborze miasta-zrodla rozstrzyga pierwsze miasto w kolejnosci zakladania (web: `Math.random`,
-//! `gra/src/game/city-founding.ts:74` w `pickSourceCityForFounding`; port przekazuje `rand = || 0.0`, wiec wybiera
-//! pierwsze z remisu) - swiadoma luka, deterministyczna dla komendy mostu.
-//! Odswiezenie mgly (`refreshFog`) zmienia tylko kotwice startu (`refresh_start_anchor`); eksploracja,
-//! `fog_on`, `reveal_all_land` i fotel aktywny zostaja (zarzut 1 rundy 1, testy `found_city_keeps_exploration` i `found_first_city_keeps_exploration`).
-//! Nota o FoundFirstCity (`first_city.rs:138`): ta komenda stosuje ten sam wzorzec (`refresh_start_anchor`), wiec rowniez
-//! zachowuje eksploracje i przelaczniki mgly. Stan przed runda 1 bylo inne: `for_new_game` (`playable.rs:2091-2103`)
-//! resetowal `explored_by_human`, `fog_on = true`, `reveal_all_land = false` i `active_seat`. Odchylenie od dawnego
-//! zachowania FoundFirstCity wynika z zarzutu 1 rundy 1 (przebudowa sesji kasowala eksploracje) i jest swiadome;
-//! jesli wlasciciel chce dawny reset w FoundFirstCity, to decyzja poza tym tematem.
+//! A tie between source cities is resolved by the first city in founding order (web: `Math.random`,
+//! `gra/src/game/city-founding.ts:74` in `pickSourceCityForFounding`; the port passes `rand = || 0.0`, so it takes
+//! the first of the tie). Known gap, deterministic for a bridge command.
+//! The fog refresh (`refreshFog`) only moves the start anchor (`refresh_start_anchor`); exploration, `fog_on`,
+//! `reveal_all_land` and the active seat stay (tests `found_city_keeps_exploration` and
+//! `found_first_city_keeps_exploration`).
+//! Note on FoundFirstCity: that command uses the same `refresh_start_anchor`, so it also keeps exploration and fog
+//! switches. Before round 1 it was different: `for_new_game` reset `explored_by_human`, `fog_on = true`,
+//! `reveal_all_land = false` and `active_seat`. The change is deliberate (round 1 finding: rebuilding the session
+//! erased exploration); whether the owner wants the old reset back in FoundFirstCity is outside this topic.
 
 use crate::domain::city_names::pick_next_city_name;
 use crate::domain::dto_bridge::engine_territory_nodes;
 use crate::domain::fort_territory::{is_hex_in_foreign_fort_territory, OrderedFortNode};
 use crate::domain::playable_map_gen::session_city_name_pools;
 use crate::domain::playable_movement::{klucz_of, ruch_mapa_from_state};
-use crate::domain::start_reveal::{PlacementCheck, StartRevealContext, FIRST_CITY_START_REVEAL_DENIED};
-use crate::domain::state::p6_6b::cities::{can_found_city, CanFoundCityOpts, City as EconCity, GameConfig};
-use crate::domain::terrain::city_founding::{evaluate_found_city_affordance, FoundCitySourceCity};
-use crate::domain::terrain::{
-    founding_nodes_for_owner, CityNode, FortImprovementType, FortNode,
+use crate::domain::start_reveal::{
+    PlacementCheck, StartRevealContext, FIRST_CITY_START_REVEAL_DENIED,
 };
+use crate::domain::state::p6_6b::cities::{
+    can_found_city, CanFoundCityOpts, City as EconCity, GameConfig,
+};
+use crate::domain::terrain::city_founding::{evaluate_found_city_affordance, FoundCitySourceCity};
+use crate::domain::terrain::city_hex_clear::city_keeps_improvement;
+use crate::domain::terrain::{founding_nodes_for_owner, CityNode, FortImprovementType, FortNode};
 use crate::domain::territory::is_in_territory;
 use crate::domain::turn_war_epoch::{empire_epoch_for_owner, game_start_era, owner_era_facts};
 use crate::domain::turn_war_inputs::HUMAN_OWNER_ID;
@@ -64,9 +68,9 @@ use crate::domain::PositionDto;
 use super::first_city::{used_city_names, FoundContext};
 use super::{PlayableError, PlayableFortKind, PlayableGame, HUMAN_PLAYER_ID};
 
-/// Wlasciciel gracza ludzkiego w webie (`HUMAN_OWNER_PRIMARY` = 0, `gra/src/game/human-owners.ts:21`).
-/// Port trzyma fotel jako `HUMAN_PLAYER_ID` (= 1), ale reguly `evaluateFoundCityAffordance` (`ownerId > 0` = AI)
-/// zalezy od wartosci webowej, wiec przekazujemy 0.
+/// The human owner in the web (`HUMAN_OWNER_PRIMARY` = 0, `gra/src/game/human-owners.ts:21`). The port keeps the
+/// seat as `HUMAN_PLAYER_ID` (= 1), but `evaluateFoundCityAffordance` depends on the web value (`ownerId > 0` = AI),
+/// so 0 is passed.
 const WEB_HUMAN_OWNER_ID: i64 = 0;
 
 fn rejected(code: &'static str, reason: impl Into<String>) -> PlayableError {
@@ -76,8 +80,8 @@ fn rejected(code: &'static str, reason: impl Into<String>) -> PlayableError {
     }
 }
 
-/// Kod maszynowy odmowy: tekst powodu z `canFoundCity` (`state::p6_6b::cities::can_found_city`, teksty jak
-/// `cities.ts:1262-1332`).
+/// Machine code of a refusal from the reason text of `canFoundCity` (`state::p6_6b::cities::can_found_city`,
+/// texts as in `cities.ts:1262-1332`).
 fn refusal_code(reason: &str) -> &'static str {
     match reason {
         "poza mapa" => "out_of_map",
@@ -90,21 +94,21 @@ fn refusal_code(reason: &str) -> &'static str {
     }
 }
 
-/// Tekst podpowiedzi odmowy jak web `tryFoundPlayerCityAt` (`main.ts:16452-16454`): `'Nie można założyć: ' + reason`.
+/// Refusal hint text as in web `tryFoundPlayerCityAt` (`main.ts:16452-16454`): prefix + reason.
 fn refusal_hint(reason: &str) -> String {
-    format!("Nie można założyć: {reason}")
+    format!("Nie można założyć: {reason}") // i18n-allow: web player-facing text, 1:1
 }
 
-/// Wspolrzedna heksa z `canFoundCity`/`withinTerritory` (zawsze calkowita: klucz `map.hexes`) jako `i32`.
+/// Hex coordinate from `canFoundCity`/`withinTerritory` (always integral: a `map.hexes` key) as `i32`.
 #[allow(clippy::cast_possible_truncation)]
 fn js_hex_coord(v: f64) -> i32 {
     v as i32
 }
 
 impl PlayableGame {
-    /// Web `tryFoundPlayerCityAt(q, r)` dla miasta kolejnego (po pierwszym). Odrzuca: brak planu startu, brak
-    /// pierwszego miasta (wtedy `found_first_city`), heks, na ktorym `canFoundCity` mowi nie (teren, odleglosc,
-    /// terytorium, limit), brak Pracy albo brak miasta-zrodla z dosc duza populacja. Przy odmowie stan jest niezmieniony.
+    /// Web `tryFoundPlayerCityAt(q, r)` for a later city (after the first one). Refusals: no start plan, no first
+    /// city (then `found_first_city`), a hex `canFoundCity` rejects (terrain, distance, territory, limit), not
+    /// enough Work, or no source city with enough population. A refusal leaves the state unchanged.
     pub fn found_city(&mut self, position: PositionDto) -> Result<(), PlayableError> {
         self.ensure_no_field_battle()?;
         if let Some(result) = self.state.koniec_gry {
@@ -118,9 +122,9 @@ impl PlayableGame {
         };
         let awaiting = self.state.is_awaiting_first_city(HUMAN_PLAYER_ID);
 
-        // canFoundPlayerCityAt (web `main.ts:12923-12943`): najpierw `canFoundCity` z foundingTerritoryOpts, limitem
-        // miast i epoka (jak web); jego powod wygrywa. Potem `validateFirstPlayerCityPlacement`
-        // (`first-player-city.ts:36-48`): przed pierwszym miastem heks spoza kregu startu odmawia tekstem webowym.
+        // canFoundPlayerCityAt (web `main.ts:12923-12943`): first `canFoundCity` with foundingTerritoryOpts, the city
+        // limit and the era (as the web); its reason wins. Then `validateFirstPlayerCityPlacement`
+        // (`first-player-city.ts:36-48`): before the first city a hex outside the start circle is refused.
         let ctx = self.found_context(&plan)?;
         let base = self.check_can_found_player_city(&ctx, position)?;
         let start_ctx = StartRevealContext {
@@ -154,8 +158,8 @@ impl PlayableGame {
             };
             return Err(rejected(code, refusal_hint(&placement.reason)));
         }
-        // Port-specyficzne: web zaklada pierwsze miasto ta sama sciezka co kolejne; tutaj pierwsze miasto idzie
-        // wylacznie przez `found_first_city`, wiec heks w kregu startu przy oczekiwaniu odmawia z kodem wskazujacym te komende.
+        // Port-specific: the web founds the first city on the same path as later ones; here the first city goes only
+        // through `found_first_city`, so a hex inside the start circle is refused with a code naming that command.
         if awaiting {
             return Err(rejected(
                 "first_city_missing",
@@ -163,7 +167,7 @@ impl PlayableGame {
             ));
         }
 
-        // evaluateFoundCityAffordance: pula Pracy wlasciciela + miasto-zrodlo (tylko miasta gracza).
+        // evaluateFoundCityAffordance: the owner's Work pool and the source city (human cities only).
         let praca = self.praca_pool();
         let player_cities: Vec<FoundCitySourceCity> = self
             .state
@@ -187,7 +191,7 @@ impl PlayableGame {
             return Err(rejected(code, affordance.reason.unwrap_or_default()));
         }
 
-        // Nazwa jak web `resolveFoundCityName` (pula cywilizacji, pierwsza wolna nazwa).
+        // Name as web `resolveFoundCityName` (civilisation pool, first free name).
         let name = pick_next_city_name(
             session_city_name_pools(),
             &self.state.params.civ_id,
@@ -195,10 +199,12 @@ impl PlayableGame {
             None,
         );
 
-        // Wszystkie warunki spelnione: od tej chwili tylko mutacje.
+        // All conditions hold: only mutations from here on.
         if affordance.koszt_praca > 0.0 {
             self.add_praca(-affordance.koszt_praca);
         }
+        // Web keeps the source city name for the success message (`main.ts:16473`).
+        let mut source_city_name = None;
         if let Some(source_id) = affordance.source_city_id.as_deref() {
             if let Some(source) = self
                 .state
@@ -208,30 +214,54 @@ impl PlayableGame {
             {
                 let next = (f64::from(source.population) - affordance.koszt_ludnosc).max(1.0);
                 source.population = next as u32;
+                source_city_name = Some(source.name.clone());
             }
         }
         self.push_city(HUMAN_PLAYER_ID, position, name.clone(), false);
         self.state.record_ever_owned_city(HUMAN_PLAYER_ID);
-        // Web `finalizeCityFounding` (`main.ts:16172`): miasto na heksie wycinki konczy wycinke.
+        // Web `finalizeCityFounding` (`main.ts:16139-16181`): a city on a clearing hex ends the clearing, then
+        // only the matrix B improvement layers stay under the city.
         self.end_clearings_under_cities();
-        // Start units (`grantPlayerStartUnits`) dostaje tylko pierwsze miasto (web `isFirstCityForOwner`), wiec
-        // kolejne miasto nie dostaje armii. Kolejki rywali (`spawnPendingSameTypeRivals`/`ForeignClusters`, web
-        // `main.ts:16501-16502`) sa oprozniane przez `found_first_city` (`spawn_pending_*` biorą i czyszczą kolejke);
-        // pomiar: test `found_first_city_drains_rival_queues` (tests/d6_zaklad_found_city.rs).
-        self.state.status = format!("Miasto {name} założone!");
-        // Web `refreshFog` (`main.ts:16504`): tylko kotwica startu; eksploracja i przelaczniki mgly zostaja.
+        self.apply_city_founding_matrix(position);
+        // Only the first city gets start units (`grantPlayerStartUnits`, web `isFirstCityForOwner`), so a later
+        // city gets no army. The rival queues (`spawnPendingSameTypeRivals`/`ForeignClusters`, web
+        // `main.ts:16501-16502`) are drained by `found_first_city` (`spawn_pending_*` take and clear the queue);
+        // measured by test `found_first_city_drains_rival_queues` (tests/d6_zaklad_found_city.rs).
+        // Success message as web `tryFoundPlayerCityAt` (`main.ts:16517-16522`).
+        self.state.status = match source_city_name {
+            Some(source) => {
+                let cost = affordance.koszt_ludnosc;
+                format!("Miasto {name} założone! (−{cost} 👤 z {source})") // i18n-allow: web text, 1:1
+            }
+            None => format!("Miasto {name} założone!"), // i18n-allow: web player-facing text, 1:1
+        };
+        // Web `refreshFog` (`main.ts:16504`): only the start anchor; exploration and fog switches stay.
         self.fog.refresh_start_anchor(&self.state);
         self.refresh_diplomatic_discovery()?;
         Ok(())
     }
 
-    /// Web `canFoundPlayerCityAt` (`main.ts:12923-12933`) dla fotela glownego: `canFoundCity(q, r, cities, map,
+    /// Web `finalizeCityFoundingCore` (`main.ts:16147-16166`), matrix B: of the player's improvement layers under
+    /// the new city only the `CITY_KEEP_IMPROVEMENT_KEYS` ones stay (`city-hex-clear.ts:24`); an empty list removes
+    /// the hex entry (web `ulepszenie = Brak`). The mountain exception (all layers go) cannot occur here, because
+    /// `canFoundCity` refuses mountains. Forest and clearing states are handled by `end_clearings_under_cities`.
+    fn apply_city_founding_matrix(&mut self, position: PositionDto) {
+        let kept: Vec<String> = self
+            .hex_layers(position)
+            .into_iter()
+            .filter(|key| city_keeps_improvement(key))
+            .collect();
+        self.set_hex_layers(position, kept.clone());
+        self.sync_hex_ulepszenie(position, &kept);
+    }
+
+    /// Web `canFoundPlayerCityAt` (`main.ts:12923-12933`) for the main seat: `canFoundCity(q, r, cities, map,
     /// { ...foundingTerritoryOpts(ME()), ownerId: ME(), ownerEra: player.era ?? 1, gameConfig: { cityLimitBase } })`.
-    /// `foundingTerritoryOpts` (`main.ts:12906-12920`): wezly = `foundingNodesForOwner(ME, cityNodes, fortNodes)`;
-    /// puste = brak `withinTerritory`; `withinTerritory = isInTerritory && !isHexInForeignFortTerritory`.
-    /// Zwraca `Some(powod)` przy odmowie (tekst z `canFoundCity`), `None` gdy wolno.
-    /// Lustro `render_frame::FoundCityCtx` (prywatne tam, plik poza allowlista D6): te same dane i kolejnosc.
-    /// Brak: `foundedByOwner` miast przejetych (patrz naglowek, luki).
+    /// `foundingTerritoryOpts` (`main.ts:12906-12920`): nodes = `foundingNodesForOwner(ME, cityNodes, fortNodes)`;
+    /// empty = no `withinTerritory`; `withinTerritory = isInTerritory && !isHexInForeignFortTerritory`.
+    /// Returns `Some(reason)` on refusal (text from `canFoundCity`), `None` when allowed.
+    /// Mirror of `render_frame::FoundCityCtx` (private there, file outside the D6 allowlist): same data and order.
+    /// Missing: `foundedByOwner` of captured cities (see the module header, gaps).
     fn check_can_found_player_city(
         &self,
         ctx: &FoundContext,
@@ -239,9 +269,13 @@ impl PlayableGame {
     ) -> Result<Option<String>, PlayableError> {
         let state = &self.state;
         let me = HUMAN_OWNER_ID;
-        let era = empire_epoch_for_owner(me, &owner_era_facts(state), game_start_era(&state.params.epoch_id))
-            .map(|(era, _)| era)
-            .map_err(|err| PlayableError::InvalidStartParams(err.to_string()))?;
+        let era = empire_epoch_for_owner(
+            me,
+            &owner_era_facts(state),
+            game_start_era(&state.params.epoch_id),
+        )
+        .map(|(era, _)| era)
+        .map_err(|err| PlayableError::InvalidStartParams(err.to_string()))?;
 
         let forts: Vec<OrderedFortNode> = state
             .forts
@@ -251,7 +285,7 @@ impl PlayableGame {
                     FortNode {
                         q: fort.q,
                         r: fort.r,
-                        owner_id: i64::try_from(fort.owner_id.get()).expect("PlayerId miesci sie w i64"),
+                        owner_id: i64::try_from(fort.owner_id.get()).expect("PlayerId fits in i64"),
                         kind: match fort.kind {
                             PlayableFortKind::Fort => FortImprovementType::Fort,
                             PlayableFortKind::Posterunek => FortImprovementType::Posterunek,
@@ -284,13 +318,16 @@ impl PlayableGame {
                 let (q, r) = klucz_of(city.position);
                 EconCity {
                     id: city.id.get().to_string(),
-                    owner_id: i64::try_from(city.owner_id.get()).expect("PlayerId miesci sie w i64"),
+                    owner_id: i64::try_from(city.owner_id.get()).expect("PlayerId fits in i64"),
                     q: f64::from(q),
                     r: f64::from(r),
                     name: city.name.clone(),
                     population: f64::from(city.population),
-                    // Web `startCityState` ustawiany przy zakladaniu miast-panstw (plan startu).
-                    start_city_state: ctx.start_city_state_owners.contains(&city.owner_id).then_some(true),
+                    // Web `startCityState`, set when city-states are founded (start plan).
+                    start_city_state: ctx
+                        .start_city_state_owners
+                        .contains(&city.owner_id)
+                        .then_some(true),
                     ..EconCity::default()
                 }
             })

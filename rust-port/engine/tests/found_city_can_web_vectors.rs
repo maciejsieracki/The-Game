@@ -1,12 +1,14 @@
-//! R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K3, runda 3): port `canFoundCity` (`state::p6_6b::cities::can_found_city`)
-//! porownany z wektorami z URUCHOMIONEGO KODU WEBA na pinie `07d2fbd72` (`gra/src/game/cities.ts:1163`).
-//! Generator: `found_city_can_gen_web_vectors.mjs` (esbuild na `git archive` pinu). Sprawdzane: ok, dokladny tekst
-//! powodu, kolejnosc i liczba wywolan `withinTerritory`.
+//! R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K3): port `canFoundCity` (`state::p6_6b::cities::can_found_city`)
+//! compared with vectors from the RUNNING WEB CODE on pin `07d2fbd72` (`gra/src/game/cities.ts:1262`).
+//! Generator: `found_city_can_gen_web_vectors.mjs` (esbuild on a `git archive` of the pin). Checked: ok, exact reason
+//! text, order and number of `withinTerritory` calls.
 
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 
-use civ_engine::domain::pathfinding::ruch_jednostek::{RuchHex, RuchMapa, TerenBazowy as RuchTeren};
+use civ_engine::domain::pathfinding::ruch_jednostek::{
+    RuchHex, RuchMapa, TerenBazowy as RuchTeren,
+};
 use civ_engine::domain::terrain::city_founding::p6_6b::cities::{
     can_found_city, CanFoundCityOpts, City, GameConfig,
 };
@@ -62,14 +64,15 @@ fn can_found_city_matches_web_at_pin_07d2fbd72() {
         let map = map_from(&s["map"]);
         let cities = cities_from(&s["cities"]);
 
-        // withinTerritory: lista dozwolonych heksow z JSON; kazde wywolanie zapisane (kolejnosc jak w webie).
+        // withinTerritory: the allowed-hex list from JSON; every call is recorded (web order).
         let calls: RefCell<Vec<(String, String)>> = RefCell::new(Vec::new());
-        let allowed: Option<BTreeSet<String>> = s.get("within").and_then(Value::as_array).map(|pairs| {
-            pairs
-                .iter()
-                .map(|p| format!("{},{}", p[0].as_i64().unwrap(), p[1].as_i64().unwrap()))
-                .collect()
-        });
+        let allowed: Option<BTreeSet<String>> =
+            s.get("within").and_then(Value::as_array).map(|pairs| {
+                pairs
+                    .iter()
+                    .map(|p| format!("{},{}", p[0].as_i64().unwrap(), p[1].as_i64().unwrap()))
+                    .collect()
+            });
         let within_fn: Option<Box<dyn Fn(f64, f64) -> bool + '_>> = allowed.as_ref().map(|set| {
             let calls = &calls;
             Box::new(move |q: f64, r: f64| {
@@ -128,8 +131,12 @@ fn can_found_city_matches_web_at_pin_07d2fbd72() {
             ));
         }
     }
-    assert!(mismatches.is_empty(), "rozjazdy z webem:\n{}", mismatches.join("\n"));
-    // Pokrycie: wszystkie odmowy canFoundCity (poza mapa, morze, gory, za blisko, poza terytorium, limit) wystapily.
+    assert!(
+        mismatches.is_empty(),
+        "mismatches with the web:\n{}",
+        mismatches.join("\n")
+    );
+    // Coverage: every canFoundCity refusal reason occurs in the vectors.
     for reason in [
         "poza mapa",
         "morze",
@@ -138,6 +145,6 @@ fn can_found_city_matches_web_at_pin_07d2fbd72() {
         "poza terytorium",
         "limit miast na tej epoce",
     ] {
-        assert!(reasons_seen.contains(reason), "brak scenariusza dla: {reason}");
+        assert!(reasons_seen.contains(reason), "no scenario for: {reason}");
     }
 }

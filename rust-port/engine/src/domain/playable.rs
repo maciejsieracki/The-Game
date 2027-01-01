@@ -1930,10 +1930,11 @@ pub enum PlayableError {
     /// R-CLAUDE-SESJA-AI-B-20261220: komenda "zaloz pierwsze miasto" odrzucona (brak planu startu, miasto
     /// juz zalozone albo `canFoundCity` mowi nie - web `showHintMessage('Nie można założyć: ' + powod)`).
     FirstCityRejected(String),
-    /// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K2): odmowa zalozenia kolejnego miasta gracza (web
-    /// `canFoundPlayerCityAt` / `evaluateFoundCityAffordance` / `tryFoundPlayerCityAt`). `code` = kod maszynowy
-    /// (`out_of_map`, `sea`, `mountains`, `too_close`, `no_work`, `no_source_city`, `first_city_missing`,
-    /// `no_start_plan`); `reason` = tekst powodu jak w webie.
+    /// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K2): refusal to found a later city of the human player (web
+    /// `canFoundPlayerCityAt` / `evaluateFoundCityAffordance` / `tryFoundPlayerCityAt`). `code` = machine code
+    /// (`out_of_map`, `sea`, `mountains`, `too_close`, `outside_territory`, `city_limit`,
+    /// `first_city_start_reveal_denied`, `first_city_missing`, `no_start_plan`, `no_work`, `no_source_city`,
+    /// `refused`); `reason` = reason text as in the web.
     FoundCityRejected {
         code: &'static str,
         reason: String,
@@ -2104,7 +2105,7 @@ impl PlayableFogSession {
         }
     }
 
-    /// Kotwica startu mgly (web `playerStartHexByOwner`): stolica fotela glownego, a przed nia heks startu z planu.
+    /// Fog start anchor (web `playerStartHexByOwner`): the main seat capital, before it the start hex of the plan.
     fn start_anchor_of(state: &PlayableState) -> BTreeMap<PlayerId, Klucz> {
         state
             .cities
@@ -2117,10 +2118,10 @@ impl PlayableFogSession {
             .collect()
     }
 
-    /// Odswieza WYLACZNIE kotwice startu mgly po zmianie miast (R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231, D6-115,
-    /// poprawka zarzutu 1). Eksploracja (`explored_by_human`), `fog_on`, `reveal_all_land` i `active_seat` zostaja:
-    /// przebudowa calej sesji przez [`PlayableFogSession::for_new_game`] kasowala odkryta mape przy kazdym
-    /// zalozeniu miasta, a web `refreshFog` (`main.ts:13475`) eksploracji nie resetuje.
+    /// Refreshes ONLY the fog start anchor after the cities change (R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231, D6-115).
+    /// Exploration (`explored_by_human`), `fog_on`, `reveal_all_land` and `active_seat` stay: rebuilding the whole
+    /// session with [`PlayableFogSession::for_new_game`] erased the explored map at every founding, and web
+    /// `refreshFog` (`main.ts:13475`) does not reset exploration.
     pub fn refresh_start_anchor(&mut self, state: &PlayableState) {
         self.player_start_hex_by_owner = Self::start_anchor_of(state);
     }
@@ -2927,9 +2928,9 @@ impl PlayableGame {
         )
     }
 
-    /// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (scenariusz testowy, jak `set_city_stock_for_scenario`): ustawia
-    /// populacje miasta (web `City.population`), zeby test mogl miec miasto-zrodlo kosztu ludnosci.
-    /// Brak miasta o tym id = blad `ProductionCityNotFound`.
+    /// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (test scenario, like `set_city_stock_for_scenario`): sets the city
+    /// population (web `City.population`) so a test can have a source city for the population cost.
+    /// No city with this id = `ProductionCityNotFound`.
     pub fn set_city_population_for_scenario(
         &mut self,
         city_id: u64,

@@ -1,9 +1,9 @@
-//! R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K3): porownanie zakladania kolejnego miasta z KODEM WEBA, pin
+//! R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K3): founding a later city compared with the WEB CODE, pin
 //! `07d2fbd72` (`gra/src/game/city-founding.ts`, `gra/src/main.ts:16451-16530`).
 //!
-//! Oczekiwane wartosci to WYJSCIE uruchomionego kodu weba: `found_city_gen_web_vectors.mjs` (transpilacja
-//! `city-founding.ts` w Node, `git show` pinu, bez gra/ na dysku). Plik `found_city_web_vectors.json` jest jego
-//! zrzutem; zaden numer nie jest wpisany recznie. Regeneracja:
+//! Expected values are the OUTPUT of the running web code: `found_city_gen_web_vectors.mjs` (transpiles
+//! `city-founding.ts` in Node, `git show` of the pin, no gra/ on disk). `found_city_web_vectors.json` is its dump;
+//! no number is typed by hand. Regeneration:
 //! `node rust-port/engine/tests/found_city_gen_web_vectors.mjs > rust-port/engine/tests/found_city_web_vectors.json`.
 
 use civ_engine::domain::terrain::city_founding::{
@@ -38,8 +38,8 @@ fn cities_of(case: &serde_json::Value) -> Vec<FoundCitySourceCity> {
         .collect()
 }
 
-/// Koszty: port (`found_city_work_cost` / `found_city_population_cost`) = web (`foundCityWorkCost` /
-/// `foundCityPopulationCost` z `miasto-params.json` pinu).
+/// Costs: port (`found_city_work_cost` / `found_city_population_cost`) = web (`foundCityWorkCost` /
+/// `foundCityPopulationCost` from the pin's `miasto-params.json`).
 #[test]
 fn costs_match_web() {
     let v = vectors();
@@ -55,7 +55,7 @@ fn costs_match_web() {
     );
 }
 
-/// Dopuszczalnosc, koszt, miasto-zrodlo i stan po zalozeniu: kazdy scenariusz z generatora.
+/// Affordance, cost, source city and state after founding: every generator scenario.
 #[test]
 fn affordance_and_result_match_web_on_every_case() {
     let v = vectors();
@@ -122,8 +122,8 @@ fn human_cities(state: &PlayableState) -> Vec<(PositionDto, u32)> {
         .collect()
 }
 
-/// Wynik end-to-end przez komende gry (`PlayableGame::found_city`) dla dwoch scenariuszy z generatora:
-/// pula Pracy i ludnosc stolicy jak w wektorze, po zalozeniu praca i ludnosc zrodla = wartosci weba.
+/// End-to-end result of the game command (`PlayableGame::found_city`) for two generator scenarios: Work pool and
+/// capital population as in the vector; after founding, Work and source population equal the web values.
 #[test]
 fn found_city_command_result_matches_web_for_generator_scenarios() {
     let v = vectors();

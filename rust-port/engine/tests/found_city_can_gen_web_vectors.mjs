@@ -1,17 +1,18 @@
-// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K3, runda 3): wektory `canFoundCity` z URUCHOMIONEGO KODU WEBA
-// na pinie `07d2fbd72` (`gra/src/game/cities.ts:1262` `canFoundCity`, stale `MIN_CITY_DISTANCE*`, `countsTowardCityFoundingLimit`).
+// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K3): `canFoundCity` vectors from the RUNNING WEB CODE on pin
+// `07d2fbd72` (`gra/src/game/cities.ts:1262` `canFoundCity`, constants `MIN_CITY_DISTANCE*`, `countsTowardCityFoundingLimit`).
 //
-// Zakres: morze (w tym plytkie), gory, poza mapa, teren z lasem, zwykla i miasto-panstwowa odleglosc, foundingCityState,
-// clusterStartSlot, limit miast per epoka (era, foundedByOwner, gameConfig brak/pusty), withinTerritory (odmowa, wywolania),
-// kolejnosc odmow (poza mapa > morze > gory > za blisko > poza terytorium > limit).
+// Scope: sea (incl. shallow), mountains, off the map, forest terrain, normal and city-state distance, foundingCityState,
+// clusterStartSlot, city limit per era (era, foundedByOwner, missing/empty gameConfig), withinTerritory (refusal, calls),
+// refusal order (off map > sea > mountains > too close > outside territory > limit).
 //
-// Uruchomienie (katalog z pinu: `git archive --format=tar -o <plik.tar> 07d2fbd72 gra/src gra/data`, rozpakowany POZA repo;
-// katalog z node_modules/esbuild, np. src-tauri/frontend-v2):
-//   node rust-port/engine/tests/found_city_can_gen_web_vectors.mjs <katalog gra/src+gra/data z pinu> <katalog z node_modules/esbuild> \
+// Run (pin folder: `git archive --format=tar -o <file.tar> 07d2fbd72 gra/src gra/data`, unpacked OUTSIDE the repo;
+// folder with node_modules/esbuild, e.g. src-tauri/frontend-v2):
+//   node rust-port/engine/tests/found_city_can_gen_web_vectors.mjs <gra/src+gra/data folder of the pin> <folder with node_modules/esbuild> \
 //     > rust-port/engine/tests/found_city_can_web_vectors.json
 //
-// `withinTerritory` w webie to closure z `main.ts` (`foundingTerritoryOpts`); tu podawany jako lista dozwolonych heksow
-// "q,r" (`within`), co testuje obsluge tego callbacka w `canFoundCity`. Sklad wezlow terytorium jest osobna luka: patrz lista luk w `found_city.rs` (naglowek, pozycja o foundingTerritoryOpts).
+// `withinTerritory` in the web is a closure from `main.ts` (`foundingTerritoryOpts`); here it is a list of allowed hexes
+// "q,r" (`within`), which tests how `canFoundCity` handles the callback. The territory node set is a separate gap:
+// see the gap list in `found_city.rs` (header, the `foundingTerritoryOpts` item).
 
 import { createRequire } from 'node:module';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -26,7 +27,7 @@ const require = createRequire(path.join(esbuildDir, 'package.json'));
 const { buildSync } = require('esbuild');
 const outDir = mkdtempSync(path.join(tmpdir(), 'd6-can-found-'));
 
-// Wejscie: cities.ts (canFoundCity) + TerenBazowy z types/hex.ts. Wszystko z pinu (webRoot).
+// Input: cities.ts (canFoundCity) + TerenBazowy from types/hex.ts, all from the pin (webRoot).
 const entry = path.join(outDir, 'entry.ts');
 writeFileSync(entry, [
   `export { canFoundCity } from ${JSON.stringify(path.join(webRoot, 'gra/src/game/cities.ts'))};`,
@@ -48,7 +49,7 @@ const T = W.TerenBazowy;
 
 const PIN = '07d2fbd72';
 
-// Mapa: lista heksow [q, r, teren, las?]. Heks spoza listy = poza mapa.
+// Map: list of hexes [q, r, terrain, forest?]. A hex outside the list is off the map.
 function mapFrom(tiles) {
   const hexes = {};
   for (const [q, r, teren, las] of tiles) {
@@ -57,11 +58,11 @@ function mapFrom(tiles) {
   return { hexes };
 }
 
-// Bazowa plansza: kwadrat 0..12 x 0..12 lake, z wyjatkami dla scenariuszy.
+// Base board: a meadow square, with per-scenario overrides.
 function basePlain(extra = []) {
   const tiles = [];
   for (let q = -2; q <= 14; q++) for (let r = -2; r <= 14; r++) tiles.push([q, r, T.Laka, false]);
-  // Nadpisania: ostatni wpis wygrywa (Object literal).
+  // Overrides: the last entry wins (object literal).
   return mapFrom([...tiles, ...extra]);
 }
 

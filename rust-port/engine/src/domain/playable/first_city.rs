@@ -44,10 +44,10 @@ use crate::domain::types::Difficulty;
 use crate::domain::{CityId, PlayerId, PositionDto, UnitId};
 
 /// Powody odmowy (web `canFoundCity`, `miasto-params.json` `zakladanie.powody`).
-pub(super) const REASON_OUT_OF_MAP: &str = "Poza mapą";
-pub(super) const REASON_SEA: &str = "Nie można założyć miasta na morzu";
-pub(super) const REASON_MOUNTAINS: &str = "Nie można założyć miasta w górach";
-pub(super) const REASON_TOO_CLOSE: &str = "Zbyt blisko innego miasta";
+const REASON_OUT_OF_MAP: &str = "Poza mapą";
+const REASON_SEA: &str = "Nie można założyć miasta na morzu";
+const REASON_MOUNTAINS: &str = "Nie można założyć miasta w górach";
+const REASON_TOO_CLOSE: &str = "Zbyt blisko innego miasta";
 
 /// Kontekst jednego wywolania komendy (mapa z generatora i poziomy trudnosci).
 pub(super) struct FoundContext {
@@ -133,8 +133,8 @@ impl PlayableGame {
         self.state.sync_ai_players_from_plan();
         self.state.selected_unit_id = None;
         self.state.status = format!("Miasto {city_name} założone!");
-        // Kotwica startu mgly = stolica (ta sama wartosc co `for_new_game`); eksploracja i przelaczniki zostaja
-        // (R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231, zarzut 1: przebudowa sesji kasowala eksploracje).
+        // Fog start anchor = the capital (same value as `for_new_game`); exploration and switches stay
+        // (R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231: rebuilding the session erased exploration).
         self.fog.refresh_start_anchor(&self.state);
         // D6-52 (r2, K4): web `tryFoundPlayerCityAt` (`main.ts:16504-16508`)
         // calls `refreshFog()` after founding a city; a new city changes the vision, so contacts follow from the vision.
@@ -142,8 +142,8 @@ impl PlayableGame {
         Ok(())
     }
 
-    /// Kontekst zakladania miast (mapa z generatora, trudnosci, tempo swiata, wlasciciele miast-panstw) z planu
-    /// startu. Wspolny dla `found_first_city` i `found_city` (D6-115).
+    /// City-founding context (generator map, difficulties, world pace, city-state owners) from the start plan.
+    /// Shared by `found_first_city` and `found_city` (D6-115).
     pub(super) fn found_context(
         &self,
         plan: &PlayableStartPlan,

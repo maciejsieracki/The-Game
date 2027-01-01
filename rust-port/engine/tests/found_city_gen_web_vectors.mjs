@@ -1,19 +1,19 @@
-// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K3): generator wektorow zakladania kolejnego miasta z KODU WEBA
+// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K3): vector generator for founding a later city, from the WEB CODE
 // (`gra/src/game/city-founding.ts` @ pin `07d2fbd72`: `foundCityWorkCost`, `foundCityPopulationCost`,
 // `pickSourceCityForFounding`, `evaluateFoundCityAffordance`).
 //
-// Uruchomienie (z dowolnego katalogu; pin domyslnie 07d2fbd72):
+// Run (from any folder; default pin 07d2fbd72):
 //   node rust-port/engine/tests/found_city_gen_web_vectors.mjs [--pin <sha>] > rust-port/engine/tests/found_city_web_vectors.json
-// Wynik (JSON na stdout):
-// * `costs`: `foundCityWorkCost()` i `foundCityPopulationCost()` z `gra/data/miasto-params.json` (pin);
-// * `cases`: dla kazdego scenariusza - wynik `evaluateFoundCityAffordance` (dopuszczalnosc: ok / reason, koszt,
-//   miasto-zrodlo) oraz stan po zalozeniu wg webowej kolejnosci `tryFoundPlayerCityAt` (`main.ts:16451-16530`):
-//   `praca_after` = pula - kosztPraca, `source_pop_after` = max(1, pop - kosztLudnosc) (web `main.ts:16472`).
+// Output (JSON on stdout):
+// * `costs`: `foundCityWorkCost()` and `foundCityPopulationCost()` from `gra/data/miasto-params.json` (pin);
+// * `cases`: per scenario, the result of `evaluateFoundCityAffordance` (ok / reason, cost, source city) and the state
+//   after founding in the web order of `tryFoundPlayerCityAt` (`main.ts:16451-16530`):
+//   `praca_after` = pool - kosztPraca, `source_pop_after` = max(1, pop - kosztLudnosc) (web `main.ts:16472`).
 //
-// Zrodla weba: WYLACZNIE `git show <pin>:<sciezka>` (nic z dysku roboczego). Modul `city-founding.ts` jest
-// transpilowany calosci pakietem `typescript` (z src-tauri/frontend-v2/node_modules albo TYPESCRIPT_MODULE); jedyny
-// import (`miasto-params.json`) jest podstawiany tekstem z pinu. Losowanie remisu: web `Math.random`; generator
-// podaje `rand = () => 0` (ten sam wybor co port: pierwsze miasto z remisu) - to jawne zalozenie, nie brak danych.
+// Web sources: ONLY `git show <pin>:<path>` (nothing from the working tree). `city-founding.ts` is transpiled whole with
+// the `typescript` package (from src-tauri/frontend-v2/node_modules or TYPESCRIPT_MODULE); its only import
+// (`miasto-params.json`) is replaced with the text from the pin. Tie draw: web `Math.random`; the generator passes
+// `rand = () => 0` (the same choice as the port: the first city of the tie). This is an explicit assumption.
 
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -40,7 +40,7 @@ const js = ts.transpileModule(src, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
 }).outputText;
 
-// Jedyny import modulu: `miasto-params.json` (tekst z pinu, bez dysku).
+// The only module import: `miasto-params.json` (text from the pin, no disk).
 const fakeRequire = (id) => {
   if (id.endsWith('miasto-params.json')) return params;
   throw new Error(`city-founding.ts: unexpected import ${id}`);
@@ -51,7 +51,7 @@ const web = moduleObj.exports;
 
 const rand = () => 0;
 
-// Scenariusze: pula Pracy wlasciciela, miasta (id, ownerId, population), ownerId. Web: gracz = 0 (HUMAN_OWNER_PRIMARY).
+// Scenarios: owner Work pool, cities (id, ownerId, population), ownerId. Web: human = 0 (HUMAN_OWNER_PRIMARY).
 const SCENARIOS = [
   { name: 'pierwsze-miasto-darmo', praca: 0, owner: 0, cities: [] },
   { name: 'za-malo-pracy-19', praca: 19, owner: 0, cities: [{ id: 'c1', ownerId: 0, population: 5 }] },
