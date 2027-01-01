@@ -2,7 +2,7 @@
  * k-odstepstwa.mjs — JAWNA TABELA ODSTĘPSTW harnessów K-series (R-CLAUDE-D5-HARNESS-CZERWONE-K-B-20261231, runda 4).
  *
  * Harness porównuje wyjście pinu (`gra/src/ui/cityPanel.ts`, pin 9b019a7d8) z portem. Różnice tekstu dla gracza,
- * które są ZAREJESTROWANYM odstępstwem (`tools/i18n-web-divergence.json`, decyzja właściciela 2026-12-23, poz. 44),
+ * które są ZAREJESTROWANYM odstępstwem (`tools/i18n-web-divergence.json`, decyzja właściciela 2026-12-23, REJESTR-RUST.md:4233 pozycja 4 = D5-41 → D5-44),
  * są tu jawnie zapisane jako para pin → port. Przed porównaniem `applyOdstepstwa` podstawia w wyjściu PINU tekst portu.
  *
  * Każdy wpis MUSI:
@@ -67,7 +67,7 @@ export const ODSTEPSTWA = {
     { key: 'k08d-wealth-podzial-daninalblgen-handel-za', loc: 'tools/i18n-web-divergence.json (klucz); tekst w wyjściu pinu run-k08d-wealth-pin' },
     { key: 'k08d-wealth-koszt-utrzymania-rownowaga-w', loc: 'tools/i18n-web-divergence.json (klucz); tekst w wyjściu pinu run-k08d-wealth-pin' },
     { key: 'k08d-wealth-utrzymanie-rownowaga-w-pieniad', loc: 'tools/i18n-web-divergence.json (klucz); tekst w wyjściu pinu run-k08d-wealth-pin' },
-    // R6 (wariant a, poz. 44 rejestru: nazwy z kodu → zwykłe słowa): etykieta karty, „Pula +=” i krok algorytmu „cap/−=/×=”.
+    // R6 (REJESTR-RUST.md:4233, pozycja 4 sekcji 2026-12-23, D5-41 → D5-44: nazwy z kodu → zwykłe słowa): etykieta karty, „Pula +=” i krok algorytmu „cap/−=/×=”.
     { key: 'k08d-wealth-rownowaga-w', loc: 'src/ui/cityPanel/k08d-wealth.ts:176 (etykieta „Procent równowagi”; pin cityPanel.ts:5013 „Równowaga W”)' },
     { key: 'k08d-wealth-pula-wplyw-z-daninalblgen', loc: 'src/ui/cityPanel/k08d-wealth.ts:182 (krok „Kolejność ticku”; pin cityPanel.ts:5019 „Pula +=”)' },
     { key: 'k08d-wealth-cap-w-1-pula', loc: 'src/ui/cityPanel/k08d-wealth.ts:183 (krok „Kolejność ticku”; pin cityPanel.ts:5020 „W < cap … −= … ×=”)' },
