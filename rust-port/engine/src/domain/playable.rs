@@ -617,26 +617,84 @@ impl StartGameParams {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Base terrain of a session hex: the eight web `TerenBazowy` values (pin `07d2fbd72`, `types/hex.ts:15-27`).
+/// The forest is an overlay ([`PlayableTile::forest`]), not a terrain. `Water` is the deep sea (`Morze`); it
+/// keeps the name used by older saves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum PlayableTerrain {
+    Grassland,
     Plains,
     Hills,
-    Forest,
+    Mountains,
+    Desert,
+    Polar,
+    ShallowWater,
     Water,
 }
 
 impl PlayableTerrain {
+    pub const ALL: [Self; 8] = [
+        Self::Grassland,
+        Self::Plains,
+        Self::Hills,
+        Self::Mountains,
+        Self::Desert,
+        Self::Polar,
+        Self::ShallowWater,
+        Self::Water,
+    ];
+
+    /// Web `isWaterTerrain` (`units/setup.ts:664`).
+    pub const fn is_water(self) -> bool {
+        matches!(self, Self::Water | Self::ShallowWater)
+    }
+
+    /// Web `terrainMoveCost` is finite for a hex without a river (`units/setup.ts:639`,
+    /// `terrain-movement.json`): mountains, polar and water block land units.
     pub const fn is_passable(self) -> bool {
-        !matches!(self, Self::Water)
+        !self.is_water() && !matches!(self, Self::Mountains | Self::Polar)
+    }
+
+    /// Terrain rule of web `mapHexPassableForUnit` (`main.ts:33769`) and `canFoundCity`
+    /// (`game/cities.ts:1288-1293`): only water and mountains are closed, polar is open.
+    pub const fn is_open_land(self) -> bool {
+        !self.is_water() && !matches!(self, Self::Mountains)
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", from = "SavedPlayableTile")]
 pub struct PlayableTile {
     pub position: PositionDto,
     pub terrain: PlayableTerrain,
+    /// Web `hex.nakladka === Nakladka.Las`. Skipped on save when absent.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub forest: bool,
     pub passable: bool,
+}
+
+/// Saved form of [`PlayableTile`]. Saves made before R-CLAUDE-D4-TERENY-8-20261223 hold the forest as the
+/// terrain `"Forest"`; it loads as plains with the forest overlay.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SavedPlayableTile {
+    position: PositionDto,
+    terrain: super::types::SavedTerrain<PlayableTerrain>,
+    #[serde(default)]
+    forest: bool,
+    passable: bool,
+}
+
+impl From<SavedPlayableTile> for PlayableTile {
+    fn from(saved: SavedPlayableTile) -> Self {
+        let (terrain, forest) = saved.terrain.split(PlayableTerrain::Plains, saved.forest);
+        Self {
+            position: saved.position,
+            terrain,
+            forest,
+            passable: saved.passable,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -679,7 +737,8 @@ impl PlayableMapFeatures {
     }
 }
 
-/// Generator fields of one hex (web `hex.rzeka`, `hex.wioska`, `hex.zloze`, `hex.zlozeMinEra`).
+/// Generator fields of one hex (web `hex.rzeka`, `hex.wioska`, `hex.zloze`, `hex.zlozeMinEra` and the
+/// deposit kinds of `hex.nakladka`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayableHexFeatures {
@@ -696,9 +755,15 @@ pub struct PlayableHexFeatures {
     /// Web `wioska.ludnosc` (the generator writes `1`).
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub village_population: u32,
-    /// Web `hex.zloze` (deposit id stored in the `zloze` field; overlay deposits live in the terrain).
+    /// Web `hex.zloze` (deposit id stored in the `zloze` field; overlay deposits are in `overlay_deposit`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deposit: Option<String>,
+    /// Deposit the web keeps in the hex overlay instead of `zloze` (`hex.nakladka`, e.g. `zloze_gliny` or
+    /// `zloze_konia`; `applyDepositToHex`, `gen-helpers.ts:12329-12346`). The forest is the other overlay
+    /// value and lives in [`PlayableTile::forest`]. Saves made before
+    /// R-CLAUDE-D4-ZLOZA-NAKLADKA-STAN-20261231 load without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overlay_deposit: Option<String>,
     /// Web `hex.zlozeMinEra` (era index, `None` = `== null`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deposit_min_era: Option<i32>,
@@ -754,6 +819,49 @@ impl PlayableMap {
         }
         let index = usize::from(position.y()) * usize::from(self.width) + usize::from(position.x());
         self.tiles.get(index)
+    }
+
+    /// Web `clearForestUnderCity` (`city-hex-clear.ts:56`): a city hex never keeps its forest. As in web
+    /// `enforceNoForestUnderCities` (`main.ts:16193`), improvements that need the forest go with it.
+    pub(crate) fn clear_forest_under_city(&mut self, position: PositionDto) {
+        if !self.tile(position).is_some_and(|tile| tile.forest) {
+            return;
+        }
+        let index = usize::from(position.y()) * usize::from(self.width) + usize::from(position.x());
+        self.tiles[index].forest = false;
+        self.strip_forest_improvements(position);
+    }
+
+    /// Web `stripForestDependentImprovements` (`main.ts:16994`) with `syncHexUlepszenieFields` (`:16275`).
+    fn strip_forest_improvements(&mut self, position: PositionDto) {
+        let Some(index) = self
+            .improvements
+            .iter()
+            .position(|entry| entry.position == position)
+        else {
+            return;
+        };
+        let entry = &mut self.improvements[index];
+        let layers = entry.ulepszenia.as_deref().unwrap_or_default();
+        let kept = super::improvement_build::strip_improvements_when_forest_removed(layers);
+        if kept.len() == layers.len() {
+            return;
+        }
+        let Some(top) = kept.last() else {
+            self.improvements.remove(index);
+            return;
+        };
+        // Web `improvementKeyToUlepszenie` (`main.ts:16261`); any other top layer leaves the field as it is.
+        let value = match top.as_str() {
+            "farma" | "irygacja" | "droga" | "pastwisko" => Some(top.as_str()),
+            "kopalnia_zelaza" => Some("kopalnia"),
+            "bydlo" | "owce" | "lama" => Some("pastwisko"),
+            _ => None,
+        };
+        if let Some(value) = value {
+            entry.ulepszenie = Some(value.to_owned());
+        }
+        entry.ulepszenia = Some(kept);
     }
 
     pub const fn contains(&self, position: PositionDto) -> bool {
@@ -1083,6 +1191,19 @@ pub struct PlayableState {
     /// `gameOver` i resetuje go do `false` przy wczytaniu (main.ts:47333), wiec po wczytaniu gra trwa.
     #[serde(skip)]
     pub koniec_gry: Option<VictoryResult>,
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: field battle waiting for resolution (web pre-battle window,
+    /// `openPlayerMapUnitAttackCore`, `main.ts:33404-33560`). Set by a march segment with attack
+    /// ([`crate::domain::field_battle::open_field_battle`]). The web does not save the pre-battle window, so the field
+    /// is skipped in the save ([`PlayableGame::save_snapshot`]) and in the JSON when empty.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub field_battle: Option<crate::domain::field_battle::PlayableFieldBattle>,
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224 (DEC-5): counter of resolved field battles; the battle seed
+    /// (`seeded_rng`) depends on it, so it is in the state and in the save. Zero = field omitted from the JSON.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::domain::field_battle::field_battles_resolved_is_zero"
+    )]
+    pub field_battles_resolved: u32,
     /// P4-1J: plany marszu, web `plannedMarches` (`main.ts:31004`, `Map<unitId, PlannedMarchDest>`).
     /// Kolejnosc wektora = kolejnosc web `Map` (iterowana np. `main.ts:31063`, `:31324`); jeden wpis na
     /// jednostke. Zapis/odczyt: `save_load` (`SavedPlannedMarch`, web `plannedMarchesToSave` /
@@ -1500,6 +1621,14 @@ impl PlayableState {
         self.oblega_city_by_unit.remove(&UnitId::new(unit_id));
     }
 
+    /// Web `enforceNoForestUnderCities` (`main.ts:16193`), called after a load (`:16210`) and at the turn
+    /// boundary (`:38173`).
+    pub(crate) fn clear_forest_under_cities(&mut self) {
+        for city in &self.cities {
+            self.map.clear_forest_under_city(city.position);
+        }
+    }
+
     /// Web `foundCity` (`cities.ts`): a new city records its founder (`foundedBy`).
     pub fn record_city_founder(&mut self, city: CityId, owner: PlayerId) {
         self.founded_by_city.insert(city, owner);
@@ -1679,6 +1808,8 @@ impl PlayableState {
             koniec_gry: None,
             planned_marches: Vec::new(),
             march_attack_targets: BTreeMap::new(),
+            field_battle: None,
+            field_battles_resolved: 0,
             march_stop_notified: BTreeMap::new(),
             march_stop_detail: BTreeMap::new(),
             moved_by_player_this_turn: BTreeSet::new(),
@@ -1775,6 +1906,26 @@ pub enum PlayableError {
     SiegeBattleInProgress {
         city_id: u64,
     },
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: map command during a field battle (the pre-battle window is modal,
+    /// web `showPreBattle`); stan bez zmian.
+    FieldBattleInProgress {
+        attacker_unit_id: u64,
+        defender_unit_id: u64,
+    },
+    /// Resolution or cancel of the field battle without an open session.
+    NoFieldBattle,
+    /// Web `withPlayerWarConsent` (`main.ts:33397`, `:13266-13281`): an attack on another owner without war. The engine
+    /// refuses before changing the state (declaring war is the `declare_war` command, a separate item).
+    WarConsentRequired {
+        defender_owner_id: u64,
+    },
+    /// Web `planMarchTo` (`main.ts:31248-31251`): attack target hidden by fog at order time -> the web shows a hint
+    /// and returns false, so the order is rejected and no plan is created (K1, defense round 1).
+    AttackTargetHidden {
+        target_unit_id: u64,
+    },
+    /// A field battle the port does not yet reproduce (city or improvement on the battle hex): the session stays open.
+    FieldBattleUnsupported(String),
     /// R-CLAUDE-SESJA-AI-B-20261220: komenda "zaloz pierwsze miasto" odrzucona (brak planu startu, miasto
     /// juz zalozone albo `canFoundCity` mowi nie - web `showHintMessage('Nie można założyć: ' + powod)`).
     FirstCityRejected(String),
@@ -1860,6 +2011,25 @@ impl fmt::Display for PlayableError {
             }
             Self::FirstCityRejected(reason) => {
                 write!(formatter, "Nie można założyć pierwszego miasta: {reason}")
+            }
+            Self::FieldBattleInProgress {
+                attacker_unit_id,
+                defender_unit_id,
+            } => write!(
+                formatter,
+                "field battle in progress (attacker {attacker_unit_id}, defender {defender_unit_id})"
+            ),
+            Self::NoFieldBattle => write!(formatter, "no field battle is pending"),
+            Self::WarConsentRequired { defender_owner_id } => write!(
+                formatter,
+                "war consent required (defender owner {defender_owner_id})"
+            ),
+            Self::AttackTargetHidden { target_unit_id } => write!(
+                formatter,
+                "attack target {target_unit_id} is hidden by fog"
+            ),
+            Self::FieldBattleUnsupported(reason) => {
+                write!(formatter, "field battle unsupported: {reason}")
             }
             Self::ImprovementRejected(reason) => {
                 write!(formatter, "Ulepszenie odrzucone: {reason}")
@@ -2061,6 +2231,7 @@ impl PlayableGame {
             population: FOUNDING_CITY_POPULATION,
             culture: 0,
         });
+        self.state.map.clear_forest_under_city(start);
         self.state.units.push(PlayableUnit {
             id: UnitId::new(STARTING_UNIT_ID),
             owner_id: HUMAN_PLAYER_ID,
@@ -2162,6 +2333,19 @@ impl PlayableGame {
                 .researched_techs_by_owner
                 .insert(HUMAN_OWNER_ID.unsigned_abs(), starting_researched);
         }
+        // D4-43 (web `setupAiOwnerEpoch`, main.ts:2582-2586): AI owners of the start registry get the same
+        // early-epoch techs. Owners founded later (rivals, city-states) get theirs in `first_city`.
+        // The grant runs only for a web start (`plan.web_start`): a non-web start has no `start_plan`, so
+        // this grant has no AI owners to cover and adds no AI techs.
+        let start_ai_owner_ids: Vec<PlayerId> = start_plan
+            .as_ref()
+            .map(|start| start.ai_owners.iter().map(|entry| entry.owner_id).collect())
+            .unwrap_or_default();
+        super::player_research::grant_ai_owner_start_techs(
+            &mut starting_stores,
+            &start_ai_owner_ids,
+            &params.epoch_id,
+        )?;
         let status = if plan.web_start {
             format!(
                 "Sesja {} · {} · mapa {}. Załóż pierwsze miasto.",
@@ -2196,6 +2380,8 @@ impl PlayableGame {
             koniec_gry: None,
             planned_marches: Vec::new(),
             march_attack_targets: BTreeMap::new(),
+            field_battle: None,
+            field_battles_resolved: 0,
             march_stop_notified: BTreeMap::new(),
             march_stop_detail: BTreeMap::new(),
             moved_by_player_this_turn: BTreeSet::new(),
@@ -2291,6 +2477,8 @@ impl PlayableGame {
     pub fn add_player(&mut self, id: u64, name: String) -> Result<(), PlayableError> {
         // D-WIRB-2 (obrona r1, U1): w trakcie bitwy stan gry = migawka startu bitwy.
         self.ensure_no_siege_battle()?;
+        // R-CLAUDE-D6-MARSZ-ATAK-BITWA (round 1 defence, K5): the pre-battle window is modal (`showPreBattle`).
+        self.ensure_no_field_battle()?;
         if self
             .state
             .players
@@ -2312,6 +2500,7 @@ impl PlayableGame {
     pub fn select_unit(&mut self, unit_id: u64) -> Result<(), PlayableError> {
         // D-WIRB-2 (obrona r1, U1): scena zaslania mape (`main.ts:36940-37024`), zaznaczenie niedostepne.
         self.ensure_no_siege_battle()?;
+        self.ensure_no_field_battle()?;
         let unit = self
             .state
             .units
@@ -2333,6 +2522,10 @@ impl PlayableGame {
     /// (`main.ts:7090-7106` @ `07d2fbd72`): `clearPlannedMarch(selectedId, false)` (a
     /// march-then-attack order survives), then `selectedId = null`. No selection: no change.
     pub fn clear_selection(&mut self) {
+        // The pre-battle window is modal (`showPreBattle`): map clicks do not arrive, so nothing changes.
+        if self.state.field_battle.is_some() {
+            return;
+        }
         let Some(selected) = self.state.selected_unit_id else {
             return;
         };
@@ -2349,6 +2542,15 @@ impl PlayableGame {
             unit.selected = false;
         }
         self.state.selected_unit_id = None;
+    }
+
+    /// R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: web `disbandPlayerUnit` (`main.ts:7327-7388`) for a human unit.
+    /// Refuses an unknown unit (`UnitNotFound`) or a foreign one (`UnitNotOwned`) and leaves the state unchanged.
+    /// Deliberate divergence from web (no guard there): during an active siege battle the disband is refused with
+    /// `SiegeBattleInProgress`; the guard and its test live in `domain::unit_disband`.
+    pub fn disband_unit(&mut self, unit_id: u64) -> Result<(), PlayableError> {
+        crate::domain::unit_disband::refuse_during_siege_battle(self.siege_battle.as_ref())?;
+        crate::domain::unit_disband::disband_player_unit(&mut self.state, unit_id)
     }
 
     /// Komenda `move_unit { unit_id, destination }` bez jawnego celu ataku; patrz
@@ -2378,6 +2580,7 @@ impl PlayableGame {
         attack_unit_id: Option<u64>,
     ) -> Result<(), PlayableError> {
         self.ensure_no_siege_battle()?;
+        self.ensure_no_field_battle()?;
         let unit = self
             .state
             .units
@@ -2397,6 +2600,7 @@ impl PlayableGame {
             id,
             destination,
             attack_unit_id.map(UnitId::new),
+            &self.fog,
         )?;
         if let super::playable_movement::MarchOrderOutcome::Segment(
             super::playable_movement::MarchSegmentOutcome::Moved { path, .. },
@@ -2419,6 +2623,35 @@ impl PlayableGame {
     /// `startAnimatedMove`), `None` przed pierwszym ruchem sesji.
     pub fn last_player_move(&self) -> Option<&PlayerMoveRecord> {
         self.last_player_move.as_ref()
+    }
+
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: gate for map commands while the field pre-battle window is open (modal, web `showPreBattle`).
+    pub fn ensure_no_field_battle(&self) -> Result<(), PlayableError> {
+        match &self.state.field_battle {
+            Some(b) => Err(PlayableError::FieldBattleInProgress {
+                attacker_unit_id: b.attacker_unit_id.get(),
+                defender_unit_id: b.defender_unit_id.get(),
+            }),
+            None => Ok(()),
+        }
+    }
+
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: `cancel_field_battle` command (web `onCancel` of the pre-battle window).
+    pub fn cancel_field_battle(&mut self) -> Result<(), PlayableError> {
+        crate::domain::field_battle::cancel_field_battle(&mut self.state)
+    }
+
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: `resolve_field_battle_auto` command (web `onAuto` ->
+    /// `doMapAutoResolve`, `main.ts:33558`). Logika: [`crate::domain::field_battle::resolve_field_battle_auto`].
+    pub fn resolve_field_battle_auto(
+        &mut self,
+    ) -> Result<crate::domain::field_battle::FieldBattleOutcome, PlayableError> {
+        crate::domain::field_battle::resolve_field_battle_auto(&mut self.state)
+    }
+
+    /// State of the field battle in progress (`None` = no pre-battle window).
+    pub fn field_battle(&self) -> Option<&crate::domain::field_battle::PlayableFieldBattle> {
+        self.state.field_battle.as_ref()
     }
 
     /// D-WIRB-2: bramka komend mapy w trakcie bitwy oblezniczej.
@@ -2455,11 +2688,27 @@ impl PlayableGame {
             return Err(SiegeBattleError::BattleInProgress { city_id: b.city_id });
         }
         let index = self.siege_battles_started.wrapping_add(1);
-        let mut battle = siege_battle_apply::prepare_storm(&self.state, city_id, unit_id, index)?;
-        let payload = siege_battle_apply::start_payload(&mut battle)?;
-        self.siege_battles_started = index;
-        self.siege_battle = Some(battle);
-        Ok(payload)
+        match siege_battle_apply::prepare_storm_start(&self.state, city_id, unit_id, index)? {
+            siege_battle_apply::StormStart::Battle(mut battle) => {
+                let payload = siege_battle_apply::start_payload(&mut battle)?;
+                self.siege_battles_started = index;
+                self.siege_battle = Some(*battle);
+                Ok(payload)
+            }
+            // Pin `main.ts:36830-36834`: no defenders and the capture gates pass, so the city is taken without a battle.
+            // The capture runs on a copy of the state: a skipped or failed capture changes nothing.
+            siege_battle_apply::StormStart::CaptureWithoutBattle(plan) => {
+                let capture =
+                    crate::domain::city_capture_apply::apply_capture_without_battle_on_copy(
+                        &mut self.state,
+                        &self.fog,
+                        &plan,
+                    )?;
+                Ok(SiegeBattlePayload::captured_without_battle(
+                    city_id, capture,
+                ))
+            }
+        }
     }
 
     /// Komenda `StepSiegeBattle { wall_ms }`: krok czasu rzeczywistego (D-WIR-3).
@@ -2557,6 +2806,7 @@ impl PlayableGame {
         id: &str,
     ) -> Result<(), PlayableError> {
         self.ensure_no_siege_battle()?;
+        self.ensure_no_field_battle()?;
         crate::domain::player_production::enqueue_player_production(
             &mut self.state,
             city_id,
@@ -2572,6 +2822,7 @@ impl PlayableGame {
         index: u64,
     ) -> Result<(), PlayableError> {
         self.ensure_no_siege_battle()?;
+        self.ensure_no_field_battle()?;
         crate::domain::player_production::remove_player_production(&mut self.state, city_id, index)
     }
 
@@ -2582,6 +2833,7 @@ impl PlayableGame {
         index: u64,
     ) -> Result<(), PlayableError> {
         self.ensure_no_siege_battle()?;
+        self.ensure_no_field_battle()?;
         crate::domain::player_production::promote_player_production(&mut self.state, city_id, index)
     }
 
@@ -2593,6 +2845,7 @@ impl PlayableGame {
         paused: bool,
     ) -> Result<(), PlayableError> {
         self.ensure_no_siege_battle()?;
+        self.ensure_no_field_battle()?;
         crate::domain::player_production::set_player_production_paused(
             &mut self.state,
             city_id,
@@ -2608,6 +2861,7 @@ impl PlayableGame {
     /// Nie wymaga zaznaczenia jednostki: web wola to takze dla jednostek z petli HUD (`:25920` i dalej).
     pub fn cancel_planned_march(&mut self, unit_id: u64, force: bool) -> Result<(), PlayableError> {
         self.ensure_no_siege_battle()?;
+        self.ensure_no_field_battle()?;
         let unit = self
             .state
             .units
@@ -2680,6 +2934,7 @@ impl PlayableGame {
     /// Ustawia skarbiec gracza ludzkiego (scenariusz startowy/testowy; brak komendy w UI).
     /// Wartosci NaN i nieskonczone sa odrzucane (patrz `impl Eq` dla ekonomii).
     pub fn set_human_treasury(&mut self, value: f64) -> Result<(), PlayableError> {
+        self.ensure_no_field_battle()?;
         if !value.is_finite() {
             return Err(PlayableError::NonFiniteEconomy);
         }
@@ -2690,6 +2945,7 @@ impl PlayableGame {
     /// P6-WIRE-WAR-R7K7-C: ustawia skarbiec AI (scenariusz startowy/testowy; producent `ownerTreasury`).
     /// Wartosci NaN i nieskonczone sa odrzucane; gracz ludzki jest odrzucany (ma wlasne pole).
     pub fn set_owner_treasury(&mut self, owner: u64, value: f64) -> Result<(), PlayableError> {
+        self.ensure_no_field_battle()?;
         if self.is_human_owner(owner) {
             return Err(PlayableError::EconomyOwnerIsHuman(owner));
         }
@@ -2752,6 +3008,7 @@ impl PlayableGame {
     /// P6-WIRE-WAR-R7K7-C: ustawia pule Pracy wlasciciela (takze gracza ludzkiego; `ownerPracaPool`).
     /// Wartosci NaN i nieskonczone sa odrzucane.
     pub fn set_owner_praca_pool(&mut self, owner: u64, value: f64) -> Result<(), PlayableError> {
+        self.ensure_no_field_battle()?;
         if !value.is_finite() {
             return Err(PlayableError::NonFiniteEconomy);
         }
@@ -2769,6 +3026,7 @@ impl PlayableGame {
     /// Ustawia pule surowcow stolicy gracza ludzkiego (scenariusz startowy/testowy).
     /// Wartosci NaN i nieskonczone sa odrzucane.
     pub fn set_capital_stock(&mut self, stock: StockRecord) -> Result<(), PlayableError> {
+        self.ensure_no_field_battle()?;
         let city_id = self
             .capital_id_of_human()
             .ok_or(PlayableError::NoCityForReplace)?;
@@ -2938,6 +3196,7 @@ impl PlayableGame {
 
     pub fn advance_turn(&mut self) -> Result<(), PlayableError> {
         self.ensure_no_siege_battle()?;
+        self.ensure_no_field_battle()?;
         // P6-ZWYCIESTWO-WIRING: po koncu gry koniec tury jest odrzucany zanim cokolwiek sie zmieni (pin main.ts:37997).
         if let Some(result) = self.state.koniec_gry {
             return Err(PlayableError::GameAlreadyOver(result));
@@ -3099,6 +3358,7 @@ impl PlayableGame {
         self.state.selected_unit_id = None;
         // P4-1H Q4: web `movedByPlayerThisTurn.clear()` tuz przed odnowieniem ruchu (`main.ts:38144-38146`).
         self.state.moved_by_player_this_turn.clear();
+        self.state.clear_forest_under_cities();
         for unit in &mut self.state.units {
             unit.selected = false;
             unit.movement = unit.movement_max;
@@ -3584,12 +3844,16 @@ pub fn playable_state_projection(
         .iter()
         .map(|tile| {
             let terrain = match tile.terrain {
+                PlayableTerrain::Grassland => TerrainDto::Grassland,
                 PlayableTerrain::Plains => TerrainDto::Plains,
                 PlayableTerrain::Hills => TerrainDto::Hills,
-                PlayableTerrain::Forest => TerrainDto::Forest,
+                PlayableTerrain::Mountains => TerrainDto::Mountains,
+                PlayableTerrain::Desert => TerrainDto::Desert,
+                PlayableTerrain::Polar => TerrainDto::Polar,
+                PlayableTerrain::ShallowWater => TerrainDto::ShallowWater,
                 PlayableTerrain::Water => TerrainDto::Water,
             };
-            TileDto::new(tile.position, terrain)
+            TileDto::new(tile.position, terrain).with_forest(tile.forest)
         })
         .collect();
     let map = MapDto::new(state.map.width, state.map.height, tiles).map_err(|e| err(&e))?;
@@ -3662,6 +3926,8 @@ impl PlayableGame {
         body.war = WarTurnState::default();
         body.planned_marches.clear();
         body.march_attack_targets.clear();
+        // Web: a save made from the window stores the state after the plan was cleared; the window itself is not saved.
+        body.field_battle = None;
         body.march_stop_notified.clear();
         body.march_stop_detail.clear();
         body.moved_by_player_this_turn.clear();
@@ -3750,6 +4016,7 @@ impl PlayableGame {
             .map_err(|error| PlayableSaveError::Load(format!("kontakty: {error}")))?;
         // R-CLAUDE-SESJA-AI-C-A-20261221: zapis sprzed zmiany ma 1 gracza + AI tylko w planie.
         state.sync_ai_players_from_plan();
+        state.clear_forest_under_cities();
         for id in &migration.moved_units {
             let moved = snapshot.state().units().iter().find(|u| u.id() == *id);
             let unit = state.units.iter_mut().find(|u| u.id == *id);
@@ -3996,6 +4263,7 @@ impl PlayableGame {
     /// Web `applyBuildRequest` (`main.ts:16637`): klik na heks z aktywnym ulepszeniem. Wpis tej samej
     /// tury (`pendingImprovementsTurn`) oznacza cofniecie, inaczej budowa. Odmowa nie zmienia stanu.
     pub fn build_improvement(&mut self, key: &str, q: i32, r: i32) -> Result<(), PlayableError> {
+        self.ensure_no_field_battle()?;
         if self.pending_improvements.has(&hex_key(q, r), key) {
             return self.undo_improvement(key, q, r);
         }
@@ -4006,6 +4274,7 @@ impl PlayableGame {
     /// wpisy sa zatwierdzone, wiec cofniecie jest odrzucane (brak wpisu). Praca wraca tylko, gdy
     /// ulepszenie (warstwa albo stan wycinki) jeszcze istnieje.
     pub fn undo_improvement(&mut self, key: &str, q: i32, r: i32) -> Result<(), PlayableError> {
+        self.ensure_no_field_battle()?;
         let hk = hex_key(q, r);
         let entry = self
             .pending_improvements
@@ -4045,7 +4314,14 @@ impl PlayableGame {
             .tile_index_at(q, r)
             .ok_or_else(|| PlayableError::ImprovementRejected("heks poza mapa".to_owned()))?;
         let position = self.state.map.tiles[tile_index].position;
-        let tile_terrain = self.state.map.tiles[tile_index].terrain;
+        let feature = self
+            .state
+            .map
+            .features
+            .hexes
+            .iter()
+            .find(|f| f.position == position);
+        let (terrain, overlay) = build_terrain(&self.state.map.tiles[tile_index], feature);
         let turn_keys = self.improvement_turn_keys();
         let (build_state, civ_arch) = improvement_build_state(&self.state, &turn_keys)
             .map_err(|error| PlayableError::ImprovementRejected(error.to_string()))?;
@@ -4062,7 +4338,7 @@ impl PlayableGame {
         let is_clearing = get_improvement_meta(key).is_some_and(|meta| meta.typ == "wycinka");
         if is_clearing {
             // Web `applyBuildRequest`, galaz wycinki (`main.ts:16651-16685`): przed technologia i cywilizacja.
-            if tile_terrain != PlayableTerrain::Forest {
+            if overlay != Overlay::Las {
                 return Err(PlayableError::ImprovementRejected(
                     "wycinka wymaga lasu na tym heksie".to_owned(),
                 ));
@@ -4135,9 +4411,8 @@ impl PlayableGame {
             )));
         }
         let prev = self.hex_layers(position);
-        let (teren, overlay) = build_terrain(tile_terrain);
         let impact =
-            compute_improvement_build_impact(key, teren, overlay, &prev).ok_or_else(|| {
+            compute_improvement_build_impact(key, terrain, overlay, &prev).ok_or_else(|| {
                 PlayableError::ImprovementRejected(if overlay == Overlay::Las {
                     get_improvement_forest_block_hint(key)
                 } else {
@@ -4156,8 +4431,9 @@ impl PlayableGame {
             ));
         }
         // Wszystkie bramki przeszly - od tego miejsca mutacja (brak odmowy po czesciowej zmianie).
-        if impact.removes_forest && tile_terrain == PlayableTerrain::Forest {
-            self.set_tile_terrain(tile_index, PlayableTerrain::Plains);
+        // Web `main.ts:16799`: only the overlay goes, the terrain stays.
+        if impact.removes_forest {
+            self.state.map.tiles[tile_index].forest = false;
         }
         let mut next = kept;
         next.push(key.to_owned());
@@ -4324,14 +4600,13 @@ impl PlayableGame {
         }
     }
 
-    /// Web `finalizeHexClearing` (`main.ts:17008-17017`): las znika z heksu, ulepszenia zalezne od lasu
-    /// (`stripImprovementsWhenForestRemoved`) tez. Brak lasu w silniku = `Plains` (jak w budowie z usunieciem lasu).
+    /// Web `finalizeHexClearing` (`main.ts:17008-17017`): the forest goes from the hex, with the
+    /// improvements that need it (`stripImprovementsWhenForestRemoved`). Only the overlay goes
+    /// (`hex.nakladka = Nakladka.Brak`); the terrain under the forest stays.
     fn finalize_hex_clearing(&mut self, q: i32, r: i32) {
         let position = PositionDto::new(q as u16, r as u16);
         if let Some(index) = self.tile_index_at(q, r) {
-            if self.state.map.tiles[index].terrain == PlayableTerrain::Forest {
-                self.set_tile_terrain(index, PlayableTerrain::Plains);
-            }
+            self.state.map.tiles[index].forest = false;
         }
         let layers = self.hex_layers(position);
         let next = strip_improvements_when_forest_removed(&layers);
@@ -4342,10 +4617,8 @@ impl PlayableGame {
     }
 
     /// Web `finalizeCityFounding` (`main.ts:16172-16173`) i `enforceNoForestUnderCities` (`:16199-16200`).
-    /// ZAKRES ZREALIZOWANY: heks z miastem, na ktorym trwa wycinka, konczy ja wczesniej (bez zwrotu Pracy),
-    /// a jego las znika przez `finalize_hex_clearing`. NIE jest realizowany zwykly las pod miastem (web
-    /// `clearForestUnderCity`, `game/city-hex-clear.ts`, R-WEB-CITY-CLEARS-FOREST-Q1, macierz B): kandydat
-    /// na osobna pozycje (raport obrony r3).
+    /// A city on a hex being cleared ends the clearing early, with no Work refund. The forest under every city
+    /// goes in `PlayableMap::clear_forest_under_city` (web `clearForestUnderCity`, `game/city-hex-clear.ts`).
     fn end_clearings_under_cities(&mut self) {
         let under_city: Vec<(String, i32, i32)> = self
             .hex_clearing
@@ -4453,10 +4726,6 @@ impl PlayableGame {
         {
             entry.ulepszenie = Some(ulepszenie.to_owned());
         }
-    }
-
-    fn set_tile_terrain(&mut self, tile_index: usize, terrain: PlayableTerrain) {
-        self.state.map.tiles[tile_index].terrain = terrain;
     }
 }
 
@@ -5157,6 +5426,7 @@ mod siege_battle_exit_tests {
         .clone();
         for t in &mut st.map.tiles {
             t.terrain = PlayableTerrain::Plains;
+            t.forest = false;
             t.passable = true;
         }
         st.units.clear();
@@ -5360,7 +5630,8 @@ mod clearing_city_tests {
         let index = game
             .tile_index_at(target.0, target.1)
             .expect("indeks heksu");
-        game.state.map.tiles[index].terrain = PlayableTerrain::Forest;
+        game.state.map.tiles[index].terrain = PlayableTerrain::Grassland;
+        game.state.map.tiles[index].forest = true;
         game.set_owner_praca_pool(HUMAN_OWNER_ID.unsigned_abs(), 1_000.0)
             .expect("pula");
         game.build_improvement("wyrab", target.0, target.1)
@@ -5406,7 +5677,11 @@ mod clearing_city_tests {
             pool_after_start,
             "miasto nie moze zwracac Pracy"
         );
-        assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);
+        let tile = &game.state.map.tiles[index];
+        assert_eq!(
+            (tile.terrain, tile.forest),
+            (PlayableTerrain::Grassland, false)
+        );
         let wood_after: f64 = game
             .state
             .economy
@@ -5455,7 +5730,8 @@ mod clearing_city_tests {
             .position;
         let (cq, cr) = (i32::from(capital.x()), i32::from(capital.y()));
         let index = game.tile_index_at(cq, cr).expect("heks stolicy");
-        game.state.map.tiles[index].terrain = PlayableTerrain::Forest;
+        game.state.map.tiles[index].terrain = PlayableTerrain::Grassland;
+        game.state.map.tiles[index].forest = true;
         game.hex_clearing.push((
             hex_key(cq, cr),
             HexClearingState {
@@ -5486,7 +5762,11 @@ mod clearing_city_tests {
             game.hex_clearing.is_empty(),
             "wycinka po trzech turach nie wygasla"
         );
-        assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);
+        let tile = &game.state.map.tiles[index];
+        assert_eq!(
+            (tile.terrain, tile.forest),
+            (PlayableTerrain::Grassland, false)
+        );
     }
 }
 

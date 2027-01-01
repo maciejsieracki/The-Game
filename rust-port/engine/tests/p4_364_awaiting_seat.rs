@@ -151,6 +151,7 @@ fn corridor_for(seat: u64, other: u64) -> PlayableState {
             .map(|x| PlayableTile {
                 position: PositionDto::new(x, 0),
                 terrain: PlayableTerrain::Plains,
+                forest: false,
                 passable: true,
             })
             .collect(),

@@ -293,6 +293,38 @@ test('mutation: a variable dropped from one plural variant of en is reported (K2
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('mutation: a new en-only key outside data.ftl is reported (K1)', () => {
+  const dir = mutated((d) => edit(d, 'en', 'common.ftl', (s) => `${s}probe-en-only = Probe\n`));
+  try {
+    const v = checkParity(dir);
+    assert.ok(v.some((x) => x.startsWith('K1 probe-en-only: tylko w en')), v.join('\n'));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('en-only key inside en/data.ftl is the allowed exception (K1)', () => {
+  const dir = mutated((d) => edit(d, 'en', 'data.ftl', (s) => `${s}data-probe-en = Probe\n`));
+  try {
+    const v = checkParity(dir);
+    assert.ok(!v.some((x) => x.includes('data-probe-en')), v.join('\n'));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('mutation: a new pl-only key is reported (K1)', () => {
+  const dir = mutated((d) => edit(d, 'pl', 'common.ftl', (s) => `${s}probe-pl-only = Próba\n`));
+  try {
+    const v = checkParity(dir);
+    assert.ok(v.some((x) => x.startsWith('K1 probe-pl-only: tylko w pl')), v.join('\n'));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('mutation: a pl/data.ftl file is reported (K1 exception is en-only)', () => {
+  const dir = mutated((d) => writeFileSync(join(d, 'pl', 'data.ftl'), 'data-probe-pl = Próba\n'));
+  try {
+    const v = checkParity(dir);
+    assert.ok(v.some((x) => x.startsWith('K1 pl/data.ftl')), v.join('\n'));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('mutation: a missing CLDR category in pl is reported (K2)', () => {
   const dir = mutated((d) => edit(d, 'pl', 'common.ftl', (s) => s.replace('    [few] { $count } jednostki\n', '')));
   try {

@@ -98,6 +98,9 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
       - "tools/ignorowane-testy-lista.json"
       - "tools/gpu3d-czasy.mjs"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "src-tauri/**"
       - "rust-port/engine/**"
@@ -127,13 +130,14 @@ permissions:
 # Two manual runs with the flag share the "reczny" group. On every ref except
 # rust-port-wip/civ3-claude-20261220 cancel-in-progress is true, so the second one
 # cancels the first one still running. On that ref it is false and the second one
-# waits instead. Start a manual run only when no other one runs on the same ref.
-# GitHub keeps at most one pending (queued) run per concurrency group. On rust-port-wip/civ3-claude-20261220
-# (cancel-in-progress false) the running run finishes, but if several pushes arrive meanwhile only the newest
-# one stays queued, so intermediate SHAs may never get a run. This is GitHub's queue behaviour, not a setting here.
+# waits instead, but only for the same SHA: on rust-port-wip/civ3-claude-20261220 the group
+# also contains github.sha (R-CLAUDE-D5-CI-ANULOWANIA-20261231). GitHub keeps at most one
+# pending (queued) run per group and cancels a previously pending one when a new run joins;
+# a per-ref group therefore dropped the intermediate pushes with no job started. Per-SHA
+# groups mean every push on that branch gets its own full run; a manual run on the same SHA still waits.
 # Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
-  group: tauri-gpu3d-${{ github.workflow }}-${{ github.ref }}-${{ inputs.testy_ignorowane && 'reczny' || 'auto' }}
+  group: tauri-gpu3d-${{ github.workflow }}-${{ github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && github.sha || github.ref }}-${{ inputs.testy_ignorowane && 'reczny' || 'auto' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:
@@ -169,7 +173,7 @@ jobs:
         run: echo "GPU3D_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
 
@@ -177,7 +181,7 @@ jobs:
       # a reason and an entry in tools/ignorowane-testy-lista.json, and every entry
       # still exists in the source. It needs no build, so it runs first.
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
@@ -190,12 +194,14 @@ jobs:
 
       - name: Install Rust 1.100.1
         id: rust
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
 
       # The timing stage (tools/gpu3d-czasy.mjs) runs on node, so node is pinned
       # like in bridge-contract.yml and msrv.yml instead of relying on the runner image.
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
@@ -275,6 +281,16 @@ jobs:
           fi
           node "$SCRIPT" podsumuj --czasy "$TIMES" --start-s "$GPU3D_JOB_START" --limit-min 30 --prog-s 30 --md "$GITHUB_STEP_SUMMARY"
 
+      # Test log (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): the gpu3d test step tees its output here; uploaded only on failure.
+      - name: Test log (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-gpu3d-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gpu3d-tests.log
+          retention-days: 7
+          if-no-files-found: ignore
+
   # Manual run only (workflow_dispatch with testy_ignorowane=true). Every
   # #[ignore] test of the gpu3d feature and of the renderer runs alone, with a
   # time limit, and all of them run even after a red one. A test is green only
@@ -311,12 +327,12 @@ jobs:
       CARGO_PROFILE_TEST_OPT_LEVEL: 1
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
@@ -331,13 +347,26 @@ jobs:
 
       - name: Install Rust 1.100.1
         id: rust
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
 
       # REQUIRE_GPU=1 is set by the runner for every test. Exit 1 when a test of this
       # group is red (it is named in the log and in the Step Summary); the summary is
       # written even then. The group comes from the matrix (one build per group).
+      # Test log (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): run-logged.sh keeps the output in
+      # ${RUNNER_TEMP}/test-logs/ignorowane-tests.log; the upload below runs only when this job failed.
       - name: Run the listed #[ignore] tests of this group alone (Step Summary)
         if: steps.rust.outcome == 'success'
         env:
           GRUPA: ${{ matrix.grupa }}
-        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom --grupa "$GRUPA"
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh ignorowane-tests node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom --grupa "$GRUPA"
+
+      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-ignorowane-${{ strategy.job-index }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore

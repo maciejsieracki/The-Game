@@ -617,6 +617,8 @@ test('each gesture on the map closes the open army list exactly when the web doe
     openCityPanel: () => emit('map3d://city-panel', { kind: 'open', ...session(), cityId: 1 }),
     // The click under the panel, here without one: its own tests are in `main.cityPanel.test.mjs`.
     hex: () => emit('map3d://city-panel', { kind: 'hex', ...session(), q: 128, r: 60 }),
+    // A press under a battle: the gesture of the battle audio only.
+    gesture: () => emit('map3d://battle-audio', { kind: 'gesture' }),
   };
   assert.ok(PRESSES.length > 20);
   for (const { name, closes, events: now, later = [] } of PRESSES) {
@@ -627,7 +629,7 @@ test('each gesture on the map closes the open army list exactly when the web doe
     const calls = await callsOf(() => { for (const event of names) events[event](); });
     assert.equal(list() === null, closes, name);
     // Only an order and the choice read the engine; the press alone reads nothing.
-    const reads = { press: [], state: readsOf(['one']), open: ['get_state'], close: [], openCityPanel: ['get_city_panel'], hex: [] };
+    const reads = { press: [], state: readsOf(['one']), open: ['get_state'], close: [], openCityPanel: ['get_city_panel'], hex: [], gesture: [] };
     assert.deepEqual(calls, names.flatMap((event) => reads[event]), name);
     assert.equal($('.civ-cup') !== null, names.includes('open'), name);
     if (names.includes('open')) await callsOf(events.close);

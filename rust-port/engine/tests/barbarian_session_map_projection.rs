@@ -20,6 +20,7 @@ fn tile(x: u16, y: u16, terrain: PlayableTerrain) -> PlayableTile {
     PlayableTile {
         position: PositionDto::new(x, y),
         terrain,
+        forest: false,
         passable: terrain.is_passable(),
     }
 }
@@ -80,7 +81,10 @@ fn rejects_owner_data_keyed_to_a_different_coordinate() {
 
 #[test]
 fn rejects_terrain_without_a_confirmed_barbarian_mapping() {
-    for (x, terrain) in [(1, PlayableTerrain::Forest), (2, PlayableTerrain::Water)] {
+    for (x, terrain) in [
+        (1, PlayableTerrain::ShallowWater),
+        (2, PlayableTerrain::Water),
+    ] {
         let coordinate = HexCoord::new(i32::from(x), 1);
         let error = project_session_map_for_barbarians(
             &session_map(vec![tile(x, 1, terrain)]),
@@ -92,5 +96,29 @@ fn rejects_terrain_without_a_confirmed_barbarian_mapping() {
             error,
             SessionMapProjectionError::UnsupportedTerrain(terrain)
         );
+    }
+}
+
+#[test]
+fn rejects_the_forest_overlay_and_keeps_impassable_land_terrain() {
+    let owners = BTreeMap::from([(HexCoord::new(1, 1), None)]);
+    let mut forest = tile(1, 1, PlayableTerrain::Plains);
+    forest.forest = true;
+    assert_eq!(
+        project_session_map_for_barbarians(&session_map(vec![forest]), &owners),
+        Err(SessionMapProjectionError::UnsupportedForest(
+            PlayableTerrain::Plains
+        ))
+    );
+    for (terrain, expected) in [
+        (PlayableTerrain::Grassland, Terrain::Grassland),
+        (PlayableTerrain::Desert, Terrain::Desert),
+        (PlayableTerrain::Mountains, Terrain::Mountains),
+        (PlayableTerrain::Polar, Terrain::Tundra),
+    ] {
+        let map =
+            project_session_map_for_barbarians(&session_map(vec![tile(1, 1, terrain)]), &owners)
+                .expect("land terrain");
+        assert_eq!(map.tile(HexCoord::new(1, 1)).unwrap().terrain, expected);
     }
 }

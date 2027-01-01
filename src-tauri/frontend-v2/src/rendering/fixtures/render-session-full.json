@@ -90,7 +90,7 @@
       {
         "coveringImprovement": false,
         "improvementKey": null,
-        "nakladka": "brak",
+        "nakladka": "zloze_konia",
         "roadMask": 42,
         "terraces": false,
         "ulepszenia": null,
@@ -170,7 +170,7 @@
       {
         "coveringImprovement": false,
         "improvementKey": null,
-        "nakladka": "brak",
+        "nakladka": "zloze_gliny",
         "roadMask": 0,
         "terraces": false,
         "ulepszenia": null,
@@ -192,7 +192,7 @@
       {
         "coveringImprovement": false,
         "improvementKey": null,
-        "nakladka": "brak",
+        "nakladka": "zloze_konia",
         "roadMask": 0,
         "terraces": false,
         "ulepszenia": null,
@@ -203,7 +203,7 @@
       {
         "coveringImprovement": false,
         "improvementKey": null,
-        "nakladka": "brak",
+        "nakladka": "zloze_gliny",
         "roadMask": 0,
         "terraces": false,
         "ulepszenia": null,

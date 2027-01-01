@@ -5,6 +5,7 @@
 //! never maintains a second game state machine.
 
 pub use civ_engine::domain::dto_bridge::RenderLayersPayload;
+use civ_engine::domain::field_battle::FieldBattleOutcome;
 pub use civ_engine::domain::render_frame::{RenderFramePayload, RenderMapPayload, RenderUiParams};
 use civ_engine::domain::siege_battle_apply::SiegeBattleError;
 pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattlePayload, WallMs};
@@ -91,6 +92,10 @@ pub enum EngineCommand {
     /// `main.ts:31051-31056` @ `07d2fbd72`). `force=false` keeps a march-then-attack plan; no plan is
     /// `Ok` without changes; an unknown or foreign unit is rejected (`UnitNotFound` / `UnitNotOwned`).
     CancelPlannedMarch { unit_id: u64, force: bool },
+    /// R-CLAUDE-D6-ROZWIAZANIE-JEDNOSTKI-20261231: web `disbandPlayerUnit` (`main.ts:7327`) of one human unit.
+    /// The unit leaves the state and its manpower returns to the empire pool; an unknown or foreign unit is
+    /// rejected with `UnitNotFound` / `UnitNotOwned` and the state is unchanged.
+    DisbandUnit { unit_id: u64 },
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: web `addItem` (`ui/cityPanel.ts:6454`) dla miasta gracza
     /// `city_id`: dodaje do kolejki budowy pozycje `id` rodzaju `item_kind` (`budynek`; `jednostka` jest odrzucana).
     /// Klient podaje tylko rodzaj i id; dozwolone pozycje i koszt liczy silnik (`available_production`).
@@ -303,6 +308,13 @@ pub enum EngineCommand {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         new_game_limits: Option<NewGameLimitsInput>,
     },
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: resolves the pending field battle automatically (web `onAuto` ->
+    /// `doMapAutoResolve`, `main.ts:33558`). The result (winner, losses, deaths) is in the `fieldBattle` field of the response.
+    /// Without an open battle: `engine_rejected`.
+    ResolveFieldBattle,
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: closing the pre-battle window without a resolution (web `onCancel`,
+    /// `hidePreBattle()`, `main.ts:33630`); the state is unchanged apart from the battle session.
+    CancelFieldBattle,
 }
 
 impl EngineCommand {
@@ -941,7 +953,7 @@ impl NewGameCatalogDto {
 }
 
 /// JSON response returned by the Tauri command.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BridgeResponse {
     pub contract_version: u16,
@@ -993,6 +1005,10 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `turnEvents`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplo_list: Option<DiploListDto>,
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: the `ResolveFieldBattle` result next to `result` (`State`); absent for
+    /// the other commands, so their JSON is unchanged.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub field_battle: Option<FieldBattleOutcome>,
 }
 
 /// Events produced by a successful mutating command.
@@ -1028,6 +1044,17 @@ impl BridgeEvent {
     }
 }
 
+/// An engine refusal as a bridge error: [`PlayableError::WarConsentRequired`] gets its own code
+/// [`BridgeErrorCode::WarConsentRequired`]; the rest stays `engine_rejected` with the same text.
+fn playable_rejected(error: civ_engine::domain::playable::PlayableError) -> BridgeError {
+    match error {
+        civ_engine::domain::playable::PlayableError::WarConsentRequired { .. } => {
+            BridgeError::war_consent_required(error.to_string())
+        }
+        other => BridgeError::engine_rejected(other.to_string()),
+    }
+}
+
 /// Stable, serializable error returned when the command cannot be completed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -1035,6 +1062,9 @@ pub enum BridgeErrorCode {
     InvalidRequest,
     UnsupportedVersion,
     EngineRejected,
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224 (K6, round 1 defence): an attack on another owner without war. Web asks for consent
+    /// (`withPlayerWarConsent`, `main.ts:33397`); the port refuses with a machine code and the state is unchanged. The code is additive.
+    WarConsentRequired,
     EventEmission,
     Internal,
 }
@@ -1122,6 +1152,16 @@ impl BridgeError {
         }
     }
 
+    /// K6 (round 1 defence): refusal of war consent, a separate machine code instead of `engine_rejected`.
+    pub fn war_consent_required(message: impl Into<String>) -> Self {
+        Self {
+            code: BridgeErrorCode::WarConsentRequired,
+            message: message.into(),
+            siege_battle: None,
+            refusal: None,
+        }
+    }
+
     pub fn event_emission(message: impl Into<String>) -> Self {
         Self {
             code: BridgeErrorCode::EventEmission,
@@ -1162,6 +1202,12 @@ impl std::error::Error for BridgeError {}
 /// Adapter seam used by the versioned dispatcher.
 pub trait EnginePort {
     fn execute(&mut self, command: EngineCommand) -> Result<EngineState, BridgeError>;
+
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: the result of the last [`EngineCommand::ResolveFieldBattle`] (the answer
+    /// `fieldBattle`). Engine adapters without a game session: `None`.
+    fn last_field_battle_outcome(&self) -> Option<FieldBattleOutcome> {
+        None
+    }
 
     /// R-RUSTPORT-P4-364-BRIDGE-LAYERS-R2: renderer layers of seat `seat` (`None` = active human seat).
     /// Adapters without a session fog state reject the query.
@@ -1622,6 +1668,9 @@ fn siege_battle_on_game(
 ) -> Result<SiegeBattlePayload, BridgeError> {
     let result = match command {
         EngineCommand::StartSiegeStorm { city_id, unit_id } => {
+            // K5 (round 1 defence): the field pre-battle window is modal (web `showPreBattle`); a storm from the map waits.
+            game.ensure_no_field_battle()
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
             game.start_siege_storm(*city_id, *unit_id)
         }
         EngineCommand::StepSiegeBattle { wall_ms } => game.step_siege_battle(wall_ms.0),
@@ -1660,7 +1709,7 @@ fn abort_siege_battle(game: &mut PlayableGame) -> Result<SiegeBattlePayload, Sie
 }
 
 /// Result of dispatching one request, including events the Tauri shell emits.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct BridgeDispatch {
     pub response: BridgeResponse,
     pub events: Vec<BridgeEvent>,
@@ -1750,6 +1799,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1778,6 +1828,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1806,6 +1857,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1829,6 +1881,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1852,6 +1905,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1875,6 +1929,7 @@ where
                     city_panel: Some(city_panel),
                     turn_events: None,
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1898,6 +1953,7 @@ where
                     city_panel: None,
                     turn_events: Some(turn_events),
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1921,6 +1977,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: Some(diplo_list),
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1944,6 +2001,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -1967,6 +2025,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -2095,6 +2154,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -2118,6 +2178,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events: Vec::new(),
             });
@@ -2152,6 +2213,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    field_battle: None,
                 },
                 events,
             });
@@ -2172,6 +2234,11 @@ where
         if let Some(next_session_generation) = next_session_generation {
             self.session_generation = Some(next_session_generation);
         }
+        let field_battle = if matches!(command, EngineCommand::ResolveFieldBattle) {
+            self.adapter.last_field_battle_outcome()
+        } else {
+            None
+        };
         let response = BridgeResponse {
             contract_version: CONTRACT_VERSION,
             request_id: request_id.clone(),
@@ -2189,6 +2256,7 @@ where
             city_panel: None,
             turn_events: None,
             diplo_list: None,
+            field_battle,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -2228,6 +2296,8 @@ pub struct CivEngineAdapter {
     /// Fixture testowy: `CreateSession` buduje stara mape 8x5 (`fixture_session_map`) zamiast mapy
     /// z generatora. Domyslnie `false` (sciezka produkcyjna).
     fixture_map: bool,
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: the result of the last `ResolveFieldBattle` (outside the state, outside the save).
+    last_field_battle: Option<FieldBattleOutcome>,
 }
 
 impl Default for CivEngineAdapter {
@@ -2236,6 +2306,7 @@ impl Default for CivEngineAdapter {
             game: PlayableGame::new(StartGameParams::default())
                 .expect("default playable scenario must be valid"),
             fixture_map: false,
+            last_field_battle: None,
         }
     }
 }
@@ -2247,6 +2318,7 @@ impl CivEngineAdapter {
         Self {
             game,
             fixture_map: false,
+            last_field_battle: None,
         }
     }
 
@@ -2262,6 +2334,7 @@ impl CivEngineAdapter {
             game: PlayableGame::new_with_session_map(params, plan)
                 .expect("fixture playable scenario must be valid"),
             fixture_map: true,
+            last_field_battle: None,
         }
     }
 
@@ -2282,6 +2355,10 @@ impl CivEngineAdapter {
 }
 
 impl EnginePort for CivEngineAdapter {
+    fn last_field_battle_outcome(&self) -> Option<FieldBattleOutcome> {
+        self.last_field_battle.clone()
+    }
+
     fn execute(&mut self, command: EngineCommand) -> Result<EngineState, BridgeError> {
         match command {
             EngineCommand::CreateSession { params } => {
@@ -2312,10 +2389,14 @@ impl EnginePort for CivEngineAdapter {
             } => self
                 .game
                 .move_unit_with_attack(unit_id, destination, attack_unit_id)
-                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+                .map_err(playable_rejected)?,
             EngineCommand::CancelPlannedMarch { unit_id, force } => self
                 .game
                 .cancel_planned_march(unit_id, force)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::DisbandUnit { unit_id } => self
+                .game
+                .disband_unit(unit_id)
                 .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
             EngineCommand::EnqueueCityProduction {
                 city_id,
@@ -2422,6 +2503,17 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::SaveGame => {
                 return self.save_game().map(|(state, _)| state);
             }
+            EngineCommand::ResolveFieldBattle => {
+                let outcome = self
+                    .game
+                    .resolve_field_battle_auto()
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.last_field_battle = Some(outcome);
+            }
+            EngineCommand::CancelFieldBattle => self
+                .game
+                .cancel_field_battle()
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
             EngineCommand::LoadGame { save } => return self.load_game(&save),
         }
 
@@ -2544,6 +2636,15 @@ impl Default for MockEngineAdapter {
 }
 
 impl MockEngineAdapter {
+    /// Mock whose session is the given game (the mock counterpart of [`CivEngineAdapter::from_game`]).
+    pub fn from_game(game: PlayableGame) -> Self {
+        Self {
+            state: game.state().clone(),
+            game: Some(game),
+            calls: Vec::new(),
+        }
+    }
+
     pub fn calls(&self) -> &[EngineCommand] {
         &self.calls
     }
@@ -2616,7 +2717,7 @@ impl EnginePort for MockEngineAdapter {
                     BridgeError::engine_rejected("create session before moving a unit")
                 })?;
                 game.move_unit_with_attack(unit_id, destination, attack_unit_id)
-                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                    .map_err(playable_rejected)?;
                 self.state = game.state().clone();
             }
             EngineCommand::CancelPlannedMarch { unit_id, force } => {
@@ -2624,6 +2725,14 @@ impl EnginePort for MockEngineAdapter {
                     BridgeError::engine_rejected("create session before cancelling a march")
                 })?;
                 game.cancel_planned_march(unit_id, force)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::DisbandUnit { unit_id } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before disbanding a unit")
+                })?;
+                game.disband_unit(unit_id)
                     .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
                 self.state = game.state().clone();
             }
@@ -2789,6 +2898,11 @@ impl EnginePort for MockEngineAdapter {
             }
             EngineCommand::SaveGame => {
                 return self.save_game_on_mock().map(|(state, _)| state);
+            }
+            EngineCommand::ResolveFieldBattle | EngineCommand::CancelFieldBattle => {
+                return Err(BridgeError::engine_rejected(
+                    "field battle: mock adapter has no game session",
+                ));
             }
             EngineCommand::LoadGame { save } => {
                 let game = load_game_text(&save)?;

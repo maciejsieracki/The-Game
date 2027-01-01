@@ -70,6 +70,7 @@ fn state(seed: u32, fort: &[&str]) -> PlayableState {
     .clone();
     for t in &mut st.map.tiles {
         t.terrain = PlayableTerrain::Plains;
+        t.forest = false;
         t.passable = true;
     }
     st.units.clear();
@@ -483,9 +484,9 @@ fn strzelec_wiezy_i_mur_kamienny() {
     );
 }
 
-/// Miasto bez obwarowań: szturm odrzucony typowanym błędem adaptera (`CityWithoutWall`) przed otwarciem bitwy.
+/// City without walls: the storm is refused with the typed `CityWithoutWall` error before a battle opens.
 #[test]
-fn bez_obwarowan_blad_adaptera_bez_bitwy() {
+fn city_without_wall_is_refused_before_battle_with_own_code() {
     let mut b = bridge_for(state(15, &[]));
     let e = send(
         &mut b,
@@ -495,8 +496,10 @@ fn bez_obwarowan_blad_adaptera_bez_bitwy() {
         },
     )
     .expect_err("brak muru");
-    assert!(
-        matches!(e.siege_battle, Some(SiegeBattleErrorDto::Adapter { .. })),
+    // Pin `main.ts:36814-36817`: the wall-less city has its own DTO code (`cityWithoutWall`), not the generic adapter.
+    assert_eq!(
+        e.siege_battle,
+        Some(SiegeBattleErrorDto::CityWithoutWall { city_id: CITY }),
         "{e:?}"
     );
     let e = send(&mut b, EngineCommand::AbortSiegeBattle).expect_err("brak bitwy");
@@ -601,6 +604,10 @@ fn kazdy_wariant_bledu_ma_kod_i_ten_sam_tekst() {
         (
             SiegeBattleError::NoDefendersCaptureRequested { city_id: 9 },
             json!({"code": "no_defenders_capture_requested", "cityId": 9}),
+        ),
+        (
+            SiegeBattleError::CityWithoutWall { city_id: 10 },
+            json!({"code": "city_without_wall", "cityId": 10}),
         ),
         (
             SiegeBattleError::Session(SessionError::NotFinished),

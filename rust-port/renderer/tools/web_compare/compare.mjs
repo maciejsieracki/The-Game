@@ -20,6 +20,11 @@
 // objects, projected by tests/gpu_web_compare.rs) and measures every ROI with
 // the same masked metrics and thresholds; any ROI over them → exit 1, even
 // when the whole frame passes (objects are < 1% of the frame).
+// A ROI with `cloudMask: false` is measured on every pixel
+// (R-CLAUDE-R3D-D1-TERENY-KOMPLET-20261231, the terrain scenes): polar land
+// (0xeef2f8) is itself a light grey blob, so the cloud mask would cut every
+// dark Rust error on it out of the ROI. The scene must keep clouds off such a
+// ROI itself.
 // Shadow layer (R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223): a ROI with
 // `layer: "shadow"` is measured, with the same metrics and thresholds, on the
 // sun visibility instead of the frame. Per pixel, sums over RGB:
@@ -236,7 +241,11 @@ if (roiPath) {
       console.error(`unknown ROI layer ${JSON.stringify(r)}`);
       process.exit(2);
     }
-    const m = r.layer ? metrics(false, r, ...layers) : metrics(true, r);
+    if (r.cloudMask !== undefined && typeof r.cloudMask !== 'boolean') {
+      console.error(`bad ROI cloudMask ${JSON.stringify(r)}`);
+      process.exit(2);
+    }
+    const m = r.layer ? metrics(false, r, ...layers) : metrics(r.cloudMask !== false, r);
     const px = r.layer ? { webShadowPx: shadowed(layers[0], r), rustShadowPx: shadowed(layers[1], r) } : {};
     const p = within(m) && !(r.casts && px.webShadowPx === 0);
     roi.push({ ...r, ...px, masked: m, pass: p });

@@ -1,0 +1,1222 @@
+{
+  "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "generator": "rust-port/engine/tests/p6_marsz_bitwa_gen.mjs",
+  "generatorSha256": "57930fae6e7cf17fa5c3d1792363fd84388b34ef2e82df83406122e295525213",
+  "resolve": [
+    {
+      "name": "attacker_advantage_no_draw",
+      "mAtk": 20,
+      "mDef": 10,
+      "rng": [
+        0.9
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.1828,
+      "lossDefPct": 0.8172,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "defender_advantage_no_draw",
+      "mAtk": 10,
+      "mDef": 30,
+      "rng": [
+        0.9
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.8876,
+      "lossDefPct": 0.1124,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "tie_M",
+      "mAtk": 10,
+      "mDef": 10.05,
+      "rng": [
+        0.9
+      ],
+      "winner": "tie",
+      "lossAtkPct": 0.4,
+      "lossDefPct": 0.4,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "tie_M_equal",
+      "mAtk": 10,
+      "mDef": 10,
+      "rng": [
+        0.9
+      ],
+      "winner": "tie",
+      "lossAtkPct": 0.4,
+      "lossDefPct": 0.4,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "no_strength_both_zero",
+      "mAtk": 0,
+      "mDef": 0,
+      "rng": [
+        0.9
+      ],
+      "winner": "none",
+      "lossAtkPct": 0,
+      "lossDefPct": 0,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "defender_no_strength_attacker_wins",
+      "mAtk": 5,
+      "mDef": 0,
+      "rng": [
+        0.9
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.0609,
+      "lossDefPct": 0.9391,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "attacker_no_strength_defender_wins",
+      "mAtk": 0,
+      "mDef": 5,
+      "rng": [
+        0.9
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.9391,
+      "lossDefPct": 0.0609,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "low_R_no_upset",
+      "mAtk": 10,
+      "mDef": 10.5,
+      "rng": [
+        0.5
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.6039,
+      "lossDefPct": 0.3961,
+      "upset": false,
+      "rngCalls": 1
+    },
+    {
+      "name": "low_R_upset_to_attacker",
+      "mAtk": 10,
+      "mDef": 10.5,
+      "rng": [
+        0.1
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.3961,
+      "lossDefPct": 0.6039,
+      "upset": true,
+      "rngCalls": 1
+    },
+    {
+      "name": "low_R_upset_to_defender",
+      "mAtk": 10.5,
+      "mDef": 10,
+      "rng": [
+        0.1
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.6039,
+      "lossDefPct": 0.3961,
+      "upset": true,
+      "rngCalls": 1
+    },
+    {
+      "name": "random_00",
+      "mAtk": 57.5,
+      "mDef": 40.7,
+      "rng": [
+        0.5465816075447947,
+        0.059223458636552095,
+        0.36329363845288754
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.2774,
+      "lossDefPct": 0.7226,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_01",
+      "mAtk": 0.9,
+      "mDef": 4.8,
+      "rng": [
+        0.9301047502085567,
+        0.38602001196704805,
+        0.4941173242405057
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.9361,
+      "lossDefPct": 0.0639,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_02",
+      "mAtk": 60,
+      "mDef": 30.9,
+      "rng": [
+        0.5928162604104728,
+        0.6527245207689703,
+        0.44038632535375655
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.1894,
+      "lossDefPct": 0.8106,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_03",
+      "mAtk": 34,
+      "mDef": 37.3,
+      "rng": [
+        0.5412117808591574,
+        0.31099536176770926,
+        0.9343566840980202
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.6242,
+      "lossDefPct": 0.3758,
+      "upset": false,
+      "rngCalls": 1
+    },
+    {
+      "name": "random_04",
+      "mAtk": 26.2,
+      "mDef": 28.8,
+      "rng": [
+        0.7266544017475098,
+        0.1704931645654142,
+        0.7701654857955873
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.6251,
+      "lossDefPct": 0.3749,
+      "upset": false,
+      "rngCalls": 1
+    },
+    {
+      "name": "random_05",
+      "mAtk": 56.6,
+      "mDef": 18.6,
+      "rng": [
+        0.18590075056999922,
+        0.3502631026785821,
+        0.15625985502265394
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.1105,
+      "lossDefPct": 0.8895,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_06",
+      "mAtk": 50.5,
+      "mDef": 44.3,
+      "rng": [
+        0.7297813009936363,
+        0.6151489194016904,
+        0.8253351736348122
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.3589,
+      "lossDefPct": 0.6411,
+      "upset": false,
+      "rngCalls": 1
+    },
+    {
+      "name": "random_07",
+      "mAtk": 16.5,
+      "mDef": 49,
+      "rng": [
+        0.5296685926150531,
+        0.40636542066931725,
+        0.545305140549317
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.8862,
+      "lossDefPct": 0.1138,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_08",
+      "mAtk": 56.5,
+      "mDef": 34.4,
+      "rng": [
+        0.014423640677705407,
+        0.40735748410224915,
+        0.37721110903657973
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.2316,
+      "lossDefPct": 0.7684,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_09",
+      "mAtk": 46.6,
+      "mDef": 20.8,
+      "rng": [
+        0.2674012975767255,
+        0.1578742451965809,
+        0.30518948240205646
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.1595,
+      "lossDefPct": 0.8405,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_10",
+      "mAtk": 51,
+      "mDef": 7.5,
+      "rng": [
+        0.5514606232754886,
+        0.5099597934167832,
+        0.0819903495721519
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.0421,
+      "lossDefPct": 0.9579,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_11",
+      "mAtk": 5.1,
+      "mDef": 1.7,
+      "rng": [
+        0.37858739821240306,
+        0.8550498976837844,
+        0.02976406319066882
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.1124,
+      "lossDefPct": 0.8876,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_12",
+      "mAtk": 25.3,
+      "mDef": 50.1,
+      "rng": [
+        0.937909486470744,
+        0.6941106216982007,
+        0.7791874860413373
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.815,
+      "lossDefPct": 0.185,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_13",
+      "mAtk": 41.8,
+      "mDef": 1.4,
+      "rng": [
+        0.03490243782289326,
+        0.3707197846379131,
+        0.32004600344225764
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.0071,
+      "lossDefPct": 0.9929,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_14",
+      "mAtk": 46.8,
+      "mDef": 56,
+      "rng": [
+        0.7540077306330204,
+        0.8636516018304974,
+        0.20443112612701952
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.6614,
+      "lossDefPct": 0.3386,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_15",
+      "mAtk": 58.3,
+      "mDef": 9.6,
+      "rng": [
+        0.07453411049209535,
+        0.7131544493604451,
+        0.9273751894943416
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.0482,
+      "lossDefPct": 0.9518,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_16",
+      "mAtk": 3.5,
+      "mDef": 53.8,
+      "rng": [
+        0.9183869273401797,
+        0.6516207207459956,
+        0.9144733343273401
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.9842,
+      "lossDefPct": 0.0158,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_17",
+      "mAtk": 18.6,
+      "mDef": 24.4,
+      "rng": [
+        0.4608843857422471,
+        0.8558239650446922,
+        0.012268727645277977
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.6968,
+      "lossDefPct": 0.3032,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_18",
+      "mAtk": 41,
+      "mDef": 0.3,
+      "rng": [
+        0.20685084955766797,
+        0.4394710655324161,
+        0.8817299960646778
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.0049,
+      "lossDefPct": 0.9951,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_19",
+      "mAtk": 12.9,
+      "mDef": 17.9,
+      "rng": [
+        0.34850838780403137,
+        0.7725676607806236,
+        0.7583005344495177
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.7165,
+      "lossDefPct": 0.2835,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_20",
+      "mAtk": 50.1,
+      "mDef": 36.2,
+      "rng": [
+        0.6802190474700183,
+        0.6708747833035886,
+        0.9802524116821587
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.2844,
+      "lossDefPct": 0.7156,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_21",
+      "mAtk": 42.3,
+      "mDef": 29,
+      "rng": [
+        0.5851679402403533,
+        0.45487279584631324,
+        0.27246630075387657
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.267,
+      "lossDefPct": 0.733,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_22",
+      "mAtk": 39.5,
+      "mDef": 43.3,
+      "rng": [
+        0.03529869765043259,
+        0.23860813933424652,
+        0.9174201872665435
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.3762,
+      "lossDefPct": 0.6238,
+      "upset": true,
+      "rngCalls": 1
+    },
+    {
+      "name": "random_23",
+      "mAtk": 35.1,
+      "mDef": 23,
+      "rng": [
+        0.26337075931951404,
+        0.6928313905373216,
+        0.5253567972686142
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.2529,
+      "lossDefPct": 0.7471,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_24",
+      "mAtk": 41.7,
+      "mDef": 5.6,
+      "rng": [
+        0.42113511892966926,
+        0.7183105400763452,
+        0.29223061189986765
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.0377,
+      "lossDefPct": 0.9623,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_25",
+      "mAtk": 2.9,
+      "mDef": 34.2,
+      "rng": [
+        0.9523704396560788,
+        0.9508138173259795,
+        0.29862246778793633
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.9783,
+      "lossDefPct": 0.0217,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_26",
+      "mAtk": 43.2,
+      "mDef": 59.6,
+      "rng": [
+        0.785936679225415,
+        0.7326291694771498,
+        0.11620491137728095
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.7145,
+      "lossDefPct": 0.2855,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_27",
+      "mAtk": 17.7,
+      "mDef": 52.9,
+      "rng": [
+        0.5388704638462514,
+        0.881485182326287,
+        0.47438462544232607
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.8871,
+      "lossDefPct": 0.1129,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_28",
+      "mAtk": 35.4,
+      "mDef": 33.9,
+      "rng": [
+        0.5920434247236699,
+        0.8368101369123906,
+        0.5864922846667469
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.3987,
+      "lossDefPct": 0.6013,
+      "upset": false,
+      "rngCalls": 1
+    },
+    {
+      "name": "random_29",
+      "mAtk": 13.3,
+      "mDef": 8.6,
+      "rng": [
+        0.3761094349902123,
+        0.5662837650161237,
+        0.2774929089937359
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.2489,
+      "lossDefPct": 0.7511,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_30",
+      "mAtk": 7.8,
+      "mDef": 52.8,
+      "rng": [
+        0.6382090745028108,
+        0.26807468733750284,
+        0.38647415372543037
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.9577,
+      "lossDefPct": 0.0423,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_31",
+      "mAtk": 55.8,
+      "mDef": 27.4,
+      "rng": [
+        0.6698921828065068,
+        0.75171257276088,
+        0.07844005525112152
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.1789,
+      "lossDefPct": 0.8211,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_32",
+      "mAtk": 30.9,
+      "mDef": 45.3,
+      "rng": [
+        0.3640132173895836,
+        0.44512226758524776,
+        0.5833260789513588
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.7346,
+      "lossDefPct": 0.2654,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_33",
+      "mAtk": 20.4,
+      "mDef": 57.2,
+      "rng": [
+        0.0755441109649837,
+        0.7267219941131771,
+        0.8605986640322953
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.8781,
+      "lossDefPct": 0.1219,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_34",
+      "mAtk": 35.8,
+      "mDef": 2,
+      "rng": [
+        0.3983839040156454,
+        0.43628472415730357,
+        0.7837601772043854
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.0132,
+      "lossDefPct": 0.9868,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_35",
+      "mAtk": 56.2,
+      "mDef": 58.2,
+      "rng": [
+        0.27753763855434954,
+        0.20668722013942897,
+        0.025562746450304985
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.5973,
+      "lossDefPct": 0.4027,
+      "upset": false,
+      "rngCalls": 1
+    },
+    {
+      "name": "random_36",
+      "mAtk": 40.2,
+      "mDef": 58.7,
+      "rng": [
+        0.5781637297477573,
+        0.6503650003578514,
+        0.49414753052406013
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.7333,
+      "lossDefPct": 0.2667,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_37",
+      "mAtk": 3.4,
+      "mDef": 22.1,
+      "rng": [
+        0.05200432566925883,
+        0.8548794277012348,
+        0.6123622220475227
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.9556,
+      "lossDefPct": 0.0444,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_38",
+      "mAtk": 18.6,
+      "mDef": 31.9,
+      "rng": [
+        0.035033420426771045,
+        0.5913112245034426,
+        0.8353297277353704
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.7802,
+      "lossDefPct": 0.2198,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_39",
+      "mAtk": 30.5,
+      "mDef": 2.5,
+      "rng": [
+        0.3675662206951529,
+        0.6669261795468628,
+        0.7359774571377784
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.0209,
+      "lossDefPct": 0.9791,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_40",
+      "mAtk": 51.3,
+      "mDef": 57.5,
+      "rng": [
+        0.6347175079863518,
+        0.19652994675561786,
+        0.9664794427808374
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.6337,
+      "lossDefPct": 0.3663,
+      "upset": false,
+      "rngCalls": 1
+    },
+    {
+      "name": "random_41",
+      "mAtk": 21.9,
+      "mDef": 56,
+      "rng": [
+        0.15781329362653196,
+        0.7494726977311075,
+        0.5229518422856927
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.8639,
+      "lossDefPct": 0.1361,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_42",
+      "mAtk": 18.3,
+      "mDef": 25.7,
+      "rng": [
+        0.6016058991663158,
+        0.008930838899686933,
+        0.8739917250350118
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.7206,
+      "lossDefPct": 0.2794,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_43",
+      "mAtk": 28.6,
+      "mDef": 19.5,
+      "rng": [
+        0.3130593860987574,
+        0.27032319898717105,
+        0.7713865172117949
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.2652,
+      "lossDefPct": 0.7348,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_44",
+      "mAtk": 37,
+      "mDef": 30.3,
+      "rng": [
+        0.8141660785768181,
+        0.423174015711993,
+        0.5408545432146639
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.3305,
+      "lossDefPct": 0.6695,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_45",
+      "mAtk": 46.2,
+      "mDef": 11.3,
+      "rng": [
+        0.41682491451501846,
+        0.024267134722322226,
+        0.5342511832714081
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.0775,
+      "lossDefPct": 0.9225,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_46",
+      "mAtk": 22,
+      "mDef": 59.7,
+      "rng": [
+        0.5374199070502073,
+        0.5093897480983287,
+        0.08158527291379869
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.8732,
+      "lossDefPct": 0.1268,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_47",
+      "mAtk": 41,
+      "mDef": 58.6,
+      "rng": [
+        0.891876416048035,
+        0.7627176905516535,
+        0.9271804713644087
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.7264,
+      "lossDefPct": 0.2736,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_48",
+      "mAtk": 47.9,
+      "mDef": 26,
+      "rng": [
+        0.47627238160930574,
+        0.6953667989000678,
+        0.11781969713047147
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.2018,
+      "lossDefPct": 0.7982,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_49",
+      "mAtk": 1.4,
+      "mDef": 51.9,
+      "rng": [
+        0.022003486985340714,
+        0.8564251693896949,
+        0.8600531576666981
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.9945,
+      "lossDefPct": 0.0055,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_50",
+      "mAtk": 32.6,
+      "mDef": 52.9,
+      "rng": [
+        0.33477273234166205,
+        0.28193150367587805,
+        0.28350933315232396
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.7651,
+      "lossDefPct": 0.2349,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_51",
+      "mAtk": 10.6,
+      "mDef": 45.3,
+      "rng": [
+        0.6371077003423125,
+        0.5607075339648873,
+        0.10429589776322246
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.9265,
+      "lossDefPct": 0.0735,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_52",
+      "mAtk": 45.2,
+      "mDef": 43.5,
+      "rng": [
+        0.34863565349951386,
+        0.43677020561881363,
+        0.42205181042663753
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.4011,
+      "lossDefPct": 0.5989,
+      "upset": false,
+      "rngCalls": 1
+    },
+    {
+      "name": "random_53",
+      "mAtk": 23.2,
+      "mDef": 15.6,
+      "rng": [
+        0.36409030528739095,
+        0.8220144533552229,
+        0.6268158229067922
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.2609,
+      "lossDefPct": 0.7391,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_54",
+      "mAtk": 55.4,
+      "mDef": 51,
+      "rng": [
+        0.10417405772022903,
+        0.055274151265621185,
+        0.02808044129051268
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.6197,
+      "lossDefPct": 0.3803,
+      "upset": true,
+      "rngCalls": 1
+    },
+    {
+      "name": "random_55",
+      "mAtk": 42.6,
+      "mDef": 36.1,
+      "rng": [
+        0.8917156218085438,
+        0.4060556225012988,
+        0.3320589270442724
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.3443,
+      "lossDefPct": 0.6557,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_56",
+      "mAtk": 30,
+      "mDef": 15.5,
+      "rng": [
+        0.5648754127323627,
+        0.5097856353968382,
+        0.5591610998380929
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.1902,
+      "lossDefPct": 0.8098,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_57",
+      "mAtk": 3.4,
+      "mDef": 31.1,
+      "rng": [
+        0.3065561167895794,
+        0.31734703714028,
+        0.7561107007786632
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.9705,
+      "lossDefPct": 0.0295,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_58",
+      "mAtk": 49,
+      "mDef": 33.8,
+      "rng": [
+        0.6210797629319131,
+        0.07431366993114352,
+        0.7672891754191369
+      ],
+      "winner": "attacker",
+      "lossAtkPct": 0.269,
+      "lossDefPct": 0.731,
+      "upset": false,
+      "rngCalls": 0
+    },
+    {
+      "name": "random_59",
+      "mAtk": 36,
+      "mDef": 59.7,
+      "rng": [
+        0.5978895232547075,
+        0.8963223551400006,
+        0.20331223728135228
+      ],
+      "winner": "defender",
+      "lossAtkPct": 0.7711,
+      "lossDefPct": 0.2289,
+      "upset": false,
+      "rngCalls": 0
+    }
+  ],
+  "geometry": [
+    {
+      "name": "attacker_wins",
+      "winner": "atakujacy",
+      "width": 6,
+      "battle": {
+        "q": 2,
+        "r": 0
+      },
+      "units": [
+        {
+          "id": "900",
+          "ownerId": 1,
+          "q": 1,
+          "r": 0,
+          "ruchLeft": 0
+        },
+        {
+          "id": "901",
+          "ownerId": 1,
+          "q": 1,
+          "r": 0,
+          "ruchLeft": 0
+        },
+        {
+          "id": "950",
+          "ownerId": 2,
+          "q": 2,
+          "r": 0,
+          "ruchLeft": 2
+        }
+      ],
+      "atkAnchor": "900",
+      "atkRoster": [
+        "900",
+        "901"
+      ],
+      "defRoster": [
+        "950"
+      ],
+      "expected": [
+        {
+          "id": "900",
+          "q": 2,
+          "r": 0,
+          "ruchLeft": 0
+        },
+        {
+          "id": "901",
+          "q": 2,
+          "r": 0,
+          "ruchLeft": 0
+        },
+        {
+          "id": "950",
+          "q": 3,
+          "r": 0,
+          "ruchLeft": 2
+        }
+      ]
+    },
+    {
+      "name": "defender_wins",
+      "winner": "obronca",
+      "width": 6,
+      "battle": {
+        "q": 2,
+        "r": 0
+      },
+      "units": [
+        {
+          "id": "900",
+          "ownerId": 1,
+          "q": 1,
+          "r": 0,
+          "ruchLeft": 0
+        },
+        {
+          "id": "950",
+          "ownerId": 2,
+          "q": 2,
+          "r": 0,
+          "ruchLeft": 2
+        },
+        {
+          "id": "951",
+          "ownerId": 2,
+          "q": 2,
+          "r": 0,
+          "ruchLeft": 2
+        }
+      ],
+      "atkAnchor": "900",
+      "atkRoster": [
+        "900"
+      ],
+      "defRoster": [
+        "950",
+        "951"
+      ],
+      "expected": [
+        {
+          "id": "900",
+          "q": 1,
+          "r": 0,
+          "ruchLeft": 0
+        },
+        {
+          "id": "950",
+          "q": 2,
+          "r": 0,
+          "ruchLeft": 2
+        },
+        {
+          "id": "951",
+          "q": 2,
+          "r": 0,
+          "ruchLeft": 2
+        }
+      ]
+    },
+    {
+      "name": "tie",
+      "winner": "remis",
+      "width": 6,
+      "battle": {
+        "q": 2,
+        "r": 0
+      },
+      "units": [
+        {
+          "id": "900",
+          "ownerId": 1,
+          "q": 1,
+          "r": 0,
+          "ruchLeft": 0
+        },
+        {
+          "id": "950",
+          "ownerId": 2,
+          "q": 2,
+          "r": 0,
+          "ruchLeft": 2
+        }
+      ],
+      "atkAnchor": "900",
+      "atkRoster": [
+        "900"
+      ],
+      "defRoster": [
+        "950"
+      ],
+      "expected": [
+        {
+          "id": "900",
+          "q": 0,
+          "r": 0,
+          "ruchLeft": 0
+        },
+        {
+          "id": "950",
+          "q": 3,
+          "r": 0,
+          "ruchLeft": 2
+        }
+      ]
+    }
+  ],
+  "difficulty": {
+    "easy": {
+      "level": 1,
+      "mult": 0.95,
+      "m": 26.6
+    },
+    "normal": {
+      "level": 2,
+      "mult": 1,
+      "m": 27
+    },
+    "hard": {
+      "level": 3,
+      "mult": 1.05,
+      "m": 27.4
+    }
+  }
+}

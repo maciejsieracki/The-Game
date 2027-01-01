@@ -9,7 +9,7 @@
 //!
 //! Swiadome ograniczenia (zob. raport): AI nie wchodzi do `state.players` (decyzja SESJA-AI-A: tura AI nie jest
 //! wpieta), jednostki AI/PM to `PlayableUnitKind::Warrior` z typem w `economy.units` (jak po zamianie),
-//! teren do sprawdzenia zakladania pochodzi z odtworzonego `GeneratedMap` (mapa sesji gubi gory/polar).
+//! the founding check reads its terrain from the `GeneratedMap` rebuilt from the session parameters.
 
 use std::collections::{BTreeMap, HashSet};
 use std::sync::OnceLock;
@@ -90,6 +90,8 @@ impl PlayableGame {
     /// miast-panstw oraz AI z planu klastra. Odrzuca: sesje bez planu startu, ponowne zalozenie pierwszego
     /// miasta oraz heks, na ktorym `canFoundCity` mowi nie.
     pub fn found_first_city(&mut self, position: Option<PositionDto>) -> Result<(), PlayableError> {
+        // The pre-battle window is modal (K5, defense round 1): founding a city waits until it closes.
+        self.ensure_no_field_battle()?;
         if let Some(result) = self.state.koniec_gry {
             return Err(PlayableError::GameAlreadyOver(result));
         }
@@ -142,6 +144,17 @@ impl PlayableGame {
         self.spawn_pending_same_type_rivals(&mut ctx, &mut plan, start);
         self.spawn_pending_foreign_clusters(&ctx, &mut plan);
         plan.unplaced_civilizations = self.count_unplaced_civilizations(&plan);
+        // D4-43 (web `setupAiOwnerEpoch`, main.ts:11132 in `spawnPendingSameTypeRivals`): rivals registered by
+        // the founding get the early-epoch techs of the start epoch. Owners of the start plan (main.ts:10938 in
+        // `applyClusterStartPlan`, run at new game main.ts:45176) are already granted at session start in
+        // `playable.rs`. Union over the whole registry, so those start grants are not changed.
+        let registered_ai_owner_ids: Vec<PlayerId> =
+            plan.ai_owners.iter().map(|entry| entry.owner_id).collect();
+        crate::domain::player_research::grant_ai_owner_start_techs(
+            &mut self.state.stores,
+            &registered_ai_owner_ids,
+            &self.state.params.epoch_id,
+        )?;
         self.state.start_plan = Some(plan);
         // R-CLAUDE-SESJA-AI-C-A-20261221 (D1): nowi wlasciciele (PM/kopie, obce klastry) -> `players`.
         self.state.sync_ai_players_from_plan();
@@ -256,6 +269,7 @@ impl PlayableGame {
             population: FOUNDING_CITY_POPULATION,
             culture: 0,
         });
+        self.state.map.clear_forest_under_city(position);
         id
     }
 

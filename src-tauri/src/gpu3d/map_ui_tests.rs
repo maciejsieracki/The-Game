@@ -147,9 +147,30 @@ struct Window {
 
 impl Window {
     fn new() -> Self {
-        EDIT.set(Some(busy));
         let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
         let generation = new_game(&engine);
+        Self::open(engine, generation)
+    }
+
+    /// The same game with plains in place of its deserts (2 movement points).
+    fn without_deserts() -> Self {
+        let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        new_game(&engine);
+        let save = send(&engine, EngineCommand::SaveGame).save_game;
+        let mut save: Value = serde_json::from_str(&save.expect("save")).expect("json");
+        let tiles = save.pointer_mut("/playable/state/map/tiles");
+        for tile in tiles.and_then(Value::as_array_mut).expect("tiles") {
+            if tile["terrain"] == json!("Desert") {
+                tile["terrain"] = json!("Plains");
+            }
+        }
+        let save = save.to_string();
+        let loaded = send(&engine, EngineCommand::LoadGame { save });
+        Self::open(engine, loaded.session_generation.expect("generation"))
+    }
+
+    fn open(engine: SharedEngine, generation: u64) -> Self {
+        EDIT.set(Some(busy));
         let scene = SessionScene::load(Arc::clone(&engine), generation).expect("scene");
         let mut rig = CameraRig::new(SIZE.0, SIZE.1);
         rig.set_map(scene.map_size().0, scene.map_size().1, generation);
@@ -651,7 +672,7 @@ fn a_change_asks_no_engine_and_keeps_the_rest() {
 #[test]
 fn a_change_during_a_march_keeps_the_glide() {
     let positions = |change: bool| {
-        let mut w = Window::new();
+        let mut w = Window::without_deserts();
         let generation = w.scene().generation();
         send(&w.engine, EngineCommand::SelectUnit { unit_id: 2 });
         w.handle.send(LoopCmd::SessionChanged { generation });
@@ -671,6 +692,8 @@ fn a_change_during_a_march_keeps_the_glide() {
         w.handle.send(LoopCmd::SessionChanged { generation });
         w.frame();
         assert!(test_move_anim(&w.world).is_some(), "a glide");
+        let to = w.scene().last_frame().expect("frame").units[1].hex;
+        assert_eq!((to.q, to.r), (from.q + 2, from.r - 1), "two hexes");
         let mut seen = Vec::new();
         for i in 0..200 {
             if change && i == 3 {

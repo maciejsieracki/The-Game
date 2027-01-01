@@ -82,6 +82,7 @@ fn state_for(s: &Scn) -> PlayableState {
     .clone();
     for t in &mut st.map.tiles {
         t.terrain = PlayableTerrain::Plains;
+        t.forest = false;
         t.passable = true;
     }
     st.units.clear();
@@ -566,10 +567,11 @@ fn bramki_startu_wg_launch_siege_storm() {
     // Miasto bez muru: `Miasto bez muru — uzyj zwyklej potyczki`.
     let mut no_wall = st.clone();
     no_wall.stores.buildings_by_city.insert(CITY, vec![]);
-    assert!(matches!(
+    // Pin `main.ts:36814-36817`: own error (`CityWithoutWall`), not the generic adapter error.
+    assert_eq!(
         err(&no_wall, CITY, ANCHOR),
-        SiegeBattleError::Adapter(_)
-    ));
+        SiegeBattleError::CityWithoutWall { city_id: CITY }
+    );
     // Bez obroncow: bez machin = mur nienaruszony; z machinami = zdobycie bez bitwy (hak T8).
     let mut empty = st.clone();
     empty.units.retain(|u| u.owner_id.get() != ENEMY);
@@ -596,33 +598,47 @@ fn puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most() {
     st.siege_machines_ready.clear();
     add_unit(&mut st, 7099, HUMAN, (CITY_POS.0 + 1, CITY_POS.1), "Taran");
 
+    // Pin `main.ts:36830-36834`: no defenders and a siege unit in the roster = capture without a battle (T8, #354).
+    // The city changes owner, no battle starts, and the state survives a save/load round trip (K4).
     let mut b = bridge_for(st.clone());
-    let capture = SiegeBattleErrorDto::NoDefendersCaptureRequested { city_id: CITY };
     let wall = SiegeBattleErrorDto::NoDefendersWallIntact { city_id: CITY };
-    let capture_save_before = save_text(&mut b);
-    assert_eq!(siege_battles_started(&capture_save_before), 0);
-    for attempt in 0..2 {
-        let err = send(&mut b, start()).expect_err("start bez obroncow jest odmowiony");
-        assert_eq!(err.code, BridgeErrorCode::EngineRejected);
-        assert_eq!(err.siege_battle, Some(capture.clone()), "proba {attempt}");
-        assert_eq!(
-            b.adapter().state(),
-            &st,
-            "odmowa zachowuje stan, proba {attempt}"
-        );
-        assert_no_active_siege_battle(
-            &mut b,
-            &format!("odmowa przejecia nie tworzy sesji, proba {attempt}"),
-        );
-        assert_eq!(
-            b.adapter().state(),
-            &st,
-            "StepSiegeBattle po odmowie nie zmienia mapy, proba {attempt}"
-        );
-    }
-    let capture_save_after = save_text(&mut b);
-    assert_eq!(capture_save_after, capture_save_before);
-    assert_eq!(siege_battles_started(&capture_save_after), 0);
+    let dispatch = send(&mut b, start()).expect("capture without battle");
+    let payload = battle(&dispatch);
+    assert_eq!(payload.phase, SiegeBattlePhaseDto::Applied);
+    assert!(payload.result.is_none());
+    let captured = payload
+        .no_battle_capture
+        .clone()
+        .expect("capture without battle carries the result");
+    assert!(captured.capture.captured);
+    assert_eq!(captured.capture.new_owner_id, HUMAN);
+    assert!(
+        captured.consumed_machines.is_empty(),
+        "no ready machines left in the state"
+    );
+    let captured_state = b.adapter().state().clone();
+    assert_eq!(
+        captured_state
+            .cities
+            .iter()
+            .find(|c| c.id == CityId::new(CITY))
+            .map(|c| c.owner_id),
+        Some(PlayerId::new(HUMAN))
+    );
+    let save = save_text(&mut b);
+    assert_eq!(siege_battles_started(&save), 0);
+    // K4: the save written after the capture loads and writes the same text again.
+    let (loaded, _) = PlayableGame::load_json(&save).expect("capture save loads");
+    assert_eq!(loaded.save_json().expect("resave"), save);
+    assert_eq!(
+        loaded
+            .state()
+            .cities
+            .iter()
+            .find(|c| c.id == CityId::new(CITY))
+            .map(|c| c.owner_id),
+        Some(PlayerId::new(HUMAN))
+    );
 
     let mut without_machine = st.clone();
     without_machine.units.retain(|u| u.id.get() != 7099);
@@ -688,10 +704,23 @@ fn puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most() {
     with_ready
         .siege_machines_ready
         .insert(CityId::new(CITY), vec![PlayableSiegeMachineKind::Taran]);
+    // Pin `main.ts:36830-36834`: a ready machine qualifies the capture without a battle; it is consumed.
     let mut b = bridge_for(with_ready.clone());
-    let err = send(&mut b, start()).expect_err("gotowa machina kwalifikuje przejecie");
-    assert_eq!(err.siege_battle, Some(capture));
-    assert_eq!(b.adapter().state(), &with_ready);
+    let dispatch = send(&mut b, start()).expect("ready machine qualifies the capture");
+    let captured = battle(&dispatch)
+        .no_battle_capture
+        .clone()
+        .expect("capture result");
+    assert_eq!(
+        captured.consumed_machines,
+        vec![PlayableSiegeMachineKind::Taran]
+    );
+    assert_eq!(captured.capture.new_owner_id, HUMAN);
+    assert!(!b
+        .adapter()
+        .state()
+        .siege_machines_ready
+        .contains_key(&CityId::new(CITY)));
 }
 
 #[test]
@@ -1021,7 +1050,7 @@ fn producent_wejscia_sesji_wg_pinu() {
         .iter_mut()
         .find(|t| t.position == pos)
         .expect("heks miasta")
-        .terrain = PlayableTerrain::Forest;
+        .forest = true;
     let w = input(&forest).world_terrain.expect("teren");
     assert_eq!((w.baza.as_str(), w.las, w.rzeka), ("rownina", true, false));
     let w = input(&st).world_terrain.expect("teren");
@@ -1077,4 +1106,81 @@ fn producent_wejscia_sesji_wg_pinu() {
             .expect_err("sam sojusznik nie broni"),
         SiegeBattleError::NoDefendersCaptureRequested { city_id: CITY }
     );
+}
+
+/// Pin `main.ts:36830-36834`: a city without defenders is taken without a battle by the ready siege machines
+/// (`consumeReadyMachines` + `captureCityWithoutBattle`). The machines are consumed, the owner changes, and a second
+/// storm on the now-own city is refused without a state change (no double capture).
+#[test]
+fn capture_without_defenders_consumes_ready_machines() {
+    let mut st = state_for(&scn_quick());
+    st.units.retain(|u| u.owner_id.get() != ENEMY);
+    st.siege_machines_ready
+        .insert(CityId::new(CITY), vec![PlayableSiegeMachineKind::Wieza]);
+    let mut b = bridge_for(st);
+    let dispatch = send(&mut b, start()).expect("capture without defenders");
+    let captured = battle(&dispatch)
+        .no_battle_capture
+        .clone()
+        .expect("capture result");
+    assert_eq!(
+        captured.consumed_machines,
+        vec![PlayableSiegeMachineKind::Wieza]
+    );
+    assert!(captured.capture.captured);
+    assert_eq!(captured.capture.old_owner_id, ENEMY);
+    assert_eq!(captured.capture.new_owner_id, HUMAN);
+    let state = b.adapter().state().clone();
+    assert!(!state.siege_machines_ready.contains_key(&CityId::new(CITY)));
+    let e = send(&mut b, start()).expect_err("city already belongs to the player");
+    assert_eq!(
+        e.siege_battle,
+        Some(SiegeBattleErrorDto::NotEnemyCity { city_id: CITY })
+    );
+    assert_eq!(
+        b.adapter().state(),
+        &state,
+        "refusal does not change the state"
+    );
+}
+
+/// Pin `post-battle-map.ts:493-595` vs `:377`: a capture without battle costs each unit 1 movement on its own; the
+/// stack minimum (`syncStackRuchLeft`) belongs to the move after a battle only. Movement 3 and 1 end at 2 and 0.
+#[test]
+fn capture_without_defenders_spends_movement_per_unit() {
+    const SLOW: u64 = 7555;
+    let mut st = state_for(&scn_quick());
+    st.units.retain(|u| u.id.get() == ANCHOR);
+    st.economy.units.retain(|id, _| *id == ANCHOR);
+    add_unit(
+        &mut st,
+        SLOW,
+        HUMAN,
+        (CITY_POS.0 + 1, CITY_POS.1),
+        "Wojownik",
+    );
+    for u in &mut st.units {
+        let points = if u.id.get() == ANCHOR { 3u8 } else { 1u8 };
+        u.movement = points.into();
+        u.movement_max = points.into();
+    }
+    st.siege_machines_ready
+        .insert(CityId::new(CITY), vec![PlayableSiegeMachineKind::Wieza]);
+    let mut b = bridge_for(st);
+    let dispatch = send(&mut b, start()).expect("capture without defenders");
+    let captured = battle(&dispatch)
+        .no_battle_capture
+        .clone()
+        .expect("capture result");
+    assert_eq!(captured.capture.entered_unit_ids, vec![ANCHOR, SLOW]);
+    let state = b.adapter().state();
+    for (id, left) in [(ANCHOR, 2u8), (SLOW, 0u8)] {
+        let unit = state.units.iter().find(|u| u.id.get() == id).expect("unit");
+        assert_eq!(
+            unit.movement,
+            civ_engine::domain::playable::MovementPoints::from(left),
+            "movement of unit {id}"
+        );
+        assert_eq!(unit.position, PositionDto::new(CITY_POS.0, CITY_POS.1));
+    }
 }

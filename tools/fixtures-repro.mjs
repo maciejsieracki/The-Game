@@ -323,17 +323,64 @@ export const RECIPES = [
   },
 ];
 
+// git without the pin token by default. The pin fetch passes its own env (pinFetchEnv) in opts, which overrides this.
 async function git(args, opts = {}) {
-  return execFileP('git', args, { maxBuffer: 64 * 1024 * 1024, timeout: 600000, ...opts });
+  return execFileP('git', args, { maxBuffer: 64 * 1024 * 1024, timeout: 600000, env: withoutPinToken(process.env), ...opts });
 }
 
-// Resolves a pin name to its full SHA with web-pins.sh and checks the expected prefix.
+// Unpacks a pin tarball (from fetchPins) into dir. Runs without the pin token.
+export async function extractPin(tarPath, dir) {
+  await execFileP('tar', ['-xf', tarPath, '-C', dir], { timeout: 600000, env: withoutPinToken(process.env) });
+}
+
+// Resolves a pin name to its full SHA with web-pins.sh and checks the expected prefix. Runs without the pin token.
 export async function resolvePin(name, repoRoot = REPO_ROOT) {
-  const { stdout } = await execFileP('bash', ['.github/scripts/web-pins.sh', 'sha', name], { cwd: repoRoot, timeout: 60000 });
+  const { stdout } = await execFileP('bash', ['.github/scripts/web-pins.sh', 'sha', name], { cwd: repoRoot, timeout: 60000, env: withoutPinToken(process.env) });
   const sha = stdout.trim();
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`pin ${name}: not a full SHA: '${sha}'`);
   if (!sha.startsWith(PIN_PREFIX[name])) throw new Error(`pin ${name}: ${sha} does not start with ${PIN_PREFIX[name]}`);
   return sha;
+}
+
+// Name of the environment variable that carries the token for fetching the pins from origin.
+// In CI it is set from secrets.GITHUB_TOKEN (tools-testy.yml, job fixtures-generatory); without it the
+// fetch runs anonymously, which works only while the repository is public.
+export const PIN_TOKEN_ENV = 'FIXTURES_PIN_TOKEN';
+
+// Copy of an environment without the pin token. Used for every child process except the pin fetch
+// (generators, npm, tar, git archive), so none of them inherits the token from process.env.
+export function withoutPinToken(base = process.env) {
+  const env = { ...base };
+  delete env[PIN_TOKEN_ENV];
+  return env;
+}
+
+// Environment for the git commands that fetch a pin. The token travels only in the environment of the
+// git process (GIT_CONFIG_* sets http.extraheader): it is not in argv, not in the URL and not written to
+// any git config file. GIT_TERMINAL_PROMPT=0 makes git fail at once instead of waiting for a username.
+// The entry is appended after any GIT_CONFIG_* entries already in the environment (the runner or a
+// wrapper may set some), so they keep their meaning.
+export function pinFetchEnv(token = process.env[PIN_TOKEN_ENV], baseEnv = process.env) {
+  const env = { ...baseEnv, GIT_TERMINAL_PROMPT: '0' };
+  if (token) {
+    const basic = Buffer.from(`x-access-token:${token}`).toString('base64');
+    const n = Number.parseInt(baseEnv.GIT_CONFIG_COUNT ?? '0', 10) || 0;
+    env.GIT_CONFIG_COUNT = String(n + 1);
+    env[`GIT_CONFIG_KEY_${n}`] = 'http.extraheader';
+    env[`GIT_CONFIG_VALUE_${n}`] = `AUTHORIZATION: Basic ${basic}`;
+  }
+  return env;
+}
+
+// Error for a failed pin fetch. The token value never reaches the message. Without a token the message
+// says how to provide one, because the repository may be private.
+export function pinFetchError(sha, err, token = process.env[PIN_TOKEN_ENV]) {
+  let detail = String(err.stderr || err.message || err).split('\n').find((l) => l.trim()) ?? '';
+  if (token) detail = detail.split(token).join('<redacted>');
+  const hint = token
+    ? `the token in ${PIN_TOKEN_ENV} was refused, or the commit is not reachable with it`
+    : `${PIN_TOKEN_ENV} is not set; the repository may be private, so set it to a token that can read it`;
+  return new Error(`cannot fetch pin ${sha} from origin (${hint}). git: ${detail.trim()}`);
 }
 
 // Shallow-fetches the pins (one fetch of depth 1 per SHA) into a throwaway repository and writes
@@ -344,11 +391,16 @@ export async function fetchPins(shas, work, repoRoot = REPO_ROOT) {
   await git(['init', '--quiet', pinRepo]);
   const { stdout: url } = await git(['-C', repoRoot, 'remote', 'get-url', 'origin']);
   const tars = new Map();
+  const env = pinFetchEnv();
   for (const sha of shas) {
-    await git(['-C', pinRepo, 'fetch', '--no-tags', '--depth=1', url.trim(), sha]);
+    try {
+      await git(['-C', pinRepo, 'fetch', '--no-tags', '--depth=1', url.trim(), sha], { env });
+    } catch (err) {
+      throw pinFetchError(sha, err);
+    }
     await git(['-C', pinRepo, 'cat-file', '-e', `${sha}^{commit}`]);
     const tar = join(work, `pin-${sha}.tar`);
-    await execFileP('bash', ['-c', `git -C "$1" archive --format=tar "$2" gra/src gra/data > "$3"`, 'bash', pinRepo, sha, tar], { timeout: 600000 });
+    await execFileP('bash', ['-c', `git -C "$1" archive --format=tar "$2" gra/src gra/data > "$3"`, 'bash', pinRepo, sha, tar], { timeout: 600000, env: withoutPinToken(process.env) });
     tars.set(sha, tar);
   }
   return tars;
@@ -372,7 +424,7 @@ export async function prepareRef(cacheDir) {
   if (!(await ok())) {
     await mkdir(cacheDir, { recursive: true });
     await writeFile(join(cacheDir, 'package.json'), JSON.stringify({ name: 'ref', private: true }));
-    await execFileP('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', `three@${THREE_VERSION}`, `esbuild@${ESBUILD_VERSION}`], { cwd: cacheDir, timeout: 300000 });
+    await execFileP('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', `three@${THREE_VERSION}`, `esbuild@${ESBUILD_VERSION}`], { cwd: cacheDir, timeout: 300000, env: withoutPinToken(process.env) });
   }
   if (!(await ok())) throw new Error(`ref: three@${THREE_VERSION} / esbuild@${ESBUILD_VERSION} do not match the pinned integrity`);
 }
@@ -387,6 +439,12 @@ function expand(s, ctx) {
   return s.replaceAll('{ref}', ctx.ref).replaceAll('{out}', ctx.out).replaceAll('{refscript}', ctx.refscript);
 }
 
+// Environment for the generator child processes (recipe steps, including the browser ones). The pin token
+// is removed: it is needed only by the git fetch of the pins (pinFetchEnv), never by a generator.
+export function generatorEnv(base, nodePath, extraEnv = {}) {
+  return { ...withoutPinToken(base), NODE_PATH: nodePath, ...extraEnv };
+}
+
 async function runStep(argv, cwd, ctx, stdoutTo, extraEnv = {}) {
   const [cmd0, ...args0] = argv.map((a) => expand(a, ctx));
   const cmd = cmd0 === 'node' ? process.execPath : cmd0;
@@ -396,7 +454,7 @@ async function runStep(argv, cwd, ctx, stdoutTo, extraEnv = {}) {
       timeout: 900000,
       maxBuffer: 512 * 1024 * 1024,
       encoding: 'buffer',
-      env: { ...process.env, NODE_PATH: ctx.nodePath, ...extraEnv },
+      env: generatorEnv(process.env, ctx.nodePath, extraEnv),
     });
     if (stdoutTo) await writeFile(expand(stdoutTo, ctx), stdout);
   } catch (err) {
@@ -555,7 +613,7 @@ export async function runRecipe(recipe, { S, root, tars, pinRepo }) {
   };
   let compared = [];
   try {
-    if (recipe.pin) await execFileP('tar', ['-xf', tars.get(recipe.pinSha), '-C', websrc], { timeout: 600000 });
+    if (recipe.pin) await extractPin(tars.get(recipe.pinSha), websrc);
     if (layout) await linkAssets(S, root);
     else await runStepsLinks(S, refscript);
     for (const [from, to] of recipe.copies) await cp(join(root, from), join(refscript, to));

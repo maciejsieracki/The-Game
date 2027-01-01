@@ -12,10 +12,14 @@
 //   * reguly: map/improvement-build.ts i wszystko, co importuje.
 // Atrapy (stan UI i renderer): `unitRenderer`, warstwa kopalni, `three` i inne pakiety npm.
 //
-// RZUTOWANIE TERENU (jedyna rzecz, ktora nie jest webem): sesja portu trzyma 4 rodzaje terenu
-// (`playable_terrain_of`), wiec web dostaje mape o tym samym, zrzutowanym terenie; `zloze`, `rzeka` i
-// `riverPaths` zostaja takie, jakie dal generator weba. Ile heksow zmienia samo rzutowanie, generator
-// drukuje w liniach `TEREN` (kandydat D4, nie przedmiot testu).
+// Web liczy na wlasnym, pelnym terenie i nakladce (R-CLAUDE-D4-TERENY-8-20261223); oba trafiaja do wektorow
+// (`teren`, `zlozaNakladka`), wiec test sprawdza tez, ze sesja portu ma te sama mape
+// (pod miastami bez lasu).
+//
+// The web generator keeps part of the clay and the horses in the overlay (`Nakladka.ZlozeGliny`, `.ZlozeKonia`);
+// the session state keeps them too (D4-21). `wynik` is always the web on its real map. When the web without
+// those overlays gives another set, that set is in `bezNakladekZloz`: the test expects it from the port with the
+// overlay deposits removed from the state.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -62,11 +66,13 @@ import { createImprovementBuildApi, collectRoadKeys, isMineImprovementKey } from
 import { filterBuildHighlightHexes, IMPROVEMENT_BUILD_HIGHLIGHT_OPACITY } from './render/buildHighlight';
 import { isImprovementAllowedForCiv } from './game/terrain-improvements';
 import { hasTradeRouteResourceAccess } from './game/trade-routes';
+import { canFoundCity } from './game/cities';
+import { clearForestUnderCity } from './game/city-hex-clear';
 import { fortTerritoryNodes } from './game/fort-territory';
 import { IMPROVEMENTS } from './render/improvements';
 import { Ulepszenie } from './types/hex';
 type CityNode = any; type TerritoryNode = any; type PlacedLayers = any; type ImprovementKey = any;
-export { DEFAULT_WORLD_DENSITY, defaultLandFractionPercentForTyp };
+export { DEFAULT_WORLD_DENSITY, defaultLandFractionPercentForTyp, canFoundCity, clearForestUnderCity };
 export const KEYS = IMPROVEMENTS.map((i: any) => i.key);
 export const world = (label: string, seed: number, typ: any, genOpts: any) =>
   generujSwiat(seed, rozmiarFromMenuLabel(label), typ, genOpts);
@@ -149,21 +155,24 @@ const quiet = (fn) => {
   console.info = console.log = () => {};
   try { return fn(); } finally { console.info = info; console.log = log; }
 };
-/** `playable_terrain_of` + `terrain_labels` portu. */
-function project(h) {
-  if (h.terenBazowy === 'morze' || h.terenBazowy === 'plytkie_morze') return ['morze', 'brak'];
-  if (h.nakladka === 'las') return ['rownina', 'las'];
-  if (h.terenBazowy === 'wzgorza' || h.terenBazowy === 'gory') return ['wzgorza', 'brak'];
-  return ['rownina', 'brak'];
+/** Litera heksu w polu `teren`: kod terenu bazowego, wielka litera = las. */
+const LETTER = {
+  laka: 'l', rownina: 'r', wzgorza: 'w', gory: 'g', pustynia: 'p', polarny: 'b', plytkie_morze: 's', morze: 'm',
+};
+function letter(h) {
+  const c = LETTER[h.terenBazowy];
+  if (!c) throw new Error(`nieznany teren ${h.terenBazowy}`);
+  return h.nakladka === 'las' ? c.toUpperCase() : c;
 }
+const depositOverlay = (h) => h.nakladka.startsWith('zloze_');
 const SWAP = { miedz: 'zelazo', zelazo: 'zloto', zloto: 'cyna', cyna: 'miedz', sol: 'glina', glina: 'sol' };
-/** Kopia mapy z rzutowanym terenem i zmiana `zmiana` (te same nazwy obsluguje test w Rust). */
-function variant(map, zmiana, projected = true) {
+/** Kopia mapy ze zmiana `zmiana` (te same nazwy obsluguje test w Rust). */
+function variant(map, zmiana, overlays = true) {
   const m = { ...map, hexes: {}, riverPaths: map.riverPaths };
   if (zmiana === 'bez_rzek' || zmiana === 'rzeki_tylko_heksy') m.riverPaths = [];
   for (const [k, h] of Object.entries(map.hexes)) {
     const c = { ...h, rzeka: { ...h.rzeka }, ulepszenie: 'brak' };
-    if (projected) [c.terenBazowy, c.nakladka] = project(h);
+    if (!overlays && depositOverlay(h)) c.nakladka = 'brak';
     if (zmiana === 'bez_zloz') { delete c.zloze; delete c.zlozeMinEra; }
     if (zmiana === 'zloza_przestawione' && c.zloze) c.zloze = SWAP[c.zloze] ?? c.zloze;
     // Stare zapisy webu: `zloze === 'konie'` (`hexHasHorseDeposit`, terrain-improvements.ts:399-402).
@@ -177,9 +186,9 @@ const dist = (a, b) => (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs
 
 /** Miasta gracza: zachlannie tam, gdzie w promieniu 5 jest najwiecej roznych skutkow zloz (i rzeka). */
 function pickCities(map, n) {
-  const m = variant(map, 'brak');
-  const land = Object.values(m.hexes).filter((h) => h.terenBazowy !== 'morze').map((h) => [h.coords.q, h.coords.r]);
-  const marks = Object.values(m.hexes).flatMap((h) => {
+  const hexes = Object.values(map.hexes);
+  const land = hexes.map((h) => [h.coords.q, h.coords.r]).filter(([q, r]) => web.canFoundCity(q, r, [], map).ok);
+  const marks = hexes.flatMap((h) => {
     const at = [h.coords.q, h.coords.r];
     const o = [];
     if (h.zloze === 'sol' || h.zloze === 'glina') o.push({ at, k: h.zloze });
@@ -235,8 +244,10 @@ for (const spec of MAPS) {
   };
   const map = quiet(() => web.world(spec.mapSize, spec.seed, spec.typSwiata, genOpts));
   const cities = pickCities(map, spec.miasta);
-  const run = (zmiana, g, layers, projected = true) => web.highlight({
-    map: variant(map, zmiana, projected),
+  // Regula webu przy zakladaniu miasta: pod miastem nie ma lasu.
+  for (const [q, r] of cities) web.clearForestUnderCity(map, q, r);
+  const run = (zmiana, g, layers, overlays = true) => web.highlight({
+    map: variant(map, zmiana, overlays),
     cities: cities.map(([q, r, ownerId]) => ({ q, r, ownerId, population: 1 })),
     player: { civType: g.civ, era: EPOKI[g.epoka], zbadane: new Set() },
     units: [], horses: g.konie, layers,
@@ -263,31 +274,38 @@ for (const spec of MAPS) {
 
   const hexes = Object.values(map.hexes);
   const zloza = hexes.filter((h) => h.zloze).map((h) => `${h.coords.q},${h.coords.r}:${h.zloze}:${h.zlozeMinEra ?? ''}`);
+  const zlozaNakladka = hexes.filter(depositOverlay).map((h) => `${h.coords.q},${h.coords.r}:${h.nakladka}`);
   const rzeki = hexes.filter((h) => h.rzeka?.obecna).map((h) => `${h.coords.q},${h.coords.r}`);
+  const teren = [];
+  for (let r = 0; r < map.wysokoscR; r++) {
+    let row = '';
+    for (let q = 0; q < map.szerokoscQ; q++) row += letter(map.hexes[`${q},${r}`]);
+    teren.push(row);
+  }
   const przypadki = CASES.map(([zmiana, g]) => {
     const { res } = run(zmiana, g, layers);
-    return { zmiana, ...g, wynik: Object.fromEntries(web.KEYS.map((k) => [k, res[k]])) };
+    const plain = run(zmiana, g, layers, false).res;
+    const gap = web.KEYS.filter((k) => JSON.stringify(plain[k]) !== JSON.stringify(res[k]));
+    return {
+      zmiana, ...g,
+      wynik: Object.fromEntries(web.KEYS.map((k) => [k, res[k]])),
+      bezNakladekZloz: Object.fromEntries(gap.map((k) => [k, plain[k]])),
+    };
   });
   const single = run('brak', G, layers).single;
   maps.push({
     ...spec, civTypesCount, cityStatesCount, szerokosc: map.szerokoscQ, wysokosc: map.wysokoscR,
     miasta: cities, ulepszenia: layers.map(([q, r, ls], i) => [q, r, single[i], ls]),
-    zloza, rzeki, sciezki: map.riverPaths.map((p) => p.map((c) => `${c.q},${c.r}`).join(';')), przypadki,
+    teren, zloza, zlozaNakladka, rzeki, sciezki: map.riverPaths.map((p) => p.map((c) => `${c.q},${c.r}`).join(';')), przypadki,
   });
 
   // Pomiar pomocniczy (nie trafia do wektorow).
   const n = (c, k) => c.wynik[k]?.hexes.length ?? 0;
   for (const c of przypadki) {
     console.log(`${spec.nazwa} ${c.zmiana} ${c.civ}/${c.epoka}/${c.konie}: ${web.KEYS.map((k) => `${k}=${n(c, k)}`).join(' ')}`);
-  }
-  const full = run('brak', G, layers, false).res;
-  const proj = przypadki[0].wynik;
-  for (const k of web.KEYS) {
-    const a = new Set(full[k]?.hexes ?? []);
-    const b = new Set(proj[k]?.hexes ?? []);
-    const lost = [...a].filter((x) => !b.has(x)).length;
-    const extra = [...b].filter((x) => !a.has(x)).length;
-    if (lost || extra) console.log(`TEREN ${spec.nazwa} ${k}: pelny=${a.size} rzut=${b.size} brakuje=${lost} nadmiar=${extra}`);
+    for (const [k, v] of Object.entries(c.bezNakladekZloz)) {
+      console.log(`  D4-21 ${k}: web=${n(c, k)} bez nakladek zloz=${v?.hexes.length ?? 0}`);
+    }
   }
 }
 fs.writeFileSync(out, `{"pin":"${PIN}","klucze":${JSON.stringify(web.KEYS)},"mapy":[\n${maps.map((m) => JSON.stringify(m)).join(',\n')}\n]}\n`);

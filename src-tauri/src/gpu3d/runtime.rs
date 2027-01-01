@@ -23,9 +23,11 @@ use serde::Serialize;
 
 use super::arrival::Arrival;
 use super::battle::{world_input_allowed, BattleOverlay};
+use super::battle_audio::{self, BattleAudioEvent};
 use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
+use super::hint::Hint;
 use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
 use super::map_ui::MapUi;
 use super::move_anim::{capture, detect, marching_unit, ActiveMove};
@@ -35,6 +37,7 @@ use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
 use super::recovery::{self, Attempts, Clock, DeviceWatch, Gpu, Recovered};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use super::siege_end::SiegeEndDesk;
+use super::siege_labels;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
 use super::state_event::{MainEvent, UnitArrived};
 use super::window_keys::BattleSignal;
@@ -123,6 +126,8 @@ pub struct ThreadArgs {
     pub to_main: Box<dyn Fn(MainEvent) -> bool + Send>,
     /// Tells `main` that a battle has covered or left the map.
     pub battle_to_main: Box<dyn Fn(bool) + Send>,
+    /// Shows the message of a click over the map.
+    pub show_hint: Box<dyn Fn(Hint) + Send>,
     /// A new surface after the graphics card was lost.
     pub renew: Renew,
     /// Called once when the 3D view cannot go on, with the reason.
@@ -362,6 +367,9 @@ pub(crate) struct World {
     arrival: Arrival,
     /// The last interface state sent by `main`; its session may come later.
     map_ui: Option<MapUi>,
+    /// The message of the last click, shown by the loop ([`send_to_main`]).
+    hint: Option<Hint>,
+    show_hint: Box<dyn Fn(Hint) + Send>,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -658,11 +666,7 @@ impl World {
         // the cached draw list for the frame only, then taken out (the cached objects stay as built).
         let drawn = match (self.scene.as_mut(), camera) {
             (Some(scene), Some(camera)) => {
-                let mut extra = scene.label_batches(&camera, size.0, size.1)?;
-                extra.extend(scene.city_alert_batches(&camera, size.0, size.1)?);
-                // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
-                extra.extend(scene.route_label_batches(&camera, size.0, size.1)?);
-                extra.extend(scene.build_mode_batches());
+                let extra = frame_billboards(scene, rig, &camera, size)?;
                 let effects = scene.frame_effects()?;
                 let clear = self.draw.clear;
                 let cache = &mut self.gpu_cache;
@@ -771,7 +775,7 @@ impl World {
             return Ok(ClickEffect::None);
         }
         let id = self.city_pick_seq + 1;
-        let effect = run_click(scene, engine, rig, click, id)?;
+        let effect = run_click(scene, engine, rig, click, id, &mut self.hint)?;
         self.march_sent = effect == ClickEffect::Changed { moved: true };
         if let ClickEffect::Changed { moved } = effect {
             // `run_click` gives orders to this session only.
@@ -865,6 +869,27 @@ pub(super) fn publish_guards(world: &World, rig: &CameraRig, stats: &mut LoopSta
     stats.city_panel_open = rig.city_panel_open();
 }
 
+/// The quads of one frame of `camera` at `size` pixels, the ones
+/// [`World::render`] draws over the cached list: city badges, revolt and siege
+/// icons, turn numbers of the route, the build mode and the siege labels.
+pub(super) fn frame_billboards(
+    scene: &mut SessionScene,
+    rig: &CameraRig,
+    camera: &civ_renderer::pick::camera::PickCamera,
+    size: (u32, u32),
+) -> Result<Vec<SharedBatch>, String> {
+    let mut extra = scene.label_batches(camera, size.0, size.1)?;
+    extra.extend(scene.city_alert_batches(camera, size.0, size.1)?);
+    // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
+    extra.extend(scene.route_label_batches(camera, size.0, size.1)?);
+    extra.extend(scene.build_mode_batches());
+    // Over everything: the web element is above the canvas (`main.ts:17583`).
+    let css = rig.client_rect();
+    let css = (css.width, css.height);
+    extra.extend(scene.siege_label_batches(camera, css, size, &siege_labels::title())?);
+    Ok(extra)
+}
+
 /// Sets the frame hover of `scene` to `hex` when it differs from the
 /// current one and rebuilds `objects` and the cached draw list `draw`;
 /// `true` when anything changed.
@@ -953,8 +978,20 @@ fn map_input(
         if let Err(e) = badge {
             report(e);
         }
+        // Before the M key, like the capture listener of the web (`battleScene.ts:3523-3524`).
+        if battle_audio::is_gesture(input) {
+            world
+                .to_main
+                .push(MainEvent::BattleAudio(BattleAudioEvent::Gesture));
+        }
         if !rig.city_panel_takes(input) {
             battle_key(world, state, input);
+            // The M key mutes the battle in `main`, which owns the sounds (`battle_audio`).
+            if battle_audio::is_mute_key(input) {
+                world
+                    .to_main
+                    .push(MainEvent::BattleAudio(BattleAudioEvent::Mute));
+            }
             world.battle.camera_input(input, rig);
         }
         return;
@@ -1022,6 +1059,8 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         to_main: Vec::new(),
         arrival: Arrival::default(),
         map_ui: None,
+        hint: None,
+        show_hint: Box::new(drop),
     }
 }
 
@@ -1039,6 +1078,12 @@ pub(crate) fn test_to_main(world: &mut World, gate: &CityPickGate) -> Vec<MainEv
         true
     });
     sent.into_inner()
+}
+
+/// Where a test world shows the messages of its clicks.
+#[cfg(test)]
+pub(crate) fn test_show_hint(world: &mut World, show: Box<dyn Fn(Hint) + Send>) {
+    world.show_hint = show;
 }
 
 /// [`map_input`] for tests (errors panic).
@@ -1138,7 +1183,7 @@ pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, cover
             width: *width,
             height: *height,
         }),
-        LoopCmd::SessionChanged { .. } | LoopCmd::Shutdown => false,
+        LoopCmd::SessionChanged { .. } | LoopCmd::Gesture | LoopCmd::Shutdown => false,
     };
     if moved {
         state.camera_changed();
@@ -1352,6 +1397,11 @@ pub(super) fn handle_cmd(
         siege.session_changed(*generation, &mut world.battle);
     }
     let covered = world.battle.is_open() || world.city_pick.is_open();
+    if matches!(cmd, LoopCmd::Gesture) && world.battle.is_open() {
+        world
+            .to_main
+            .push(MainEvent::BattleAudio(BattleAudioEvent::Gesture));
+    }
     set_camera_gate(world, rig);
     route_cmd(state, rig, cmd, covered);
     if let Some(input) = input {
@@ -1368,8 +1418,11 @@ fn set_camera_gate(world: &World, rig: &CameraRig) {
 }
 
 /// Sends the waiting events to `main`; `to_main` gives `false` when the event
-/// was not sent.
+/// was not sent. A waiting message of the map is shown with them.
 pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> bool) {
+    if let Some(hint) = world.hint.take() {
+        (world.show_hint)(hint);
+    }
     for event in world.to_main.drain(..) {
         let asks = matches!(event, MainEvent::CityPick(_));
         let ends = matches!(event, MainEvent::SiegeEnd(_));
@@ -1480,11 +1533,21 @@ pub(super) fn tick_frame(
     set_camera_gate(world, rig);
     tick_camera(state, rig, dt, world.battle.world_camera_update_allowed());
     tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
+    // The sounds the playback has made in this frame, for `main` (`battle_audio`).
+    let sounds = world.battle.take_audio();
+    world
+        .to_main
+        .extend(sounds.into_iter().map(MainEvent::BattleAudio));
     if let Some(siege) = world.siege.as_mut() {
         // The siege battle plays on the window frames like the plain battle
         // (`tick_battle`): a window without an area advances no battle time.
         let wall_ms = if state.drawable() { dt * 1000.0 } else { 0.0 };
         siege.frame(state, &mut world.battle, wall_ms, report);
+        if siege.take_gesture() {
+            world
+                .to_main
+                .push(MainEvent::BattleAudio(BattleAudioEvent::Gesture));
+        }
         let saved = siege.take_saved().map(MainEvent::state_changed);
         world.to_main.extend(saved);
         let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
@@ -1542,6 +1605,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         autopilot,
         to_main,
         battle_to_main,
+        show_hint,
         renew,
         on_failed: _,
         on_done,
@@ -1579,6 +1643,8 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         to_main: Vec::new(),
         arrival: Arrival::default(),
         map_ui: None,
+        hint: None,
+        show_hint,
     };
     let mut world = LastEvents::of_loop(&mut world, &engine, &to_main);
     let mut battle_signal = BattleSignal::new(battle_to_main);
@@ -2937,9 +3003,36 @@ mod tests {
         (engine, generation)
     }
 
+    /// Batches of the deposit overlays (`hex.nakladka`: clay, horses) in `batches`:
+    /// at most one (merged) batch per overlay hex of the frame.
+    fn overlay_deposit_batches(scene: &SessionScene, batches: &[SharedBatch]) -> usize {
+        use civ_view_model::Nakladka;
+        let width = scene.map_size().0 as usize;
+        let frame = scene.last_frame().expect("frame");
+        let overlays: std::collections::HashSet<String> = frame
+            .hex_state
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| !matches!(d.nakladka, Nakladka::Brak | Nakladka::Las))
+            .map(|(i, _)| format!("deposit:{},{}", i % width, i / width))
+            .collect();
+        let mut seen = std::collections::HashSet::new();
+        let mut count = 0;
+        for b in batches {
+            let hex = b.label.split('#').next().unwrap_or_default();
+            if overlays.contains(hex) {
+                assert!(seen.insert(hex.to_owned()), "{hex}: more than one batch");
+                count += 1;
+            }
+        }
+        count
+    }
+
     /// R-CLAUDE-R3D-WYDAJNOSC-DUZA-MAPA-20261222: the window draw list of a
     /// 168x120 session after `FoundFirstCity` (regression bound on batches /
-    /// draw calls: 538 at the time of the change), and the cached GPU path
+    /// draw calls: 538 at the time of the change; the deposit overlays added by
+    /// R-CLAUDE-D4-ZLOZA-NAKLADKA-STAN-20261231 are counted apart, one batch
+    /// per hex), and the cached GPU path
     /// gives the frame of the uncached one while re-uploading only the
     /// per-frame billboards.
     #[test]
@@ -2955,9 +3048,12 @@ mod tests {
         let mut draw = WorldDrawList::build(&scene, &objects).expect("draw");
         let total = draw.batches.len();
         let (batches, draws, _) = perf_counts(&draw.batches);
+        let overlays = overlay_deposit_batches(&scene, &draw.batches);
+        eprintln!("168x120 draw list: {batches} batches, of them {overlays} deposit overlays");
+        assert!(overlays > 0, "the start area has deposit overlays");
         assert!(
-            (400..=600).contains(&batches) && draws <= batches,
-            "168x120 draw list: {batches} batches, {draws} draw calls"
+            (400..=600).contains(&(batches - overlays)) && draws <= batches,
+            "168x120 draw list: {batches} batches ({overlays} deposit overlays), {draws} draw calls"
         );
         assert!(draw.batches[draw.frame_slot..]
             .iter()
@@ -3189,7 +3285,17 @@ mod tests {
             let made = w.new_batches(&last, "fog");
             let hex = w.frames.land[2000];
             let deposit = format!("deposit:{},{}#", hex.q, hex.r);
-            let parts = ["prism:", "backdrop:", "las:", "solid:", "river:", &deposit];
+            // `coast:` and `djungla:`: hex 2000 of the generated session map is a jungle on a shore.
+            let parts = [
+                "prism:",
+                "backdrop:",
+                "las:",
+                "solid:",
+                "river:",
+                "coast:",
+                "djungla:",
+                &deposit,
+            ];
             of(&made, &parts);
             assert!(made.len() < last.len() / 10, "{state:?}: {made:?}");
         }

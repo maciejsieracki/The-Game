@@ -61,12 +61,7 @@ fn snapshot(game: &PlayableGame) -> (String, f64, usize) {
             .get(&HUMAN_OWNER)
             .copied()
             .unwrap_or(0.0),
-        state
-            .map
-            .tiles
-            .iter()
-            .filter(|t| format!("{:?}", t.terrain) == "Forest")
-            .count(),
+        state.map.tiles.iter().filter(|t| t.forest).count(),
     )
 }
 

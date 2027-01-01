@@ -10,6 +10,8 @@
 mod assets_manifest;
 #[path = "../building_costs.rs"]
 mod building_costs;
+#[path = "../d5_sym100_tury.rs"]
+mod d5_sym100_tury;
 #[path = "../economy_city_vectors.rs"]
 mod economy_city_vectors;
 #[path = "../p4_364_fog_save.rs"]

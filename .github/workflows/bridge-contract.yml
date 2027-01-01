@@ -38,6 +38,9 @@ name: Bridge contract (engine test, Tauri shell probe, frontend contract)
       - ".github/workflows/bridge-contract.yml"
       - ".github/scripts/apt-install.sh"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "tests/bridge_contract.cjs"
       - "tests/frontend_contract.cjs"
@@ -57,7 +60,7 @@ permissions:
 
 # Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
-  group: bridge-contract-${{ github.workflow }}-${{ github.ref }}
+  group: bridge-contract-${{ github.workflow }}-${{ github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:
@@ -72,12 +75,12 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
@@ -86,7 +89,9 @@ jobs:
           bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev
 
       - name: Install Rust 1.100.1
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
 
       - name: Fetch locked crates (engine, desktop shell)
         run: |
@@ -95,7 +100,7 @@ jobs:
 
       - name: Bridge contract (node tests/bridge_contract.cjs)
         id: bridge
-        run: node tests/bridge_contract.cjs
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh bridge-contract node tests/bridge_contract.cjs
 
       # Checks what the bridge test left behind, so it runs after a red test too.
       # It runs only when the bridge test itself ran (outcome success or failure):
@@ -109,3 +114,13 @@ jobs:
             echo "::error::bridge contract test changed the repository"
             exit 1
           fi
+
+      # Test logs (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): kept by run-logged.sh; uploaded only when this job failed.
+      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore

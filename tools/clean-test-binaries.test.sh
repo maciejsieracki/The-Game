@@ -101,16 +101,51 @@ stop_lock() {
   fi
   LOCK_PID=""
 }
-# Procesy builda cargo (build-script-build, rustc dla build.rs) maja w cmdline katalog
+# Procesy builda cargo (build-script-build albo build_script_build, rustc dla build.rs) maja w cmdline katalog
 # target albo katalog zrodel testowego crate. Po SIGKILL samego cargo (nie moze juz
 # zaspawnowac kolejnych procesow) osierocone potomki (PID 1) zabijamy wzorcem sciezki
 # z CARGO_PATS. Zwraca 1, gdy po 5 s zostal zywy proces pasujacy do wzorca.
+# Potomkowie (rekurencyjnie) PID-a: build-script-build (lub build_script_build) leży pod cargo niezaleznie od
+# tego, czy build-dir jest w target (domyslnie), czy osobno (CARGO_BUILD_BUILD_DIR /
+# build.build-dir w konfiguracji runnera). Wzorzec sciezki nie zalezy od layoutu.
+descendants() {
+  local c
+  for c in $(pgrep -P "$1" 2>/dev/null); do
+    echo "$c"
+    descendants "$c"
+  done
+}
+# 0, gdy pod cargo (CARGO_PID) zyje proces build-script-build. Nazwa zalezy od toolchainu:
+# cargo bywa z myslnikami (build-script-build), bywa z podkreslnikami (build_script_build).
+# Oba warianty sa dopasowywane. 2>/dev/null przed "<" (bez tego bash wypisuje
+# "No such file" przy procesie, ktory zdazyl zniknac).
+build_script_alive() {
+  local p
+  for p in $(descendants "$CARGO_PID"); do
+    if 2>/dev/null tr '\0' ' ' <"/proc/$p/cmdline" | grep -Eq 'build[-_]script[-_]build'; then
+      return 0
+    fi
+  done
+  return 1
+}
+# Diagnostyka: pid, ppid i cmdline samego CARGO_PID oraz jego potomkow (bez procesow hosta).
+diag_cargo_tree() {
+  local p ppid cmd
+  for p in "$CARGO_PID" $(descendants "$CARGO_PID"); do
+    ppid=$(sed 's/.*) //' "/proc/$p/stat" 2>/dev/null | awk '{print $2}')
+    cmd=$(2>/dev/null tr '\0' ' ' <"/proc/$p/cmdline")
+    echo "pid=$p ppid=${ppid:-?} ${cmd:-<brak cmdline>}"
+  done
+}
 CARGO_PATS=()
 stop_cargo() {
-  local pat left
+  local pat left kids
   if [ -n "$CARGO_PID" ]; then
+    kids=$(descendants "$CARGO_PID")
     kill -KILL "$CARGO_PID" 2>/dev/null
     wait "$CARGO_PID" 2>/dev/null
+    # shellcheck disable=SC2086  # PID-y rozdzielone spacja, celowo bez cudzyslowu
+    [ -n "$kids" ] && kill -KILL $kids 2>/dev/null
   fi
   CARGO_PID=""
   for _ in $(seq 50); do
@@ -396,12 +431,19 @@ if command -v cargo >/dev/null 2>&1; then
   if [ "$busy" -eq 1 ]; then
     # Czekamy, az build.rs usypiajacy proces wystartuje (build-script-build jako potomek cargo),
     # zeby sprawdzic, ze sprzatanie po tescie obejmuje takze ten proces, a nie tylko cargo.
+    # Szukamy go wsrod potomkow cargo (nie po sciezce w $ROOT): przy osobnym build-dir
+    # (CARGO_BUILD_BUILD_DIR, build.build-dir) build/ nie leży w $ROOT/debug.
     bs=0
     for _ in $(seq 300); do
-      if pgrep -f -- "$ROOT/debug/build/.*/build-script-build" >/dev/null 2>&1; then bs=1; break; fi
+      if build_script_alive; then bs=1; break; fi
       sleep 0.1
     done
-    check "prawdziwy cargo build: proces build-script-build wystartowal" [ "$bs" -eq 1 ]
+    if [ "$bs" -eq 0 ]; then
+      echo "  diag  drzewo procesow cargo (pid $CARGO_PID):"
+      diag_cargo_tree | sed 's/^/  diag    /'
+      echo "  diag  katalogi build: ${CARGO_BUILD_BUILD_DIR:-<domyslnie w target>}; \$ROOT/debug/build: $(find "$ROOT/debug/build" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l) wpisow"
+    fi
+    check "prawdziwy cargo build: proces build-script (build-script-build albo build_script_build) wystartowal" [ "$bs" -eq 1 ]
     run bash "$SCRIPT" --delete "$ROOT"
     check "prawdziwy cargo build w toku: --delete kod 2" [ "$RC" -eq 2 ]
     check "prawdziwy cargo build w toku: komunikat KOMPILACJA W TOKU" grep -q 'KOMPILACJA W TOKU' "$OUTF"
