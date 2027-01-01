@@ -1,0 +1,11 @@
+okno	workflow	conclusion	status	liczba
+A_przed_1a0a5c76d2_14:35:23Z	STARE	cancelled	completed	167
+A_przed_1a0a5c76d2_14:35:23Z	STARE	failure	completed	23
+A_przed_1a0a5c76d2_14:35:23Z	STARE	success	completed	570
+B_14:35:23-23:29:42Z	STARE	cancelled	completed	66
+B_14:35:23-23:29:42Z	STARE	failure	completed	13
+B_14:35:23-23:29:42Z	STARE	success	completed	105
+C_po_7605f5f776_23:29:42Z	NOWE	-	in_progress	1
+C_po_7605f5f776_23:29:42Z	NOWE	-	queued	15
+C_po_7605f5f776_23:29:42Z	NOWE	failure	completed	3
+C_po_7605f5f776_23:29:42Z	NOWE	success	completed	37
