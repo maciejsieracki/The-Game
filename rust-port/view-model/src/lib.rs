@@ -28,6 +28,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod basket_validation;
 pub mod battle;
 pub mod city_panel;
 pub mod diplo_list;
@@ -43,6 +44,10 @@ pub mod unit_card;
 pub mod units;
 pub mod validate;
 
+pub use basket_validation::{
+    validate_basket_validation, BasketSidesValidationDto, BasketValidationInvalid,
+    KNOWN_BASKET_VALIDATION_REASONS,
+};
 pub use battle::{
     BattleFortDto, BattleGridDto, BattleSetupDto, BattleSide, BattleUnitSpawnDto, BattleViewDto,
     FortKind, TowerMaterial,

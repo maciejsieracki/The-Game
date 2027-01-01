@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 42] = [
+const COMMAND_KINDS: [&str; 43] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -74,6 +74,7 @@ const COMMAND_KINDS: [&str; 42] = [
     "disband_unit",
     "resolve_field_battle",
     "cancel_field_battle",
+    "validate_trade_basket_sides",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -122,6 +123,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::DisbandUnit { .. } => 39,
         EngineCommand::ResolveFieldBattle => 40,
         EngineCommand::CancelFieldBattle => 41,
+        EngineCommand::ValidateTradeBasketSides { .. } => 42,
     }
 }
 
@@ -258,6 +260,11 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::DisbandUnit { unit_id: 1 },
         EngineCommand::ResolveFieldBattle,
         EngineCommand::CancelFieldBattle,
+        EngineCommand::ValidateTradeBasketSides {
+            mode: civ_engine::domain::diplomacy_basket_validation::BasketTradeMode::Gift,
+            give_items: Vec::new(),
+            receive_items: Vec::new(),
+        },
     ]
 }
 
@@ -2638,4 +2645,47 @@ fn move_unit_segment_ending_two_hexes_from_target_opens_no_window_through_the_br
         "the attack target stays in the plan"
     );
     assert_eq!(moved.response.field_battle, None, "no battle result");
+}
+
+/// R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101: `validate_trade_basket_sides` answers through the bridge
+/// without a game session (web `validateTradeBasketSides`), carries the reason as an i18n key, leaves the state
+/// unchanged and emits no `stateChanged` event.
+#[test]
+fn validate_trade_basket_sides_answers_over_the_bridge_without_changing_state() {
+    use civ_engine::domain::diplomacy_basket_validation::BasketTradeMode;
+
+    let mut mock = EngineBridge::new(MockEngineAdapter::default());
+    let gift = mock
+        .handle(BridgeRequest::new(
+            "basket-gift-empty",
+            EngineCommand::ValidateTradeBasketSides {
+                mode: BasketTradeMode::Gift,
+                give_items: Vec::new(),
+                receive_items: Vec::new(),
+            },
+        ))
+        .expect("basket validation answers without a session");
+    let value = serde_json::to_value(&gift.response).expect("serialize response");
+    assert_eq!(
+        value["basketValidation"],
+        json!({"valid": false, "reason": "diplomacy.basket.gift_needs_give_item"})
+    );
+    assert!(gift.events.is_empty(), "read-only query emits no event");
+
+    let treaty = mock
+        .handle(BridgeRequest::new(
+            "basket-treaty-empty",
+            EngineCommand::ValidateTradeBasketSides {
+                mode: BasketTradeMode::Treaty,
+                give_items: Vec::new(),
+                receive_items: Vec::new(),
+            },
+        ))
+        .expect("treaty answers");
+    let value = serde_json::to_value(&treaty.response).expect("serialize response");
+    assert_eq!(value["basketValidation"], json!({"valid": true}));
+    assert!(
+        value.get("diploList").is_none(),
+        "sibling fields stay absent"
+    );
 }

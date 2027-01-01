@@ -4,6 +4,8 @@
 //! owns the map, entities, movement rules, and turn phase queue; the frontend
 //! never maintains a second game state machine.
 
+use civ_engine::domain::diplomacy::BasketItem;
+use civ_engine::domain::diplomacy_basket_validation::BasketTradeMode;
 pub use civ_engine::domain::dto_bridge::RenderLayersPayload;
 use civ_engine::domain::field_battle::FieldBattleOutcome;
 pub use civ_engine::domain::render_frame::{RenderFramePayload, RenderMapPayload, RenderUiParams};
@@ -12,8 +14,8 @@ pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattl
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
-    CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, TurnEventsDto,
-    UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
+    BasketSidesValidationDto, CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto,
+    HexYieldDto, TurnEventsDto, UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -61,7 +63,7 @@ fn next_session_generation(counter: &AtomicU64) -> Result<u64, BridgeError> {
 // the constructor contract used by the root `tests/bridge_contract.rs`, which is
 // outside this topic's allowlist, so the size lint is accepted here.
 #[allow(clippy::large_enum_variant)]
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum EngineCommand {
     /// Start a fresh deterministic session from the wizard DTO.
@@ -211,6 +213,15 @@ pub enum EngineCommand {
     /// oraz pole `diploList`; bez `StateChanged`. Fotel: `fog_session().active_seat` (jak `GetCityPanel`). Luki w `gaps`.
     /// Addytywne: `CONTRACT_VERSION` zostaje 1.
     GetDiploList,
+    /// R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101: walidacja stron koszyka wymiany (web
+    /// `validateTradeBasketSides`, `gra/src/game/diplomacy-trade-validation.ts:15-36` @ pin `07d2fbd72`). Odpowiedź:
+    /// `State` (stan bez zmian) oraz pole `basketValidation`; bez `StateChanged`. Read-only, bez fotela.
+    /// Addytywne: `CONTRACT_VERSION` zostaje 1.
+    ValidateTradeBasketSides {
+        mode: BasketTradeMode,
+        give_items: Vec<BasketItem>,
+        receive_items: Vec<BasketItem>,
+    },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -333,7 +344,7 @@ impl EngineCommand {
 }
 
 /// JSON request envelope sent by the frontend through Tauri `invoke`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BridgeRequest {
     pub contract_version: u16,
@@ -1005,6 +1016,10 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `turnEvents`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplo_list: Option<DiploListDto>,
+    /// R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101: answer of [`EngineCommand::ValidateTradeBasketSides`]
+    /// next to `result` (`State`); a sibling field like `diploList`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub basket_validation: Option<BasketSidesValidationDto>,
     /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: the `ResolveFieldBattle` result next to `result` (`State`); absent for
     /// the other commands, so their JSON is unchanged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1300,6 +1315,20 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101: [`EngineCommand::ValidateTradeBasketSides`]: the
+    /// unchanged state and the validation answer. Does not need a game session.
+    fn validate_trade_basket_sides(
+        &mut self,
+        mode: BasketTradeMode,
+        give_items: &[BasketItem],
+        receive_items: &[BasketItem],
+    ) -> Result<(EngineState, BasketSidesValidationDto), BridgeError> {
+        let _ = (mode, give_items, receive_items);
+        Err(BridgeError::engine_rejected(
+            "validate_trade_basket_sides: this adapter does not provide a game session",
+        ))
+    }
+
     /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: [`EngineCommand::GetUnitCard`]: the unchanged state and the
     /// unit card. Adapters without a game session reject it.
     fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
@@ -1465,6 +1494,28 @@ fn turn_events_for_state(state: &EngineState) -> Result<TurnEventsDto, BridgeErr
     let dto = civ_engine::domain::turn_events_view::turn_events_dto(state);
     civ_view_model::validate_turn_events(&dto)
         .map_err(|e| BridgeError::internal(format!("get_turn_events: {e:?}")))?;
+    Ok(dto)
+}
+
+/// R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101: answer of [`EngineCommand::ValidateTradeBasketSides`]
+/// (engine rule `civ_engine::domain::diplomacy_basket_validation`); the answer is checked by
+/// `validate_basket_validation` before it leaves.
+fn basket_validation_for(
+    mode: BasketTradeMode,
+    give_items: &[BasketItem],
+    receive_items: &[BasketItem],
+) -> Result<BasketSidesValidationDto, BridgeError> {
+    let result = civ_engine::domain::diplomacy_basket_validation::validate_trade_basket_sides(
+        mode,
+        give_items,
+        receive_items,
+    );
+    let dto = BasketSidesValidationDto {
+        valid: result.valid,
+        reason: result.reason.map(|r| r.key().to_owned()),
+    };
+    civ_view_model::validate_basket_validation(&dto)
+        .map_err(|e| BridgeError::internal(format!("validate_trade_basket_sides: {e}")))?;
     Ok(dto)
 }
 
@@ -1799,6 +1850,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1828,6 +1880,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1857,6 +1910,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1881,6 +1935,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1905,6 +1960,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1929,6 +1985,7 @@ where
                     city_panel: Some(city_panel),
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1953,6 +2010,7 @@ where
                     city_panel: None,
                     turn_events: Some(turn_events),
                     diplo_list: None,
+                    basket_validation: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -1977,6 +2035,39 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: Some(diplo_list),
+                    basket_validation: None,
+                    field_battle: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if let EngineCommand::ValidateTradeBasketSides {
+            mode,
+            give_items,
+            receive_items,
+        } = &command
+        {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, basket_validation) =
+                self.adapter
+                    .validate_trade_basket_sides(*mode, give_items, receive_items)?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    human_research: None,
+                    unit_card: None,
+                    city_panel: None,
+                    turn_events: None,
+                    diplo_list: None,
+                    basket_validation: Some(basket_validation),
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -2001,6 +2092,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -2025,6 +2117,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -2154,6 +2247,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -2178,6 +2272,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     field_battle: None,
                 },
                 events: Vec::new(),
@@ -2213,6 +2308,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     field_battle: None,
                 },
                 events,
@@ -2256,6 +2352,7 @@ where
             city_panel: None,
             turn_events: None,
             diplo_list: None,
+            basket_validation: None,
             field_battle,
         };
         let events = if matches!(command, EngineCommand::GetState) {
@@ -2483,6 +2580,13 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetDiploList => {
                 self.diplo_list()?;
             }
+            EngineCommand::ValidateTradeBasketSides {
+                mode,
+                give_items,
+                receive_items,
+            } => {
+                self.validate_trade_basket_sides(mode, &give_items, &receive_items)?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -2564,6 +2668,16 @@ impl EnginePort for CivEngineAdapter {
     fn diplo_list(&mut self) -> Result<(EngineState, DiploListDto), BridgeError> {
         let viewer = self.game.fog_session().active_seat;
         let dto = diplo_list_for_state(self.game.state(), viewer)?;
+        Ok((self.game.state().clone(), dto))
+    }
+
+    fn validate_trade_basket_sides(
+        &mut self,
+        mode: BasketTradeMode,
+        give_items: &[BasketItem],
+        receive_items: &[BasketItem],
+    ) -> Result<(EngineState, BasketSidesValidationDto), BridgeError> {
+        let dto = basket_validation_for(mode, give_items, receive_items)?;
         Ok((self.game.state().clone(), dto))
     }
 
@@ -2882,6 +2996,15 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetDiploList => {
                 return self.diplo_list().map(|(state, _)| state);
             }
+            EngineCommand::ValidateTradeBasketSides {
+                mode,
+                give_items,
+                receive_items,
+            } => {
+                return self
+                    .validate_trade_basket_sides(mode, &give_items, &receive_items)
+                    .map(|(state, _)| state);
+            }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
             }
@@ -2962,6 +3085,21 @@ impl EnginePort for MockEngineAdapter {
         })?;
         let viewer = game.fog_session().active_seat;
         let dto = diplo_list_for_state(game.state(), viewer)?;
+        Ok((self.state.clone(), dto))
+    }
+
+    fn validate_trade_basket_sides(
+        &mut self,
+        mode: BasketTradeMode,
+        give_items: &[BasketItem],
+        receive_items: &[BasketItem],
+    ) -> Result<(EngineState, BasketSidesValidationDto), BridgeError> {
+        self.calls.push(EngineCommand::ValidateTradeBasketSides {
+            mode,
+            give_items: give_items.to_vec(),
+            receive_items: receive_items.to_vec(),
+        });
+        let dto = basket_validation_for(mode, give_items, receive_items)?;
         Ok((self.state.clone(), dto))
     }
 
