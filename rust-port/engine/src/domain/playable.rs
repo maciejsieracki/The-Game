@@ -2022,7 +2022,7 @@ impl fmt::Display for PlayableError {
                 write!(formatter, "Nie można założyć pierwszego miasta: {reason}")
             }
             Self::FoundCityRejected { code, reason } => {
-                write!(formatter, "Nie można założyć miasta: {reason} [{code}]")
+                write!(formatter, "{reason} [{code}]")
             }
             Self::FieldBattleInProgress {
                 attacker_unit_id,
@@ -2091,15 +2091,7 @@ impl PlayableFogSession {
         let start_reveal_radius = start_reveal_radius_for_difficulty(diff) as f64;
         // Web `playerStartHex` (`main.ts:10875`, `:12886-12895`): przed zalozeniem pierwszego miasta promien
         // odkrycia dotyczy heksu startu z planu.
-        let player_start_hex_by_owner = state
-            .cities
-            .iter()
-            .find(|c| c.owner_id == HUMAN_PLAYER_ID && c.is_capital)
-            .map(|c| c.position)
-            .or_else(|| state.start_plan.as_ref().map(|plan| plan.player_start_hex))
-            .map(|position| (HUMAN_PLAYER_ID, klucz_of(position)))
-            .into_iter()
-            .collect();
+        let player_start_hex_by_owner = Self::start_anchor_of(state);
         let mut explored_by_human = ExploredByHuman::new();
         explored_by_human.insert(HUMAN_PLAYER_ID, BTreeSet::new());
         Self {
@@ -2110,6 +2102,27 @@ impl PlayableFogSession {
             start_reveal_radius,
             explored_by_human,
         }
+    }
+
+    /// Kotwica startu mgly (web `playerStartHexByOwner`): stolica fotela glownego, a przed nia heks startu z planu.
+    fn start_anchor_of(state: &PlayableState) -> BTreeMap<PlayerId, Klucz> {
+        state
+            .cities
+            .iter()
+            .find(|c| c.owner_id == HUMAN_PLAYER_ID && c.is_capital)
+            .map(|c| c.position)
+            .or_else(|| state.start_plan.as_ref().map(|plan| plan.player_start_hex))
+            .map(|position| (HUMAN_PLAYER_ID, klucz_of(position)))
+            .into_iter()
+            .collect()
+    }
+
+    /// Odswieza WYLACZNIE kotwice startu mgly po zmianie miast (R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231, D6-115,
+    /// poprawka zarzutu 1). Eksploracja (`explored_by_human`), `fog_on`, `reveal_all_land` i `active_seat` zostaja:
+    /// przebudowa calej sesji przez [`PlayableFogSession::for_new_game`] kasowala odkryta mape przy kazdym
+    /// zalozeniu miasta, a web `refreshFog` (`main.ts:13475`) eksploracji nie resetuje.
+    pub fn refresh_start_anchor(&mut self, state: &PlayableState) {
+        self.player_start_hex_by_owner = Self::start_anchor_of(state);
     }
 
     /// R-RUSTPORT-P4-364-FOG-SAVE-R1 (D-FS-3): eksploracja z wczytanego zapisu, web `main.ts:46393-46411`:

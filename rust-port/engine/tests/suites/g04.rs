@@ -8,6 +8,8 @@
 
 #[path = "../data_loader.rs"]
 mod data_loader;
+#[path = "../found_city_web_vectors.rs"]
+mod found_city_web_vectors;
 #[path = "../p4_1b_road_mask.rs"]
 mod p4_1b_road_mask;
 #[path = "../p4_1i2_frame_fire.rs"]

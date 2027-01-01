@@ -133,7 +133,9 @@ impl PlayableGame {
         self.state.sync_ai_players_from_plan();
         self.state.selected_unit_id = None;
         self.state.status = format!("Miasto {city_name} założone!");
-        self.fog = super::PlayableFogSession::for_new_game(&self.state);
+        // Kotwica startu mgly = stolica (ta sama wartosc co `for_new_game`); eksploracja i przelaczniki zostaja
+        // (R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231, zarzut 1: przebudowa sesji kasowala eksploracje).
+        self.fog.refresh_start_anchor(&self.state);
         // D6-52 (r2, K4): web `tryFoundPlayerCityAt` (`main.ts:16504-16508`)
         // calls `refreshFog()` after founding a city; a new city changes the vision, so contacts follow from the vision.
         self.refresh_diplomatic_discovery()?;

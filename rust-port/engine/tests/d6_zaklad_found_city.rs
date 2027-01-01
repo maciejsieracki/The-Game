@@ -8,7 +8,7 @@ mod bridge;
 
 use bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand, StartGameParams};
 use civ_engine::domain::terrain::city_founding::found_city_work_cost;
-use civ_engine::domain::PositionDto;
+use civ_engine::domain::{PlayerId, PositionDto};
 use civ_engine::{PlayableError, PlayableGame, PlayableState, PlayableTerrain};
 
 const HUMAN_OWNER: u64 = 1;
@@ -206,8 +206,14 @@ fn found_city_refuses_sea_and_mountains() {
         .expect("default map has mountains");
     let before = human_cities(game.state());
 
-    assert_eq!(refusal(game.found_city(sea)).0, "sea");
-    assert_eq!(refusal(game.found_city(mountain)).0, "mountains");
+    assert_eq!(
+        refusal(game.found_city(sea)),
+        ("sea", "Nie można założyć: morze".to_owned())
+    );
+    assert_eq!(
+        refusal(game.found_city(mountain)),
+        ("mountains", "Nie można założyć: gory".to_owned())
+    );
     assert_eq!(human_cities(game.state()), before);
 }
 
@@ -277,4 +283,75 @@ fn found_city_command_wire_shape() {
         bridge.handle(BridgeRequest::new("early", command)).is_err(),
         "bridge refuses found_city before the first city"
     );
+}
+
+/// Zarzut 1 (runda 1): zalozenie kolejnego miasta NIE kasuje eksploracji, `fog_on`, `reveal_all_land` ani fotela
+/// aktywnego; kotwica startu mgly zostaje stolica. Web `refreshFog` (`main.ts:13475`) eksploracji nie resetuje.
+#[test]
+fn found_city_keeps_exploration() {
+    let (mut game, _capital) = game_with_capital(3);
+    let anchor_before = game.fog_session().player_start_hex_by_owner.clone();
+    let explored_before = {
+        let (_, fog) = game.fog_session_parts();
+        let seat = fog.active_seat;
+        fog.explored_by_human
+            .entry(seat)
+            .or_default()
+            .extend([(0, 0), (3, 4), (-2, 7)]);
+        fog.fog_on = false;
+        fog.reveal_all_land = true;
+        fog.explored_by_human.clone()
+    };
+
+    founded_site(&mut game);
+
+    assert_eq!(human_cities(game.state()).len(), 2, "miasto zalozone");
+    let fog = game.fog_session();
+    assert_eq!(
+        fog.explored_by_human, explored_before,
+        "eksploracja zostaje"
+    );
+    assert!(!fog.fog_on, "przelacznik mgly zostaje");
+    assert!(fog.reveal_all_land, "revealAllLand zostaje");
+    assert_eq!(
+        fog.active_seat,
+        PlayerId::new(HUMAN_OWNER),
+        "fotel aktywny zostaje"
+    );
+    assert_eq!(
+        fog.player_start_hex_by_owner, anchor_before,
+        "kotwica = stolica"
+    );
+
+    let save = game.save_json().expect("save game");
+    let (loaded, _) = PlayableGame::load_json(&save).expect("load game");
+    assert_eq!(
+        loaded.fog_session().explored_by_human,
+        explored_before,
+        "eksploracja przezywa zapis i wczytanie"
+    );
+}
+
+/// Zarzut 1 (runda 1), wariant pierwszego miasta: `found_first_city` nie kasuje eksploracji ani przelacznikow.
+#[test]
+fn found_first_city_keeps_exploration() {
+    let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
+    let explored_before = {
+        let (_, fog) = game.fog_session_parts();
+        let seat = fog.active_seat;
+        fog.explored_by_human
+            .entry(seat)
+            .or_default()
+            .extend([(1, 1), (2, 5)]);
+        fog.fog_on = false;
+        fog.reveal_all_land = true;
+        fog.explored_by_human.clone()
+    };
+
+    game.found_first_city(None).expect("first city");
+
+    let fog = game.fog_session();
+    assert_eq!(fog.explored_by_human, explored_before);
+    assert!(!fog.fog_on);
+    assert!(fog.reveal_all_land);
 }

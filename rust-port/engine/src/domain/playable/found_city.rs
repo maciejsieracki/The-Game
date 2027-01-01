@@ -10,7 +10,10 @@
 //! Luki wzgledem webu (tabela K1 w raporcie runu): limit miast na epoke (`cityLimitBase`), granica terytorium
 //! (`foundingTerritoryOpts`), `seedCityOwnerDefaults`, `applyLiveSafeRationForCity`, religia/odporność przy zakladaniu,
 //! przejecie fortow, transfer cudu. Remis przy wyborze miasta-zrodla rozstrzyga pierwsze miasto w kolejnosci
-//! zakladania (web: `Math.random`), co daje deterministyczny wynik komendy mostu.
+//! zakladania (web: `Math.random`, `gra/src/game/city-founding.ts:74` w `pickSourceCityForFounding`; port przekazuje
+//! `rand = || 0.0`, wiec wybiera pierwsze z remisu) - swiadoma luka, deterministyczna dla komendy mostu.
+//! Odswiezenie mgly (`refreshFog`) zmienia tylko kotwice startu (`refresh_start_anchor`); eksploracja,
+//! `fog_on`, `reveal_all_land` i fotel aktywny zostaja (zarzut 1 rundy 1, testy `found_city_keeps_exploration` i `found_first_city_keeps_exploration`).
 
 use crate::domain::city_names::pick_next_city_name;
 use crate::domain::playable_map_gen::session_city_name_pools;
@@ -20,7 +23,7 @@ use crate::domain::PositionDto;
 use super::first_city::{
     used_city_names, REASON_MOUNTAINS, REASON_OUT_OF_MAP, REASON_SEA, REASON_TOO_CLOSE,
 };
-use super::{PlayableError, PlayableFogSession, PlayableGame, HUMAN_PLAYER_ID};
+use super::{PlayableError, PlayableGame, HUMAN_PLAYER_ID};
 
 /// Wlasciciel gracza ludzkiego w webie (`HUMAN_OWNER_PRIMARY` = 0, `gra/src/game/human-owners.ts:21`).
 /// Port trzyma fotel jako `HUMAN_PLAYER_ID` (= 1), ale reguly `evaluateFoundCityAffordance` (`ownerId > 0` = AI)
@@ -43,6 +46,20 @@ fn refusal_code(reason: &str) -> &'static str {
         REASON_TOO_CLOSE => "too_close",
         _ => "refused",
     }
+}
+
+/// Tekst podpowiedzi odmowy jak web `tryFoundPlayerCityAt` (`main.ts:16452-16454`): `'Nie można założyć: ' + reason`,
+/// gdzie `reason` to tekst z `canFoundCity` (`cities.ts:1262-1368`: `poza mapa`, `morze`, `gory`,
+/// `za blisko innego miasta`). Port trzyma dluzsze zdania z `first_city`, wiec tu mapujemy je na teksty webowe.
+fn refusal_hint(reason: &str) -> String {
+    let web = match reason {
+        REASON_OUT_OF_MAP => "poza mapa",
+        REASON_SEA => "morze",
+        REASON_MOUNTAINS => "gory",
+        REASON_TOO_CLOSE => "za blisko innego miasta",
+        other => other,
+    };
+    format!("Nie można założyć: {web}")
 }
 
 impl PlayableGame {
@@ -70,7 +87,7 @@ impl PlayableGame {
         // canFoundPlayerCityAt -> canFoundCity (bez limitu miast na epoke i granicy terytorium, patrz luki).
         let ctx = self.found_context(&plan)?;
         self.check_can_found(&ctx, position, false, false)
-            .map_err(|reason| rejected(refusal_code(reason), reason))?;
+            .map_err(|reason| rejected(refusal_code(reason), refusal_hint(reason)))?;
 
         // evaluateFoundCityAffordance: pula Pracy wlasciciela + miasto-zrodlo (tylko miasta gracza).
         let praca = self.praca_pool();
@@ -127,7 +144,8 @@ impl PlayableGame {
         // kolejne miasto nie dostaje armii. Kolejki rywali (`spawnPendingSameTypeRivals`/`ForeignClusters`) sa
         // wyczerpane przez `found_first_city`, wiec nie dokladaja miast.
         self.state.status = format!("Miasto {name} założone!");
-        self.fog = PlayableFogSession::for_new_game(&self.state);
+        // Web `refreshFog` (`main.ts:16504`): tylko kotwica startu; eksploracja i przelaczniki mgly zostaja.
+        self.fog.refresh_start_anchor(&self.state);
         self.refresh_diplomatic_discovery()?;
         Ok(())
     }
