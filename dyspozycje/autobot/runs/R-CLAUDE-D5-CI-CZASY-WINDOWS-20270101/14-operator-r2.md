@@ -45,17 +45,17 @@ Czerwone, przyczyna z logu (plik:linia z logu, sygnatury):
 - Disable autocrlf (LF jak na Linuksie), job Windows: 9 jobów w 9 runach (5 runów z równoległym PANIC p6_1d_civ_bonuses.rs:190 w Public parity, 3 runy tylko Windows, 1 run z PANIC w Public parity i autocrlf w Windows). Przyczyna: „An error occurred trying to start process 'C:\Program Files\Git\bin\bash.EXE' with working directory 'D:\a\The-Game\The-Game\rust-port/engine'. The directory name is invalid.” Krok: rust-engine.yml:203 (job parity) i :355 (windows-slow) w a15528ad. Błąd runnera/ścieżki roboczej Windows, nie testu.
 - Format check: 10 jobów Public parity z diffem cargo fmt w rust-port/engine/src/domain/barbarians.rs:165 (runy 50608841740 … 50666617245). 14 jobów Windows Format check z `exit code 1` bez zachowanego wiersza „Diff in” — przyczyny NIE USTALONO (nie zbadano dalej).
 - Panic testów (plik:linia z logu, pierwszy panic):
-  - p6_1d_civ_bonuses.rs:190 — w 8 runach, w jobie Public parity (runy 50699123907 … 50724422894, 50701645625 i in.); w części z nich Windows job ma autocrlf
+  - p6_1d_civ_bonuses.rs:190 — 7 jobów w 7 runach, wszystkie Public parity (runy 50699123907, 50701645625, 50704161172, 50710521728, 50714367117, 50718271996, 50724422894); w części z nich Windows job ma autocrlf
   - bridge_contract.rs:1519/1520/1522/1623/1626 — 12 runów (runy 50810771026 … 51524394030; najczęściej 1522, 5 runów); w każdym runie panic w obu jobach parity
-  - p6_repin_d_work_tax_edge.rs:40 — 4 joby (51204577778, 51279417140, 51293765484)
-  - p6_m00_skeleton.rs:143 — 2 joby (50871680208)
-  - p6_siege_tactics_loop_body_pin.rs:815 — 2 joby (50755325917)
-  - p6_siege_tactics_inputs_terrain.rs:96 — 2 joby (50741997619)
+  - p6_repin_d_work_tax_edge.rs:40 — 5 jobów w 3 runach (51204577778: 2 joby, 51279417140: 2 joby, 51293765484: 1 job Public parity)
+  - p6_m00_skeleton.rs:143 — 2 joby w 1 runie (50871680208: Public parity i Windows parity)
+  - p6_siege_tactics_loop_body_pin.rs:815 — 2 joby w 1 runie (50755325917: Public parity i Windows parity)
+  - p6_siege_tactics_inputs_terrain.rs:96 — 2 joby w 1 runie (50741997619: Public parity i Windows parity)
   - assets_manifest.rs:210 — 1 job (50699123907)
   - p6_d4_start_city_names.rs:293 — 2 joby windows-slow (53102623723 @7e0ef22df, 53110145066 @8566ec3cb), asercja „start cities differ from web”. W a15528ad ta sama asercja jest w linii 333 (tests/suites/slow.rs:15 includuje plik).
 - Infrastruktura pobierania: BlobNotFound (XML z Azure) w kroku pobierania/cache, Public parity — 4 joby (50672818338, 50693125159, 50694487138, 50697350095).
-- Clippy: 2 runy (51610314403, 50778393185) — przyczyna NIE ZBADANA w szczegółach.
-- Nieustalone: 14 jobów Windows Format check (powyżej) i 2 Clippy. Wszystkie pozostałe sygnatury wyżej mają przypisany plik:linia.
+- Clippy: 2 runy, 4 joby (51610314403: 2 joby, 50778393185: 2 joby; po 2 na run: Windows i Public parity) — przyczyna NIE ZBADANA w szczegółach.
+- Nieustalone: 14 jobów Windows Format check (powyżej) i 2 runy Clippy (4 joby). Wszystkie pozostałe sygnatury wyżej mają przypisany plik:linia.
 
 Anulowane (39 runów):
 - 3 runy bez jobów (przyczyna nieznana z API): 53024056486 (9b951a538, 2026-12-31T19:18Z), 53014496656 (546483fb5, 2026-12-31T18:10Z), 50950391761 (01e658ad6, 2026-12-22T02:04Z).
@@ -87,12 +87,12 @@ Rekomendacja (nie wykonana, bez CI-rerunów): potrzebne kolejne przebiegi na wip
 - Ustalenie 2 (+61 % i dwumodalność): NAPRAWIONE w K2 pkt 3. Wniosek „brak dowodu zysku, n=1” zostawiony.
 - Ustalenie 3 (cytat linii): NAPRAWIONE. dbd30bd5e7:198; 570ef9bed, f5e532ecae, ace58ef7:199.
 - Ustalenie 4 (bramki i anulowania): NAPRAWIONE. Wyniki bramek wpisane w K3. Anulowania: 51737137211 (log bez przyczyny), 53024056486 i 53014496656 (0 jobów, brak logów), 50950391761 (0 jobów) — przyczyny nieustalone. ZMIANY/COMMIT podaje SHA commita tego raportu (pole commit wyniku).
-- Ustalenie 5 (przyczyny czerwonych i anulowanych): NAPRAWIONE częściowo, z jawnym zapisem reszty. Czerwone: 43 runy failure, 88 rekordów failed job zbadanych z logów; sygnatury z plik:linia w K1f; nieustalone: 14 jobów Windows Format check i 2 runy Clippy. Anulowane: 39 runów, przyczyna anulowania nieustalona (API/logi jej nie podają) dla 39 z 39, w tym 3 bez jobów.
+- Ustalenie 5 (przyczyny czerwonych i anulowanych): NAPRAWIONE częściowo, z jawnym zapisem reszty. Czerwone: 43 runy failure, 88 rekordów failed job zbadanych z logów; sygnatury z plik:linia w K1f; nieustalone: 14 jobów Windows Format check i 2 runy Clippy (4 joby). Anulowane: 39 runów, przyczyna anulowania nieustalona (API/logi jej nie podają) dla 39 z 39, w tym 3 bez jobów.
 - Ustalenie 6 (pomiar traktowany): NAPRAWIONE w K2 pkt 2.
 - Ustalenie 7 (vCPU): NAPRAWIONE, zapisane jako niezmierzalne z logu/API (K2 pkt 4).
 
 ## TESTY
-- gh run list (124 przebiegi), gh api .../actions/runs/<id>/jobs (88 rekordów failed job w 82 przebiegach niezielonych), gh api .../actions/jobs/<id>/logs (88 logów failed jobów, 36 logów cancelled jobów w zakresie sprawdzenia przyczyny), odczyt only.
+- gh run list (124 przebiegi), gh api .../actions/runs/<id>/jobs (88 rekordów failed job w 46 przebiegach (82 przebiegi niezielone, w tym 36 bez failed jobu)), gh api .../actions/jobs/<id>/logs (88 logów failed jobów, 36 logów cancelled jobów w zakresie sprawdzenia przyczyny), odczyt only.
 - git diff --check ace58ef7..HEAD: rc=0, czysto.
 - check-new-code-en.mjs --base ace58ef7 --head HEAD: 0 trafień, rc=0.
 - Nie uruchomiano cargo ani npm.
@@ -102,7 +102,7 @@ Rekomendacja (nie wykonana, bez CI-rerunów): potrzebne kolejne przebiegi na wip
 - Czas CPU (user) nie mierzony (runner zdalny).
 - n=1 po zmianie: brak rozstrzygnięcia zysku.
 - Przyczyny 36 anulowanych przebiegów nieustalone (API/logi nie podają kto i dlaczego anulował).
-- Nieustalone przyczyny: 14 jobów Windows Format check (exit 1 bez wiersza Diff), 2 runy Clippy.
+- Nieustalone przyczyny: 14 jobów Windows Format check (exit 1 bez wiersza Diff), 2 runy Clippy (4 joby).
 - Brak decyzji właściciela w tej rundzie (DECISION_REQUIRED nie wystawiono).
 
 RUNDY: 2/10
