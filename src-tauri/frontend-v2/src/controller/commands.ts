@@ -44,6 +44,7 @@ import type {
   CityPanelBridgeDto as CityPanelBridgeDtoT,
   TurnEventsBridgeDto as TurnEventsBridgeDtoT,
   DiploListBridgeDto as DiploListBridgeDtoT,
+  BasketSidesValidationBridgeDto as BasketSidesValidationBridgeDtoT,
   FieldBattleOutcomeDto as FieldBattleOutcomeDtoT,
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
@@ -156,6 +157,8 @@ export interface BridgeResponse<S = unknown> {
   turnEvents?: TurnEventsBridgeDtoT;
   /** `GetDiploList` → `diplo_list: Option<DiploListDto>` (`skip_serializing_if`, więc opcjonalne). */
   diploList?: DiploListBridgeDtoT;
+  /** `ValidateTradeBasketSides` → `basket_validation: Option<BasketSidesValidationDto>` (`skip_serializing_if`, so optional). */
+  basketValidation?: BasketSidesValidationBridgeDtoT;
   /** `ResolveFieldBattle` → `field_battle: Option<FieldBattleOutcome>` (`skip_serializing_if`, so optional). */
   fieldBattle?: FieldBattleOutcomeDtoT;
 }

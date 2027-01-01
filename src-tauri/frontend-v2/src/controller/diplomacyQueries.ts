@@ -71,32 +71,22 @@ export function diplomacyQueries(): DiplomacyQueriesProvider {
 
 /**
  * Atrapa MOCK: stałe wartości oznaczone „MOCK” — niczego nie liczy (P5.13). Wycena = `null` (koszyk pokazuje
- * „Nieznana wartość PW”), walidacja przepuszcza, krok 1, normalizacja = `Math.floor` bez reguł kroku.
+ * „Nieznana wartość PW”), krok 1, normalizacja = `Math.floor` bez reguł kroku.
+ * Zapytania, których nie da się jeszcze podłączyć (transport mostu nierozstrzygnięty: LUKA-D3-41-03; wycena
+ * i podsumowanie: LUKA-D3-41-01), NIE zwracają wyniku z wartością domyślną — rzucają jawny błąd „brak”.
  */
 export function createMockDiplomacyQueries(): DiplomacyQueriesProvider {
-  const relation = { total: 100, signed: 0, modPct: 0, modLabel: 'MOCK', tradeFairMult: 1, tradeParity: true };
   return {
     basketSumPn: () => null,
-    basketSummary: () => ({
-      givePn: null,
-      receivePn: null,
-      fairMinPn: 0,
-      balancePn: 0,
-      accepted: false,
-      relation,
-      treatyPw: { my: 0, their: 0, bilateral: 0, base: 0 },
-      trust: { surplusPn: 0, delta: 0, deltaRaw: 0, cap: 0, gained: 0 },
-      dobraWola: null,
-      giftTrust: null,
-      validation: { valid: true, reason: null },
-      currencyForbiddenWar: false,
-      turnsMultiplier: 1,
-      brief: { give: 'MOCK', receive: 'MOCK' },
-      treatyGate: null,
-      summaryFairMinPn: 0,
-    }),
+    basketSummary: () => {
+      throw new Error('frontend-v2: basketSummary = brak (LUKA-D3-41-01: podsumowanie koszyka nie ma zapytania mostu)');
+    },
     treatyBasketSummary: () => ({ bilateralPw: null, myPw: 0, theirPw: 0, treatyPreview: null, basketPreview: null }),
-    validateTradeBasketSides: () => ({ valid: true }),
+    validateTradeBasketSides: () => {
+      throw new Error(
+        'frontend-v2: validateTradeBasketSides = brak (LUKA-D3-41-03, DECISION_REQUIRED: synchroniczne zapytanie vs asynchroniczny invoke mostu)',
+      );
+    },
     currencyForbiddenDuringWar: () => false,
     quickDealBasket: () => ({ giveItems: [], receiveItems: [] }),
     balanceGiveItemsToFairMin: (q) => [...q.giveItems],

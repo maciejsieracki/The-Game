@@ -23,6 +23,7 @@
  * konsument to renderer Rust (`renderer/src/battle/playback.rs`), nie panele TS.
  */
 import type {
+  BasketItemDto,
   FieldPowerDto,
   HexCoord,
   MapViewDto,
@@ -61,6 +62,18 @@ export interface RenderUiParams {
 }
 
 // ─── EngineCommand: 19 wariantów (bridge.rs:30-130) ─────────────────────────
+
+/** `BasketTradeMode` (`rust-port/engine/src/domain/diplomacy_basket_validation.rs`, `snake_case`). */
+export type BasketTradeModeBridge = 'trade' | 'gift' | 'treaty';
+
+/**
+ * `BasketSidesValidationDto` (`rust-port/view-model/src/basket_validation.rs`, camelCase). `reason` = klucz i18n
+ * (`diplomacy.basket.gift_needs_give_item` / `diplomacy.basket.trade_needs_any_item`), obecny tylko przy `valid: false`.
+ */
+export interface BasketSidesValidationBridgeDto {
+  valid: boolean;
+  reason?: string;
+}
 
 export type EngineCommand =
   /** `CreateSession { #[serde(default)] params }`. */
@@ -127,6 +140,17 @@ export type EngineCommand =
    * Luki w `gaps`, nie zera.
    */
   | { kind: 'get_diplo_list' }
+  /**
+   * `ValidateTradeBasketSides { mode, give_items, receive_items }` (R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101;
+   * web `validateTradeBasketSides`, `gra/src/game/diplomacy-trade-validation.ts:15-36` @ pin `07d2fbd72`). Odpowiedź:
+   * `State` (stan bez zmian) + `basketValidation`; bez `StateChanged`. Read-only, bez fotela.
+   */
+  | {
+      kind: 'validate_trade_basket_sides';
+      mode: BasketTradeModeBridge;
+      give_items: BasketItemDto[];
+      receive_items: BasketItemDto[];
+    }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -441,6 +465,11 @@ export interface EngineBridgeResponse<S = unknown> {
    */
   diploList?: DiploListBridgeDto;
   /**
+   * R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101: Rust `BridgeResponse.basket_validation:
+   * Option<BasketSidesValidationDto>` (camelCase) → `?:`. Tylko odpowiedź `validate_trade_basket_sides`.
+   */
+  basketValidation?: BasketSidesValidationBridgeDto;
+  /**
       * R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: Rust `BridgeResponse.field_battle: Option<FieldBattleOutcome>`
       * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Only the `resolve_field_battle` answer.
    */
@@ -598,6 +627,23 @@ export interface DiploListBridgeDto {
  */
 export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' }> {
   return { kind: 'get_diplo_list' };
+}
+
+/**
+ * `ValidateTradeBasketSides` (R-CLAUDE-R3D-D3-DYPLOMACJA-KOSZYK-ZAPYTANIA-20270101). Pola stron przechodzą bez zmiany;
+ * silnik liczy tylko, czy strona jest pusta (`BasketItem` nie jest czytany poza tym).
+ */
+export function validateTradeBasketSides(
+  mode: BasketTradeModeBridge,
+  giveItems: readonly BasketItemDto[],
+  receiveItems: readonly BasketItemDto[],
+): Extract<EngineCommand, { kind: 'validate_trade_basket_sides' }> {
+  return {
+    kind: 'validate_trade_basket_sides',
+    mode,
+    give_items: [...giveItems],
+    receive_items: [...receiveItems],
+  };
 }
 
 /**
