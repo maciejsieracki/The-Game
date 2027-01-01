@@ -196,7 +196,7 @@ jobs:
           npm run verify:repin-ui3d:self-test -- --web-dir "$pin_dir"
 
       # Weryfikator zakresu repin render-3 (R-CLAUDE-D5-CI-REPIN-RENDER3-20261231): C2 czyta obiekty pinow 86d510c66 (baza)
-      # i 9b019a7d8 (cel) z git (krok "Fetch web pin objects" wyzej). --require-web: brak refa webu = FAIL, nie SKIP.
+      # i 9b019a7d8 (cel) z git (krok "Fetch web pin objects" wyzej). --require-web: missing web ref = FAIL, not SKIP.
       # Mutacje (--self-test) wymagaja czystego przebiegu bazowego, wiec tez czytaja te same piny. Oba piny sa w web-pins.tsv dla frontend-v2.
       - name: Weryfikator repin render-3 (zakres, kotwice; mutacje)
         timeout-minutes: 5
