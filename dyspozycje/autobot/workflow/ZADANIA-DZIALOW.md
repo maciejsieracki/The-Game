@@ -206,6 +206,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 100. BITWA-ROZSTAWIANIE — [SONNET/high] okno 3D nie uruchamia fazy rozstawiania przed bitwą (src-tauri/src/gpu3d/battle.rs:203 zeruje setup.deploy; rust-port/engine render_frame.rs nie wypełnia battle, strona D3); ma działać jak web (pin 07d2fbd72, gra/src/battle/battleScene.ts); kolejność uzgodnić z D3 (z D1-70, od orkiestratora). ⏸ W KOLEJCE
 101. KOSZYK-HANDLU-TRANSPORT — [HAIKU/medium] brak transportu z frontu do mostu dla validateTradeBasketSides; podłączyć jak web (pin 07d2fbd72); start po integracji claude-d3-dyplomacja-koszyk-fc (z D3-41, od orkiestratora). ⏸ W KOLEJCE
 102. PPM-W-MARSZU — [SONNET/high] prawy klik w oknie 3D w trakcie marszu nie przerywa animacji ani dźwięku, tylko czyści zaznaczenie jak web (pin 07d2fbd72, gra/src/main.ts:32354-32356, :7138, :7090); dziś przeładowanie po Dismiss ucina animację i daje Stop (z FC D2-96, od orkiestratora). ▶ w toku
+103. WIOSKA-NAGRODA-KOMUNIKAT — [HAIKU/medium] po partii 28: komunikat o nagrodzie z wioski (D6-111) w UI 1:1 jak web (pin 07d2fbd72); gdy brakuje pola z silnika, zgłosić D3 (od orkiestratora). ⏸ W KOLEJCE
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
@@ -725,7 +726,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 108. MIASTO-FLAGA-PANSTWA-STAN — PlayableCity nie ma startCityState, więc zdobyte miasto-państwo nie gubi flagi startowej (web clearCityStateFlagOnCapture, display-names.ts:88; predykat czytany przed czyszczeniem, post-battle-map.ts:502). Pole per miasto + domyślna dla starych zapisów + wywołanie w obu ścieżkach zdobycia; razem z poz. 105/106.
 109. AUTOEXPLORE-SEJW — [HAIKU/medium] od orkiestratora 2026-12-31 (luki wg D5-155, testy na rust-port-wip/claude-d5-sejw-wip): autoExplore nie przeżywa zapisu (brak pola w PlayableUnit; web trzyma w units[]); po naprawie zdjąć #[ignore].
 110. ZLOZEGRANTS-SEJW — [HAIKU/medium] od orkiestratora 2026-12-31: sprawdzić, czy zlozeGrants jest zapisywane, i naprawić, jeśli nie (jak web, pin 07d2fbd72); zdjąć #[ignore].
-111. WIOSKI-NAGRODY (od orkiestratora): port nie wykonuje nagród z wiosek (brak checkVillageRewardAt i pick/gold/spawn/exclude; playable.rs NOT_IMPLEMENTED); 1:1 jak web (villageRewards.ts, main.ts 31794-31972); wektory testowe D5 po ich FC
+111. WIOSKI-NAGRODY (od orkiestratora): port nie wykonuje nagród z wiosek (brak checkVillageRewardAt i pick/gold/spawn/exclude; playable.rs NOT_IMPLEMENTED); 1:1 jak web (villageRewards.ts, main.ts 31794-31972); wektory testowe D5 po ich FC  ✅ claude-d6-wioski-fc — FC PASS-WITH-NOTES r6; luki: zwiadowca (D6-109), marsz końca tury (D6-23), awans epoki (D6-36), hot-seat
 38-B=✅ claude-d6-marsz-bitwa-fc@52bbb3d945 (razem z 38A) — okno bitwy w polu, FC PASS
 112. MARSZ-ATAK-NA-HEKS: marsz z atakiem z sąsiedniego heksu przesuwa atakującego na heks wroga; sprawdzić wobec web i poprawić 1:1  ✅ claude-d6-marsz-heks-fc — web robi to samo (wejście na heks wroga), bez zmiany kodu, dodane testy
 113. ZAJECIE-MIASTA-LUKI-2: luki z tabeli K1 poz. 53 (wiersze 21-28): foundedByOwner, wonderGateOk w kolejce przy zdobyciu, naukaPool i Spichlerz w łupie stolicy, komunikat o zjednoczeniu miast-państw
