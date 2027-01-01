@@ -39,11 +39,11 @@ DEPLOY/PUSH: NIE WYKONANO
 
 Odczyt bazowy API: **2027-01-01T09:12:12Z**. Dla każdej nazwy workflow najnowszy przebieg `completed` wg daty utworzenia.
 
-Tabela jest **migawką z chwili odczytu (2027-01-01T09:12:12Z)**. Późniejszy odczyt Final Control (21-final-control-r3.md, nie powtórzony przez Operatora r4) zanotował `Tools tests` 53117878780 success (ddca2bbeeb, 09:14:18 → 09:18:27Z) oraz 53118194776 (e699bf931b) in_progress. Wiersz „Tools tests” w tabeli nie jest zmieniany w tej rundzie.
+Tabela jest **migawką z chwili odczytu (2027-01-01T09:12:12Z)**, z jedną korektą z rundy 4 obrony: wiersz „Tools tests” wskazuje najnowszy zakończony przebieg na gałęzi, 53118194776 (`GET /repos/maciejsieracki/The-Game/actions/runs/53118194776`: `status=completed`, `conclusion=success`, `head_sha=e699bf931b7a9cd7d81b56c3477f211ea24a1750`, `created_at=09:17:10Z`, `updated_at=09:20:52Z`). Wcześniejszy przebieg 53116713009 (eea53b98c5, 09:03:12 → 09:06:24) nie jest już najnowszy. Pozostałe wiersze sprawdzono w tej samej rundzie listą `GET /actions/runs?branch=rust-port-wip/civ3-claude-20261220` (1000 przebiegów, stronicowanie): dla każdej nazwy najnowszy `completed` jest tym z tabeli.
 
 | Workflow (nazwa z API) | Run ID | Wynik | SHA | Start (UTC) → koniec (UTC) |
 |---|---|---|---|---|
-| Tools tests (node --test, every tools/**/*.test.mjs) | 53116713009 | success | eea53b98c5 | 09:03:12 → 09:06:24 |
+| Tools tests (node --test, every tools/**/*.test.mjs) | 53118194776 | success | e699bf931b | 09:17:10 → 09:20:52 |
 | Frontend v2 (typecheck + harness mapy 168x120 w Chromium) | 53110145128 | success | 8566ec3cb2 | 07:59:56 → 08:17:51 |
 | Bridge contract (engine test, Tauri shell probe, frontend contract) | 53110145352 | success | 8566ec3cb2 | 07:59:56 → 08:19:32 |
 | Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1) | 53110145036 | success | 8566ec3cb2 | 07:59:56 → 08:21:17 |
@@ -109,8 +109,8 @@ Brak wśród najnowszych zakończonych przebiegów pod bieżącymi nazwami (wszy
 
 | Job (run 53110145066) | Cały job | Czas testów wg logu | Uwagi |
 |---|---|---|---|
-| linux-slow (164462053799) | 08:00:06 → 08:13:45 = 13 min 39 s | 504,8 s (Linux zweryfikowany w logu) | kompilacja `test` 2 min 33 s |
-| windows-slow (164462053806) | 07:59:58 → 08:23:13 = 23 min 15 s | 891,4 s (wg raportu, nie zweryfikowane osobno) | kompilacja `test` 6 min 09 s |
+| linux-slow (164462053799) | 08:00:06 → 08:13:45 = 13 min 39 s | 504,8 s = 103,03 s + 401,79 s (log joba 164462053799: linia 556 „finished in 103.03s” i linia 806 „finished in 401.79s”; suma 504,82 s) | kompilacja `test` 2 min 33 s |
+| windows-slow (164462053806) | 07:59:58 → 08:23:13 = 23 min 15 s | 891,4 s = 216,06 s + 675,30 s (log joba 164462053806: linia 580 „finished in 216.06s” i linia 836 „finished in 675.30s”; suma 891,36 s) | kompilacja `test` 6 min 09 s |
 
 - Minuty rozliczeniowe: `timing` zwraca `billable.total_ms = 0`; nieustalone.
 - Czas CPU (user): BLOKADA (brak w API i w logach).
