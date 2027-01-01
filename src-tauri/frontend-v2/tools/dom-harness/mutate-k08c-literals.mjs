@@ -28,9 +28,11 @@ const CFG = {
 }[BATCH];
 if (!CFG) { console.error(`nieznana partia: ${BATCH}`); process.exit(2); }
 
+// K08C-MUT r1: 'details' i 'summary' dopisane do TAGI (nazwy znaczników HTML, jak w R4): mutacja nazwy znacznika
+// w el('details', …) rzuca wyjątek (EXIT 2), więc mierzony jest pierwszy literał niebędący znacznikiem w tej samej linii.
 // R4: pierwszy literał tekstowy, który NIE jest nazwą znacznika HTML (np. 'div' w el('div', …)). Mutacja nazwy znacznika
 // ('div~') rzuca wyjątek w el() → harness EXIT 2 → mutant NIE_ZMIERZONY (brak pomiaru treści); wcześniej trafiało to w 7 mutantów praca.
-const TAGI = new Set(['div', 'span', 'button', 'label', 'input', 'select', 'option', 'p', 'a', 'b', 'i', 'small', 'strong', 'ul', 'li', 'table', 'tr', 'td', 'img', 'svg', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+const TAGI = new Set(['div', 'span', 'button', 'label', 'input', 'select', 'option', 'p', 'a', 'b', 'i', 'small', 'strong', 'ul', 'li', 'table', 'tr', 'td', 'img', 'svg', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'details', 'summary']);
 const firstTextLit = (l) => {
   for (const m of l.matchAll(/'([^'\\$]{2,})'/g)) {
     if (!TAGI.has(m[1])) return { idx: m.index, lit: m[1] };
