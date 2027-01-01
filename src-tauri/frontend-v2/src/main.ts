@@ -667,7 +667,8 @@ async function boot(): Promise<void> {
     });
     const hexInfo = node('div');
     hexInfo.setAttribute('data-hex-selection', '');
-    hexInfo.append(bindText(redraws, node('p'), () => t('session-click-hex')));
+    const hexHint = bindText(redraws, node('p'), () => t('session-click-hex'));
+    hexInfo.append(hexHint);
     attachHexSelection(svg, {
       width: rendered.map.width,
       height: rendered.map.height,
@@ -675,6 +676,11 @@ async function boot(): Promise<void> {
         pickedHex = hex;
         void fillHexInfo(hex, hexInfo);
         if (cityPanel && foundAvailability.available) setFoundCityTarget(cityPanel, hex, foundAvailability.position, t);
+      },
+      // Right click closes the hex panel (web `hideHexContextPanel`, `main.ts:32229`); late answers drop via `isCurrent`.
+      onHexCleared: () => {
+        pickedHex = null;
+        hexInfo.replaceChildren(hexHint);
       },
     });
     mapFigure.append(hexInfo);

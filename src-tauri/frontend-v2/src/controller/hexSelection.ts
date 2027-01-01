@@ -17,6 +17,8 @@ export type HexSelectionOptions = {
   width: number;
   height: number;
   onHexSelected?: (hex: MapCoord) => void;
+  /** Right click on the map (web `contextmenu`, `main.ts:32218-32230`): the hex panel closes. */
+  onHexCleared?: () => void;
 };
 
 export type HexSelection = {
@@ -70,12 +72,23 @@ export function attachHexSelection(svg: SVGSVGElement, options: HexSelectionOpti
     if (View) svg.dispatchEvent(new View.CustomEvent(HEX_SELECTED_EVENT, { detail: { q: hex.q, r: hex.r } }));
     options.onHexSelected?.(hex);
   };
+  // Right button: the browser menu stays off and the selection drops, as the web `contextmenu` handler does.
+  const onContextMenu = (event: MouseEvent) => {
+    event.preventDefault();
+    select(null);
+    options.onHexCleared?.();
+  };
   svg.addEventListener('click', onClick);
+  svg.addEventListener('contextmenu', onContextMenu);
   svg.style.cursor = 'crosshair';
 
   return {
     selected: () => current,
     select,
-    dispose: () => { svg.removeEventListener('click', onClick); outline.remove(); },
+    dispose: () => {
+      svg.removeEventListener('click', onClick);
+      svg.removeEventListener('contextmenu', onContextMenu);
+      outline.remove();
+    },
   };
 }
