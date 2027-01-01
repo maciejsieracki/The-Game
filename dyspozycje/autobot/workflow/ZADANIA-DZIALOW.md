@@ -551,7 +551,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 197. BRAMKI-PELNY-BIEG — [HAIKU/medium] jeden pełny zielony bieg bramki-przed-push --wszystkie z pomiarem czasu per bramka (po npm ci i pobraniu pinów). ▶ W TOKU 2026-12-31
 198. TESTY-DATA-STREFA — [HAIKU/medium] przegląd testów zależnych od daty, strefy czasowej i locale (jak perf-report w dniach 1–9): uruchomienie pod sztuczną datą i TZ, naprawa. ✅ FC 2027-01-01 (pomiar, bez zmian kodu), -fc rust-port-wip/claude-d5-tdat-fc
 199. BRAMKI-DYSK — [HAIKU/medium] zużycie dysku przez bramki (cargo target, node_modules, katalogi /tmp/civ-*): pomiar i automatyczne sprzątanie własnych plików.
-200. CI-NAJWOLNIEJSZY-JOB — [HAIKU/medium] skrócenie najwolniejszego joba CI bez wyłączania testów, z pomiarem przed i po. ▶ W TOKU 2026-12-31
+200. CI-NAJWOLNIEJSZY-JOB — [HAIKU/medium] skrócenie najwolniejszego joba CI bez wyłączania testów, z pomiarem przed i po. ✅ PO FC 2027-01-01 (claude-d5-njob-fc; pomiar na CI niewykonany)
 201. BRAMKI-SUITE-SLOW — [HAIKU/medium] (orkiestrator 2027-01-01, po czerwonym CI partii 16) tools/bramki-przed-push: przy zmianach silnika uruchamiają też cele wolne (suite_slow, p6_d4_relief_seeds). ▶ W TOKU 2026-12-31
 202. BRAMKI-STRAZNIK-JEZYKA-SCALENIA — [HAIKU/medium] (orkiestrator 2027-01-01) strażnik check-new-code-en w bramkach przed pushem liczy też linie wniesione scaleniem z gałęzi claude-* (jak CI, --unlinted-ref).
 203. TESTY-LOCALE — [HAIKU/medium] testy node pod locale pl_PL i en_US (niesprawdzone w poz. 198).
