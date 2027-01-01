@@ -10,7 +10,7 @@ TESTY:
 - Po zmianie: tools/bramki-przed-push.test.mjs 76/76 (było 70; +6 testów K1/K2/K3), tools/bramki-dlugie.test.mjs 11/11, wszystkie 25 plików tools/**/*.test.mjs zielone (pliki z wynikiem w runie: bskr-tools-tests-after.txt w scratchpadzie).
 - Mutacje (każda przez kopię pliku i cmp po przywróceniu, cmp OK, 76/76 po przywróceniu):
   - M1 czerwona bramka: rc 1 -> 2 w summarize → 2 testy czerwone (not ok).
-  - M2 brak narzędzia: NIE SPRAWDZONO -> ZIELONA w runGate → 4 testy czerwone.
+  - M2 brak narzędzia: w runGate gałąź „brak narzędzia” (status NIE SPRAWDZONO, wiersz 493 tools/bramki-przed-push.mjs) zamieniona na status ZIELONA → 4 testy czerwone (po przywróceniu pliku: 77/77 zielone).
   - M3 pominięcie: runSets nie pomija długich (toSkip: []) → 1 test czerwony.
   - M4 pominięcie zielone: usunięty exitCode = 2 dla POMINIĘTE → 1 test czerwony.
 - Pełny bieg --wszystkie --bez-dlugich --base HEAD na tym repo (cargo w prywatnym .target w worktree, usunięty po biegu): rc=2, WYNIK: NIEPELNY. Razem 51 bramek: zielone 32, czerwone 0, NIE SPRAWDZONO 5 (frontend-v2-szybkie, frontend-v2-newgame-rust-path, frontend-v2-harnesy-k, frontend-v2-harnesy-kb, testdata-gen-testy; powód: brak src-tauri/frontend-v2/node_modules i brak obiektów pinów, w tym edb8fb56, 9b019a7d, 07d2fbd7 — podana komenda naprawcza), POMINIĘTE 14 (flaga --bez-dlugich). Czasy per bramka w podsumowaniu (najdłuższe: bridge-contract-engine 262 s real / 486 s user, engine-inputs-clippy 49 s); łącznego czasu zegarowego nie zmierzono. Log: /tmp/claude-0/s/978716030049/scratchpad/bskr-wszystkie-bez-dlugich.log.
@@ -25,7 +25,7 @@ ODPOWIEDŹ NA PYTANIE Z DISPATCHU: dlaczego partia 10 miała czerwony test narz�
 
 REALIZACJA K1-K3:
 - K1: node tools/bramki-przed-push.mjs --wszystkie uruchamia każdą bramkę z mapy (szybkie przed długimi). --bez-dlugich pomija długie jawnie; w planie i w podsumowaniu widnieje jako POMINIĘTE (flaga --bez-dlugich), a wynik jest NIEPELNY z kodem 2. --bez-dlugich bez --wszystkie i z --pelne to błąd użycia. Pozostałe tryby (domyślny, --pelne, --plan) bez zmian zachowania.
-- K2: podsumowanie ma wiersz na każdą bramkę "[STATUS] nazwa  real X s" (real "-" gdy nie uruchomiono). Kod wyjścia: 1 przy czerwieni; 2 przy NIE SPRAWDZONO (brak narzędzia, brak wejścia, brak obiektu pina, kod 127), przy POMINIĘTE i przy pustym wyniku; 0 tylko przy zielonym wyniku bez pominięć. Nigdy fałszywa zieleń.
+- K2: podsumowanie ma wiersz na każdą bramkę "[STATUS] nazwa  real X s" (real "-" gdy nie uruchomiono). Kod wyjścia: 1 przy czerwieni; 2 przy NIE SPRAWDZONO (brak narzędzia, brak wejścia, brak obiektu pina, kod 127), przy POMINIĘTE oraz przy pustym wyniku w trybie --wszystkie (pusta mapa = nic nie uruchomiono; poprawka w obronie r1, summarize gaps.wszystkie). Pusty wynik bez --wszystkie (zmiana bez bramek, np. sama dokumentacja) zwraca 0 z komunikatem „brak bramek dla tych zmian” — świadoma decyzja, do potwierdzenia przez właściciela. 0 tylko przy zielonym wyniku bez pominięć. Nigdy fałszywa zieleń.
 - K3: testy skryptu w tools/bramki-przed-push.test.mjs (czerwona, brak narzędzia, pominięcie, parsowanie flag, pełna mapa, test CLI w trybie --plan), mutacje M1-M4 powyżej.
 - Zmiany w kodzie: selectAllGates (cała mapa), runSets (czysta funkcja wyboru bramek, testowalna), pola summarize: kubełek POMINIĘTE, wiersz "Pominiete jawnie", wiersz per bramka z czasem, werdykt NIEPELNY dla jawnego pominięcia. Nagłówek usage w pliku zaktualizowany.
 

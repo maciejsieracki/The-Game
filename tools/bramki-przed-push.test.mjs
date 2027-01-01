@@ -260,6 +260,17 @@ test('K1 --bez-dlugich: the skip is an explicit option of --wszystkie; it never 
   assert.throws(() => parseArgs(['--wszystkie', '--bez-dlugich', '--pelne']), UsageError);
 });
 
+test('K2 summary: an empty run is exit 2 only in --wszystkie (nothing ran), exit 0 for a change with no gates', () => {
+  const wszystkie = summarize([], { wszystkie: true });
+  assert.equal(wszystkie.exitCode, 2);
+  assert.ok(!wszystkie.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+  assert.ok(wszystkie.lines.join('\n').includes('nie uruchomilo zadnej bramki'));
+
+  const noGates = summarize([]);
+  assert.equal(noGates.exitCode, 0);
+  assert.ok(noGates.lines.join('\n').includes('brak bramek dla tych zmian'));
+});
+
 test('K2 summary: an explicit skip (POMINIETE) is never green, even when every other gate passed', () => {
   const skipped = summarize([
     { nazwa: 'szybka', status: 'ZIELONA', real: 1.5 },

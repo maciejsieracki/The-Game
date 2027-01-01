@@ -338,6 +338,10 @@ export function summarize(results, gaps = {}) {
     lines.push('WYNIK: nic nie zostalo uruchomione lokalnie (wybrane bramki sa dlugie albo tylko CI); nie traktowac jako zielone.');
   } else if (notRun.length > 0) {
     lines.push('WYNIK: szybkie bramki zielone; dlugie i tylko-CI bramki NIE URUCHOMIONO (zrobi CI). To nie jest zielony zestaw pelny.');
+  } else if (results.length === 0 && gaps.wszystkie) {
+    // --wszystkie promises to run every gate of the map; an empty run is "nieuruchomienie" (K2), never green.
+    exitCode = 2;
+    lines.push('WYNIK: --wszystkie nie uruchomilo zadnej bramki (pusta mapa); nie traktowac jako zielone.');
   } else if (results.length === 0) {
     lines.push('WYNIK: brak bramek dla tych zmian.');
   } else if (hasGap) {
@@ -717,7 +721,7 @@ export function main(argv) {
   for (const entry of ciOnly) {
     results.push({ nazwa: `${entry.workflow} (tylko CI)`, status: 'NIE URUCHOMIONO', powod: entry.powod });
   }
-  const summary = summarize(results, { codeWithoutGate: plan.codeWithoutGate, notes: plan.notes });
+  const summary = summarize(results, { codeWithoutGate: plan.codeWithoutGate, notes: plan.notes, wszystkie: opts.wszystkie });
   process.stdout.write(`${summary.lines.join('\n')}\n`);
   return summary.exitCode;
 }
