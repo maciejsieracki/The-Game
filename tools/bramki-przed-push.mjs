@@ -309,7 +309,10 @@ export function summarize(results, gaps = {}) {
   lines.push(`Zielone: ${names(green)}`);
   lines.push(`Czerwone: ${names(red)}`);
   lines.push(`Nie sprawdzono: ${names(unchecked)}`);
-  lines.push(`Nie uruchomiono (dlugie i tylko CI; zrobi CI, --pelne uruchamia dlugie): ${names(notRun)}`);
+  // In --wszystkie the long gates run (or are POMINIETE), so NIE URUCHOMIONO holds only CI-only entries.
+  lines.push(gaps.wszystkie
+    ? `Nie uruchomiono (tylko CI; zrobi CI): ${names(notRun)}`
+    : `Nie uruchomiono (dlugie i tylko CI; zrobi CI, --pelne uruchamia dlugie): ${names(notRun)}`);
   lines.push(`Pominiete jawnie (--bez-dlugich): ${names(skipped)}`);
   // Per gate: status and wall time (real, seconds); "-" when the gate did not run.
   lines.push('Bramki (status, real):');
@@ -336,6 +339,9 @@ export function summarize(results, gaps = {}) {
     lines.push('WYNIK: NIEPELNY - dlugie bramki POMINIETE jawnie (--bez-dlugich); to nie jest pelny zielony wynik.');
   } else if (notRun.length > 0 && green.length === 0) {
     lines.push('WYNIK: nic nie zostalo uruchomione lokalnie (wybrane bramki sa dlugie albo tylko CI); nie traktowac jako zielone.');
+  } else if (notRun.length > 0 && gaps.wszystkie) {
+    // --wszystkie ran every gate of the map (long ones included); only the CI-only entries were not run here.
+    lines.push('WYNIK: wszystkie bramki z mapy uruchomione zielone; wpisy tylko-CI NIE URUCHOMIONO (zrobi CI). To nie jest zielony zestaw pelny.');
   } else if (notRun.length > 0) {
     lines.push('WYNIK: szybkie bramki zielone; dlugie i tylko-CI bramki NIE URUCHOMIONO (zrobi CI). To nie jest zielony zestaw pelny.');
   } else if (results.length === 0 && gaps.wszystkie) {

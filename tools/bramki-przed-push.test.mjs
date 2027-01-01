@@ -811,6 +811,32 @@ test('summary: CI-only and long parts are never reported as green (K5)', () => {
   assert.ok(!onlyCi.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
 });
 
+test('D5-BSKR summary: --wszystkie with all gates green and only CI-only entries never says "szybkie zielone; dlugie NIE URUCHOMIONO"', () => {
+  const results = [
+    { nazwa: 'szybka', status: 'ZIELONA', real: 1.0 },
+    { nazwa: 'dluga', status: 'ZIELONA', real: 9.0 },
+    { nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO', powod: 'GPU' },
+  ];
+  const wszystkie = summarize(results, { wszystkie: true });
+  const text = wszystkie.lines.join('\n');
+  assert.equal(wszystkie.exitCode, 0);
+  assert.ok(!text.includes('szybkie bramki zielone'), text);
+  assert.ok(!text.includes('dlugie i tylko-CI bramki NIE URUCHOMIONO'), text);
+  assert.ok(!text.includes('dlugie i tylko CI'), text);
+  assert.ok(text.includes('wszystkie bramki z mapy uruchomione zielone'), text);
+  assert.ok(text.includes('Nie uruchomiono (tylko CI; zrobi CI): tauri-gpu3d.yml (tylko CI) (GPU)'), text);
+
+  // Without --wszystkie the same results keep the old, honest wording for long gates.
+  const plain = summarize(results);
+  assert.ok(plain.lines.join('\n').includes('dlugie i tylko-CI bramki NIE URUCHOMIONO'), plain.lines.join('\n'));
+});
+
+test('D5-BSKR mutation: --wszystkie with a red gate exits 1, never 0 or 2', () => {
+  const red = summarize([{ nazwa: 'x', status: 'CZERWONA' }, { nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO' }], { wszystkie: true });
+  assert.equal(red.exitCode, 1);
+  assert.ok(red.lines.join('\n').includes('WYNIK: CZERWONA'), red.lines.join('\n'));
+});
+
 test('summary: a code file without gate or a map note is never reported as all green (review r3, finding 1)', () => {
   const green = [{ nazwa: 'fast', status: 'ZIELONA' }];
   const codeGap = summarize(green, { codeWithoutGate: ['rust-port/spike-gpu-embed/src/gpu.rs'], notes: [] });
