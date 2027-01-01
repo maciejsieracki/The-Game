@@ -148,7 +148,7 @@ SCENES.push({ id: 'split-nodest', kind: 'split', n: 5, dests: [], hexLabel: 'X',
 const MONEY_COST_KEY = 'Pieniądz (koszt)'; // i18n-allow: game-data field key in gra/data/units.json
 const STARA_KOSZT = (() => {
   const units = JSON.parse(readFileSync(join(resolve(WEB_DIR), 'gra/data/units.json'), 'utf8'));
-  const w = units.find((u) => u.Jednostka === 'Wojownik');
+  const w = units.find((u) => u.Jednostka === 'Wojownik'); // i18n-allow: game-data key in units.json, not UI text
   if (!w || typeof w[MONEY_COST_KEY] !== 'number') {
     console.error('MISSING: units.json entry Wojownik has no numeric money-cost field');
     process.exit(2);

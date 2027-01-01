@@ -1,0 +1,45 @@
+diplomacyAudience.ts           przypadki=  224 różnice=186 DOM_puste=15/182 NIE_ZMIERZONO=2
+   RÓŻNICA audiencja#0(pelny):open @19267
+     pin: t:700;}\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\n.da-war-cap-note{font-size:0.8em;font-weight:600;color:#d9a05b;margin-left:6px;}\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\n.da
+     v2 : t:700;}\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\n.da-rbar.relacja-total i{background:linear-gradient(90deg,#8a7050,#e8d88a);}\n.da-rba
+   RÓŻNICA audiencja#0(pelny):klik#0 @19267
+     pin: t:700;}\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\n.da-war-cap-note{font-size:0.8em;font-weight:600;color:#d9a05b;margin-left:6px;}\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\n.da
+     v2 : t:700;}\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\n.da-rbar.relacja-total i{background:linear-gradient(90deg,#8a7050,#e8d88a);}\n.da-rba
+   RÓŻNICA audiencja#0(pelny):klik#1 @19267
+     pin: t:700;}\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\n.da-war-cap-note{font-size:0.8em;font-weight:600;color:#d9a05b;margin-left:6px;}\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\n.da
+     v2 : t:700;}\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\n.da-rbar.relacja-total i{background:linear-gradient(90deg,#8a7050,#e8d88a);}\n.da-rba
+   RÓŻNICA audiencja#0(pelny):klik#2 @19267
+     pin: t:700;}\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\n.da-war-cap-note{font-size:0.8em;font-weight:600;color:#d9a05b;margin-left:6px;}\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\n.da
+     v2 : t:700;}\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\n.da-rbar.relacja-total i{background:linear-gradient(90deg,#8a7050,#e8d88a);}\n.da-rba
+   RÓŻNICA audiencja#0(pelny):klik#3 @19267
+     pin: t:700;}\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\n.da-war-cap-note{font-size:0.8em;font-weight:600;color:#d9a05b;margin-left:6px;}\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\n.da
+     v2 : t:700;}\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\n.da-rbar.relacja-total i{background:linear-gradient(90deg,#8a7050,#e8d88a);}\n.da-rba
+   NIE_ZMIERZONO: muzyka dyplomacji (`startDiplomacyMusic(otherCivId)`/`stopDiplomacyMusic`) — pin: odtwarzacz nie gra (muzyka gry nie uruchomiona), v2: usługa audio niezainstalowana; nie wpływa na DOM
+   NIE_ZMIERZONO: eksploracja wewnątrz koszyka/modalu otwartego z audiencji — tylko pierwszy poziom (koszyk eksplorowany osobno w `diplomacyTradeBasket.ts`)
+diplomacyNegotiationModal.ts   przypadki=  171 różnice=0 DOM_puste=54/138
+diplomacyTradeBasket.ts        przypadki= 8940 różnice=1226 asercje_v2=1/1 DOM_puste=135/1774 NIE_ZMIERZONO=8
+   RÓŻNICA koszyk#0(trade,14,pelny):open @32582
+     pin: ></path></svg></span><span class="cdb-chip-lbl">"Co turę"</span></button></div><p class="cdb-sub cdb-res-mode-hint">"Jednorazowo — nie pojawi się w Aktywnych traktatach"</p><input class="cdb-res-mode" type="hidden" value
+     v2 : ></path></svg></span><span class="cdb-chip-lbl">"Co turę"</span></button></div><input class="cdb-res-mode" type="hidden" value="once"></input></div></div><div class="cdb-cols"><div class="cdb-col"><div class="cdb-col-tit
+   RÓŻNICA koszyk#0(trade,14,pelny):klik#0 @32582
+     pin: ></path></svg></span><span class="cdb-chip-lbl">"Co turę"</span></button></div><p class="cdb-sub cdb-res-mode-hint">"Jednorazowo — nie pojawi się w Aktywnych traktatach"</p><input class="cdb-res-mode" type="hidden" value
+     v2 : ></path></svg></span><span class="cdb-chip-lbl">"Co turę"</span></button></div><input class="cdb-res-mode" type="hidden" value="once"></input></div></div><div class="cdb-cols"><div class="cdb-col"><div class="cdb-col-tit
+   RÓŻNICA koszyk#0(trade,14,pelny):klik#1 @32650
+     pin: ></path></svg></span><span class="cdb-chip-lbl">"Co turę"</span></button></div><p class="cdb-sub cdb-res-mode-hint">"Co turę — widoczna w Aktywnych traktatach"</p><input class="cdb-res-mode" type="hidden" value="per_turn
+     v2 : ></path></svg></span><span class="cdb-chip-lbl">"Co turę"</span></button></div><input class="cdb-res-mode" type="hidden" value="per_turn"></input></div><div class="cdb-duration"><label for="cdb-deal-turns">"Co ile tur tr
+   RÓŻNICA koszyk#0(trade,14,pelny):klik#2 @32582
+     pin: ></path></svg></span><span class="cdb-chip-lbl">"Co turę"</span></button></div><p class="cdb-sub cdb-res-mode-hint">"Jednorazowo — nie pojawi się w Aktywnych traktatach"</p><input class="cdb-res-mode" type="hidden" value
+     v2 : ></path></svg></span><span class="cdb-chip-lbl">"Co turę"</span></button></div><input class="cdb-res-mode" type="hidden" value="once"></input></div></div><div class="cdb-cols"><div class="cdb-col"><div class="cdb-col-tit
+   RÓŻNICA koszyk#0(trade,14,pelny):klik#3 @32582
+     pin: ></path></svg></span><span class="cdb-chip-lbl">"Co turę"</span></button></div><p class="cdb-sub cdb-res-mode-hint">"Jednorazowo — nie pojawi się w Aktywnych traktatach"</p><input class="cdb-res-mode" type="hidden" value
+     v2 : ></path></svg></span><span class="cdb-chip-lbl">"Co turę"</span></button></div><input class="cdb-res-mode" type="hidden" value="once"></input></div></div><div class="cdb-cols"><div class="cdb-col"><div class="cdb-col-tit
+   NIE_ZMIERZONO: koszyk#1(trade,14,pelny): kliknięto 70 z 72 elementów (limit przypadków)
+   NIE_ZMIERZONO: koszyk#7(trade,14,limit): kliknięto 70 z 138 elementów (limit przypadków)
+   NIE_ZMIERZONO: koszyk#23(treaty,7,minimalny): kliknięto 70 z 128 elementów (limit przypadków)
+   NIE_ZMIERZONO: koszyk#41(treaty,5,pelny): kliknięto 70 z 73 elementów (limit przypadków)
+   NIE_ZMIERZONO: szybka-umowa(pelny): kliknięto 20 z 59 elementów (limit przypadków)
+   NIE_ZMIERZONO: szybka-umowa(sredni): kliknięto 20 z 43 elementów (limit przypadków)
+   NIE_ZMIERZONO: szybka-umowa(limit): kliknięto 20 z 138 elementów (limit przypadków)
+   NIE_ZMIERZONO: pola `validation`/`currencyForbiddenWar`/`treatyPw` w wyniku `basketSummary` — UI ich nie czyta (wartości atrapy harnessu)
+run-repin-ui2e-cycles: web=/tmp/claude-0/s/978716030049/scratchpad/pin-07d2fbd72 modułów=3 przypadków=9335 różnic=1412 approved=0 jsdomErrors=0 consoleErrors=0
+exit=1 wall=296s
