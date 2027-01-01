@@ -155,7 +155,7 @@ export function createCityAttack(deps: CityAttackDeps): CityAttack {
     // `captureCityWithoutBattle`, `main.ts:36368`, and its notice `showCityCaptureNotice`). Nothing goes to the battle.
     const noBattle = (sent as { siegeBattle?: SiegeBattlePayload } | undefined)?.siegeBattle?.noBattleCapture;
     if (noBattle) {
-      // The bilans comes from the engine (`CityCaptureResultDto.report`); a reply without it shows no rows.
+      // The capture report comes from the engine (`CityCaptureResultDto.report`); a reply without it shows no rows.
       const report = decodeCityCaptureReport(noBattle.capture);
       showCaptureReportNotice({ title: t('ccn-city-captured'), cityName: attack.cityName, rows: report?.rows ?? [] });
       return;

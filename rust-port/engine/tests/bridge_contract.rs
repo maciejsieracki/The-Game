@@ -2643,11 +2643,13 @@ fn move_unit_segment_ending_two_hexes_from_target_opens_no_window_through_the_br
     assert_eq!(moved.response.field_battle, None, "no battle result");
 }
 
-/// R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101 (D3-74), K2: the capture report travels through the bridge in
-/// `siegeBattle.noBattleCapture.capture.report` (the `StartSiegeStorm` response) with camelCase keys, the `collapsible`
-/// flag only where web sets it, victim rows that keep the flag by position, and no `report` key when absent.
+/// R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101 (D3-74), K2 (wire shape only): a hand-built capture result is
+/// serialized under `siegeBattle.noBattleCapture.capture.report` with camelCase keys, the `collapsible` flag only where
+/// web sets it, victim rows that keep the flag by position, and no `report` key when absent. This test does NOT run the
+/// engine: the real path `StartSiegeStorm` -> `apply_capture_without_battle` is covered by
+/// `city_capture_without_battle_report_crosses_the_bridge` below.
 #[test]
-fn city_capture_report_crosses_the_bridge_with_rows_hex_and_collapsible_flag() {
+fn city_capture_report_wire_shape_under_no_battle_capture_key() {
     use civ_engine::domain::city_capture_apply::{CaptureReportRow, CityCaptureResultDto};
     use civ_engine::domain::city_capture_report_dto::build_city_capture_report_dto;
     use civ_engine::domain::siege_battle_apply::{SiegeBattlePayload, SiegeNoBattleCaptureDto};
@@ -2734,5 +2736,140 @@ fn city_capture_report_crosses_the_bridge_with_rows_hex_and_collapsible_flag() {
             .get("report")
             .is_none(),
         "no capture report means no report key on the wire"
+    );
+}
+
+/// Engine state for a real capture without battle through the bridge: an enemy city (101) with a palisade, besieged,
+/// no defenders, one ready siege machine, and one player unit (7001) next to it. Same pin as `p6_k5loop_wiring_b`
+/// (`main.ts:36830-36834`).
+fn bridge_with_capturable_city() -> EngineBridge<CivEngineAdapter> {
+    use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
+    use civ_engine::domain::playable::{
+        MovementPoints, PlayableCity, PlayableReplaceUnit, PlayableSiegeMachineKind, PlayableTerrain,
+    };
+    use civ_engine::domain::PlayerId;
+    use civ_engine::{
+        CityId, PlayableGame, PlayablePlayer, PlayableUnit, PlayableUnitKind, PositionDto, UnitId,
+    };
+
+    let mut state = PlayableGame::new(StartGameParams {
+        seed: 11,
+        ..StartGameParams::default()
+    })
+    .expect("scenariusz startowy")
+    .state()
+    .clone();
+    for t in &mut state.map.tiles {
+        t.terrain = PlayableTerrain::Plains;
+        t.forest = false;
+        t.passable = true;
+    }
+    state.units.clear();
+    state.economy.units.clear();
+    state.players.push(PlayablePlayer {
+        id: PlayerId::new(101),
+        name: "enemy".to_owned(),
+        civilization: "player-101".to_owned(),
+        is_human: false,
+    });
+    state.war.diplomacy.set_relation(
+        CivilizationPair::new(PlayerId::new(1), PlayerId::new(101)),
+        Relation::new(50.0, 50.0, RelationStatus::War),
+    );
+    state.cities.push(PlayableCity {
+        id: CityId::new(900),
+        owner_id: PlayerId::new(101),
+        name: "Fortress".to_owned(),
+        position: PositionDto::new(4, 3),
+        is_capital: false,
+        population: 3,
+        culture: 0,
+    });
+    // A second enemy city keeps the victim alive (no elimination), and its lower id makes it the victim's capital, so
+    // city 900 is a regular capture (kind `zwykle`), not a capital capture.
+    state.cities.insert(
+        0,
+        PlayableCity {
+            id: CityId::new(899),
+            owner_id: PlayerId::new(101),
+            name: "Capital".to_owned(),
+            position: PositionDto::new(0, 0),
+            is_capital: true,
+            population: 1,
+            culture: 0,
+        },
+    );
+    state
+        .stores
+        .buildings_by_city
+        .insert(900, vec!["palisada".to_owned()]);
+    state.oblegane.insert(CityId::new(900));
+    state
+        .siege_machines_ready
+        .insert(CityId::new(900), vec![PlayableSiegeMachineKind::Wieza]);
+    state.units.push(PlayableUnit {
+        id: UnitId::new(7001),
+        owner_id: PlayerId::new(1),
+        kind: PlayableUnitKind::Warrior,
+        position: PositionDto::new(5, 3),
+        movement: MovementPoints::new(1.0),
+        movement_max: MovementPoints::new(1.0),
+        selected: false,
+    });
+    state.economy.units.insert(
+        7001,
+        PlayableReplaceUnit {
+            type_id: Some("Wojownik".to_owned()),
+            ..PlayableReplaceUnit::default()
+        },
+    );
+    EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(state)))
+}
+
+/// K2 through the bridge (R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101, round 2 finding 2): `StartSiegeStorm` on
+/// an undefended city with a ready machine is the real capture without battle. Its response carries the engine-built
+/// capture report under `siegeBattle.noBattleCapture.capture.report` with camelCase keys, and the state changes owner.
+#[test]
+fn city_capture_without_battle_report_crosses_the_bridge() {
+    let mut bridge = bridge_with_capturable_city();
+    let dispatch = bridge
+        .handle(BridgeRequest::new(
+            "storm",
+            EngineCommand::StartSiegeStorm {
+                city_id: 900,
+                unit_id: 7001,
+            },
+        ))
+        .expect("capture without battle");
+    let payload = dispatch
+        .response
+        .siege_battle
+        .as_ref()
+        .expect("siegeBattle in the StartSiegeStorm response");
+    let captured = payload
+        .no_battle_capture
+        .as_ref()
+        .expect("noBattleCapture carries the capture result");
+    assert!(captured.capture.captured);
+    assert_eq!(captured.capture.new_owner_id, 1);
+    let report = captured
+        .capture
+        .report
+        .as_ref()
+        .expect("engine builds the capture report");
+    assert_eq!(report.kind, "zwykle");
+    assert!(report.eliminated_civ_label.is_none());
+    assert!(!report.rows.is_empty());
+    assert_eq!(report.victim_rows.len(), report.rows.len());
+
+    let encoded = serde_json::to_value(&dispatch.response).expect("json odpowiedzi");
+    let wire = &encoded["siegeBattle"]["noBattleCapture"]["capture"]["report"];
+    assert_eq!(wire["kind"], "zwykle");
+    assert_eq!(wire["hex"], json!({"q": 4, "r": 3}));
+    assert!(wire.get("eliminatedCivLabel").is_none());
+    assert!(wire["rows"].as_array().is_some_and(|rows| !rows.is_empty()));
+    assert_eq!(
+        wire["rows"].as_array().map(Vec::len),
+        wire["victimRows"].as_array().map(Vec::len)
     );
 }

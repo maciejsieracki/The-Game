@@ -157,12 +157,12 @@ mod tests {
     }
 
     #[test]
-    fn kind_zwykle_without_capital_or_elimination() {
+    fn kind_regular_without_capital_or_elimination() {
         assert_eq!(capture_report_kind(false, None), "zwykle");
     }
 
     #[test]
-    fn kind_stolica_for_capital_capture() {
+    fn kind_capital_for_capital_capture() {
         assert_eq!(
             capture_report_kind(false, Some(CapitalCaptureKind::PrzejecieStolicy)),
             "stolica"
@@ -170,7 +170,7 @@ mod tests {
     }
 
     #[test]
-    fn kind_eliminacja_last_city_wins_over_capital() {
+    fn kind_elimination_last_city_wins_over_capital() {
         assert_eq!(
             capture_report_kind(true, Some(CapitalCaptureKind::PrzejecieStolicy)),
             "eliminacja"
@@ -357,10 +357,10 @@ mod tests {
         }
 
         #[test]
-        fn zwykle_zdobycie_daje_raport_z_hexem_i_wierszami() {
+        fn regular_capture_reports_hex_and_rows() {
             let mut st = base(RelationStatus::War, ENEMY, true, false);
-            let cap = capture(&mut st, HUMAN).expect("zdobycie zwykle");
-            let rep = cap.report.expect("raport po zdobyciu");
+            let cap = capture(&mut st, HUMAN).expect("regular capture");
+            let rep = cap.report.expect("capture report");
             assert_eq!(rep.kind, "zwykle");
             assert_eq!(rep.city_id, "city900");
             assert_eq!(rep.city_name, "M900");
@@ -369,26 +369,26 @@ mod tests {
             assert!(rep
                 .rows
                 .iter()
-                .any(|r| r.label == "Ludność" && r.value.starts_with('+'))); // i18n-allow: asserts the engine row label (Polish engine text)
+                .any(|r| r.tone.as_deref() == Some("gain") && r.value.starts_with('+')));
             assert_eq!(rep.victim_rows.len(), rep.rows.len());
         }
 
         #[test]
-        fn ostatnie_miasto_ofiary_to_eliminacja() {
+        fn last_city_of_victim_is_elimination() {
             let mut st = base(RelationStatus::War, ENEMY, false, true);
-            let cap = capture(&mut st, HUMAN).expect("zdobycie ostatniego miasta");
+            let cap = capture(&mut st, HUMAN).expect("capture of the last city");
             assert_eq!(cap.eliminated_owner_id, Some(ENEMY));
-            let rep = cap.report.expect("raport po zdobyciu");
+            let rep = cap.report.expect("capture report");
             assert_eq!(rep.kind, "eliminacja");
             assert!(rep.eliminated_civ_label.is_some());
             assert_eq!(rep.hex, CityCaptureHexDto { q: 4, r: 5 });
         }
 
         #[test]
-        fn zdobycie_miasta_gracza_przez_ai_ma_lustrzane_wiersze_dla_ofiary() {
+        fn ai_capture_of_player_city_mirrors_victim_rows() {
             let mut st = base(RelationStatus::War, HUMAN, true, false);
-            let cap = capture(&mut st, ENEMY).expect("zdobycie przez AI");
-            let rep = cap.report.expect("raport po zdobyciu");
+            let cap = capture(&mut st, ENEMY).expect("capture by AI");
+            let rep = cap.report.expect("capture report");
             assert_eq!(rep.kind, "zwykle");
             let gains: Vec<usize> = rep
                 .rows
@@ -405,7 +405,7 @@ mod tests {
         }
 
         #[test]
-        fn brak_zdobycia_nie_daje_raportu_i_nie_rusza_miasta() {
+        fn no_capture_gives_no_report_and_keeps_city() {
             let mut st = base(RelationStatus::Peace, ENEMY, true, false);
             assert!(capture(&mut st, HUMAN).is_err());
             let city = st
