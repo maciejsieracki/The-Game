@@ -35,6 +35,12 @@ const SCENE_QUALITY = new Map([
   ['battle_orders', 'high'],
   ['battle_orders_preview', 'high'],
   ['battle_orders_target', 'high'],
+  ['battle_towers_stone', 'high'],
+  ['battle_towers_palisade', 'high'],
+  ['battle_towers_destroyed', 'high'],
+  ['battle_towers_volley', 'high'],
+  ['battle_machines_strike', 'high'],
+  ['battle_machines_recoil', 'high'],
 ]);
 
 // Render quality `scene` must be drawn at in a run of `quality`.
