@@ -69,3 +69,6 @@ Operator → Evaluator → (Obrona) → Final Control, ten sam ID. Bez push, PR 
 
 ## DOPISEK, RUNDA 3/10 (konflikt z wip po Final Control rundy 2)
 Scalenie z bieżącym wip koliduje w src-tauri/frontend-v2/src/main.ts. Scal origin/rust-port-wip/civ3-claude-20261220 przez merge --no-ff (bez rebase), rozwiąż konflikty tak, by zachować obie strony (zachowanie i wszystkie testy), pełne bramki na scalonym drzewie. Bez nowych funkcji. Zakres i git diff --check licz względem wip (3 kropki).
+
+## DOPISEK, RUNDA 5/10 (konflikt z wip po Final Control rundy 4)
+Scalenie z bieżącym wip koliduje w src-tauri/src/gpu3d/state_event.rs. Scal origin/rust-port-wip/civ3-claude-20261220 przez merge --no-ff (bez rebase), rozwiąż konflikty tak, by zachować obie strony (zachowanie i wszystkie testy), pełne bramki na scalonym drzewie. Bez nowych funkcji. Zakres i git diff --check licz względem wip (3 kropki). Stopka commita bez nazwy modelu, dokładnie jak w promptcie.
