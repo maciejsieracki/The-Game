@@ -14,7 +14,7 @@ name: "Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik po
       - ".github/workflows/rust-lint.yml"
       - ".github/scripts/apt-install.sh"
   push:
-    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: push na gałęziach rust-port-wip/claude-* nie uruchamia tego workflow (ręcznie: workflow_dispatch).
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
     branches-ignore:
       - "rust-port-wip/claude-*"
     paths:

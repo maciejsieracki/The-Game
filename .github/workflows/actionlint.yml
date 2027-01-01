@@ -12,7 +12,7 @@ name: actionlint (składnia workflow)
 # SHA-256 (wartość wpisana poniżej). Skrypt pobierania NIE jest brany z gałęzi.
 "on":
   push:
-    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: push na gałęziach rust-port-wip/claude-* nie uruchamia tego workflow (ręcznie: workflow_dispatch).
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
     branches-ignore:
       - "rust-port-wip/claude-*"
     paths:

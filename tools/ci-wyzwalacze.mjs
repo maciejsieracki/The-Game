@@ -98,15 +98,15 @@ export function findViolations(workflows) {
   for (const [file, text] of workflows) {
     const t = parseTriggers(text);
     if (!t.found) {
-      out.push(`${file}: brak bloku "on:"`);
+      out.push(`${file}: no "on:" block`);
       continue;
     }
-    if (!t.dispatch) out.push(`${file}: brak workflow_dispatch (nie da się uruchomić ręcznie)`);
+    if (!t.dispatch) out.push(`${file}: no workflow_dispatch (cannot be started by hand)`);
     if (t.push && pushCovers(t.push, SAMPLE_CLAUDE_BRANCH)) {
-      out.push(`${file}: push obejmuje gałąź ${SAMPLE_CLAUDE_BRANCH} (dodaj branches-ignore: "rust-port-wip/claude-*")`);
+      out.push(`${file}: push covers branch ${SAMPLE_CLAUDE_BRANCH} (add branches-ignore: "rust-port-wip/claude-*")`);
     }
     if (t.push && !t.push.branches && !pushCovers(t.push, WIP_BRANCH)) {
-      out.push(`${file}: push nie obejmuje ${WIP_BRANCH} (CI integracji ma działać jak przedtem)`);
+      out.push(`${file}: push does not cover ${WIP_BRANCH} (integration CI must keep working as before)`);
     }
   }
   return out;

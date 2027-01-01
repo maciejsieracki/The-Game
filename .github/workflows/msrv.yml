@@ -16,7 +16,7 @@ name: "MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n
       - ".github/scripts/apt-install.sh"
       - ".github/workflows/rust-renderer.yml"
   push:
-    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: push na gałęziach rust-port-wip/claude-* nie uruchamia tego workflow (ręcznie: workflow_dispatch).
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
     branches-ignore:
       - "rust-port-wip/claude-*"
     paths:
