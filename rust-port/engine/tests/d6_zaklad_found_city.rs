@@ -244,8 +244,20 @@ fn found_city_before_first_city_checks_start_reveal() {
 /// (`spawnPendingSameTypeRivals`/`ForeignClusters`, web `main.ts:16501-16502`), a `found_city` dodaje dokladnie jedno miasto.
 #[test]
 fn found_first_city_drains_rival_queues() {
+    // Stan PRZED found_first_city: kolejki rywali musza byc niepuste, inaczej pomiar "opróżnia" nic nie dowodzi.
+    let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
+    let before = game.state().start_plan.clone().expect("plan startu");
+    let queued_before = !before.spawn_cities.is_empty()
+        || before.pending_same_type_rivals > 0
+        || !before.pending_same_type_rival_owner_ids.is_empty();
+    assert!(queued_before, "przed found_first_city kolejki rywali niepuste (warunek pomiaru)");
+
     // Helper zaklada stolice przez `found_first_city(None)` i ustawia pule Pracy.
-    let (mut game, _capital) = game_with_capital(3);
+    game.found_first_city(None).expect("first city");
+    let capital = human_cities(game.state())[0].0;
+    game.set_owner_praca_pool(HUMAN_OWNER, 100.0).expect("praca pool");
+    game.set_city_population_for_scenario(capital, 3).expect("capital population");
+
     let plan = game.state().start_plan.clone().expect("plan startu");
     assert!(plan.spawn_cities.is_empty(), "kolejka klastrow obcych pusta po found_first_city");
     assert_eq!(plan.pending_same_type_rivals, 0, "kolejka rywali tego samego typu pusta");

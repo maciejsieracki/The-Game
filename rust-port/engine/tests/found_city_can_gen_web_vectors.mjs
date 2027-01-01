@@ -11,7 +11,7 @@
 //     > rust-port/engine/tests/found_city_can_web_vectors.json
 //
 // `withinTerritory` w webie to closure z `main.ts` (`foundingTerritoryOpts`); tu podawany jako lista dozwolonych heksow
-// "q,r" (`within`), co testuje obsluge tego callbacka w `canFoundCity`. Sklad wezlow terytorium jest osobna luka (patrz raport).
+// "q,r" (`within`), co testuje obsluge tego callbacka w `canFoundCity`. Sklad wezlow terytorium jest osobna luka: patrz lista luk w `found_city.rs` (naglowek, pozycja o foundingTerritoryOpts).
 
 import { createRequire } from 'node:module';
 import { mkdtempSync, writeFileSync } from 'node:fs';

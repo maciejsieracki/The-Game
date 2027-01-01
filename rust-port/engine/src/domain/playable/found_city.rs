@@ -16,6 +16,16 @@
 //! przez `canFoundPlayerCityAt` (`main.ts:16451-16452`); FoundFirstCity zostaje jak dotad (poza zakresem K2).
 //!
 //! Luki wzgledem webu (tabela K1 w raporcie runu; numery linii na pinie `07d2fbd72`):
+//! * Heks w kregu startu przed pierwszym miastem: web zaklada miasto przez `tryFoundPlayerCityAt`
+//!   (`main.ts:16451`, `isFirstCityForOwner` `main.ts:16483`), port odmawia kodem `first_city_missing`
+//!   (`found_city.rs:144-148`) i kieruje do `found_first_city` (`first_city.rs:92`), ktore zaklada pierwsze miasto
+//!   na tym heksie. Rozjazd dotyczy kontraktu komendy (web: jedna sciezka, port: dwie komendy), nie skutku w stanie.
+//! * `found_first_city` (`first_city.rs:92`) nie sprawdza kregu startu, ktory web sprawdza w `canFoundPlayerCityAt`
+//!   (`main.ts:16452`, `validateFirstPlayerCityPlacement` `first-player-city.ts:36-49`); FoundFirstCity zostaje jak dotad.
+//! * Sklad wezlow terytorium: web `foundingTerritoryOpts` (`main.ts:12906-12920`) sklada wezly z `foundingNodesForOwner`
+//!   (`main.ts:5658`), `cityNodesForOwner` (`main.ts:5661`) i `buildAllTerritoryNodes` (`main.ts:5667`) dla obcych fortow.
+//!   Port sklada `engine_territory_nodes` / `founding_nodes_for_owner` w `check_can_found_player_city`. Sklad NIE jest
+//!   porownany z webem: wektory `found_city_can_web_vectors.json` podaja tylko liste `within` (`withinTerritory`), nie wezly.
 //! * `ensureCitySaveDefaults` (`main.ts:16484`, def `gra/src/game/cities.ts:722`; port `state.rs:2901` istnieje, ale
 //!   NIE jest wolany w sciezce zakladania),
 //! * `reconcileAllWorkedTiles` (`main.ts:16489`, sprzatanie wspolnych pol miast tego samego wlasciciela; nieportowane),
