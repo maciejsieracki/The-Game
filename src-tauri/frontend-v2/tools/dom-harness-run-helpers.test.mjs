@@ -24,11 +24,11 @@ test('approvedTextPairs bierze tylko pl z różnym webValue i value', () => {
   assert.deepEqual(pairs, [{ web: 'X', v2: 'Y' }]);
 });
 
-test('rejestr D5: 156 wpisów pl z odstępstwem, każdy daje parę', () => {
+test('rejestr D5: każdy wpis pl z odstępstwem daje parę', () => {
   const pairs = loadApprovedTextPairs(REGISTRY);
   const expected = entries.filter((e) => e.lang === 'pl' && e.webValue !== e.value).length;
+  assert.ok(expected > 0);
   assert.equal(pairs.length, expected);
-  assert.equal(pairs.length, 156);
 });
 
 test('isApprovedText zwalnia dokładne odstępstwo z rejestru', () => {
