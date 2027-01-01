@@ -204,7 +204,9 @@ const LIB = () => {
       } else if (sc.kind === 'split') {
         U.sp.showArmySplitPanel({ hexLabel: sc.hexLabel, units: units(sc.n, false), destHexes: sc.dests, onSplit: act('onSplit'), onCancel: act('onCancel') });
       } else if (sc.kind === 'picker') {
-        const options = U.side === 'web' ? sc.options : sc.options.map((o) => ({ ...o, affordable: sc.skarb >= o.surcharge }));
+        // Web 07d2fbd72 (`gra/src/ui/unitReplacePicker.ts:181-183`) reads the cost from `moneyCost`, web 86d510c from `surcharge`:
+        // the fixture supplies both so affordability is computed the same way on both sides (otherwise web greys out every option).
+        const options = U.side === 'web' ? sc.options.map((o) => ({ ...o, moneyCost: o.surcharge })) : sc.options.map((o) => ({ ...o, affordable: sc.skarb >= o.surcharge }));
         U.rp.showUnitReplacePicker({ unitName: 'Wojownik & <co>', options, skarb: sc.skarb, onPick: act('onPick'), onCancel: sc.cancel ? act('onCancel') : undefined });
       } else if (sc.kind === 'siege') {
         const ctx = { tryb: 'oblezenie', city: sc.city, atakujacy: { id: 'a1', typeId: 'Hoplita <h>', ownerId: sc.owner }, garnizonUnit: null, oblegajacyOwnerId: sc.owner };

@@ -734,10 +734,10 @@ try {
     for (const ex of r.examples) console.log(`   RÓŻNICA ${ex.label} @${ex.at}\n     pin: ${ex.pin}\n     v2 : ${ex.v2}`);
     for (const nm of r.notMeasured) console.log(`   NIE_ZMIERZONO: ${nm}`);
   }
-  console.log(`dom-harness-c4: pin=edb8fb56 modułów=${rows.length} przypadków=${totalCases} różnic=${totalDiffs} jsdomErrors=${jsdomErrors.length} consoleErrors=${consoleErrors.length}`);
+  console.log(`dom-harness-c4: pin-dir=${PIN_DIR} modules=${rows.length} cases=${totalCases} diffs=${totalDiffs} jsdomErrors=${jsdomErrors.length} consoleErrors=${consoleErrors.length}`);
   if (jsdomErrors.length) console.log('jsdomErrors (unikalne): ' + [...new Set(jsdomErrors)].slice(0, 5).join(' | '));
   if (consoleErrors.length) console.log('consoleErrors (unikalne): ' + [...new Set(consoleErrors)].slice(0, 5).join(' | '));
-  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ pin: 'edb8fb56', totalCases, totalDiffs, modules: rows }, null, 2) + '\n');
+  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ pin: PIN_DIR, totalCases, totalDiffs, modules: rows }, null, 2) + '\n');
   exitCode = totalDiffs === 0 ? 0 : 1;
 } catch (err) {
   console.error = origError;
