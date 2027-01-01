@@ -12,6 +12,8 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
 # main.cityPanel and main.mapState). gra/src does not appear in the probe log of the measured node steps; the browser steps
 # (Playwright) are not probed. Web sources are read via git show <pin> or git archive, which the probe does not count.
 # src-tauri/src/gpu3d/**: tools/dom-harness/mutate-i18n-panels.mjs copies the whole directory (cpSync).
+# rust-port/renderer/src/**, client/src, i18n/src, view-model/src, spike-gpu-embed/src and src-tauri/src/**: the step
+# "Weryfikator repin render-3" (tools/verify-repin-render3-scope.mjs) lists these directories and reads their files (scope, anchors).
 # .github/workflows/**: tools/check-dom-harness-ci.test.mjs and tools/check-frontend-ci-paths.test.mjs read the workflow files.
 # .github/scripts/apt-install.sh and playwright-deps.sh: bash scripts of the Playwright step (not node, so the probe does not
 # see them; listed by hand, as in rust-renderer.yml).
@@ -32,6 +34,12 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
+      - "rust-port/renderer/src/**"
+      - "rust-port/client/src/**"
+      - "rust-port/i18n/src/**"
+      - "rust-port/view-model/src/**"
+      - "rust-port/spike-gpu-embed/src/**"
+      - "src-tauri/src/**"
       - ".github/workflows/**"
       - ".github/scripts/apt-install.sh"
       - ".github/scripts/playwright-deps.sh"
@@ -61,6 +69,12 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
+      - "rust-port/renderer/src/**"
+      - "rust-port/client/src/**"
+      - "rust-port/i18n/src/**"
+      - "rust-port/view-model/src/**"
+      - "rust-port/spike-gpu-embed/src/**"
+      - "src-tauri/src/**"
       - ".github/workflows/**"
       - ".github/scripts/apt-install.sh"
       - ".github/scripts/playwright-deps.sh"
@@ -180,6 +194,17 @@ jobs:
           mkdir -p "$pin_dir"
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
           npm run verify:repin-ui3d:self-test -- --web-dir "$pin_dir"
+
+      # Weryfikator zakresu repin render-3 (R-CLAUDE-D5-CI-REPIN-RENDER3-20261231): C2 czyta obiekty pinow 86d510c66 (baza)
+      # i 9b019a7d8 (cel) z git (krok "Fetch web pin objects" wyzej). --require-web: missing web ref = FAIL, not SKIP.
+      # Mutacje (--self-test) wymagaja czystego przebiegu bazowego, wiec tez czytaja te same piny. Oba piny sa w web-pins.tsv dla frontend-v2.
+      - name: Weryfikator repin render-3 (zakres, kotwice; mutacje)
+        timeout-minutes: 5
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-repin-render3 npm run verify:repin-render3 -- --require-web
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-repin-render3-mutate npm run verify:repin-render3:mutate
 
       # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
       # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
