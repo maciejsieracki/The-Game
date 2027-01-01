@@ -6,8 +6,8 @@
  *
  * The map window reads the click and the values of the city (`src-tauri/src/gpu3d/foreign_city_pick.rs`); this
  * window shows the choice and answers with the same commands as the choice "city or unit?" (`controller/cityPick.ts`):
- * `cityPickShown` brings `main` to the front, `cityPickClosed` gives the map its clicks back. Both buttons are still
- * missing their targets in the port, see the MISSING notes at `onInfo` and `onDiplomacy`.
+ * `cityPickShown` brings `main` to the front, `cityPickClosed` gives the map its clicks back. "Information" opens the hex
+ * panel of the city; "diplomacy" is still missing its target in the port (D6-98), see the note at `onDiplomacy`.
  */
 import { hideCityForeignPick, showCityForeignPick } from '../ui/cityForeignPick';
 import type { Transport } from './transport.ts';
@@ -22,6 +22,9 @@ interface ForeignCityPickData {
   cityId: number;
   cityName: string;
   cityPopulation: number;
+  /** Hex of the city; the information choice opens its hex panel. */
+  q: number;
+  r: number;
   civName: string;
   diplomacyAvailable: boolean;
 }
@@ -44,6 +47,8 @@ export interface ForeignCityPickDeps {
   canUse(): boolean;
   /** Generation of the shown session. */
   sessionGeneration(): number;
+  /** Opens the hex panel of `hex` in `main` (web `showForeignCityHexContext`, `main.ts:13284`). */
+  showHex(hex: { q: number; r: number }): void;
 }
 
 export interface ForeignCityPick {
@@ -86,9 +91,13 @@ export function createForeignCityPick(deps: ForeignCityPickDeps): ForeignCityPic
       civName: pick.civName,
       cityPopulation: pick.cityPopulation,
       diplomacyAvailable: pick.diplomacyAvailable,
-      // MISSING: the port has neither the hex and city panel of `main` (web `showForeignCityHexContext`, `:13289`) nor the
-      // opener of the diplomacy audience (web `openDiplomacyAudience`). The choice closes and the map gets its clicks.
-      onInfo: () => close(true),
+      // "Information" opens the hex panel of the city, as the web does. The choice then closes and the map gets its clicks.
+      onInfo: () => {
+        deps.showHex({ q: pick.q, r: pick.r });
+        close(true);
+      },
+      // MISSING (D6-98): the diplomacy audience is not mounted in the port (web `openDiplomacyAudience`, `main.ts:25326`).
+      // Until D6-98 the button only closes the choice.
       onDiplomacy: () => close(true),
       onCancel: () => close(true),
     });

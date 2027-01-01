@@ -522,11 +522,14 @@ async function boot(): Promise<void> {
     panels: focusPanels,
     openCityPanel: (cityId) => cityPanelHost.open(Number(cityId)),
   });
+  // Hex panel of the foreign city for "information"; set when the map is rendered (below).
+  let showForeignCityHex: ((hex: MapCoord) => void) | null = null;
   // Click on a visible foreign city with no unit selected in the 3D window.
   const foreignCityPick = createForeignCityPick({
     transport: tauriTransport,
     canUse: () => is3dGame() && !saveLoad.busy && !siegeEnd.active && !fieldBattle.active,
     sessionGeneration: () => activeGeneration,
+    showHex: (hex) => showForeignCityHex?.(hex),
   });
   // Click on a foreign city with a wall in the 3D window.
   const cityAttack = createCityAttack({
@@ -755,15 +758,21 @@ async function boot(): Promise<void> {
     const hexInfo = node('div');
     hexInfo.setAttribute('data-hex-selection', '');
     hexInfo.append(bindText(redraws, node('p'), () => t('session-click-hex')));
-    attachHexSelection(svg, {
+    const pickHex = (hex: MapCoord) => {
+      pickedHex = hex;
+      void fillHexInfo(hex, hexInfo);
+      if (cityPanel && foundAvailability.available) setFoundCityTarget(cityPanel, hex, foundAvailability.position, t);
+    };
+    const hexOutline = attachHexSelection(svg, {
       width: rendered.map.width,
       height: rendered.map.height,
-      onHexSelected: (hex) => {
-        pickedHex = hex;
-        void fillHexInfo(hex, hexInfo);
-        if (cityPanel && foundAvailability.available) setFoundCityTarget(cityPanel, hex, foundAvailability.position, t);
-      },
+      onHexSelected: pickHex,
     });
+    // "Information" at a foreign city (web `showForeignCityHexContext`, `main.ts:13284`): the hex of the city is picked.
+    showForeignCityHex = (hex) => {
+      hexOutline.select(hex);
+      pickHex(hex);
+    };
     mapFigure.append(hexInfo);
     result.append(mapFigure);
     const renderData = node('details');

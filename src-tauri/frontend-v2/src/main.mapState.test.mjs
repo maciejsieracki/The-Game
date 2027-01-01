@@ -597,7 +597,7 @@ const PICK_EVENT = 'map3d://city-pick';
 const FOREIGN_PICK_EVENT = 'map3d://foreign-city-pick';
 const { open: PICK } = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/city-pick.json'), 'utf8'));
 /** `ForeignCityPick` of `foreign_city_pick.rs` for the foreign city of the fixture. */
-const FOREIGN_PICK = { id: 1, cityId: 1, cityName: 'Ostia', cityPopulation: 1, civName: 'Rome', diplomacyAvailable: true };
+const FOREIGN_PICK = { id: 1, cityId: 1, cityName: 'Ostia', cityPopulation: 1, q: 128, r: 60, civName: 'Rome', diplomacyAvailable: true };
 let focused = true;
 W.document.hasFocus = () => focused;
 /** The player clicks into the 3D window; `main` gets the focus back with a click on it. */
@@ -698,6 +698,23 @@ test('a press while the list is being read: it does not open; the next click ope
   assert.equal(list(), null);
   await openByPlayer();
   assert.ok(list());
+});
+
+// R-CLAUDE-R3D-D2-OBCE-MIASTO-KLIK-20270101 (DOPISEK rundy 2, point 1): "information" at a foreign city opens the hex panel
+// of the city, as the web `showForeignCityHexContext` does, and closes the choice. Here the real button is clicked.
+test('"information" at a foreign city opens the hex panel of its hex and closes the choice', async () => {
+  await startWithCity();
+  const outline = $('[data-selected-hex]');
+  assert.equal(outline.getAttribute('visibility'), 'hidden');
+  await callsOf(() => emit(FOREIGN_PICK_EVENT, { kind: 'open', pick: { ...FOREIGN_PICK, sessionGeneration: rust.generation } }));
+  assert.ok($('.civ-cfp'), 'the choice is shown');
+  rust.inputs.length = 0;
+  await callsOf(() => $('.civ-cfp [data-act="info"]').click());
+  assert.equal($('.civ-cfp'), null, 'the choice closes');
+  assert.deepEqual([outline.getAttribute('data-q'), outline.getAttribute('data-r')], ['128', '60'], 'the hex of the city is picked');
+  assert.equal(outline.getAttribute('visibility'), null);
+  assert.ok($('[data-hex-selection] [data-role="hex-info"]'), 'the hex panel of main shows');
+  assert.deepEqual(rust.inputs, [{ kind: 'cityPickClosed', id: FOREIGN_PICK.id, focusMap: true }]);
 });
 
 test('a press on the map of another session does nothing', async () => {

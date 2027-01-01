@@ -32,6 +32,9 @@ pub struct ForeignCityPick {
     pub city_id: u64,
     pub city_name: String,
     pub city_population: u32,
+    /// Hex of the city (`city.q`, `city.r` in the web): `main` opens the hex panel of it with "information".
+    pub q: u16,
+    pub r: u16,
     /// `ownerDiploLabel(ownerId)`: the civilization of the owner, as `main`
     /// shows it.
     pub civ_name: String,
@@ -56,6 +59,8 @@ impl ForeignCityPick {
             city_id: city.id.get(),
             city_name: city.name.clone(),
             city_population: city.population,
+            q: city.position.x(),
+            r: city.position.y(),
             civ_name: owner.civilization.clone(),
             diplomacy_available: true,
         })
@@ -82,6 +87,8 @@ mod tests {
             city_id: 11,
             city_name: "Ostia".to_owned(),
             city_population: 2,
+            q: 128,
+            r: 60,
             civ_name: "Rome".to_owned(),
             diplomacy_available: true,
         };
@@ -91,6 +98,8 @@ mod tests {
         .expect("serializes");
         assert_eq!(open["kind"], "open");
         assert_eq!(open["pick"]["sessionGeneration"], 7);
+        assert_eq!(open["pick"]["q"], 128);
+        assert_eq!(open["pick"]["r"], 60);
         assert_eq!(open["pick"]["civName"], "Rome");
         assert_eq!(open["pick"]["diplomacyAvailable"], true);
         let close = serde_json::to_value(ToMain::Close { id: 3 }).expect("serializes");

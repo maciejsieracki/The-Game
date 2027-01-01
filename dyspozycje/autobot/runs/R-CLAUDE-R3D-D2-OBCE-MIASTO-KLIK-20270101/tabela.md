@@ -9,12 +9,25 @@ Pin web: `07d2fbd72` (tylko `git show`). Port: worktree `claude-wip/d2-obce-mias
 | 3 | Odpowiedź okna `cityPickShown` / `cityPickClosed`, ten sam bramkownik co „miasto czy jednostka” | `city_pick.rs` `answer` + `CityPickGate` | Ten sam mechanizm: `foreign_city_pick` dzieli `CityPickGate`; `cancel_city_pick` zamyka właściwe okno (`city_pick_foreign`) | ZROBIONE |
 | 4 | Klik na mapę przy otwartym oknie zamyka je (tło okna, `main.ts` + `cityForeignPick.ts`) | Dotyczy tylko okna „miasto czy jednostka” | `runtime.rs` `cancel_city_pick` wysyła `ForeignCityPick::Close` gdy otwarte jest okno obcego miasta | ZROBIONE (test Rust) |
 | 5 | Esc / klik obok / „Anuluj” okna (`ui/cityForeignPick.ts:157, 208, 242`, `onCancel`) | n/d | `onCancel: () => close(true)` w `controller/foreignCityPick.ts` | ZROBIONE (kod; bez testu JS okna) |
-| 6 | Przycisk „Informacja” -> `showForeignCityHexContext` -> `showHexContextPanel(q, r)` (`gra/src/main.ts:13284-13286`, `:13688`) | Brak panelu heksu/miasta w `main` (`hexContextTooltip.ts` buduje tylko HTML tooltipa, bez otwieracza panelu) | `onInfo: () => close(true)` z komentarzem MISSING | BRAK (zamyka okno, nie pokazuje panelu) |
-| 7 | Przycisk „Dyplomacja” -> `openDiplomacyAudience(ownerId)` (`gra/src/main.ts:25326`, wywołanie `:13302`) | `showDiplomacyAudience` (`ui/diplomacyAudience.ts:2473`) nie ma żadnego wywołującego; `diplomacyPanel.ts:416` wymaga `onOpenAudience`, a nikt go nie dostarcza | `onDiplomacy: () => close(true)` z komentarzem MISSING | BRAK (zamyka okno, nie otwiera audiencji) |
+| 6 | Przycisk „Informacja” -> `showForeignCityHexContext` -> `showHexContextPanel(q, r)` (`gra/src/main.ts:13284-13286`, `:13688`) | Brak otwieracza panelu heksu/miasta (runda 1: `onInfo` tylko zamykał okno) | Runda 2: `foreign_city_pick.rs` niesie `q`, `r` miasta (`city.position`); `controller/foreignCityPick.ts` `onInfo` -> `deps.showHex({q, r})` -> `main.ts` `showForeignCityHex` -> `hexOutline.select(hex)` + `pickHex(hex)` (ten sam kod co klik w heks: obrys, `fillHexInfo`) -> panel `[data-hex-selection]` z wierszem miasta (`hex-city`: nazwa, właściciel, ludność), potem zamknięcie okna z `focusMap: true`. Test: `main.mapState.test.mjs` „information at a foreign city…” (prawdziwy klik `[data-act="info"]`; czerwieni się po cofnięciu wywołania `showHex`) | ZROBIONE z RÓŻNICAMI (sekcja poniżej) |
+| 7 | Przycisk „Dyplomacja” -> `openDiplomacyAudience(ownerId)` (`gra/src/main.ts:25326`, wywołanie `:13302`) | `showDiplomacyAudience` (`ui/diplomacyAudience.ts:2473`) nie ma żadnego wywołującego; `diplomacyPanel.ts:416` wymaga `onOpenAudience`, a nikt go nie dostarcza | `onDiplomacy: () => close(true)`, komentarz „MISSING (BRAK, D6-98)” | BRAK, numer D6-98 (zamyka okno, nie otwiera audiencji; wg dopisku rundy 2 nie blokuje zamknięcia tematu) |
 | 8 | `diplomacyAvailable: !isBarbarian(ownerId)` (`gra/src/main.ts:13296`) | Stan portu nie ma barbarzyńców (`map_click.rs` `at_war_with`: „the state has no barbarians”) | `diplomacy_available: true` w `foreign_city_pick.rs` | ZROBIONE (stała, bo port nie ma barbarzyńców) |
 | 9 | Nazwa cywilizacji właściciela (`ownerDiploLabel`, `gra/src/main.ts:13295`) | brak | `civ_name` z `PlayablePlayer.civilization` (`foreign_city_pick.rs::new`) | ZROBIONE |
-| 10 | Miasto we mgle: tylko podpowiedź „cel niewidoczny” (`resolveEnemyCityClick` -> `hint_city_not_visible`, `gra/src/main.ts:32631`) | `map_click.rs:380`: `Hint::city_hidden` (bez zmian) | Bez zmian; test `city in the fog` nadal przechodzi; okno nie otwiera się dla miasta we mgle | ZROBIONE (bez zmiany) |
+| 10 | Miasto we mgle: podpowiedź z nazwą „{miasto} — cel niewidoczny (mgła).” (web `showHintMessage(action.cityName + ' — cel niewidoczny (mgła).', 3500)`, `gra/src/main.ts:32542-32543`; klik `:32631`) | `map_click.rs:378`: `Hint::city_hidden(&city.name)`, 3500 ms (`hint.rs:145-146`); tekst `locales/pl/map-hint.ftl:19` = „{ $city } — cel niewidoczny (mgła).” | Bez zmian; okno nie otwiera się dla miasta we mgle (`ClickOrder::Hint` przed `ForeignCity`); test `city in the fog` przechodzi | ZROBIONE (bez zmiany; sprawdzone w rundzie 2) |
 | 11 | Z zaznaczoną jednostką: marsz / atak jak dotąd (`gra/src/main.ts:32595-32603`) | `map_click.rs:369-388` | Bez zmian; test `click_on_a_foreign_city_marches_next_to_it` przechodzi | ZROBIONE (bez zmiany) |
 | 12 | Teksty PL/EN okna `cfp-*` | `locales/pl/ui-notices.ftl`, `locales/en/ui-notices.ftl` (klucze `cfp-*` istnieją) | Bez zmian w locales (brak nowych tekstów) | ZROBIONE (brak potrzeby) |
 
 Podsumowanie: klik i okno wyboru są po stronie portu. Dwa przyciski okna (Informacja, Dyplomacja) nie mają celu w porcie (wiersze 6 i 7: BRAK). Natywne okno Tauri i Windows: NIE_ZMIERZONO.
+
+## Runda 2: RÓŻNICE panelu „Informacja” (wiersz 6)
+
+Web `buildHexContextPanelMessage` (`gra/src/main.ts:6788`) i `buildHexContextTooltipHtml` pokazują więcej niż panel portu (`ui/hexInfoPanel.ts` + `controller/hexInfoPresenter.ts`). Różnice, których port nie ma:
+
+- `hexWorkedForMagazyn` (heks w pracy magazynu, `collectWorkedHexOwnerMap`): BRAK;
+- `cityIsCityState` / `startCityState` (miasto-państwo): BRAK;
+- `konImperialUnlocked` (bramka stadniny konia) i `hasBuiltOwnStudNeighbor` (sąsiedztwo stadniny): BRAK;
+- `daninaLabel` (danina heksu) i `playerCivType`: BRAK;
+- panel pokazuje się w sekcji mapy SVG `main`, a nie jako HUD `refreshD1bHud` jak w web; skrót B przy panelu (`lastBHex`) nie jest przeniesiony.
+
+Zgodne: heks miasta zostaje wybrany, panel pokazuje wiersz miasta (nazwa, właściciel, ludność) z ramki stanu.
+Nie porównano linia po linii całego HTML tooltipa; lista dotyczy pól zidentyfikowanych w `buildHexContextPanelMessage`.
