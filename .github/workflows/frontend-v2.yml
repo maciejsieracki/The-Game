@@ -408,7 +408,8 @@ jobs:
       # read-only web export. Their wall time is waiting (the CPU time of all four is ~48 s), so they overlap well.
       # Each harness log stays under its own name (run-logged.sh dom-repin-<harness>); the step fails when any of them fails.
       # The 12-minute step timeout and the 25-minute job timeout are set from the old sequential measurement. They are NOT
-      # verified on the ubuntu-latest runner (2 vCPU): correct them from the wall time in the first CI run log.
+      # verified on the ubuntu-latest runner. The vCPU count (assumed 2) is an assumption, not read from the job log
+      # or the API: correct the timeouts from the wall time in the first CI run log.
       - name: Harnesy repin (ui2c, ui3b, ui3c, ui3d; Chromium)
         timeout-minutes: 12
         shell: bash

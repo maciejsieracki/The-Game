@@ -8,6 +8,8 @@ ZMIANY/COMMIT: allowlista (.github/**, tools/**, katalog runu). Zmieniony plik: 
 
 ## K1: pomiar PRZED (CI, gh api, tylko odczyt)
 
+> Adnotacja (runda 2, obrona): ten K1 rundy 1 jest ZASTĄPIONY przez K1 rundy 2 (`14-operator-r2.md`). Wskazanie joba „Typecheck i harness:mapa-duza” jako najwolniejszego jest nieaktualne: na gałęzi najwolniejszy job rust-engine to `windows` (65 min w runie 53102623723), a pomiar rundy 1 nie objął wszystkich workflow.
+
 Najwolniejszy job na gałęzi rust-port-wip/civ3-claude-20261220: „Typecheck i harness:mapa-duza" (workflow frontend-v2.yml), run 53102623804: 1014 s wall. Rozbicie na kroki (s):
 
 | krok | s |
