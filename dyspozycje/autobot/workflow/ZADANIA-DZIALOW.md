@@ -528,7 +528,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 166. I18N-KLUCZE-BRAKI — [HAIKU/medium] porownac klucze pl.ftl i en.ftl; test lub straznik brakujacych kluczy. ✅ FC 2026-12-31 (strażnik istnieje, raport): -fc rust-port-wip/claude-d5-klucze-fc
 167. CI-ARTEFAKTY-LOGI — [HAIKU/medium] przy czerwonym jobie zapisywac log testow jako artefakt (dzis trzeba czytac caly log joba). ✅ FC 2026-12-31, czeka na scalenie: -fc rust-port-wip/claude-d5-logi-fc
 168. BLEDY-I18N-UI — [HAIKU/medium] po D3-81: UI tłumaczy BridgeError po key+args (newGameFlow.ts, hexFieldPower.ts, hexTileYield.ts, mapLoadingOverlay.ts), teksty PL 1:1 z webem.
-169. HARNESS-K01A-K03 — [HAIKU/medium] naprawić czerwone k01a i k03 (pozostałość D5-144) albo nazwać przyczynę i właściciela. ▶ W TOKU 2026-12-31
+169. HARNESS-K01A-K03 — [HAIKU/medium] naprawić czerwone k01a i k03 (pozostałość D5-144) albo nazwać przyczynę i właściciela. ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-k01a-fc
 170. HARNESS-K04B — [HAIKU/medium] naprawić czerwony k04b (pozostałość D5-144).
 171. HARNESS-K05B — [HAIKU/medium] naprawić czerwone k05b-dto i k05b-units (pozostałość D5-144).
 172. HARNESS-DOM-BAZA — [HAIKU/medium] 6 różnic harnessu DOM obecnych także na bazie (z FC D6 53+54): przyczyna i naprawa lub lista. ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-dbaz-fc
