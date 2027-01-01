@@ -1096,6 +1096,16 @@ pub struct PlayableReplaceEconomy {
     /// D6-104: web `empireFoodStates`, keyed by owner id.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub empire_food_by_owner: BTreeMap<u64, super::turn_economy_loop::session::PlayableEmpireFood>,
+    /// D6-105: web `ownerDefaultPodzialHandlu` (empire Handel split), keyed by owner id. No entry =
+    /// the defaults from `init_owner_default_podzial_handlu` / `ai_seed_podzial_handlu` (saves made before the change).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub owner_default_podzial_handlu:
+        BTreeMap<u64, super::turn_economy_loop::session::PlayablePodzialHandlu>,
+    /// D6-105: local Handel split of cities (web `City.podzialHandluOverride` / `City.podzialHandlu`), keyed by
+    /// city id. No entry = city without override.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub city_podzial_handlu:
+        BTreeMap<u64, super::turn_economy_loop::session::PlayableCityPodzialHandlu>,
 }
 
 impl PlayableReplaceEconomy {

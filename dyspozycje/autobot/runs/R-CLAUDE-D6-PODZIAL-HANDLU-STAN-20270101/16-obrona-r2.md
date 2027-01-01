@@ -1,0 +1,39 @@
+STATUS: DECISION_REQUIRED
+DOMAIN: GAME
+TEMAT: R-CLAUDE-D6-PODZIAL-HANDLU-STAN-20270101 (D6-105)
+GOAL: Obrona rundy 2 wobec zarzutów 1-4 Evaluatora (ocena na f9cb541956): pełny zestaw testów silnika z rejestrem wyniku na bieżącym SHA (K4), odniesienie w aneksie wskazujące plik zcommitowany, decyzja o lukach K1 oddana orkiestratorowi, neutralne nazwy scenariuszy i18n. Bez zmian logiki silnika, bez zmian w gra/.
+ZMIANY/COMMIT: baza f9cb54195680f59c688e48df111c20079b39d787 (gałąź claude-wip/d6-handel, worktree /tmp/claude-0/s/681008379446/scratchpad/d6-handel). Commit obrony r2: pełny SHA w polu commit wyniku (ten commit; w samej treści raportu nie podaję jego SHA, bo raport jest jego częścią).
+  Allowlista zmian w tej rundzie:
+  - rust-port/engine/tests/p6_ekonomia_tury.rs: nazwy scenariuszy podzial-imperium-zmieniony → split-empire-changed, podzial-miasto-on → split-city-on, podzial-miasto-off → split-city-off (GAMES, podzial_patch, komentarz z `split-*`); jedna krotka GAMES zwinięta do formy wymaganej przez rustfmt.
+  - rust-port/engine/tests/p6_ekonomia_vectors/ekonomia-inputs.json i ekonomia-expected.json: tylko klucze trzech scenariuszy (3 linie w każdym pliku według git diff); wartości bez zmian.
+  - rust-port/engine/tests/p6_ekonomia_vectors/gen-ekonomia.mjs: komentarz (l. 11) `podzial-*` → `split-*`.
+  - dyspozycje/autobot/runs/R-CLAUDE-D6-PODZIAL-HANDLU-STAN-20270101/: 12-obrona-r1.md (aneks, odniesienie do raportu operatora zastąpione wskazaniem na ten plik), logi-r2/full-engine-r2.txt, logi-r2/slow-engine-r2.txt, 16-obrona-r2.md.
+  Nie zmieniono: rust-port/engine/src/**, Cargo.toml, gra/, web. Pliki 10-operator-r1.md, 11-evaluator-r1.md, 13-final-control-r1.md, 14-operator-r2.md, 15-evaluator-r2.md pozostają nieśledzone i nie są częścią commitu (jak w poprzedniej rundzie).
+TESTY:
+  K4 (zarzut 1), na bieżącym kodzie silnika (rust-port/engine/src bez zmian od 5d6eac0d49):
+  - cargo test --locked --no-fail-fast (rust-port/engine, bez --all-targets): EXIT=0. Wszystkie 52 cele z wynikiem „test result: ok”, 0 FAILED. Suma: 6104 passed, 0 failed, 12 ignored (w tym 3 doctesty). Szczegóły per cel: logi-r2/full-engine-r2.txt. Przykłady: lib 288; bridge_contract 71; suite_g01 338 (1 ignored); suite_g02 335; suite_g03 501 (1 ignored); suite_g04 515; suite_g05 524; suite_g06 527 (1 ignored); suite_g07 378; suite_g08 502; suite_g09 350 (1 ignored); suite_g10 505 (1 ignored); suite_g11 352 (4 ignored); suite_g12 391.
+  - Zauważenie: w Cargo.toml suite_slow i p6_d4_relief_seeds mają test = false, więc zwykłe cargo test ich nie uruchamia (CI: rust-engine.yml, linux-slow). Uruchomiono je osobno: cargo test --locked --test suite_slow --test p6_d4_relief_seeds --no-fail-fast.
+    - p6_d4_relief_seeds: 24 passed, 0 failed.
+    - suite_slow: 226 passed, 1 FAILED: p6_d4_start_city_names::session_start_city_names_match_web (panic p6_d4_start_city_names.rs:293, „Malenki/ziemia/77 sumer: start cities differ from web”).
+    - TEN SAM TEST CZERWONY NA BAZIE PRZED TEMATEM: worktree tymczasowy na 1e1dcfc23f (baza D6-105 z dispatchu), ta sama asercja, ta sama linia 293, 0 passed, 1 failed (logi-r2/slow-engine-r2.txt). Worktree usunięty. Test pochodzi z commitu 34dd272074 (R-CLAUDE-D4-NAZWY-MIAST-KLASTER), jest poza allowlistą D6-105 i nie dotyka ekonomii ani podziału Handlu. Nie naprawiano go w tej rundzie.
+  - cargo clippy --locked --all-targets -- -D warnings: EXIT=0 (na zmienionym kodzie testów).
+  - cargo fmt --all -- --check: EXIT=0 (po zwinięciu krotki GAMES; przed tym rustfmt zgłaszał 1 różnicę w p6_ekonomia_tury.rs).
+  - git diff --check (drzewo robocze): EXIT=0.
+  - suite_g01 (w tym advance_turn_gives_the_web_population_treasury_and_build_queue_every_turn, wektory webu, nowe nazwy scenariuszy): 338 passed, 0 failed, 1 ignored; przebieg pojedynczego testu po formatowaniu: 1 passed.
+  - suite_g08: 502 passed, 0 failed.
+  - Weryfikacja zmiany nazw wektorów: po zamianie kluczy wartości ekonomia-expected.json (scenariusze) i ekonomia-inputs.json są równe wersjom sprzed zmiany po zastosowaniu mapowania kluczy (sprawdzone węzłem, JSON.stringify po mapowaniu: true/true). Ponowne wygenerowanie wektorów gen-ekonomia.mjs nie było potrzebne, bo zmiana jest wyłącznie nazwami kluczy.
+  Zarzut 2 i 3 i 4 — patrz odpowiedzi.
+  Bramka i18n: patrz sekcja NASTĘPNY KROK (uruchomiona po commicie, nie w treści commitu).
+BLOKADY:
+  1. Czerwony test poza zakresem: p6_d4_start_city_names::session_start_city_names_match_web (suite_slow) czerwony także na bazie 1e1dcfc23f. K4 („pełne testy silnika”) nie jest więc zielone w całości. Decyzja orkiestratora: (a) przyjąć jako znany błąd bazy i zamknąć w osobnym tematu D4, (b) zwolnić allowlistę na naprawę w tym temacie. Ten temat nie naprawia go bez zgody, bo allowlista go nie obejmuje.
+  2. Luki K1 (zarzut 3): decyzja orkiestratora o przypisaniu, patrz odpowiedź 3.
+  3. Długie bramki z tools/bramki-przed-push.mjs (gpu3d-lokalnie, bridge-contract-cjs, engine-clippy, engine-testy, client-*, src-tauri-clippy) nie uruchomione lokalnie; wymagają CI (bridge-contract.yml, rust-engine.yml). Bez zmian względem r1/r2.
+  4. Zgodność identyfikatorów właściciela web 0 vs port 1 (istniejące mapowanie, bez zmian).
+ODPOWIEDZI:
+1. PRZYJMUJĘ — Uruchomiono pełny zestaw: `cargo test --locked --no-fail-fast` w rust-port/engine, EXIT=0, 52 cele „test result: ok”, 0 FAILED, 6104 passed / 12 ignored (dowód: logi-r2/full-engine-r2.txt). Dodatkowo testy slow (test = false, CI linux-slow) uruchomione osobno: p6_d4_relief_seeds 24 passed; suite_slow 226 passed, 1 FAILED (p6_d4_start_city_names::session_start_city_names_match_web, p6_d4_start_city_names.rs:293). Ten test jest czerwony także na bazie 1e1dcfc23f (ta sama asercja, ta sama linia; logi-r2/slow-engine-r2.txt), więc nie jest regresją tego tematu; K4 nie jest zielone w całości — patrz BLOKADA 1 (decyzja orkiestratora).
+2. PRZYJMUJĘ — Odniesienie „raport operatora rundy 2” w 12-obrona-r1.md (sekcja „Zakres rundy 2”, l. 112) zastąpiono wskazaniem na 16-obrona-r2.md (sekcja TESTY) i logi-r2/full-engine-r2.txt. Plik 14-operator-r2.md istnieje w worktree tylko jako nieśledzony (nie w commicie), więc nie jest dowodem; dowodem w commicie jest ten raport i logi.
+3. DO DECYZJI CZŁOWIEKA — Luki K1 (migracja zapisów web main.ts:46905-46907 i 11020; komendy mostu main.ts:27104/29754/30903/44630; panel cityPanel.ts:1141-1149; AI allocation main.ts:9490/40889; podgląd turn-economy.ts:2037) nie zostały zamknięte w tym temacie. Każda jest w tabeli K1 (12-obrona-r1.md) z jawnym statusem LUKA i wskazanym właścicielem (D2, D3, D6-2/D6-3, D6-30 jako kandydat). Przypisanie tych luk do innych tematów i zgoda na integrację bez nich to intencja orkiestratora, której wytwór sam nie rozstrzyga. Zweryfikowano na pinie 07d2fbd72 m.in.: main.ts:9490 `ownerDefaultPodzialHandlu.set(ownerId, tradeSplit)`; main.ts:46905-46907 `migrateHandelSplitOnLoad(cities, ownerDefaultPodzialHandlu, savedHandel)`. Wymagane potwierdzenie orkiestratora przed integracją.
+4. PRZYJMUJĘ — Nazwy scenariuszy zmienione na neutralne: podzial-imperium-zmieniony → split-empire-changed; podzial-miasto-on → split-city-on; podzial-miasto-off → split-city-off (p6_ekonomia_tury.rs GAMES l. 43-46 i podzial_patch l. 65-71; ekonomia-inputs.json; ekonomia-expected.json; gen-ekonomia.mjs l. 11). Dowód: git diff pokazuje wyłącznie zmienione klucze; wartości równe po mapowaniu kluczy (węzeł, true/true); suite_g01 advance_turn_... ok po zmianie; cargo fmt --check EXIT=0.
+RUNDY: 2/10 (obrona rundy 2; runda 1 FAIL/operator r1; runda 2: ocena r2 FAIL, ta obrona)
+NASTĘPNY KROK: Orkiestrator: (a) decyzja o czerwonym teście start_city_names (BLOKADA 1) i o lukach K1 (odpowiedź 3) przed Evaluatorem r3 / Final Control; (b) bramka i18n-kod-en i commit w worktree tematu są wykonane przez operatora obrony po commicie (wynik w StructuredOutput); bez integracji, bez push, bez PR.
+DEPLOY/PUSH: NIE WYKONANO
