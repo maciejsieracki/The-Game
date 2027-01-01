@@ -1,7 +1,7 @@
 /**
  * K04D (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04D-Q1, runda 1): karty paska gornego — Praca, Pieniądz (Złoto), Nauka.
  *
- * Pin `gra/src/ui/cityPanel.ts` (edb8fb56): `buildTopBarPracaDetailCard` :5770-5822,
+ * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72): `buildTopBarPracaDetailCard` :5770-5822,
  * `buildTopBarZlotoDetailCard` :5824-5902, `buildTopBarNaukaDetailCard` :5904-5947. 1:1 DOM i tekst.
  *
  * ZALOZENIA K04D (rozstrzygniete w P5-8-K04D.md):

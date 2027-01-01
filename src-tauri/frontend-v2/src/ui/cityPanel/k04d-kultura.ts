@@ -1,7 +1,7 @@
 /**
  * K04D (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04D-Q1, runda 1): karty paska gornego — Kultura i Religia.
  *
- * Pin `gra/src/ui/cityPanel.ts` (edb8fb56): `buildTopBarKulturaDetailCard` :5949-5990,
+ * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72): `buildTopBarKulturaDetailCard` :5949-5990,
  * `buildTopBarReligiaDetailCard` :5992-6046. 1:1 DOM i tekst.
  *
  * ZALOZENIA K04D (rozstrzygniete w P5-8-K04D.md):

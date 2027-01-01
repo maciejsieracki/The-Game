@@ -1,7 +1,7 @@
 /**
  * K04C (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04C-Q1, runda 1, batch 4a): karta „Porządek — szczegóły”.
  *
- * Pin `gra/src/ui/cityPanel.ts` (edb8fb56) `buildPorzadekDetailCard` :3427-3549. 1:1 DOM i tekst.
+ * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72) `buildPorzadekDetailCard` :3427-3549. 1:1 DOM i tekst.
  * Wartosci stanu porzadku (SzPct, PrawPct, maksima, pasmo) przychodza z `CityPanelK04CDto.porzadek` i `dto.order`
  * (K04C-Z1); pasmo `bandKey` z silnika zamiast lokalnego `porPctBand`. Zero reguł gry w tym module.
  */

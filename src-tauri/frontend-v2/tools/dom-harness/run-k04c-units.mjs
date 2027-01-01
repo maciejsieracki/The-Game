@@ -3,9 +3,12 @@
  * run-k04c-units.mjs — wektory testowe jednostek K04C batch 4a (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04C-Q1, runda 1):
  * karty Porzadek / Kultura i Religia / Zamoznosc / Wyzywienie i wzrost (`src/ui/cityPanel/k04c-*.ts`).
  *
- * Oczekiwane wartosci sa wypisane z kodu pinu `gra/src/ui/cityPanel.ts` (edb8fb56) — numer linii przy kazdym
+ * Oczekiwane wartosci sa wypisane z kodu pinu `gra/src/ui/cityPanel.ts` (07d2fbd72) — numer linii przy kazdym
  * wektorze. To NIE jest porownanie 1:1 z pinem na zywo (pin liczy lokalnie i wola silnik; patrz P5-8-K04C.md,
  * sekcja „NIE_ZMIERZONO”). Harness sprawdza, ze karty produkuja tekst zgodny z pinem dla zadanych wejsc.
+ *
+ * UWAGA (D5-144b r4): numery `:NNNN` przy wektorach w tym pliku to linie z edb8fb56 i NIE zostaly jeszcze przemierzone do 07d2fbd72
+ * (funkcje przesunely sie o ok. +180..+190 wierszy). Wyjatki wyrownane do 07d2fbd72 maja zapis `07d2fbd72:NNNN`. Przemierzenie: otwarte.
  *
  * Uzycie (z katalogu `src-tauri/frontend-v2/`): node tools/dom-harness/run-k04c-units.mjs
  * EXIT 0 <=> wszystkie wektory zielone; 1 <=> >=1 bledny wektor; 2 <=> blad harnessu.

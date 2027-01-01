@@ -3,9 +3,12 @@
  * run-k04d-units.mjs — wektory testowe karet paska gornego (TopBar) K04D (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04D-Q1,
  * runda 1): Zywnosc, Ludnosc, Praca, Zloto, Nauka, Kultura, Religia (`src/ui/cityPanel/k04d-*.ts`).
  *
- * Oczekiwane wartosci wypisane z kodu pinu `gra/src/ui/cityPanel.ts` (edb8fb56), numer linii przy kazdym wektorze.
+ * Oczekiwane wartosci wypisane z kodu pinu `gra/src/ui/cityPanel.ts` (07d2fbd72), numer linii przy kazdym wektorze.
  * To NIE jest porownanie 1:1 z pinem na zywo (pin liczy lokalnie i wola silnik; patrz P5-8-K04D.md, NIE_ZMIERZONO).
  * Karta Rekruci nie jest tu testowana — zaportowana w K03 (`buildTopBarRekruciDetailCardK`, run-k03-units.mjs).
+ *
+ * UWAGA (D5-144b r4): numery `:NNNN` przy wektorach w tym pliku to linie z edb8fb56 i NIE zostaly jeszcze przemierzone do 07d2fbd72
+ * (funkcje przesunely sie o ok. +180..+190 wierszy). Wyjatki wyrownane do 07d2fbd72 maja zapis `07d2fbd72:NNNN`. Przemierzenie: otwarte.
  *
  * Uzycie (z katalogu `src-tauri/frontend-v2/`): node tools/dom-harness/run-k04d-units.mjs
  * EXIT 0 <=> wszystkie wektory zielone; 1 <=> >=1 bledny wektor; 2 <=> blad harnessu.
@@ -231,7 +234,7 @@ try {
   expectRow('nauka:bank', naukaBank, 'Duża liczba (bank nauki)', '40 — bank nauki (zebrane punkty)'); // pin :5915-5916
   expectRow('nauka:dopisek', naukaBank, 'Dopisek +X', '+7 — ten gród'); // pin :5922
   expectRow('nauka:biblioteka', naukaBank, 'Pola i budynki', 'Biblioteka + pola z nauką'); // pin :5926
-  expectRow('nauka:udzial', naukaBank, 'Udział handlu', '30% handlu netto → nauka'); // pin :5927
+  expectRow('nauka:udzial', naukaBank, 'Udział podatku', '30% podatku netto → nauka'); // pin 07d2fbd72 gra/src/ui/cityPanel.ts:6126
   const naukaImp = build(() => K.gosp.buildTopBarNaukaDetailCardK({ view: VIEW_BASE, empire: { ...EMPIRE_BASE, nauka: undefined }, podzialHandlu: PODZIAL, maBiblioteka: false }));
   expectRow('nauka:imperium', naukaImp, 'Duża liczba (bank nauki)', '3 — produkcja nauki imperium'); // pin :5916 (naukaRate)
   expectRow('nauka:bez-biblioteki', naukaImp, 'Pola i budynki', 'Głównie pola z nauką + budynki'); // pin :5926
@@ -267,8 +270,8 @@ try {
   expectRow('zyw:clamp-bilans', zywClamp, 'Bilans lokalny', '+5 🍞/t'); // pin :5614 przy przycięciu: 10-5
   expectAbsentRow('zyw:brak-auto-korekty', zyw, 'Auto-korekta'); // brak klauzuli przy poziomRacji <= maxSafe
 
-  // Z2: wiersz „→ z handlu (szac.)” Nauki (pin :5938): est.nauka = floor(netto*30/100), netto = 23 dla nauka=7, udzial 30%.
-  expectRow('nauka:z-handlu', naukaBank, '→ z handlu (szac.)', '~+6'); // pin :5938 (K01B estimateHandelChips)
+  // Z2: wiersz „→ z podatku (szac.)” Nauki (pin 07d2fbd72:6127): est.nauka = floor(netto*30/100), netto = 23 dla nauka=7, udzial 30%.
+  expectRow('nauka:z-handlu', naukaBank, '→ z podatku (szac.)', '~+6'); // pin 07d2fbd72 gra/src/ui/cityPanel.ts:6127
   // Z2b: wiersze estymat Zlota (pin :5888-5889): est.netto = 23, est.skarb = floor(23*50/100) = 11.
   expectRow('zloto:netto-szac', zlotoCard, 'Podatek netto (szac.)', '~23 → split suwaków'); // pin :5889
   expectRow('zloto:do-skarbu', zlotoCard, '→ do Skarbu', '~+11'); // pin :5890

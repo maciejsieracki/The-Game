@@ -1,7 +1,7 @@
 /**
  * K04C (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04C-Q1, runda 1, batch 4a): karta „Kultura i Religia — szczegóły”.
  *
- * Pin `gra/src/ui/cityPanel.ts` (edb8fb56) `buildKulturaDetailCard` :3836-3990. 1:1 DOM i tekst.
+ * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72) `buildKulturaDetailCard` :3836-3990. 1:1 DOM i tekst.
  * Parametry religii, skala epoki, stan kultury i religii przychodza z `CityPanelK04CDto.kultura` (K04C-Z3);
  * punkty wplywu religii przez `religiaSzPunktyK` (k04c-model). Modul nie liczy reguł gry.
  */

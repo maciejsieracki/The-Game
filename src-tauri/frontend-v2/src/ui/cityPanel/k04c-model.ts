@@ -1,7 +1,7 @@
 /**
  * K04C (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K04C-Q1, runda 1, batch 4a): adaptery wejsc kart szczegolow.
  *
- * Pin `gra/src/ui/cityPanel.ts` (edb8fb56): `religiaSzPunkty` (:3050), `resolveEmpireSnap` (:1637),
+ * Pin `gra/src/ui/cityPanel.ts` (07d2fbd72): `religiaSzPunkty` (:3050), `resolveEmpireSnap` (:1637),
  * `resolveCityHealth` (:3281), `__cityPanelOrderStateLocalForTest` (:3274), `formatWyzwienieLabel`
  * (`game/population-growth-v85.ts:170`, kopia 1:1 jak w `empireDetailPanel.ts:83`).
  *

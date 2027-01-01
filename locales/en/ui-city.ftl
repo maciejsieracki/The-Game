@@ -605,9 +605,9 @@ k04d-gospodarka-skad-bierze-sie-nauka = Where science comes from
 k04d-gospodarka-pola-i-budynki = Hexes and buildings
 k04d-gospodarka-biblioteka-pola-z-nauka = Library + science hexes
 k04d-gospodarka-glownie-pola-z-nauka = Mainly science hexes + buildings
-k04d-gospodarka-udzial-handlu = Trade share
-k04d-gospodarka-handlu-netto-nauka = % of net trade → science
-k04d-gospodarka-z-handlu-szac = from trade (est.)
+k04d-gospodarka-udzial-handlu = Tax share
+k04d-gospodarka-handlu-netto-nauka = % of net tax → science
+k04d-gospodarka-z-handlu-szac = from tax (est.)
 k04d-gospodarka-nauka-plony-budynki-handlu = science grows by: yields + buildings + % of trade
 k04d-gospodarka-panel-badan-mapa-wydajesz = Research panel (map) — you spend the bank on a tech.
 k04d-gospodarka-podzial-handlu-wiecej-na = Trade split → more % to Science = faster tech, less gold.

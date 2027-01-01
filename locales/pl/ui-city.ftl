@@ -615,9 +615,9 @@ k04d-gospodarka-skad-bierze-sie-nauka = Skąd bierze się nauka
 k04d-gospodarka-pola-i-budynki = Pola i budynki
 k04d-gospodarka-biblioteka-pola-z-nauka = Biblioteka + pola z nauką
 k04d-gospodarka-glownie-pola-z-nauka = Głównie pola z nauką + budynki
-k04d-gospodarka-udzial-handlu = Udział handlu
-k04d-gospodarka-handlu-netto-nauka = % handlu netto → nauka
-k04d-gospodarka-z-handlu-szac = z handlu (szac.)
+k04d-gospodarka-udzial-handlu = Udział podatku
+k04d-gospodarka-handlu-netto-nauka = % podatku netto → nauka
+k04d-gospodarka-z-handlu-szac = z podatku (szac.)
 k04d-gospodarka-nauka-plony-budynki-handlu = nauka rośnie o: plony + budynki + % handlu
 k04d-gospodarka-panel-badan-mapa-wydajesz = Panel badań (mapa) — wydajesz bank na tech.
 k04d-gospodarka-podzial-handlu-wiecej-na = Podział handlu → więcej % na Naukę = szybsze tech, mniej złota.
