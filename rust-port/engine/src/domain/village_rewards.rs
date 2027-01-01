@@ -24,7 +24,7 @@ use std::collections::HashSet;
 pub enum VillageRewardKind {
     Zloto,
     Tech,
-    Jednostka,
+    Jednostka, // i18n-allow: variant mirrors web VillageRewardKind key
 }
 
 /// Wagi kategorii nagrody (web `VILLAGE_REWARD_WEIGHT_*`), suma = 1.
@@ -62,7 +62,7 @@ pub fn pick_village_reward(roll: f64, exclude_unit: bool) -> VillageRewardKind {
     } else if r < VILLAGE_REWARD_WEIGHT_GOLD + VILLAGE_REWARD_WEIGHT_TECH {
         VillageRewardKind::Tech
     } else {
-        VillageRewardKind::Jednostka
+        VillageRewardKind::Jednostka // i18n-allow: variant mirrors web VillageRewardKind key
     }
 }
 

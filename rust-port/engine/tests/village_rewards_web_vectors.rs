@@ -444,7 +444,7 @@ fn port_functions_match_web_vectors() {
         let got = match pick_village_reward(num(p, "roll"), p["excludeUnit"].as_bool().unwrap()) {
             VillageRewardKind::Zloto => "zloto",
             VillageRewardKind::Tech => "tech",
-            VillageRewardKind::Jednostka => "jednostka",
+            VillageRewardKind::Jednostka => "jednostka", // i18n-allow: web vector category key
         };
         assert_eq!(Some(got), p["kind"].as_str(), "pick {p}");
     }

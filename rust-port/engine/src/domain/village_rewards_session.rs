@@ -9,11 +9,11 @@
 //!   obejmuje zmiane, wiec zlupiona wioska nie wraca po zapisie i wczytaniu (web `lootedVillageHexKeys`);
 //! - reward: gold (player treasury), science (`grant_village_science`, `researchStep` at once), unit
 //!   (`PlayableUnit` na heksie spawnu, `economy.units` gdy typ inny niz `Wojownik`), fallback na zloto
-//!   (`brak aktywnych badan` / `brak miejsca/jednostki`);
+//!   (web fallbacks: no active research; no space or unit);
 //! - rolls: stream injected as `FnMut() -> f64` (web `Math.random`); consumption order as in the web:
 //!   roll kategorii, potem (tylko dla zlota lub fallbacku zlota) roll kwoty.
 //!
-//! Ruch AI / miasta-panstwa (web G5, `main.ts:42537`) jest podpiety w `ai_turn_exec::exec_move` (runda 4).
+//! AI and city-state movement (web G5, `main.ts:42537`) is hooked in `ai_turn_exec::exec_move` (round 4).
 //! Known gaps (explicit): scouts (G6), march at end of turn (G7), immediate `researchStep` for AI (here: pool +
 //! `ai_research_current_by_owner`), exclusion of military units on foreign territory (state has no hex owner:
 //! `None` = no exclusion), UI message/event, era change from research (`reconcilePlayerEraFromResearch`);
@@ -64,7 +64,7 @@ pub enum VillageRewardOutcome {
     Science { amount: i64, completed: Vec<String> },
     /// Postep nauki dla AI: pula zasilona, wykonanie badan w fazie AI (luka, zob. modul).
     AiScience { amount: i64 },
-    /// Jednostka-nagroda na heksie spawnu.
+    /// Reward unit on the spawn hex.
     Unit {
         type_id: String,
         position: PositionDto,
@@ -190,6 +190,7 @@ fn apply_village_reward(
             }
         }
         VillageRewardKind::Jednostka => match (unit_type, spawn) {
+            // i18n-allow: variant mirrors web VillageRewardKind key
             (Some(type_id), Some((dq, dr))) => {
                 let position = PositionDto::new(
                     u16::try_from(dq).unwrap_or(u16::MAX),
@@ -228,7 +229,7 @@ fn grant_gold(
     VillageRewardOutcome::Gold { amount }
 }
 
-/// Szukanie heksu spawnu jednostki-nagrody na stanie (`find_village_reward_spawn_hex`): przechodnosc z
+/// Search for the reward-unit spawn hex on the state (`find_village_reward_spawn_hex`): passability from
 /// terrain of the tile, cities via `city_hex_refs`, units from `state.units`, stack limit `ARMY_STACK_LIMIT`.
 fn find_spawn(
     state: &PlayableState,
@@ -271,8 +272,8 @@ fn find_spawn(
     find_village_reward_spawn_hex(&input)
 }
 
-/// Web `units.push({... ruch, ...})` dla jednostki-nagrody (main.ts:31920-31935): ruch po tempie swiata,
-/// typ w `economy.units` (gdy inny niz `Wojownik`, jak przy zwiadowcy startowym).
+/// Web `units.push({... ruch, ...})` for the reward unit (main.ts:31920-31935): movement at world pace,
+/// type in `economy.units` (when not `Wojownik`, as for the starting scout).
 fn spawn_reward_unit(state: &mut PlayableState, owner: PlayerId, type_id: &str, at: PositionDto) {
     let id = UnitId::new(
         state
@@ -292,8 +293,8 @@ fn spawn_reward_unit(state: &mut PlayableState, owner: PlayerId, type_id: &str, 
         owner_id: owner,
         kind: PlayableUnitKind::Warrior,
         position: at,
-        // Web `ruchLeft: 0` przy units.push: jednostka nagrody nie rusza sie w turze pojawienia;
-        // pelny ruch (`movement_max`) wraca przy odnowieniu ruchu na poczatku nastepnej tury.
+        // Web `ruchLeft: 0` in units.push: the reward unit does not move in the turn it appears;
+        // full movement (`movement_max`) returns when movement refreshes at the start of the next turn.
         movement: MovementPoints::new(0.0),
         movement_max: ruch,
         selected: false,
@@ -314,7 +315,7 @@ fn base_ruch(type_id: &str) -> f64 {
     parse_units()
         .expect("embedded units.json must parse")
         .into_iter()
-        .find(|record| record.jednostka == type_id)
+        .find(|record| record.jednostka == type_id) // i18n-allow: field name of units.json (game data key)
         .map_or(2.0, |record| record.ruch as f64)
 }
 
@@ -463,7 +464,7 @@ mod tests {
         )
         .expect("druga wizyta");
         assert_eq!(outcome, VillageRewardOutcome::NoVillage);
-        assert_eq!(state, after_first, "druga wizyta nie zmienia stanu");
+        assert_eq!(state, after_first, "second visit does not change state");
     }
 
     #[test]
@@ -493,7 +494,7 @@ mod tests {
                     }
                 );
                 assert_eq!(state.units.len(), before_units + 1);
-                let spawned = state.units.last().expect("jednostka");
+                let spawned = state.units.last().expect("reward unit");
                 assert_eq!(spawned.owner_id, PlayerId::new(HUMAN));
                 assert_eq!(spawned.kind, PlayableUnitKind::Warrior);
                 assert_eq!(spawned.position, PositionDto::new(1, 0));
@@ -501,12 +502,12 @@ mod tests {
                 assert_eq!(
                     spawned.movement.get(),
                     0.0,
-                    "jednostka-nagroda bez ruchu w turze pojawienia (web ruchLeft: 0)"
+                    "reward unit does not move in the turn it appears (web ruchLeft: 0)"
                 );
                 assert!(spawned.movement_max.get() > 0.0, "ruch maksymalny zostaje");
             }
             None => {
-                // Era >= 3: no reward unit -> gold fallback (web `brak miejsca/jednostki` = no space/unit).
+                // Era >= 3: no reward unit -> gold fallback (web: no space/unit).
                 assert!(matches!(outcome, VillageRewardOutcome::Gold { .. }));
             }
         }
@@ -514,7 +515,7 @@ mod tests {
 
     #[test]
     fn unit_reward_regains_full_movement_next_turn() {
-        // Web: ruchLeft 0 w turze pojawienia; nastepna tura odnawia ruch (`advance_turn`: movement = movement_max).
+        // Web: ruchLeft 0 in the turn the unit appears; the next turn refreshes movement (`advance_turn`: movement = movement_max).
         let mut state = plains_corridor(5);
         village_at(&mut state, 2);
         let mut rolls = scripted(&[0.9]);
@@ -529,18 +530,21 @@ mod tests {
         .expect("nagroda");
         assert!(
             matches!(outcome, VillageRewardOutcome::Unit { .. }),
-            "era 1 daje jednostke nagrody"
+            "era 1 yields a reward unit"
         );
-        let spawned_id = state.units.last().expect("jednostka").id;
+        let spawned_id = state.units.last().expect("reward unit").id;
         let mut game = PlayableGame::from_state(state);
-        game.advance_turn().expect("nastepna tura");
+        game.advance_turn().expect("next turn");
         let after = game
             .state()
             .units
             .iter()
             .find(|unit| unit.id == spawned_id)
-            .expect("jednostka po turze");
-        assert!(after.movement.get() > 0.0, "ruch wraca w nastepnej turze");
+            .expect("reward unit after the turn");
+        assert!(
+            after.movement.get() > 0.0,
+            "movement returns in the next turn"
+        );
         assert_eq!(after.movement, after.movement_max);
     }
 
@@ -639,7 +643,7 @@ mod tests {
                 .get(&HUMAN)
                 .and_then(|p| p.current.clone()),
             None,
-            "brak nauki dla glownego miejsca"
+            "no research for the primary seat"
         );
     }
 
@@ -673,7 +677,7 @@ mod tests {
         assert!(!has_village(&state, 2), "ruch AI przez wioske zbiera ja");
         assert!(
             (state.economy.treasury - treasury_before).abs() < 1e-9,
-            "skarbiec gracza nietkniety"
+            "player treasury untouched"
         );
         let ai_gold = state
             .economy
@@ -690,7 +694,7 @@ mod tests {
         let spawned = state.units.len() > units_before;
         assert!(
             ai_gold > 0.0 || ai_science > 0.0 || spawned,
-            "nagroda trafia do wlasciciela AI (zloto, nauka albo jednostka)"
+            "reward goes to the AI owner (gold, science or unit)"
         );
     }
 
