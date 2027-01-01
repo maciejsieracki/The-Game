@@ -7,14 +7,13 @@ import assert from 'node:assert/strict';
 import { readFile, rm, mkdir, writeFile, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import {
   CI_GENERATORS,
   FIXTURES_DIR,
   INVENTORY,
   HELPERS,
   checkCiGenerators,
-  REF_CACHE_DEFAULT,
   checkInventory,
   checkRecipeCoverage,
   copyFixtures,
@@ -24,6 +23,12 @@ import {
   runGuard,
 } from './fixtures-generatory.mjs';
 import { RECIPES, runReproduction } from './fixtures-repro.mjs';
+
+// The generator children (node) write Node's compile cache to NODE_COMPILE_CACHE; it is a directory of
+// this file's own, removed when the file's tests end, never the shared tmpdir/node-compile-cache.
+const COMPILE_CACHE = await mkdtemp(join(tmpdir(), 'fixtures-generatory-cc-'));
+process.env.NODE_COMPILE_CACHE = COMPILE_CACHE;
+after(() => rm(COMPILE_CACHE, { recursive: true, force: true }));
 
 async function withCopy(fn) {
   const base = await mkdtemp(join(tmpdir(), 'fixtures-copy-'));
@@ -223,7 +228,8 @@ test('mutation: one byte of a committed LOCAL output changed in a copy turns the
     const bytes = await readFile(path);
     bytes[Math.floor(bytes.length / 2)] ^= 0x01;
     await writeFile(path, bytes);
-    const r = await runReproduction({ root, only: ['camera'], work: join(base, 'work'), cacheDir: REF_CACHE_DEFAULT });
+    // The reference cache lives inside this test's own directory (removed by withCopy), never in the shared tmpdir.
+    const r = await runReproduction({ root, only: ['camera'], work: join(base, 'work'), cacheDir: join(base, 'ref-cache') });
     assert.equal(r.ok, false);
     assert.ok(r.problems.some((p) => p.startsWith('camera/camera.json')), r.problems.join('\n'));
   });
