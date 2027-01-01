@@ -2,7 +2,7 @@ STATUS: PASS-WITH-NOTES
 DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-VERIFY-K08B-KOPIE-20270101
 GOAL: Poz. 208 — bramka verify-k08b-copies czerwona na bazie (rail 24, owned 16 różnic). Naprawić bez src/controller, bez zmian gra/, bez osłabiania bramki.
-ZMIANY/COMMIT: commit a4de0115a4 na gałęzi claude-wip/d5-k8bv (worktree /tmp/claude-0/s/978716030049/scratchpad/wt-k8bv), baza 013fcbc30a.
+ZMIANY/COMMIT: commit a4de0115a4 na gałęzi claude-wip/d5-k8bv (worktree /tmp/claude-0/s/978716030049/scratchpad/wt-k8bv), baza 135d908b04431ca15ee67f983f851058ea9f39e0 (BAZA z dispatchu). Uwaga (korekta Obrony r2, zarzut 1): wcześniej w tym raporcie podano 013fcbc30a; to commit „D5 k8bv: dispatch” będący potomkiem 135d908b04, bez zmian kodu względem bazy; pozostałe wystąpienia 013fcbc30a w tym raporcie odnoszą się do tego commita dispatchu.
   Allowlista: tools/dom-harness/{k08b-subs.mjs, gen-k08b-port.mjs, verify-k08b-copies.mjs} (3 pliki, 13+/4-). Bez zmian w src/ui/cityPanel/ (kopie K08B są poprawne względem swojego pinu), bez src/controller, Rust, gra/, package.json, .github.
   Commit raportu: osobny commit na tej samej gałęzi (SHA: patrz ostatni commit gałęzi, `git log -1`).
   Uwaga: worktree ma lokalny node_modules (npm ci w src-tauri/frontend-v2, 60 pakietów; nieśledzony).
