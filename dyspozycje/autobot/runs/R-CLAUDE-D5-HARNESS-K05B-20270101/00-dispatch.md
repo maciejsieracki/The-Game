@@ -24,3 +24,7 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 
 ## DOPISEK (runda 2) — orkiestrator: wariant A, celem parytetu jest pin 07d2fbd72
 Allowlista rozszerzona o locales/pl/ui-city2.ftl i locales/en/ui-city2.ftl (B-1: tytuł „Podział podatku”, 1:1 z weba) oraz re-pin kopii K05B 9b019a7d8 -> 07d2fbd72 (generatorem/bramką kopii, bez ręcznych wyjątków w kopiach ponad i18n-overlay; verify-k05b-copies zielona na 07d2fbd72; krok CI i lokalna bramka zgodnie ze strażnikami, .github/** i tools/** dozwolone). B-2 (appendTechDetailBlock/techDeadEffects) NIE w tym temacie (przekazane D3): opisać jako znane wyjątki z odnośnikiem (plik:linia pinu), tak by bramka nie była czerwona, a każda NOWA różnica nadal ją czerwieniła (test/mutacja na to). Bez src/controller, Rust, gra/.
+
+## DOPISEK (runda 3) — rozstrzygnięcia techniczne BL-1 i BL-2
+BL-1: wyjątek B-2 (appendTechDetailBlock) żyje w bramce/rejestrze, nie w kodzie kopii: kopia tego bloku zostaje treściowo bez zmian, bramka kopii i harness mają zapisaną DOKŁADNĄ oczekiwaną różnicę (linie pinu 07d2fbd72 vs port, z odnośnikiem: przekazane D3, plik:linia). Każda inna lub dodatkowa różnica czerwieni (test z mutacją). "Bez ręcznych wyjątków w kopiach" znaczy właśnie to.
+BL-2: pełny re-pin pozostałych bloków do 07d2fbd72 w jednym kroku razem z B1, B2 (locales pl/en), B3 (humanizeId jako kopia z pinu) jest w zakresie; zaktualizować bramki i manifesty pinów, które tego wymagają (tools/**, .github/**), bez osłabiania. Sprawdzić też konsumentów pinu 9b wymienionych w raporcie r2.
