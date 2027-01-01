@@ -664,7 +664,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 113. ZAJECIE-MIASTA-LUKI-2: luki z tabeli K1 poz. 53 (wiersze 21-28): foundedByOwner, wonderGateOk w kolejce przy zdobyciu, naukaPool i Spichlerz w łupie stolicy, komunikat o zjednoczeniu miast-państw
 114. OBOZY-BARBARZYNCOW-PARYTET (z testów D5-152, claude-d5-obozy-fc@00a6fc2d8): tundra w porcie nieprzechodnia (barbarians.rs:76, web :781); inna kolejność wyboru heksu w pierścieniu 2 (port :481-505, web :1481); web zależy od kolejności wstawiania heksów mapy (sprawdzić na realnej mapie). 1:1 jak web; linie potwierdzić na pinie 07d2fbd72; obozy prowadzi też D4 (D6-8) — przed startem uzgodnić pliki  ➡ przekazane do D4 (D4-45), decyzja orkiestratora
 115. ZAKLADANIE-MIAST (od orkiestratora, odblokowuje D2-68): komenda mostu i reguła zakładania kolejnych miast 1:1 web main.ts:16451-16530 (pin 07d2fbd72); w bridge.rs tylko dodawać (D3 tam pracuje)
-116. PRZEGRANA-OSTATNIE-MIASTO (od orkiestratora): przegrana po utracie ostatniego miasta w bitwie (web main.ts:34027, pin 07d2fbd72) wpiąć w silniku; start po wejściu rundy D3 z D3-75 na wip
+116. PRZEGRANA-OSTATNIE-MIASTO (od orkiestratora): przegrana po utracie ostatniego miasta w bitwie (web main.ts:34027, pin 07d2fbd72) wpiąć w silniku; start po wejściu rundy D3 z D3-75 na wip  ✅ bez zmian kodu — web sprawdza to tylko po ataku barbarzyńców na miasto, którego port nie ma (do D4 razem z atakami barbarzyńców)
 ✅ D6 poz. 104 TURA-EKONOMIA: claude-d6-tura-ekonomia-fc@2946b5a067 — FC PASS-WITH-NOTES r6
 117. RACJE-FOTEL-DOMYSLNY (z FC 104, przy D6-81): domyślne [0] dla fotela gracza w clampie racji i filtrze auto-wyżywienia różni się od webu (utajone)
 
