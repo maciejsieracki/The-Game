@@ -39,6 +39,9 @@ Mutacja diagnostyczna (sekcja „Wrażliwość”) wykonana na KOPII testu `src/
 | kD + 6 pętli obciążających | 20 | **20/20 zielone** | 18,9–33,6 |
 | kD + 12 pętli obciążających, 2 równoległe procesy testu na iterację | 20 iteracji = 40 przebiegów | **40/40 zielone** | (nie mierzono per przebieg) |
 | tdat: 2027-01-28T23:59Z, `TZ=UTC`, `LANG=pl_PL.UTF-8`, `LC_ALL=pl_PL.UTF-8` (locale niezainstalowany w sandboxie: „setlocale: cannot change locale”, przebiegi w locale C), bez obciążenia; pomiar Obrony r3 | 20 | **20/20 zielone** (każdy: 23 pass, 0 fail, rc 0) | 14,5–15,2 |
+| tdat + 6 pętli obciążających (runda 4, Operator r4): 2027-01-28T23:59Z, `TZ=UTC`, `LANG=pl_PL.UTF-8`, `LC_ALL=pl_PL.UTF-8` (locale niezainstalowany, przebiegi w locale C), pod obciążeniem | 20 | **20/20 zielone** (każdy: rc 0, 0 fail; artefakty `scratchpad/flms/tdatUTCload/`, `summary.txt`, `DONE`) | 21,1–28,4 |
+
+Wariant tdat jest potwierdzony dwoma seriami po 20 przebiegów, 0 czerwieni: bez obciążenia (pomiar Obrony r3, `scratchpad/flms/tdatUTC/`) i pod obciążeniem (pomiar Operatora r4, `scratchpad/flms/tdatUTCload/`). Dane „FC r3” dla tego wariantu (20/20 normal i 20/20 pod obciążeniem) nie są przypisywane do żadnego pliku runu: raport FC r3 nie jest dostępny w tym worktree, więc wiersz pochodzi wyłącznie z pomiaru Operatora r4.
 
 Łącznie 80 przebiegów w warunkach poz. 198 (kD) i pod obciążeniem: 0 czerwieni. Wiersz „tdat” (20 przebiegów, 0 czerwieni) to pomiar Obrony r3 w tym temacie (artefakty `scratchpad/flms/tdatUTC/`, `summary.txt` z 20 wierszami rc 0 fail 0, `DONE`); zakres K1 obejmuje więc obie definicje kD: FC (kD) i tdat. Ograniczenie: pl_PL nie jest zainstalowany, więc wariant tdat przebiegł bez prawdziwego locale pl_PL. Czerwień z raportu FC (135/136, 8,6 s, rc=1 na poziomie pliku) NIE została odtworzona.
 
@@ -67,11 +70,13 @@ Wniosek: test jest wrażliwy na opóźnienie odpowiedzi silnika większe niż ok
 
 ## BLOKADY
 
-- Flake NIE został odtworzony w 106 przebiegach (80 kD i pod obciążeniem, 20 tdat, 6 stref TZ) w warunkach poz. 198 (obie definicje kD, tdat w locale C). Przyczyna nie została ustalona. Nie wprowadzono poprawki, bo K2 wymaga poprawki wyłącznie po odtworzeniu.
+- Flake NIE został odtworzony w 126 przebiegach (80 kD i pod obciążeniem, 40 tdat bez i pod obciążeniem, 6 stref TZ) w warunkach poz. 198 (obie definicje kD, tdat w locale C). Przyczyna nie została ustalona. Nie wprowadzono poprawki, bo K2 wymaga poprawki wyłącznie po odtworzeniu.
 - Brak danych CPU (user+sys) dla każdej serii obciążonej; jeden pomiar bazowy: user 7,6 s, sys 0,5 s.
 - Etykieta `kD` w raportach tematu TESTY-DATA-STREFA jest niespójna (patrz wyżej). K1 zmierzono dla obu definicji: FC (kD, 2027-01-01T12:00Z, Pacific/Kiritimati) i tdat (2027-01-28T23:59Z, UTC). Wariant tdat przebiegł bez locale pl_PL (niezainstalowany w sandboxie); to jedyne ograniczenie K1.
 - Poz. 217 NIE jest zamknięta jako zbadana pod wszystkimi warunkami poz. 198 tylko dlatego, że K1 obejmuje obie definicje: zamknięcie zależy od zapisu w rejestrze (orkiestrator) i od decyzji, czy przyjąć 106 przebiegów bez odtworzenia (80 kD/obciążenie, 20 tdat, 6 stref TZ) jako wynik.
 - Nie zamknięto poz. 217 w rejestrze: rejestr jest po stronie orkiestratora.
+- Zakres zamknięcia (runda 4, ustalenie FC 2): K1 zamknięte dla obu definicji kD w pomiarze emulowanym (preload daty, `scratchpad/flms/fakedate.mjs`; zegar systemu nie zmieniony). Opis błędu z poz. 198 NIE został porównany z raportem 198 w tej rundzie (poza zakresem Operatora).
+- Ograniczenia środowiskowe: locale pl_PL.UTF-8 niezainstalowane w systemie (ICU pl-PL niedostępne); data emulowana preloadem, nie przez zegar systemu.
 
 ## NASTĘPNY KROK
 
