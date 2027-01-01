@@ -27,6 +27,8 @@ Wynik zapisany przy tym odczycie: `dyspozycje/autobot/runs/R-CLAUDE-D5-RAPORT-CI
 
 ## (a) Tabela stanu (wynik narzędzia, odczyt 2026-12-30T18:11:22Z)
 
+Uwaga (R-CLAUDE-D5-CI-BRIDGE-PODZIAL-CACHE-20270101, runda 2): wiersze i punkty (a) oraz (c) z nazwą joba „bridge contract (handler list, engine test, Tauri shell probe)” (także w tabeli z linii 92) to migawki przebiegów sprzed podziału joba. Na gałęzi `claude-wip/d5-cbpc` (nie na wip) job `bridge-contract.yml` ma nazwy „bridge contract (handler list, engine test, frontend contract)” oraz nowy job „bridge contract (handler list, Tauri shell probe)” (`bridge-probe`). Nazwy po wejściu na wip i nazwy wymagane w ustawieniach repo wymagają potwierdzenia przez właściciela; tabela nie została przeliczona.
+
 | Workflow | Job | Przebiegi | Zielone | Czerwone | Anulowane | Mediana czasu joba | Rozrzut min–maks | Najdłuższy krok (mediana) | Ostatni przebieg (id runu) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
 | actionlint (składnia workflow) | actionlint (wszystkie .github/workflows) | 21 | 19 | 0 | 2 | 0:47 | 0:20–0:59 | Checkout (0:37) | run 52791791132 (nr 194 w workflow, e1ca97523) |
