@@ -15,7 +15,8 @@ pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
     BasketSidesValidationDto, CityPanelDto, DiploListDto, FieldPowerDto, FieldPowerQueryDto,
-    GameEndDto, HexYieldDto, PowerRankingDto, TurnEventsDto, UnitCardDto, UnitFieldPowerDto, UnitId as VmUnitId,
+    GameEndDto, HexYieldDto, PowerRankingDto, TurnEventsDto, UnitCardDto, UnitFieldPowerDto,
+    UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -2216,8 +2217,10 @@ where
                     turn_events: None,
                     diplo_list: None,
                     basket_validation: Some(basket_validation),
+                    power_ranking: None,
                     game_end: None,
                     field_battle: None,
+                    fog_toggle: None,
                 },
                 events: Vec::new(),
             });
@@ -2241,6 +2244,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     power_ranking: Some(power_ranking),
                     game_end: None,
                     field_battle: None,
@@ -2277,6 +2281,7 @@ where
                     city_panel: None,
                     turn_events: None,
                     diplo_list: None,
+                    basket_validation: None,
                     power_ranking: None,
                     game_end: None,
                     field_battle: None,
