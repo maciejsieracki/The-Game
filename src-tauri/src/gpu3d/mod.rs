@@ -33,6 +33,7 @@
 
 pub mod arrival;
 pub mod battle;
+pub mod battle_audio;
 pub mod battle_camera;
 pub mod battle_layer;
 pub mod battle_panels;
@@ -243,7 +244,13 @@ impl Gpu3dHandle {
         emit: impl FnOnce(&str, window_keys::MapKey) -> Result<(), E>,
     ) -> Result<(), E> {
         if let Some(key) = game_key {
-            return key.route(&self.stats(), emit);
+            let guards = self.stats();
+            // The web starts its sounds at any key of a battle (`battleScene.ts:3524`), also at
+            // one which its battle does not use.
+            if guards.battle_open && battle_audio::is_gesture(&input) {
+                self.send(LoopCmd::Gesture);
+            }
+            return key.route(&guards, emit);
         }
         self.send_input(input);
         Ok(())

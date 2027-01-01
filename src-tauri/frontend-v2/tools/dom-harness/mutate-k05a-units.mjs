@@ -147,9 +147,16 @@ try {
       exitCode = 2;
       break;
     }
-    const mutPath = join(tmp, `${id}.ts`);
+    // Mutant obok oryginału (ten sam katalog), bo port importuje sąsiednie moduły (`./k-ui3e-host`); w katalogu tmp
+    // esbuild nie znajdował importów i każdy mutant padał na błędzie rozwiązania ścieżki (fałszywe „przeżyte").
+    const mutPath = join(dirname(V2_FILE), `__mut_${id}.ts`);
     writeFileSync(mutPath, asPinned(src, from).replace(from, to));
-    const r = spawnSync(process.execPath, [HARNESS, '--pin-dir', resolve(PIN_DIR), '--v2', mutPath], { encoding: 'utf8' });
+    let r;
+    try {
+      r = spawnSync(process.execPath, [HARNESS, '--pin-dir', resolve(PIN_DIR), '--v2', mutPath], { encoding: 'utf8' });
+    } finally {
+      rmSync(mutPath, { force: true });
+    }
     if (r.status === 1) killed.push(id);
     else if (EQUIVALENT[id]) {
       equivalent.push(id);

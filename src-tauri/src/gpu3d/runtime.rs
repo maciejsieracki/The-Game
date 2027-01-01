@@ -23,6 +23,7 @@ use serde::Serialize;
 
 use super::arrival::Arrival;
 use super::battle::{world_input_allowed, BattleOverlay};
+use super::battle_audio::{self, BattleAudioEvent};
 use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
@@ -977,8 +978,20 @@ fn map_input(
         if let Err(e) = badge {
             report(e);
         }
+        // Before the M key, like the capture listener of the web (`battleScene.ts:3523-3524`).
+        if battle_audio::is_gesture(input) {
+            world
+                .to_main
+                .push(MainEvent::BattleAudio(BattleAudioEvent::Gesture));
+        }
         if !rig.city_panel_takes(input) {
             battle_key(world, state, input);
+            // The M key mutes the battle in `main`, which owns the sounds (`battle_audio`).
+            if battle_audio::is_mute_key(input) {
+                world
+                    .to_main
+                    .push(MainEvent::BattleAudio(BattleAudioEvent::Mute));
+            }
             world.battle.camera_input(input, rig);
         }
         return;
@@ -1170,7 +1183,7 @@ pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, cover
             width: *width,
             height: *height,
         }),
-        LoopCmd::SessionChanged { .. } | LoopCmd::Shutdown => false,
+        LoopCmd::SessionChanged { .. } | LoopCmd::Gesture | LoopCmd::Shutdown => false,
     };
     if moved {
         state.camera_changed();
@@ -1384,6 +1397,11 @@ pub(super) fn handle_cmd(
         siege.session_changed(*generation, &mut world.battle);
     }
     let covered = world.battle.is_open() || world.city_pick.is_open();
+    if matches!(cmd, LoopCmd::Gesture) && world.battle.is_open() {
+        world
+            .to_main
+            .push(MainEvent::BattleAudio(BattleAudioEvent::Gesture));
+    }
     set_camera_gate(world, rig);
     route_cmd(state, rig, cmd, covered);
     if let Some(input) = input {
@@ -1515,11 +1533,21 @@ pub(super) fn tick_frame(
     set_camera_gate(world, rig);
     tick_camera(state, rig, dt, world.battle.world_camera_update_allowed());
     tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
+    // The sounds the playback has made in this frame, for `main` (`battle_audio`).
+    let sounds = world.battle.take_audio();
+    world
+        .to_main
+        .extend(sounds.into_iter().map(MainEvent::BattleAudio));
     if let Some(siege) = world.siege.as_mut() {
         // The siege battle plays on the window frames like the plain battle
         // (`tick_battle`): a window without an area advances no battle time.
         let wall_ms = if state.drawable() { dt * 1000.0 } else { 0.0 };
         siege.frame(state, &mut world.battle, wall_ms, report);
+        if siege.take_gesture() {
+            world
+                .to_main
+                .push(MainEvent::BattleAudio(BattleAudioEvent::Gesture));
+        }
         let saved = siege.take_saved().map(MainEvent::state_changed);
         world.to_main.extend(saved);
         let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);

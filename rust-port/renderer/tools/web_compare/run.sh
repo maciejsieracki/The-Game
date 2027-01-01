@@ -106,6 +106,12 @@
 #      terrain of one hex wrong in the Rust frame, or a kind without ROI); WEB_COMPARE_TERRAIN_ROI_ONLY=1 there leaves the exact
 #      prism and solid comparison of entry.ts out, so the ROIs alone judge
 #      (README, "Terrain kinds").
+#      WEB_COMPARE_HIDPI=canvas|frame|no-lines (negative tests of `hidpi_*`,
+#      Rust frame only): badges painted at scale 1 or the whole frame drawn at
+#      CSS size and stretched (both fail the size comparison of the page, so
+#      the web render fails and compare.mjs does not run here; their ROIs fail
+#      when compare.mjs is run by hand against a good web frame), or no city
+#      outlines (line ROIs fail).
 #      The negative tests above (and WEB_COMPARE_WRONG_CLOUDS=1), except
 #      WEB_COMPARE_WRONG_SIGNS and, as their objects are opaque and not in the
 #      draw order, WEB_COMPARE_DROP_INDEX and WEB_COMPARE_DROP_COAST, set
@@ -152,7 +158,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered reveal_land reveal_rivers deferred_token battle_shots battle_shots_siege terrain_flat terrain_relief terrain_water battle_breach_wall battle_breach_gate battle_breach_palisade"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered reveal_land reveal_rivers deferred_token battle_shots battle_shots_siege terrain_flat terrain_relief terrain_water battle_breach_wall battle_breach_gate battle_breach_palisade hidpi_quarter hidpi_half hidpi_double"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {

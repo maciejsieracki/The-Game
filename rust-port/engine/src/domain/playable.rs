@@ -2333,6 +2333,19 @@ impl PlayableGame {
                 .researched_techs_by_owner
                 .insert(HUMAN_OWNER_ID.unsigned_abs(), starting_researched);
         }
+        // D4-43 (web `setupAiOwnerEpoch`, main.ts:2582-2586): AI owners of the start registry get the same
+        // early-epoch techs. Owners founded later (rivals, city-states) get theirs in `first_city`.
+        // The grant runs only for a web start (`plan.web_start`): a non-web start has no `start_plan`, so
+        // this grant has no AI owners to cover and adds no AI techs.
+        let start_ai_owner_ids: Vec<PlayerId> = start_plan
+            .as_ref()
+            .map(|start| start.ai_owners.iter().map(|entry| entry.owner_id).collect())
+            .unwrap_or_default();
+        super::player_research::grant_ai_owner_start_techs(
+            &mut starting_stores,
+            &start_ai_owner_ids,
+            &params.epoch_id,
+        )?;
         let status = if plan.web_start {
             format!(
                 "Sesja {} · {} · mapa {}. Załóż pierwsze miasto.",
@@ -2675,11 +2688,27 @@ impl PlayableGame {
             return Err(SiegeBattleError::BattleInProgress { city_id: b.city_id });
         }
         let index = self.siege_battles_started.wrapping_add(1);
-        let mut battle = siege_battle_apply::prepare_storm(&self.state, city_id, unit_id, index)?;
-        let payload = siege_battle_apply::start_payload(&mut battle)?;
-        self.siege_battles_started = index;
-        self.siege_battle = Some(battle);
-        Ok(payload)
+        match siege_battle_apply::prepare_storm_start(&self.state, city_id, unit_id, index)? {
+            siege_battle_apply::StormStart::Battle(mut battle) => {
+                let payload = siege_battle_apply::start_payload(&mut battle)?;
+                self.siege_battles_started = index;
+                self.siege_battle = Some(*battle);
+                Ok(payload)
+            }
+            // Pin `main.ts:36830-36834`: no defenders and the capture gates pass, so the city is taken without a battle.
+            // The capture runs on a copy of the state: a skipped or failed capture changes nothing.
+            siege_battle_apply::StormStart::CaptureWithoutBattle(plan) => {
+                let capture =
+                    crate::domain::city_capture_apply::apply_capture_without_battle_on_copy(
+                        &mut self.state,
+                        &self.fog,
+                        &plan,
+                    )?;
+                Ok(SiegeBattlePayload::captured_without_battle(
+                    city_id, capture,
+                ))
+            }
+        }
     }
 
     /// Komenda `StepSiegeBattle { wall_ms }`: krok czasu rzeczywistego (D-WIR-3).

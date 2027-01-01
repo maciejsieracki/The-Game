@@ -23,6 +23,7 @@ import { renderFoundFirstCityPanel, setFoundCityTarget } from './ui/foundFirstCi
 import { presentHexInfo } from './controller/hexInfoPresenter.ts';
 import { tileIcon } from './ui/hexTileYieldIcons.ts';
 import type { FirstCityState } from './controller/foundFirstCity.ts';
+import { attachBattleAudio } from './controller/battleAudio.ts';
 import { attachCameraKeys } from './controller/cameraKeys.ts';
 import { attachGameKeys, createEndTurn, listenMapKeys } from './controller/mapWindowKeys.ts';
 import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts';
@@ -399,6 +400,7 @@ async function boot(): Promise<void> {
   // Pan keys of the 3D camera while this window has the focus; not on the start screen, in the wizard or in the 2D view.
   // The list of saves follows the battle signal too.
   attachCameraKeys(tauriTransport, is3dGame, (open) => saveKeys.battleChanged(open));
+  attachBattleAudio(tauriTransport);
   // Escape, N and the save keys of the game; the same keys and Space pressed in the 3D window.
   attachGameKeys({
     quickSave: () => { void saveKeys.quickSave(); },
