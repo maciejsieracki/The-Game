@@ -590,7 +590,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 227. BRAMKA-JEZYKA-CZAS — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) skrócić bramkę i18n-kod-en po poz. 202 (0,45 s → ok. 56 s) bez zmiany wyniku; pomiar przed i po. ✅ PO FC 2027-01-01 (claude-d5-bjcz-fc; ok. 66 s → 4 s)
 228. SPRZATANIE-FIXTURES — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) podłączyć fixtures-generatory/repro i check-new-code-en do trackera sprzątania (pozostałości z poz. 199). ✅ PO FC 2027-01-01 (claude-d5-sfix-fc)
 229. README-NARZEDZI-LICZBY — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) tools/README.md: nieaktualne liczby i opis bramek (uwaga FC partii 21); test pilnujący zgodności z mapą. ✅ PO FC 2027-01-01 (claude-d5-rdme-fc)
-230. KOMENTARZE-K08B-LINIE — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) nieaktualne numery linii pinu w komentarzach run-k08b-rail (uwaga poz. 213).
+230. KOMENTARZE-K08B-LINIE — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) nieaktualne numery linii pinu w komentarzach run-k08b-rail (uwaga poz. 213). ✅ PO FC 2027-01-01 (claude-d5-k8ln-fc)
 231. CI-BRIDGE-CACHE-TRAFIENIE — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) drugi pomiar po poz. 214/219: przebieg bridge-probe z trafieniem cache, czas i rozmiar; tylko raport.
 232. CI-CZASY-CHROMIUM — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) czas kroków Chromium w frontend-v2 po wejściu poz. 126/127: pomiar i propozycja podziału bez utraty testów.
 233. OWNED-PURCHASE-PIN-07D2 — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) po wiringu D3 w src/controller: harness owned-purchase na 07d2fbd72 (reszta poz. 205).
