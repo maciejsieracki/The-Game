@@ -2779,6 +2779,104 @@ mod tests {
         );
     }
 
+    /// A press on the map (any input but a pointer move) drops the cursor kept
+    /// for a hex, even when no reload came: the engine changed without one
+    /// here, so the next pointer move over the same hex must send the cursor of
+    /// the new state, not the kept one.
+    #[test]
+    fn a_press_drops_the_cursor_kept_for_a_hex() {
+        let mut lp = SelectionLoop::new();
+        let (_, from, _) = lp.select_with_far_route();
+        let near = lp.near(from);
+        let sent: Arc<Mutex<Vec<MapCursor>>> = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&sent);
+        lp.world.cursor_to_window = Box::new(move |kind| log.lock().expect("sent").push(kind));
+
+        lp.cursor_on(near);
+        assert_eq!(
+            std::mem::take(&mut *sent.lock().expect("sent")),
+            [MapCursor::Move]
+        );
+        assert!(
+            lp.world.cursor_at.is_some(),
+            "the cursor of the hex is kept"
+        );
+        // The selection is cleared in the engine, but no reload follows.
+        SelectionLoop::send(&lp.engine, EngineCommand::ClearSelection);
+        lp.input(&WindowInput::MouseDown {
+            button: 0,
+            x: 640.0,
+            y: 400.0,
+        });
+        assert!(
+            lp.world.cursor_at.is_none(),
+            "a press drops the kept cursor"
+        );
+        lp.input(&WindowInput::MouseMove { x: 640.0, y: 400.0 });
+        assert_eq!(
+            std::mem::take(&mut *sent.lock().expect("sent")),
+            [MapCursor::Default],
+            "the cursor is read from the engine state, not kept"
+        );
+    }
+
+    /// A build mode that places a city, an improvement or a wonder gives the
+    /// default cursor over a reachable hex while the unit stays selected (web
+    /// `main.ts:32272`); an open panel with nothing chosen keeps the unit cursor.
+    /// Opening the panel clears the selection (web `onOpenBuild`), so the unit
+    /// is selected again with the panel open.
+    #[test]
+    fn a_placing_build_mode_gives_the_default_cursor() {
+        let mut lp = SelectionLoop::new();
+        let (id, from, _) = lp.select_with_far_route();
+        let near = lp.near(from);
+        let sent: Arc<Mutex<Vec<MapCursor>>> = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&sent);
+        lp.world.cursor_to_window = Box::new(move |kind| log.lock().expect("sent").push(kind));
+        let taken =
+            |sent: &Arc<Mutex<Vec<MapCursor>>>| std::mem::take(&mut *sent.lock().expect("sent"));
+        let selected = |lp: &SelectionLoop| {
+            lp.world
+                .scene
+                .as_ref()
+                .is_some_and(|scene| scene.selected_unit().is_some())
+        };
+        let build_mode = |lp: &SelectionLoop, mode: serde_json::Value| {
+            serde_json::from_value::<WindowInput>(serde_json::json!({
+                "kind": "mapUi",
+                "sessionGeneration": lp.generation,
+                "borders": true,
+                "tradeRoutes": true,
+                "workers": true,
+                "cityPanel": null,
+                "buildMode": mode,
+            }))
+            .expect("map ui")
+        };
+
+        let open = build_mode(&lp, serde_json::json!({ "kind": "open" }));
+        lp.input(&open);
+        taken(&sent);
+        lp.command(EngineCommand::SelectUnit { unit_id: id });
+        assert!(selected(&lp), "the unit is selected with the panel open");
+        lp.cursor_on(near);
+        assert_eq!(
+            taken(&sent),
+            [MapCursor::Move],
+            "an open panel with nothing chosen places nothing"
+        );
+
+        let city = build_mode(&lp, serde_json::json!({ "kind": "city" }));
+        lp.input(&city);
+        lp.input(&WindowInput::MouseMove { x: 640.0, y: 400.0 });
+        assert!(selected(&lp), "choosing a city keeps the selection");
+        assert_eq!(
+            taken(&sent),
+            [MapCursor::Default],
+            "a city is placed under the pointer"
+        );
+    }
+
     #[test]
     fn open_battle_freezes_the_world_camera() {
         // main.ts:44285 `if (!isBattleSceneOpen()) camCtrl.update();` and
