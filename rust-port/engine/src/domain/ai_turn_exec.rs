@@ -551,10 +551,10 @@ fn exec_move(
         unit.position = to;
         unit.movement = crate::domain::playable::MovementPoints::new(0.0);
     }
-    // Web `checkVillageRewardsAlongPath(path, u.ownerId)` (`main.ts:42537`) po ruchu, kazdy unikalny heks trasy
-    // in route order. The same path serves AI and city-states (web: one hook). The AI reward goes to the
-    // owner's research pool and treasury; an error is impossible for AI (player science applies only to the primary seat); if it happened, the session would roll back the village removal.
-    // miejsca), a gdyby wystapil, sesja cofnelaby zdjecie wioski.
+    // Web `checkVillageRewardsAlongPath(path, u.ownerId)` (`main.ts:42537`) after the move: one call per unique hex
+    // of the route, in route order. The same path serves AI and city-states (web: one hook). The AI reward goes to
+    // the owner's research pool and treasury. An error cannot happen for AI (player science applies only to the
+    // primary seat); if one did, the session would roll back the village removal, so the result is discarded here.
     let (seed, turn) = (state.params.seed, state.turn);
     let route: Vec<(i32, i32)> = path.iter().map(|&(q, r)| (q as i32, r as i32)).collect();
     let _ = village_rewards_session::check_village_rewards_along_path(

@@ -57,7 +57,7 @@
       "worldType:NOT_IMPLEMENTED",
       "typSwiata:NOT_IMPLEMENTED",
       "advanced:NOT_IMPLEMENTED",
-      "villageRewardsEnabled:NOT_IMPLEMENTED"
+      "villageRewardsEnabled:PARTIAL (luki: zwiadowca G6, marsz na koniec tury G7, hot-seat, wykluczenie wojsk na obcym terytorium, awans epoki z nauki, nauka AI jako pula zamiast natychmiastowego badania, komunikat UI)"
     ]
   },
   "map": {

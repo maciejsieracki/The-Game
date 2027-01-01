@@ -14,12 +14,12 @@
 //!   roll kategorii, potem (tylko dla zlota lub fallbacku zlota) roll kwoty.
 //!
 //! Ruch AI / miasta-panstwa (web G5, `main.ts:42537`) jest podpiety w `ai_turn_exec::exec_move` (runda 4).
-//! Known gaps: scouts (G6), march at end of turn (G7), immediate `researchStep` for AI (here: pool + `ai_research_current_by_owner`),
-//! exclusion of military units on foreign territory (state has no hex owner: `None` = no exclusion),
-//! wykluczenia), komunikat/zdarzenie dla UI, awans epoki z nauki (`reconcilePlayerEraFromResearch`);
+//! Known gaps (explicit): scouts (G6), march at end of turn (G7), immediate `researchStep` for AI (here: pool +
+//! `ai_research_current_by_owner`), exclusion of military units on foreign territory (state has no hex owner:
+//! `None` = no exclusion), UI message/event, era change from research (`reconcilePlayerEraFromResearch`);
 //! second human seat (D6-33 HOT-SEAT): the player-path hook (`playable_movement`) gates the owner with
-//! warunkiem [`is_primary_human_owner`], bo badania (`current_research`, `grant_village_science`) dzialaja tylko
-//! na glownym miejscu. Nagrody z wiosek dla drugiego miejsca ludzkiego nie sa wykonywane (luka jawna).
+//! [`is_primary_human_owner`], because research (`current_research`, `grant_village_science`) works only on the
+//! primary seat. Village rewards are not executed for the second human seat (explicit gap).
 //! Bledy nagrody (`Err`) cofaja zdjecie wioski z mapy; wywolujacy dostaje `Err` i moze je zglosic.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -292,7 +292,9 @@ fn spawn_reward_unit(state: &mut PlayableState, owner: PlayerId, type_id: &str, 
         owner_id: owner,
         kind: PlayableUnitKind::Warrior,
         position: at,
-        movement: ruch,
+        // Web `ruchLeft: 0` przy units.push: jednostka nagrody nie rusza sie w turze pojawienia;
+        // pelny ruch (`movement_max`) wraca przy odnowieniu ruchu na poczatku nastepnej tury.
+        movement: MovementPoints::new(0.0),
         movement_max: ruch,
         selected: false,
     });
@@ -495,13 +497,51 @@ mod tests {
                 assert_eq!(spawned.owner_id, PlayerId::new(HUMAN));
                 assert_eq!(spawned.kind, PlayableUnitKind::Warrior);
                 assert_eq!(spawned.position, PositionDto::new(1, 0));
-                assert!(spawned.movement.get() > 0.0);
+                // Web `units.push({... ruch, ruchLeft: 0})` (main.ts:31926-31936): bez ruchu w turze pojawienia.
+                assert_eq!(
+                    spawned.movement.get(),
+                    0.0,
+                    "jednostka-nagroda bez ruchu w turze pojawienia (web ruchLeft: 0)"
+                );
+                assert!(spawned.movement_max.get() > 0.0, "ruch maksymalny zostaje");
             }
             None => {
                 // Era >= 3: no reward unit -> gold fallback (web `brak miejsca/jednostki` = no space/unit).
                 assert!(matches!(outcome, VillageRewardOutcome::Gold { .. }));
             }
         }
+    }
+
+    #[test]
+    fn unit_reward_regains_full_movement_next_turn() {
+        // Web: ruchLeft 0 w turze pojawienia; nastepna tura odnawia ruch (`advance_turn`: movement = movement_max).
+        let mut state = plains_corridor(5);
+        village_at(&mut state, 2);
+        let mut rolls = scripted(&[0.9]);
+        let outcome = check_village_reward_at(
+            &mut state,
+            &HashSet::new(),
+            2,
+            0,
+            PlayerId::new(HUMAN),
+            &mut rolls,
+        )
+        .expect("nagroda");
+        assert!(
+            matches!(outcome, VillageRewardOutcome::Unit { .. }),
+            "era 1 daje jednostke nagrody"
+        );
+        let spawned_id = state.units.last().expect("jednostka").id;
+        let mut game = PlayableGame::from_state(state);
+        game.advance_turn().expect("nastepna tura");
+        let after = game
+            .state()
+            .units
+            .iter()
+            .find(|unit| unit.id == spawned_id)
+            .expect("jednostka po turze");
+        assert!(after.movement.get() > 0.0, "ruch wraca w nastepnej turze");
+        assert_eq!(after.movement, after.movement_max);
     }
 
     #[test]

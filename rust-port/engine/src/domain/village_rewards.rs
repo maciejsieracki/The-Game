@@ -14,7 +14,7 @@
 //! Known gaps (explicit): scouts (G6, auto-exploration is not in the turn loop), the march at end of turn
 //! (G7, w porcie wykonywany jest tylko pierwszy odcinek przy rozkazie), awans epoki z nauki (D6-36), hot-seat
 //! (second human seat), exclusion of military units on foreign territory (the state has no hex owner),
-//! komunikat/zdarzenie UI. `PlayableGame` nadal raportuje `villageRewardsEnabled:NOT_IMPLEMENTED` (playable.rs:510).
+//! UI message/event. `PlayableGame` reports `villageRewardsEnabled:PARTIAL` with this gap list (playable.rs:510).
 
 use super::pathfinding::{can_unit_occupy_city_hex, CityHexRef};
 use std::collections::HashSet;
@@ -44,8 +44,8 @@ pub const VILLAGE_TECH_ERA_MULT: f64 = 1.0;
 /// Max hex distance of the reward spawn search (web `VILLAGE_REWARD_SPAWN_MAX_RADIUS`).
 pub const VILLAGE_REWARD_SPAWN_MAX_RADIUS: i32 = 2;
 
-/// Reward category from a roll in [0,1) (web `pickVillageReward`). `exclude_unit` moves the unit share to gold/tech.
-/// proporcjonalnie (50:30 -> 0.625 / 0.375).
+/// Reward category from a roll in [0,1) (web `pickVillageReward`). `exclude_unit` moves the unit share to gold and
+/// tech proportionally (50:30 -> 0.625 / 0.375).
 pub fn pick_village_reward(roll: f64, exclude_unit: bool) -> VillageRewardKind {
     let r = roll.clamp(0.0, 0.999_999_999);
     if exclude_unit {

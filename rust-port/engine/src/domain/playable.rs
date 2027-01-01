@@ -507,7 +507,7 @@ impl Default for StartGameParams {
                 "worldType:NOT_IMPLEMENTED".to_owned(),
                 "typSwiata:NOT_IMPLEMENTED".to_owned(),
                 "advanced:NOT_IMPLEMENTED".to_owned(),
-                "villageRewardsEnabled:NOT_IMPLEMENTED".to_owned(),
+                "villageRewardsEnabled:PARTIAL (luki: zwiadowca G6, marsz na koniec tury G7, hot-seat, wykluczenie wojsk na obcym terytorium, awans epoki z nauki, nauka AI jako pula zamiast natychmiastowego badania, komunikat UI)".to_owned(),
             ],
         }
     }
