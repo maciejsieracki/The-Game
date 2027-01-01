@@ -13,9 +13,9 @@ Zmienione pliki (allowlista: katalog runu):
 - `dyspozycje/autobot/runs/R-CLAUDE-D5-FLAKE-MAPSTATE-20270101/10-operator-r1.md`: dopisany akapit o niezależności od strefy czasowej (TZ) i o proweniencji danych (punkty 1 i 4).
 - `dyspozycje/autobot/runs/R-CLAUDE-D5-FLAKE-MAPSTATE-20270101/14-operator-r2.md`: ten raport.
 
-Commit: w worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-flms`, gałąź `claude-wip/d5-flms`. SHA podany w polu `commit` odpowiedzi. Dodane pliki wskazane po nazwie (bez `git add -A`). Worktree nie usunięte.
+SHA commitu Operatora r2: `bd15a8edc92ed35299ea46156c12db94b04dea58` (gałąź `claude-wip/d5-flms`, HEAD przed Obroną r2). Commit w worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-flms`. Dodane pliki wskazane po nazwie (bez `git add -A`). Worktree nie usunięte.
 
-Baza: `b996f673b7`/`a9325c4561` (Operator r1 i Obrona r1).
+Baza z dispatchu `bd15a8edc9e1a5c4b3d2f8a0e6c9b1d7f4a2e8c3` nie istnieje w repo (`git cat-file -t` → „could not get object info”); faktyczna baza runu: `b996f673b7`/`a9325c4561` (Operator r1 i Obrona r1).
 
 ## TESTY
 
@@ -33,6 +33,8 @@ Wniosek: w tych dwóch strefach test jest zielony 6/6. Nie jest to dowód pełne
 Punkt 2 (kontrakt nagłówków): w `10-operator-r1.md` są nagłówki `## TESTY: wyniki (K1)`, `## BLOKADY` (bez „I OGRANICZENIA”), wiersz `RUNDY: 1/10` oraz linie STATUS, DOMAIN, TEMAT, GOAL, ZMIANY/COMMIT, NASTĘPNY KROK, DEPLOY/PUSH. Zmiany wykonała Obrona r1; w tej rundzie sprawdzono je ponownie, bez korekty.
 
 Punkt 3 (bramka języka): `node tools/i18n/check-new-code-en.mjs --base 5018a5b10b --head <HEAD>` daje 0 trafień, ale obejmuje 0 plików i 0 linii kodu (zakres to wyłącznie pliki `.md` runu). Wynik NIE dowodzi czystości kodu; w tym temacie kodu nie zmieniano, więc bramka nie ma czego sprawdzać. Wynik podano z tym zastrzeżeniem w `10-operator-r1.md`.
+
+Uzupełnienie (Obrona r2, zarzut 3): szerszy zakres, bramka z `--base 073c6b2323^ --head HEAD` (ostatni commit zmieniający `src-tauri/frontend-v2/src/main.mapState.test.mjs`: `073c6b2323`): `new-code-en: 0 hit(s); 0 warning(s); 9655 in-scope added line(s) in 138 file(s) checked; own commits 16; ... mode=error`, rc 0; JSON `/tmp/claude-0/s/978716030049/scratchpad/flms-gate.json` (hits 0). Plik testu nie wchodzi do tego zakresu (jego linie przyszły scaleniem, bramka ich nie liczy). Osobny odczyt bez bramki: `grep -nP '[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]' src-tauri/frontend-v2/src/main.mapState.test.mjs` daje 2 linie (369: `/Miasto założone/` w asercji, 388: polski tekst Fluent z `// i18n-allow: expected Polish Fluent text`); obie są istniejącym kodem, nie nowym w tym temacie.
 
 Punkt 4 (proweniencja danych):
 - Wiersze tabeli K1 w `10-operator-r1.md` są pomiarem Operatora r1 (80 przebiegów: 20 bez obciążenia, 20 pod 6 pętlami obciążającymi, 40 przebiegów w układzie 20 iteracji × 2 równoległe procesy) oraz 2 przebiegi bazowe. Operator r1 nie mierzył CPU osobno dla każdej serii.
