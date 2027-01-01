@@ -2333,6 +2333,19 @@ impl PlayableGame {
                 .researched_techs_by_owner
                 .insert(HUMAN_OWNER_ID.unsigned_abs(), starting_researched);
         }
+        // D4-43 (web `setupAiOwnerEpoch`, main.ts:2582-2586): AI owners of the start registry get the same
+        // early-epoch techs. Owners founded later (rivals, city-states) get theirs in `first_city`.
+        // The grant runs only for a web start (`plan.web_start`): a non-web start has no `start_plan`, so
+        // this grant has no AI owners to cover and adds no AI techs.
+        let start_ai_owner_ids: Vec<PlayerId> = start_plan
+            .as_ref()
+            .map(|start| start.ai_owners.iter().map(|entry| entry.owner_id).collect())
+            .unwrap_or_default();
+        super::player_research::grant_ai_owner_start_techs(
+            &mut starting_stores,
+            &start_ai_owner_ids,
+            &params.epoch_id,
+        )?;
         let status = if plan.web_start {
             format!(
                 "Sesja {} · {} · mapa {}. Załóż pierwsze miasto.",

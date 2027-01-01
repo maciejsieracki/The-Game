@@ -1,0 +1,47 @@
+{
+  "_pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "_source": "gra/data/tech.json (pin), field technologie[].Technologia / Epoka",
+  "epochs": {
+    "kamien": [],
+    "braz": [
+      "Brązownictwo",
+      "Garncarstwo",
+      "Gospodarka wodna",
+      "Koło",
+      "Mistycyzm",
+      "Murarstwo",
+      "Obróbka drewna",
+      "Oswojenie zwierząt",
+      "Rolnictwo",
+      "Wymiana",
+      "Łowiectwo",
+      "Łucznictwo"
+    ],
+    "zelazo": [
+      "Astronomia",
+      "Brązownictwo",
+      "Budownictwo",
+      "Garncarstwo",
+      "Gospodarka wodna",
+      "Handel",
+      "Hutnictwo żelaza",
+      "Jeździectwo",
+      "Kodeks",
+      "Koło",
+      "Matematyka",
+      "Mistycyzm",
+      "Murarstwo",
+      "Obróbka drewna",
+      "Oswojenie zwierząt",
+      "Pismo",
+      "Religia",
+      "Rolnictwo",
+      "Waluta",
+      "Wojskowość",
+      "Wymiana",
+      "Łowiectwo",
+      "Łucznictwo",
+      "Żegluga"
+    ]
+  }
+}
