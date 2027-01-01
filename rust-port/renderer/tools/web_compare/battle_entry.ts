@@ -26,6 +26,13 @@
 // The battle_breach_* scenes (R-CLAUDE-R3D-D1-BITWA-WYLOM-20261231) call
 // `_breachWallTile` / `_breachGate` of the class on the built board; the frame
 // is drawn before and after, and every ROI of a fallen part has to change.
+// The battle_towers_* scenes (R-CLAUDE-R3D-D1-BITWA-WIEZE-20261231) break a wall
+// tower with `_destroyTowerAtRow` and start the volley with `_fireSiegeTowers`
+// (the picture is taken before the first blow lands); `towerData` compares the
+// towers (place, broken, hidden) and the projectiles as numbers.
+// The battle_machines_* scenes (R-CLAUDE-R3D-D1-BITWA-MACHINY-20261231) start
+// the siege machines the same way: `_attackGate` (the ram lunge, `_animateRam`)
+// and `_attackWallTile` (the catapult stone, `_spawnCatapultBoulder`).
 import * as THREE from 'three';
 import { BattleScene } from './battle/battleScene';
 import { buildSiegeWall } from './battle/siegeWall';
@@ -142,6 +149,41 @@ function unitValues(b: any): Record<string, number[]>[] {
   }));
 }
 
+// Towers and projectiles (`tower_data` of tests/gpu_web_compare/battle.rs):
+// the projectiles in launch order, as the class keeps them.
+function towerData(b: any): any {
+  return {
+    towers: b.siegeTowers.map((t: any) => ({ row: t.row, destroyed: t.destroyed,
+      visible: t.mesh.visible, pos: t.mesh.position.toArray() })),
+    shots: b.projectiles.map((p: any) => ({ t0: p.t0, from: p.from.toArray(), to: p.to.toArray(),
+      pos: p.mesh.position.toArray(), visible: p.mesh.visible })),
+  };
+}
+
+const TOWER_TOL = 1e-6;
+function compareTowers(web: any, rust: any): number {
+  let max = 0;
+  const bad: string[] = [];
+  for (const key of ['towers', 'shots']) {
+    const a = web[key];
+    const c = rust[key];
+    if (a.length !== c.length) bad.push(`${key}: ${a.length} in the web, ${c.length} in Rust`);
+    a.forEach((x: any, i: number) => {
+      for (const [field, v] of Object.entries(x)) {
+        const w = c[i]?.[field];
+        const [n, m] = [[v].flat(), [w].flat()] as [any[], any[]];
+        const d = n.length === m.length && m.every((k) => k !== undefined)
+          ? Math.max(...n.map((k, j) => (typeof k === 'number' ? Math.abs(k - m[j]) : k === m[j] ? 0 : Infinity)))
+          : Infinity;
+        if (d !== Infinity) max = Math.max(max, d);
+        if (!(d <= TOWER_TOL)) bad.push(`${key}[${i}] ${field} web ${n} rust ${m}`);
+      }
+    });
+  }
+  fail('towers', bad);
+  return max;
+}
+
 const UNIT_TOL = 1e-6;
 function compareUnits(web: Record<string, number[]>[], rust: Record<string, number[]>[]): number {
   if (web.length !== rust.length) fail('units', [`${web.length} in the web, ${rust.length} in Rust`]);
@@ -242,12 +284,17 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
   for (wall = sc.timeline ? 1000 : 0; sc.timeline; wall += 16) {
     runFrame();
     const vNow = b._now();
-    for (const { at, move, melee, shot, stone, tower } of sc.timeline.steps) {
+    for (const { at, move, melee, shot, stone, tower, destroy, volley, ram } of sc.timeline.steps) {
       if (at !== vNow) continue;
       if (move) b._doMove(unitOf(b, move[0]), move[1], move[2], () => {});
       else if (shot) b._doRangedAttack(unitOf(b, shot[0]), unitOf(b, shot[1]), () => {});
       else if (stone) b._attackWallTile(unitOf(b, stone[0]), stone[1], () => {});
       else if (tower) fireTower(b, tower[0]);
+      else if (destroy) b._destroyTowerAtRow(destroy[0]);
+      else if (ram) b._attackGate(unitOf(b, ram[0]), () => {});
+      // Called inside a frame, as `_beginTurn` is (from a timer): the drain fires
+      // the shot without delay at this moment.
+      else if (volley) { b._fireSiegeTowers(); b._drainTimers(); }
       else b._doMeleeAttack(unitOf(b, melee[0]), unitOf(b, melee[1]), () => {});
     }
     if (vNow >= sc.timeline.now) {
@@ -291,8 +338,10 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
   };
   const drawOrder = checkDrawOrder({ camera: b.camera, renderer, scene }, sc.drawOrder, sc.webOnlyAllowed);
   let unitDelta;
+  let towerDelta;
   if (!sc.webOnlyAllowed) {
     if (sc.units) unitDelta = compareUnits(unitValues(b), sc.units);
+    if (sc.towerData) towerDelta = compareTowers(towerData(b), sc.towerData);
     compareLines('settings', settings(b), sc.settings);
     compareLines('objects', objects(scene), sc.objects);
   }
@@ -316,6 +365,7 @@ function points(b: any, sc: any, key: 'start' | 'end'): number {
 
   w.__PNG = png;
   w.__CAM = { pos: b.camera.position.toArray(), dist: b.camDist, points: sc.points.length, maxDeltaPx: { start, end },
-    tiles: tiles.length, objects: sc.objects.length, units: sc.units?.length, unitDelta, drawOrder, breach };
+    tiles: tiles.length, objects: sc.objects.length, units: sc.units?.length, unitDelta, drawOrder, breach,
+    towers: sc.towerData && { towers: sc.towerData.towers.length, shots: sc.towerData.shots.length, towerDelta } };
   w.__DONE = true;
 })().catch((e) => { w.__ERR = String((e && e.stack) || e); });
