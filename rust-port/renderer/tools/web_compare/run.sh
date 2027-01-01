@@ -75,11 +75,12 @@
 #      WEB_COMPARE_BATTLE=palette|no-shadow|no-fog|first-fog|no-fill|no-tone|
 #      background|aliased gives the Rust frame that wrong setting, or
 #      wrong-side|wrong-hp|wrong-morale|wrong-ammo|wrong-owner|wrong-facing|
-#      flat-bars|other-moment (battle_units*) wrong units, or shot-turned|
-#      shot-flat|other-moment (battle_shots*) wrong projectiles, or ram-still|
+#      flat-bars|other-moment (battle_units*) wrong units, shot-turned|
+#      shot-flat|other-moment (battle_shots*) wrong projectiles, ram-still|
 #      stone-still|other-moment (battle_machines_*) siege machines without
 #      motion or at another moment (WEB_COMPARE_DROP_LABEL also takes `head@`,
-#      `arm@` and `stone@<id>` there); with
+#      `arm@` and `stone@<id>` there), or order-color|order-reversed
+#      (battle_orders*) wrong arrow colours / creation order; with
 #      WEB_COMPARE_BATTLE_DATA=1 the comparison of settings and objects in the
 #      page stays on and has to fail (README, "Battle board").
 #      WEB_COMPARE_BATTLE=no-rubble|rubble-seed|wall-kept|tower-kept|gate-kept
@@ -163,7 +164,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered reveal_land reveal_rivers deferred_token battle_shots battle_shots_siege terrain_flat terrain_relief terrain_water battle_breach_wall battle_breach_gate battle_breach_palisade hidpi_quarter hidpi_half hidpi_double battle_towers_stone battle_towers_palisade battle_towers_destroyed battle_towers_volley battle_machines_strike battle_machines_recoil"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors battle_field battle_desert battle_siege battle_field_near map_flat map_flattened map_hills map_mountains map_forest zoom_one_near zoom_one_far zoom_two_near zoom_two_far zoom_three_near zoom_three_far zoom_four_near zoom_four_far lite_medium_at lite_medium_above lite_large_at lite_large_above river_fast_below river_fast_at unit_set_a unit_set_b unit_set_c unit_set_d unit_set_e revolt revolt_far wonder_ruins wonder_ruins_b wonder_ruins_c walls_stone_age walls_greek walls_rome battle_units battle_units_siege battle_units_move battle_units_attack fog_sight stack_moved unit_embarked city_entered reveal_land reveal_rivers deferred_token battle_shots battle_shots_siege terrain_flat terrain_relief terrain_water battle_breach_wall battle_breach_gate battle_breach_palisade hidpi_quarter hidpi_half hidpi_double battle_orders battle_orders_preview battle_orders_target battle_towers_stone battle_towers_palisade battle_towers_destroyed battle_towers_volley battle_machines_strike battle_machines_recoil"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {
