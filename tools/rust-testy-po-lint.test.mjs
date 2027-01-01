@@ -302,9 +302,12 @@ test('a comment or a step name that mentions cargo test is not a test step', () 
 });
 
 test('main: exit 1 on a violation, 0 when clean, 2 without workflows or jobs', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'rust-testy-po-lint-'));
-  const empty = mkdtempSync(path.join(os.tmpdir(), 'rust-testy-po-lint-none-'));
+  // Both allocations sit inside the try, so a failing mkdtemp still cleans up the one that succeeded.
+  let root;
+  let empty;
   try {
+    root = mkdtempSync(path.join(os.tmpdir(), 'rust-testy-po-lint-'));
+    empty = mkdtempSync(path.join(os.tmpdir(), 'rust-testy-po-lint-none-'));
     const wf = path.join(root, '.github', 'workflows');
     mkdirSync(wf, { recursive: true });
 
@@ -322,8 +325,8 @@ test('main: exit 1 on a violation, 0 when clean, 2 without workflows or jobs', (
     assert.equal(quiet(() => main(['--root', empty])).code, 2);
   } finally {
     // Both temporary roots are removed after the assertions, also when one of them fails.
-    rmSync(root, { recursive: true, force: true });
-    rmSync(empty, { recursive: true, force: true });
+    if (root !== undefined) rmSync(root, { recursive: true, force: true });
+    if (empty !== undefined) rmSync(empty, { recursive: true, force: true });
   }
 });
 
