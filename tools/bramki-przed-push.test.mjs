@@ -767,33 +767,49 @@ test('K2 parser: job and step directories, run blocks, continuation lines and no
   ]);
 });
 
+// K2 guard (review R-CLAUDE-D5-BRAMKI-SKRYPT-W-REPO r1, finding 1): the single implementation of the rule
+// "every cargo/node/actionlint check of a workflow with local gates is a local gate or a documented difference".
+// It returns the list of problems (empty = covered). The real-workflow test and the negative control both call
+// this function, so a weakened guard turns the negative control red too.
+function k2Problems(file, text, entry, gates) {
+  const problems = [];
+  if ((entry.lokalne ?? []).length === 0) {
+    return problems; // CI-only workflow: its tylkoCI reason is checked elsewhere.
+  }
+  const differences = entry.rozbieznosci ?? [];
+  for (const difference of differences) {
+    if (String(difference.powod ?? '').trim() === '') {
+      problems.push(`${file}: difference "${difference.wzorzec}" has no reason`);
+    }
+  }
+  const localGates = entry.lokalne.map((name) => gates[name]);
+  const used = new Set();
+  for (const check of workflowChecks(text)) {
+    const local = localGates.some((gate) => (gate.katalog ?? '.') === check.dir
+      && (gate.polecenia ?? []).some((argv) => argv.length === check.command.argv.length
+        && argv.every((token, i) => token === check.command.argv[i])));
+    if (local) {
+      continue;
+    }
+    const difference = differences.find((d) => check.command.text.includes(d.wzorzec));
+    if (!difference) {
+      problems.push(`${file}: job ${check.job} runs "${check.command.text}" in ${check.dir}: no local gate of this workflow and no documented difference`);
+      continue;
+    }
+    used.add(difference.wzorzec);
+  }
+  for (const difference of differences) {
+    if (!used.has(difference.wzorzec)) {
+      problems.push(`${file}: difference "${difference.wzorzec}" matches no check of this workflow (stale)`);
+    }
+  }
+  return problems;
+}
+
 test('K2: every cargo, node and actionlint check of a workflow with local gates is one of its local gates or a documented difference', () => {
   for (const file of realWorkflowFiles) {
-    const entry = map.workflowy[file];
-    if ((entry.lokalne ?? []).length === 0) {
-      continue; // CI-only workflow: its tylkoCI reason is checked above.
-    }
-    const differences = entry.rozbieznosci ?? [];
-    for (const difference of differences) {
-      assert.ok(String(difference.powod ?? '').trim() !== '', `${file}: difference "${difference.wzorzec}" has no reason`);
-    }
-    const localGates = entry.lokalne.map((name) => map.bramki[name]);
-    const used = new Set();
     const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', file), 'utf8');
-    for (const check of workflowChecks(text)) {
-      const local = localGates.some((gate) => (gate.katalog ?? '.') === check.dir
-        && (gate.polecenia ?? []).some((argv) => argv.length === check.command.argv.length
-          && argv.every((token, i) => token === check.command.argv[i])));
-      if (local) {
-        continue;
-      }
-      const difference = differences.find((d) => check.command.text.includes(d.wzorzec));
-      assert.ok(difference, `${file}: job ${check.job} runs "${check.command.text}" in ${check.dir}: no local gate of this workflow and no documented difference`);
-      used.add(difference.wzorzec);
-    }
-    for (const difference of differences) {
-      assert.ok(used.has(difference.wzorzec), `${file}: difference "${difference.wzorzec}" matches no check of this workflow (stale)`);
-    }
+    assert.deepEqual(k2Problems(file, text, map.workflowy[file], map.bramki), [], `${file}: K2 problems`);
   }
 });
 
@@ -849,6 +865,17 @@ test('K2 slow mutation (D5-201): a map without the slow clippy or slow test gate
   const noCrate = structuredClone(map);
   noCrate.crate['rust-port/engine'].bramki = noCrate.crate['rust-port/engine'].bramki.filter((n) => n !== 'engine-slow-clippy');
   assert.ok(slowCoverageGaps(slow, noCrate).length > 0, 'dropping engine-slow-clippy from the crate leaves a slow CI check uncovered');
+});
+
+// K2 negative control (R-CLAUDE-D5-BRAMKI-SKRYPT-W-REPO): a node --test step that appears in tools-testy.yml
+// without a local gate or a documented difference must be reported; the real workflow must not be.
+test('K2 tools-testy (negative control): a new node --test step in tools-testy.yml without a local gate is reported by the production K2 guard, the real workflow is not', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'tools-testy.yml'), 'utf8');
+  const entry = map.workflowy['tools-testy.yml'];
+  assert.deepEqual(k2Problems('tools-testy.yml', text, entry, map.bramki), [], 'the real tools-testy.yml has no K2 problem');
+  const mutated = `${text}\n  nowy-krok-testow:\n    steps:\n      - name: Nowy krok\n        run: node --test tools/nowy-krok.test.mjs\n`;
+  const gaps = k2Problems('tools-testy.yml', mutated, entry, map.bramki);
+  assert.ok(gaps.some((problem) => problem.includes('tools/nowy-krok.test.mjs')), `K2 problems: ${gaps.join(' | ')}`);
 });
 
 test('K2 pin: every CI harness step with --pin-dir is a step of a local gate chain of its workflow', () => {
