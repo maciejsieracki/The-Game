@@ -386,6 +386,7 @@ fn dummy_out() -> CityCaptureResultDto {
         techs_copied: Vec::new(),
         siege_ended: false,
         not_applied: Vec::new(),
+        report: None,
     }
 }
 
