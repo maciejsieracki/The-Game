@@ -77,6 +77,9 @@ pub enum MapMouse {
     Press,
     /// A left release (`mouseup`).
     Release(MapClick),
+    /// A right release (`mouseup` of button 2, `main.ts:32354-32357`): drops the selection
+    /// (`dismissPlayerUnitSelectionIfAny`). No press is needed before it.
+    Dismiss,
 }
 
 /// `mouseDownX` / `mouseDownY` (`main.ts:32205-32216`).
@@ -105,6 +108,9 @@ impl ClickTracker {
                 self.down = (!covered).then(|| rig.css_point(x, y));
                 self.down.map(|_| MapMouse::Press)
             }
+            // The right button: the web `mouseup` of button 2 keeps the press of the left button (`mouseDownX`).
+            WindowInput::MouseRelease { button: 2, .. }
+            | WindowInput::ButtonUp { button: 2, .. } => (!covered).then_some(MapMouse::Dismiss),
             WindowInput::MouseRelease { button, x, y } => {
                 let down = self.down.take()?;
                 if button != 0 || covered {
@@ -1371,9 +1377,11 @@ mod tests {
         // Away from the screen edge, which pans the map by itself.
         w.page(&json!({ "kind": "mouseMove", "x": 60.0, "y": 60.0 }));
         w.page(&json!({ "kind": "mouseMove", "x": 90.0, "y": 60.0 }));
+        // The right release drops the selection (web `mouseup` of button 2, `main.ts:32354-32357`); the camera stays.
         w.page(&at("mouseRelease", 2));
         w.frame();
-        assert_eq!(w.state_events(), [] as [Value; 0]);
+        assert_eq!(w.selected(), None);
+        assert_eq!(w.state_events().len(), 1);
         assert_eq!(w.rig.focus_state(), camera);
         // A cancelled press leaves nothing for a later release.
         w.page(&at("mouseDown", 2));
@@ -1381,6 +1389,31 @@ mod tests {
         w.page(&json!({ "kind": "mouseUp" }));
         w.page(&at("buttonUp", 0));
         w.frame();
+        assert_eq!(w.state_events(), [] as [Value; 0]);
+    }
+
+    /// The right button released on the map drops the selection, also with no press before it on the map: the web
+    /// `mouseup` of button 2 calls `dismissPlayerUnitSelectionIfAny` (`main.ts:32354-32357`). The release comes as
+    /// `pointerup` from `input.js`, and a release under a battle is not the map's.
+    #[test]
+    fn a_right_release_drops_the_selection() {
+        let a = (128, 60);
+        let mut w = Window::with(&[(WARRIOR, a)]);
+        w.aim(a);
+        let at = |kind: &str, button: i32| json!({ "kind": kind, "button": button, "x": CSS.0 / 2.0, "y": CSS.1 / 2.0 });
+        w.page(&at("mouseDown", 0));
+        w.page(&at("mouseRelease", 0));
+        assert!(reloaded(w.frame()));
+        assert_eq!(w.selected(), Some(WARRIOR));
+        w.state_events();
+        w.page(&at("mouseRelease", 2));
+        w.frame();
+        assert_eq!(w.selected(), None);
+        assert_eq!(w.state_events().len(), 1);
+        // With nothing selected the right release changes nothing.
+        w.page(&at("mouseRelease", 2));
+        w.frame();
+        assert_eq!(w.selected(), None);
         assert_eq!(w.state_events(), [] as [Value; 0]);
     }
 
