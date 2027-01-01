@@ -7,6 +7,14 @@
 //! i odswiezenie mgly oraz kontaktow. Wszystkie odmowy zachodza PRZED jakakolwiek zmiana stanu (web odejmuje koszt
 //! przed `foundCityAt`; tu sprawdzenie jest pelne wczesniej, wiec stan nie zmienia sie przy odmowie).
 //!
+//! Przed pierwszym miastem (`isAwaitingFirstPlayerCity`) `canFoundPlayerCityAt` (`main.ts:12934-12940`) przepuszcza
+//! wynik przez `validateFirstPlayerCityPlacement` (`gra/src/game/first-player-city.ts:36-49`): najpierw powod z
+//! `canFoundCity`, potem heks poza kregiem startu -> `first_city_start_reveal_denied` (tekst
+//! `FIRST_CITY_START_REVEAL_DENIED`). Heks w kregu startu web zaklada ta sama sciezka; port zwraca
+//! `first_city_missing`, bo pierwsze miasto idzie wylacznie przez `found_first_city`. Stan przy odmowie bez zmian.
+//! Luka: `found_first_city` (`first_city.rs`) nie sprawdza kregu startu, ktory web sprawdza w `tryFoundPlayerCityAt`
+//! przez `canFoundPlayerCityAt` (`main.ts:16451-16452`); FoundFirstCity zostaje jak dotad (poza zakresem K2).
+//!
 //! Luki wzgledem webu (tabela K1 w raporcie runu; numery linii na pinie `07d2fbd72`):
 //! * `ensureCitySaveDefaults` (`main.ts:16484`, def `gra/src/game/cities.ts:722`; port `state.rs:2901` istnieje, ale
 //!   NIE jest wolany w sciezce zakladania),
@@ -27,6 +35,7 @@ use crate::domain::dto_bridge::engine_territory_nodes;
 use crate::domain::fort_territory::{is_hex_in_foreign_fort_territory, OrderedFortNode};
 use crate::domain::playable_map_gen::session_city_name_pools;
 use crate::domain::playable_movement::{klucz_of, ruch_mapa_from_state};
+use crate::domain::start_reveal::{PlacementCheck, StartRevealContext, FIRST_CITY_START_REVEAL_DENIED};
 use crate::domain::state::p6_6b::cities::{can_found_city, CanFoundCityOpts, City as EconCity, GameConfig};
 use crate::domain::terrain::city_founding::{evaluate_found_city_affordance, FoundCitySourceCity};
 use crate::domain::terrain::{
@@ -92,17 +101,51 @@ impl PlayableGame {
                 "sesja bez planu startu nie ma mapy do zakladania miast",
             ));
         };
-        if self.state.is_awaiting_first_city(HUMAN_PLAYER_ID) {
+        let awaiting = self.state.is_awaiting_first_city(HUMAN_PLAYER_ID);
+
+        // canFoundPlayerCityAt (web `main.ts:12923-12943`): najpierw `canFoundCity` z foundingTerritoryOpts, limitem
+        // miast i epoka (jak web); jego powod wygrywa. Potem `validateFirstPlayerCityPlacement`
+        // (`first-player-city.ts:36-48`): przed pierwszym miastem heks spoza kregu startu odmawia tekstem webowym.
+        let ctx = self.found_context(&plan)?;
+        let base = self.check_can_found_player_city(&ctx, position)?;
+        let start_ctx = StartRevealContext {
+            awaiting_first_city: awaiting,
+            player_start_hex: self
+                .fog
+                .player_start_hex_by_owner
+                .get(&HUMAN_PLAYER_ID)
+                .map(|&(q, r)| (f64::from(q), f64::from(r))),
+            start_reveal_radius: self.fog.start_reveal_radius,
+        };
+        let placement = start_ctx.can_found_player_city_at(
+            f64::from(i32::from(position.x())),
+            f64::from(i32::from(position.y())),
+            |_, _| match &base {
+                None => PlacementCheck {
+                    ok: true,
+                    reason: String::new(),
+                },
+                Some(reason) => PlacementCheck {
+                    ok: false,
+                    reason: reason.clone(),
+                },
+            },
+        );
+        if !placement.ok {
+            let code = if placement.reason == FIRST_CITY_START_REVEAL_DENIED {
+                "first_city_start_reveal_denied"
+            } else {
+                refusal_code(&placement.reason)
+            };
+            return Err(rejected(code, refusal_hint(&placement.reason)));
+        }
+        // Port-specyficzne: web zaklada pierwsze miasto ta sama sciezka co kolejne; tutaj pierwsze miasto idzie
+        // wylacznie przez `found_first_city`, wiec heks w kregu startu przy oczekiwaniu odmawia z kodem wskazujacym te komende.
+        if awaiting {
             return Err(rejected(
                 "first_city_missing",
                 "najpierw zaloz pierwsze miasto (found_first_city)",
             ));
-        }
-
-        // canFoundPlayerCityAt -> canFoundCity z foundingTerritoryOpts, limitem miast i epoka (jak web).
-        let ctx = self.found_context(&plan)?;
-        if let Some(reason) = self.check_can_found_player_city(&ctx, position)? {
-            return Err(rejected(refusal_code(&reason), refusal_hint(&reason)));
         }
 
         // evaluateFoundCityAffordance: pula Pracy wlasciciela + miasto-zrodlo (tylko miasta gracza).
@@ -157,8 +200,9 @@ impl PlayableGame {
         // Web `finalizeCityFounding` (`main.ts:16172`): miasto na heksie wycinki konczy wycinke.
         self.end_clearings_under_cities();
         // Start units (`grantPlayerStartUnits`) dostaje tylko pierwsze miasto (web `isFirstCityForOwner`), wiec
-        // kolejne miasto nie dostaje armii. Kolejki rywali (`spawnPendingSameTypeRivals`/`ForeignClusters`) sa
-        // wyczerpane przez `found_first_city`, wiec nie dokladaja miast.
+        // kolejne miasto nie dostaje armii. Kolejki rywali (`spawnPendingSameTypeRivals`/`ForeignClusters`, web
+        // `main.ts:16501-16502`) sa oprozniane przez `found_first_city` (`spawn_pending_*` biorą i czyszczą kolejke);
+        // pomiar: test `found_first_city_drains_rival_queues` (tests/d6_zaklad_found_city.rs).
         self.state.status = format!("Miasto {name} założone!");
         // Web `refreshFog` (`main.ts:16504`): tylko kotwica startu; eksploracja i przelaczniki mgly zostaja.
         self.fog.refresh_start_anchor(&self.state);

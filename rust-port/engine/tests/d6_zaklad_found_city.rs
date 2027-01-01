@@ -173,14 +173,90 @@ fn found_city_refuses_without_source_city_and_keeps_state() {
     );
 }
 
-/// K2: bez pierwszego miasta komenda odmawia z kodem `first_city_missing` (wtedy `found_first_city`).
+/// K2: bez pierwszego miasta komenda odmawia z kodem `first_city_missing` (wtedy `found_first_city`) na heksie
+/// startu (w kregu, lad). Kolejnosc jak web: powod `canFoundCity` (np. morze na (5,5)) wygrywa przed kregiem startu.
 #[test]
 fn found_city_refuses_before_first_city() {
     let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
     let before = human_cities(game.state());
-    let (code, _) = refusal(game.found_city(PositionDto::new(5, 5)));
+    let start = game.state().start_plan.as_ref().expect("plan startu").player_start_hex;
+    let (code, _) = refusal(game.found_city(start));
     assert_eq!(code, "first_city_missing");
     assert_eq!(human_cities(game.state()), before);
+    let (sea_code, _) = refusal(game.found_city(PositionDto::new(5, 5)));
+    assert_eq!(sea_code, "sea", "base canFoundCity przed kregiem startu (web main.ts:12928-12940)");
+}
+
+/// Zarzut 1 (runda 3): przed pierwszym miastem `found_city` stosuje krag startu jak web `validateFirstPlayerCityPlacement`
+/// (`first-player-city.ts:36-48`). Heks spoza kregu -> `first_city_start_reveal_denied` (tekst webowy), heks w kregu
+/// (start) -> `first_city_missing` (pierwsze miasto idzie przez `found_first_city`). Stan bez zmian przy kazdej odmowie.
+#[test]
+fn found_city_before_first_city_checks_start_reveal() {
+    let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
+    let before = human_cities(game.state());
+    let plan_start = game.state().start_plan.as_ref().expect("plan startu").player_start_hex;
+    let radius = game.fog_session().start_reveal_radius;
+    let start_q = f64::from(i32::from(plan_start.x()));
+    let start_r = f64::from(i32::from(plan_start.y()));
+    // Kilka lądowych heksow poza kregiem (odleglosc > promien), wczesniej odrzucanych przez canFoundCity.
+    let outside: Vec<PositionDto> = game
+        .state()
+        .map
+        .tiles
+        .iter()
+        .filter(|t| {
+            !matches!(
+                t.terrain,
+                PlayableTerrain::Water | PlayableTerrain::ShallowWater | PlayableTerrain::Mountains
+            )
+        })
+        .map(|t| t.position)
+        .filter(|p| {
+            civ_engine::domain::start_reveal::hex_distance(
+                f64::from(i32::from(p.x())),
+                f64::from(i32::from(p.y())),
+                start_q,
+                start_r,
+            ) > radius
+        })
+        .take(6)
+        .collect();
+    let mut codes = std::collections::BTreeSet::new();
+    for position in outside {
+        if let Err(PlayableError::FoundCityRejected { code, reason }) = game.found_city(position) {
+            if code == "first_city_start_reveal_denied" {
+                assert_eq!(reason, "Nie można założyć: poza oświetlonym obszarem startu");
+            }
+            codes.insert(code);
+        }
+        assert_eq!(human_cities(game.state()), before, "stan bez zmian przy odmowie");
+    }
+    assert!(
+        codes.contains("first_city_start_reveal_denied"),
+        "heks poza kregiem startu odmawia tekstem webowym; kody: {codes:?}"
+    );
+    let (start_code, _) = refusal(game.found_city(plan_start));
+    assert_eq!(start_code, "first_city_missing", "heks w kregu startu -> first_city_missing");
+    assert_eq!(human_cities(game.state()), before, "stan bez zmian przy odmowie");
+}
+
+/// Zarzut 3 (runda 3): pomiar komentarza w `found_city.rs` - po `found_first_city` kolejki rywali sa puste
+/// (`spawnPendingSameTypeRivals`/`ForeignClusters`, web `main.ts:16501-16502`), a `found_city` dodaje dokladnie jedno miasto.
+#[test]
+fn found_first_city_drains_rival_queues() {
+    // Helper zaklada stolice przez `found_first_city(None)` i ustawia pule Pracy.
+    let (mut game, _capital) = game_with_capital(3);
+    let plan = game.state().start_plan.clone().expect("plan startu");
+    assert!(plan.spawn_cities.is_empty(), "kolejka klastrow obcych pusta po found_first_city");
+    assert_eq!(plan.pending_same_type_rivals, 0, "kolejka rywali tego samego typu pusta");
+    assert!(plan.pending_same_type_rival_owner_ids.is_empty());
+
+    let cities_before = game.state().cities.len();
+    founded_site(&mut game);
+    assert_eq!(game.state().cities.len(), cities_before + 1, "found_city dodaje dokladnie jedno miasto");
+    let plan_after = game.state().start_plan.clone().expect("plan startu");
+    assert!(plan_after.spawn_cities.is_empty());
+    assert_eq!(plan_after.pending_same_type_rivals, 0);
 }
 
 /// K2: heks morski -> `sea`, gorski -> `mountains` (kody z `canFoundCity`), stan bez zmian.
@@ -302,6 +378,19 @@ fn found_city_keeps_exploration() {
         fog.reveal_all_land = true;
         fog.explored_by_human.clone()
     };
+    // Zarzut 2 (runda 3): kotwica przed zalozeniem jest celowo zepsuta (przesunieta o 1000 w q), wiec asercja
+    // nizej dowodzi, ze `refresh_start_anchor` ja przywrocil do stanu po mutacji, a nie tylko zachowal stara wartosc.
+    {
+        let (_, fog) = game.fog_session_parts();
+        for anchor in fog.player_start_hex_by_owner.values_mut() {
+            *anchor = (anchor.0 + 1000, anchor.1);
+        }
+    }
+    assert_ne!(
+        game.fog_session().player_start_hex_by_owner,
+        anchor_before,
+        "kotwica zepsuta przed zalozeniem"
+    );
 
     founded_site(&mut game);
 
@@ -320,7 +409,7 @@ fn found_city_keeps_exploration() {
     );
     assert_eq!(
         fog.player_start_hex_by_owner, anchor_before,
-        "kotwica = stolica"
+        "kotwica odswiezona do stolicy po zalozeniu (refresh_start_anchor)"
     );
 
     let save = game.save_json().expect("save game");
