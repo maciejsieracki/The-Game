@@ -38,6 +38,9 @@ name: Bridge contract (engine test, Tauri shell probe, frontend contract)
       - ".github/workflows/bridge-contract.yml"
       - ".github/scripts/apt-install.sh"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "tests/bridge_contract.cjs"
       - "tests/frontend_contract.cjs"
