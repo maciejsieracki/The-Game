@@ -30,7 +30,6 @@
 //
 // Usage (from the repository root): node tools/fixtures-generatory.mjs
 // Optional: FIXTURES_REPRO_CACHE=<dir> keeps the three/esbuild install between runs (CI cache).
-// Optional: FIXTURES_PIN_CACHE=<dir> keeps the pinned web sources (one tarball per full SHA) between runs (CI cache).
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -464,7 +463,7 @@ export async function runGuard({
   let repro;
   const before = await snapshotTree(FIXTURES_DIR);
   try {
-    repro = await reproduction({ root: FIXTURES_DIR, cacheDir, only, pinCacheDir: process.env.FIXTURES_PIN_CACHE || undefined });
+    repro = await reproduction({ root: FIXTURES_DIR, cacheDir, only });
   } catch (err) {
     if (!err.unavailable) throw err;
     logError(`NOT CHECKED (LOCAL/REPIN not checked): ${err.message}`);

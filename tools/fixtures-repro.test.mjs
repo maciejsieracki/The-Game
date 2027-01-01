@@ -496,66 +496,25 @@ test('public origin, no token: the pin is fetched as before and no authorization
   }
 });
 
-test('pin cache: a cached tarball of the SHA is reused without a fetch; an empty cache file is fetched again', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'pin-cache-'));
+// R-CLAUDE-D5-FIXTURES-CACHE-FIX: the pin commit must be in the pins repository on every run, because the
+// browser generators (runIn 'pin') run git show <sha>:<path> there. The run below is a second run after a
+// first one: nothing from the first run is reused, so the commit object comes from the fetch of this run.
+test('pins: every run leaves the pin commit in the pins repository, and git show of a pin path works', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'pin-run-'));
   try {
     const { served, pinSha } = await makeOrigin(root);
-    const cacheDir = join(root, 'pin-cache');
-    const cachedFile = join(cacheDir, `pin-${pinSha}.tar`);
-    const first = await startOrigin(served, null);
-    const consumer = await consumerFor(root, first.url);
-    let firstBytes;
-    try {
-      const work = join(root, 'work-1');
-      await mkdir(work, { recursive: true });
-      const { result: tars } = await captureOutput(() => withToken(undefined, () => fetchPins([pinSha], work, consumer, cacheDir)));
-      assert.ok(first.seen.length > 0, 'the first run must fetch the pin');
-      firstBytes = await readFile(tars.get(pinSha));
-      assert.deepEqual(await readFile(cachedFile), firstBytes, 'the cache holds the archive of the SHA');
-    } finally {
-      first.server.close();
-    }
-
-    // The origin is closed now: a run that reuses the cache must not need it.
-    const work2 = join(root, 'work-2');
-    await mkdir(work2, { recursive: true });
-    const { result: tars2 } = await captureOutput(() => withToken(undefined, () => fetchPins([pinSha], work2, consumer, cacheDir)));
-    assert.deepEqual(await readFile(tars2.get(pinSha)), firstBytes, 'a cache hit gives the same bytes as the fetch');
-
-    // Negative control: an empty cache file is not a hit; the pin is fetched again and the file is repaired.
-    await writeFile(cachedFile, '');
-    const second = await startOrigin(served, null);
-    try {
-      gitIn(consumer, ['remote', 'set-url', 'origin', second.url]);
-      const work3 = join(root, 'work-3');
-      await mkdir(work3, { recursive: true });
-      await captureOutput(() => withToken(undefined, () => fetchPins([pinSha], work3, consumer, cacheDir)));
-      assert.ok(second.seen.length > 0, 'an empty cache file must not be used');
-      assert.deepEqual(await readFile(cachedFile), firstBytes, 'the cache file is written again');
-    } finally {
-      second.server.close();
-    }
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
-});
-
-test('pin cache: a non-empty cache file that is not a tar is fetched again and repaired', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'pin-cache-bad-'));
-  try {
-    const { served, pinSha } = await makeOrigin(root);
-    const cacheDir = join(root, 'pin-cache');
-    const cachedFile = join(cacheDir, `pin-${pinSha}.tar`);
-    await mkdir(cacheDir, { recursive: true });
-    await writeFile(cachedFile, 'truncated, not a tar archive');
     const origin = await startOrigin(served, null);
     try {
       const consumer = await consumerFor(root, origin.url);
-      const work = join(root, 'work-bad');
-      await mkdir(work, { recursive: true });
-      const { result: tars } = await captureOutput(() => withToken(undefined, () => fetchPins([pinSha], work, consumer, cacheDir)));
-      assert.ok(origin.seen.length > 0, 'a cache file that tar cannot list must not be used');
-      assert.deepEqual(await readFile(cachedFile), await readFile(tars.get(pinSha)), 'the cache file is replaced by the archive');
+      for (const name of ['work-1', 'work-2']) {
+        const work = join(root, name);
+        await mkdir(work, { recursive: true });
+        const { result: tars } = await captureOutput(() => withToken(undefined, () => fetchPins([pinSha], work, consumer)));
+        const pins = join(work, 'pins');
+        assert.equal(gitIn(pins, ['cat-file', '-t', pinSha]), 'commit', 'the pin commit object is in the pins repository');
+        assert.equal(gitIn(pins, ['show', `${pinSha}:gra/src/a.txt`]), 'pin source', 'git show of a pin path reads the pin');
+        assert.ok((await readFile(tars.get(pinSha))).length > 0, 'the archive of the pin is written');
+      }
     } finally {
       origin.server.close();
     }
