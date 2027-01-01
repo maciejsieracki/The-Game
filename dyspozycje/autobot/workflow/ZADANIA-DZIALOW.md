@@ -564,6 +564,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 205. HARNESS-K08C-PIN — [HAIKU/medium] harness run-k08c nie uruchamia się na dostępnych pinach (uwaga FC kodh): przywrócić na pin 07d2fbd72.
 206. HARNESS-MINIMAPA-PIN — [HAIKU/medium] 2 różnice wywołań canvas w minimapie (src/ui/minimapHud.ts:315) na starym pinie: przełączyć harness na pin 07d2fbd72. ✅ PO FC 2027-01-01 (claude-d5-mmap-fc)
 207. HARNESS-JEZYK-DLUG — [HAIKU/medium] (orkiestrator 2027-01-01, niski priorytet) przełożyć na angielski zaległe polskie linie w harnessach D5 (tools/dom-harness*, run-k08c); linie silnika przekazuje orkiestrator osobno.
+208. VERIFY-K08B-KOPIE — [HAIKU/medium] (orkiestrator 2027-01-01) bramka verify-k08b-copies czerwona na bazie (owned 16, rail 24; piny w nagłówkach): naprawić, w miarę możliwości bez src/controller.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
