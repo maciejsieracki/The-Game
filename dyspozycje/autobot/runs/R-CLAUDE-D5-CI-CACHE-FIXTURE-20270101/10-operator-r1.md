@@ -8,7 +8,7 @@ TESTY:
   - node --test tools/i18n/*.test.mjs: 135/135 pass.
   - actionlint .github/workflows/tools-testy.yml: rc 0.
   - git diff --check: rc 0.
-  - Bramka języka: node tools/i18n/check-new-code-en.mjs --base 993da216e1432056c2a3d0e19ab3f1141bf55ec6 --mode error: 0 trafień, 0 ostrzeżeń, 83 linie w 4 plikach.
+  - Bramka języka: node tools/i18n/check-new-code-en.mjs --base 993da216e1432056c2a3d0e19ab3f1141bf55ec6 --mode error: 0 trafień, 0 ostrzeżeń, 121 linii dodanych w zakresie w 4 plikach (ponowny pomiar na d994e88).
   - Cargo, npm run build/dev, natywna aplikacja Tauri: nie użyto (brak zmian w Rust i w gra/). CARGO_TARGET_DIR nie powstał.
 
 ## K1 — rozbicie czasu PRZED (gh api, job „Fixture generators (byte for byte, CI + LOCAL + REPIN)”, gałąź rust-port-wip/civ3-claude-20261220, baseline bez zmiany cache)
@@ -19,14 +19,14 @@ TESTY:
 |---|---|---|
 | Set up job | 1 s | 2 s |
 | checkout (actions/checkout) | 42 s | 45 s |
-| setup-node | 2 s | 3 s |
-| Cache three and esbuild (trafienie) | 2 s | 1 s |
+| setup-node | 1 s | 3 s |
+| Cache three and esbuild (trafienie) | 1 s | 1 s |
 | Install Playwright 1.56.1 + Chromium 141 (apt + przeglądarka) | 30 s | 44 s |
 | Symlinks to /opt | 0 s | 0 s |
 | Reproduce every fixture generator | 148 s | 117 s |
-| Cały job | 227 s | 213 s |
+| Cały job | 227 s | 214 s |
 
-Uwaga: w 00-dispatch mediana 218 s i max 450 s pochodzą z szerszego zbioru; powyższe dwa runy to próbka 2 z 6 przebiegów zmierzonych tą metodą (run 53155331541 i pozostałe 3 nie są rozbite na kroki w tym raporcie).
+Czasy kroków i joba policzone z timestampów `started_at`/`completed_at` (stan z gh api). Uwaga: w 00-dispatch mediana 218 s i max 450 s pochodzą z szerszego zbioru; tylko dwa runy (53162329606 i 53164479143) są rozbite na kroki w tym raporcie; pozostałe przebiegi z próbki 6 przebiegów (K2) nie są rozbite.
 
 Udział pobierania pinów w kroku Reproduce — POMIAR LOKALNY (nie CI): skrypt `/tmp/claude-0/s/978716030049/scratchpad/measure/measure-pins.mjs` (wywołuje resolvePin + fetchPins z tools/fixtures-repro.mjs dla czterech pinów: pin-manifest, repin-ui3-9b019a7d, repin-r4-07d2fbd7, newgame-86d510c), uruchamiany przez `run-measure.sh` w tym samym katalogu. Warunki: 2027-01-01 ok. 16:35 UTC, load average ok. 2.5 (równoległe tematy na 4 rdzeniach).
 
@@ -35,7 +35,7 @@ Udział pobierania pinów w kroku Reproduce — POMIAR LOKALNY (nie CI): skrypt 
 | miss (pusty cache, pobranie z origin) | 87.9 s (CLI: 1m28s) | 32.9 s | 7.6 s |
 | hit (cache wypełniony przez przebieg miss) | 0.27 s (CLI: 0.35 s) | 0.11 s | 0.16 s |
 
-Wniosek z pomiaru lokalnego: pobieranie pinów to ok. 80–90 s z wall, w CI Reproduce trwa 117–148 s; przy trafieniu cache znika ten koszt. Wcześniejsze „79 s z 148 s” (runda 1) to ten sam rodzaj pomiaru lokalnego z innego przebiegu; w kodzie i w YAML nie ma już żadnego szacunku ani pomiaru bez źródła (zdanie usunięte z tools-testy.yml).
+Wniosek z pomiaru lokalnego: pobieranie pinów to ok. 80–90 s z wall, w CI Reproduce trwa 117–148 s; przy trafieniu cache znika ten koszt. W kodzie i w YAML nie ma żadnego szacunku skrócenia ani pomiaru bez źródła (zdanie usunięte z tools-testy.yml).
 
 Dlaczego checkout i Playwright/Chromium nie są objęte cache w tej rundzie:
 - checkout (42–45 s): to pobranie repozytorium przez actions/checkout z SHA zdarzenia; cache nie zastępuje tego pobrania bez zmiany zasad checkoutu, a żadnego pomiaru zysku z innego sposobu nie mamy. Zmiana zakresu poza tym tematem.

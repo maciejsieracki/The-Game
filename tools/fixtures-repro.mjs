@@ -389,7 +389,7 @@ export function pinFetchError(sha, err, token = process.env[PIN_TOKEN_ENV]) {
 // SHA, so a later run reuses it without the network fetch. A SHA is immutable and the file name is the
 // SHA, so a cached tarball is the archive of that commit; an empty or missing file is fetched again.
 // Nothing of the pin token goes into the cache (the archive runs without it).
-// A hit is a non-empty file that `tar -tf` can list (a truncated file is fetched again). A hit skips the
+// A hit is a non-empty file that `tar -tf` can list; any other file (empty, or one `tar -tf` rejects) is fetched again. A hit skips the
 // `git cat-file -e <sha>^{commit}` check: that check ran before the archive was written into the cache, and
 // a cache file is written only after `git archive` of that SHA succeeded. The cache file is written to a
 // `.partial` name first and renamed, so an interrupted copy never leaves a file under the final name.
