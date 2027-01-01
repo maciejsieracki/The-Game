@@ -205,7 +205,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 99. ZNACZKI-ZETONU-GWIAZDKI — [SONNET/high] okno map3d rysuje znaczki żetonu (gwiazdki weterana, unit_sign_batches w gpu3d/scene.rs exported_batches) 1:1 jak web (pin 07d2fbd72); zmiana w rendererze po uzgodnieniu z D1; odblokowuje poz. 71 (od orkiestratora). ✅ -fc d83920904f
 100. BITWA-ROZSTAWIANIE — [SONNET/high] okno 3D nie uruchamia fazy rozstawiania przed bitwą (src-tauri/src/gpu3d/battle.rs:203 zeruje setup.deploy; rust-port/engine render_frame.rs nie wypełnia battle, strona D3); ma działać jak web (pin 07d2fbd72, gra/src/battle/battleScene.ts); kolejność uzgodnić z D3 (z D1-70, od orkiestratora). ⏸ W KOLEJCE
 101. KOSZYK-HANDLU-TRANSPORT — [HAIKU/medium] brak transportu z frontu do mostu dla validateTradeBasketSides; podłączyć jak web (pin 07d2fbd72); start po integracji claude-d3-dyplomacja-koszyk-fc (z D3-41, od orkiestratora). ⏸ W KOLEJCE
-102. PPM-W-MARSZU — [SONNET/high] prawy klik w oknie 3D w trakcie marszu nie przerywa animacji ani dźwięku, tylko czyści zaznaczenie jak web (pin 07d2fbd72, gra/src/main.ts:32354-32356, :7138, :7090); dziś przeładowanie po Dismiss ucina animację i daje Stop (z FC D2-96, od orkiestratora). ⏸ W KOLEJCE
+102. PPM-W-MARSZU — [SONNET/high] prawy klik w oknie 3D w trakcie marszu nie przerywa animacji ani dźwięku, tylko czyści zaznaczenie jak web (pin 07d2fbd72, gra/src/main.ts:32354-32356, :7138, :7090); dziś przeładowanie po Dismiss ucina animację i daje Stop (z FC D2-96, od orkiestratora). ▶ w toku
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
@@ -576,18 +576,18 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 213. KOMENTARZE-PIN-EDB8FB56 — [HAIKU/medium] (orkiestrator 2027-01-01, niski priorytet) stare komentarze o pinie edb8fb56 w k08b-*.ts i dokumentach. ✅ PO FC 2027-01-01 (claude-d5-kpin-fc; na bazie civk-fc)
 214. CI-BRIDGE-CONTRACT-PODZIAL-CACHE — [HAIKU/medium] (orkiestrator 2027-01-01) podział joba bridge contract i cache cargo, pomiar przed i po na CI (po wejściu na wip), bez zmniejszania zakresu testów. ✅ PO FC 2027-01-01 (claude-d5-cbpc-fc; pomiar PO na CI po scaleniu)
 215. I18N-KLUCZE-DYPLOMACJA — [HAIKU/medium] (orkiestrator 2027-01-01, od D3-41) brak kluczy diplomacy.basket.gift_needs_give_item i trade_needs_any_item; teksty 1:1 z weba (pin 07d2fbd72). ⏸ BLOCK 2027-01-01: brak reguły walidacji (controller i Rust), czeka na D3
-216. HARNESS-JEZYK-RESZTA — [HAIKU/medium] (orkiestrator 2027-01-01) 61 polskich linii w tools/dom-harness/run.mjs i pin-label.mjs (uwaga FC 207) po angielsku, bez zmiany zachowania.
-217. FLAKE-MAPSTATE — [HAIKU/medium] (orkiestrator 2027-01-01) niestabilność main.mapState z poz. 198 (nie odtworzona): 20 powtórzeń, przyczyna albo zapis w rejestrze.
-218. CI-CACHE-FIXTURE — [HAIKU/medium] (orkiestrator 2027-01-01) skrócić job Fixture generators (mediana 218 s, poz. 211) przez cache; pomiar przed i po.
+216. HARNESS-JEZYK-RESZTA — [HAIKU/medium] (orkiestrator 2027-01-01) 61 polskich linii w tools/dom-harness/run.mjs i pin-label.mjs (uwaga FC 207) po angielsku, bez zmiany zachowania. ✅ PO FC 2027-01-01 (claude-d5-hjr-fc)
+217. FLAKE-MAPSTATE — [HAIKU/medium] (orkiestrator 2027-01-01) niestabilność main.mapState z poz. 198 (nie odtworzona): 20 powtórzeń, przyczyna albo zapis w rejestrze. ✅ PO FC 2027-01-01 (claude-d5-flms-fc; nie odtworzona w 80 przebiegach)
+218. CI-CACHE-FIXTURE — [HAIKU/medium] (orkiestrator 2027-01-01) skrócić job Fixture generators (mediana 218 s, poz. 211) przez cache; pomiar przed i po. ✅ PO FC 2027-01-01 (claude-d5-cfix-fc; pomiar PO po scaleniu)
 219. CI-CZASY-PO-PODZIALE — [HAIKU/medium] (orkiestrator 2027-01-01) po wejściu poz. 214 na wip: czasy bridge-contract i bridge-probe oraz trafienia cache, porównanie z 993 s. ✅ PO FC 2027-01-01 (claude-d5-cpp-fc; 993 s → 522 s, bez trafienia cache)
 220. CI-CZASY-WINDOWS — [HAIKU/medium] (orkiestrator 2027-01-01) czasy jobów windows z przebiegów na wip (w próbce poz. 211 nie było ani jednego); czy poz. 200 dała zysk. ✅ PO FC 2027-01-01 (claude-d5-cwin-fc; za mało danych na wniosek o zysku)
 221. BRAMKI-POLACZENIE — [HAIKU/medium] (orkiestrator 2027-01-01) po integracji bdsm-fc i bsr-fc: pełny przebieg lokalnego skryptu bramek na wip, porównanie kroków z CI.
 222. BIALE-ZNAKI-WIP — [HAIKU/medium] (orkiestrator 2027-01-01) git diff --check czerwony na wip (zgłoszenie D3-41): usunąć w plikach D5, listę pozostałych przekazać orkiestratorowi. ✅ PO FC 2027-01-01 (claude-d5-bzn-fc; reszta trafień poza D5 przekazana)
 223. RAPORT-WYJATKOW-CI — [HAIKU/medium] (orkiestrator 2027-01-01) przegląd tools/dom-harness-ci-exceptions.json po poz. 124-128: co zostało poza CI i dlaczego.
 224. HARNESS-P5-CZERWONE — [HAIKU/medium] (orkiestrator 2027-01-01) harnessy level1a, level2, c4, cycles, hud-empire oraz run-repin-ui2b, ui2d, ui2e-cycles (pin 86d510c: 703/326/396 różnic): na pinie 07d2fbd72 ustalić, czy różnice to port czy harness; luki portu spisać z właścicielem (D3/D6).
-225. HARNESS-K05B-CI — [HAIKU/medium] (orkiestrator 2027-01-01) wpiąć harnessy K05B (dto, units, copies) w CI; po wejściu poz. 171 na wip.
+225. HARNESS-K05B-CI — [HAIKU/medium] (orkiestrator 2027-01-01) wpiąć harnessy K05B (dto, units, copies) w CI; po wejściu poz. 171 na wip. ✅ PO FC 2027-01-01 (claude-d5-k5ci-fc)
 226. HARNESS-PIN-EDB8FB56-PRZEPIECIE — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) harnessy K-serii i skrypty npm nadal na pinie edb8fb56 (uwaga poz. 206): spis i przepięcie na 07d2fbd72 tam, gdzie zielone; czerwone z przyczyną.
-227. BRAMKA-JEZYKA-CZAS — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) skrócić bramkę i18n-kod-en po poz. 202 (0,45 s → ok. 56 s) bez zmiany wyniku; pomiar przed i po.
+227. BRAMKA-JEZYKA-CZAS — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) skrócić bramkę i18n-kod-en po poz. 202 (0,45 s → ok. 56 s) bez zmiany wyniku; pomiar przed i po. ✅ PO FC 2027-01-01 (claude-d5-bjcz-fc; ok. 66 s → 4 s)
 228. SPRZATANIE-FIXTURES — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) podłączyć fixtures-generatory/repro i check-new-code-en do trackera sprzątania (pozostałości z poz. 199).
 229. README-NARZEDZI-LICZBY — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) tools/README.md: nieaktualne liczby i opis bramek (uwaga FC partii 21); test pilnujący zgodności z mapą.
 230. KOMENTARZE-K08B-LINIE — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) nieaktualne numery linii pinu w komentarzach run-k08b-rail (uwaga poz. 213).
@@ -596,6 +596,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 233. OWNED-PURCHASE-PIN-07D2 — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) po wiringu D3 w src/controller: harness owned-purchase na 07d2fbd72 (reszta poz. 205).
 234. REJESTR-D5-STATUSY — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) uporządkować przestarzałe statusy „W TOKU” w sekcji D5 rejestru wg faktycznych gałęzi i wip; tylko rejestr.
 235. WYZWALACZE-NOWYCH-BRAMEK — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01) sprawdzić, czy ścieżki nowych kroków (126, 127, 212, 225) są w paths wyzwalaczy CI; strażnik z kontrolą negatywną.
+236. BRAMKI-WYBOR-HARNESY-K — [HAIKU/medium] (orkiestrator 2027-01-01) zmiana .github/workflows/frontend-v2.yml wybiera lokalnie bramki frontend-v2-harnesy-k/kb/kc.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
@@ -727,6 +728,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 120. KREATOR-USTAWIENIA-DO-SILNIKA: auto_build_enabled, fog_reveal_key_f, player_epoch_war nie są przyjmowane przez StartGameParams (z D2/D5)
 121. KARTY-DANE-FRONT: building-cards-top5.json i tech-cards-top5.json — frontend-v2 importuje z nieistniejącego katalogu data/ (D3/D5)
 122. I18N-ENGINE-KOMENTARZE (od orkiestratora, niski priorytet): przełożyć polskie komentarze i nazwy w rust-port/engine wskazane przez strażnika języka (economy_society_part2.rs, p6_k5loop_wiring_a_pin.rs, siege_tactics_pathstep.rs, turn_economy_resources.rs, p3_dane_pin.rs) bez zmiany zachowania; klucze danych z weba zostają
+✅ D6 poz. 105 PODZIAL-HANDLU-STAN: claude-d6-podzial-handlu-fc — FC PASS-WITH-NOTES; luka L-1 (luksus w szczęściu / order lane) do D6-34
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
