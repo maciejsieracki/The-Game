@@ -8,7 +8,7 @@ GOAL: Poz. 198: testy zależne od daty, strefy czasowej i locale (jak perf-repor
 ## ZMIANY/COMMIT
 
 - Baza przed pracą: `910c15ff53` (gałąź `claude-wip/d5-tdat`, commit dispatchu `bcd6912821`).
-- Gałąź zrebasowana na bieżący `origin/rust-port-wip/civ3-claude-20261220` (`3406c5b98d`). Powód: poprawka perf-report już tam jest (`0c0a988037`, scalenie `hkb-fc`/`hkbm`: regex `Data: \d{1,2}\.\d{1,2}\.\d{4}`, test `src-tauri/frontend-v2/src/i18n/perf-report-pl-en.test.mjs:72`). Zgodnie z dispatchem („nie dubluj”) nie napisano drugiej poprawki. Commit dispatchu po rebase: `4ceb06b6c5` (poprzednio `bcd6912821`).
+- Gałąź zrebasowana na wip `b55d7bb768` (reflog: rebase 2027-01-01 04:28; poprzednio błędnie podano `3406c5b98d`, korekta w rundzie 2). Powód: poprawka perf-report już tam jest (`0c0a988037`, scalenie `hkb-fc`/`hkbm`: regex `Data: \d{1,2}\.\d{1,2}\.\d{4}`, test `src-tauri/frontend-v2/src/i18n/perf-report-pl-en.test.mjs:72`). Zgodnie z dispatchem („nie dubluj”) nie napisano drugiej poprawki. Commit dispatchu po rebase: `4ceb06b6c5` (poprzednio `bcd6912821`).
 - Zmiany kodu/testów w tym temacie: BRAK (czerwień z K1 już usunięta przez `0c0a988037`, weryfikacja poniżej).
 - Poz. 198 zamykana jako POMIAR i RAPORT z odwołaniem do `0c0a988037` (hkbm). Ten temat nie wnosi własnej naprawy testu; gałąź nie zawiera commita z poprawką testu.
 - Jedyny nowy plik: ten raport (`dyspozycje/autobot/runs/R-CLAUDE-D5-TESTY-DATA-STREFA-20261231/10-operator-r1.md`).
@@ -19,7 +19,7 @@ GOAL: Poz. 198: testy zależne od daty, strefy czasowej i locale (jak perf-repor
 ## POMIAR PRZED (baza 910c15ff53, czas rzeczywisty)
 
 - Inwentarz (poprawiony, patrz ustalenie 1 Evaluatora): 136 plików testów = 135 `*.test.mjs` + 1 `*.test.sh` (`tools/clean-test-binaries.test.sh`) w `tools/**` i `src-tauri/frontend-v2/{src,tools}/**`.
-- Przebieg przed poprawką objął 133 pliki `*.test.mjs`; plik `.sh` nie był w tym przebiegu. Liczby 133 nie porównuję z inwentarzem 136 (nie ustalono, skąd różnica względem bazy; nie jest ona podstawą wniosków).
+- Przebieg przed poprawką objął 133 pozycje = 132 `*.test.mjs` + 1 `*.test.sh` (`tools/clean-test-binaries.test.sh`). Brakowało 3 plików `*.test.mjs`: `src-tauri/frontend-v2/src/controller/gameEnd.test.mjs`, `src-tauri/frontend-v2/src/main.map3dBoard.test.mjs`, `src-tauri/frontend-v2/tools/k-odstepstwa.test.mjs`. Poprawka rundy 2: wszystkie 136 uruchomione (sekcja POMIAR PO). Uwaga: poprzednia wersja tego raportu pisała „133 mjs, brak .sh” — błędnie.
 - Wynik: 132 zielone, 1 czerwony: `src-tauri/frontend-v2/src/i18n/perf-report-pl-en.test.mjs:72`
   (`Data: \d{2}\.\d{2}\.\d{4}` przy dacie `1.01.2027` — brak zera wiodącego w pl-PL, `perfReport.ts:85` `toLocaleString('pl-PL')`).
 - Czas całego zestawu: ~4m46s wall, user 5m44s, sys 57s (4 równoległe procesy, na współdzielonych 4 rdzeniach).
@@ -50,11 +50,12 @@ Testy zależne od daty/locale: grep po `Date`, `toLocale`, `Intl`, `getHours`/`g
 
 ## POMIAR PO (HEAD `4ceb06b6c5`, wip `3406c5b98d`)
 
-- Pełny zestaw 136 plików (135 `*.test.mjs` + 1 `*.test.sh`): 136/136 zielone w warunkach normalnych (zegar rzeczywisty, strefa i LANG sandboxa). Pomiar Evaluatora (11-evaluator-r1.md, sekcja TESTY pkt 2): 136/136.
-- `tools/clean-test-binaries.test.sh` (sprawdzone przez Obronę, 2027-01-01 runda 1): normalnie `exit 0`, `== wynik: 85 ok, 0 FAIL, 0 SKIP`; kombinacje A (2027-01-01 00:00Z, Pacific/Kiritimati, pl_PL.UTF-8), B (2026-12-31 23:59Z, America/Adak, en_US.UTF-8), C (2026-12-28 00:00Z, UTC, C): każda `exit 0`. Uwaga: ten skrypt nie korzysta z daty ani locale w sposób, który by je testował; zielony wynik świadczy o braku wrażliwości, nie o pokryciu locale.
-- WYCOFANA liczba „1197 przebiegów = 133 x 9”. Macierz 9-kombinacyjna dla pełnego zestawu NIE została ponownie zmierzona w tej rundzie (koszt ok. 45 min na 4 rdzeniach, wspólnych z innymi tematami). Zmierzone dla pełnego zestawu: 136 plików x 3 kombinacje (A, B, C) — pomiar Evaluatora, 0 czerwonych.
-- Macierz 5 plików dat-zależnych po rebase: 36 kombinacji x 5 = 180 przebiegów, 0 czerwonych (pomiar operatora, skrypt `scratchpad/tdat/matrix.sh`). Dodatkowo 60 przebiegów (4 daty x 3 strefy x LANG=C), 0 czerwonych.
-- Macierz dat/stref/locale dla 5 plików dat-zależnych po rebase: 36 kombinacji x 5 = 180 przebiegów, 0 czerwonych. Plus 60 przebiegów (4 daty x 3 strefy x LANG=C), 0 czerwonych.
+- Normalne warunki (zegar, strefa i LANG sandboxa): 136/136 rc 0 (133 z przebiegu bazowego `tdat/base.tsv` + 3 brakujące `tdat/missing3-base.tsv`). Pomiar Evaluatora 136/136 potwierdzony.
+- Macierz data x strefa (LANG=C), 9 kombinacji: 133 pozycje x 9 = 1197 przebiegów (`tdat/full-matrix.tsv`, wszystkie rc 0) + 3 brakujące x 9 = 27 przebiegów (`tdat/missing3-matrix.tsv`, rc 0). Razem 136 x 9 = 1224 przebiegów, 0 rc != 0. `perf-report-pl-en.test.mjs:72` zielony we wszystkich 9. Pomiar sprzed tej rundy (1197) dotyczy tej samej treści testów: od rebase (04:28) zmieniały się tylko pliki katalogu runu.
+- `tools/clean-test-binaries.test.sh`: `== wynik: 85 ok, 0 FAIL, 0 SKIP` w normalnych warunkach, w 9 kombinacjach macierzy (rc 0, logi `tdat/logs/d=*/tools_clean-test-binaries.test.sh.log`) i w kA–kD (poniżej). Skrypt nie zależy od daty ani locale, więc zielony wynik świadczy o braku wrażliwości, nie o pokryciu locale.
+- Kombinacje kA–kD (zdefiniowane w rundzie 2, skrypt `tdat/run-one.sh` z env): kA = 2027-01-01 00:00Z, Pacific/Kiritimati, pl_PL.UTF-8; kB = 2026-12-31 23:59Z, America/Adak, en_US.UTF-8; kC = 2026-12-28 00:00Z, UTC, C; kD = 2027-01-28 23:59Z, UTC, pl_PL.UTF-8. Wyniki: 4 x rc 0, 85 ok, 0 FAIL, 0 SKIP (`tdat/kAkD.tsv`).
+- Macierz 5 plików dat-zależnych z locale: 36 kombinacji x 5 = 180 przebiegów (`tdat/dt-matrix2.tsv`), 0 rc != 0; dodatkowo 60 przebiegów (`tdat/dt-matrix.tsv`), 0 rc != 0.
+- Pełna macierz 136 x 36 (daty x strefy x locale) NIE zmierzona: osobna decyzja zakresu (FC ustalenie 5).
 
 ## TESTY
 
