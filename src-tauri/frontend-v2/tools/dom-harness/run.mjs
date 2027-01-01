@@ -227,13 +227,13 @@ try {
     const brandDir = join(PIN_SRC, 'ui/icons/brand');
     const manifest = JSON.parse(readFileSync(join(brandDir, 'icons-manifest.json'), 'utf8'));
     const mapKeys = (f) => Object.keys(JSON.parse(readFileSync(join(brandDir, f), 'utf8')).map);
-    for (const id of [...Object.keys(manifest.icons), 'nieistniejaca-ikona']) {
+    for (const id of [...Object.keys(manifest.icons), 'nonexistent-icon']) {
       for (const size of [16, 24, 40]) {
         cmpVal(M, `brandIconSvg(${id},${size})`, P.brandIconSvg(id, size), V.brandIconSvg(id, size));
         cmpVal(M, `menuIconSvg(${id},${size})`, P.menuIconSvg(id, size), V.menuIconSvg(id, size));
       }
     }
-    for (const k of [...mapKeys('improvement-icon-map.json'), 'nieznane']) cmpVal(M, `improvementIconSvg(${k})`, P.improvementIconSvg(k), V.improvementIconSvg(k));
+    for (const k of [...mapKeys('improvement-icon-map.json'), 'unknown']) cmpVal(M, `improvementIconSvg(${k})`, P.improvementIconSvg(k), V.improvementIconSvg(k));
     for (const k of [...mapKeys('resources-map-icon-map.json'), 'Ruda żelaza', 'Bydło (krowa/wół)', 'xyz']) cmpVal(M, `mapResourceIconSvg(${k})`, P.mapResourceIconSvg(k, 20), V.mapResourceIconSvg(k, 20)); // i18n-allow: input keys from game data (resource names), compared with the pin: literals, not UI text
     for (const k of ['Laka', 'Rownina', 'Wzgorza', 'Gory', 'Pustynia', 'Morze', 'Wybrzeze', 'Łąka', 'Góry', 'ocean', '', 'Tundra']) cmpVal(M, `terrainIconSvg(${k})`, P.terrainIconSvg(k), V.terrainIconSvg(k)); // i18n-allow: input terrain keys from game data (names), compared with the pin: literals, not UI text
     for (const b of buildingsJson) {
@@ -246,9 +246,9 @@ try {
       cmpVal(M, `unitIconSvg(undefined,${u.Jednostka})`, P.unitIconSvg(undefined, u.Jednostka), V.unitIconSvg(undefined, u.Jednostka));
     }
     cmpVal(M, 'unitIconSvg(undefined)', P.unitIconSvg(undefined), V.unitIconSvg(undefined));
-    for (const k of [...mapKeys('civ-icon-map.json'), 'nieznana']) cmpVal(M, `civIconSvg(${k})`, P.civIconSvg(k, 40), V.civIconSvg(k, 40));
-    for (const k of [...mapKeys('epoch-icon-map.json'), 'nieznana']) cmpVal(M, `epochIconSvg(${k})`, P.epochIconSvg(k), V.epochIconSvg(k));
-    for (const k of [...mapKeys('setting-icon-map.json'), 'nieznane']) cmpVal(M, `settingIconSvg(${k})`, P.settingIconSvg(k, 20), V.settingIconSvg(k, 20));
+    for (const k of [...mapKeys('civ-icon-map.json'), 'unknown']) cmpVal(M, `civIconSvg(${k})`, P.civIconSvg(k, 40), V.civIconSvg(k, 40));
+    for (const k of [...mapKeys('epoch-icon-map.json'), 'unknown']) cmpVal(M, `epochIconSvg(${k})`, P.epochIconSvg(k), V.epochIconSvg(k));
+    for (const k of [...mapKeys('setting-icon-map.json'), 'unknown']) cmpVal(M, `settingIconSvg(${k})`, P.settingIconSvg(k, 20), V.settingIconSvg(k, 20));
     cmpVal(M, 'brandMenuComponentsCss', P.brandMenuComponentsCss(), V.brandMenuComponentsCss());
     cmpVal(M, 'brandMenuEmblemSvg', P.brandMenuEmblemSvg(), V.brandMenuEmblemSvg());
     cmpVal(M, 'newGameIntroEmblemSvg(40)', P.newGameIntroEmblemSvg(40), V.newGameIntroEmblemSvg(40));
@@ -264,7 +264,7 @@ try {
     const M = 'leaderPortraits.ts';
     const P = pin['ui/' + M];
     const V = v2['ui/' + M];
-    const keys = new Set(['', 'nieznany', 'Teby · Egipt · miasto-państwo', 'Słowianie', 'CHIŃCZYCY', 'rz']); // i18n-allow: input keys from pin data (civilization and era names), compared with the pin: literals
+    const keys = new Set(['', 'unknown', 'Teby · Egipt · miasto-państwo', 'Słowianie', 'CHIŃCZYCY', 'rz']); // i18n-allow: input keys from pin data (civilization and era names), compared with the pin: literals
     for (const c of civsJson.cywilizacje) for (const k of [c.ikonaId, c.Cywilizacja, c.typCywilizacji]) if (k) keys.add(k);
     for (const k of [...keys, null, undefined]) {
       for (const era of [0, 1, 2, 2.6, 3, 4, 5]) {
@@ -274,7 +274,7 @@ try {
       for (const oi of [0, 1, 7, 13, -1]) cmpVal(M, `leaderNameFromPool(${k},${oi})`, P.leaderNameFromPool(k, oi), V.leaderNameFromPool(k, oi));
       cmpVal(M, `civDisplayNameFromKey(${k})`, P.civDisplayNameFromKey(k), V.civDisplayNameFromKey(k));
       cmpVal(M, `civIconIdFromCivLabel(${k})`, P.civIconIdFromCivLabel(k), V.civIconIdFromCivLabel(k));
-      for (const icon of [null, 'grecy', 'egipt']) cmpVal(M, `civCardDisplayName(${k},${icon})`, P.civCardDisplayName(k ?? '', icon), V.civCardDisplayName(k ?? '', icon));
+      for (const icon of [null, 'grecy', 'egipt']) cmpVal(M, `civCardDisplayName(${k},${icon})`, P.civCardDisplayName(k ?? '', icon), V.civCardDisplayName(k ?? '', icon)); // i18n-allow: civ icon ids = game data (civ-card display names), compared with the pin: literals
     }
   }
 
@@ -317,7 +317,7 @@ try {
     sc.installStaticCatalog({ ...catalog, labels: { ...catalog.labels, powerHudLabelPl: 'Siła-TEST' } }); // i18n-allow: test DTO label value (v2 assertion input), not UI text
     checks.push(['DTO „Siła-TEST” → mocLabel()', V.mocLabel() === 'Siła-TEST'], ['DTO → mocTitle(7)', V.mocTitle(7) === 'Siła-TEST 7']); // i18n-allow: test DTO label value (v2 assertion input), not UI text
     sc.installStaticCatalog({ ...catalog, labels: { ...catalog.labels, powerHudLabelPl: '' } });
-    checks.push(['DTO empty → MOC_LABEL_PL', V.mocLabel() === 'Moc']);
+    checks.push(['DTO empty → MOC_LABEL_PL', V.mocLabel() === 'Moc']); // i18n-allow: pin default label constant 'Moc' (game UI text), compared with the pin constant
     sc.installStaticCatalog(catalog);
     R(M).v2Assertions = checks.map(([k, ok]) => ({ check: k, ok }));
     R(M).v2AssertionsFailed = checks.filter(([, ok]) => !ok).length;
@@ -353,7 +353,7 @@ try {
     const M = 'civBrandDisplay.ts';
     const P = pin['ui/' + M];
     const V = v2['ui/' + M];
-    const keys = new Set(['', 'nieznana', null, undefined]);
+    const keys = new Set(['', 'unknown', null, undefined]);
     for (const c of civsJson.cywilizacje) for (const k of [c.ikonaId, c.typCywilizacji, c.Cywilizacja, c.Cywilizacja?.toUpperCase()]) if (k) keys.add(k);
     for (const k of keys) {
       cmpVal(M, `civBrandLineForKey(${k})`, P.civBrandLineForKey(k), V.civBrandLineForKey(k));
@@ -387,7 +387,7 @@ try {
     for (const t of RELS) for (const ctx of ['treaty', 'trade']) {
       cmpVal(M, `relRow(${t},${ctx})`, P.renderRelationDealModRowHtml(t, ctx), V.renderRelationDealModRowHtml(rel(t), ctx));
     }
-    // Koszyk handlu.
+    // Trade basket.
     const previews = [undefined, { accepted: true, pwBalance: 5 }, { accepted: false, pwBalance: -12 }, { accepted: true }, { accepted: false }, { accepted: true, pwBalance: 0 }];
     for (const give of [null, 0, 10, 50, 110]) for (const recv of [null, 0, 10, 50, 100]) for (const t of [20, 27.8, 60, 100, 150]) for (const fp of previews) {
       const label = `basket(${give},${recv},${t},${JSON.stringify(fp)})`;
@@ -436,19 +436,19 @@ try {
       for (const rr of [undefined, 60]) for (const tb of [undefined, 50]) for (const pp of [undefined, 45]) {
         const label = `treaty(${ptp},${give},${recv},${t},${rr},${tb},${pp})`;
         cmpVal(M, label,
-          P.renderPnBalancePanelForTreaty(ptp, give, recv, t, 'Sojusz', rr, 'Traktat', tb, pp),
-          V.renderPnBalancePanelForTreaty(treatyDto(ptp, give, recv, t, rr, tb, pp), 'Sojusz', 'Traktat'));
+          P.renderPnBalancePanelForTreaty(ptp, give, recv, t, 'Alliance', rr, 'Treaty', tb, pp),
+          V.renderPnBalancePanelForTreaty(treatyDto(ptp, give, recv, t, rr, tb, pp), 'Alliance', 'Treaty'));
       }
     for (const ptp of [0, 40]) for (const give of [0, 60]) for (const recv of [0, 20]) for (const t of [50, 120]) for (const tb of [undefined, 35]) {
       cmpVal(M, `peace(${ptp},${give},${recv},${t},${tb})`,
-        P.renderPnBalancePanelForPeace(ptp, give, recv, t, 'Propozycja pokoju', tb),
-        V.renderPnBalancePanelForPeace(treatyDto(ptp, give, recv, t, undefined, tb, tb != null ? tb : undefined), 'Propozycja pokoju'));
+        P.renderPnBalancePanelForPeace(ptp, give, recv, t, 'Peace proposal', tb),
+        V.renderPnBalancePanelForPeace(treatyDto(ptp, give, recv, t, undefined, tb, tb != null ? tb : undefined), 'Peace proposal'));
     }
     // Negotiation table panel: pin `balancePanelDataFromRows` (= “Rust”) → render.
-    const side = (o) => ({ offerPn: 0, demandPn: 0, fairMinPn: 0, balancePn: 0, treatyBasePn: 0, mode: 'basket', statusLabel: 'Status testowy', accepted: true, ...o });
+    const side = (o) => ({ offerPn: 0, demandPn: 0, fairMinPn: 0, balancePn: 0, treatyBasePn: 0, mode: 'basket', statusLabel: 'Test status', accepted: true, ...o });
     const S = {
       basketOk: side({ offerPn: 60, demandPn: 40, fairMinPn: 50, balancePn: 10, relCurrent: 80 }),
-      basketNo: side({ offerPn: 20, demandPn: 40, fairMinPn: 50, balancePn: -30, accepted: false, statusLabel: 'Brakuje 30 PW', relCurrent: 40 }),
+      basketNo: side({ offerPn: 20, demandPn: 40, fairMinPn: 50, balancePn: -30, accepted: false, statusLabel: 'Missing 30 PW', relCurrent: 40 }),
       treaty: side({ mode: 'treaty', treatyBasePn: 50, treatyEffectivePn: 65, relationModPct: 30, relCurrent: 130, relRequired: 60, relBalance: 70 }),
       treatyLowRel: side({ mode: 'treaty', treatyBasePn: 50, treatyEffectivePn: 25, relationModPct: -50, relCurrent: 50, relRequired: 70, relBalance: -20, accepted: false, statusLabel: 'Relacja za niska' }),
       mixed: side({ mode: 'mixed', offerPn: 30, treatyBasePn: 40, treatyEffectivePn: 44, relCurrent: 110 }),
@@ -458,15 +458,15 @@ try {
       [],
       [{ direction: 'own', actionLabel: 'Umowa wymiany', acceptanceMy: S.basketOk, acceptanceTheir: S.basketOk }],
       [{ direction: 'own', actionLabel: 'Bez strony', acceptanceMy: S.basketOk }],
-      [{ direction: 'own', actionLabel: 'Czeka', awaitingAiResponse: true, acceptanceMy: S.basketOk, acceptanceTheir: S.basketNo, responderPreview: { accepted: true, pwBalance: 4 } }],
+      [{ direction: 'own', actionLabel: 'Waiting', awaitingAiResponse: true, acceptanceMy: S.basketOk, acceptanceTheir: S.basketNo, responderPreview: { accepted: true, pwBalance: 4 } }],
       [{ direction: 'own', actionLabel: 'Czeka-odrzut', awaitingAiResponse: true, acceptanceMy: S.basketNo, acceptanceTheir: S.basketNo, responderPreview: { accepted: false, reason: 'Za mało', pwBalance: -9 } }], // i18n-allow: input DTO texts (action label, reason), compared with the pin: fixture literals
       [{ direction: 'own', actionLabel: 'Czeka-bez-podglądu', awaitingAiResponse: true, acceptanceMy: S.basketOk, acceptanceTheir: S.basketOk }], // i18n-allow: input DTO texts (action label), compared with the pin: fixture literals
       [{ id: 'n1', direction: 'incoming', actionLabel: 'Handel od AI', acceptanceMy: S.basketOk, acceptanceTheir: S.basketOk, canAccept: true, responderPreview: { accepted: true, pwBalance: 12 } }],
       [{ id: 'n2', direction: 'incoming', actionLabel: 'Handel od AI (−)', acceptanceMy: S.basketNo, acceptanceTheir: S.basketNo, responderPreview: { accepted: true, pwBalance: -7 } }],
       [{ id: 'n3', direction: 'incoming', actionLabel: 'Pokój', uiActionId: '10', acceptanceMy: S.treaty, acceptanceTheir: S.treaty, responderPreview: { accepted: true, reason: 'Warunki pokoju spełnione', pwBalance: -3 } }], // i18n-allow: input DTO texts (action label, reason), compared with the pin: fixture literals
-      [{ id: 'n4', direction: 'incoming', actionLabel: 'Traktat', acceptanceMy: S.treatyLowRel, acceptanceTheir: S.treatyLowRel, responderPreview: { accepted: false } }],
+      [{ id: 'n4', direction: 'incoming', actionLabel: 'Treaty', acceptanceMy: S.treatyLowRel, acceptanceTheir: S.treatyLowRel, responderPreview: { accepted: false } }],
       [{ id: 'n5', direction: 'incoming', actionLabel: 'Mieszany', acceptanceMy: S.mixed, acceptanceTheir: S.mixed, responderPreview: { accepted: true } }],
-      [{ id: 'n6', direction: 'incoming', actionLabel: 'Dar', acceptanceMy: S.gift, acceptanceTheir: S.gift, responderPreview: { accepted: true, pwBalance: 0 } }],
+      [{ id: 'n6', direction: 'incoming', actionLabel: 'Gift', acceptanceMy: S.gift, acceptanceTheir: S.gift, responderPreview: { accepted: true, pwBalance: 0 } }],
       [
         { id: 'a', direction: 'own', actionLabel: 'Traktat handlowy', awaitingAiResponse: true, acceptanceMy: S.treaty, acceptanceTheir: S.treaty, responderPreview: { accepted: true, pwBalance: 213 } },
         { id: 'b', direction: 'own', actionLabel: 'Umowa wymiany', awaitingAiResponse: true, acceptanceMy: S.basketNo, acceptanceTheir: S.basketNo, responderPreview: { accepted: true, pwBalance: -77 } },
@@ -516,8 +516,8 @@ try {
     const data = {
       cols: 4, rows: 3,
       hexes: [
-        { q: 0, r: 0, teren: 'Laka', fog: 'visible', ownerColor: '#ff0000' }, { q: 1, r: 0, teren: 'Morze', fog: 'explored' },
-        { q: 2, r: 0, teren: 'Gory', fog: 'hidden' }, { q: 0, r: 1, teren: 'Xyz' },
+        { q: 0, r: 0, teren: 'Laka', fog: 'visible', ownerColor: '#ff0000' }, { q: 1, r: 0, teren: 'Morze', fog: 'explored' }, // i18n-allow: terrain names = game data (minimap input), compared with the pin: literals
+        { q: 2, r: 0, teren: 'Gory', fog: 'hidden' }, { q: 0, r: 1, teren: 'Xyz' }, // i18n-allow: terrain names = game data (minimap input), compared with the pin: literals
       ],
       viewport: { x: 0.1, y: 0.1, w: 0.5, h: 0.5 },
       markers: [{ q: 0, r: 0, kind: 'city', color: '#fff' }, { q: 1, r: 0, kind: 'unit', color: '#0f0' }],
@@ -578,7 +578,7 @@ try {
       {},
       { rozmiarLabel: 'Duża', ksztaltLabel: 'Kontynenty', mapGen: gen, scene }, // i18n-allow: input size/shape labels = game data, compared with the pin: literals
       { rozmiarLabel: 'Mała', typLabel: 'Pangea', mapGen: gen, scene: { ...scene, detail: undefined }, error: 'boom', mapGenHandoffMs: 40, postSceneMs: 300, wallClockMs: 900, // i18n-allow: input size/type labels = game data, compared with the pin: literals
-        postSceneSteps: [{ label: 'krok A', ms: 10 }, { label: 'krok B', ms: 20 }] },
+        postSceneSteps: [{ label: 'step A', ms: 10 }, { label: 'step B', ms: 20 }] },
       { rozmiarLabel: 'Średnia ąę', wallClockMs: 30 }, // i18n-allow: input map size label = game data, compared with the pin: literal
     ];
     for (const [en, ph] of [[true, 'all'], [false, 'all'], [true, 'main'], [true, 'main+medium']]) {
@@ -614,11 +614,11 @@ try {
       { removedImprovements: [], removesForest: false },
       { removedImprovements: [], removesForest: true },
       { removedImprovements: keys.slice(0, 2), removesForest: false },
-      { removedImprovements: [keys[0] ?? 'farma', 'nieznane_ulepszenie'], removesForest: true },
+      { removedImprovements: [keys[0] ?? 'farm', 'unknown_improvement'], removesForest: true },
     ];
-    for (const k of [...keys, 'nieznany_klucz', 'a<b&c']) {
+    for (const k of [...keys, 'unknown_key', 'a<b&c']) {
       for (const [i, imp] of impacts.entries()) {
-        const dto = { newLabel: TI.improvementDisplayName(k), lines: [...imp.removedImprovements.map((x) => TI.improvementDisplayName(x)), ...(imp.removesForest ? ['Las'] : [])] };
+        const dto = { newLabel: TI.improvementDisplayName(k), lines: [...imp.removedImprovements.map((x) => TI.improvementDisplayName(x)), ...(imp.removesForest ? ['Las'] : [])] }; // i18n-allow: 'Las' = literal from the pin source (gra/src/map/improvement-build.ts:678), compared with the pin
         const check = IB.formatImprovementBuildImpactList(imp) === dto.lines.join(', ');
         R(M).dtoJoinMatchesPin = (R(M).dtoJoinMatchesPin ?? true) && check;
         await domCase(M, `modal(${k},#${i})`, () => P.showImprovementBuildConfirmModal(k, imp, () => {}), () => V.showImprovementBuildConfirmModal(k, dto, () => {}));
@@ -639,7 +639,7 @@ try {
       { seed: 3, rozmiarLabel: 'Mała', typLabel: 'Wyspy', mode: 'load' }, // i18n-allow: input size/type labels = game data, compared with the pin: literals
     ];
     // Each setProgress call separately (an intermediate state would be overwritten by the next call).
-    const progressCalls = [null, ['Klimat', 12.4], ['Relief', 42, 4], ['Rzeki', 130, 6, 7], ['Ujemne', -5, 0]];
+    const progressCalls = [null, ['Climate', 12.4], ['Relief', 42, 4], ['Rivers', 130, 6, 7], ['Negative', -5, 0]];
     for (const [i, o] of optsList.entries()) for (const [j, call] of progressCalls.entries()) for (const withError of [false, true]) {
       const steps = (S) => {
         const h = S.showMapLoadingOverlay(o);
@@ -672,7 +672,7 @@ try {
     const metas = [
       { slotId: 'rzym-1', label: 'Rzym', tura: 12, savedAt: '2026-10-20T08:00:00.000Z', mapSize: 'Duża', worldType: 'kontynenty', civId: 'rzymianie', unitsCount: 7, citiesCount: 3, seed: 99, saveOrigin: '' }, // i18n-allow: save rows (label, size, type) = game data, compared with the pin: literals
       { slotId: 'grecja-2', label: 'Grecja <test>', tura: 4, savedAt: '2026-10-21T08:00:00.000Z', mapSize: 'Mała', worldType: 'wyspy', civId: 'grecy', unitsCount: 2, citiesCount: 1, seed: 0, saveOrigin: 'playtest' }, // i18n-allow: save rows (label, size, type) = game data, compared with the pin: literals
-      { slotId: 'stary', label: 'Stary', tura: 30, savedAt: '', mapSize: '—', worldType: 'xyz', civId: '—', unitsCount: 0, citiesCount: 0, seed: 5, saveOrigin: '' },
+      { slotId: 'old', label: 'Old', tura: 30, savedAt: '', mapSize: '—', worldType: 'xyz', civId: '—', unitsCount: 0, citiesCount: 0, seed: 5, saveOrigin: '' },
     ];
     const seed = (list) => () => {
       for (const m of list) {
