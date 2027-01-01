@@ -3,7 +3,6 @@
   "run-cityux.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
   "run-cycles.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
   "run-hud-empire.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",
-  "run-k04b-units.mjs": "K04B units czerwone przy pinie edb8fb56: PRZYPADKI=98 OK=94 ROZNICA=4 (appendRecruitMilitaryResourceStrip epoka 9, appendBuildActionButtons, renderSurowce compact=false/true).",
   "run-k05b-dto.mjs": "K05B dto EXIT 2 przy pinie edb8fb56: BLAD HARNESSU TypeError: Cannot read properties of undefined (reading \"font_scale\").",
   "run-k05b-units.mjs": "K05B units czerwone przy pinie edb8fb56: Error pin cities.ts:552 != HANDEL_PCT_STEP (wzorzec stalej nie pasuje do pinu), EXIT 1.",
   "run-level1a.mjs": "P5 level/cycle DOM harness (pin-dependent comparison); not wired into CI by this topic (listed only). Wiring is a separate topic.",

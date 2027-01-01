@@ -19,9 +19,10 @@ use civ_engine::domain::mapgen::params::{
     menu_label_to_dims, DensityTier, Difficulty, WorldGenOptions, WorldGenerationPreset,
 };
 use civ_engine::domain::playable::{
-    PlayableAdvancedParams, PlayableGame, PlayableWorldDensity, StartGameParams,
+    PlayableAdvancedParams, PlayableGame, PlayableStartPlan, PlayableWorldDensity, StartGameParams,
 };
 use civ_engine::domain::playable_map_gen::{playable_map_from_generated, OWNER_ID_SHIFT};
+use civ_engine::PlayerId;
 use serde_json::{json, Value};
 
 const VECTORS: &str = include_str!("p6_d4_start_city_names_vectors/web-start-city-names.json");
@@ -265,9 +266,33 @@ fn session_params(case: &Value) -> StartGameParams {
     }
 }
 
+/// A web city row `[owner, q, r]` of a civilisation whose capital does not stand in the session, other than a
+/// capital slot of the plan: the port does not found it.
+fn is_dropped_city_state(game: &PlayableGame, plan: &PlayableStartPlan, row: &Value) -> bool {
+    let owner = PlayerId::new(row[0].as_u64().expect("owner") + OWNER_ID_SHIFT);
+    let civ_of = |id: PlayerId| {
+        plan.ai_owners
+            .iter()
+            .find(|entry| entry.owner_id == id)
+            .map(|entry| entry.civ_id.clone())
+    };
+    let Some(civ) = civ_of(owner) else {
+        return false;
+    };
+    civ != game.state().params.civ_id
+        && !plan.cluster_capital_owner_ids.contains(&owner)
+        && !game
+            .state()
+            .cities
+            .iter()
+            .any(|c| c.is_capital && civ_of(c.owner_id) == Some(civ.clone()))
+}
+
 #[test]
 fn session_start_city_names_match_web() {
     let mut errors = Vec::new();
+    // Web rows left out by the approved deviation, as `(case, row)`; the exact list length is asserted below.
+    let mut dropped: Vec<String> = Vec::new();
     for case in cases() {
         let tag = tag(&case);
         let params = session_params(&case);
@@ -290,6 +315,21 @@ fn session_start_city_names_match_web() {
             })
             .collect();
         let (web_cities, web_names) = split_names(&case["cities"]);
+        // R-CLAUDE-D4-STOLICA-PIERWSZA-20261231 (approved deviation from the web, pin `07d2fbd72`): without its
+        // capital a civilisation gets no city states. Only those web rows are left out; order, multiplicity,
+        // positions and names of every other city stay compared.
+        let plan = game.state().start_plan.clone().expect("start plan");
+        let (web_cities, web_names): (Vec<Value>, Vec<String>) = web_cities
+            .into_iter()
+            .zip(web_names)
+            .filter(|(row, _)| {
+                let skip = is_dropped_city_state(&game, &plan, row);
+                if skip {
+                    dropped.push(format!("{tag} {row}"));
+                }
+                !skip
+            })
+            .unzip();
         assert_eq!(founded, web_cities, "{tag}: start cities differ from web");
 
         let names: Vec<String> = cities.iter().map(|c| c.name.clone()).collect();
@@ -299,5 +339,15 @@ fn session_start_city_names_match_web() {
             errors.push(format!("{tag}: duplicated city name"));
         }
     }
+    // The only case with a refused foreign capital: its three web city states are the whole deviation.
+    assert_eq!(
+        dropped,
+        [
+            "Malenki/ziemia/77 sumer [7,34,17]", // i18n-allow: case tag with the map size label of the wizard
+            "Malenki/ziemia/77 sumer [9,31,15]", // i18n-allow: case tag with the map size label of the wizard
+            "Malenki/ziemia/77 sumer [10,25,18]", // i18n-allow: case tag with the map size label of the wizard
+        ],
+        "web rows left out by the capital-first deviation"
+    );
     assert!(errors.is_empty(), "{}", errors.join("\n"));
 }

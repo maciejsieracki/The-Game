@@ -283,8 +283,18 @@ pub fn run_economy_tick_for_game_with_food(
             0.0
         }
     };
-    let trade =
-        build_trade_tick_inputs(ctx.trade_routes, &income_params, &wonder_trade, &targowisko);
+    let has_port = |city_id: &str| {
+        ctx.built_by_city
+            .get(city_id)
+            .is_some_and(|b| b.iter().any(|x| x == "port" || x == "port_wielki"))
+    };
+    let trade = build_trade_tick_inputs(
+        ctx.trade_routes,
+        &income_params,
+        &wonder_trade,
+        &targowisko,
+        &has_port,
+    );
 
     // ---- reczny podatek z Pracy (:34525-34535) ----
     let manual_tax = build_manual_work_tax_by_city(

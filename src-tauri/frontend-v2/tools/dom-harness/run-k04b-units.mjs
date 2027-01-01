@@ -23,6 +23,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import * as esbuild from 'esbuild';
 import { bundle } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs'; // R-CLAUDE-D5-HARNESS-K04-RESZTA (round 1): deviations from the registry
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -176,8 +177,33 @@ function basenameJs(p) { return p.split('/').pop().replace(/\.ts$/, '.js'); }
 const ser = (x) => JSON.stringify(x) ?? String(x);
 let ok = 0;
 let roznica = 0;
+let zalozone = 0;
+// R-CLAUDE-D5-HARNESS-K04-RESZTA-20261231 (round 3, D5 addendum): one explicit assumed difference (ROZNICA_ZALOZONA, not counted in EXIT),
+// modelled on run-k04-units. The pin writes "Epoka Epoka 9" (cityPanel.ts:6237, doubled label), the port writes "Epoka 9" (k04b-stock.ts:100,
+// ERA-FORMA form, registry item 100 I18N-ERA-FORMA, orchestrator order, not an owner decision). Exact comparison on both sides:
+// the pin must contain the pin text exactly once, and replacing that text with the port text must yield exactly the v2 output. A change on
+// either side (including disappearance of the assumption) turns the run red.
+const ZALOZONE = {
+  'era 9 (no name)': { pin: 'Epoka Epoka 9', port: 'Epoka 9', powod: 'registry item 100 I18N-ERA-FORMA (orchestrator order); k04b-stock.ts:100' },
+};
+const checkZalozona = (name, pinRaw, v2Val, z) => {
+  const pinCount = pinRaw.split(z.pin).length - 1;
+  const zgodne = pinCount === 1 && !v2Val.includes(z.pin) && pinRaw.replace(z.pin, z.port) === v2Val;
+  if (zgodne) zalozone++;
+  else roznica++;
+  report.push(`${zgodne ? 'ROZNICA_ZALOZONA' : 'ROZNICA'} ${name}${zgodne ? '' : ' (zalozenie czerwieni)'}\n         pin=${ser(pinRaw)}\n         v2 =${ser(v2Val)}\n         zalozenie: pin „${z.pin}” -> port „${z.port}”; ${z.powod}`);
+};
 const report = [];
-const check = (name, pinVal, v2Val) => {
+// Pin text passed through the deviation table (k-odstepstwa.mjs, keys from the registry REJESTR-RUST.md:4233 item 4).
+const odsUzyte = new Set();
+const odsPin = (v) => {
+  if (typeof v !== 'string') return v;
+  const r = applyOdstepstwa('run-k04b-units', v);
+  for (const k of r.uzyte) odsUzyte.add(k);
+  return r.text;
+};
+const check = (name, pinRaw, v2Val) => {
+  const pinVal = odsPin(pinRaw);
   const same = ser(pinVal) === ser(v2Val);
   if (same) ok++;
   else roznica++;
@@ -287,7 +313,7 @@ try {
   };
   const recruitCases = [
     ['epoka 2 mix', 2, ['U1', 'U2', 'U3'], true, POOL_RICH, undefined],
-    ['epoka 9 (brak nazwy)', 9, ['U1'], true, POOL_RICH, undefined],
+    ['era 9 (no name)', 9, ['U1'], true, POOL_RICH, undefined],
     ['tylko pusty koszt', 2, ['U_EMPTY'], true, POOL_RICH, undefined],
     ['same budynki', 2, ['U1', 'U2'], false, POOL_RICH, undefined],
     ['getEpoch brak -> 1', 1, ['U2', 'U3'], true, POOL_POOR, undefined],
@@ -301,7 +327,8 @@ try {
     const upkeepById = Object.fromEntries(DATA.units.map((u) => [u.id, u.upkeep]));
     const m2 = mk();
     ST.appendRecruitMilitaryResourceStripK04b(m2, { epoch: name.includes('getEpoch') ? 1 : epoch, units: dtoUnits, upkeepById, pool, stockLabels: LABELS, mapIcon });
-    check(`appendRecruitMilitaryResourceStrip: ${name} (innerHTML)`, m1.innerHTML, m2.innerHTML);
+    if (ZALOZONE[name]) checkZalozona(`appendRecruitMilitaryResourceStrip: ${name} (innerHTML)`, m1.innerHTML, m2.innerHTML, ZALOZONE[name]);
+    else check(`appendRecruitMilitaryResourceStrip: ${name} (innerHTML)`, m1.innerHTML, m2.innerHTML);
   }
 
   // ---------- 4. addItem (bramki i efekty) ----------
@@ -460,8 +487,13 @@ try {
     }
   }
 
+  const odsMartwe = martweWpisy('run-k04b-units', odsUzyte);
+  if (odsMartwe.length) {
+    roznica++;
+    report.push(`BLAD ods.noDead: deviation-table entries not used (dead): ${odsMartwe.join(', ')}`);
+  }
   console.log(report.join('\n'));
-  console.log(`PRZYPADKI=${ok + roznica} OK=${ok} ROZNICA=${roznica}`);
+  console.log(`PRZYPADKI=${ok + roznica + zalozone} OK=${ok} ROZNICA=${roznica} ROZNICA_ZALOZONA=${zalozone}`);
   process.exit(roznica === 0 ? 0 : 1);
 } catch (e) {
   console.error('BLAD HARNESSU:', e && e.stack ? e.stack : e);

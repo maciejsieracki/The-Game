@@ -78,6 +78,8 @@ mod siege_window_tests;
 mod sign_list;
 pub mod state_event;
 pub mod surface;
+#[cfg(test)]
+mod test_gpu;
 pub mod window_keys;
 
 use std::path::{Path, PathBuf};
