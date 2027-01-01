@@ -20,36 +20,36 @@ node tools/i18n/check-new-code-en.mjs --report > "$tmp/report.txt"
 # ---------------------------------------------------------------------------
 # 1. Department of each file. The first matching pattern wins.
 #    Output: department <TAB> basis <TAB> status, where status is one of
-#    "katalog/DZIALY" (named in DZIALY.md), "heurystyka" (guessed from a name),
-#    "sporne" (disputed, needs the owner's decision) or "regula domyslna"
+#    "catalog/DZIALY" (named in DZIALY.md), "heuristic" (guessed from a name),
+#    "disputed" (needs the owner's decision) or "default rule"
 #    (the gate's default rule, kept as D5).
 # ---------------------------------------------------------------------------
 dept_of() {
   case "$1" in
     rust-port/engine/tests/p6_d4_*)
-      printf 'D4 MAPGEN\ttesty generatora map, w tym skrypt uruchom-mape.sh (nazwa p6_d4_; DZIALY D4 = testy mapgen)\theurystyka\n' ;;
+      printf 'D4 MAPGEN\tmap generator tests, including script uruchom-mape.sh (name p6_d4_; DZIALY D4 = mapgen tests)\theuristic\n' ;;
     rust-port/engine/tests/suite_*|rust-port/engine/tests/parity_suite*|rust-port/engine/tests/*.sh)
-      printf 'D5 CI-NARZEDZIA-I18N\tinfrastruktura testow silnika (suite_guard, generator, skrypty)\tkatalog/DZIALY\n' ;;
+      printf 'D5 CI-NARZEDZIA-I18N\tengine test infrastructure (suite_guard, generator, scripts)\tcatalog/DZIALY\n' ;;
     rust-port/engine/tests/data_*|rust-port/engine/tests/derived_values*|rust-port/engine/tests/assets_manifest*)
-      printf 'D5 CI-NARZEDZIA-I18N\ttesty danych i manifestow zasobow (tresc gry czy infrastruktura: sporne)\tsporne\n' ;;
+      printf 'D5 CI-NARZEDZIA-I18N\tdata and asset manifest tests (game content or infrastructure: disputed)\tdisputed\n' ;;
     rust-port/engine/tests/r3d_*|rust-port/engine/tests/view_*)
-      printf 'D3 SILNIK-DTO\ttesty DTO/widoku (nazwa r3d_, view_; DZIALY D3 = DTO/most)\theurystyka\n' ;;
+      printf 'D3 SILNIK-DTO\tDTO/view tests (name r3d_, view_; DZIALY D3 = DTO/bridge)\theuristic\n' ;;
     rust-port/engine/tests/*)
-      printf 'D6 ROZGRYWKA\ttesty silnika poza wzorcami wyzej; DZIALY D6 wymienia rust-port/engine/src (nie tests), a DZIALY D5 wymienia testy silnika jako infrastrukture: decyzja wlasciciela\tsporne\n' ;;
+      printf 'D6 ROZGRYWKA\tengine tests outside the patterns above; DZIALY D6 lists rust-port/engine/src (not tests), and DZIALY D5 lists engine tests as infrastructure: owner decision\tdisputed\n' ;;
     rust-port/view-model/*)
-      printf 'D3 SILNIK-DTO\trust-port/view-model: DTO widoku silnika (most silnik-UI; DZIALY nie nazywa katalogu)\tsporne\n' ;;
+      printf 'D3 SILNIK-DTO\trust-port/view-model: engine view DTOs (engine-UI bridge; DZIALY does not name the directory)\tdisputed\n' ;;
     rust-port/client/*)
-      printf 'D3 SILNIK-DTO\trust-port/client: klient DTO silnika (DZIALY nie nazywa katalogu)\tsporne\n' ;;
+      printf 'D3 SILNIK-DTO\trust-port/client: engine DTO client (DZIALY does not name the directory)\tdisputed\n' ;;
     rust-port/spike-gpu-embed/*)
-      printf 'D2 OKNO\tspike osadzenia GPU w oknie (nazwa gpu, okno)\tsporne\n' ;;
+      printf 'D2 OKNO\tGPU embedding spike in the window (name gpu; D2 OKNO = window)\tdisputed\n' ;;
     src-tauri/src/render_payload.rs)
-      printf 'D3 SILNIK-DTO\tsrc-tauri/src/render_payload.rs (DZIALY D3 wymienia ten plik wprost)\tkatalog/DZIALY\n' ;;
+      printf 'D3 SILNIK-DTO\tsrc-tauri/src/render_payload.rs (DZIALY D3 names this file directly)\tcatalog/DZIALY\n' ;;
     src-tauri/src/render_payload*.rs)
-      printf 'D3 SILNIK-DTO\ttesty render_payload (wzorzec nazwy; DZIALY wymienia tylko render_payload.rs)\theurystyka\n' ;;
+      printf 'D3 SILNIK-DTO\trender_payload tests (name pattern; DZIALY names only render_payload.rs)\theuristic\n' ;;
     src-tauri/frontend-v2/src/rendering/renderPayload*)
-      printf 'D3 SILNIK-DTO\tDTO renderu w froncie (renderPayload; DZIALY D3 = DTO)\tsporne\n' ;;
+      printf 'D3 SILNIK-DTO\trender DTO in the frontend (renderPayload; DZIALY D3 = DTO)\tdisputed\n' ;;
     *)
-      printf 'D5 CI-NARZEDZIA-I18N\tregula domyslna: tools, CI, harnessy, i18n frontu (DZIALY D5)\tregula domyslna\n' ;;
+      printf 'D5 CI-NARZEDZIA-I18N\tdefault rule: tools, CI, harnesses, frontend i18n (DZIALY D5)\tdefault rule\n' ;;
   esac
 }
 
@@ -112,18 +112,18 @@ awk -F'\t' '{
   | sort -k1,1nr
 
 echo
-echo "== D5 hits by department and status (status: katalog/DZIALY, heurystyka, sporne, regula domyslna)"
+echo "== D5 hits by department and status (status: catalog/DZIALY, heuristic, disputed, default rule)"
 awk -F'\t' '{ s[$1 " | " $3] += $4 } END { for (k in s) printf "%6d  %s\n", s[k], k }' "$tmp/classified.tsv" | sort -k2,2 -k1,1nr
 
 echo
-reg_default="$(awk -F'\t' '$3=="regula domyslna" {s+=$4} END{print s+0}' "$tmp/classified.tsv")"
-reg_ui="$(awk -F'\t' '$3=="regula domyslna" && $5 ~ /^src-tauri\/frontend-v2\/src\/ui\// {s+=$4} END{print s+0}' "$tmp/classified.tsv")"
+reg_default="$(awk -F'\t' '$3=="default rule" {s+=$4} END{print s+0}' "$tmp/classified.tsv")"
+reg_ui="$(awk -F'\t' '$3=="default rule" && $5 ~ /^src-tauri\/frontend-v2\/src\/ui\// {s+=$4} END{print s+0}' "$tmp/classified.tsv")"
 gate_default="$(awk -F'\t' '$5 !~ /^rust-port\/engine\/tests\// && $5 !~ /^src-tauri\/frontend-v2\/src\/ui\// {s+=$4} END{print s+0}' "$tmp/classified.tsv")"
 echo "D5 hits outside rust-port/engine/tests and src/ui (gate default-rule set): ${gate_default}"
-echo "Default-rule hits after reassignment (regula domyslna): ${reg_default}"
-echo "  of which src-tauri/frontend-v2/src/ui (i18n frontu, stays D5): ${reg_ui}"
+echo "Default-rule hits after reassignment ("default rule"): ${reg_default}"
+echo "  of which src-tauri/frontend-v2/src/ui (frontend i18n, stays D5): ${reg_ui}"
 echo "  default-rule hits outside src/ui: $((reg_default - reg_ui)) (rest of the gate default set went to D2/D3 by catalog)"
-echo "Disputed (sporne) hits: $(awk -F'\t' '$3=="sporne" {s+=$4} END{print s+0}' "$tmp/classified.tsv")"
+echo "Disputed hits: $(awk -F'\t' '$3=="disputed" {s+=$4} END{print s+0}' "$tmp/classified.tsv")"
 
 # ---------------------------------------------------------------------------
 # 5. U09 split: hits of U09_FILE in line order, cut into the fewest contiguous
