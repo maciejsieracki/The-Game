@@ -36,18 +36,23 @@ Wyniki (wszystkie artefakty w `/tmp/claude-0/s/978716030049/scratchpad/tdat/`):
 
 - Normalne warunki: 136/136 rc 0 (`base.tsv` 133 + `missing3-base.tsv` 3). Clean-test-binaries: 85 ok, 0 FAIL, 0 SKIP.
 - Data x strefa (LANG=C), 9 kombinacji (daty 2026-12-31 23:59Z, 2027-01-01 00:00Z, 2027-01-28 23:59Z; strefy UTC, Pacific/Kiritimati, America/Adak): 1197 (`full-matrix.tsv`, 133 pozycji) + 27 (`missing3-matrix.tsv`, 3 pozycje) = 1224, 0 rc != 0. `perf-report-pl-en.test.mjs:72` zielony we wszystkich 9.
-- kA–kD (`kAkD.tsv`, skrypt `tools/clean-test-binaries.test.sh`): kA = 2027-01-01 00:00Z, Pacific/Kiritimati, pl_PL.UTF-8; kB = 2026-12-31 23:59Z, America/Adak, en_US.UTF-8; kC = 2026-12-28 00:00Z, UTC, C; kD = 2027-01-28 23:59Z, UTC, pl_PL.UTF-8. Wynik: 4 x rc 0, 85 ok, 0 FAIL, 0 SKIP.
-- Locale x data x strefa, 5 plików dat-zależnych (`tools/ci-raport`, `src/controller/saveSlots`, `src/i18n/perf-report-pl-en`, `src/ui/formatPlOdmiana`, `tools/i18n/locale-format`): 36 kombinacji x 5 = 180 (`dt-matrix2.tsv`) + 60 (`dt-matrix.tsv`), 0 rc != 0.
+- kA–kD (`kAkD.tsv`, skrypt `tools/clean-test-binaries.test.sh`): kA = 2027-01-01 00:00Z, Pacific/Kiritimati, etykieta pl_PL.UTF-8; kB = 2026-12-31 23:59Z, America/Adak, etykieta en_US.UTF-8; kC = 2026-12-28 00:00Z, UTC, C; kD = 2027-01-28 23:59Z, UTC, etykieta pl_PL.UTF-8. Wynik: 4 x rc 0, 85 ok, 0 FAIL, 0 SKIP. UWAGA: w kA, kB i kD locale NIE zostało zmierzone. Locale pl_PL.UTF-8 i en_US.UTF-8 nie istnieją na hoście (`locale -a`: C, C.utf8, POSIX), więc każdy z tych przebiegów wykonał się w locale C. Etykiety w kolumnie opisu nie oznaczają pokrycia locale; wymiar locale w kA, kB i kD jest niezmierzony.
+- Locale x data x strefa, 5 plików dat-zależnych (`tools/ci-raport`, `src/controller/saveSlots`, `src/i18n/perf-report-pl-en`, `src/ui/formatPlOdmiana`, `tools/i18n/locale-format`): 36 kombinacji x 5 = 180 (`dt-matrix2.tsv`) + 60 (`dt-matrix.tsv`), 0 rc != 0. UWAGA: wymiar locale w tej macierzy NIE został zmierzony. Z powodu braku locale pl_PL/en_US wszystkie 36 kombinacji (etykiety locale) wykonano w locale C; macierz potwierdza brak rc != 0 dla daty i strefy przy LANG=C, nie dla locale.
 - Sprawdzenie liczby rc != 0 we wszystkich zbiorach: 0.
-- Flake map-state (kD, 5 x pojedynczo): 5/5 rc 0.
+- Flake map-state (kD, 5 x pojedynczo): 5/5 rc 0 (`flake-kD.tsv`). Obrona r2 (przebieg pod obciążeniem): 5 równoległych uruchomień `src/main.mapState.test.mjs` w tym samym zegarze kD (`FAKE_NOW_MS` dla 2027-01-28 23:59Z, TZ=UTC, LANG=C), 5/5 rc 0, czasy 24,7–25,8 s wall (`logs/par-kD-1..5`). Czerwień zgłoszona przez Final Control nie została odtworzona ani w izolacji, ani pod 5-krotnym obciążeniem równoległym.
 
 Pomiary czasu: w tej rundzie nie mierzono czasu w warunkach porównywalnych (obciążenie współdzielone), poza czasem pojedynczego `clean-test-binaries` (ok. 12 s wall w kA–kD, 15 s w macierzy).
 
+## LISTA CZERWONYCH / ZGŁOSZEŃ
+
+- `src-tauri/frontend-v2/src/main.mapState.test.mjs:194-199` (helper `until()`, pętla 400 x `wait(5)`, budżet ok. 2 s): zgłoszony, nieodtworzony w izolacji (5/5 rc 0, kD pojedynczo) ani pod obciążeniem równoległym (5/5 rc 0). Nie jest częścią K1 jako czerwień zmierzona; zgłoszenie do osobnego tematu `R-CLAUDE-D5-FLAKE-MAPSTATE-20261231`.
+- Czerwone zmierzone w tym temacie: brak. Jedyna czerwień zmierzona w poz. 198 (`perf-report-pl-en.test.mjs:72`, regex `\d{2}`) jest usunięta w `0c0a988037` (odwołanie, bez nowej poprawki).
+
 ## BLOKADY
 
-- Locale pl_PL.UTF-8 i en_US.UTF-8 niezainstalowane w sandboxie: DO DECYZJI CZŁOWIEKA (ustalenie 4).
-- Pełna macierz 136 x 36: poza zakresem zmierzonym, DO DECYZJI CZŁOWIEKA (ustalenie 5).
-- Flake `main.mapState.test.mjs`: osobny temat, nieprzypisany tutaj.
+- Locale pl_PL.UTF-8 i en_US.UTF-8 niezainstalowane w sandboxie: DO DECYZJI CZŁOWIEKA (ustalenie 4). Do tego czasu wymiar locale NIE został zmierzony w żadnym przebiegu tego tematu (kA, kB, kD i macierz 5 plików wykonano w locale C).
+- K1 jest CZĘŚCIOWE, nie kompletne: zmierzono 136 x 9 (data x strefa, LANG=C) + kA–kD (`clean-test-binaries`) + 5 plików dat-zależnych x 36 kombinacji (daty, strefy, etykiety locale; wszystkie w locale C). NIE zmierzono 136 x locale, w tym pełnej macierzy 136 x 36. Pełna macierz: DO DECYZJI CZŁOWIEKA (ustalenie 5).
+- Flake `main.mapState.test.mjs`: zgłoszony, nieodtworzony; osobny temat (patrz LISTA CZERWONYCH).
 - Fałszywa data to preload `Date` (`fakeclock.mjs`, `FAKE_NOW_MS`), nie `faketime`; nie obejmuje `performance.now()` ani `setTimeout`.
 - Baza wip: w repo jest nowsze `FETCH_HEAD` (`1c689dba1a`, pobrane dispatchem). Gałąź tematu nie została przerebazowana na nowszy wip: poza zakresem tej rundy (FC nie zlecił).
 - Brak push, merge, PR, deployu, zmian w `gra/`, brak wpisu WERSJE.md.
