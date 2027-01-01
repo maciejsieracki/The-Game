@@ -1,0 +1,30 @@
+diplomacyAudience.ts           przypadki=  224 różnice=0 DOM_puste=15/182 NIE_ZMIERZONO=2
+   NIE_ZMIERZONO: muzyka dyplomacji (`startDiplomacyMusic(otherCivId)`/`stopDiplomacyMusic`) — pin: odtwarzacz nie gra (muzyka gry nie uruchomiona), v2: usługa audio niezainstalowana; nie wpływa na DOM
+   NIE_ZMIERZONO: eksploracja wewnątrz koszyka/modalu otwartego z audiencji — tylko pierwszy poziom (koszyk eksplorowany osobno w `diplomacyTradeBasket.ts`)
+diplomacyNegotiationModal.ts   przypadki=  171 różnice=0 DOM_puste=54/138
+diplomacyTradeBasket.ts        przypadki= 8940 różnice=78 asercje_v2=1/1 DOM_puste=135/1774 NIE_ZMIERZONO=8
+   RÓŻNICA koszyk#41(treaty,5,pelny):open @29802
+     pin: er">"na turę"</span><span class="da-deal-total">"łącznie 220 Drewno przez 22 tur"</span></div><div class="cdb-row-qty" data-idx="0" data-side="give"><button class="cdb-row-qty-step dip-muted-btn" data-delta="-10" title="
+     v2 : er">"na turę"</span><span class="da-deal-total">"łącznie 220 Drewno przez 22 tury"</span></div><div class="cdb-row-qty" data-idx="0" data-side="give"><button class="cdb-row-qty-step dip-muted-btn" data-delta="-10" title=
+   RÓŻNICA koszyk#41(treaty,5,pelny):klik#0 @29802
+     pin: er">"na turę"</span><span class="da-deal-total">"łącznie 220 Drewno przez 22 tur"</span></div><div class="cdb-row-qty" data-idx="0" data-side="give"><button class="cdb-row-qty-step dip-muted-btn" data-delta="-10" title="
+     v2 : er">"na turę"</span><span class="da-deal-total">"łącznie 220 Drewno przez 22 tury"</span></div><div class="cdb-row-qty" data-idx="0" data-side="give"><button class="cdb-row-qty-step dip-muted-btn" data-delta="-10" title=
+   RÓŻNICA koszyk#41(treaty,5,pelny):klik#1 @29802
+     pin: er">"na turę"</span><span class="da-deal-total">"łącznie 220 Drewno przez 22 tur"</span></div><div class="cdb-row-qty" data-idx="0" data-side="give"><button class="cdb-row-qty-step dip-muted-btn" data-delta="-10" title="
+     v2 : er">"na turę"</span><span class="da-deal-total">"łącznie 220 Drewno przez 22 tury"</span></div><div class="cdb-row-qty" data-idx="0" data-side="give"><button class="cdb-row-qty-step dip-muted-btn" data-delta="-10" title=
+   RÓŻNICA koszyk#41(treaty,5,pelny):klik#2 @29802
+     pin: er">"na turę"</span><span class="da-deal-total">"łącznie 220 Drewno przez 22 tur"</span></div><div class="cdb-row-qty" data-idx="0" data-side="give"><button class="cdb-row-qty-step dip-muted-btn" data-delta="-10" title="
+     v2 : er">"na turę"</span><span class="da-deal-total">"łącznie 220 Drewno przez 22 tury"</span></div><div class="cdb-row-qty" data-idx="0" data-side="give"><button class="cdb-row-qty-step dip-muted-btn" data-delta="-10" title=
+   RÓŻNICA koszyk#41(treaty,5,pelny):klik#3 @29801
+     pin: er">"na turę"</span><span class="da-deal-total">"łącznie 220 Drewno przez 22 tur"</span></div><div class="cdb-row-qty" data-idx="0" data-side="give"><button class="cdb-row-qty-step dip-muted-btn" data-delta="-10" title="
+     v2 : er">"na turę"</span><span class="da-deal-total">"łącznie 220 Drewno przez 22 tury"</span></div><div class="cdb-row-qty" data-idx="0" data-side="give"><button class="cdb-row-qty-step dip-muted-btn" data-delta="-10" title=
+   NIE_ZMIERZONO: koszyk#1(trade,14,pelny): kliknięto 70 z 72 elementów (limit przypadków)
+   NIE_ZMIERZONO: koszyk#7(trade,14,limit): kliknięto 70 z 138 elementów (limit przypadków)
+   NIE_ZMIERZONO: koszyk#23(treaty,7,minimalny): kliknięto 70 z 128 elementów (limit przypadków)
+   NIE_ZMIERZONO: koszyk#41(treaty,5,pelny): kliknięto 70 z 73 elementów (limit przypadków)
+   NIE_ZMIERZONO: szybka-umowa(pelny): kliknięto 20 z 59 elementów (limit przypadków)
+   NIE_ZMIERZONO: szybka-umowa(sredni): kliknięto 20 z 43 elementów (limit przypadków)
+   NIE_ZMIERZONO: szybka-umowa(limit): kliknięto 20 z 138 elementów (limit przypadków)
+   NIE_ZMIERZONO: pola `validation`/`currencyForbiddenWar`/`treatyPw` w wyniku `basketSummary` — UI ich nie czyta (wartości atrapy harnessu)
+run-repin-ui2e-cycles: web=/tmp/claude-0/s/978716030049/scratchpad/pin-86d510c modułów=3 przypadków=9335 różnic=78 jsdomErrors=0 consoleErrors=0
+exit=1

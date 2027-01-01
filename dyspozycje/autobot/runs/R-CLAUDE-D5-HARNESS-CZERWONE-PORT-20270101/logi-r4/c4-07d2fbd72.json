@@ -1,0 +1,435 @@
+{
+  "pin": "/tmp/claude-0/s/978716030049/scratchpad/pin-07d2fbd72",
+  "totalCases": 1670,
+  "totalDiffs": 1005,
+  "totalApproved": 0,
+  "modules": [
+    {
+      "module": "entityCards/registry.ts",
+      "cases": 314,
+      "diffs": 3,
+      "examples": [
+        {
+          "label": "building(wielka_odlewnia)",
+          "at": 5,
+          "pin": "JSON:null",
+          "v2": "JSON:{\"id\":\"wielka_odlewnia\",\"dajeSzczescie\":false,\"nazwa\":\"Wielka odlewnia\",\"kategoria\":\"Produkcja\",\"grupa\":\"Produkcja surowców\",\"epokaWejscia\":"
+        },
+        {
+          "label": "building(wielka_kuznia)",
+          "at": 5,
+          "pin": "JSON:null",
+          "v2": "JSON:{\"id\":\"wielka_kuznia\",\"dajeSzczescie\":false,\"nazwa\":\"Wielka Kuźnia\",\"kategoria\":\"Produkcja\",\"grupa\":\"Produkcja surowców\",\"epokaWejscia\":4,\"m"
+        },
+        {
+          "label": "building(teatr)",
+          "at": 5,
+          "pin": "JSON:null",
+          "v2": "JSON:{\"id\":\"teatr\",\"dajeSzczescie\":true,\"nazwa\":\"Teatr\",\"kategoria\":\"Kultura\",\"grupa\":\"Nauka i kultura\",\"epokaWejscia\":3,\"maksPoziom\":1,\"nazwyPoz"
+        }
+      ],
+      "notMeasured": []
+    },
+    {
+      "module": "techDiscoveryNotice.ts",
+      "cases": 69,
+      "diffs": 67,
+      "examples": [
+        {
+          "label": "show(Obróbka drewna,{\"kind\":\"completion\"})",
+          "at": 34742,
+          "pin": "ext{font-size:12.5px;line-height:1.4;opacity:.85;overflow-wrap:anywhere;}\\n/* R-WEB-TECH-CARDS-TOP5-IMPLEMENT-Q1 — blok \\\"Top 5 korzyści\\\" karty odkrycia (ten sam layout\\n   'top3'); pozycja 1 = GŁÓWNA KORZYŚĆ, wyróżnion",
+          "v2": "ext{font-size:12.5px;line-height:1.4;opacity:.85;overflow-wrap:anywhere;}\\n/* R-KARTA-JEDNOSTKI-3D-EKSPOZYCJA-UX-Q1 — DIORAMA (Wariant A z zaakceptowanej makiety).\\n   Reguły .entity-card-header/.entity-card-medallion/.e"
+        },
+        {
+          "label": "show(Obróbka drewna,{\"kind\":\"era\",\"eraIndex\":2,\"tree\":true})",
+          "at": 14270,
+          "pin": "iemal niezmienione od tysięcy lat.\"</p></div><section class=\"entity-card-section\" data-section-key=\"top5\"><h3 class=\"entity-card-section-heading\"><span class=\"entity-card-section-heading-label\">\"Top 5 korzyści\"</span></h",
+          "v2": "iemal niezmienione od tysięcy lat.\"</p></div><section class=\"entity-card-section entity-card-section--hi\" data-open=\"1\" data-section-key=\"actions\"><button aria-expanded=\"true\" class=\"entity-card-section-head\" type=\"butto"
+        },
+        {
+          "label": "show(Obróbka drewna,{\"kind\":\"preview\",\"research\":true,\"tree\":true})",
+          "at": 14342,
+          "pin": "iemal niezmienione od tysięcy lat.\"</p></div><section class=\"entity-card-section\" data-section-key=\"top5\"><h3 class=\"entity-card-section-heading\"><span class=\"entity-card-section-heading-label\">\"Top 5 korzyści\"</span></h",
+          "v2": "iemal niezmienione od tysięcy lat.\"</p></div><section class=\"entity-card-section entity-card-section--hi\" data-open=\"1\" data-section-key=\"actions\"><button aria-expanded=\"true\" class=\"entity-card-section-head\" type=\"butto"
+        },
+        {
+          "label": "show(Obróbka drewna,{\"eraIndex\":9,\"research\":true})",
+          "at": 14267,
+          "pin": "iemal niezmienione od tysięcy lat.\"</p></div><section class=\"entity-card-section\" data-section-key=\"top5\"><h3 class=\"entity-card-section-heading\"><span class=\"entity-card-section-heading-label\">\"Top 5 korzyści\"</span></h",
+          "v2": "iemal niezmienione od tysięcy lat.\"</p></div><section class=\"entity-card-section entity-card-section--hi\" data-open=\"1\" data-section-key=\"actions\"><button aria-expanded=\"true\" class=\"entity-card-section-head\" type=\"butto"
+        },
+        {
+          "label": "show(Obróbka drewna,{\"kind\":\"preview\"})",
+          "at": 14342,
+          "pin": "iemal niezmienione od tysięcy lat.\"</p></div><section class=\"entity-card-section\" data-section-key=\"top5\"><h3 class=\"entity-card-section-heading\"><span class=\"entity-card-section-heading-label\">\"Top 5 korzyści\"</span></h",
+          "v2": "iemal niezmienione od tysięcy lat.\"</p></div><section class=\"entity-card-section entity-card-section--hi\" data-open=\"1\" data-section-key=\"actions\"><button aria-expanded=\"true\" class=\"entity-card-section-head\" type=\"butto"
+        }
+      ],
+      "notMeasured": [
+        "`_legacyShowTechDiscoveryNotice` (pin :880-935) — fallback wołany tylko gdy ścieżka entityCards rzuci wyjątek; na danych pinu nieosiągalny (każda technologia ma wiersz). Kod skopiowany bez zmian poza odczytem katalogu w `buildBody` (diff)"
+      ],
+      "domCases": 68,
+      "v2Assertions": [
+        {
+          "check": "show: ścieżka entityCards (.tdn-entity-card-v2), nie legacy (56/56)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "entityCards/unitAdapter.ts",
+      "cases": 76,
+      "diffs": 54,
+      "examples": [
+        {
+          "label": "unitAdapter(wojownik)#0",
+          "at": 758,
+          "pin": "ych armii.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Premia przeciw włócznikom 15%\",\"value\":\"Ma wyraźną przewagę taktyczną w starciu z włócznikami dzięki bonusowi +15% do ataku przeciw temu typ",
+          "v2": "ych armii.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Bonus vs Spearman 15%\",\"value\":\"Ma wyraźną przewagę taktyczną w starciu z włócznikami dzięki bonusowi +15% do ataku przeciw temu typowi.\"},{"
+        },
+        {
+          "label": "unitAdapter(wlocznik)#0",
+          "at": 782,
+          "pin": "kawalerii.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Premia przeciw konnym 50%\",\"value\":\"Potężna przewaga +50% do ataku przeciw jednostkom konnym, czyni ją naturalnym kontrą dla kawalerii.\"},{\"",
+          "v2": "kawalerii.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Bonus vs Mount 50%\",\"value\":\"Potężna przewaga +50% do ataku przeciw jednostkom konnym, czyni ją naturalnym kontrą dla kawalerii.\"},{\"label\":"
+        },
+        {
+          "label": "unitAdapter(wojownik_z_mieczem_i_tarcza)#0",
+          "at": 970,
+          "pin": "ż u Wojownika (Uderzenie 4), zadaje więcej obrażeń w starciu wręcz.\"},{\"label\":\"Premia przeciw włócznikom 15%\",\"value\":\"Zachowuje przewagę taktyczną przeciw włócznikom odziedziczoną po Wojowniku.\"},{\"label\":\"Zdrowie: 100",
+          "v2": "ż u Wojownika (Uderzenie 4), zadaje więcej obrażeń w starciu wręcz.\"},{\"label\":\"Bonus vs Spearman 15%\",\"value\":\"Zachowuje przewagę taktyczną przeciw włócznikom odziedziczoną po Wojowniku.\"},{\"label\":\"Health 100\",\"value\":"
+        },
+        {
+          "label": "unitAdapter(rydwan_woly)#0",
+          "at": 817,
+          "pin": "ystansowe.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Premia przeciw jednostkom dystansowym 50% i przeciw procarzom 50%\",\"value\":\"Druzgocąca przewaga nad jednostkami dystansowymi, dosięga je zan",
+          "v2": "ystansowe.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Bonus vs Distance 50% i vs Slinger 50%\",\"value\":\"Druzgocąca przewaga nad jednostkami dystansowymi, dosięga je zanim zdążą się wycofać.\"},{\"l"
+        },
+        {
+          "label": "unitAdapter(konnica)#0",
+          "at": 1064,
+          "pin": "ć wśród jednostek tej partii, idealna do szybkich uderzeń z flanki.\"},{\"label\":\"Premia przeciw jednostkom dystansowym 50% i przeciw procarzom 50%\",\"value\":\"Miażdżąca przewaga nad jednostkami dystansowymi, podobnie jak u ",
+          "v2": "ć wśród jednostek tej partii, idealna do szybkich uderzeń z flanki.\"},{\"label\":\"Bonus vs Distance 50% i vs Slinger 50%\",\"value\":\"Miażdżąca przewaga nad jednostkami dystansowymi, podobnie jak u rydwanu.\"},{\"label\":\"Pancer"
+        }
+      ],
+      "notMeasured": []
+    },
+    {
+      "module": "sciencePicker.ts",
+      "cases": 258,
+      "diffs": 36,
+      "examples": [
+        {
+          "label": "show(podgląd-bez-haków,legacy)",
+          "at": 480,
+          "pin": "ay.dock{\\n  z-index:314;inset:auto;left:calc(86px + min(24vw, 340px) + 8px);top:var(--civ-hud-toolbar-top,104px);bottom:calc(56px + 2mm);right:12px;\\n  background:transparent;backdrop-filter:none;overflow:hidden;padding:",
+          "v2": "ay.dock{\\n  z-index:314;inset:auto;left:calc(86px + min(24vw, 340px) + 8px);top:104px;bottom:calc(56px + 2mm);right:12px;\\n  background:transparent;backdrop-filter:none;overflow:hidden;padding:0;pointer-events:none;}\\n.c"
+        },
+        {
+          "label": "close(podgląd-bez-haków,legacy)",
+          "at": 480,
+          "pin": "ay.dock{\\n  z-index:314;inset:auto;left:calc(86px + min(24vw, 340px) + 8px);top:var(--civ-hud-toolbar-top,104px);bottom:calc(56px + 2mm);right:12px;\\n  background:transparent;backdrop-filter:none;overflow:hidden;padding:",
+          "v2": "ay.dock{\\n  z-index:314;inset:auto;left:calc(86px + min(24vw, 340px) + 8px);top:104px;bottom:calc(56px + 2mm);right:12px;\\n  background:transparent;backdrop-filter:none;overflow:hidden;padding:0;pointer-events:none;}\\n.c"
+        },
+        {
+          "label": "show(podgląd-bez-haków,dock)",
+          "at": 480,
+          "pin": "ay.dock{\\n  z-index:314;inset:auto;left:calc(86px + min(24vw, 340px) + 8px);top:var(--civ-hud-toolbar-top,104px);bottom:calc(56px + 2mm);right:12px;\\n  background:transparent;backdrop-filter:none;overflow:hidden;padding:",
+          "v2": "ay.dock{\\n  z-index:314;inset:auto;left:calc(86px + min(24vw, 340px) + 8px);top:104px;bottom:calc(56px + 2mm);right:12px;\\n  background:transparent;backdrop-filter:none;overflow:hidden;padding:0;pointer-events:none;}\\n.c"
+        },
+        {
+          "label": "close(podgląd-bez-haków,dock)",
+          "at": 480,
+          "pin": "ay.dock{\\n  z-index:314;inset:auto;left:calc(86px + min(24vw, 340px) + 8px);top:var(--civ-hud-toolbar-top,104px);bottom:calc(56px + 2mm);right:12px;\\n  background:transparent;backdrop-filter:none;overflow:hidden;padding:",
+          "v2": "ay.dock{\\n  z-index:314;inset:auto;left:calc(86px + min(24vw, 340px) + 8px);top:104px;bottom:calc(56px + 2mm);right:12px;\\n  background:transparent;backdrop-filter:none;overflow:hidden;padding:0;pointer-events:none;}\\n.c"
+        },
+        {
+          "label": "show(podgląd-tempo,legacy)",
+          "at": 480,
+          "pin": "ay.dock{\\n  z-index:314;inset:auto;left:calc(86px + min(24vw, 340px) + 8px);top:var(--civ-hud-toolbar-top,104px);bottom:calc(56px + 2mm);right:12px;\\n  background:transparent;backdrop-filter:none;overflow:hidden;padding:",
+          "v2": "ay.dock{\\n  z-index:314;inset:auto;left:calc(86px + min(24vw, 340px) + 8px);top:104px;bottom:calc(56px + 2mm);right:12px;\\n  background:transparent;backdrop-filter:none;overflow:hidden;padding:0;pointer-events:none;}\\n.c"
+        }
+      ],
+      "notMeasured": [
+        "przewijanie (`scrollIntoView`, pin :1467,1483) — jsdom bez układu; no-op po obu stronach",
+        "pozycja dymka (`moveTooltip`, `offsetWidth`/`innerWidth`) — jsdom bez układu (0×0); porównany tylko jako ten sam wynik",
+        "gałąź `catch` renderu (pin :1434-1443) — nieosiągalna na danych harnessu"
+      ],
+      "domCases": 36,
+      "v2Assertions": [
+        {
+          "check": "show: drzewko SVG z węzłami, bez gałęzi błędu (18/18)",
+          "ok": true
+        },
+        {
+          "check": "v2 nie importuje buildHubTechEntries (lista huba = ResearchViewDto.hubEntries)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "entityCards/buildingAdapter.ts",
+      "cases": 225,
+      "diffs": 225,
+      "examples": [
+        {
+          "label": "buildingAdapter(stolarnia)#0",
+          "at": 1145,
+          "pin": "ziej zaawansowanych warsztatów rzemieślniczych.\"}],\"layout\":\"prose\"},{\"key\":\"top5\",\"title\":\"Top 5\",\"rows\":[{\"label\":\"+10% drewna w całym państwie\",\"value\":\"Każda Stolarnia w dowolnym mieście zwiększa wydobycie drewna cał",
+          "v2": "ziej zaawansowanych warsztatów rzemieślniczych.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Wzrost Pracy\",\"value\":\"Dodaje 5 punktów Pracy do miasta, rosnąc o kolejne 3 z każdym poziomem rozbudowy"
+        },
+        {
+          "label": "buildingAdapter(stolarnia)#1",
+          "at": 1145,
+          "pin": "ziej zaawansowanych warsztatów rzemieślniczych.\"}],\"layout\":\"prose\"},{\"key\":\"top5\",\"title\":\"Top 5\",\"rows\":[{\"label\":\"+10% drewna w całym państwie\",\"value\":\"Każda Stolarnia w dowolnym mieście zwiększa wydobycie drewna cał",
+          "v2": "ziej zaawansowanych warsztatów rzemieślniczych.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Wzrost Pracy\",\"value\":\"Dodaje 5 punktów Pracy do miasta, rosnąc o kolejne 3 z każdym poziomem rozbudowy"
+        },
+        {
+          "label": "buildingAdapter(stolarnia)#2",
+          "at": 1145,
+          "pin": "ziej zaawansowanych warsztatów rzemieślniczych.\"}],\"layout\":\"prose\"},{\"key\":\"top5\",\"title\":\"Top 5\",\"rows\":[{\"label\":\"+10% drewna w całym państwie\",\"value\":\"Każda Stolarnia w dowolnym mieście zwiększa wydobycie drewna cał",
+          "v2": "ziej zaawansowanych warsztatów rzemieślniczych.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Wzrost Pracy\",\"value\":\"Dodaje 5 punktów Pracy do miasta, rosnąc o kolejne 3 z każdym poziomem rozbudowy"
+        },
+        {
+          "label": "buildingAdapter(stolarnia)#3",
+          "at": 1145,
+          "pin": "ziej zaawansowanych warsztatów rzemieślniczych.\"}],\"layout\":\"prose\"},{\"key\":\"top5\",\"title\":\"Top 5\",\"rows\":[{\"label\":\"+10% drewna w całym państwie\",\"value\":\"Każda Stolarnia w dowolnym mieście zwiększa wydobycie drewna cał",
+          "v2": "ziej zaawansowanych warsztatów rzemieślniczych.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Wzrost Pracy\",\"value\":\"Dodaje 5 punktów Pracy do miasta, rosnąc o kolejne 3 z każdym poziomem rozbudowy"
+        },
+        {
+          "label": "buildingAdapter(stolarnia)#4",
+          "at": 1145,
+          "pin": "ziej zaawansowanych warsztatów rzemieślniczych.\"}],\"layout\":\"prose\"},{\"key\":\"top5\",\"title\":\"Top 5\",\"rows\":[{\"label\":\"+10% drewna w całym państwie\",\"value\":\"Każda Stolarnia w dowolnym mieście zwiększa wydobycie drewna cał",
+          "v2": "ziej zaawansowanych warsztatów rzemieślniczych.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Wzrost Pracy\",\"value\":\"Dodaje 5 punktów Pracy do miasta, rosnąc o kolejne 3 z każdym poziomem rozbudowy"
+        }
+      ],
+      "notMeasured": [],
+      "v2Assertions": [
+        {
+          "check": "dostawca BuildingCardRulesDto wołany (karta budynku czyta reguły z DTO)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "scienceHubHud.ts",
+      "cases": 67,
+      "diffs": 17,
+      "examples": [
+        {
+          "label": "hub(p0-plan0-gate0)",
+          "at": 94,
+          "pin": "tyle id=\"civ-science-hub-hud-css-v2\">\"\\n.civ-science-hub-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 1",
+          "v2": "tyle id=\"civ-science-hub-hud-css-v2\">\"\\n.civ-science-hub-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-index:313;display:no"
+        },
+        {
+          "label": "hub(p0-plan1-gate1)",
+          "at": 94,
+          "pin": "tyle id=\"civ-science-hub-hud-css-v2\">\"\\n.civ-science-hub-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 1",
+          "v2": "tyle id=\"civ-science-hub-hud-css-v2\">\"\\n.civ-science-hub-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-index:313;display:no"
+        },
+        {
+          "label": "hub(p0-plan2-gate2)",
+          "at": 94,
+          "pin": "tyle id=\"civ-science-hub-hud-css-v2\">\"\\n.civ-science-hub-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 1",
+          "v2": "tyle id=\"civ-science-hub-hud-css-v2\">\"\\n.civ-science-hub-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-index:313;display:no"
+        },
+        {
+          "label": "hub(p0-plan3-gate3)",
+          "at": 94,
+          "pin": "tyle id=\"civ-science-hub-hud-css-v2\">\"\\n.civ-science-hub-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 1",
+          "v2": "tyle id=\"civ-science-hub-hud-css-v2\">\"\\n.civ-science-hub-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-index:313;display:no"
+        },
+        {
+          "label": "hub(p1-plan0-gate1)",
+          "at": 94,
+          "pin": "tyle id=\"civ-science-hub-hud-css-v2\">\"\\n.civ-science-hub-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 1",
+          "v2": "tyle id=\"civ-science-hub-hud-css-v2\">\"\\n.civ-science-hub-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:260px;max-width:calc(100vw - 86px - 12px);z-index:313;display:no"
+        }
+      ],
+      "notMeasured": [
+        "przeciąganie planu (`dragstart`/`drop`, `DataTransfer`) — jsdom nie implementuje DnD; kod skopiowany bez zmian (diff)",
+        "zamknięcie kliknięciem poza panelem (`bindHudPanelOutsideDismiss`, moduł P5.1) — wspólny `document` obu stron, nie wysyłane"
+      ],
+      "domCases": 17,
+      "v2Assertions": [
+        {
+          "check": "hub: panel z wierszami (.sh-item / .sh-empty) w stanie otwartym (17/17)",
+          "ok": true
+        },
+        {
+          "check": "PLAN_MAX z katalogu = RESEARCH_QUEUE_MAX pinu (4 sloty planu)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "entityCards/improvementAdapter.ts",
+      "cases": 24,
+      "diffs": 22,
+      "examples": [
+        {
+          "label": "improvementAdapter(farma)#0",
+          "at": 990,
+          "pin": "+3\",\"emphasize\":true},{\"label\":\"Praca\",\"value\":\"+3\",\"emphasize\":true},{\"label\":\"Podatek\",\"value\":\"+3\",\"emphasize\":true}]},{\"key\":\"resources\",\"title\":\"Surowce i terytorium\",\"rows\":[]},{\"key\":\"unlocks\",\"title\":\"Dodatkowe i",
+          "v2": "+3\",\"emphasize\":true},{\"label\":\"Praca\",\"value\":\"+3\",\"emphasize\":true},{\"label\":\"Handel\",\"value\":\"+3\",\"emphasize\":true}]},{\"key\":\"resources\",\"title\":\"Surowce i terytorium\",\"rows\":[]},{\"key\":\"unlocks\",\"title\":\"Dodatkowe in"
+        },
+        {
+          "label": "improvementAdapter(irygacja)#0",
+          "at": 688,
+          "pin": "\"},{\"label\":\"Technologia\",\"value\":\"Irygacja\"},{\"label\":\"Koszt (Praca)\",\"value\":\"60 P\"},{\"label\":\"Warunek\",\"value\":\"TYLKO pole sąsiadujące z rzeką (1 pole) lub na rzece — BRAK łańcuchów; kluczowa nad Nilem\"}]},{\"key\":\"cha",
+          "v2": "\"},{\"label\":\"Technologia\",\"value\":\"Irygacja\"},{\"label\":\"Koszt (Praca)\",\"value\":\"30 P\"},{\"label\":\"Warunek\",\"value\":\"TYLKO pole sąsiadujące z rzeką (1 pole) lub na rzece — BRAK łańcuchów; kluczowa nad Nilem\"}]},{\"key\":\"cha"
+        },
+        {
+          "label": "improvementAdapter(bydlo)#0",
+          "at": 1067,
+          "pin": "+2\",\"emphasize\":true},{\"label\":\"Praca\",\"value\":\"+4\",\"emphasize\":true},{\"label\":\"Podatek\",\"value\":\"+3\",\"emphasize\":true}]},{\"key\":\"resources\",\"title\":\"Surowce i terytorium\",\"rows\":[{\"label\":\"Odblokowuje surowiec\",\"value\":",
+          "v2": "+2\",\"emphasize\":true},{\"label\":\"Praca\",\"value\":\"+4\",\"emphasize\":true},{\"label\":\"Handel\",\"value\":\"+3\",\"emphasize\":true}]},{\"key\":\"resources\",\"title\":\"Surowce i terytorium\",\"rows\":[{\"label\":\"Odblokowuje surowiec\",\"value\":\""
+        },
+        {
+          "label": "improvementAdapter(owce)#0",
+          "at": 1041,
+          "pin": "+1\",\"emphasize\":true},{\"label\":\"Praca\",\"value\":\"+2\",\"emphasize\":true},{\"label\":\"Podatek\",\"value\":\"+2\",\"emphasize\":true}]},{\"key\":\"resources\",\"title\":\"Surowce i terytorium\",\"rows\":[{\"label\":\"Odblokowuje surowiec\",\"value\":",
+          "v2": "+1\",\"emphasize\":true},{\"label\":\"Praca\",\"value\":\"+2\",\"emphasize\":true},{\"label\":\"Handel\",\"value\":\"+2\",\"emphasize\":true}]},{\"key\":\"resources\",\"title\":\"Surowce i terytorium\",\"rows\":[{\"label\":\"Odblokowuje surowiec\",\"value\":\""
+        },
+        {
+          "label": "improvementAdapter(lama)#0",
+          "at": 1091,
+          "pin": "+1\",\"emphasize\":true},{\"label\":\"Praca\",\"value\":\"+3\",\"emphasize\":true},{\"label\":\"Podatek\",\"value\":\"+3\",\"emphasize\":true}]},{\"key\":\"resources\",\"title\":\"Surowce i terytorium\",\"rows\":[{\"label\":\"Odblokowuje surowiec\",\"value\":",
+          "v2": "+1\",\"emphasize\":true},{\"label\":\"Praca\",\"value\":\"+3\",\"emphasize\":true},{\"label\":\"Handel\",\"value\":\"+3\",\"emphasize\":true}]},{\"key\":\"resources\",\"title\":\"Surowce i terytorium\",\"rows\":[{\"label\":\"Odblokowuje surowiec\",\"value\":\""
+        }
+      ],
+      "notMeasured": []
+    },
+    {
+      "module": "entityCards/technologyAdapter.ts",
+      "cases": 33,
+      "diffs": 33,
+      "examples": [
+        {
+          "label": "technologyAdapter(obrobka_drewna)#0",
+          "at": 819,
+          "pin": ":\"1\"},{\"label\":\"Surowiec (wymóg badania)\",\"value\":\"Dostęp do drewna\"}]},{\"key\":\"top5\",\"title\":\"Top 5 korzyści\",\"rows\":[{\"label\":\"Tartak: +50 drewna na turę do magazynu państwa\",\"value\":\"Ulepszenie pola lasu; drewno trafi",
+          "v2": ":\"1\"},{\"label\":\"Surowiec (wymóg badania)\",\"value\":\"Dostęp do drewna\"}]},{\"key\":\"actions\",\"title\":\"Co możesz teraz zrobić\",\"rows\":[{\"label\":\"Możesz teraz\",\"value\":\"Sprawdź dostęp do surowca: drewno.\",\"badge\":{\"kind\":\"ok\","
+        },
+        {
+          "label": "technologyAdapter(murarstwo)#0",
+          "at": 845,
+          "pin": ":\"2\"},{\"label\":\"Surowiec (wymóg badania)\",\"value\":\"Dostęp do kamień\"}]},{\"key\":\"top5\",\"title\":\"Top 5 korzyści\",\"rows\":[{\"label\":\"Kamieniołom: +50 kamienia na turę do magazynu\",\"value\":\"Ulepszenie wzgórza lub gór; kamień ",
+          "v2": ":\"2\"},{\"label\":\"Surowiec (wymóg badania)\",\"value\":\"Dostęp do kamień\"}]},{\"key\":\"actions\",\"title\":\"Co możesz teraz zrobić\",\"rows\":[{\"label\":\"Możesz teraz\",\"value\":\"Sprawdź dostęp do surowca: kamien, ruda.\",\"badge\":{\"kind\""
+        },
+        {
+          "label": "technologyAdapter(rolnictwo)#0",
+          "at": 930,
+          "pin": "i\"},{\"label\":\"Epoka\",\"value\":\"Kamień\"},{\"label\":\"Poziom\",\"value\":\"1\"}]},{\"key\":\"top5\",\"title\":\"Top 5 korzyści\",\"rows\":[{\"label\":\"Farma: +3 żywności, +3 Pracy, +3 podatku na polu\",\"value\":\"Podstawowe ulepszenie łąki lub r",
+          "v2": "i\"},{\"label\":\"Epoka\",\"value\":\"Kamień\"},{\"label\":\"Poziom\",\"value\":\"1\"}]},{\"key\":\"actions\",\"title\":\"Co możesz teraz zrobić\",\"rows\":[{\"label\":\"Najpierw spełnij\",\"value\":\"Przygotuj Farma, Tarasy uprawne na odpowiednim złożu."
+        },
+        {
+          "label": "technologyAdapter(owiectwo)#0",
+          "at": 813,
+          "pin": "i\"},{\"label\":\"Epoka\",\"value\":\"Kamień\"},{\"label\":\"Poziom\",\"value\":\"1\"}]},{\"key\":\"top5\",\"title\":\"Top 5 korzyści\",\"rows\":[{\"label\":\"Obóz łowiecki: +1 żywności, +1 Pracy, +3 podatku\",\"value\":\"Ulepszenie lasu — jedno pole daj",
+          "v2": "i\"},{\"label\":\"Epoka\",\"value\":\"Kamień\"},{\"label\":\"Poziom\",\"value\":\"1\"}]},{\"key\":\"actions\",\"title\":\"Co możesz teraz zrobić\",\"rows\":[{\"label\":\"Najpierw spełnij\",\"value\":\"Przygotuj Obóz łowiecki na odpowiednim złożu.\",\"badge"
+        },
+        {
+          "label": "technologyAdapter(ucznictwo)#0",
+          "at": 946,
+          "pin": ":\"3\"},{\"label\":\"Surowiec (wymóg badania)\",\"value\":\"Dostęp do drewna\"}]},{\"key\":\"top5\",\"title\":\"Top 5 korzyści\",\"rows\":[{\"label\":\"Łucznik: zasięg 3 pola, Obrona 6 (Oszczepnik: 2 i 4)\",\"value\":\"Pierwsza jednostka razi wrog",
+          "v2": ":\"3\"},{\"label\":\"Surowiec (wymóg badania)\",\"value\":\"Dostęp do drewna\"}]},{\"key\":\"actions\",\"title\":\"Co możesz teraz zrobić\",\"rows\":[],\"collapsible\":true,\"openDefault\":true,\"highlighted\":true},{\"key\":\"buildings\",\"title\":\"Bu"
+        }
+      ],
+      "notMeasured": []
+    },
+    {
+      "module": "entityCards/renderer.ts",
+      "cases": 584,
+      "diffs": 527,
+      "examples": [
+        {
+          "label": "ENTITY_CARD_CSS",
+          "at": 23528,
+          "pin": "ext{font-size:12.5px;line-height:1.4;opacity:.85;overflow-wrap:anywhere;}\\n/* R-WEB-TECH-CARDS-TOP5-IMPLEMENT-Q1 — blok \\\"Top 5 korzyści\\\" karty odkrycia (ten sam layout\\n   'top3'); pozycja 1 = GŁÓWNA KORZYŚĆ, wyróżnion",
+          "v2": "ext{font-size:12.5px;line-height:1.4;opacity:.85;overflow-wrap:anywhere;}\\n/* R-KARTA-JEDNOSTKI-3D-EKSPOZYCJA-UX-Q1 — DIORAMA (Wariant A z zaakceptowanej makiety).\\n   Reguły .entity-card-header/.entity-card-medallion/.e"
+        },
+        {
+          "label": "data(unit/wojownik)#0",
+          "at": 457,
+          "pin": "ych armii.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Premia przeciw włócznikom 15%\",\"value\":\"Ma wyraźną przewagę taktyczną w starciu z włócznikami dzięki bonusowi +15% do ataku przeciw temu typ",
+          "v2": "ych armii.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Bonus vs Spearman 15%\",\"value\":\"Ma wyraźną przewagę taktyczną w starciu z włócznikami dzięki bonusowi +15% do ataku przeciw temu typowi.\"},{"
+        },
+        {
+          "label": "render(unit/wojownik)",
+          "at": 2751,
+          "pin": "\"1\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Premia przeciw włócznikom 15%\"</b><span class=\"entity-card-top3-text\">\"Ma wyraźną przewagę taktyczną w starciu z włócznikami dzięki bonusowi",
+          "v2": "\"1\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Bonus vs Spearman 15%\"</b><span class=\"entity-card-top3-text\">\"Ma wyraźną przewagę taktyczną w starciu z włócznikami dzięki bonusowi +15% do"
+        },
+        {
+          "label": "data(unit/wlocznik)#0",
+          "at": 495,
+          "pin": "kawalerii.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Premia przeciw konnym 50%\",\"value\":\"Potężna przewaga +50% do ataku przeciw jednostkom konnym, czyni ją naturalnym kontrą dla kawalerii.\"},{\"",
+          "v2": "kawalerii.\"}],\"layout\":\"prose\"},{\"key\":\"top3\",\"title\":\"Top 3\",\"rows\":[{\"label\":\"Bonus vs Mount 50%\",\"value\":\"Potężna przewaga +50% do ataku przeciw jednostkom konnym, czyni ją naturalnym kontrą dla kawalerii.\"},{\"label\":"
+        },
+        {
+          "label": "render(unit/wlocznik)",
+          "at": 3042,
+          "pin": "\"1\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Premia przeciw konnym 50%\"</b><span class=\"entity-card-top3-text\">\"Potężna przewaga +50% do ataku przeciw jednostkom konnym, czyni ją natura",
+          "v2": "\"1\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Bonus vs Mount 50%\"</b><span class=\"entity-card-top3-text\">\"Potężna przewaga +50% do ataku przeciw jednostkom konnym, czyni ją naturalnym ko"
+        }
+      ],
+      "notMeasured": [
+        "miniatura jednostki w medalionie (`unit3d` → `mountUnitMiniPreview`, kolejka rAF): pin renderuje WebGL (three), v2 obraz z Rust/placeholder (D-UI-3, P5.2) — zrzut DOM robiony PRZED rAF (stan „…” identyczny), stan po rAF nieporównywalny",
+        "klawisz Escape (stos `escapeOverlayStack.ts`, moduł P5.1) — nie wysyłany (wspólny `document` obu stron)"
+      ],
+      "domCases": 204,
+      "v2Assertions": [
+        {
+          "check": "render: karta .entity-card z tytułem w DOM v2 (190/190)",
+          "ok": false
+        }
+      ],
+      "v2AssertionsFailed": 1
+    },
+    {
+      "module": "entityCards/wonderAdapter.ts",
+      "cases": 20,
+      "diffs": 20,
+      "examples": [
+        {
+          "label": "wonderAdapter(piramidy)#0",
+          "at": 891,
+          "pin": "ey\":\"availability\",\"title\":\"Dostępność\",\"rows\":[{\"label\":\"Cywilizacje\",\"value\":\"Egipt\"},{\"label\":\"Dostęp\",\"value\":\"Wyłączny (tylko wskazane cywilizacje)\"},{\"label\":\"Epoka wejścia\",\"value\":\"1\"},{\"label\":\"Wymagany teren\",\"",
+          "v2": "ey\":\"availability\",\"title\":\"Dostępność\",\"rows\":[{\"label\":\"Cywilizacje\",\"value\":\"egipt\"},{\"label\":\"Dostęp\",\"value\":\"Wyłączny (tylko wskazane cywilizacje)\"},{\"label\":\"Epoka wejścia\",\"value\":\"1\"},{\"label\":\"Wymagany teren\",\""
+        },
+        {
+          "label": "wonderAdapter(wielka_stela)#0",
+          "at": 899,
+          "pin": "ey\":\"availability\",\"title\":\"Dostępność\",\"rows\":[{\"label\":\"Cywilizacje\",\"value\":\"Zulusi\"},{\"label\":\"Dostęp\",\"value\":\"Wyłączny (tylko wskazane cywilizacje)\"},{\"label\":\"Epoka wejścia\",\"value\":\"2\"},{\"label\":\"Wymagany teren\",",
+          "v2": "ey\":\"availability\",\"title\":\"Dostępność\",\"rows\":[{\"label\":\"Cywilizacje\",\"value\":\"zulusi\"},{\"label\":\"Dostęp\",\"value\":\"Wyłączny (tylko wskazane cywilizacje)\"},{\"label\":\"Epoka wejścia\",\"value\":\"2\"},{\"label\":\"Wymagany teren\","
+        },
+        {
+          "label": "wonderAdapter(wiszace_ogrody)#0",
+          "at": 903,
+          "pin": "ey\":\"availability\",\"title\":\"Dostępność\",\"rows\":[{\"label\":\"Cywilizacje\",\"value\":\"Babilonia\"},{\"label\":\"Dostęp\",\"value\":\"Wyłączny (tylko wskazane cywilizacje)\"},{\"label\":\"Epoka wejścia\",\"value\":\"2\"},{\"label\":\"Wymagany tere",
+          "v2": "ey\":\"availability\",\"title\":\"Dostępność\",\"rows\":[{\"label\":\"Cywilizacje\",\"value\":\"babilonia\"},{\"label\":\"Dostęp\",\"value\":\"Wyłączny (tylko wskazane cywilizacje)\"},{\"label\":\"Epoka wejścia\",\"value\":\"2\"},{\"label\":\"Wymagany tere"
+        },
+        {
+          "label": "wonderAdapter(wyrocznia)#0",
+          "at": 893,
+          "pin": "ey\":\"availability\",\"title\":\"Dostępność\",\"rows\":[{\"label\":\"Cywilizacje\",\"value\":\"Egipt, Sumerowie, Babilonia, Grecy, Hetyci, Celtowie, Harappa, Fenicjanie, Germanie, Inkowie, Chińczycy, Rzymianie, Asyria, Zulusi, Słowiani",
+          "v2": "ey\":\"availability\",\"title\":\"Dostępność\",\"rows\":[{\"label\":\"Cywilizacje\",\"value\":\"egipt, sumer, babilonia, grecy, hetyci, celtowie, harappa, fenicjanie, germanie, inkowie, chinczycy, rzymianie, asyria, zulusi, slowianie\"},"
+        },
+        {
+          "label": "wonderAdapter(roquepertuse)#0",
+          "at": 969,
+          "pin": "ey\":\"availability\",\"title\":\"Dostępność\",\"rows\":[{\"label\":\"Cywilizacje\",\"value\":\"Celtowie\"},{\"label\":\"Dostęp\",\"value\":\"Wyłączny (tylko wskazane cywilizacje)\"},{\"label\":\"Epoka wejścia\",\"value\":\"3\"},{\"label\":\"Wymagany teren",
+          "v2": "ey\":\"availability\",\"title\":\"Dostępność\",\"rows\":[{\"label\":\"Cywilizacje\",\"value\":\"celtowie\"},{\"label\":\"Dostęp\",\"value\":\"Wyłączny (tylko wskazane cywilizacje)\"},{\"label\":\"Epoka wejścia\",\"value\":\"3\"},{\"label\":\"Wymagany teren"
+        }
+      ],
+      "notMeasured": []
+    }
+  ]
+}

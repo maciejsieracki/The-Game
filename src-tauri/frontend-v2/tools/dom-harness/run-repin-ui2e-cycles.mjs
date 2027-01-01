@@ -28,6 +28,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { bundle } from './build.mjs';
+import { isApprovedText } from './k4-dom-expand.mjs';
 
 // Z1 (r2): wyjątek/odrzucenie spoza `try` (np. `mkdtempSync` ENOENT, błąd importu) = EXIT 2, nigdy domyślne EXIT 1 Node —
 // EXIT 1 jest zarezerwowane dla „≥ 1 różnica” (czytane przez `mutate-repin-ui2e.mjs`). `process.stderr` — `console.error`
@@ -227,6 +228,12 @@ try {
   function record(mod, label, a, b) {
     const r = R(mod);
     r.cases++;
+    // Approved text divergences (tools/i18n-web-divergence.json, as in run-repin-ui2c/ui2e): the port text with
+    // approved pairs replaced by webValue must equal the reference byte for byte; any other difference still counts.
+    if (isApprovedText(a, b)) {
+      r.approvedText = (r.approvedText ?? 0) + 1;
+      return;
+    }
     if (a !== b) {
       r.diffs++;
       if (STOP_ON_DIFF) throw new StopOnDiff(`${mod}: ${label}`);
@@ -1206,8 +1213,10 @@ try {
   const rows = [...MODS, ...(results.has('sidePanelEventFilter.ts') ? ['sidePanelEventFilter.ts'] : [])].filter(want).map((m) => R(m));
   let totalCases = 0;
   let totalDiffs = 0;
+  let totalApproved = 0;
   for (const r of rows) {
     totalCases += r.cases;
+    totalApproved += r.approvedText ?? 0;
     totalDiffs += r.diffs + (r.v2AssertionsFailed ?? 0);
     const extra = [];
     if (r.v2Assertions) extra.push(`asercje_v2=${r.v2Assertions.length - r.v2AssertionsFailed}/${r.v2Assertions.length}`);
@@ -1218,10 +1227,10 @@ try {
     for (const nm of r.notMeasured) console.log(`   NIE_ZMIERZONO: ${nm}`);
     for (const a of r.v2Assertions ?? []) if (!a.ok) console.log(`   ASERCJA_V2_NIESPEŁNIONA: ${a.check}`);
   }
-  console.log(`run-repin-ui2e-cycles: web=${PIN_DIR} modułów=${rows.length} przypadków=${totalCases} różnic=${totalDiffs} jsdomErrors=${jsdomErrors.length} consoleErrors=${consoleErrors.length}`);
+  console.log(`run-repin-ui2e-cycles: web=${PIN_DIR} modułów=${rows.length} przypadków=${totalCases} różnic=${totalDiffs} approved=${totalApproved} jsdomErrors=${jsdomErrors.length} consoleErrors=${consoleErrors.length}`); // i18n-allow: legacy Polish summary line, format consumed by mutate scripts
   if (jsdomErrors.length) console.log('jsdomErrors (unikalne): ' + [...new Set(jsdomErrors)].slice(0, 12).join(' | '));
   if (consoleErrors.length) console.log('consoleErrors (unikalne): ' + [...new Set(consoleErrors)].slice(0, 5).join(' | '));
-  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ web: 'origin/main', totalCases, totalDiffs, modules: rows }, null, 2) + '\n');
+  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ web: 'origin/main', totalCases, totalDiffs, totalApproved, modules: rows }, null, 2) + '\n');
   exitCode = totalDiffs === 0 ? 0 : 1;
 } catch (err) {
   console.error = origError;

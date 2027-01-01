@@ -1,0 +1,22 @@
+ai       scen=   2 kroków=    2 różnic=0
+merge    scen=  48 kroków=  210 różnic=31 PIERWSZA merge-20-enter@1280x720#0 @765 web=…lite\"><div class=\"civ-amp-result-main\">Armia — 23 jednostek na A-7 &lt;x&gt; &amp; „ł”</div><div class=\"civ-amp-sum\" data-total=\"23\" data-field=\"20\" da port=…lite\"><div class=\"civ-amp-result-main\">Armia — 23 jednostki na A-7 &lt;x&gt; &amp; „ł”</div><div class=\"civ-amp-sum\" data-total=\"23\" data-field=\"20\" da
+split    scen=  28 kroków=  220 różnic=0
+picker   scen=  44 kroków=  256 różnic=0
+siege    scen= 264 kroków=  668 różnic=668 PIERWSZA siege-rundefined-e0-g0@1280x720#0 @3088 web=…</b></div><div>Oblegających: <b>4</b></div><div>Atrycja: <b>−0</b>/turę</div></div><div class=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">Machiny oblężnicze< port=…</b></div><div>Oblegających: <b>4</b></div><div>Atrycja: <b>brak (zapasy)</b></div></div><div class=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">Machiny oblęż
+PIX merge-20-enter@1280x720            RÓŻNY (PNG 275231 B, sha256 82e845b6abfd1f06…)
+PIX merge-45-enter@1280x720            identyczny (PNG 274976 B, sha256 34162cc7b22c6cc8…)
+PIX merge-45-enter+clickSel@1280x720   identyczny (PNG 273513 B, sha256 55aa27c714eee78c…)
+PIX split-20-nav@1280x720              identyczny (PNG 126698 B, sha256 ba383ac29074a3ad…)
+PIX split-45-nav@1280x720              identyczny (PNG 130348 B, sha256 9bbf83973aadd68a…)
+PIX picker-0-hoplita@1280x720          identyczny (PNG 194709 B, sha256 4d0a381804bacb46…)
+PIX siege-r5-e0-g0@1280x720            RÓŻNY (PNG 177128 B, sha256 2221417c8a5c93f7…)
+PIX merge-20-enter@360x640             RÓŻNY (PNG 145413 B, sha256 ae80d4dc52237667…)
+PIX merge-45-enter@360x640             identyczny (PNG 145380 B, sha256 31fbe07791d1d8ab…)
+PIX merge-45-enter+clickSel@360x640    identyczny (PNG 139883 B, sha256 c025307fcdf085ce…)
+PIX split-20-nav@360x640               identyczny (PNG 89840 B, sha256 c8eb6a8fb29a851b…)
+PIX split-45-nav@360x640               identyczny (PNG 86679 B, sha256 3638abe0abfa2e7d…)
+PIX picker-0-hoplita@360x640           identyczny (PNG 152094 B, sha256 83d413f98e05838c…)
+PIX siege-r5-e0-g0@360x640             RÓŻNY (PNG 132805 B, sha256 f03cbff2ea96db62…)
+Chromium: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+run-repin-ui2b: scen=192×2 kroków=1356 zrzutów=14 PIX_różnych=4 asercji_pokrycia=55/55 błędów_strony=0 różnic=703 webVectorsSha256=7331844c02cc0ec8f3210c331f3ff0b9df5fe9f31e1c9afd85f3175a69d504b9
+EXIT=1

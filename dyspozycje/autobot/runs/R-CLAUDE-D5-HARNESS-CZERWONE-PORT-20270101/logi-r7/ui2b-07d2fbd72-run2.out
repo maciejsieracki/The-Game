@@ -1,0 +1,22 @@
+ai       scen=   2 kroków=    2 różnic=0
+merge    scen=  48 kroków=  210 różnic=0
+split    scen=  28 kroków=  220 różnic=166 PIERWSZA split-2-nav@1280x720#0 @2343 web=…ass=\"civ-asp-lbl\">Docelowy heks</div><div class=\"civ-asp-map\" role=\"group\" aria-label=\"Sąsiednie heksy wokół źródła\"><div class=\"civ-asp-cell center so port=…ass=\"civ-asp-lbl\">Docelowy heks</div><div class=\"civ-asp-dests\" role=\"group\" aria-label=\"Docelowy heks\"><button type=\"button\" class=\"civ-asp-dest on\
+picker   scen=  44 kroków=  256 różnic=172 PIERWSZA picker-0-hoplita@1280x720#0 @203 web=…— Wojownik &amp; &lt;co&gt;</div><div class=\"civ-urp-sub\">Koszt = pełna rekrutacja nowej jednostki; zachowuje doświadczenie · zużywa ruch tej tury</div></div> port=…— Wojownik &amp; &lt;co&gt;</div><div class=\"civ-urp-sub\">Dopłata = koszt nowej − koszt starej · zużywa ruch tej tury</div></div><button type=\"button\" class
+siege    scen= 264 kroków=  668 różnic=668 PIERWSZA siege-rundefined-e0-g0@1280x720#0 @3183 web=…lass=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">Machiny warsztatowe z zapisu</div><div class=\"civ-smp-mach-meta\">Kolejka: Taran · Gotowe: — · postęp 0.4</ port=…lass=\"civ-smp-mach\"><div class=\"civ-smp-mach-h\">Machiny oblężnicze</div><div class=\"civ-smp-mach-meta\">Kolejka: Taran · Gotowe: — · postęp 0.4</div><div c
+PIX merge-20-enter@1280x720            identyczny (PNG 275325 B, sha256 8036961177628c01…)
+PIX merge-45-enter@1280x720            identyczny (PNG 274976 B, sha256 34162cc7b22c6cc8…)
+PIX merge-45-enter+clickSel@1280x720   identyczny (PNG 273513 B, sha256 55aa27c714eee78c…)
+PIX split-20-nav@1280x720              RÓŻNY (PNG 137070 B, sha256 14a3a60008f98525…)
+PIX split-45-nav@1280x720              RÓŻNY (PNG 139940 B, sha256 0090ea6ade396b24…)
+PIX picker-0-hoplita@1280x720          RÓŻNY (PNG 197209 B, sha256 aca58c53e3c3c5b2…)
+PIX siege-r5-e0-g0@1280x720            RÓŻNY (PNG 175016 B, sha256 b833e2956cc8f479…)
+PIX merge-20-enter@360x640             identyczny (PNG 145490 B, sha256 58cfadf1b94b6901…)
+PIX merge-45-enter@360x640             identyczny (PNG 145380 B, sha256 31fbe07791d1d8ab…)
+PIX merge-45-enter+clickSel@360x640    identyczny (PNG 139883 B, sha256 c025307fcdf085ce…)
+PIX split-20-nav@360x640               RÓŻNY (PNG 90036 B, sha256 3691090e435681b5…)
+PIX split-45-nav@360x640               RÓŻNY (PNG 86656 B, sha256 dc59a809b3dfd8cd…)
+PIX picker-0-hoplita@360x640           RÓŻNY (PNG 152084 B, sha256 d20d7a9245f62b60…)
+PIX siege-r5-e0-g0@360x640             RÓŻNY (PNG 134431 B, sha256 e4124acf18e15fcc…)
+Chromium: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+run-repin-ui2b: scen=192×2 kroków=1356 zrzutów=14 PIX_różnych=8 asercji_pokrycia=55/55 błędów_strony=0 różnic=1014 webVectorsSha256=08b83e89d50cefeb5d70217d612082a5ac8f5a3ee2eef85121b3bf8cd4070006
+exit=1 wall=225s

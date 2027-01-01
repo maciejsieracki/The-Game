@@ -1,0 +1,539 @@
+{
+  "pin": "/tmp/claude-0/s/978716030049/scratchpad/pin-07d2fbd72",
+  "totalCases": 1798,
+  "totalDiffs": 682,
+  "totalApproved": 52,
+  "modules": [
+    {
+      "module": "leaderBannersHud.ts",
+      "cases": 2,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 2,
+      "domEmpty": 1
+    },
+    {
+      "module": "cityCaptureNotice.ts",
+      "cases": 36,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 36,
+      "domEmpty": 26
+    },
+    {
+      "module": "cityForeignPick.ts",
+      "cases": 27,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 27,
+      "domEmpty": 16
+    },
+    {
+      "module": "cityUnitPick.ts",
+      "cases": 36,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 36,
+      "domEmpty": 24
+    },
+    {
+      "module": "gamePauseMenu.ts",
+      "cases": 57,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 57,
+      "domEmpty": 13
+    },
+    {
+      "module": "hotSeatHandoff.ts",
+      "cases": 15,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 15
+    },
+    {
+      "module": "mainMenu.ts",
+      "cases": 66,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 59,
+      "v2Assertions": [
+        {
+          "check": "obraz tła menu = bajty `assets/hero/hero-menu.png` (data URI; `?url`)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "unitForeignPick.ts",
+      "cases": 27,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 27,
+      "domEmpty": 16
+    },
+    {
+      "module": "buildModeHud.ts",
+      "cases": 132,
+      "diffs": 62,
+      "examples": [
+        {
+          "label": "budowa(podstawowy):klik#1",
+          "at": 15661,
+          "pin": "s=\"entity-card-row entity-card-row-emphasis\"><span class=\"entity-card-row-key\">\"Podatek\"</span><span class=\"entity-card-row-value\">\"+3\"</span></div></div></section><div class=\"entity-card-historia\"><div aria-hidden=\"true",
+          "v2": "s=\"entity-card-row entity-card-row-emphasis\"><span class=\"entity-card-row-key\">\"Handel\"</span><span class=\"entity-card-row-value\">\"+3\"</span></div></div></section><div class=\"entity-card-historia\"><div aria-hidden=\"true\""
+        },
+        {
+          "label": "budowa(podstawowy):klik#3",
+          "at": 15320,
+          "pin": "s=\"entity-card-row entity-card-row-emphasis\"><span class=\"entity-card-row-key\">\"Podatek\"</span><span class=\"entity-card-row-value\">\"+2\"</span></div></div></section><div class=\"entity-card-historia\"><div aria-hidden=\"true",
+          "v2": "s=\"entity-card-row entity-card-row-emphasis\"><span class=\"entity-card-row-key\">\"Handel\"</span><span class=\"entity-card-row-value\">\"+2\"</span></div></div></section><div class=\"entity-card-historia\"><div aria-hidden=\"true\""
+        },
+        {
+          "label": "budowa(podstawowy):klik#5",
+          "at": 15141,
+          "pin": "s=\"entity-card-row entity-card-row-emphasis\"><span class=\"entity-card-row-key\">\"Podatek\"</span><span class=\"entity-card-row-value\">\"+1\"</span></div></div></section><div class=\"entity-card-historia\"><div aria-hidden=\"true",
+          "v2": "s=\"entity-card-row entity-card-row-emphasis\"><span class=\"entity-card-row-key\">\"Handel\"</span><span class=\"entity-card-row-value\">\"+1\"</span></div></div></section><div class=\"entity-card-historia\"><div aria-hidden=\"true\""
+        },
+        {
+          "label": "budowa(podstawowy):klik#7",
+          "at": 14863,
+          "pin": "entity-card-row-key\">\"Koszt (Praca)\"</span><span class=\"entity-card-row-value\">\"44 P\"</span></div><div class=\"entity-card-row\"><span class=\"entity-card-row-key\">\"Warunek\"</span><span class=\"entity-card-row-value\">\"ruda m",
+          "v2": "entity-card-row-key\">\"Koszt (Praca)\"</span><span class=\"entity-card-row-value\">\"22 P\"</span></div><div class=\"entity-card-row\"><span class=\"entity-card-row-key\">\"Warunek\"</span><span class=\"entity-card-row-value\">\"ruda m"
+        },
+        {
+          "label": "budowa(podstawowy):klik#9",
+          "at": 15684,
+          "pin": "s=\"entity-card-row entity-card-row-emphasis\"><span class=\"entity-card-row-key\">\"Podatek\"</span><span class=\"entity-card-row-value\">\"+3\"</span></div></div></section><div class=\"entity-card-historia\"><div aria-hidden=\"true",
+          "v2": "s=\"entity-card-row entity-card-row-emphasis\"><span class=\"entity-card-row-key\">\"Handel\"</span><span class=\"entity-card-row-value\">\"+3\"</span></div></div></section><div class=\"entity-card-historia\"><div aria-hidden=\"true\""
+        }
+      ],
+      "notMeasured": [
+        "zamknięcie kliknięciem poza panelem (`pointerdown` na `document`, pin :396-410) — wspólny `document` obu stron, nie wysyłane",
+        "pozycja dymka blokady (`offsetWidth`/`innerWidth`) — jsdom bez układu (0×0); porównany tylko jako ten sam wynik"
+      ],
+      "domCases": 132,
+      "approvedText": 40,
+      "v2Assertions": [
+        {
+          "check": "stałe zakresu z katalogu = pin (`MAX_PROCENT_PULI_IMPERIUM`, `MAX_ULEPSZENIA_PRACA_AUTO_PERCENT`)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "diplomacyPanel.ts",
+      "cases": 35,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 22
+    },
+    {
+      "module": "techTreeView.ts",
+      "cases": 210,
+      "diffs": 180,
+      "examples": [
+        {
+          "label": "klik(bez-haków):klik#1",
+          "at": 34742,
+          "pin": "ext{font-size:12.5px;line-height:1.4;opacity:.85;overflow-wrap:anywhere;}\\n/* R-WEB-TECH-CARDS-TOP5-IMPLEMENT-Q1 — blok \\\"Top 5 korzyści\\\" karty odkrycia (ten sam layout\\n   'top3'); pozycja 1 = GŁÓWNA KORZYŚĆ, wyróżnion",
+          "v2": "ext{font-size:12.5px;line-height:1.4;opacity:.85;overflow-wrap:anywhere;}\\n/* R-KARTA-JEDNOSTKI-3D-EKSPOZYCJA-UX-Q1 — DIORAMA (Wariant A z zaakceptowanej makiety).\\n   Reguły .entity-card-header/.entity-card-medallion/.e"
+        },
+        {
+          "label": "klik(bez-haków):klik#2",
+          "at": 57459,
+          "pin": "iemal niezmienione od tysięcy lat.\"</p></div><section class=\"entity-card-section\" data-section-key=\"top5\"><h3 class=\"entity-card-section-heading\"><span class=\"entity-card-section-heading-label\">\"Top 5 korzyści\"</span></h",
+          "v2": "iemal niezmienione od tysięcy lat.\"</p></div><section class=\"entity-card-section entity-card-section--hi\" data-open=\"1\" data-section-key=\"actions\"><button aria-expanded=\"true\" class=\"entity-card-section-head\" type=\"butto"
+        },
+        {
+          "label": "klik(bez-haków):klik#3",
+          "at": 57574,
+          "pin": " zaprawy, a mimo to stoją do dziś.\"</p></div><section class=\"entity-card-section\" data-section-key=\"top5\"><h3 class=\"entity-card-section-heading\"><span class=\"entity-card-section-heading-label\">\"Top 5 korzyści\"</span></h",
+          "v2": " zaprawy, a mimo to stoją do dziś.\"</p></div><section class=\"entity-card-section entity-card-section--hi\" data-open=\"1\" data-section-key=\"actions\"><button aria-expanded=\"true\" class=\"entity-card-section-head\" type=\"butto"
+        },
+        {
+          "label": "klik(bez-haków):klik#4",
+          "at": 57574,
+          "pin": " zaprawy, a mimo to stoją do dziś.\"</p></div><section class=\"entity-card-section\" data-section-key=\"top5\"><h3 class=\"entity-card-section-heading\"><span class=\"entity-card-section-heading-label\">\"Top 5 korzyści\"</span></h",
+          "v2": " zaprawy, a mimo to stoją do dziś.\"</p></div><section class=\"entity-card-section entity-card-section--hi\" data-open=\"1\" data-section-key=\"actions\"><button aria-expanded=\"true\" class=\"entity-card-section-head\" type=\"butto"
+        },
+        {
+          "label": "klik(bez-haków):klik#5",
+          "at": 57586,
+          "pin": ", łatwiejszych do zbioru ziarnach.\"</p></div><section class=\"entity-card-section\" data-section-key=\"top5\"><h3 class=\"entity-card-section-heading\"><span class=\"entity-card-section-heading-label\">\"Top 5 korzyści\"</span></h",
+          "v2": ", łatwiejszych do zbioru ziarnach.\"</p></div><section class=\"entity-card-section entity-card-section--hi\" data-open=\"1\" data-section-key=\"actions\"><button aria-expanded=\"true\" class=\"entity-card-section-head\" type=\"butto"
+        }
+      ],
+      "notMeasured": [
+        "klik(bez-haków): kliknięto 25 z 71 elementów (limit przypadków)",
+        "klik(start): kliknięto 25 z 114 elementów (limit przypadków)",
+        "klik(cel): kliknięto 90 z 114 elementów (limit przypadków)",
+        "klik(brąz): kliknięto 25 z 71 elementów (limit przypadków)",
+        "klik(wszystko): kliknięto 25 z 114 elementów (limit przypadków)",
+        "zoom kółkiem i przeciąganie (`wheel`/`pointer*`, pin :877-920) — jsdom bez układu; przyciski zoomu porównane",
+        "pozycja karty węzła (`showCardFor`, `offsetWidth`/`innerWidth`) — jsdom bez układu (0×0); porównany tylko jako ten sam wynik"
+      ],
+      "domCases": 210,
+      "v2Assertions": [
+        {
+          "check": "drzewko: karta węzła (.civ-ttv-tt) wypełniona po najechaniu (v2: 88; ≥ 32 — scenariusz „cel” × 2 właścicieli najeżdża każdy węzeł)",
+          "ok": true
+        },
+        {
+          "check": "drzewko: nakładka z węzłami w DOM v2 (10/10)",
+          "ok": true
+        },
+        {
+          "check": "v2 nie woła scaledResearchCost (koszt = ResearchViewDto.techs[].effectiveCost)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "unitInfoCard.ts",
+      "cases": 159,
+      "diffs": 57,
+      "examples": [
+        {
+          "label": "karta(Wojownik)",
+          "at": 2811,
+          "pin": "\"1\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Premia przeciw włócznikom 15%\"</b><span class=\"entity-card-top3-text\">\"Ma wyraźną przewagę taktyczną w starciu z włócznikami dzięki bonusowi",
+          "v2": "\"1\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Bonus vs Spearman 15%\"</b><span class=\"entity-card-top3-text\">\"Ma wyraźną przewagę taktyczną w starciu z włócznikami dzięki bonusowi +15% do"
+        },
+        {
+          "label": "karta(Włócznik)",
+          "at": 3224,
+          "pin": "\"1\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Premia przeciw konnym 50%\"</b><span class=\"entity-card-top3-text\">\"Potężna przewaga +50% do ataku przeciw jednostkom konnym, czyni ją natura",
+          "v2": "\"1\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Bonus vs Mount 50%\"</b><span class=\"entity-card-top3-text\">\"Potężna przewaga +50% do ataku przeciw jednostkom konnym, czyni ją naturalnym ko"
+        },
+        {
+          "label": "karta(Wojownik z mieczem i tarczą)",
+          "at": 3505,
+          "pin": "\"2\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Premia przeciw włócznikom 15%\"</b><span class=\"entity-card-top3-text\">\"Zachowuje przewagę taktyczną przeciw włócznikom odziedziczoną po Wojo",
+          "v2": "\"2\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Bonus vs Spearman 15%\"</b><span class=\"entity-card-top3-text\">\"Zachowuje przewagę taktyczną przeciw włócznikom odziedziczoną po Wojowniku.\"<"
+        },
+        {
+          "label": "karta(Rydwan (woły))",
+          "at": 3135,
+          "pin": "\"1\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Premia przeciw jednostkom dystansowym 50% i przeciw procarzom 50%\"</b><span class=\"entity-card-top3-text\">\"Druzgocąca przewaga nad jednostka",
+          "v2": "\"1\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Bonus vs Distance 50% i vs Slinger 50%\"</b><span class=\"entity-card-top3-text\">\"Druzgocąca przewaga nad jednostkami dystansowymi, dosięga je"
+        },
+        {
+          "label": "karta(Konnica)",
+          "at": 3469,
+          "pin": "\"2\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Premia przeciw jednostkom dystansowym 50% i przeciw procarzom 50%\"</b><span class=\"entity-card-top3-text\">\"Miażdżąca przewaga nad jednostkam",
+          "v2": "\"2\"</span><div class=\"entity-card-top3-body\"><b class=\"entity-card-top3-title\">\"Bonus vs Distance 50% i vs Slinger 50%\"</b><span class=\"entity-card-top3-text\">\"Miażdżąca przewaga nad jednostkami dystansowymi, podobnie ja"
+        }
+      ],
+      "notMeasured": [
+        "miniatura jednostki (`mountUnitMiniPreview`, kolejka rAF): pin renderuje WebGL (three), v2 obraz z Rust/placeholder (D-UI-3) — zrzut przed rAF"
+      ],
+      "domCases": 157,
+      "domEmpty": 1,
+      "v2Assertions": [
+        {
+          "check": "karta: ścieżka entityCards w DOM v2 (75/75)",
+          "ok": true
+        },
+        {
+          "check": "legacy: ścieżka zapasowa osiągnięta w v2 (75/75)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "wikiHubHud.ts",
+      "cases": 398,
+      "diffs": 44,
+      "examples": [
+        {
+          "label": "hub(domyślny):open",
+          "at": 6314,
+          "pin": "yle><style id=\"civ-wiki-hub-hud-css-w2full\">\"\\n.civ-wiki-hub{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 1",
+          "v2": "yle><style id=\"civ-wiki-hub-hud-css-w2full\">\"\\n.civ-wiki-hub{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 12px);z-index:405;\\n  displa"
+        },
+        {
+          "label": "hub(domyślny):klik#0",
+          "at": 6314,
+          "pin": "yle><style id=\"civ-wiki-hub-hud-css-w2full\">\"\\n.civ-wiki-hub{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 1",
+          "v2": "yle><style id=\"civ-wiki-hub-hud-css-w2full\">\"\\n.civ-wiki-hub{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 12px);z-index:405;\\n  displa"
+        },
+        {
+          "label": "hub(domyślny):klik#1",
+          "at": 6314,
+          "pin": "yle><style id=\"civ-wiki-hub-hud-css-w2full\">\"\\n.civ-wiki-hub{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 1",
+          "v2": "yle><style id=\"civ-wiki-hub-hud-css-w2full\">\"\\n.civ-wiki-hub{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 12px);z-index:405;\\n  displa"
+        },
+        {
+          "label": "hub(domyślny):klik#2",
+          "at": 6314,
+          "pin": "yle><style id=\"civ-wiki-hub-hud-css-w2full\">\"\\n.civ-wiki-hub{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 1",
+          "v2": "yle><style id=\"civ-wiki-hub-hud-css-w2full\">\"\\n.civ-wiki-hub{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 12px);z-index:405;\\n  displa"
+        },
+        {
+          "label": "hub(domyślny):klawisz(Escape)",
+          "at": 6314,
+          "pin": "yle><style id=\"civ-wiki-hub-hud-css-w2full\">\"\\n.civ-wiki-hub{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 1",
+          "v2": "yle><style id=\"civ-wiki-hub-hud-css-w2full\">\"\\n.civ-wiki-hub{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(24vw,340px);min-width:300px;max-width:calc(100vw - 86px - 12px);z-index:405;\\n  displa"
+        }
+      ],
+      "notMeasured": [
+        "zamknięcie kliknięciem poza panelem (`bindHudPanelOutsideDismiss`, moduł P5.1) — wspólny `document` obu stron, nie wysyłane"
+      ],
+      "domCases": 44,
+      "domEmpty": 1
+    },
+    {
+      "module": "unitPanelHud.ts",
+      "cases": 27,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 27,
+      "approvedText": 12
+    },
+    {
+      "module": "contextPanelHud.ts",
+      "cases": 3,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 3
+    },
+    {
+      "module": "diplomacyProposalBanner.ts",
+      "cases": 4,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [
+        "auto-ukrycie po 4500 ms (`setTimeout`) — nie czekano; `hide` porównany jawnie"
+      ],
+      "domCases": 4,
+      "domEmpty": 1
+    },
+    {
+      "module": "hudChip6c.ts",
+      "cases": 46,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": []
+    },
+    {
+      "module": "mapToolbarHud.ts",
+      "cases": 27,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 26
+    },
+    {
+      "module": "armyMergePickPanel.ts",
+      "cases": 20,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 20,
+      "domEmpty": 9
+    },
+    {
+      "module": "armySplitPanel.ts",
+      "cases": 35,
+      "diffs": 35,
+      "examples": [
+        {
+          "label": "show#0:open",
+          "at": 3959,
+          "pin": "nt-weight:700;}\\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\\n.civ-asp-map{position:relative;width:min(100%,340px);aspect-ratio:340/224;margin:0 auto 12px;}\\n.civ-asp-cell{position:absolute;width:29.4%;height:38",
+          "v2": "nt-weight:700;}\\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\\n.civ-asp-dest{font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:var(--tg-radius-btn,8px);\\n  border:1px solid"
+        },
+        {
+          "label": "show#0:klik#0",
+          "at": 3959,
+          "pin": "nt-weight:700;}\\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\\n.civ-asp-map{position:relative;width:min(100%,340px);aspect-ratio:340/224;margin:0 auto 12px;}\\n.civ-asp-cell{position:absolute;width:29.4%;height:38",
+          "v2": "nt-weight:700;}\\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\\n.civ-asp-dest{font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:var(--tg-radius-btn,8px);\\n  border:1px solid"
+        },
+        {
+          "label": "show#0:klik#1",
+          "at": 3959,
+          "pin": "nt-weight:700;}\\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\\n.civ-asp-map{position:relative;width:min(100%,340px);aspect-ratio:340/224;margin:0 auto 12px;}\\n.civ-asp-cell{position:absolute;width:29.4%;height:38",
+          "v2": "nt-weight:700;}\\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\\n.civ-asp-dest{font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:var(--tg-radius-btn,8px);\\n  border:1px solid"
+        },
+        {
+          "label": "show#0:klik#2",
+          "at": 3959,
+          "pin": "nt-weight:700;}\\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\\n.civ-asp-map{position:relative;width:min(100%,340px);aspect-ratio:340/224;margin:0 auto 12px;}\\n.civ-asp-cell{position:absolute;width:29.4%;height:38",
+          "v2": "nt-weight:700;}\\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\\n.civ-asp-dest{font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:var(--tg-radius-btn,8px);\\n  border:1px solid"
+        },
+        {
+          "label": "show#0:klik#3",
+          "at": 3959,
+          "pin": "nt-weight:700;}\\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\\n.civ-asp-map{position:relative;width:min(100%,340px);aspect-ratio:340/224;margin:0 auto 12px;}\\n.civ-asp-cell{position:absolute;width:29.4%;height:38",
+          "v2": "nt-weight:700;}\\n.civ-asp-dests{display:flex;flex-wrap:wrap;gap:6px;}\\n.civ-asp-dest{font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:var(--tg-radius-btn,8px);\\n  border:1px solid"
+        }
+      ],
+      "notMeasured": [],
+      "domCases": 35,
+      "domEmpty": 10
+    },
+    {
+      "module": "diplomacyPendingHud.ts",
+      "cases": 21,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 21,
+      "domEmpty": 9
+    },
+    {
+      "module": "interHumanDiplomacyHud.ts",
+      "cases": 67,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 67,
+      "domEmpty": 3
+    },
+    {
+      "module": "unitReplacePicker.ts",
+      "cases": 24,
+      "diffs": 18,
+      "examples": [
+        {
+          "label": "picker#0:open",
+          "at": 14005,
+          "pin": "v class=\"civ-urp-title\">\"Zastąp — Wojownik & co\"</div><div class=\"civ-urp-sub\">\"Koszt = pełna rekrutacja nowej jednostki; zachowuje doświadczenie · zużywa ruch tej tury\"</div></div><button aria-label=\"Anuluj\" class=\"mu-c",
+          "v2": "v class=\"civ-urp-title\">\"Zastąp — Wojownik & co\"</div><div class=\"civ-urp-sub\">\"Dopłata = koszt nowej − koszt starej · zużywa ruch tej tury\"</div></div><button aria-label=\"Anuluj\" class=\"mu-close-btn\" title=\"Anuluj\" type"
+        },
+        {
+          "label": "picker#0:klik#1",
+          "at": 13843,
+          "pin": "14px;text-align:center;color:#8a8070;font-size:0.82em;}\\n\"</style></head><body><div class=\"civ-urp-overlay\"><div class=\"civ-urp\"><div class=\"civ-urp-hdr\"><div><div class=\"civ-urp-title\">\"Zastąp — Wojownik & co\"</div><div",
+          "v2": "14px;text-align:center;color:#8a8070;font-size:0.82em;}\\n\"</style></head><body><pre data-action-log=\"\">\"open=true\\nklik#1:div.civ-urp-item\\nonPick(hoplita)\\nopen-po=false\"</pre></body></html>"
+        },
+        {
+          "label": "picker#0:klik#2",
+          "at": 14005,
+          "pin": "v class=\"civ-urp-title\">\"Zastąp — Wojownik & co\"</div><div class=\"civ-urp-sub\">\"Koszt = pełna rekrutacja nowej jednostki; zachowuje doświadczenie · zużywa ruch tej tury\"</div></div><button aria-label=\"Anuluj\" class=\"mu-c",
+          "v2": "v class=\"civ-urp-title\">\"Zastąp — Wojownik & co\"</div><div class=\"civ-urp-sub\">\"Dopłata = koszt nowej − koszt starej · zużywa ruch tej tury\"</div></div><button aria-label=\"Anuluj\" class=\"mu-close-btn\" title=\"Anuluj\" type"
+        },
+        {
+          "label": "picker#0:klik#3",
+          "at": 13843,
+          "pin": "14px;text-align:center;color:#8a8070;font-size:0.82em;}\\n\"</style></head><body><div class=\"civ-urp-overlay\"><div class=\"civ-urp\"><div class=\"civ-urp-hdr\"><div><div class=\"civ-urp-title\">\"Zastąp — Wojownik & co\"</div><div",
+          "v2": "14px;text-align:center;color:#8a8070;font-size:0.82em;}\\n\"</style></head><body><pre data-action-log=\"\">\"open=true\\nklik#3:div.civ-urp-item\\nonPick(zero)\\nopen-po=false\"</pre></body></html>"
+        },
+        {
+          "label": "picker#0:klawisz(1)",
+          "at": 14005,
+          "pin": "v class=\"civ-urp-title\">\"Zastąp — Wojownik & co\"</div><div class=\"civ-urp-sub\">\"Koszt = pełna rekrutacja nowej jednostki; zachowuje doświadczenie · zużywa ruch tej tury\"</div></div><button aria-label=\"Anuluj\" class=\"mu-c",
+          "v2": "v class=\"civ-urp-title\">\"Zastąp — Wojownik & co\"</div><div class=\"civ-urp-sub\">\"Dopłata = koszt nowej − koszt starej · zużywa ruch tej tury\"</div></div><button aria-label=\"Anuluj\" class=\"mu-close-btn\" title=\"Anuluj\" type"
+        }
+      ],
+      "notMeasured": [],
+      "domCases": 24,
+      "domEmpty": 11
+    },
+    {
+      "module": "armyStackHud.ts",
+      "cases": 237,
+      "diffs": 237,
+      "examples": [
+        {
+          "label": "stos#0(minimalny):open",
+          "at": 15368,
+          "pin": "xt-align:center;margin-top:4px;\\n  letter-spacing:.04em;}\\n.civ-army-stack .ash-card-mvbar{height:4px;background:rgba(0,0,0,.35);border-radius:2px;margin-top:3px;overflow:hidden;\\n  box-shadow:inset 0 0 0 1px rgba(111,17",
+          "v2": "xt-align:center;margin-top:4px;\\n  letter-spacing:.04em;}\\n.civ-army-stack .ash-body{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px;}\\n.civ-army-stack .ash-stats-row{display:flex;gap:14px;align-items:flex"
+        },
+        {
+          "label": "stos#0(minimalny):klawisz(Tab)",
+          "at": 15368,
+          "pin": "xt-align:center;margin-top:4px;\\n  letter-spacing:.04em;}\\n.civ-army-stack .ash-card-mvbar{height:4px;background:rgba(0,0,0,.35);border-radius:2px;margin-top:3px;overflow:hidden;\\n  box-shadow:inset 0 0 0 1px rgba(111,17",
+          "v2": "xt-align:center;margin-top:4px;\\n  letter-spacing:.04em;}\\n.civ-army-stack .ash-body{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px;}\\n.civ-army-stack .ash-stats-row{display:flex;gap:14px;align-items:flex"
+        },
+        {
+          "label": "stos#0(minimalny):klawisz(ArrowLeft)",
+          "at": 15368,
+          "pin": "xt-align:center;margin-top:4px;\\n  letter-spacing:.04em;}\\n.civ-army-stack .ash-card-mvbar{height:4px;background:rgba(0,0,0,.35);border-radius:2px;margin-top:3px;overflow:hidden;\\n  box-shadow:inset 0 0 0 1px rgba(111,17",
+          "v2": "xt-align:center;margin-top:4px;\\n  letter-spacing:.04em;}\\n.civ-army-stack .ash-body{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px;}\\n.civ-army-stack .ash-stats-row{display:flex;gap:14px;align-items:flex"
+        },
+        {
+          "label": "stos#0(minimalny):klawisz(ArrowRight)",
+          "at": 15368,
+          "pin": "xt-align:center;margin-top:4px;\\n  letter-spacing:.04em;}\\n.civ-army-stack .ash-card-mvbar{height:4px;background:rgba(0,0,0,.35);border-radius:2px;margin-top:3px;overflow:hidden;\\n  box-shadow:inset 0 0 0 1px rgba(111,17",
+          "v2": "xt-align:center;margin-top:4px;\\n  letter-spacing:.04em;}\\n.civ-army-stack .ash-body{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px;}\\n.civ-army-stack .ash-stats-row{display:flex;gap:14px;align-items:flex"
+        },
+        {
+          "label": "stos#1(minimalny):open",
+          "at": 15368,
+          "pin": "xt-align:center;margin-top:4px;\\n  letter-spacing:.04em;}\\n.civ-army-stack .ash-card-mvbar{height:4px;background:rgba(0,0,0,.35);border-radius:2px;margin-top:3px;overflow:hidden;\\n  box-shadow:inset 0 0 0 1px rgba(111,17",
+          "v2": "xt-align:center;margin-top:4px;\\n  letter-spacing:.04em;}\\n.civ-army-stack .ash-body{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px;}\\n.civ-army-stack .ash-stats-row{display:flex;gap:14px;align-items:flex"
+        }
+      ],
+      "notMeasured": [],
+      "domCases": 237
+    },
+    {
+      "module": "diploListHud.ts",
+      "cases": 80,
+      "diffs": 49,
+      "examples": [
+        {
+          "label": "lista#0(all):open",
+          "at": 11875,
+          "pin": "primary,#e8d88a);outline-offset:2px;}\\n\\n.civ-diplo-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 1",
+          "v2": "primary,#e8d88a);outline-offset:2px;}\\n\\n.civ-diplo-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 12px);z-index:311;display:no"
+        },
+        {
+          "label": "lista#0(all):klik#0",
+          "at": 11875,
+          "pin": "primary,#e8d88a);outline-offset:2px;}\\n\\n.civ-diplo-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 1",
+          "v2": "primary,#e8d88a);outline-offset:2px;}\\n\\n.civ-diplo-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 12px);z-index:311;display:no"
+        },
+        {
+          "label": "lista#0(all):klik#1",
+          "at": 11875,
+          "pin": "primary,#e8d88a);outline-offset:2px;}\\n\\n.civ-diplo-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 1",
+          "v2": "primary,#e8d88a);outline-offset:2px;}\\n\\n.civ-diplo-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 12px);z-index:311;display:no"
+        },
+        {
+          "label": "lista#0(all):klik#2",
+          "at": 11875,
+          "pin": "primary,#e8d88a);outline-offset:2px;}\\n\\n.civ-diplo-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 1",
+          "v2": "primary,#e8d88a);outline-offset:2px;}\\n\\n.civ-diplo-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 12px);z-index:311;display:no"
+        },
+        {
+          "label": "lista#0(all):klik#3",
+          "at": 11875,
+          "pin": "primary,#e8d88a);outline-offset:2px;}\\n\\n.civ-diplo-list-hud{position:fixed;top:var(--civ-hud-toolbar-top,104px);left:86px;bottom:calc(56px + 2mm);\\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 1",
+          "v2": "primary,#e8d88a);outline-offset:2px;}\\n\\n.civ-diplo-list-hud{position:fixed;top:104px;left:86px;bottom:calc(56px + 2mm);\\n  width:min(28vw,440px);min-width:280px;max-width:calc(100vw - 86px - 12px);z-index:311;display:no"
+        }
+      ],
+      "notMeasured": [
+        "zamknięcie kliknięciem poza panelem (`bindHudPanelOutsideDismiss`, moduł P5.1) — wspólny `document` obu stron, nie wysyłane",
+        "singleton `showDiploListHud`/`toggleDiploListHud`/`refreshDiploListHudIfOpen` — `api` modułu ustawiany wyłącznie wewnętrznie (brak publicznego settera); `createDiploListHud` porównany wprost"
+      ],
+      "domCases": 49,
+      "domEmpty": 1
+    },
+    {
+      "module": "unitActionBarHtml.ts",
+      "cases": 7,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": []
+    }
+  ]
+}

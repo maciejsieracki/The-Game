@@ -1,0 +1,115 @@
+{
+  "web": "origin/main",
+  "totalCases": 9335,
+  "totalDiffs": 1412,
+  "modules": [
+    {
+      "module": "diplomacyAudience.ts",
+      "cases": 224,
+      "diffs": 186,
+      "examples": [
+        {
+          "label": "audiencja#0(pelny):open",
+          "at": 19267,
+          "pin": "t:700;}\\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\\n.da-war-cap-note{font-size:0.8em;font-weight:600;color:#d9a05b;margin-left:6px;}\\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\\n.da",
+          "v2": "t:700;}\\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\\n.da-rbar.relacja-total i{background:linear-gradient(90deg,#8a7050,#e8d88a);}\\n.da-rba"
+        },
+        {
+          "label": "audiencja#0(pelny):klik#0",
+          "at": 19267,
+          "pin": "t:700;}\\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\\n.da-war-cap-note{font-size:0.8em;font-weight:600;color:#d9a05b;margin-left:6px;}\\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\\n.da",
+          "v2": "t:700;}\\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\\n.da-rbar.relacja-total i{background:linear-gradient(90deg,#8a7050,#e8d88a);}\\n.da-rba"
+        },
+        {
+          "label": "audiencja#0(pelny):klik#1",
+          "at": 19267,
+          "pin": "t:700;}\\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\\n.da-war-cap-note{font-size:0.8em;font-weight:600;color:#d9a05b;margin-left:6px;}\\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\\n.da",
+          "v2": "t:700;}\\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\\n.da-rbar.relacja-total i{background:linear-gradient(90deg,#8a7050,#e8d88a);}\\n.da-rba"
+        },
+        {
+          "label": "audiencja#0(pelny):klik#2",
+          "at": 19267,
+          "pin": "t:700;}\\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\\n.da-war-cap-note{font-size:0.8em;font-weight:600;color:#d9a05b;margin-left:6px;}\\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\\n.da",
+          "v2": "t:700;}\\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\\n.da-rbar.relacja-total i{background:linear-gradient(90deg,#8a7050,#e8d88a);}\\n.da-rba"
+        },
+        {
+          "label": "audiencja#0(pelny):klik#3",
+          "at": 19267,
+          "pin": "t:700;}\\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\\n.da-war-cap-note{font-size:0.8em;font-weight:600;color:#d9a05b;margin-left:6px;}\\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\\n.da",
+          "v2": "t:700;}\\n.da-rel-sum-hint{font-size:0.58em;color:#6a6058;margin-left:4px;}\\n.da-rbar.relacja-total{background:rgba(232,216,138,.12);}\\n.da-rbar.relacja-total i{background:linear-gradient(90deg,#8a7050,#e8d88a);}\\n.da-rba"
+        }
+      ],
+      "notMeasured": [
+        "muzyka dyplomacji (`startDiplomacyMusic(otherCivId)`/`stopDiplomacyMusic`) — pin: odtwarzacz nie gra (muzyka gry nie uruchomiona), v2: usługa audio niezainstalowana; nie wpływa na DOM",
+        "eksploracja wewnątrz koszyka/modalu otwartego z audiencji — tylko pierwszy poziom (koszyk eksplorowany osobno w `diplomacyTradeBasket.ts`)"
+      ],
+      "domCases": 182,
+      "domEmpty": 15
+    },
+    {
+      "module": "diplomacyNegotiationModal.ts",
+      "cases": 171,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 138,
+      "domEmpty": 54
+    },
+    {
+      "module": "diplomacyTradeBasket.ts",
+      "cases": 8940,
+      "diffs": 1226,
+      "examples": [
+        {
+          "label": "koszyk#0(trade,14,pelny):open",
+          "at": 32582,
+          "pin": "></path></svg></span><span class=\"cdb-chip-lbl\">\"Co turę\"</span></button></div><p class=\"cdb-sub cdb-res-mode-hint\">\"Jednorazowo — nie pojawi się w Aktywnych traktatach\"</p><input class=\"cdb-res-mode\" type=\"hidden\" value",
+          "v2": "></path></svg></span><span class=\"cdb-chip-lbl\">\"Co turę\"</span></button></div><input class=\"cdb-res-mode\" type=\"hidden\" value=\"once\"></input></div></div><div class=\"cdb-cols\"><div class=\"cdb-col\"><div class=\"cdb-col-tit"
+        },
+        {
+          "label": "koszyk#0(trade,14,pelny):klik#0",
+          "at": 32582,
+          "pin": "></path></svg></span><span class=\"cdb-chip-lbl\">\"Co turę\"</span></button></div><p class=\"cdb-sub cdb-res-mode-hint\">\"Jednorazowo — nie pojawi się w Aktywnych traktatach\"</p><input class=\"cdb-res-mode\" type=\"hidden\" value",
+          "v2": "></path></svg></span><span class=\"cdb-chip-lbl\">\"Co turę\"</span></button></div><input class=\"cdb-res-mode\" type=\"hidden\" value=\"once\"></input></div></div><div class=\"cdb-cols\"><div class=\"cdb-col\"><div class=\"cdb-col-tit"
+        },
+        {
+          "label": "koszyk#0(trade,14,pelny):klik#1",
+          "at": 32650,
+          "pin": "></path></svg></span><span class=\"cdb-chip-lbl\">\"Co turę\"</span></button></div><p class=\"cdb-sub cdb-res-mode-hint\">\"Co turę — widoczna w Aktywnych traktatach\"</p><input class=\"cdb-res-mode\" type=\"hidden\" value=\"per_turn",
+          "v2": "></path></svg></span><span class=\"cdb-chip-lbl\">\"Co turę\"</span></button></div><input class=\"cdb-res-mode\" type=\"hidden\" value=\"per_turn\"></input></div><div class=\"cdb-duration\"><label for=\"cdb-deal-turns\">\"Co ile tur tr"
+        },
+        {
+          "label": "koszyk#0(trade,14,pelny):klik#2",
+          "at": 32582,
+          "pin": "></path></svg></span><span class=\"cdb-chip-lbl\">\"Co turę\"</span></button></div><p class=\"cdb-sub cdb-res-mode-hint\">\"Jednorazowo — nie pojawi się w Aktywnych traktatach\"</p><input class=\"cdb-res-mode\" type=\"hidden\" value",
+          "v2": "></path></svg></span><span class=\"cdb-chip-lbl\">\"Co turę\"</span></button></div><input class=\"cdb-res-mode\" type=\"hidden\" value=\"once\"></input></div></div><div class=\"cdb-cols\"><div class=\"cdb-col\"><div class=\"cdb-col-tit"
+        },
+        {
+          "label": "koszyk#0(trade,14,pelny):klik#3",
+          "at": 32582,
+          "pin": "></path></svg></span><span class=\"cdb-chip-lbl\">\"Co turę\"</span></button></div><p class=\"cdb-sub cdb-res-mode-hint\">\"Jednorazowo — nie pojawi się w Aktywnych traktatach\"</p><input class=\"cdb-res-mode\" type=\"hidden\" value",
+          "v2": "></path></svg></span><span class=\"cdb-chip-lbl\">\"Co turę\"</span></button></div><input class=\"cdb-res-mode\" type=\"hidden\" value=\"once\"></input></div></div><div class=\"cdb-cols\"><div class=\"cdb-col\"><div class=\"cdb-col-tit"
+        }
+      ],
+      "notMeasured": [
+        "koszyk#1(trade,14,pelny): kliknięto 70 z 72 elementów (limit przypadków)",
+        "koszyk#7(trade,14,limit): kliknięto 70 z 138 elementów (limit przypadków)",
+        "koszyk#23(treaty,7,minimalny): kliknięto 70 z 128 elementów (limit przypadków)",
+        "koszyk#41(treaty,5,pelny): kliknięto 70 z 73 elementów (limit przypadków)",
+        "szybka-umowa(pelny): kliknięto 20 z 59 elementów (limit przypadków)",
+        "szybka-umowa(sredni): kliknięto 20 z 43 elementów (limit przypadków)",
+        "szybka-umowa(limit): kliknięto 20 z 138 elementów (limit przypadków)",
+        "pola `validation`/`currencyForbiddenWar`/`treatyPw` w wyniku `basketSummary` — UI ich nie czyta (wartości atrapy harnessu)"
+      ],
+      "domCases": 1774,
+      "domEmpty": 135,
+      "v2Assertions": [
+        {
+          "check": "v2 woła zapytania Rust: basketSummary (2), treatyBasketSummary (1), basketSumPn (7)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    }
+  ]
+}

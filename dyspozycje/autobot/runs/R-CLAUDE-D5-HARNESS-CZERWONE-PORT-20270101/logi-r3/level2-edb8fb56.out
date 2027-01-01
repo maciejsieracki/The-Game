@@ -1,0 +1,138 @@
+techTreeView: technologii z etykietami ulepszeń z kodu=15/32, różnych od pola tech.json=3 (Brązownictwo, Jeździectwo, Hutnictwo żelaza)
+leaderBannersHud.ts            przypadki=    2 różnice=0 DOM_puste=1/2
+cityCaptureNotice.ts           przypadki=   36 różnice=0 DOM_puste=26/36
+cityForeignPick.ts             przypadki=   27 różnice=0 DOM_puste=16/27
+cityUnitPick.ts                przypadki=   36 różnice=0 DOM_puste=24/36
+gamePauseMenu.ts               przypadki=   57 różnice=0 DOM_puste=13/57
+hotSeatHandoff.ts              przypadki=   15 różnice=0 DOM_puste=0/15
+mainMenu.ts                    przypadki=   66 różnice=0 asercje_v2=1/1 DOM_puste=0/59
+unitForeignPick.ts             przypadki=   27 różnice=0 DOM_puste=16/27
+buildModeHud.ts                przypadki=  138 różnice=138 asercje_v2=1/1 DOM_puste=0/138 NIE_ZMIERZONO=2
+   RÓŻNICA budowa(zamknięty):open @6143
+     pin: plit-note{font-size:9px;color:#9a9070;line-height:1.35;margin:4px 0 2px;}\n/* R-PRACA-PANEL-BUDOWY-WLASCIWA-WARSTWA-Q1: suwak warstwy (c) jest renderowany takze\n   przy trybie recznym — wtedy nieaktywny, z krotkim wyjas
+     v2 : plit-note{font-size:9px;color:#9a9070;line-height:1.35;margin:4px 0 2px;}\n/* R-WEB-AUTO-IMPROVE-Q3-RIVER-BALANCED-DEFENSECAP-WARNING-Q1: stały wskaźnik „Budżet niewydany” pod suwakiem puli automatu.\n   Jeden element (n
+   RÓŻNICA budowa(zamknięty):klik#0 @6143
+     pin: plit-note{font-size:9px;color:#9a9070;line-height:1.35;margin:4px 0 2px;}\n/* R-PRACA-PANEL-BUDOWY-WLASCIWA-WARSTWA-Q1: suwak warstwy (c) jest renderowany takze\n   przy trybie recznym — wtedy nieaktywny, z krotkim wyjas
+     v2 : plit-note{font-size:9px;color:#9a9070;line-height:1.35;margin:4px 0 2px;}\n/* R-WEB-AUTO-IMPROVE-Q3-RIVER-BALANCED-DEFENSECAP-WARNING-Q1: stały wskaźnik „Budżet niewydany” pod suwakiem puli automatu.\n   Jeden element (n
+   RÓŻNICA budowa(zamknięty):klawisz(Escape) @6143
+     pin: plit-note{font-size:9px;color:#9a9070;line-height:1.35;margin:4px 0 2px;}\n/* R-PRACA-PANEL-BUDOWY-WLASCIWA-WARSTWA-Q1: suwak warstwy (c) jest renderowany takze\n   przy trybie recznym — wtedy nieaktywny, z krotkim wyjas
+     v2 : plit-note{font-size:9px;color:#9a9070;line-height:1.35;margin:4px 0 2px;}\n/* R-WEB-AUTO-IMPROVE-Q3-RIVER-BALANCED-DEFENSECAP-WARNING-Q1: stały wskaźnik „Budżet niewydany” pod suwakiem puli automatu.\n   Jeden element (n
+   RÓŻNICA hover(zamknięty) @6143
+     pin: plit-note{font-size:9px;color:#9a9070;line-height:1.35;margin:4px 0 2px;}\n/* R-PRACA-PANEL-BUDOWY-WLASCIWA-WARSTWA-Q1: suwak warstwy (c) jest renderowany takze\n   przy trybie recznym — wtedy nieaktywny, z krotkim wyjas
+     v2 : plit-note{font-size:9px;color:#9a9070;line-height:1.35;margin:4px 0 2px;}\n/* R-WEB-AUTO-IMPROVE-Q3-RIVER-BALANCED-DEFENSECAP-WARNING-Q1: stały wskaźnik „Budżet niewydany” pod suwakiem puli automatu.\n   Jeden element (n
+   RÓŻNICA budowa(podstawowy):open @6143
+     pin: plit-note{font-size:9px;color:#9a9070;line-height:1.35;margin:4px 0 2px;}\n/* R-PRACA-PANEL-BUDOWY-WLASCIWA-WARSTWA-Q1: suwak warstwy (c) jest renderowany takze\n   przy trybie recznym — wtedy nieaktywny, z krotkim wyjas
+     v2 : plit-note{font-size:9px;color:#9a9070;line-height:1.35;margin:4px 0 2px;}\n/* R-WEB-AUTO-IMPROVE-Q3-RIVER-BALANCED-DEFENSECAP-WARNING-Q1: stały wskaźnik „Budżet niewydany” pod suwakiem puli automatu.\n   Jeden element (n
+   NIE_ZMIERZONO: zamknięcie kliknięciem poza panelem (`pointerdown` na `document`, pin :396-410) — wspólny `document` obu stron, nie wysyłane
+   NIE_ZMIERZONO: pozycja dymka blokady (`offsetWidth`/`innerWidth`) — jsdom bez układu (0×0); porównany tylko jako ten sam wynik
+diplomacyPanel.ts              przypadki=   35 różnice=0 DOM_puste=0/22
+techTreeView.ts                przypadki=  210 różnice=2 asercje_v2=3/3 DOM_puste=0/210 NIE_ZMIERZONO=7
+   RÓŻNICA drzewko(cel,0) @74797
+     pin: ></div><div class=\"row\"><span class=\"k\">Czas</span><span class=\"v\">≈ 1 tur przy 5.5 PN/turę</span></div><div class=\"row\"><span class=\"k\">Odblokowuje</span><span class=\"v chips\"><span class=\"ch\">teren: Obóz 
+     v2 : ></div><div class=\"row\"><span class=\"k\">Czas</span><span class=\"v\">≈ 1 tura przy 5.5 PN/turę</span></div><div class=\"row\"><span class=\"k\">Odblokowuje</span><span class=\"v chips\"><span class=\"ch\">teren: Obóz
+   RÓŻNICA drzewko(cel,1) @74806
+     pin: ></div><div class=\"row\"><span class=\"k\">Czas</span><span class=\"v\">≈ 2 tur przy 5.5 PN/turę</span></div><div class=\"row\"><span class=\"k\">Odblokowuje</span><span class=\"v chips\"><span class=\"ch\">teren: Obóz 
+     v2 : ></div><div class=\"row\"><span class=\"k\">Czas</span><span class=\"v\">≈ 2 tury przy 5.5 PN/turę</span></div><div class=\"row\"><span class=\"k\">Odblokowuje</span><span class=\"v chips\"><span class=\"ch\">teren: Obóz
+   NIE_ZMIERZONO: klik(bez-haków): kliknięto 25 z 71 elementów (limit przypadków)
+   NIE_ZMIERZONO: klik(start): kliknięto 25 z 111 elementów (limit przypadków)
+   NIE_ZMIERZONO: klik(cel): kliknięto 90 z 111 elementów (limit przypadków)
+   NIE_ZMIERZONO: klik(brąz): kliknięto 25 z 71 elementów (limit przypadków)
+   NIE_ZMIERZONO: klik(wszystko): kliknięto 25 z 111 elementów (limit przypadków)
+   NIE_ZMIERZONO: zoom kółkiem i przeciąganie (`wheel`/`pointer*`, pin :877-920) — jsdom bez układu; przyciski zoomu porównane
+   NIE_ZMIERZONO: pozycja karty węzła (`showCardFor`, `offsetWidth`/`innerWidth`) — jsdom bez układu (0×0); porównany tylko jako ten sam wynik
+unitInfoCard.ts                przypadki=  159 różnice=0 asercje_v2=2/2 DOM_puste=1/157 NIE_ZMIERZONO=1
+   NIE_ZMIERZONO: miniatura jednostki (`mountUnitMiniPreview`, kolejka rAF): pin renderuje WebGL (three), v2 obraz z Rust/placeholder (D-UI-3) — zrzut przed rAF
+wikiHubHud.ts                  przypadki=  390 różnice=0 DOM_puste=1/44 NIE_ZMIERZONO=1
+   NIE_ZMIERZONO: zamknięcie kliknięciem poza panelem (`bindHudPanelOutsideDismiss`, moduł P5.1) — wspólny `document` obu stron, nie wysyłane
+unitPanelHud.ts                przypadki=   27 różnice=0 DOM_puste=0/27
+contextPanelHud.ts             przypadki=    3 różnice=0 DOM_puste=0/3
+diplomacyProposalBanner.ts     przypadki=    4 różnice=0 DOM_puste=1/4 NIE_ZMIERZONO=1
+   NIE_ZMIERZONO: auto-ukrycie po 4500 ms (`setTimeout`) — nie czekano; `hide` porównany jawnie
+hudChip6c.ts                   przypadki=   46 różnice=0
+mapToolbarHud.ts               przypadki=   27 różnice=0 DOM_puste=0/26
+armyMergePickPanel.ts          przypadki=   20 różnice=20 DOM_puste=9/20
+   RÓŻNICA show#0:open @1686
+     pin: iv-ampk-u-name{flex:1;font-size:12px;font-weight:600;color:#f0e8b8;}\n.civ-ampk-targets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}\n.civ-ampk-target{font:inherit;font-size:11px;font-weight:600;cursor
+     v2 : iv-ampk-u-name{flex:1;font-size:12px;font-weight:600;color:#f0e8b8;}\n.civ-ampk-u.cmd .civ-ampk-u-name{color:#ffe27a;font-weight:800;}\n.civ-ampk-targets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}\n.
+   RÓŻNICA show#0:klik#0 @1686
+     pin: iv-ampk-u-name{flex:1;font-size:12px;font-weight:600;color:#f0e8b8;}\n.civ-ampk-targets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}\n.civ-ampk-target{font:inherit;font-size:11px;font-weight:600;cursor
+     v2 : iv-ampk-u-name{flex:1;font-size:12px;font-weight:600;color:#f0e8b8;}\n.civ-ampk-u.cmd .civ-ampk-u-name{color:#ffe27a;font-weight:800;}\n.civ-ampk-targets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}\n.
+   RÓŻNICA show#0:klik#1 @1686
+     pin: iv-ampk-u-name{flex:1;font-size:12px;font-weight:600;color:#f0e8b8;}\n.civ-ampk-targets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}\n.civ-ampk-target{font:inherit;font-size:11px;font-weight:600;cursor
+     v2 : iv-ampk-u-name{flex:1;font-size:12px;font-weight:600;color:#f0e8b8;}\n.civ-ampk-u.cmd .civ-ampk-u-name{color:#ffe27a;font-weight:800;}\n.civ-ampk-targets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}\n.
+   RÓŻNICA show#0:klik#2 @1686
+     pin: iv-ampk-u-name{flex:1;font-size:12px;font-weight:600;color:#f0e8b8;}\n.civ-ampk-targets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}\n.civ-ampk-target{font:inherit;font-size:11px;font-weight:600;cursor
+     v2 : iv-ampk-u-name{flex:1;font-size:12px;font-weight:600;color:#f0e8b8;}\n.civ-ampk-u.cmd .civ-ampk-u-name{color:#ffe27a;font-weight:800;}\n.civ-ampk-targets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}\n.
+   RÓŻNICA show#0:klik#3 @1686
+     pin: iv-ampk-u-name{flex:1;font-size:12px;font-weight:600;color:#f0e8b8;}\n.civ-ampk-targets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}\n.civ-ampk-target{font:inherit;font-size:11px;font-weight:600;cursor
+     v2 : iv-ampk-u-name{flex:1;font-size:12px;font-weight:600;color:#f0e8b8;}\n.civ-ampk-u.cmd .civ-ampk-u-name{color:#ffe27a;font-weight:800;}\n.civ-ampk-targets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}\n.
+armySplitPanel.ts              przypadki=   23 różnice=23 DOM_puste=10/23
+   RÓŻNICA show#0:open @164
+     pin: ;inset:0;z-index:525;display:flex;align-items:center;justify-content:center;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);\n}\n.civ-asp{\n  --gold:#e8d88a;--muted:#7a8498;--text:#e8ebf0;--sub:#b8c0cc;\n  fon
+     v2 : ;inset:0;z-index:525;display:flex;align-items:center;justify-content:center;\n  padding:14px;background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);\n}\n.civ-asp{\n  --gold:var(--tg-gold-primary,#e8d88a);--gold-dim:var(-
+   RÓŻNICA show#0:klik#0 @164
+     pin: ;inset:0;z-index:525;display:flex;align-items:center;justify-content:center;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);\n}\n.civ-asp{\n  --gold:#e8d88a;--muted:#7a8498;--text:#e8ebf0;--sub:#b8c0cc;\n  fon
+     v2 : ;inset:0;z-index:525;display:flex;align-items:center;justify-content:center;\n  padding:14px;background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);\n}\n.civ-asp{\n  --gold:var(--tg-gold-primary,#e8d88a);--gold-dim:var(-
+   RÓŻNICA show#0:klik#1 @164
+     pin: ;inset:0;z-index:525;display:flex;align-items:center;justify-content:center;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);\n}\n.civ-asp{\n  --gold:#e8d88a;--muted:#7a8498;--text:#e8ebf0;--sub:#b8c0cc;\n  fon
+     v2 : ;inset:0;z-index:525;display:flex;align-items:center;justify-content:center;\n  padding:14px;background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);\n}\n.civ-asp{\n  --gold:var(--tg-gold-primary,#e8d88a);--gold-dim:var(-
+   RÓŻNICA show#0:klik#2 @164
+     pin: ;inset:0;z-index:525;display:flex;align-items:center;justify-content:center;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);\n}\n.civ-asp{\n  --gold:#e8d88a;--muted:#7a8498;--text:#e8ebf0;--sub:#b8c0cc;\n  fon
+     v2 : ;inset:0;z-index:525;display:flex;align-items:center;justify-content:center;\n  padding:14px;background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);\n}\n.civ-asp{\n  --gold:var(--tg-gold-primary,#e8d88a);--gold-dim:var(-
+   RÓŻNICA show#0:klik#3 @164
+     pin: ;inset:0;z-index:525;display:flex;align-items:center;justify-content:center;\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);\n}\n.civ-asp{\n  --gold:#e8d88a;--muted:#7a8498;--text:#e8ebf0;--sub:#b8c0cc;\n  fon
+     v2 : ;inset:0;z-index:525;display:flex;align-items:center;justify-content:center;\n  padding:14px;background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);\n}\n.civ-asp{\n  --gold:var(--tg-gold-primary,#e8d88a);--gold-dim:var(-
+diplomacyPendingHud.ts         przypadki=   21 różnice=0 DOM_puste=9/21
+interHumanDiplomacyHud.ts      przypadki=   67 różnice=0 DOM_puste=3/67
+unitReplacePicker.ts           przypadki=   24 różnice=0 DOM_puste=11/24
+armyStackHud.ts                przypadki=  237 różnice=237 DOM_puste=0/237
+   RÓŻNICA stos#0(minimalny):open @13651
+     pin: n:border-color .15s,box-shadow .15s,background .15s;}\n.civ-army-stack .ash-card:hover{border-color:rgba(232,216,138,.38);}\n.civ-army-stack .ash-card.on{border-color:rgba(232,216,138,.62);background:linear-gradient(180d
+     v2 : n:border-color .15s,box-shadow .15s,background .15s;}\n.civ-army-stack .ash-card.commander{position:relative;border-color:rgba(232,216,138,.88);\n  background:linear-gradient(180deg,rgba(61,48,20,.96),rgba(24,20,12,.94))
+   RÓŻNICA stos#0(minimalny):klawisz(Tab) @13651
+     pin: n:border-color .15s,box-shadow .15s,background .15s;}\n.civ-army-stack .ash-card:hover{border-color:rgba(232,216,138,.38);}\n.civ-army-stack .ash-card.on{border-color:rgba(232,216,138,.62);background:linear-gradient(180d
+     v2 : n:border-color .15s,box-shadow .15s,background .15s;}\n.civ-army-stack .ash-card.commander{position:relative;border-color:rgba(232,216,138,.88);\n  background:linear-gradient(180deg,rgba(61,48,20,.96),rgba(24,20,12,.94))
+   RÓŻNICA stos#0(minimalny):klawisz(ArrowLeft) @13651
+     pin: n:border-color .15s,box-shadow .15s,background .15s;}\n.civ-army-stack .ash-card:hover{border-color:rgba(232,216,138,.38);}\n.civ-army-stack .ash-card.on{border-color:rgba(232,216,138,.62);background:linear-gradient(180d
+     v2 : n:border-color .15s,box-shadow .15s,background .15s;}\n.civ-army-stack .ash-card.commander{position:relative;border-color:rgba(232,216,138,.88);\n  background:linear-gradient(180deg,rgba(61,48,20,.96),rgba(24,20,12,.94))
+   RÓŻNICA stos#0(minimalny):klawisz(ArrowRight) @13651
+     pin: n:border-color .15s,box-shadow .15s,background .15s;}\n.civ-army-stack .ash-card:hover{border-color:rgba(232,216,138,.38);}\n.civ-army-stack .ash-card.on{border-color:rgba(232,216,138,.62);background:linear-gradient(180d
+     v2 : n:border-color .15s,box-shadow .15s,background .15s;}\n.civ-army-stack .ash-card.commander{position:relative;border-color:rgba(232,216,138,.88);\n  background:linear-gradient(180deg,rgba(61,48,20,.96),rgba(24,20,12,.94))
+   RÓŻNICA stos#1(minimalny):open @13651
+     pin: n:border-color .15s,box-shadow .15s,background .15s;}\n.civ-army-stack .ash-card:hover{border-color:rgba(232,216,138,.38);}\n.civ-army-stack .ash-card.on{border-color:rgba(232,216,138,.62);background:linear-gradient(180d
+     v2 : n:border-color .15s,box-shadow .15s,background .15s;}\n.civ-army-stack .ash-card.commander{position:relative;border-color:rgba(232,216,138,.88);\n  background:linear-gradient(180deg,rgba(61,48,20,.96),rgba(24,20,12,.94))
+diploListHud.ts                przypadki=   80 różnice=49 DOM_puste=1/49 NIE_ZMIERZONO=2
+   RÓŻNICA lista#0(all):open @16001
+     pin: diplo-list-hud .dl-locate-wrap{flex-shrink:0;display:flex;align-items:center;}\n"</style></head><body><div class="civ-diplo-list-hud open"><div class="dl-scroll"><div class="dl-head"><div class="dl-head-left"><div class=
+     v2 : diplo-list-hud .dl-locate-wrap{flex-shrink:0;display:flex;align-items:center;}\n.civ-diplo-list-hud .dl-rel-rows{margin-top:0.3em;display:flex;flex-direction:column;gap:2px;}\n.civ-diplo-list-hud .dl-rel-row{overflow-wra
+   RÓŻNICA lista#0(all):klik#0 @16001
+     pin: diplo-list-hud .dl-locate-wrap{flex-shrink:0;display:flex;align-items:center;}\n"</style></head><body><div class="civ-diplo-list-hud"><div class="dl-scroll"><div class="dl-head"><div class="dl-head-left"><div class="dl-h
+     v2 : diplo-list-hud .dl-locate-wrap{flex-shrink:0;display:flex;align-items:center;}\n.civ-diplo-list-hud .dl-rel-rows{margin-top:0.3em;display:flex;flex-direction:column;gap:2px;}\n.civ-diplo-list-hud .dl-rel-row{overflow-wra
+   RÓŻNICA lista#0(all):klik#1 @16001
+     pin: diplo-list-hud .dl-locate-wrap{flex-shrink:0;display:flex;align-items:center;}\n"</style></head><body><div class="civ-diplo-list-hud open"><div class="dl-scroll"><div class="dl-head"><div class="dl-head-left"><div class=
+     v2 : diplo-list-hud .dl-locate-wrap{flex-shrink:0;display:flex;align-items:center;}\n.civ-diplo-list-hud .dl-rel-rows{margin-top:0.3em;display:flex;flex-direction:column;gap:2px;}\n.civ-diplo-list-hud .dl-rel-row{overflow-wra
+   RÓŻNICA lista#0(all):klik#2 @16001
+     pin: diplo-list-hud .dl-locate-wrap{flex-shrink:0;display:flex;align-items:center;}\n"</style></head><body><div class="civ-diplo-list-hud open"><div class="dl-scroll"><div class="dl-head"><div class="dl-head-left"><div class=
+     v2 : diplo-list-hud .dl-locate-wrap{flex-shrink:0;display:flex;align-items:center;}\n.civ-diplo-list-hud .dl-rel-rows{margin-top:0.3em;display:flex;flex-direction:column;gap:2px;}\n.civ-diplo-list-hud .dl-rel-row{overflow-wra
+   RÓŻNICA lista#0(all):klik#3 @16001
+     pin: diplo-list-hud .dl-locate-wrap{flex-shrink:0;display:flex;align-items:center;}\n"</style></head><body><div class="civ-diplo-list-hud open"><div class="dl-scroll"><div class="dl-head"><div class="dl-head-left"><div class=
+     v2 : diplo-list-hud .dl-locate-wrap{flex-shrink:0;display:flex;align-items:center;}\n.civ-diplo-list-hud .dl-rel-rows{margin-top:0.3em;display:flex;flex-direction:column;gap:2px;}\n.civ-diplo-list-hud .dl-rel-row{overflow-wra
+   NIE_ZMIERZONO: zamknięcie kliknięciem poza panelem (`bindHudPanelOutsideDismiss`, moduł P5.1) — wspólny `document` obu stron, nie wysyłane
+   NIE_ZMIERZONO: singleton `showDiploListHud`/`toggleDiploListHud`/`refreshDiploListHudIfOpen` — `api` modułu ustawiany wyłącznie wewnętrznie (brak publicznego settera); `createDiploListHud` porównany wprost
+unitActionBarHtml.ts           przypadki=    7 różnice=4
+   RÓŻNICA buildUnitActionBarHtml#1 @1929
+     pin: " stroke="currentColor" viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M8 7 4 11l4 4"></path><path d="M16 7l4 4-4 4"></path></svg></span></button><button aria-label="Akcja <merge>" aria-pressed="true" class="uc-a
+     v2 : " stroke="currentColor" viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M12 12H4M7 9 4 12l3 3"></path><path d="M12 12h8m-3-3 3 3-3 3"></path></svg></span></button><button aria-label="Akcja <merge>" aria-pressed="t
+   RÓŻNICA buildUnitActionBarHtml#2 @1929
+     pin: " stroke="currentColor" viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M8 7 4 11l4 4"></path><path d="M16 7l4 4-4 4"></path></svg></span></button></div>
+     v2 : " stroke="currentColor" viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M12 12H4M7 9 4 12l3 3"></path><path d="M12 12h8m-3-3 3 3-3 3"></path></svg></span></button></div>
+   RÓŻNICA buildUnitActionBarHtml#4 @1238
+     pin: in="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 7 4 11l4 4"></path><path d="M16 7l4 4-4 4"></path><path d="M12 3v18"></path></svg></span></button><button aria-label="Akcja <skip>" class=
+     v2 : in="round" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M4 12h6M7 9l3 3-3 3"></path><path d="M20 12h-6m3-3-3 3 3 3"></path></svg></span></button><button aria-label="Akcja 
+   RÓŻNICA buildUnitActionBarHtml#5 @1861
+     pin: " stroke="currentColor" viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M8 7 4 11l4 4"></path><path d="M16 7l4 4-4 4"></path></svg></span></button><button aria-label="Akcja <merge>" class="uc-act-btn" data-act="me
+     v2 : " stroke="currentColor" viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M12 12H4M7 9 4 12l3 3"></path><path d="M12 12h8m-3-3 3 3-3 3"></path></svg></span></button><button aria-label="Akcja <merge>" class="uc-act-b
+dom-harness-level2: pin-dir=/tmp/claude-0/s/978716030049/scratchpad/pin-edb8fb56 modules=26 cases=1784 diffs=473 jsdomErrors=354 consoleErrors=150
+jsdomErrors (unikalne): Could not parse CSS stylesheet @mainMenu.ts/pin | Could not parse CSS stylesheet @mainMenu.ts/v2
+consoleErrors (unikalne): [unitInfoCard] błąd ścieżki entityCards, fallback do starej implementacji: Error: wymuszony wyjątek ścieżki entityCards
+exit=1

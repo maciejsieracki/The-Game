@@ -37,3 +37,10 @@ const ENTRIES = [...BASE_ENTRIES, ...QUOTED_FORMS];
 
 /** Port text after the declared divergences are replaced by `webValue` (Fluent variables match any text). */
 export const k4DomText = (text) => expandDivergence(text, ENTRIES).out;
+
+/**
+ * Approval predicate for the DOM harnesses' `record()` (R-CLAUDE-D5-HARNESS-CZERWONE-PORT-20270101, round 1, Evaluator pkt 1): a
+ * difference counts as approved only when the port text with the declared pairs replaced by `webValue` equals the reference byte for
+ * byte. Every harness uses this exported function, so a test of it covers the harness condition as well.
+ */
+export const isApprovedText = (pin, v2) => pin !== v2 && pin === k4DomText(v2);

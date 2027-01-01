@@ -29,6 +29,8 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { bundle } from './build.mjs';
+import { isApprovedText } from './k4-dom-expand.mjs';
+import { pinLabelOf } from './pin-label.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -143,7 +145,7 @@ try {
   const techTerrainUnlockLabels = {};
   for (const t of TECHS) techTerrainUnlockLabels[t.Technologia] = pin['game/improvement-tech.ts'].terrainUnlockLabelsForTech(t.Technologia);
   const catalog = {
-    contentHash: 'harness-pin-edb8fb56',
+    contentHash: `harness-pin-${pinLabelOf({ pinDir: PIN_DIR })}`,
     buildings: json('buildings.json'), units: unitsJson, tech: techJson, terrainImprovements: json('terrain-improvements.json'),
     wonders: json('wonders.json'), counters: countersJson, civs: json('civs.json'), cityNamesPools: {}, powerParams: {},
     uiParams: json('ui-params.json'), wiki: wikiJson,
@@ -194,6 +196,12 @@ try {
   function record(mod, label, a, b) {
     const r = R(mod);
     r.cases++;
+    // Approved text divergences (tools/i18n-web-divergence.json, as in run-repin-ui2c/ui2e): the port text with
+    // approved pairs replaced by webValue must equal the reference byte for byte; any other difference still counts.
+    if (isApprovedText(a, b)) {
+      r.approvedText = (r.approvedText ?? 0) + 1;
+      return;
+    }
     if (a !== b) {
       r.diffs++;
       if (r.examples.length < 5) {
@@ -1075,8 +1083,10 @@ try {
   const rows = L2.filter(want).map((m) => R(m));
   let totalCases = 0;
   let totalDiffs = 0;
+  let totalApproved = 0;
   for (const r of rows) {
     totalCases += r.cases;
+    totalApproved += r.approvedText ?? 0;
     totalDiffs += r.diffs + (r.v2AssertionsFailed ?? 0);
     const extra = [];
     if (r.v2Assertions) extra.push(`asercje_v2=${r.v2Assertions.length - r.v2AssertionsFailed}/${r.v2Assertions.length}`);
@@ -1087,10 +1097,10 @@ try {
     for (const nm of r.notMeasured) console.log(`   NIE_ZMIERZONO: ${nm}`);
     for (const a of r.v2Assertions ?? []) if (!a.ok) console.log(`   ASERCJA_V2_NIESPEŁNIONA: ${a.check}`);
   }
-  console.log(`dom-harness-level2: pin=edb8fb56 modułów=${rows.length} przypadków=${totalCases} różnic=${totalDiffs} jsdomErrors=${jsdomErrors.length} consoleErrors=${consoleErrors.length}`);
+  console.log(`dom-harness-level2: pin-dir=${PIN_DIR} modules=${rows.length} cases=${totalCases} diffs=${totalDiffs} approved=${totalApproved} jsdomErrors=${jsdomErrors.length} consoleErrors=${consoleErrors.length}`);
   if (jsdomErrors.length) console.log('jsdomErrors (unikalne): ' + [...new Set(jsdomErrors)].slice(0, 12).join(' | '));
   if (consoleErrors.length) console.log('consoleErrors (unikalne): ' + [...new Set(consoleErrors)].slice(0, 5).join(' | '));
-  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ pin: 'edb8fb56', totalCases, totalDiffs, modules: rows }, null, 2) + '\n');
+  if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ pin: PIN_DIR, totalCases, totalDiffs, totalApproved, modules: rows }, null, 2) + '\n');
   exitCode = totalDiffs === 0 ? 0 : 1;
 } catch (err) {
   console.error = origError;

@@ -1,0 +1,318 @@
+{
+  "pin": "/tmp/claude-0/s/978716030049/scratchpad/pin-edb8fb56",
+  "totalCases": 3618,
+  "totalDiffs": 210,
+  "modules": [
+    {
+      "module": "unitCardStatus.ts",
+      "cases": 2271,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "approvedText": 282
+    },
+    {
+      "module": "diplomacyDealDisplay.ts",
+      "cases": 552,
+      "diffs": 4,
+      "examples": [
+        {
+          "label": "item(zloto,zloto,{\"perTurn\":true,\"turns\":4})",
+          "at": 547,
+          "pin": "/span><span class=\"da-deal-total\">\"łącznie 160 ¤ przez 4 tur\"</span>",
+          "v2": "/span><span class=\"da-deal-total\">\"łącznie 160 ¤ przez 4 tury\"</span>"
+        },
+        {
+          "label": "item(surowiec_ilosc,drewno,{\"perTurn\":true,\"turns\":4})",
+          "at": 591,
+          "pin": "n><span class=\"da-deal-total\">\"łącznie 12 Drewno przez 4 tur\"</span>",
+          "v2": "n><span class=\"da-deal-total\">\"łącznie 12 Drewno przez 4 tury\"</span>"
+        },
+        {
+          "label": "item(surowiec_ilosc,Zelazo,{\"perTurn\":true,\"turns\":4})",
+          "at": 456,
+          "pin": "an><span class=\"da-deal-total\">\"łącznie 4 Żelazo przez 4 tur\"</span>",
+          "v2": "an><span class=\"da-deal-total\">\"łącznie 4 Żelazo przez 4 tury\"</span>"
+        },
+        {
+          "label": "item(surowiec_ilosc,konopie <x>,{\"perTurn\":true,\"turns\":4})",
+          "at": 665,
+          "pin": "pan class=\"da-deal-total\">\"łącznie 8 Konopie <x> przez 4 tur\"</span>",
+          "v2": "pan class=\"da-deal-total\">\"łącznie 8 Konopie <x> przez 4 tury\"</span>"
+        }
+      ],
+      "notMeasured": []
+    },
+    {
+      "module": "orderPanel.ts",
+      "cases": 73,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 3,
+      "v2Assertions": [
+        {
+          "check": "placeholder w DOM (szacunek, Napięcie)",
+          "ok": true
+        },
+        {
+          "check": "live w DOM (Bunt)",
+          "ok": true
+        },
+        {
+          "check": "hide → display:none",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "unitRecruitCard.ts",
+      "cases": 79,
+      "diffs": 79,
+      "examples": [
+        {
+          "label": "CSS",
+          "at": 50,
+          "pin": "JSON:\"\\n.civ-cs .unit-recruit-compact-row{display:grid;grid-template-columns:1.65em minmax(0,1fr) auto;\\n  grid-template-areas:\\\"icon text actions\\\" \\\"icon cost actions\\\"",
+          "v2": "JSON:\"\\n.civ-cs .unit-recruit-compact-row{display:flex;flex-wrap:nowrap;align-items:center;gap:0.3em;\\n  min-height:0;padding:0.14em 0.3em;margin-bottom:0.14em;overflow:h"
+        },
+        {
+          "label": "card(Wojownik,#1)",
+          "at": 495,
+          "pin": "16 16v4\"></path></svg></div><div class=\"unit-compact-text\"><span class=\"bld-compact-name\">\"Wojownik «etykieta 1»\"</span><span class=\"unit-compact-meta\">\"Miecznik · Kamień\"</span></",
+          "v2": "16 16v4\"></path></svg></div><div class=\"unit-compact-text\"><div class=\"unit-compact-head\"><span class=\"bld-compact-name\" title=\"Wojownik «etykieta 1»\">\"Wojownik «etykieta 1»\"</span"
+        },
+        {
+          "label": "card(Procarz,#2)",
+          "at": 487,
+          "pin": "0 .01 0\"></path></svg></div><div class=\"unit-compact-text\"><span class=\"bld-compact-name\">\"Procarz «etykieta 2»\"</span><span class=\"unit-compact-meta\">\"Procarz · Brąz\"</span></div>",
+          "v2": "0 .01 0\"></path></svg></div><div class=\"unit-compact-text\"><div class=\"unit-compact-head\"><span class=\"bld-compact-name\" title=\"Procarz «etykieta 2»\">\"Procarz «etykieta 2»\"</span><"
+        },
+        {
+          "label": "card(Oszczepnik,#3)",
+          "at": 470,
+          "pin": ".5 9 13\"></path></svg></div><div class=\"unit-compact-text\"><span class=\"bld-compact-name\">\"Oszczepnik «etykieta 3»\"</span><span class=\"unit-compact-meta\">\"Oszczepnik · Kamień\"</spa",
+          "v2": ".5 9 13\"></path></svg></div><div class=\"unit-compact-text\"><div class=\"unit-compact-head\"><span class=\"bld-compact-name\" title=\"Oszczepnik «etykieta 3»\">\"Oszczepnik «etykieta 3»\"</"
+        },
+        {
+          "label": "card(Łucznik,#4)",
+          "at": 487,
+          "pin": "4 3-4 3\"></path></svg></div><div class=\"unit-compact-text\"><span class=\"bld-compact-name\">\"Łucznik «etykieta 4»\"</span><span class=\"unit-compact-meta\">\"Łucznik · Kamień\"</span></di",
+          "v2": "4 3-4 3\"></path></svg></div><div class=\"unit-compact-text\"><div class=\"unit-compact-head\"><span class=\"bld-compact-name\" title=\"Łucznik «etykieta 4»\">\"Łucznik «etykieta 4»\"</span><"
+        }
+      ],
+      "notMeasured": [],
+      "domCases": 78
+    },
+    {
+      "module": "cityAttackChoice.ts",
+      "cases": 16,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 16,
+      "domEmpty": 12,
+      "v2Assertions": [
+        {
+          "check": "stan otwarty v2 niepusty (panel .civ-cac*) w 16/16 przypadków",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "postBattleSummary.ts",
+      "cases": 24,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 24,
+      "domEmpty": 16,
+      "v2Assertions": [
+        {
+          "check": "hak okna = v2 (show === V.showPostBattleSummary)",
+          "ok": true
+        },
+        {
+          "check": "klucze haka = pin bez `build`",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "siegeMapPanel.ts",
+      "cases": 114,
+      "diffs": 114,
+      "examples": [
+        {
+          "label": "show#0.qfalse.mefalse.null",
+          "at": 9942,
+          "pin": "iv><div>\"Oblegających: \"<b>\"0\"</b></div><div>\"Atrycja: \"<b>\"−1\"</b>\"/turę\"</div><div class=\"full\">\"Milicja przy szturmie: ~\"<b>\"1\"</b></div></div><div class=\"civ-smp-mach\"><div cla",
+          "v2": "iv><div>\"Oblegających: \"<b>\"0\"</b></div><div>\"Atrycja: \"<b>\"brak (zapasy)\"</b></div><div class=\"full\">\"Milicja przy szturmie: \"<b>\"1\"</b></div></div><div class=\"civ-smp-mach\"><div "
+        },
+        {
+          "label": "show#0.qfalse.mefalse.Enter",
+          "at": 9942,
+          "pin": "iv><div>\"Oblegających: \"<b>\"0\"</b></div><div>\"Atrycja: \"<b>\"−1\"</b>\"/turę\"</div><div class=\"full\">\"Milicja przy szturmie: ~\"<b>\"1\"</b></div></div><div class=\"civ-smp-mach\"><div cla",
+          "v2": "iv><div>\"Oblegających: \"<b>\"0\"</b></div><div>\"Atrycja: \"<b>\"brak (zapasy)\"</b></div><div class=\"full\">\"Milicja przy szturmie: \"<b>\"1\"</b></div></div><div class=\"civ-smp-mach\"><div "
+        },
+        {
+          "label": "show#0.qfalse.mefalse.1",
+          "at": 9942,
+          "pin": "iv><div>\"Oblegających: \"<b>\"0\"</b></div><div>\"Atrycja: \"<b>\"−1\"</b>\"/turę\"</div><div class=\"full\">\"Milicja przy szturmie: ~\"<b>\"1\"</b></div></div><div class=\"civ-smp-mach\"><div cla",
+          "v2": "iv><div>\"Oblegających: \"<b>\"0\"</b></div><div>\"Atrycja: \"<b>\"brak (zapasy)\"</b></div><div class=\"full\">\"Milicja przy szturmie: \"<b>\"1\"</b></div></div><div class=\"civ-smp-mach\"><div "
+        },
+        {
+          "label": "show#0.qfalse.mefalse.2",
+          "at": 9942,
+          "pin": "iv><div>\"Oblegających: \"<b>\"0\"</b></div><div>\"Atrycja: \"<b>\"−1\"</b>\"/turę\"</div><div class=\"full\">\"Milicja przy szturmie: ~\"<b>\"1\"</b></div></div><div class=\"civ-smp-mach\"><div cla",
+          "v2": "iv><div>\"Oblegających: \"<b>\"0\"</b></div><div>\"Atrycja: \"<b>\"brak (zapasy)\"</b></div><div class=\"full\">\"Milicja przy szturmie: \"<b>\"1\"</b></div></div><div class=\"civ-smp-mach\"><div "
+        },
+        {
+          "label": "show#0.qfalse.mefalse.3",
+          "at": 9942,
+          "pin": "iv><div>\"Oblegających: \"<b>\"0\"</b></div><div>\"Atrycja: \"<b>\"−1\"</b>\"/turę\"</div><div class=\"full\">\"Milicja przy szturmie: ~\"<b>\"1\"</b></div></div><div class=\"civ-smp-mach\"><div cla",
+          "v2": "iv><div>\"Oblegających: \"<b>\"0\"</b></div><div>\"Atrycja: \"<b>\"brak (zapasy)\"</b></div><div class=\"full\">\"Milicja przy szturmie: \"<b>\"1\"</b></div></div><div class=\"civ-smp-mach\"><div "
+        }
+      ],
+      "notMeasured": [],
+      "domCases": 114,
+      "v2Assertions": [
+        {
+          "check": "panel obecny w DOM v2 we wszystkich przypadkach pokazu (112/112)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "diploUiSkin.ts",
+      "cases": 352,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 1,
+      "domEmpty": 1
+    },
+    {
+      "module": "icons/iconRegistry.ts",
+      "cases": 48,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": []
+    },
+    {
+      "module": "mapUnitHudSkin.ts",
+      "cases": 10,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 1,
+      "domEmpty": 1
+    },
+    {
+      "module": "armyMergePanel.ts",
+      "cases": 12,
+      "diffs": 12,
+      "examples": [
+        {
+          "label": "show#0.null",
+          "at": 273,
+          "pin": ":flex;align-items:center;justify-content:center;\\n  padding:16px;box-sizing:border-box;overflow:hidden;\\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .",
+          "v2": ":flex;align-items:center;justify-content:center;\\n  padding:24px;box-sizing:border-box;overflow:hidden;\\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in ."
+        },
+        {
+          "label": "show#0.Enter",
+          "at": 273,
+          "pin": ":flex;align-items:center;justify-content:center;\\n  padding:16px;box-sizing:border-box;overflow:hidden;\\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .",
+          "v2": ":flex;align-items:center;justify-content:center;\\n  padding:24px;box-sizing:border-box;overflow:hidden;\\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in ."
+        },
+        {
+          "label": "show#0.Escape",
+          "at": 273,
+          "pin": ":flex;align-items:center;justify-content:center;\\n  padding:16px;box-sizing:border-box;overflow:hidden;\\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .",
+          "v2": ":flex;align-items:center;justify-content:center;\\n  padding:24px;box-sizing:border-box;overflow:hidden;\\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in ."
+        },
+        {
+          "label": "show#0.merge",
+          "at": 273,
+          "pin": ":flex;align-items:center;justify-content:center;\\n  padding:16px;box-sizing:border-box;overflow:hidden;\\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .",
+          "v2": ":flex;align-items:center;justify-content:center;\\n  padding:24px;box-sizing:border-box;overflow:hidden;\\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in ."
+        },
+        {
+          "label": "show#0.sep",
+          "at": 273,
+          "pin": ":flex;align-items:center;justify-content:center;\\n  padding:16px;box-sizing:border-box;overflow:hidden;\\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in .",
+          "v2": ":flex;align-items:center;justify-content:center;\\n  padding:24px;box-sizing:border-box;overflow:hidden;\\n  background:rgba(4,8,18,0.58);backdrop-filter:blur(3px);animation:amp-in ."
+        }
+      ],
+      "notMeasured": [],
+      "domCases": 12,
+      "domEmpty": 12
+    },
+    {
+      "module": "icons/wikiBookIcon.ts",
+      "cases": 5,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": []
+    },
+    {
+      "module": "powerOverlayHud.ts",
+      "cases": 19,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "approvedText": 4,
+      "domCases": 4
+    },
+    {
+      "module": "armyListHud.ts",
+      "cases": 23,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 23,
+      "v2Assertions": [
+        {
+          "check": "plakietki stanu w DOM = 15 (16 kombinacji flag − 1 bez flag)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "bottomBarHud.ts",
+      "cases": 8,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 8
+    },
+    {
+      "module": "cityListHud.ts",
+      "cases": 7,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 7
+    },
+    {
+      "module": "empireOverlayHud.ts",
+      "cases": 5,
+      "diffs": 1,
+      "examples": [
+        {
+          "label": "culture#1",
+          "at": 2123,
+          "pin": "ięg\"</th></tr><tr><td>\"Rzym <x>\"</td><td>\"200\"</td><td>\"3 hex\"</td></tr><tr><td>\"Ostia\"</td><td>\"140\"</td><td>\"2 hex\"</td></tr></tbody></table><p style=\"font-size:11px;color:#7a849",
+          "v2": "ięg\"</th></tr><tr><td>\"Rzym <x>\"</td><td>\"200\"</td><td>\"3 heksy\"</td></tr><tr><td>\"Ostia\"</td><td>\"140\"</td><td>\"2 heksy\"</td></tr></tbody></table><p style=\"font-size:11px;color:#7"
+        }
+      ],
+      "notMeasured": [],
+      "domCases": 5
+    }
+  ]
+}

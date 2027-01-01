@@ -1,0 +1,172 @@
+{
+  "pin": "/tmp/claude-0/s/978716030049/scratchpad/pin-edb8fb56",
+  "totalCases": 927,
+  "totalDiffs": 842,
+  "modules": [
+    {
+      "module": "sceneTimingReport.ts",
+      "cases": 42,
+      "diffs": 0,
+      "examples": [],
+      "notMeasured": [],
+      "domCases": 42
+    },
+    {
+      "module": "empireDetailPanel.ts",
+      "cases": 762,
+      "diffs": 720,
+      "examples": [
+        {
+          "label": "pelny/pelny/all:open",
+          "at": 4559,
+          "pin": "-box .v{font-size:14px;font-weight:700;margin-top:5px;color:#e8ebf0;}\\n.civ-emp-tbl{margin-top:14px;}\\n.civ-emp-tbl-h,.civ-emp-tbl-r{display:grid;grid-template-columns:1.35fr 0.5fr 0.55fr 0.5fr 0.5fr;\\n  column-gap:6px;}",
+          "v2": "-box .v{font-size:14px;font-weight:700;margin-top:5px;color:#e8ebf0;}\\n.civ-emp-work-tax{margin-top:12px;}\\n.civ-emp-work-tax-controls{display:flex;gap:8px;align-items:center;margin-top:8px;}\\n.civ-emp-work-tax input[typ"
+        },
+        {
+          "label": "pelny/pelny/all:klik#0",
+          "at": 4559,
+          "pin": "-box .v{font-size:14px;font-weight:700;margin-top:5px;color:#e8ebf0;}\\n.civ-emp-tbl{margin-top:14px;}\\n.civ-emp-tbl-h,.civ-emp-tbl-r{display:grid;grid-template-columns:1.35fr 0.5fr 0.55fr 0.5fr 0.5fr;\\n  column-gap:6px;}",
+          "v2": "-box .v{font-size:14px;font-weight:700;margin-top:5px;color:#e8ebf0;}\\n.civ-emp-work-tax{margin-top:12px;}\\n.civ-emp-work-tax-controls{display:flex;gap:8px;align-items:center;margin-top:8px;}\\n.civ-emp-work-tax input[typ"
+        },
+        {
+          "label": "pelny/pelny/all:klik#1",
+          "at": 4559,
+          "pin": "-box .v{font-size:14px;font-weight:700;margin-top:5px;color:#e8ebf0;}\\n.civ-emp-tbl{margin-top:14px;}\\n.civ-emp-tbl-h,.civ-emp-tbl-r{display:grid;grid-template-columns:1.35fr 0.5fr 0.55fr 0.5fr 0.5fr;\\n  column-gap:6px;}",
+          "v2": "-box .v{font-size:14px;font-weight:700;margin-top:5px;color:#e8ebf0;}\\n.civ-emp-work-tax{margin-top:12px;}\\n.civ-emp-work-tax-controls{display:flex;gap:8px;align-items:center;margin-top:8px;}\\n.civ-emp-work-tax input[typ"
+        },
+        {
+          "label": "pelny/pelny/all:klik#2",
+          "at": 4559,
+          "pin": "-box .v{font-size:14px;font-weight:700;margin-top:5px;color:#e8ebf0;}\\n.civ-emp-tbl{margin-top:14px;}\\n.civ-emp-tbl-h,.civ-emp-tbl-r{display:grid;grid-template-columns:1.35fr 0.5fr 0.55fr 0.5fr 0.5fr;\\n  column-gap:6px;}",
+          "v2": "-box .v{font-size:14px;font-weight:700;margin-top:5px;color:#e8ebf0;}\\n.civ-emp-work-tax{margin-top:12px;}\\n.civ-emp-work-tax-controls{display:flex;gap:8px;align-items:center;margin-top:8px;}\\n.civ-emp-work-tax input[typ"
+        },
+        {
+          "label": "pelny/pelny/all:klik#3",
+          "at": 4559,
+          "pin": "-box .v{font-size:14px;font-weight:700;margin-top:5px;color:#e8ebf0;}\\n.civ-emp-tbl{margin-top:14px;}\\n.civ-emp-tbl-h,.civ-emp-tbl-r{display:grid;grid-template-columns:1.35fr 0.5fr 0.55fr 0.5fr 0.5fr;\\n  column-gap:6px;}",
+          "v2": "-box .v{font-size:14px;font-weight:700;margin-top:5px;color:#e8ebf0;}\\n.civ-emp-work-tax{margin-top:12px;}\\n.civ-emp-work-tax-controls{display:flex;gap:8px;align-items:center;margin-top:8px;}\\n.civ-emp-work-tax input[typ"
+        }
+      ],
+      "notMeasured": [
+        "przewijanie (`scrollTop`, `scrollIntoView` po `requestAnimationFrame`) — jsdom nie liczy układu; obie strony wołają te same API (zrzut DOM identyczny)",
+        "wygląd CSS (kolory, układ siatek) w realnej przeglądarce — porównanie dotyczy tekstu CSS i DOM, nie renderu"
+      ],
+      "domCases": 711,
+      "v2Assertions": [
+        {
+          "check": "normalizePodzialHandlu → zapytanie",
+          "ok": true
+        },
+        {
+          "check": "procentPuliImperiumZBudynkow → zapytanie",
+          "ok": true
+        },
+        {
+          "check": "podzialPracyZProcentuPuli → zapytanie",
+          "ok": true
+        },
+        {
+          "check": "adjustHandelSplit → zapytanie",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "empireDetailTypes.ts",
+      "cases": 11,
+      "diffs": 10,
+      "examples": [
+        {
+          "label": "buildUchwalaSolSpichlerzII(true,undefined)",
+          "at": 179,
+          "pin": "ium zużywa 1 pkt Żywności/turę zamiast 2 (bonus imperium).\",\"zrodlo\":\"Spichlerz II · Sól\",\"aktywna\":true}",
+          "v2": "ium zużywa 1 pkt Żywności/turę zamiast 2 (bonus imperium).\",\"zrodlo\":\"Spichlerz Królewski · Sól\",\"aktywna\":true}"
+        },
+        {
+          "label": "buildUchwalaSolSpichlerzII(true,0)",
+          "at": 179,
+          "pin": "ium zużywa 1 pkt Żywności/turę zamiast 2 (bonus imperium).\",\"zrodlo\":\"Spichlerz II · Sól\",\"aktywna\":true}",
+          "v2": "ium zużywa 1 pkt Żywności/turę zamiast 2 (bonus imperium).\",\"zrodlo\":\"Spichlerz Królewski · Sól\",\"aktywna\":true}"
+        },
+        {
+          "label": "buildUchwalaSolSpichlerzII(true,1)",
+          "at": 177,
+          "pin": "orium zużywa 1 pkt Żywności/turę zamiast 2 (bonus imperium). Aktywne Spichlerze II płacące Sól: 1.\",\"zrodlo\":\"Spichlerz II · Sól\",\"aktywna\":true}",
+          "v2": "orium zużywa 1 pkt Żywności/turę zamiast 2 (bonus imperium). Aktywne Spichlerze Królewskie płacące Sól: 1.\",\"zrodlo\":\"Spichlerz Królewski · Sól\",\"aktywna\":true}"
+        },
+        {
+          "label": "buildUchwalaSolSpichlerzII(true,3)",
+          "at": 177,
+          "pin": "orium zużywa 1 pkt Żywności/turę zamiast 2 (bonus imperium). Aktywne Spichlerze II płacące Sól: 3.\",\"zrodlo\":\"Spichlerz II · Sól\",\"aktywna\":true}",
+          "v2": "orium zużywa 1 pkt Żywności/turę zamiast 2 (bonus imperium). Aktywne Spichlerze Królewskie płacące Sól: 3.\",\"zrodlo\":\"Spichlerz Królewski · Sól\",\"aktywna\":true}"
+        },
+        {
+          "label": "buildUchwalaSolSpichlerzII(true,-2)",
+          "at": 179,
+          "pin": "ium zużywa 1 pkt Żywności/turę zamiast 2 (bonus imperium).\",\"zrodlo\":\"Spichlerz II · Sól\",\"aktywna\":true}",
+          "v2": "ium zużywa 1 pkt Żywności/turę zamiast 2 (bonus imperium).\",\"zrodlo\":\"Spichlerz Królewski · Sól\",\"aktywna\":true}"
+        }
+      ],
+      "notMeasured": [
+        "pozostała zawartość = typy TS (brak wartości w runtime); kształt DTO sprawdza `tsc --noEmit`"
+      ],
+      "v2Assertions": [
+        {
+          "check": "aggregateHappinessSources usunięta z frontendu (P5.13 — liczy silnik)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    },
+    {
+      "module": "hud.ts",
+      "cases": 112,
+      "diffs": 112,
+      "examples": [
+        {
+          "label": "hud#0(pelny):open",
+          "at": 12729,
+          "pin": "r:var(--tg-green);}\\n.civ-hud .civ-hud-chip-rate.warn{color:var(--tg-orange);}\\n.civ-hud .hud-right{display:flex;align-items:center;gap:12px;flex-shrink:0;}\\n.civ-hud .hud-meta{text-align:right;}\\n.civ-hud .b-menu{displa",
+          "v2": "r:var(--tg-green);}\\n.civ-hud .civ-hud-chip-rate.warn{color:var(--tg-orange);}\\n/* R-WEB-HUD-TOPBAR-GRID-GROSS-NET-Q1: lewy baner = STAŁA siatka 3+3 (góra Skarbiec·Praca·Spichlerz,\\n   dół Handel·Nauka·Surowce). 3 kolumn"
+        },
+        {
+          "label": "hud#0(pelny):klawisz(Escape)",
+          "at": 12729,
+          "pin": "r:var(--tg-green);}\\n.civ-hud .civ-hud-chip-rate.warn{color:var(--tg-orange);}\\n.civ-hud .hud-right{display:flex;align-items:center;gap:12px;flex-shrink:0;}\\n.civ-hud .hud-meta{text-align:right;}\\n.civ-hud .b-menu{displa",
+          "v2": "r:var(--tg-green);}\\n.civ-hud .civ-hud-chip-rate.warn{color:var(--tg-orange);}\\n/* R-WEB-HUD-TOPBAR-GRID-GROSS-NET-Q1: lewy baner = STAŁA siatka 3+3 (góra Skarbiec·Praca·Spichlerz,\\n   dół Handel·Nauka·Surowce). 3 kolumn"
+        },
+        {
+          "label": "hud#0(pelny):klawisz(Enter)",
+          "at": 12729,
+          "pin": "r:var(--tg-green);}\\n.civ-hud .civ-hud-chip-rate.warn{color:var(--tg-orange);}\\n.civ-hud .hud-right{display:flex;align-items:center;gap:12px;flex-shrink:0;}\\n.civ-hud .hud-meta{text-align:right;}\\n.civ-hud .b-menu{displa",
+          "v2": "r:var(--tg-green);}\\n.civ-hud .civ-hud-chip-rate.warn{color:var(--tg-orange);}\\n/* R-WEB-HUD-TOPBAR-GRID-GROSS-NET-Q1: lewy baner = STAŁA siatka 3+3 (góra Skarbiec·Praca·Spichlerz,\\n   dół Handel·Nauka·Surowce). 3 kolumn"
+        },
+        {
+          "label": "hud#1(pelny):open",
+          "at": 12729,
+          "pin": "r:var(--tg-green);}\\n.civ-hud .civ-hud-chip-rate.warn{color:var(--tg-orange);}\\n.civ-hud .hud-right{display:flex;align-items:center;gap:12px;flex-shrink:0;}\\n.civ-hud .hud-meta{text-align:right;}\\n.civ-hud .b-menu{displa",
+          "v2": "r:var(--tg-green);}\\n.civ-hud .civ-hud-chip-rate.warn{color:var(--tg-orange);}\\n/* R-WEB-HUD-TOPBAR-GRID-GROSS-NET-Q1: lewy baner = STAŁA siatka 3+3 (góra Skarbiec·Praca·Spichlerz,\\n   dół Handel·Nauka·Surowce). 3 kolumn"
+        },
+        {
+          "label": "hud#1(pelny):klik#0",
+          "at": 12729,
+          "pin": "r:var(--tg-green);}\\n.civ-hud .civ-hud-chip-rate.warn{color:var(--tg-orange);}\\n.civ-hud .hud-right{display:flex;align-items:center;gap:12px;flex-shrink:0;}\\n.civ-hud .hud-meta{text-align:right;}\\n.civ-hud .b-menu{displa",
+          "v2": "r:var(--tg-green);}\\n.civ-hud .civ-hud-chip-rate.warn{color:var(--tg-orange);}\\n/* R-WEB-HUD-TOPBAR-GRID-GROSS-NET-Q1: lewy baner = STAŁA siatka 3+3 (góra Skarbiec·Praca·Spichlerz,\\n   dół Handel·Nauka·Surowce). 3 kolumn"
+        }
+      ],
+      "notMeasured": [
+        "minimapa (`getMinimapData` → dane) oraz `mapToolbar`/`buildMode` — moduły porównane z pinem w P5.2 (`minimapHud.ts`) i P5.5 (`mapToolbarHud.ts`, `buildModeHud.ts`); tu przekazywane bez zmian (`hud.ts` = pin + most)",
+        "pełny ekran / zoom UI (`requestFullscreen`, `transform: scale` na `body`) — jsdom bez API pełnego ekranu i układu"
+      ],
+      "domCases": 109,
+      "v2Assertions": [
+        {
+          "check": "most `armyStackHudSuppression` → `hud.setArmyStackHudSuppressed` (ukrywa panel rosteru)",
+          "ok": true
+        }
+      ],
+      "v2AssertionsFailed": 0
+    }
+  ]
+}

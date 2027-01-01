@@ -9,7 +9,8 @@
  *   unitReplacePicker.ts     port DOM (pole `blockedReason`; `affordable` z DTO)
  *   siegeMapPanel.ts         port DOM (`SiegePanelDto.milicjaRegen`, bez „~” przy Milicji)
  *
- * WEB:  moduły z URUCHOMIONEGO weba — katalog `git archive origin/main gra/src gra/data` (`--web-dir`), spakowane
+ * WEB:  modules from the RUNNING web — directory from `git archive <sha> gra/src gra/data` (`--web-dir`; sha = pin,
+ *       e.g. 86d510c66 or 07d2fbd72), packed
  *       `build.mjs` i wykonane w Chromium (Playwright, `/opt/node-tools`), serwowane po HTTP z localhost.
  * PORT: moduły `src/ui/**` frontend-v2 (`--src`), ten sam `build.mjs`, ta sama instancja Chromium.
  * Wejście portu DOM = „Rust”: `affordable = skarb >= surcharge`; `SiegePanelDto` z tych samych liczb, które web dostaje
@@ -33,6 +34,7 @@
  * `--kinds ai,merge,split,picker,siege` — podzbiór scen (używa `mutate-repin-ui2b.mjs`).
  *
  * Użycie (z `src-tauri/frontend-v2/`):
+ *   git archive <sha> gra/src gra/data | tar -x -C <WEB_DIR>   (sha = pin web, np. 07d2fbd72)
  *   node tools/dom-harness/run-repin-ui2b.mjs --web-dir <WEB_DIR> [--src <src>] [--out <plik>] [--out-full <plik>]
  *        [--png-dir <dir>] [--kinds <lista>] [--tmp-dir <dir>] [--chromium <ścieżka>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
@@ -55,7 +57,7 @@ const argOf = (k) => {
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const WEB_DIR = argOf('--web-dir');
 if (!WEB_DIR) {
-  console.error('Użycie: node tools/dom-harness/run-repin-ui2b.mjs --web-dir <katalog z gra/src origin/main> [--src <src>] [--out <plik>]');
+  console.error('Usage: node tools/dom-harness/run-repin-ui2b.mjs --web-dir <dir with gra/src and gra/data from git archive <sha>, e.g. 07d2fbd72> [--src <src>] [--out <file>]');
   process.exit(2);
 }
 const SRC = resolve(argOf('--src') ?? join(V2_ROOT, 'src'));
@@ -140,6 +142,20 @@ for (const n of [1, 2, 3, 15, 16, 20, 45]) {
   }
 }
 SCENES.push({ id: 'split-nodest', kind: 'split', n: 5, dests: [], hexLabel: 'X', steps: [] });
+// Recruitment cost of the replaced unit ("Wojownik") read from the GAME DATA of the web pin: gra/data/units.json, money-cost
+// field (its key is a Polish game-data key, i18n-allowed below). 07d2fbd72: units.json line 8 = 5; same value on 86d510c66.
+// (An unclosed block-comment opener here would swallow the picker and siege scene definitions; the per-kind
+// scene count check below exits with code 2 in that case.)
+const MONEY_COST_KEY = 'Pieniądz (koszt)'; // i18n-allow: game-data field key in gra/data/units.json
+const STARA_KOSZT = (() => {
+  const units = JSON.parse(readFileSync(join(resolve(WEB_DIR), 'gra/data/units.json'), 'utf8'));
+  const w = units.find((u) => u.Jednostka === 'Wojownik'); // i18n-allow: game-data key in units.json, not UI text
+  if (!w || typeof w[MONEY_COST_KEY] !== 'number') {
+    console.error('MISSING: units.json entry Wojownik has no numeric money-cost field');
+    process.exit(2);
+  }
+  return w[MONEY_COST_KEY];
+})();
 const OPTS = [
   { id: 'hoplita', name: 'Hoplita', icon: '🛡', surcharge: 20, atk: 4, def: 6, hpMax: 10 },
   { id: 'legion', name: 'Legion <x>', icon: '<b>L</b>', surcharge: 80, atk: 7, def: 7, hpMax: 12 },
@@ -151,13 +167,13 @@ const OPTS = [
 ];
 for (const [vi, v] of [{ skarb: 50, cancel: true }, { skarb: 5000 }, { skarb: 0, cancel: true }].entries()) {
   for (const [ti, target] of ['hoplita', 'legion', 'zero', 'drewno', 'drewno0', 'drogi', 'pusty'].entries()) {
-    SCENES.push({ id: `picker-${vi}-${target}`, kind: 'picker', options: OPTS, skarb: v.skarb, cancel: !!v.cancel, shot: ti === 0 && vi === 0, steps: [
+    SCENES.push({ id: `picker-${vi}-${target}`, kind: 'picker', options: OPTS, stara: STARA_KOSZT, skarb: v.skarb, cancel: !!v.cancel, shot: ti === 0 && vi === 0, steps: [
       { k: 'focusSel', sel: `.civ-urp-item:nth-child(${ti + 1})` }, { k: 'key', key: 'Enter' }, { k: 'key', key: ' ' },
       { k: 'clickSel', sel: `.civ-urp-item:nth-child(${ti + 1})` }, { k: 'key', key: 'Escape' },
     ] });
   }
 }
-SCENES.push({ id: 'picker-empty', kind: 'picker', options: [], skarb: 0, cancel: true, steps: [{ k: 'clickXY', x: 2, y: 2 }] });
+SCENES.push({ id: 'picker-empty', kind: 'picker', options: [], stara: STARA_KOSZT, skarb: 0, cancel: true, steps: [{ k: 'clickXY', x: 2, y: 2 }] });
 const REGENS = [undefined, 0, 1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 21, 22, 24, 25, 102, 112, 114, 122, -3, 2.5];
 let si = 0;
 for (const regen of REGENS) {
@@ -204,7 +220,14 @@ const LIB = () => {
       } else if (sc.kind === 'split') {
         U.sp.showArmySplitPanel({ hexLabel: sc.hexLabel, units: units(sc.n, false), destHexes: sc.dests, onSplit: act('onSplit'), onCancel: act('onCancel') });
       } else if (sc.kind === 'picker') {
-        const options = U.side === 'web' ? sc.options : sc.options.map((o) => ({ ...o, affordable: sc.skarb >= o.surcharge }));
+        // Web pin 07d2fbd72 reads moneyCost as the FULL recruitment cost (gra/src/ui/unitReplacePicker.ts:22-23, :158, :181-183, :211;
+        // gra/src/main.ts:8018 moneyCost: unit.money). The fixture gives the web side moneyCost = surcharge + STARA_KOSZT
+        // (gra/data/units.json:8, Wojownik = 5). The port receives only the surcharge and computes affordable = skarb >= surcharge
+        // (port gap P5, locales/pl/ui-panels.ftl:130). The direction of that gap follows from the web code; its size (picker differences)
+        // depends on this fixture conversion and on STARA_KOSZT. On 86d510c66 the web label uses the surcharge wording
+        // (unitReplacePicker.ts:143) and the picker has 0 differences (logi-r5/ui2b-86d510c66.out). The gap is measured, not masked:
+        // it shows up as ui2b differences (U5).
+        const options = U.side === 'web' ? sc.options.map((o) => ({ ...o, moneyCost: o.surcharge + sc.stara })) : sc.options.map((o) => ({ ...o, affordable: sc.skarb >= o.surcharge }));
         U.rp.showUnitReplacePicker({ unitName: 'Wojownik & <co>', options, skarb: sc.skarb, onPick: act('onPick'), onCancel: sc.cancel ? act('onCancel') : undefined });
       } else if (sc.kind === 'siege') {
         const ctx = { tryb: 'oblezenie', city: sc.city, atakujacy: { id: 'a1', typeId: 'Hoplita <h>', ownerId: sc.owner }, garnizonUnit: null, oblegajacyOwnerId: sc.owner };
@@ -485,6 +508,15 @@ function coverage(vec) {
 let exitCode = 0;
 let browser = null;
 try {
+  // Scene count per kind: a scene group that is silently dropped (e.g. by an unclosed block comment) makes the run exit with code 2.
+  const EXPECTED_SCENES = { merge: 24, split: 14, picker: 22, siege: 132 };
+  for (const [kind, expected] of Object.entries(EXPECTED_SCENES)) {
+    const got = SCENES.filter((s) => s.kind === kind).length;
+    if (got !== expected) {
+      console.error(`harness error: scene kind "${kind}" has ${got} scenes, expected ${expected} (SCENES.length=${SCENES.length})`);
+      process.exit(2);
+    }
+  }
   const sides = {};
   for (const [side, srcDir] of [['web', WEB_SRC], ['port', SRC]]) {
     const outdir = join(TMP, side);
@@ -561,7 +593,7 @@ try {
   if (OUT) {
     const steps = Object.fromEntries(Object.entries(web).map(([k, v]) => [k, v.map(h16)]));
     const png = Object.fromEntries(webShots.map((s) => [s.key, createHash('sha256').update(s.png).digest('hex')]));
-    writeFileSync(OUT, JSON.stringify({ topic: 'R-RUSTPORT-REPIN-UI-2-B-Q1', source: 'web origin/main 86d510c66 (Chromium 141, git archive gra/src gra/data)', webVectorsSha256: webHash, viewports: VIEWPORTS, pngSha256: png, stepSha256_16: steps }, null, 0).replace(/\],"/g, '],\n"') + '\n');
+    writeFileSync(OUT, JSON.stringify({ topic: 'R-RUSTPORT-REPIN-UI-2-B-Q1', source: 'web --web-dir ' + resolve(WEB_DIR).split('/').pop() + ' (Chromium 141, git archive gra/src gra/data; version identity: webVectorsSha256)', webVectorsSha256: webHash, viewports: VIEWPORTS, pngSha256: png, stepSha256_16: steps }, null, 0).replace(/\],"/g, '],\n"') + '\n');
   }
   if (argOf('--out-full')) writeFileSync(argOf('--out-full'), JSON.stringify({ webVectorsSha256: webHash, vectors: web }) + '\n');
   const steps = [...groups.values()].reduce((a, g) => a + g.steps, 0);

@@ -21,6 +21,9 @@ const REPO_LOCALES = fileURLToPath(new URL('../../../../locales', import.meta.ur
 const MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 
 function walk(dir, out = []) {
+  // Vite's import.meta.glob yields an empty set for a missing directory (e.g. ./utwory/zelazo/ in pin 07d2fbd72,
+  // whose directory is not tracked by git). The emulation must not crash on it (harness error, not a port difference).
+  if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p, out);
