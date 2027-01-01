@@ -31,3 +31,9 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 
 ## Dopisek r3 (rozstrzygnięcie D5, po DECISION_REQUIRED z r2)
 Bez zmian strażnika K4 i bez wpisu w rejestrze ani w k-odstepstwa. Użyj istniejącego w harnessach mechanizmu różnicy założonej (jak ROZNICA_ZALOZONA w run-k04-units): jeden jawny przypadek w run-k04b-units (epoka bez nazwy: pin „Epoka Epoka 9”, port „Epoka 9”, powód: poz. 100 I18N-ERA-FORMA, plik:linia), porównanie dokładne po obu stronach (inna wartość po którejkolwiek stronie czerwieni, martwe założenie czerwieni). Potem run-k04b-units zielony, wpięty w CI z run-logged.sh i bramką, wyjątek usunięty, mutacja czerwieni.
+
+## Dopisek r4 (D5, przed oddaniem gałęzi)
+1. `git merge --no-ff origin/rust-port-wip/civ3-claude-20261220` (konflikt w tools/bramki-przed-push.map.json: obie strony zachowane).
+2. Bramka języka tools/i18n/check-new-code-en.mjs (--base = merge-base z wip) ma 11 trafień w run-k04b-units.mjs i in.: komentarze i komunikaty po angielsku; literały porównywane z webem/rejestrem: "i18n-allow: powód". Wynik 0 trafień.
+3. Evaluator r3: mutate-k04b-units.mjs:52 celuje w zły fragment (pasek surowców miasta k04b-stock.ts:38 bez mutanta) — sprawdź, czy poprawione.
+K: harnessy K-series i bramki jak przed, tools/**/*.test.mjs i frontend-v2 tools zielone, actionlint, merge-tree z wip czysty.
