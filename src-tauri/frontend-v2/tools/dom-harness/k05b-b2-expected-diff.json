@@ -1,0 +1,116 @@
+{
+  "block": "appendTechDetailBlock",
+  "file": "src/ui/cityPanel/k05b-karty.ts",
+  "pinRange": [
+    7610,
+    7676
+  ],
+  "portRange": "marker // pin 07d2fbd72 gra/src/ui/cityPanel.ts:7610-7676 w k05b-karty.ts",
+  "odnosnik": "B-2 (przekazane D3): pin gra/src/ui/cityPanel.ts:7610-7675 filtruje wiersze przez filterDeadEffectText (gra/src/ui/entityCards/techDeadEffects.ts:54); port bez tego modułu i danych (kopia bez zmian treści, decyzja BL-1 z 00-dispatch r3).",
+  "pinLines": 66,
+  "portLines": 67,
+  "pinOnly": [
+    [
+      26,
+      "  // R-WEB-CITYPANEL-TECH-TILE-DEAD-EFFECTS-Q1: wiersze tekstowe przechodzą przez WSPÓLNY filtr"
+    ],
+    [
+      27,
+      "  // efektów martwych (ten sam co karta odkrycia: `ukryte` z tech-cards-top5.json + budynki"
+    ],
+    [
+      28,
+      "  // suppressed / epoka > 3) — bez tego kafelek pokazywał np. „Teatr” przy Filozofii."
+    ],
+    [
+      29,
+      "  const wymagaBudynek = filterDeadEffectText(t['wymagany budynek'], techName);"
+    ],
+    [
+      30,
+      "  if (wymagaBudynek) gridDetailRow(grid, 'Wymaga budynek', wymagaBudynek);"
+    ],
+    [
+      34,
+      "  const odblokowujeBudynek = filterDeadEffectText(t['Odblokowuje budynek'], techName);"
+    ],
+    [
+      35,
+      "  if (odblokowujeBudynek) gridDetailRow(grid, 'Odblokowuje budynek', odblokowujeBudynek);"
+    ],
+    [
+      36,
+      "  const odblokowujeSurowiec = filterDeadEffectText(t['Odblokowuje surowiec.'], techName);"
+    ],
+    [
+      37,
+      "  if (odblokowujeSurowiec) gridDetailRow(grid, 'Odblokowuje surowiec', odblokowujeSurowiec);"
+    ],
+    [
+      39,
+      "  const odblokowujePole = filterDeadEffectText(terrainUnlock == null ? null : String(terrainUnlock), techName);"
+    ],
+    [
+      40,
+      "  if (odblokowujePole) gridDetailRow(grid, 'Odblokowuje pole', odblokowujePole);"
+    ],
+    [
+      41,
+      "  const techNote = filterDeadEffectText(playerFacingNote(t.Uwagi), techName);"
+    ]
+  ],
+  "portOnly": [
+    [
+      26,
+      "  if (t['wymagany budynek'] && !isEmptyDataVal(t['wymagany budynek'])) {"
+    ],
+    [
+      27,
+      "    gridDetailRow(grid, 'Wymaga budynek', String(t['wymagany budynek']));"
+    ],
+    [
+      28,
+      "  }"
+    ],
+    [
+      32,
+      "  if (t['Odblokowuje budynek'] && !isEmptyDataVal(t['Odblokowuje budynek'])) {"
+    ],
+    [
+      33,
+      "    gridDetailRow(grid, 'Odblokowuje budynek', String(t['Odblokowuje budynek']));"
+    ],
+    [
+      34,
+      "  }"
+    ],
+    [
+      35,
+      "  if (t['Odblokowuje surowiec.'] && !isEmptyDataVal(t['Odblokowuje surowiec.'])) {"
+    ],
+    [
+      36,
+      "    gridDetailRow(grid, 'Odblokowuje surowiec', String(t['Odblokowuje surowiec.']));"
+    ],
+    [
+      37,
+      "  }"
+    ],
+    [
+      39,
+      "  if (terrainUnlock && !isEmptyDataVal(terrainUnlock)) {"
+    ],
+    [
+      40,
+      "    gridDetailRow(grid, 'Odblokowuje pole', String(terrainUnlock));"
+    ],
+    [
+      41,
+      "  }"
+    ],
+    [
+      42,
+      "  const techNote = playerFacingNote(t.Uwagi);"
+    ]
+  ]
+}
