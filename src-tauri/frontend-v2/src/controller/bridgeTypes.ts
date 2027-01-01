@@ -90,6 +90,12 @@ export type EngineCommand =
    */
   | { kind: 'found_first_city'; position?: PositionDto }
   /**
+   * `FoundCity { position }` (R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231, D6-115): found a later city of the human player
+   * (web `tryFoundPlayerCityAt`, `main.ts:16451-16530`). `position` is required. A refusal is a bridge error whose
+   * `refusal` is one of `FoundCityRefusal` (read it with `foundCityRefusalOf`).
+   */
+  | { kind: 'found_city'; position: PositionDto }
+  /**
    * `GetFieldPower { unit_ids: Vec<u64> }` (R-CLAUDE-FIELD-POWER-DTO-A1-20261221): Moc pola jednostek
    * (web `fieldPower`, `game/unit-power.ts:113`). Odpowiedź: `State` (stan bez zmian) + `fieldPower`.
    */
@@ -127,6 +133,17 @@ export type EngineCommand =
    * Luki w `gaps`, nie zera.
    */
   | { kind: 'get_diplo_list' }
+  /**
+   * `GetPowerRanking` (R-CLAUDE-R3D-D3-RANKING-MOCY-DTO-20261231): player power components and the country ranking for
+   * the power overlay (web `buildPowerOverlayData`, `main.ts` around line 19154). No parameters. Answer: `State` (state
+   * unchanged) + `powerRanking`. Gaps are listed in `gaps`, never zeros.
+   */
+  | { kind: 'get_power_ranking' }
+  /**
+   * `GetGameEnd` (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231): end of game (web `buildVictoryScreenData`, `main.ts:43488`).
+   * No parameters. Answer: `State` (state unchanged) + `gameEnd`, once the game has ended.
+   */
+  | { kind: 'get_game_end' }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -307,10 +324,32 @@ export interface CityCaptureRequestedDto {
   anchorUnitId: number;
 }
 
+/** `CaptureReportRowDto` (camelCase): one capture report row (web `CaptureReportRow`). Texts are engine strings in Polish. */
+export interface CaptureReportRowDto {
+  label: string;
+  value: string;
+  tone?: 'gain' | 'loss' | 'info';
+  group?: 'przejete' | 'lup' | 'strata';
+  /** Web `collapsible: true` (stock resources in the collapsed section); absent when web does not set it. */
+  collapsible?: boolean;
+}
+
+/** `CityCaptureReportDto` (camelCase), the `report` field of `CityCaptureResultDto` (R-CLAUDE-R3D-D3-ZDOBYCIE-MIASTA-RAPORT-DTO-20270101). */
+export interface CityCaptureReportDto {
+  kind: 'zwykle' | 'stolica' | 'eliminacja';
+  cityId: string;
+  cityName: string;
+  /** City hex (q, r) for camera positioning; the camera is not part of this DTO. */
+  hex: { q: number; r: number };
+  eliminatedCivLabel?: string;
+  rows: CaptureReportRowDto[];
+  victimRows: CaptureReportRowDto[];
+}
+
 /** `SiegeNoBattleCaptureDto` (camelCase): a city taken without a battle (`StartSiegeStorm`, pin `main.ts:36830-36834`). */
 export interface SiegeNoBattleCaptureDto {
   consumedMachines: SiegeBattleMachineKindDto[];
-  /** `CityCaptureResultDto`, not expanded (as in `SiegeBattleResultDto.capture`). */
+  /** `CityCaptureResultDto` (report decoder: `decodeCityCaptureReport` in `cityCaptureReport.ts`). */
   capture: BattleNestedDto;
 }
 
@@ -440,6 +479,13 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_diplo_list`.
    */
   diploList?: DiploListBridgeDto;
+  /** `GetPowerRanking` → `power_ranking: Option<PowerRankingDto>` (`skip_serializing_if`, so optional). */
+  powerRanking?: PowerRankingBridgeDto;
+  /**
+   * R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231: Rust `BridgeResponse.game_end: Option<GameEndDto>` (camelCase) becomes `?:`.
+   * Present on state answers once the game has ended, and in the `get_game_end` answer. Absent = the game still runs.
+   */
+  gameEnd?: GameEndBridgeDto;
   /**
       * R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: Rust `BridgeResponse.field_battle: Option<FieldBattleOutcome>`
       * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Only the `resolve_field_battle` answer.
@@ -600,6 +646,77 @@ export function getDiploList(): Extract<EngineCommand, { kind: 'get_diplo_list' 
   return { kind: 'get_diplo_list' };
 }
 
+// ─── GetPowerRanking answer (view-model/src/power_ranking.rs) ────────────────
+
+/** Player power component (`PowerComponentDto`, camelCase). `military` is OMITTED when `false`. The front gives the label. */
+export interface PowerComponentBridgeDto {
+  key: string;
+  rawCount: number;
+  weight: number;
+  points: number;
+  military?: true;
+}
+
+/** Power ranking row (`PowerRankingRowDto`). `name` and `isPlayer` are OMITTED when absent. Integer values. */
+export interface PowerRankingRowBridgeDto {
+  ownerId: number;
+  name?: string;
+  power: number;
+  powerMilitary: number;
+  powerEconomic: number;
+  rank: number;
+  isPlayer?: true;
+}
+
+/** Absolute position among all living civilizations (`AbsoluteRankDto`). */
+export interface AbsoluteRankBridgeDto {
+  rank: number;
+  total: number;
+}
+
+/**
+ * `PowerRankingDto` from the bridge: player components, ranking (descending by `power`, from 1), absolute position
+ * (omitted when the player is not in the ranking), and gap names in report-table order.
+ */
+export interface PowerRankingBridgeDto {
+  viewerOwnerId: number;
+  power: number;
+  components: PowerComponentBridgeDto[];
+  ranking: PowerRankingRowBridgeDto[];
+  absoluteRank?: AbsoluteRankBridgeDto;
+  gaps: string[];
+}
+
+/**
+ * `GetPowerRanking` (R-CLAUDE-R3D-D3-RANKING-MOCY-DTO-20261231). No parameters: the overlay applies to the active seat.
+ */
+export function getPowerRanking(): Extract<EngineCommand, { kind: 'get_power_ranking' }> {
+  return { kind: 'get_power_ranking' };
+}
+
+/**
+ * `GetGameEnd` (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231). No parameters.
+ */
+export function getGameEnd(): Extract<EngineCommand, { kind: 'get_game_end' }> {
+  return { kind: 'get_game_end' };
+}
+
+/** Kind of game end (Rust `GameEndKind`, `rename_all = "lowercase"`). */
+export type GameEndKindBridge = 'dominacja' | 'nauka' | 'przegrana';
+
+/**
+ * `GameEndDto` from the bridge (R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231; `view-model/src/game_end.rs`). A field without
+ * data is omitted, and its name is in `gaps` (in the order of `KNOWN_GAME_END_GAPS`). `udzialMocy` only for `dominacja`.
+ */
+export interface GameEndBridgeDto {
+  rodzaj: GameEndKindBridge;
+  tura?: number;
+  udzialMocy?: number;
+  epoka?: string;
+  cywilizacja?: string;
+  gaps: string[];
+}
+
 /**
  * D-411-2: `SetSiegeBattleSpeed`. `idx` musi być bezpieczną liczbą całkowitą (serde `i64` odrzuca
  * `3.0`, a ułamek nie ma znaczenia w webie `_setSpeedIdx`). Brak cichego `Math.trunc`: ułamek, NaN
@@ -646,6 +763,51 @@ export function startSiegeStorm(cityId: number, unitId: number): Extract<EngineC
 /** Komenda `found_first_city`; bez `position` JSON = `{kind}` (pole `position` pomijane, nie `null`). */
 export function foundFirstCityCommand(position?: PositionDto): Extract<EngineCommand, { kind: 'found_first_city' }> {
   return position === undefined ? { kind: 'found_first_city' } : { kind: 'found_first_city', position };
+}
+
+/** Command `found_city` (D6-115): a later city of the human player at `position`; JSON always has `position`. */
+export function foundCityCommand(position: PositionDto): Extract<EngineCommand, { kind: 'found_city' }> {
+  return { kind: 'found_city', position };
+}
+
+/**
+ * D6-115: machine code of a refused `found_city` (`bridge.rs` `BridgeRefusal`, same strings as the engine codes)
+ * with the text key of its player message in `locales/*.ftl`. The keys in `FOUND_CITY_TEXT_KEYS_PENDING` have no
+ * catalog entry yet (`locales/` is outside this topic): look them up with `tryT(key) ?? error.message`.
+ */
+export const FOUND_CITY_REFUSAL_TEXT_KEY = {
+  out_of_map: 'mh-found-out-of-map',
+  sea: 'mh-found-sea',
+  mountains: 'mh-found-mountains',
+  too_close: 'mh-found-too-close',
+  outside_territory: 'mh-found-outside-territory',
+  city_limit: 'mh-found-city-limit',
+  first_city_start_reveal_denied: 'mh-found-outside-start',
+  first_city_missing: 'mh-found-first-city-missing',
+  no_start_plan: 'mh-found-no-start-plan',
+  no_work: 'mh-found-no-work',
+  no_source_city: 'mh-found-no-source-city',
+  refused: 'mh-found-refused',
+} as const;
+
+export type FoundCityRefusal = keyof typeof FOUND_CITY_REFUSAL_TEXT_KEY;
+
+export const FOUND_CITY_TEXT_KEYS_PENDING = [
+  'mh-found-outside-territory',
+  'mh-found-city-limit',
+  'mh-found-first-city-missing',
+  'mh-found-no-start-plan',
+  'mh-found-no-work',
+  'mh-found-no-source-city',
+  'mh-found-refused',
+] as const;
+
+/** The `found_city` refusal of a bridge error; `undefined` for any other error. */
+export function foundCityRefusalOf(error: { refusal?: string }): FoundCityRefusal | undefined {
+  const code = error.refusal;
+  return code !== undefined && Object.prototype.hasOwnProperty.call(FOUND_CITY_REFUSAL_TEXT_KEY, code)
+    ? (code as FoundCityRefusal)
+    : undefined;
 }
 
 /**

@@ -786,7 +786,12 @@ fn compare_q6(ctx: &Ctx, name: &str, s: &Value, ran: &Ran) -> Result<(), String>
             0.0
         }
     };
-    let ti = build_trade_tick_inputs(&ran.routes, &ip, &era_owner, &targ);
+    let has_port = |cid: &str| {
+        built
+            .get(cid)
+            .is_some_and(|b| b.iter().any(|x| x == "port" || x == "port_wielki"))
+    };
+    let ti = build_trade_tick_inputs(&ran.routes, &ip, &era_owner, &targ, &has_port);
     chk_rec(
         &format!("{name} tradeIncome"),
         &ti.trade_income_by_city,

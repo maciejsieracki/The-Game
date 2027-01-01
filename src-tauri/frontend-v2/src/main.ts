@@ -15,7 +15,8 @@ import type { MapCoord } from './rendering/visibleMap.ts';
 import { decodeRenderSession } from './rendering/renderPayload.ts';
 import type { RenderSessionSnapshot } from './rendering/renderPayload.ts';
 import { renderVisibleMapSvg } from './rendering/visibleMapSvg.ts';
-import { attachHexSelection } from './controller/hexSelection.ts';
+import { attachHexInfoSlot } from './controller/hexInfoSlot.ts';
+import type { HexInfoSlot } from './controller/hexInfoSlot.ts';
 import { createFoundFirstCityAction, foundFirstCityAvailability } from './controller/foundFirstCity.ts';
 import { showHintMessage } from './controller/hintToast.ts';
 import { createUnplacedCivsNotice } from './controller/unplacedCivsNotice.ts';
@@ -24,6 +25,7 @@ import { presentHexInfo } from './controller/hexInfoPresenter.ts';
 import { tileIcon } from './ui/hexTileYieldIcons.ts';
 import type { FirstCityState } from './controller/foundFirstCity.ts';
 import { attachBattleAudio } from './controller/battleAudio.ts';
+import { attachMarchAudio } from './controller/marchAudio.ts';
 import { attachCameraKeys } from './controller/cameraKeys.ts';
 import { attachGameKeys, createEndTurn, listenMapKeys } from './controller/mapWindowKeys.ts';
 import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts';
@@ -34,7 +36,10 @@ import { hideSaveLoadDialog } from './ui/saveLoadDialog';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
 import type { RivalsState } from './ui/rivalsPanel.ts';
-import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapView.ts';
+import { createMapViewClient, EVENT_MAP_VIEW_CHANGED, EVENT_MAP3D_FIRST_FRAME } from './controller/mapView.ts';
+import type { MapViewStatus } from './controller/mapView.ts';
+import { showMapLoadingOverlay } from './ui/mapLoadingOverlay.ts';
+import type { MapLoadingOverlayHandle, MapLoadingOverlayMode, MapLoadingOverlayOptions } from './ui/mapLoadingOverlay.ts';
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
 import { createCameraFocus } from './controller/cameraFocus.ts';
 import { createCityAttack } from './controller/cityAttack.ts';
@@ -176,6 +181,8 @@ async function boot(): Promise<void> {
   const { createDiploListPanel } = await import('./controller/diploListMount.ts');
   const { createCityListPanel } = await import('./controller/cityListMount.ts');
   const { createFieldBattle } = await import('./controller/fieldBattle.ts');
+  // The summary module reads the catalog when evaluated (`ui/leaderPortraits.ts`): import it after the catalog, as above.
+  const { isPostBattleSummaryOpen } = await import('./ui/postBattleSummary.ts');
   const shell = node('section');
   shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:24px;min-width:320px;';
   // Ekran startowy jest `inert`, gdy otwarty jest kreator (nakładka zasłania przełącznik; Tab wraca pod spód).
@@ -199,11 +206,74 @@ async function boot(): Promise<void> {
 
   // Map view switch 2D SVG <-> 3D window (R-CLAUDE-R3D-FRONT-PRZELACZNIK-A-20261221).
   // The 2D map below stays rendered in both views; 3D lives in the separate `map3d` window.
+  // Loading board of the 3D window (owner decision 2026-12-31, A): it stays in `main` from the start of a
+  // 3D session until the first presented frame of that session (`map3d://first-frame`). A switch to 2D, a
+  // failure or the timeout hides it; a switch back to 3D shows it again while that frame is still pending.
+  // The signal names its session and may arrive before the answer that starts that session in `main` (the
+  // render thread gets the session first), so every announced generation is remembered.
+  const MAP3D_BOARD_TIMEOUT_MS = 90_000;
+  let map3dBoard: MapLoadingOverlayHandle | null = null;
+  let map3dBoardTimer = 0;
+  let map3dBoardOptions: MapLoadingOverlayOptions | null = null;
+  let map3dFirstFramePending = false;
+  let map3dBoardGeneration = 0;
+  const map3dShownGenerations = new Set<number>();
+  // Rust keeps `main` above the 3D window while the board is up (gpu3d/board_order.rs): the board state goes
+  // there with every show and hide, so the 3D window comes back on top when the board is taken down.
+  const reportMap3dBoard = (up: boolean) => {
+    tauriTransport.invoke<void>('gpu3d_input', { input: { kind: 'boardUp', up } }).catch(() => {});
+  };
+  const hideMap3dBoard = () => {
+    window.clearTimeout(map3dBoardTimer);
+    if (!map3dBoard) return;
+    map3dBoard.hide();
+    map3dBoard = null;
+    reportMap3dBoard(false);
+  };
+  const showMap3dBoard = (status: MapViewStatus) => {
+    if (status.view !== '3d') {
+      hideMap3dBoard();
+      return;
+    }
+    if (!map3dFirstFramePending || !map3dBoardOptions || map3dBoard) return;
+    map3dBoard = showMapLoadingOverlay(map3dBoardOptions);
+    dropDanglingTypeSeparator();
+    reportMap3dBoard(true);
+    map3dBoardTimer = window.setTimeout(hideMap3dBoard, MAP3D_BOARD_TIMEOUT_MS);
+  };
+  // The overlay joins size and map type with a separator. The session carries no type label yet, so the
+  // separator would hang after the size. mapLoadingOverlay.ts is a pinned copy of web (repin-ui3-manifest.json),
+  // so the trailing separator is removed here instead of in the copy.
+  const dropDanglingTypeSeparator = () => {
+    document.querySelectorAll<HTMLElement>('.civ-map-load-overlay .civ-map-load-meta').forEach((meta) => {
+      meta.textContent = (meta.textContent ?? '').replace(/\s*·\s*$/u, '');
+    });
+  };
+  /** A session starts in `main` (new game or load): its board waits for the first frame of this session. */
+  const beginMap3dBoard = (
+    mode: MapLoadingOverlayMode, state: SessionState, sessionGeneration: number, saveLabel?: string,
+  ) => {
+    hideMap3dBoard();
+    const width = Number(state.map?.width);
+    const height = Number(state.map?.height);
+    map3dBoardOptions = {
+      seed: 0,
+      rozmiarLabel: width > 0 && height > 0 ? `${width}×${height}` : '',
+      // The session carries no map type label yet: the meta line shows the size only (see the report).
+      typLabel: '',
+      mode,
+      // A load from a slot shows the label of the save instead of size and type (web `loadGameFromSlot`).
+      saveLabel,
+    };
+    map3dBoardGeneration = sessionGeneration;
+    map3dFirstFramePending = !map3dShownGenerations.has(sessionGeneration);
+    showMap3dBoard(mapViewToggle.status());
+  };
   const mapViewClient = createMapViewClient(tauriTransport);
   const mapViewToggle = createMapViewToggle(document, mapViewClient, await mapViewClient.load(), {
     switchTo: (target) => t(target === '3d' ? 'map-view-switch-to-3d' : 'map-view-switch-to-2d'),
     unavailable: () => t('map-view-3d-unavailable'),
-  });
+  }, showMap3dBoard);
   shell.insertBefore(mapViewToggle.element, newGame);
   // The 3D window was closed or its surface gave up: ask Rust again, because 3D may now be unavailable.
   // Asked once more when the listener is ready, so a change between `load()` and `listen()` is not lost.
@@ -214,6 +284,17 @@ async function boot(): Promise<void> {
   void tauriTransport
     .listen<unknown>(EVENT_MAP_VIEW_CHANGED, () => { void reloadMapView(); })
     .then(reloadMapView)
+    .catch(() => {});
+  void tauriTransport
+    .listen<{ sessionGeneration?: unknown } | null>(EVENT_MAP3D_FIRST_FRAME, (payload) => {
+      const generation = payload?.sessionGeneration;
+      if (!isSessionGeneration(generation)) return;
+      map3dShownGenerations.add(generation);
+      // A late signal of an earlier session leaves the board of the current one.
+      if (generation !== map3dBoardGeneration) return;
+      map3dFirstFramePending = false;
+      hideMap3dBoard();
+    })
     .catch(() => {});
 
   // Views built from `t()` are re-read in place on a language change; the session and its DOM stay.
@@ -387,7 +468,7 @@ async function boot(): Promise<void> {
     actions: saveLoad,
     slots: createTauriSaveSlotsService(tauriTransport),
     sessionGeneration: () => activeGeneration,
-    showLoaded: (outcome) => showLoaded(outcome),
+    showLoaded: (outcome, saveLabel) => showLoaded(outcome, saveLabel),
     lastSaveChanged: () => redrawSaveButtons(),
     mapWindow: {
       bringMainForward: () => { tauriTransport.invoke<void>('gpu3d_input', { input: { kind: 'loadListShown' } }).catch(() => {}); },
@@ -401,6 +482,8 @@ async function boot(): Promise<void> {
   // The list of saves follows the battle signal too.
   attachCameraKeys(tauriTransport, is3dGame, (open) => saveKeys.battleChanged(open));
   attachBattleAudio(tauriTransport);
+  // The march of the units in the 3D window.
+  const marchAudio = attachMarchAudio(tauriTransport);
   // Escape, N and the save keys of the game; the same keys and Space pressed in the 3D window.
   attachGameKeys({
     quickSave: () => { void saveKeys.quickSave(); },
@@ -580,12 +663,13 @@ async function boot(): Promise<void> {
       : t('session-map-missing'));
     // Gracz bez miasta (web `isAwaitingFirstPlayerCity`): akcja zakłada stolicę na heksie zaznaczonym kliknięciem
     // (R-CLAUDE-MAPA-KLIK-B; web `handleFoundCityMapClick`), a bez zaznaczenia — na heksie startowym z planu Rust.
-    let pickedHex: MapCoord | null = null;
+    // The picked hex lives in the hex panel slot (`controller/hexInfoSlot.ts`), attached once the map is drawn.
+    let hexSlot: HexInfoSlot | null = null;
     const createCityPanel = () => renderFoundFirstCityPanel(document, {
       state,
       sessionGeneration,
       action: foundFirstCity,
-      getSelectedHex: () => pickedHex,
+      getSelectedHex: () => hexSlot?.picked() ?? null,
       t,
       registerRedraw: (draw) => { redraws.push(draw); },
       // Nowy start gry w trakcie zakładania unieważnia wynik (jak render po CreateSession).
@@ -659,23 +743,31 @@ async function boot(): Promise<void> {
     mapFigure.append(svg);
     // Wybór heksa kliknięciem (odwrotna projekcja, R-CLAUDE-MAPA-KLIK-A): obrys + zdarzenie `hexSelected`; część B użyje go do stolicy/panelu kafla.
     // Panel at once, then the yields (`get_tile_yield`) and field power (`get_field_power`) from the engine.
-    const fillHexInfo = (hex: MapCoord, hexInfo: HTMLElement): Promise<void> => presentHexInfo({
+    const fillHexInfo = (hex: MapCoord, hexInfo: HTMLElement, isCurrent: () => boolean): Promise<void> => presentHexInfo({
       doc: document, container: hexInfo, hex, rendered, state, t, tryT, icon: tileIcon,
       send: (command) => controller.send(command),
-      isCurrent: () => pickedHex === hex,
+      isCurrent,
       registerRedraw: (redraw) => { redrawHexInfo = redraw; },
     });
     const hexInfo = node('div');
     hexInfo.setAttribute('data-hex-selection', '');
-    hexInfo.append(bindText(redraws, node('p'), () => t('session-click-hex')));
-    attachHexSelection(svg, {
+    const hexHint = bindText(redraws, node('p'), () => t('session-click-hex'));
+    hexInfo.append(hexHint);
+    // Right click (web `contextmenu`, `main.ts:32218-32230`): nothing happens while the post-battle summary is open.
+    // The gallery and animation flags of the web have no counterpart in this window (no reader in frontend-v2); the
+    // city panel is not under the map `svg`, so the web gate for it is structural. Unit selection (web
+    // `dismissPlayerUnitSelectionIfAny`) goes through the focus panels only in the 3D game, as the Escape key does above.
+    hexSlot = attachHexInfoSlot(svg, {
       width: rendered.map.width,
       height: rendered.map.height,
-      onHexSelected: (hex) => {
-        pickedHex = hex;
-        void fillHexInfo(hex, hexInfo);
+      container: hexInfo,
+      hint: hexHint,
+      fill: fillHexInfo,
+      onPicked: (hex) => {
         if (cityPanel && foundAvailability.available) setFoundCityTarget(cityPanel, hex, foundAvailability.position, t);
       },
+      isBlocked: () => isPostBattleSummaryOpen(),
+      onDismissSelection: () => { if (is3dGame()) focusPanels.dismissSelection(); },
     });
     mapFigure.append(hexInfo);
     result.append(mapFigure);
@@ -718,12 +810,7 @@ async function boot(): Promise<void> {
       for (const draw of redraws) draw();
       renderJson.textContent = '';
       drawRenderJson();
-      if (!pickedHex) return;
-      // The old panel stays until the new one is complete; the copy drops answers still due for the old one.
-      const hex = { ...pickedHex };
-      const next = node('div');
-      pickedHex = hex;
-      void fillHexInfo(hex, next).then(() => { if (pickedHex === hex) hexInfo.replaceChildren(next); });
+      hexSlot?.refill();
     };
     mapState.presented();
     cityPanelHost.refresh();
@@ -732,7 +819,7 @@ async function boot(): Promise<void> {
   };
 
   /** A loaded game takes the place of the shown one (web `loadGameFromSlot`), also from the start screen. */
-  const showLoaded = (outcome: LoadOutcome<SessionState>): boolean => {
+  const showLoaded = (outcome: LoadOutcome<SessionState>, saveLabel?: string): boolean => {
     // Wczytanie zastępuje sesję: nowa generacja, nowa „próba” (unieważnia wyniki starej sesji).
     const loadAttempt = ++nextStartAttempt;
     latestStartAttempt = loadAttempt;
@@ -740,6 +827,7 @@ async function boot(): Promise<void> {
     activeGeneration = outcome.sessionGeneration;
     activeAttempt = loadAttempt;
     mapUi.newSession(activeGeneration); // `prepareSessionForLoad`, `:9792`
+    marchAudio.newGame(); // `startGameMusic`, `:14114`
     hideSaveLoadDialog(); // `:9702`
     closeWizard(); // `hideNewGameFlow`, `:9703`
     cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
@@ -748,6 +836,7 @@ async function boot(): Promise<void> {
     diploList.drop();
     cityList.drop();
     siegeEnd.drop();
+    beginMap3dBoard('load', outcome.state, outcome.sessionGeneration, saveLabel);
     presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
     return true;
   };
@@ -846,6 +935,7 @@ async function boot(): Promise<void> {
             activeGeneration = sessionGeneration;
             activeAttempt = attempt;
             mapUi.newSession(activeGeneration);
+            marchAudio.newGame();
             cityPick.close(false);
             cityAttack.close();
             cityPanelHost.close(false);
@@ -854,6 +944,7 @@ async function boot(): Promise<void> {
             siegeEnd.drop();
             hideSaveLoadDialog();
             closeWizard();
+            beginMap3dBoard('create', state, sessionGeneration);
             presentSession(state, rendered);
           } catch (error) {
             if (attempt !== latestStartAttempt) return;

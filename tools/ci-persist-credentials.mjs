@@ -33,6 +33,16 @@ export const TOKEN_EXCEPTIONS = [
     reason: 'step "Fetch web pin object" runs web-pins.sh fetch rust-engine (git fetch origin <sha>)',
   },
   {
+    file: 'rust-engine.yml',
+    job: 'linux-slow',
+    reason: 'step "Fetch web pin object" runs web-pins.sh fetch rust-engine (git fetch origin <sha>)',
+  },
+  {
+    file: 'rust-engine.yml',
+    job: 'windows-slow',
+    reason: 'step "Fetch web pin object" runs web-pins.sh fetch rust-engine (git fetch origin <sha>)',
+  },
+  {
     file: 'rust-renderer.yml',
     job: 'web-compare',
     reason: 'step "Fetch web pin object" runs web-pins.sh fetch web-compare (git fetch origin <sha>)',

@@ -29,6 +29,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs'; // R5: jawna tabela odstępstw (rejestr, także szablony)
 import { applySubsK08e, BATCHES_K08E, codeEndLine } from './k08e-subs.mjs';
 
 const args = process.argv.slice(2);
@@ -48,6 +49,7 @@ const PIN_LINES = readFileSync(join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')
 const TMP = mkdtempSync(join(argOf('--tmp-dir') ?? tmpdir(), 'k08e-pin-'));
 
 const results = [];
+const odsUzyte = new Set(); // R5: klucze tabeli odstępstw użyte w tym przebiegu
 const check = (id, what, ok, detail = '') => results.push({ id, what, ok: ok === true, detail });
 
 /** Blok pinu: linie po podstawieniach (jak generator) + `export` na deklaracji. */
@@ -336,7 +338,10 @@ try {
     let covered = 0;
     for (const [, id, extra, call] of rows) {
       resetFix(extra);
-      const pinOut = await safe(() => call(mod.PIN));
+      const pinRaw = await safe(() => call(mod.PIN));
+      const ods = applyOdstepstwa('run-k08e-pin', pinRaw); // R5: pin → port tylko dla wpisów tabeli (rejestr, także szablony)
+      for (const k of ods.uzyte) odsUzyte.add(k);
+      const pinOut = ods.text;
       resetFix(extra);
       const portOut = await safe(() => call(mod.PORT));
       const pinOk = !pinOut.startsWith('THROW:');
@@ -355,6 +360,8 @@ try {
 }
 rmSync(TMP, { recursive: true, force: true });
 
+const odsMartwe = martweWpisy('run-k08e-pin', odsUzyte);
+results.push({ id: 'ods.noDead', what: `wpisy tabeli odstępstw użyte w porównaniu (martwe: ${odsMartwe.join(', ') || 'brak'})`, ok: odsMartwe.length === 0 });
 const fails = results.filter((r) => !r.ok);
 for (const r of results) console.log(`${r.ok ? 'OK  ' : 'FAIL'} ${r.id} | ${r.what}`);
 console.log(`\nk08e-pin: ${results.length - fails.length}/${results.length} zgodnych`);

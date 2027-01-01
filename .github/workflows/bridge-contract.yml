@@ -15,8 +15,15 @@ name: Bridge contract (engine test, Tauri shell probe, frontend contract)
 # Czas (pomiar lokalny, zimny build, 4 rdzenie, -j 1 w probe, kilka przebiegow przy obciazeniu
 # 6-14 od innych tematow): real 18-26 min (18 min 57 s, 20 min 34 s, 25 min 42 s), user 17-20 min;
 # z tego kompilacja probe powloki (tauri, -j 1) ok. 9-12 min, test engine ok. 2-3 min.
-# Timeout 45 min.
-# Podzial na szybka czesc kontraktowa i probe nie jest wdrozony (wymaga decyzji orkiestratora).
+# Pomiar CI przed podzialem (przebieg 53128574614): job 993 s, krok testu 905 s.
+#
+# Podzial (R-CLAUDE-D5-CI-BRIDGE-PODZIAL-CACHE-20270101): dwa joby, suma krokow jak przed podzialem.
+#   bridge-contract: lista handlerow, test engine (cargo), kontrakt frontendu; bez apt i bez probe.
+#   bridge-probe:    lista handlerow, probe powloki Tauri; cache cargo target (klucz: src-tauri/Cargo.lock).
+# Probe buduje w swiezym mkdtemp, wiec cache zaleznosci z rejestru dziala, a pakiety lokalne
+# (rust-port/*, src-tauri) przebudowuja sie przy kazdym biegu. Cache zapisywany tylko po zielonym
+# kroku probe (actions/cache domyslnie nie zapisuje przy bledzie joba).
+# Timeout: contract 20 min, probe 45 min. Czas po wdrozeniu nieznany (pomiar dopiero po wejsciu na wip).
 #
 # Probe kompiluje crate src-tauri wraz z zaleznosciami path: rust-port/client, engine,
 # renderer (assets/ wbudowane przez include_str!), i18n (locales/ z korzenia repo wbudowane
@@ -38,6 +45,9 @@ name: Bridge contract (engine test, Tauri shell probe, frontend contract)
       - ".github/workflows/bridge-contract.yml"
       - ".github/scripts/apt-install.sh"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "tests/bridge_contract.cjs"
       - "tests/frontend_contract.cjs"
@@ -62,7 +72,65 @@ concurrency:
 
 jobs:
   bridge-contract:
-    name: bridge contract (handler list, engine test, Tauri shell probe)
+    name: bridge contract (handler list, engine test, frontend contract)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b # 1.100.1
+        with:
+          toolchain: 1.100.1
+
+      - name: Fetch locked crates (engine)
+        run: cargo fetch --locked --manifest-path rust-port/engine/Cargo.toml
+
+      # Engine test and frontend contract. The Tauri shell probe is in the bridge-probe job.
+      - name: Bridge contract (node tests/bridge_contract.cjs --contract-only)
+        id: bridge
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh bridge-contract node tests/bridge_contract.cjs --contract-only
+
+      # Checks what the bridge test left behind, so it runs after a red test too.
+      # It runs only when the bridge test itself ran (outcome success or failure):
+      # after a failed checkout, Node or Rust install it would add a second,
+      # misleading error, and a half-written checkout could show untracked files.
+      - name: Test leaves the repository unchanged
+        if: (success() || failure()) && steps.bridge.outcome != 'skipped'
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            echo "::error::bridge contract test changed the repository"
+            exit 1
+          fi
+
+      # Test logs (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): kept by run-logged.sh; uploaded only when this job failed.
+      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Tauri shell probe (R-CLAUDE-D5-CI-BRIDGE-PODZIAL-CACHE-20270101). Same checks as before the
+  # split: handler list (static, runs first), then the probe. Cargo target is cached by Cargo.lock.
+  bridge-probe:
+    name: bridge contract (handler list, Tauri shell probe)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -90,19 +158,26 @@ jobs:
         with:
           toolchain: 1.100.1
 
-      - name: Fetch locked crates (engine, desktop shell)
-        run: |
-          cargo fetch --locked --manifest-path rust-port/engine/Cargo.toml
-          cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+      - name: Fetch locked crates (desktop shell)
+        run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml
 
-      - name: Bridge contract (node tests/bridge_contract.cjs)
+      # Cache of the probe's cargo target (tauri dependencies, ~9-12 min cold). Key: Cargo.lock of the
+      # shell and the Rust version. The cache is saved only after a green probe step (no save-always).
+      - name: Restore Tauri probe cargo target cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/bridge-probe-target
+          key: bridge-probe-${{ runner.os }}-rust-1.100.1-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: |
+            bridge-probe-${{ runner.os }}-rust-1.100.1-
+
+      - name: Bridge contract (node tests/bridge_contract.cjs --probe-only)
         id: bridge
-        run: node tests/bridge_contract.cjs
+        env:
+          BRIDGE_PROBE_TARGET_DIR: ${{ runner.temp }}/bridge-probe-target
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh bridge-probe node tests/bridge_contract.cjs --probe-only
 
-      # Checks what the bridge test left behind, so it runs after a red test too.
-      # It runs only when the bridge test itself ran (outcome success or failure):
-      # after a failed checkout, Node or Rust install it would add a second,
-      # misleading error, and a half-written checkout could show untracked files.
+      # Same guard as in the bridge-contract job: the probe must leave the repository unchanged.
       - name: Test leaves the repository unchanged
         if: (success() || failure()) && steps.bridge.outcome != 'skipped'
         run: |
@@ -111,3 +186,12 @@ jobs:
             echo "::error::bridge contract test changed the repository"
             exit 1
           fi
+
+      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore

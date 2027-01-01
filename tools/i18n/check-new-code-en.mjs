@@ -43,7 +43,23 @@
 //   node tools/i18n/check-new-code-en.mjs --base <rev> [--head <rev>]
 //        [--mode error|warn] [--fallback-base <rev>] [--push]
 //        [--base-candidate <ref-pattern>]... [--own-branch <name>]
+//        [--unlinted-ref <ref-pattern>]...
 //        [--repo <dir>] [--json] [--check-merged-side]
+//   node tools/i18n/check-new-code-en.mjs --report [--head <rev>] [--repo <dir>] [--json]
+//
+// Report mode (--report): not a range check. It judges every in-scope line of the tracked
+// tree at head with the same detection, judging and dispensations, lists the findings
+// grouped by department (dyspozycje/autobot/workflow/DZIALY.md) and never blocks: the exit
+// code is 0 with any number of findings (usage and configuration errors still exit 2, a check
+// that did not finish still exits 3). --base, --mode and the range options are not used.
+// Attribution is by directory (see DEPARTMENT_RULES); the lines are those of the head
+// revision, so the working tree does not change the report.
+//
+// Unlinted refs (--unlinted-ref, glob patterns as for --base-candidate): branches that the
+// CI does not lint on push (rust-port-wip/claude-*). A line a merge brings in from such a
+// branch was never linted, so a commit reachable from an unlinted tip, and not from the
+// base, a candidate or the fallback, counts as an own commit even when it is not on the
+// first-parent path of head. Without the option nothing changes.
 //
 // Environment equivalents: LANG_LINT_BASE, LANG_LINT_HEAD, LANG_LINT_MODE,
 // LANG_LINT_FALLBACK_BASE, LANG_LINT_OWN_BRANCH. Command-line values win. The own
@@ -131,6 +147,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createRunTracker, installAbortCleanup } from '../sprzatanie-biegu.mjs';
 
 export const SCOPE_DIRS = ['rust-port/', 'src-tauri/', 'tools/', '.github/'];
 export const SCOPE_EXTENSIONS = ['.rs', '.ts', '.tsx', '.mjs', '.js', '.sh', '.yml'];
@@ -716,6 +733,33 @@ function ownCommits(repo, headSha, baseSha, excluded, { merges = false } = {}) {
   return listed.stdout.split('\n').filter(Boolean);
 }
 
+// Commits of base..head (all parents, merges left out) that an unlinted ref also reaches,
+// where the unlinted ref has them beyond base and the excluded tips. Such a commit came in
+// through a merge from a branch the CI does not lint on push, so it is counted as own.
+function unlintedOwnCommits(repo, headSha, baseSha, excluded, patterns) {
+  const tips = new Set();
+  for (const ref of listCandidateRefs(repo, patterns)) {
+    const resolved = git(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+    if (resolved.status === 0) {
+      tips.add(resolved.stdout.trim());
+    }
+  }
+  if (tips.size === 0) {
+    return [];
+  }
+  const inRange = git(repo, ['rev-list', '--no-merges', headSha, '--not', baseSha, ...excluded]);
+  if (inRange.status !== 0) {
+    throw new LintError(`nie mo\u017Cna wylistowa\u0107 commit\u00F3w ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)}: ${inRange.stderr}`);
+  }
+  const headSide = new Set(inRange.stdout.split('\n').filter(Boolean));
+  // One rev-list over all unlinted tips: a repository can hold hundreds of such branches.
+  const listed = git(repo, ['rev-list', '--no-merges', ...tips, '--not', baseSha, ...excluded]);
+  if (listed.status !== 0) {
+    throw new LintError(`nie mo\u017Cna wylistowa\u0107 commit\u00F3w ga\u0142\u0119zi bez CI na pushu: ${listed.stderr}`);
+  }
+  return listed.stdout.split('\n').filter((sha) => sha && headSide.has(sha));
+}
+
 // Parents of a commit, full shas (empty for a root commit).
 function parentsOf(repo, sha) {
   const listed = git(repo, ['rev-list', '--parents', '-n', '1', sha]);
@@ -847,12 +891,21 @@ export function rangeDiffArgs({
   ];
 }
 
-function makeWorkDir() {
+// Every work directory of this run is registered here, so an interrupted run (SIGINT, SIGTERM)
+// removes it too. Only paths created by this process are registered (see sprzatanie-biegu.mjs).
+const runTracker = createRunTracker();
+
+export function makeWorkDir() {
   try {
-    return fs.mkdtempSync(path.join(os.tmpdir(), 'new-code-en-'));
+    return runTracker.mkTemp('new-code-en-');
   } catch (err) {
     throw new LintError(`nie mo\u017Cna utworzy\u0107 katalogu tymczasowego dla diffa w ${os.tmpdir()}: ${err.message}`);
   }
+}
+
+// Removes the work directories of this run on normal exit and on SIGINT / SIGTERM.
+export function installGateAbortCleanup() {
+  return installAbortCleanup(runTracker);
 }
 
 // The dispensation list at the head revision. A missing file means no entries.
@@ -1034,6 +1087,7 @@ export function judgeAddedLine(file, text) {
 function lintOneRange({
   repo = process.cwd(), base, head = 'HEAD', fallbackBase, baseCandidates = [], push = false,
   ownTip = null, skipOwn = new Set(), checkMergedSide = false, ownBranch = undefined,
+  unlintedRefs = [],
 } = {}) {
   if (!base) {
     throw new UsageError('--base jest wymagany (albo LANG_LINT_BASE); podaj rewizj\u0119 bazy, np. --base <sha>');
@@ -1052,10 +1106,19 @@ function lintOneRange({
     );
   }
   const headSha = resolveCommit(repo, head, '--head');
+  // A manual run on an unlinted branch (head inside an unlinted ref): a candidate that already holds
+  // head would make its commits look linted there, which is false for a branch the CI never lints.
+  // A zero base then compares with the fallback alone, so the unlinted lines are linted.
+  const headOnUnlinted = zeroBase && unlintedRefs.length > 0
+    && listCandidateRefs(repo, unlintedRefs).some((ref) => {
+      const tip = git(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+      return tip.status === 0 && isAncestor(repo, headSha, tip.stdout.trim());
+    });
+  const zeroCandidates = headOnUnlinted ? [] : baseCandidates;
   let baseSha;
   if (zeroBase) {
     const choice = chooseZeroBase({
-      repo, headSha, fallbackBase, candidatePatterns: baseCandidates, ownBranch,
+      repo, headSha, fallbackBase, candidatePatterns: zeroCandidates, ownBranch,
     });
     notes.push(...choice.notes);
     baseSha = choice.sha;
@@ -1087,7 +1150,7 @@ function lintOneRange({
   const diffFrom = push && !zeroBase ? baseSha : mergeBase;
 
   const excluded = candidateExclusions({
-    repo, headSha, candidatePatterns: baseCandidates,
+    repo, headSha, candidatePatterns: zeroCandidates,
   });
   if (excluded.length > 0) {
     notes.push(
@@ -1129,7 +1192,19 @@ function lintOneRange({
   // With the merge pass (--check-merged-side) a merge head is counted by that pass, not as a
   // merge left unlinted here. Without it the head is one more merge not linted, as on base.
   const headIsMerge = checkMergedSide && ownTip === null && headParents.length > 1 ? 1 : 0;
-  const commits = notChecked ? [] : ownCommits(repo, ownFrom, baseSha, excludedAll).filter((sha) => !skipOwn.has(sha));
+  const firstParentOwn = notChecked ? [] : ownCommits(repo, ownFrom, baseSha, excludedAll);
+  const unlintedOwn = notChecked || unlintedRefs.length === 0
+    ? []
+    : unlintedOwnCommits(repo, ownFrom, baseSha, excludedAll, unlintedRefs);
+  if (unlintedOwn.length > 0) {
+    notes.push(
+      `${unlintedOwn.length} commit(s) reached through a merge from an unlinted branch (${unlintedRefs.join(', ')}) are counted: ` +
+        'that branch is not linted on push, so its lines were never checked',
+    );
+  }
+  const commits = notChecked
+    ? []
+    : [...new Set([...firstParentOwn, ...unlintedOwn])].filter((sha) => !skipOwn.has(sha));
   const mergesListed = notChecked ? [] : ownCommits(repo, ownFrom, baseSha, excludedAll, { merges: true });
   // Head adds nothing to the base (for example, head is the tip of a candidate branch): say so with
   // the SHA, so an empty count is not read as "checked and clean". Notes above already cover the rest.
@@ -1380,12 +1455,160 @@ export function lintRange(opts = {}) {
   return result;
 }
 
+// Report of the whole tracked tree (--report). The same detection, judging and
+// dispensations as the blocking check, applied to every in-scope line of the head
+// revision instead of the lines a range adds (no blame, no moved-line pass). Nothing
+// blocks: the exit code is 0 with any number of findings; errors of the check itself
+// keep their codes (2 and 3). Findings are grouped by department (DZIALY.md, the
+// AutoBot departments). The first matching rule wins; a heuristic rule is a guess
+// from the file name and is marked as one in the report.
+const DEPARTMENT_DEFAULT = Object.freeze({ dept: 'D5 CI-NARZEDZIA-I18N', basis: 'regula domyslna' });
+export const DEPARTMENT_RULES = Object.freeze([
+  { dept: 'D1 RENDERER', basis: 'katalog', pattern: /^rust-port\/renderer\// },
+  { dept: 'D1 RENDERER', basis: 'katalog', pattern: /^tools\/web_compare\// },
+  { dept: 'D2 OKNO', basis: 'katalog', pattern: /^src-tauri\/src\/gpu3d\// },
+  { dept: 'D4 MAPGEN', basis: 'katalog', pattern: /^rust-port\/engine\/src\/mapgen\// },
+  {
+    dept: 'D3 SILNIK-DTO',
+    basis: 'heurystyka: nazwa pliku lub katalogu dto, render, bridge',
+    pattern: /^rust-port\/engine\/src\/(?:.*\/)?(?:dto|render|bridge)[^/]*(?:\/|\.rs$)/,
+  },
+  { dept: 'D3 SILNIK-DTO', basis: 'heurystyka: nazwa pliku', pattern: /^src-tauri\/src\/render_payload\.rs$/ },
+  { dept: 'D4 MAPGEN', basis: 'nazwa: testy mapgen (DZIALY.md, sekcja D4)', pattern: /^rust-port\/engine\/tests\/[^/]*mapgen[^/]*\.rs$/ },
+  { dept: 'D5 CI-NARZEDZIA-I18N', basis: 'katalog: testy silnika (DZIALY.md, sekcja D5)', pattern: /^rust-port\/engine\/tests\// },
+  { dept: 'D6 ROZGRYWKA', basis: 'katalog: reszta rust-port/engine/src', pattern: /^rust-port\/engine\/src\// },
+]);
+
+// The department of a file and the basis of the assignment.
+export function departmentOf(file) {
+  const rule = DEPARTMENT_RULES.find((entry) => entry.pattern.test(file));
+  return rule ?? DEPARTMENT_DEFAULT;
+}
+
+// The in-scope files of the head revision (tracked, as git lists them).
+function reportFiles(repo, headSha) {
+  const listed = git(repo, ['ls-tree', '-r', '-z', '--name-only', headSha]);
+  if (listed.status !== 0) {
+    throw new LintError(`nie mozna odczytac drzewa ${headSha.slice(0, 12)}: ${listed.stderr}`);
+  }
+  return listed.stdout.split('\0').filter((file) => file !== '' && outOfScopeReason(file) === null);
+}
+
+function reportFileLines(repo, headSha, file) {
+  const shown = git(repo, ['show', `${headSha}:${file}`]);
+  if (shown.status !== 0) {
+    throw new LintError(`nie mozna odczytac ${file} w ${headSha.slice(0, 12)}: ${shown.stderr}`);
+  }
+  return shown.stdout.split('\n');
+}
+
+// Judges every in-scope line of the head revision. Returns the files count, the lines
+// count, the findings (hits and warnings, each with its department) and the dispensed
+// lines with their reason. Dispensations are the same as in the blocking check.
+export function reportTree(opts = {}) {
+  const repo = opts.repo ?? process.cwd();
+  const headSha = resolveCommit(repo, opts.head ?? 'HEAD', '--head');
+  const exceptions = loadExceptionList(repo, headSha);
+  const files = reportFiles(repo, headSha);
+  const result = {
+    head: headSha,
+    files: files.length,
+    linesScanned: 0,
+    quotedSkipped: 0,
+    webSkipped: 0,
+    allowed: [],
+    hits: [],
+    warnings: [],
+  };
+  for (const file of files) {
+    const lines = reportFileLines(repo, headSha, file);
+    result.linesScanned += lines.length;
+    lines.forEach((raw, index) => {
+      const text = raw.replace(/\r$/, '');
+      if (!isPolish(text)) {
+        return;
+      }
+      let judged = text;
+      const citation = EXCLUSIONS.lines.find((rule) => rule.pattern.test(text));
+      if (citation) {
+        judged = text.replace(citation.span, (span) => ' '.repeat(span.length));
+        result.webSkipped += 1;
+      }
+      const verdict = judgeAddedLine(file, judged);
+      if (verdict === null) {
+        return;
+      }
+      if (verdict.severity === 'quoted') {
+        result.quotedSkipped += 1;
+        return;
+      }
+      const { kind } = verdict;
+      const entry = {
+        file,
+        line: index + 1,
+        department: departmentOf(file).dept,
+        kind,
+        severity: verdict.severity,
+        word: verdict.word,
+        fragment: fragmentAround(judged, verdict.index),
+      };
+      if (verdict.severity === 'block' && kind !== 'comment' && kind !== 'test-name') {
+        const marker = EXCLUSIONS.allowMarker.exec(text);
+        if (marker) {
+          result.allowed.push({ ...entry, source: 'inline', reason: marker[1] });
+          return;
+        }
+        const listed = exceptions.get(`${file}\u0000${text.trim()}`);
+        if (listed !== undefined) {
+          result.allowed.push({ ...entry, source: 'list', reason: listed });
+          return;
+        }
+      }
+      (verdict.severity === 'block' ? result.hits : result.warnings).push(entry);
+    });
+  }
+  return result;
+}
+
+// The report as text: a header, the findings grouped by department in file and line
+// order, and a summary line. Always exit 0 in the caller.
+export function reportText(result) {
+  const groups = new Map();
+  for (const finding of [...result.hits, ...result.warnings]) {
+    const list = groups.get(finding.department) ?? [];
+    list.push(finding);
+    groups.set(finding.department, list);
+  }
+  const sortKey = (entry) => `${entry.file}\u0000${String(entry.line).padStart(8, '0')}`;
+  let stdout = `raport: polskie linie w drzewie ${result.head.slice(0, 12)} (tryb raportu, nie blokuje; kod 0)\n`;
+  stdout += `zakres: ${result.files} plikow, ${result.linesScanned} linii; zasady i dopuszczenia jak w trybie blokujacym\n`;
+  stdout += 'zasada dzialow: katalogi wg dyspozycje/autobot/workflow/DZIALY.md; heurystyka po nazwie pliku dla D3 ';
+  stdout += '(rust-port/engine/src: dto, render, bridge; src-tauri/src/render_payload.rs); ';
+  stdout += 'reszta rust-port/engine/src = D6; testy mapgen (nazwa w rust-port/engine/tests) = D4; ';
+  stdout += 'pozostale testy silnika = D5; pozostale pliki = D5 (regula domyslna)\n';
+  for (const dept of [...groups.keys()].sort()) {
+    const list = groups.get(dept).sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : 1));
+    const hits = list.filter((entry) => entry.severity === 'block').length;
+    stdout += `== ${dept}: trafienia ${hits}, ostrzezenia ${list.length - hits}\n`;
+    for (const entry of list) {
+      const label = entry.severity === 'block' ? 'trafienie' : 'ostrzezenie';
+      stdout += `${entry.file}:${entry.line} [${label}, ${KIND_LABEL[entry.kind]}, "${entry.word}"] ${entry.fragment}\n`;
+    }
+  }
+  const allowedByList = result.allowed.filter((entry) => entry.source === 'list').length;
+  stdout += `podsumowanie: trafienia ${result.hits.length}, ostrzezenia ${result.warnings.length}, `
+    + `dopuszczone ${result.allowed.length} (lista ${allowedByList}, inline ${result.allowed.length - allowedByList}), `
+    + `quoted ${result.quotedSkipped}, web ${result.webSkipped}\n`;
+  return stdout;
+}
+
 const VALUE_OPTIONS = new Map([
   ['--base', 'base'],
   ['--head', 'head'],
   ['--mode', 'mode'],
   ['--fallback-base', 'fallbackBase'],
   ['--base-candidate', 'baseCandidates'],
+  ['--unlinted-ref', 'unlintedRefs'],
   ['--own-branch', 'ownBranch'],
   ['--repo', 'repo'],
 ]);
@@ -1398,15 +1621,21 @@ export function parseArgs(argv, env = {}) {
     fallbackBase: env.LANG_LINT_FALLBACK_BASE,
     ownBranch: env.LANG_LINT_OWN_BRANCH,
     baseCandidates: [],
+    unlintedRefs: [],
     repo: process.cwd(),
     json: false,
     push: false,
     checkMergedSide: false,
+    report: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--json') {
       opts.json = true;
+      continue;
+    }
+    if (arg === '--report') {
+      opts.report = true;
       continue;
     }
     if (arg === '--push') {
@@ -1425,8 +1654,8 @@ export function parseArgs(argv, env = {}) {
     if (value === undefined || value.startsWith('--')) {
       throw new UsageError(`${arg} wymaga warto\u015Bci`);
     }
-    if (key === 'baseCandidates') {
-      opts.baseCandidates.push(value);
+    if (key === 'baseCandidates' || key === 'unlintedRefs') {
+      opts[key].push(value);
     } else {
       opts[key] = value;
     }
@@ -1493,6 +1722,15 @@ export function describeFailure(err) {
 export function runCli(argv, env = process.env) {
   try {
     const opts = parseArgs(argv, env);
+    if (opts.report) {
+      // Report mode: nothing blocks, so the exit code is 0 with any findings (--base, --mode
+      // and the range options are not used).
+      const report = reportTree(opts);
+      const stdout = opts.json
+        ? `${JSON.stringify({ mode: 'report', exitCode: 0, ...report }, null, 2)}\n`
+        : reportText(report);
+      return { exitCode: 0, stdout, stderr: '' };
+    }
     const result = lintRange(opts);
     // A not-checked side is never green, in either mode. In error mode a hit wins (1); in warn mode
     // a hit is only a warning, so it does not replace the not-checked code (3).
@@ -1539,6 +1777,7 @@ const isMain = process.argv[1] !== undefined
   && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 
 if (isMain) {
+  installGateAbortCleanup();
   const outcome = runCli(process.argv.slice(2));
   process.stdout.write(outcome.stdout);
   process.stderr.write(outcome.stderr);

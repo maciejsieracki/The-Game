@@ -8,6 +8,12 @@
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/bramki-przed-push.test.mjs"]]
     },
+    "tools-testy-wszystkie": {
+      "opis": "Wszystkie testy tools/**/*.test.mjs, jeden plik po kolejnym procesie node --test, jak krok Run every tools test file w tools-testy.yml; sprawdza plik bez testow (0 testow albo jeden test nazwany po pliku) tak jak CI; liczniki pominietych i todo oraz zgodnosc z indeksem git sprawdza tylko CI",
+      "szybka": false,
+      "katalog": ".",
+      "polecenia": [["bash", "-c", "set -e; for f in $(find tools -type f -name '*.test.mjs' | sort); do out=$(node --test \"$f\" 2>&1) || { printf '%s\\n' \"$out\"; echo \"FAIL $f\"; exit 1; }; n=$(printf '%s\\n' \"$out\" | awk '$1 == \"#\" && $2 == \"tests\" { n = $3 } END { print n + 0 }'); if [ \"$n\" -eq 0 ] || printf '%s\\n' \"$out\" | grep -qxF \"ok 1 - $f\"; then echo \"FAIL (plik bez testow) $f\"; exit 1; fi; done; echo 'UWAGA-BRAMKI: liczniki pominietych i todo oraz zgodnosc z indeksem git sprawdza tylko CI (tools-testy.yml)'"]]
+    },
     "bramki-dlugie-testy": {
       "opis": "Testy runnera dlugich bramek (tools/bramki-dlugie.mjs): wybor, lista, kod wyjscia, mutacja czerwieni na atrapach",
       "szybka": true,
@@ -33,11 +39,11 @@
       "polecenia": [["git", "diff", "--check", "{BAZA}"]]
     },
     "i18n-kod-en": {
-      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; linie wlasnych commitow do HEAD; przy scaleniu HEAD takze linie drugiej strony wzgledem wip; brak obiektu, historii albo strony wip = NIE SPRAWDZONO, nigdy czerwona)",
+      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; linie wlasnych commitow do HEAD; linie scalone z galezi claude-* (--unlinted-ref, jak w CI) sa liczone; przy scaleniu HEAD takze linie drugiej strony wzgledem wip; brak obiektu, historii albo strony wip = NIE SPRAWDZONO, nigdy czerwona)",
       "szybka": true,
       "katalog": ".",
       "kodNieSprawdzono": 3,
-      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*", "--push", "--check-merged-side"]]
+      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*", "--unlinted-ref", "refs/remotes/origin/rust-port-wip/claude-*", "--push", "--check-merged-side"]]
     },
     "i18n-kod-en-testy": {
       "opis": "Testy skryptu sprawdzajacego nowy kod po angielsku",
@@ -243,25 +249,45 @@
       "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin edb8fb56115e9dec0a58614dfb23ca6173d60c9a",
       "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; npm run harness:newgame-rust-path -- --pin-dir \"$pin_dir\""]]
     },
-    "frontend-v2-harnesy-k": {
-      "opis": "Harnesy K-serii zielone przy pinie edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A), ten sam krok co frontend-v2.yml: run-k03 bez pinu, potem run-k02-breakdown, run-k02-units, run-k04-units, run-k04-units-b2 z --pin-dir z git archive. Pomiar CI-like: ok. 3,7 s wall, bez przegladarki.",
+    "frontend-v2-repin-render3": {
+      "opis": "Weryfikator zakresu repin render-3 (R-CLAUDE-D5-CI-REPIN-RENDER3-20261231), ten sam krok co frontend-v2.yml: verify:repin-render3 z --require-web (brak refa webu = czerwono, nie SKIP) i verify:repin-render3:mutate. Wymaga obiektow pinow 86d510c66 (baza) i 9b019a7d8 (cel) w repozytorium",
       "szybka": true,
       "katalog": "src-tauri/frontend-v2",
       "narzedzia": ["npm", "git"],
       "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
-      "wymagaObiektowGit": ["edb8fb56115e9dec0a58614dfb23ca6173d60c9a"],
-      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin edb8fb56115e9dec0a58614dfb23ca6173d60c9a",
-      "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; node tools/dom-harness/run-k03.mjs && node tools/dom-harness/run-k02-breakdown.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k02-units.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04-units.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04-units-b2.mjs --pin-dir \"$pin_dir\""]]
+      "wymagaObiektowGit": ["86d510c667268880414d693532ca012c9310589e", "9b019a7d89090c7491a4c2ad75278a7a60d42a90"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujace piny: git fetch --no-tags --depth=1 origin 86d510c667268880414d693532ca012c9310589e && git fetch --no-tags --depth=1 origin 9b019a7d89090c7491a4c2ad75278a7a60d42a90",
+      "polecenia": [["npm", "run", "verify:repin-render3", "--", "--require-web"], ["npm", "run", "verify:repin-render3:mutate"]]
+    },
+    "frontend-v2-harnesy-k": {
+      "opis": "Harnesy K-serii zielone przy pinie edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A), ten sam krok co frontend-v2.yml: run-k03 bez pinu, potem run-k03-units i run-k01a z pinem web repin-ui3-9b019a7d (git archive 9b019a7d8; run-k01a z --sel-pin-dir edb8fb56), potem run-k02-breakdown, run-k02-units, run-k04-units, run-k04-units-b2, run-k04b-units z --pin-dir z git archive, na koncu run-cityux (R-CLAUDE-D5-HARNESS-P5-CI-20270101) z tym samym pinem edb8fb56. Pomiar CI-like sprzed dodania run-cityux: ok. 3,7 s wall, bez przegladarki. Sam run-cityux (pin edb8fb56, 2027-01-01, trzy pomiary w roznym obciazeniu rownoleglych tematow): 4,0-5,1 s real, 4,8-5,3 s user.",
+      "szybka": true,
+      "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["npm", "git"],
+      "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
+      "wymagaObiektowGit": ["edb8fb56115e9dec0a58614dfb23ca6173d60c9a", "9b019a7d89090c7491a4c2ad75278a7a60d42a90"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin edb8fb56115e9dec0a58614dfb23ca6173d60c9a 9b019a7d89090c7491a4c2ad75278a7a60d42a90",
+      "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); web9b_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\" \"$web9b_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; git -C \"$root\" archive 9b019a7d89090c7491a4c2ad75278a7a60d42a90 gra/src gra/data | tar -x -C \"$web9b_dir\"; node tools/dom-harness/run-k03.mjs && node tools/dom-harness/run-k03-units.mjs --pin-dir \"$web9b_dir\" && node tools/dom-harness/run-k01a.mjs --pin-dir \"$web9b_dir\" --sel-pin-dir \"$pin_dir\" && node tools/dom-harness/run-k02-breakdown.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k02-units.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04-units.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04-units-b2.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k04b-units.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-cityux.mjs --pin-dir \"$pin_dir\""]]
+    },
+    "frontend-v2-harnesy-repin": {
+      "opis": "Harnesy repin na Chromium, ktore wchodza do CI (R-CLAUDE-D5-HARNESS-REPIN-CI-RESZTA-20270101): ui2a, ui2e, ui2g na pinie newgame-86d510c (web 86d510c66), ui3a, ui3e na pinie repin-ui3-9b019a7d (web 9b019a7d8); git archive obu pinow do katalogow tymczasowych, potem harnessy po kolei, ten sam argv co krok CI (PNG tylko raportowane, --pix-report-only). Czerwone ui2b, ui2d, ui2e-cycles sa poza CI (tools/dom-harness-ci-exceptions.json). Pomiar PRZED wpieciem (pin, EXIT, roznice): ui2a 0/EXIT 0; ui2e 0/EXIT 0; ui2g 0/EXIT 0; ui3a 0/EXIT 0; ui3e 0/EXIT 0. Wymaga Chromium (PLAYWRIGHT_BROWSERS_PATH, domyslnie /opt/pw-browsers) i Playwright (PLAYWRIGHT_DIR, domyslnie /opt/node-tools/node_modules/playwright) - stad dlugi bieg, nie szybka bramka.",
+      "szybka": false,
+      "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["node", "git", "bash"],
+      "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
+      "wymagaObiektowGit": ["86d510c667268880414d693532ca012c9310589e", "9b019a7d89090c7491a4c2ad75278a7a60d42a90"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); Chromium: PLAYWRIGHT_BROWSERS_PATH z przegladarka Playwright; Playwright: PLAYWRIGHT_DIR; brakujace piny: git fetch --no-tags --depth=1 origin 86d510c667268880414d693532ca012c9310589e 9b019a7d89090c7491a4c2ad75278a7a60d42a90",
+      "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin86_dir=$(mktemp -d); pin9_dir=$(mktemp -d); png_root=$(mktemp -d); trap 'rm -rf \"$pin86_dir\" \"$pin9_dir\" \"$png_root\"' EXIT; PLAYWRIGHT_DIR=\"${PLAYWRIGHT_DIR:-/opt/node-tools/node_modules/playwright}\"; export PLAYWRIGHT_BROWSERS_PATH=\"${PLAYWRIGHT_BROWSERS_PATH:-/opt/pw-browsers}\"; git -C \"$root\" archive 86d510c667268880414d693532ca012c9310589e gra/src gra/data | tar -x -C \"$pin86_dir\"; git -C \"$root\" archive 9b019a7d89090c7491a4c2ad75278a7a60d42a90 gra/src gra/data | tar -x -C \"$pin9_dir\"; node tools/dom-harness/run-repin-ui2a.mjs --web-dir \"$pin86_dir\" --playwright \"$PLAYWRIGHT_DIR\" --pix-report-only \"hypothesis, not established: PNG bytes depend on the runner system fonts or rendering stack (same as the CI step; pix-gate.mjs)\" && node tools/dom-harness/run-repin-ui2e.mjs --web-dir \"$pin86_dir\" --playwright \"$PLAYWRIGHT_DIR\" --png-dir \"$(mktemp -d)\" --pix-report-only \"hypothesis, not established: PNG bytes depend on the runner system fonts or rendering stack (same as the CI step; pix-gate.mjs)\" && node tools/dom-harness/run-repin-ui2g.mjs --web-dir \"$pin86_dir\" --playwright \"$PLAYWRIGHT_DIR\" --png-dir \"$png_root/run-repin-ui2g\" --pix-report-only \"hypothesis, not established: PNG bytes depend on the runner system fonts or rendering stack (same as the CI step; pix-gate.mjs)\" && node tools/dom-harness/run-repin-ui3a.mjs --web-dir \"$pin9_dir\" --playwright \"$PLAYWRIGHT_DIR\" --png-dir \"$(mktemp -d)\" --pix-report-only \"hypothesis, not established: PNG bytes depend on the runner system fonts or rendering stack (same as the CI step; pix-gate.mjs)\" && node tools/dom-harness/run-repin-ui3e.mjs --web-dir \"$pin9_dir\" --playwright \"$PLAYWRIGHT_DIR\" --png-dir \"$png_root/run-repin-ui3e\" --pix-report-only \"hypothesis, not established: PNG bytes depend on the runner system fonts or rendering stack (same as the CI step; pix-gate.mjs)\""]]
     },
     "frontend-v2-harnesy-kb": {
-      "opis": "Harnesy K-serii, partia B (R-CLAUDE-D5-HARNESS-K-CI-B), ten sam krok co frontend-v2.yml: run-k08a-units bez pinu, potem run-k08c-wiring i run-k08c-podzial-pin z --pin-dir (git archive repin-ui3-9b019a7d), potem run-k08d-wiring, run-k08e-wiring, run-k09a-deps, run-k09a-wiring, run-k09b-wiring bez pinu, potem run-k01b, run-k02-styles i run-k05a-units z --pin-dir (git archive repin-ui3-9b019a7d, jak krok CI partii B). Bez przegladarki. Sondy NODE_OPTIONS kroku CI (READ_PROBE, WEB_PINS_PROBE, frontend-v2.yml: komentarz przy READ_PROBE i env kroku K-series harnesses B) nie sa odtwarzane lokalnie: rc=0 tej bramki nie dowodzi zachowania pod sondami. Pomiar CI-like: patrz raport 10-operator-r1.md.",
+      "opis": "Harnesy K-serii, partia B (R-CLAUDE-D5-HARNESS-K-CI-B), ten sam krok co frontend-v2.yml: run-k08a-units bez pinu, potem run-k08c-wiring i run-k08c-podzial-pin z --pin-dir (git archive repin-ui3-9b019a7d), potem run-k08d-wiring, run-k08e-wiring, run-k09a-deps, run-k09a-wiring, run-k09b-wiring bez pinu, potem run-k01b, run-k02-styles i run-k05a-units z --pin-dir (git archive repin-ui3-9b019a7d, jak krok CI partii B). Po run-k08c-owned-purchase-pin, w kolejnosci kroku CI, cztery partie verify-k08b-copies (rail, title, owned, purchase) z --pin-dir (git archive repin-ui3-9b019a7d, ten sam pin co harnessy K08B). Bez przegladarki. Od D5-187 pod sondami NODE_OPTIONS kroku CI (READ_PROBE: check-frontend-ci-paths.probe.mjs, WEB_PINS_PROBE: check-web-pins-ci.probe.mjs): po harnessach te same dwa strazniki co w CI, na logach tej bramki: odczyty plikow poza frontend-v2 wobec paths (--dynamic) oraz piny git wobec web-pins.tsv dla frontend-v2. Kazdy harness biegnie mimo bledu poprzedniego (jak CI); blad harnessu albo straznika = CZERWONA. Log obejmuje tylko harnessy tej bramki, nie caly job CI. Pomiar CI-like: patrz raport 10-operator-r1.md.",
       "szybka": true,
       "katalog": "src-tauri/frontend-v2",
       "narzedzia": ["npm", "git"],
       "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
       "wymagaObiektowGit": ["9b019a7d89090c7491a4c2ad75278a7a60d42a90"],
       "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin 9b019a7d89090c7491a4c2ad75278a7a60d42a90",
-      "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\"' EXIT; git -C \"$root\" archive 9b019a7d89090c7491a4c2ad75278a7a60d42a90 gra/src gra/data | tar -x -C \"$pin_dir\"; node tools/dom-harness/run-k08a-units.mjs && node tools/dom-harness/run-k08c-wiring.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k08c-podzial-pin.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k08d-wiring.mjs && node tools/dom-harness/run-k08e-wiring.mjs && node tools/dom-harness/run-k09a-deps.mjs && node tools/dom-harness/run-k09a-wiring.mjs && node tools/dom-harness/run-k09b-wiring.mjs && node tools/dom-harness/run-k01b.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k02-styles.mjs --pin-dir \"$pin_dir\" && node tools/dom-harness/run-k05a-units.mjs --pin-dir \"$pin_dir\""]]
+      "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); logs=$(mktemp -d); trap 'rm -rf \"$pin_dir\" \"$logs\"' EXIT; git -C \"$root\" archive 9b019a7d89090c7491a4c2ad75278a7a60d42a90 gra/src gra/data | tar -x -C \"$pin_dir\"; export CI_PATHS_PROBE_LOG=\"$logs/reads.log\" CI_WEB_PINS_PROBE_LOG=\"$logs/pins.log\"; : > \"$logs/reads.log\"; : > \"$logs/pins.log\"; export NODE_OPTIONS=\"--import=$root/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs --import=$root/tools/check-web-pins-ci.probe.mjs\"; k_rc=0; node tools/dom-harness/run-k08a-units.mjs || { echo \"::error::run-k08a-units exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08c-wiring.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k08c-wiring exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08c-podzial-pin.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k08c-podzial-pin exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08d-wiring.mjs || { echo \"::error::run-k08d-wiring exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08e-wiring.mjs || { echo \"::error::run-k08e-wiring exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k09a-deps.mjs || { echo \"::error::run-k09a-deps exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k09a-wiring.mjs || { echo \"::error::run-k09a-wiring exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k09b-wiring.mjs || { echo \"::error::run-k09b-wiring exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k01b.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k01b exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k02-styles.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k02-styles exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k05a-units.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k05a-units exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k06a-units.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k06a-units exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08b-rail.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k08b-rail exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08b-title.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k08b-title exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08b-title-pin.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k08b-title-pin exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08d-religia-pin.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k08d-religia-pin exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k06a-wiring.mjs || { echo \"::error::run-k06a-wiring exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k07a-units.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k07a-units exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k06b-units.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k06b-units exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k07b-units.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k07b-units exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08d-handel-pin.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k08d-handel-pin exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08e-pin.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k08e-pin exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08d-wealth-pin.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k08d-wealth-pin exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k09a-pin.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k09a-pin exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08c-praca-pin.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k08c-praca-pin exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k08c-owned-purchase-pin.mjs --pin-dir \"$pin_dir\" || { echo \"::error::run-k08c-owned-purchase-pin exited with code $?\"; k_rc=1; }; node tools/dom-harness/verify-k08b-copies.mjs --pin-dir \"$pin_dir\" --batch rail || { echo \"::error::verify-k08b-copies rail exited with code $?\"; k_rc=1; }; node tools/dom-harness/verify-k08b-copies.mjs --pin-dir \"$pin_dir\" --batch title || { echo \"::error::verify-k08b-copies title exited with code $?\"; k_rc=1; }; node tools/dom-harness/verify-k08b-copies.mjs --pin-dir \"$pin_dir\" --batch owned || { echo \"::error::verify-k08b-copies owned exited with code $?\"; k_rc=1; }; node tools/dom-harness/verify-k08b-copies.mjs --pin-dir \"$pin_dir\" --batch purchase || { echo \"::error::verify-k08b-copies purchase exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k04c-units.mjs || { echo \"::error::run-k04c-units exited with code $?\"; k_rc=1; }; node tools/dom-harness/run-k04d-units.mjs || { echo \"::error::run-k04d-units exited with code $?\"; k_rc=1; }; unset NODE_OPTIONS; guard_rc=0; node \"$root/tools/check-web-pins-ci.mjs\" --job frontend-v2 --log \"$logs/pins.log\" || guard_rc=$?; node tools/check-frontend-ci-paths.mjs --dynamic \"$logs/reads.log\" || guard_rc=$?; if [ \"$k_rc\" -ne 0 ]; then exit \"$k_rc\"; fi; exit \"$guard_rc\""]]
     },
     "frontend-v2-testy-node": {
       "opis": "Wszystkie testy node frontendu v2 (*.test.mjs w src/ i tools/), ta sama lista plikow co krok CI w frontend-v2.yml, z jedna roznica: lokalna lista pomija tools/check-frontend-ci-paths.test.mjs (ta jest w frontend-ci-sciezki-testy); krok CI jej nie wyklucza. Pomiar 3 x: ok. 128 s real, 218-231 s CPU (r2: 149,6 s real, rc 0, sonda 87714 wpisow, check-frontend-ci-paths ok); szybka od D5-165 (BRAMKI-FRONT): zmiana src-tauri/frontend-v2/** albo locales/** uruchamia ja domyslnie, bez --pelne; przed D5-165 byla dluga (szybka: false), wiec zmiana frontendu nie uruchamiala testow node, a plan pokazywal ja tylko jako NIE URUCHOMIONO. Od D5-98 te same testy biegna z sonda odczytow (NODE_OPTIONS=--import, jak krok CI), a potem check-frontend-ci-paths.mjs --dynamic; jedno uruchomienie testow, pusty log = czerwono. Sonda pinow (WEB_PINS_PROBE, drugi wpis NODE_OPTIONS w kroku CI) jest poza ta bramka",
@@ -297,23 +323,39 @@
       "polecenia": [["node", "tests/bridge_contract.cjs"]]
     },
     "engine-clippy": {
-      "opis": "fmt i clippy -D warnings silnika (rust-engine.yml)",
+      "opis": "fmt i clippy -D warnings silnika (rust-engine.yml, job linux), bez celow wolnych (test = false: suite_slow, p6_d4_relief_seeds, ktore maja osobne bramki engine-slow-*)",
       "szybka": false,
       "katalog": "rust-port/engine",
       "cargo": true,
       "polecenia": [
         ["cargo", "fmt", "--all", "--", "--check"],
-        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"],
-        ["cargo", "clippy", "--locked", "--test", "suite_slow", "--test", "p6_d4_relief_seeds", "--", "-D", "warnings"]
+        ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
       ]
     },
     "engine-testy": {
-      "opis": "Wszystkie testy silnika, w tym parity_suite (rust-engine.yml; dlugie)",
+      "opis": "Testy silnika bez celow wolnych: wszystkie cele --all-targets, w tym parity_suite (rust-engine.yml; dlugie). Cele wolne: engine-slow-testy",
       "szybka": false,
       "katalog": "rust-port/engine",
       "cargo": true,
       "polecenia": [
-        ["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"],
+        ["cargo", "test", "--locked", "--all-targets", "--no-fail-fast"]
+      ]
+    },
+    "engine-slow-clippy": {
+      "opis": "Cele wolne silnika (test = false: suite_slow, p6_d4_relief_seeds), fmt nie dotyczy: clippy -D warnings, jak krok Clippy (slow targets) w jobie linux-slow rust-engine.yml. Czas nie zmierzony w tym biegu. --all-targets tych celow nie obejmuje, wiec bez tej bramki nie sa lintowane lokalnie",
+      "szybka": false,
+      "katalog": "rust-port/engine",
+      "cargo": true,
+      "polecenia": [
+        ["cargo", "clippy", "--locked", "--test", "suite_slow", "--test", "p6_d4_relief_seeds", "--", "-D", "warnings"]
+      ]
+    },
+    "engine-slow-testy": {
+      "opis": "Cele wolne silnika (test = false: suite_slow, p6_d4_relief_seeds), cargo test --locked --no-fail-fast, jak krok Slow engine targets w jobie linux-slow rust-engine.yml. DLUGA: szacunek ok. 50 min (wg zadania D5-201; nie zmierzone w tym biegu); --bez-dlugich pokazuje ja jako POMINIETE, --wszystkie i --pelne uruchamiaja",
+      "szybka": false,
+      "katalog": "rust-port/engine",
+      "cargo": true,
+      "polecenia": [
         ["cargo", "test", "--locked", "--test", "suite_slow", "--test", "p6_d4_relief_seeds", "--no-fail-fast"]
       ]
     },
@@ -524,7 +566,13 @@
     {
       "opis": "frontend v2 (bridge-contract.yml, frontend-v2.yml)",
       "wzorce": ["src-tauri/frontend-v2/**"],
-      "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node"]
+      "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-repin-render3", "frontend-v2-testy-node"]
+    },
+    {
+      "opis": "odczyty weryfikatora repin render-3 (frontend-v2.yml, krok Weryfikator repin render-3, tools/verify-repin-render3-scope.mjs): katalogi renderer/client/i18n/view-model/spike-gpu-embed i src-tauri/src; straznik paths frontend-v2.yml (CI-sciezki) jest uruchamiany dla kazdej sciezki paths",
+      "ogolna": true,
+      "wzorce": ["rust-port/renderer/src/**", "rust-port/client/src/**", "rust-port/i18n/src/**", "rust-port/view-model/src/**", "rust-port/spike-gpu-embed/src/**", "src-tauri/src/**"],
+      "bramki": ["frontend-v2-repin-render3", "frontend-ci-sciezki-testy"]
     },
     {
       "opis": "kontrakt mostu w JS (bridge-contract.yml)",
@@ -587,7 +635,7 @@
     {
       "opis": "rust-engine.yml: zmiana i18n uruchamia job silnika (testy i clippy) obok joba civ-i18n",
       "wzorce": ["rust-port/i18n/**"],
-      "bramki": ["engine-clippy", "engine-testy"]
+      "bramki": ["engine-clippy", "engine-testy", "engine-slow-clippy", "engine-slow-testy"]
     },
     {
       "opis": "locales/ jest wbudowane w i18n i w frontend (locales/** w workflow)",
@@ -598,6 +646,11 @@
       "opis": "testy skryptu bramek i jego mapy",
       "wzorce": ["tools/bramki-przed-push*", ".github/scripts/web-pins.tsv"],
       "bramki": ["bramki-testy"]
+    },
+    {
+      "opis": "wszystkie testy tools (tools-testy.yml): kazdy plik tools/**/*.test.mjs i mapa bramek (runner zbiorczy)",
+      "wzorce": ["tools/**/*.test.mjs", "tools/**/*.mjs", "tools/**/*.json", ".github/workflows/tools-testy.yml"],
+      "bramki": ["tools-testy-wszystkie"]
     },
     {
       "opis": "runner dlugich bramek (tools/bramki-dlugie.mjs) i jego testy",
@@ -633,7 +686,7 @@
   "pozaCrate": ["src-tauri/frontend-v2/**"],
   "crate": {
     "rust-port/engine": {
-      "bramki": ["bridge-contract-engine", "engine-clippy", "engine-testy", "engine-grupy-testy"]
+      "bramki": ["bridge-contract-engine", "engine-clippy", "engine-testy", "engine-slow-clippy", "engine-slow-testy", "engine-grupy-testy"]
     },
     "rust-port/view-model": {
       "bramki": ["view-model-clippy", "view-model-testy"]
@@ -668,6 +721,10 @@
         "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; kontrakt mostu uruchamia CI.",
         "sciezki": [".github/workflows/bridge-contract.yml"]
       },
+      "rozbieznosci": [
+        {"wzorzec": "tests/bridge_contract.cjs --contract-only", "powod": "Job bridge-contract w CI (R-CLAUDE-D5-CI-BRIDGE-PODZIAL-CACHE-20270101) uruchamia tylko czesc kontraktowa: test engine i kontrakt frontendu. Lokalnie pelny przebieg node tests/bridge_contract.cjs (bramka bridge-contract-cjs) wykonuje obie czesci w tej samej kolejnosci, wiec suma sprawdzen jest ta sama."},
+        {"wzorzec": "tests/bridge_contract.cjs --probe-only", "powod": "Job bridge-probe w CI (R-CLAUDE-D5-CI-BRIDGE-PODZIAL-CACHE-20270101) uruchamia tylko probe powloki Tauri z cache cargo target (BRIDGE_PROBE_TARGET_DIR). Lokalnie pelny przebieg node tests/bridge_contract.cjs (bramka bridge-contract-cjs) wykonuje ten sam probe; cache i zmienna srodowiskowa nie maja wplywu na wynik testu."}
+      ],
       "tylkoCI": "Straznik czystosci repozytorium po tescie mostu (krok Test leaves the repository unchanged: git status --porcelain, po kroku Bridge contract) robi CI; lokalnie bridge-contract-cjs i bridge-contract-engine zostawiaja drzewo bez zmian tylko przy zalozeniu, ze nic nie zapisuje w repo, co nie jest sprawdzane."
     },
     "cargo-locked.yml": {
@@ -701,25 +758,56 @@
       }
     },
     "frontend-v2.yml": {
-      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-harnesy-k", "frontend-v2-harnesy-kb", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "testdata-gen-testy", "apt-install-test", "web-pins-testy"],
+      "wyjatkiHarness": [
+        {"wzorzec": "node tools/dom-harness/run-tile-yield.mjs", "powod": "Krok CI tile-yield (headless Chromium z Playwright instalowanego w jobie, PLAYWRIGHT_DIR/PLAYWRIGHT_BROWSERS_PATH). Lokalnie wymaga Chromium i Playwright, ktorych bramka nie gwarantuje; wykonanie lokalne jest w raporcie, nie w bramce."}
+      ],
+      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-repin-render3", "frontend-v2-harnesy-k", "frontend-v2-harnesy-kb", "frontend-v2-harnesy-repin", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "testdata-gen-testy", "apt-install-test", "web-pins-testy"],
       "rozbieznosci": [
-        {"wzorzec": "node tools/check-web-pins-ci.mjs --job frontend-v2", "powod": "Straznik pinow weba: czyta log probe'a git z krokow node (CI_WEB_PINS_PROBE_LOG, tools/check-web-pins-ci.probe.mjs); log powstaje tylko w CI, lokalnie tej kontroli nie ma. Lista i straznik sa sprawdzane lokalnie przez bramke web-pins-testy."},
-        {"wzorzec": "node tools/dom-harness/run-k03.mjs", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-repin-ui2a.mjs --web-dir", "powod": "Krok CI repin (Chromium, run-logged.sh, kroki rownolegle na &): osobne polecenie node na harness. Lokalnie ta sama pozycja jest w bramce frontend-v2-harnesy-repin (bash -c, sekwencyjnie, te same piny git archive i argumenty)."},
+        {"wzorzec": "node tools/dom-harness/run-repin-ui2e.mjs --web-dir", "powod": "Krok CI repin (Chromium, run-logged.sh, kroki rownolegle na &): osobne polecenie node na harness. Lokalnie ta sama pozycja jest w bramce frontend-v2-harnesy-repin (bash -c, sekwencyjnie, te same piny git archive i argumenty)."},
+        {"wzorzec": "node tools/dom-harness/run-repin-ui2g.mjs --web-dir", "powod": "Krok CI repin (Chromium, run-logged.sh, kroki rownolegle na &): osobne polecenie node na harness. Lokalnie ta sama pozycja jest w bramce frontend-v2-harnesy-repin (bash -c, sekwencyjnie, te same piny git archive i argumenty)."},
+        {"wzorzec": "node tools/dom-harness/run-repin-ui3a.mjs --web-dir", "powod": "Krok CI repin (Chromium, run-logged.sh, kroki rownolegle na &): osobne polecenie node na harness. Lokalnie ta sama pozycja jest w bramce frontend-v2-harnesy-repin (bash -c, sekwencyjnie, te same piny git archive i argumenty)."},
+        {"wzorzec": "node tools/dom-harness/run-repin-ui3e.mjs --web-dir", "powod": "Krok CI repin (Chromium, run-logged.sh, kroki rownolegle na &): osobne polecenie node na harness. Lokalnie ta sama pozycja jest w bramce frontend-v2-harnesy-repin (bash -c, sekwencyjnie, te same piny git archive i argumenty)."},
+        {"wzorzec": "node tools/check-web-pins-ci.mjs --job frontend-v2", "powod": "Straznik pinow weba (CI_WEB_PINS_PROBE_LOG, tools/check-web-pins-ci.probe.mjs): lokalnie biegnie w bramce frontend-v2-harnesy-kb na logu jej harnessow K-B, nie na logu calego jobu CI (inne kroki node nie sa tu odtwarzane). Lista i straznik: bramka web-pins-testy."},
+        {"wzorzec": "node tools/dom-harness/run-k03-units.mjs", "powod": "Krok CI harnesu K-serii (pin web repin-ui3-9b019a7d, run-logged.sh): osobne polecenie node. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d8) jest w bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."}, {"wzorzec": "node tools/dom-harness/run-k01a.mjs", "powod": "Krok CI harnesu K01A (--pin-dir web repin-ui3-9b019a7d, --sel-pin-dir edb8fb56, run-logged.sh): osobne polecenie node. Lokalnie ta sama kolejnosc i te same piny jest w bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."}, {"wzorzec": "node tools/dom-harness/run-k03.mjs", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
         {"wzorzec": "node tools/dom-harness/run-k02-breakdown.mjs --pin-dir", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
         {"wzorzec": "node tools/dom-harness/run-k02-units.mjs --pin-dir", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
         {"wzorzec": "node tools/dom-harness/run-k04-units.mjs --pin-dir", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
         {"wzorzec": "node tools/dom-harness/run-k04-units-b2.mjs --pin-dir", "powod": "Krok CI harnesu K-serii: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do kroku CI."},
-        {"wzorzec": "node tools/dom-harness/run-k08a-units.mjs", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
-        {"wzorzec": "node tools/dom-harness/run-k08c-wiring.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
-        {"wzorzec": "node tools/dom-harness/run-k08c-podzial-pin.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
-        {"wzorzec": "node tools/dom-harness/run-k08d-wiring.mjs", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
-        {"wzorzec": "node tools/dom-harness/run-k08e-wiring.mjs", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
-        {"wzorzec": "node tools/dom-harness/run-k09a-deps.mjs", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
-        {"wzorzec": "node tools/dom-harness/run-k09a-wiring.mjs", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
-        {"wzorzec": "node tools/dom-harness/run-k09b-wiring.mjs", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
-        {"wzorzec": "node tools/dom-harness/run-k01b.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin git archive jest w jednej bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
-        {"wzorzec": "node tools/dom-harness/run-k02-styles.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin git archive jest w jednej bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
-        {"wzorzec": "node tools/dom-harness/run-k05a-units.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin git archive jest w jednej bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k04b-units.mjs --pin-dir", "powod": "R-CLAUDE-D5-HARNESS-K04-RESZTA-20261231 (runda 3): krok CI harnesu K04B (frontend-v2.yml, run-logged.sh dom-k04b-units, pin z git archive); ta sama kolejnosc jest w bramce frontend-v2-harnesy-k (bash -c z &&)."},
+        {"wzorzec": "node tools/dom-harness/run-cityux.mjs --pin-dir", "powod": "Krok CI harnesu K-serii (frontend-v2.yml, run-logged.sh dom-cityux, pin-manifest edb8fb56): osobne polecenie node. Lokalnie ta sama kolejnosc i ten sam pin (git archive edb8fb56) jest w jednej bramce frontend-v2-harnesy-k (bash -c z &&), wiec argv nie pasuje do pojedynczego wzorca."},
+        {"wzorzec": "node tools/dom-harness/run-k08a-units.mjs", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI, pod sondami), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08c-wiring.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI, pod sondami), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08c-podzial-pin.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI, pod sondami), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08d-wiring.mjs", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI, pod sondami), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08e-wiring.mjs", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI, pod sondami), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k09a-deps.mjs", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI, pod sondami), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k09a-wiring.mjs", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI, pod sondami), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k09b-wiring.mjs", "powod": "Krok CI harnesu K-serii partii B: osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc (i ten sam pin git archive repin-ui3-9b019a7d) jest w jednej bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI, pod sondami), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k01b.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin git archive jest w jednej bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI, pod sondami), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k02-styles.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin git archive jest w jednej bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI, pod sondami), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k05a-units.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin git archive jest w jednej bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI, pod sondami), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k04c-units.mjs", "powod": "R-CLAUDE-D5-TEKSTY-K04CD-20261231 (runda 2): krok CI harnesu K04C/K04D (frontend-v2.yml, run-logged.sh), bez pinu; ta sama kolejnosc jest w bramce frontend-v2-harnesy-kb (bash -c z &&)."},
+        {"wzorzec": "verify-k08b-copies.mjs --pin-dir \"$pin_dir\" --batch rail", "powod": "Krok CI verify-k08b-copies (frontend-v2.yml, K-series B, pin repin-ui3-9b019a7d = 9b019a7d8): cztery partie K08B (rail, title, owned, purchase) z --pin-dir git archive. Lokalnie to samo polecenie jest w bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI); argv kroku CI (run-logged.sh, || echo) nie pasuje."},
+        {"wzorzec": "verify-k08b-copies.mjs --pin-dir \"$pin_dir\" --batch title", "powod": "Krok CI verify-k08b-copies (frontend-v2.yml, K-series B, pin repin-ui3-9b019a7d = 9b019a7d8): cztery partie K08B (rail, title, owned, purchase) z --pin-dir git archive. Lokalnie to samo polecenie jest w bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI); argv kroku CI (run-logged.sh, || echo) nie pasuje."},
+        {"wzorzec": "verify-k08b-copies.mjs --pin-dir \"$pin_dir\" --batch owned", "powod": "Krok CI verify-k08b-copies (frontend-v2.yml, K-series B, pin repin-ui3-9b019a7d = 9b019a7d8): cztery partie K08B (rail, title, owned, purchase) z --pin-dir git archive. Lokalnie to samo polecenie jest w bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI); argv kroku CI (run-logged.sh, || echo) nie pasuje."},
+        {"wzorzec": "verify-k08b-copies.mjs --pin-dir \"$pin_dir\" --batch purchase", "powod": "Krok CI verify-k08b-copies (frontend-v2.yml, K-series B, pin repin-ui3-9b019a7d = 9b019a7d8): cztery partie K08B (rail, title, owned, purchase) z --pin-dir git archive. Lokalnie to samo polecenie jest w bramce frontend-v2-harnesy-kb (bash -c, kolejnosc jak w CI); argv kroku CI (run-logged.sh, || echo) nie pasuje."},
+        {"wzorzec": "node tools/dom-harness/run-k04d-units.mjs", "powod": "R-CLAUDE-D5-TEKSTY-K04CD-20261231 (runda 2): krok CI harnesu K04C/K04D (frontend-v2.yml, run-logged.sh), bez pinu; ta sama kolejnosc jest w bramce frontend-v2-harnesy-kb (bash -c z &&)."},
+        {"wzorzec": "node tools/dom-harness/run-k06a-units.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08b-rail.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08b-title.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08b-title-pin.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08d-religia-pin.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k06a-wiring.mjs", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k07a-units.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k06b-units.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k07b-units.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08d-handel-pin.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08e-pin.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08d-wealth-pin.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k09a-pin.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08c-praca-pin.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
+        {"wzorzec": "node tools/dom-harness/run-k08c-owned-purchase-pin.mjs --pin-dir", "powod": "Krok CI harnesu K-serii partii B (frontend-v2.yml, pin repin-ui3-9b019a7d): osobne polecenie node na kazdy harness. Lokalnie ta sama kolejnosc i ten sam pin (git archive 9b019a7d) jest w bramce frontend-v2-harnesy-kb (bash -c z &&), wiec argv nie pasuje do kroku CI."},
         {"wzorzec": "node tools/dom-harness/run-tile-yield.mjs", "powod": "Krok CI tile-yield (headless Chromium z Playwright instalowanego w jobie, PLAYWRIGHT_DIR/PLAYWRIGHT_BROWSERS_PATH). Lokalnie wymaga Chromium i Playwright, ktorych bramka nie gwarantuje; wykonanie lokalne jest w raporcie, nie w bramce."},
         {
           "wzorzec": "node --test \"${files[@]}\"",
@@ -727,13 +815,13 @@
         },
         {
           "wzorzec": "node tools/check-frontend-ci-paths.mjs --dynamic",
-          "powod": "Kontrola odczytow z logu probe'a wszystkich krokow node (CI_PATHS_PROBE_LOG): log powstaje tylko w CI; lokalnie tej kontroli nie ma (bramka frontend-ci-sciezki-testy sprawdza zgodnosc push/pull_request i testy strażnika)."
+          "powod": "Kontrola odczytow z logu probe'a (CI_PATHS_PROBE_LOG): lokalnie --dynamic biegnie w bramce frontend-v2-harnesy-kb na logu jej harnessow K-B, nie na logu calego jobu CI (inne kroki node nie sa tu odtwarzane). Zgodnosc push/pull_request i testy straznika: bramka frontend-ci-sciezki-testy."
         }
       ],
       "tylkoCI": "Harness mapa-duza i harness:newgame wymagaja Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH, instalacja w CI); lokalnie nie ma gwarancji srodowiska. Harness Start Rust kreatora (harness:newgame-rust-path) jest lokalna bramka frontend-v2-newgame-rust-path."
     },
     "rust-engine.yml": {
-      "lokalne": ["engine-clippy", "engine-testy", "engine-grupy-testy", "i18n-clippy", "i18n-testy", "rust-testy-po-lint"],
+      "lokalne": ["engine-clippy", "engine-testy", "engine-slow-clippy", "engine-slow-testy", "engine-grupy-testy", "i18n-clippy", "i18n-testy", "rust-testy-po-lint"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --test parity_suite",
@@ -780,8 +868,12 @@
       "tylkoCI": "Pelny zestaw web_compare (wszystkie sceny, high wg listy, check-reference.sh; tools/web_compare/build-web.sh) robi CI. Lokalnie tylko wybrane sceny: bramka web-compare-lokalnie (--pelne, tools/web-compare-lokalnie.mjs)."
     },
     "tools-testy.yml": {
-      "lokalne": [],
-      "tylkoCI": "Runs every tools/**/*.test.mjs file (pattern search, one node process per file, zero-test and skipped counts checked). Local runs: node --test <file> for each file; the gates of the single files stay in their entries above."
+      "lokalne": ["tools-testy-wszystkie"],
+      "rozbieznosci": [
+        {"wzorzec": "node --test \"$file\"", "powod": "Krok CI uruchamia kazdy plik osobno w petli z run-logged.sh i liczy zerowe, pominiete i todo testy; lokalna bramka tools-testy-wszystkie robi ta sama petle bez logow, sprawdza plik bez testow, ale nie liczy pominietych i todo (patrz tylkoCI)."},
+        {"wzorzec": "node tools/fixtures-generatory.mjs", "powod": "Odtworzenie wszystkich fixture'ow bajt w bajt wymaga Playwright 1.56.1 i Chromium 141 poza repo oraz pinow z FIXTURES_PIN_TOKEN (tylko CI). Lokalnie: bramka testdata-gen-testy (rejestr i wyjscie generatorow bez zewnetrznych zaleznosci)."}
+      ],
+      "tylkoCI":"Liczniki pominietych i todo testow oraz zgodnosc wyszukiwania z indeksem git (krok Run every tools test file) robi tylko CI; lokalna bramka tools-testy-wszystkie uruchamia te same pliki, jeden proces node na plik, i sprawdza plik bez testow. Krok Test clean-test-binaries.sh (as root; SKIP = czerwono) robi tylko CI: lokalna bramka clean-test-binaries-testy uruchamia te testy jako zwykly uzytkownik, wiec testy root sa SKIP. Krok Test logs i upload artefaktow: tylko CI."
     },
     "tauri-gpu3d.yml": {
       "lokalne": ["ignorowane-testy", "gpu3d-czasy-testy"],

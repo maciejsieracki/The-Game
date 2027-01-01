@@ -8,6 +8,16 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const repository = path.resolve(__dirname, '..');
+// Podzial joba CI (R-CLAUDE-D5-CI-BRIDGE-PODZIAL-CACHE-20270101): bez flagi uruchamiane sa obie czesci
+// (pelny przebieg lokalny). `--contract-only` = lista handlerow, test engine, kontrakt frontendu;
+// `--probe-only` = lista handlerow, probe powloki Tauri. Suma obu trybow = pelny przebieg.
+const argumentsList = process.argv.slice(2);
+const contractOnly = argumentsList.includes('--contract-only');
+const probeOnly = argumentsList.includes('--probe-only');
+if (contractOnly && probeOnly) {
+  console.error('bridge_contract.cjs: --contract-only and --probe-only cannot be combined');
+  process.exit(2);
+}
 const manifest = path.join(repository, 'rust-port', 'engine', 'Cargo.toml');
 const target = fs.mkdtempSync(path.join(os.tmpdir(), 'civ-engine-bridge-'));
 const cleanupPaths = new Set([target]);
@@ -273,6 +283,11 @@ const PROBE_EXCLUDED_DIRECTORIES = new Set(['target', 'node_modules', 'dist']);
 function createTauriProbe(source) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'the-game-bridge-contract-tauri-'));
   cleanupPaths.add(root);
+  // CI (R-CLAUDE-D5-CI-BRIDGE-PODZIAL-CACHE-20270101): BRIDGE_PROBE_TARGET_DIR = stala sciezka cargo
+  // target, ktora job moze zapisac w cache. Sama sciezka root jest losowa (mkdtemp), wiec cache
+  // dziala dla zaleznosci z rejestru; pakiety lokalne przebuduja sie przy kazdym biegu.
+  // Bez zmiennej zachowanie lokalne jest bez zmian (target w root, usuwany przy wyjsciu).
+  const persistentTarget = process.env.BRIDGE_PROBE_TARGET_DIR;
   const srcTauri = path.join(root, 'src-tauri');
   fs.symlinkSync(path.join(repository, 'rust-port'), path.join(root, 'rust-port'), 'dir');
   fs.cpSync(path.join(repository, 'src-tauri'), srcTauri, {
@@ -294,7 +309,7 @@ function createTauriProbe(source) {
   return {
     manifest: manifestPath,
     source: sourcePath,
-    target: path.join(root, 'cargo-target'),
+    target: persistentTarget || path.join(root, 'cargo-target'),
   };
 }
 
@@ -379,21 +394,28 @@ function runTauriProbe(probe) {
   fs.writeFileSync(probe.source, original);
 }
 
-// The Rust side of the contract is an engine integration test
-// (rust-port/engine/tests/bridge_contract.rs, which includes src-tauri/src/lib.rs
-// as text). It runs through the engine manifest, the same way rust-engine.yml does.
-run('cargo', [
-  'test',
-  '--manifest-path',
-  manifest,
-  '--test',
-  'bridge_contract',
-  '--locked',
-  '--offline',
-  '--target-dir',
-  target,
-]);
-run(process.execPath, [path.join(repository, 'tests', 'frontend_contract.cjs')]);
+if (!probeOnly) {
+  // The Rust side of the contract is an engine integration test
+  // (rust-port/engine/tests/bridge_contract.rs, which includes src-tauri/src/lib.rs
+  // as text). It runs through the engine manifest, the same way rust-engine.yml does.
+  run('cargo', [
+    'test',
+    '--manifest-path',
+    manifest,
+    '--test',
+    'bridge_contract',
+    '--locked',
+    '--offline',
+    '--target-dir',
+    target,
+  ]);
+  run(process.execPath, [path.join(repository, 'tests', 'frontend_contract.cjs')]);
+}
+if (contractOnly) {
+  console.log('tauri shell behavioral probe: NOT RUN (--contract-only)');
+  console.log('bridge contract tests (engine and frontend part): PASS (--contract-only)');
+  process.exit(0);
+}
 const tauriProbe = createTauriProbe(shell);
 try {
   runTauriProbe(tauriProbe);
@@ -401,4 +423,8 @@ try {
 } finally {
   cleanup();
 }
-console.log('bridge contract tests: PASS');
+if (probeOnly) {
+  console.log('bridge contract tests (Tauri shell probe part): PASS (--probe-only)');
+} else {
+  console.log('bridge contract tests: PASS');
+}

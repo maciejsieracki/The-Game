@@ -1,0 +1,9 @@
+# K1 pomiar web: /tmp/claude-0/s/681008379446/scratchpad/k1-r2/pin/gra/src/game/planned-march.ts (executeMarchStep)
+# legenda: arrived = atakujacy stoi na heksie celu (wroga); movePath = heksy segmentu
+A  sasiad, zapas 2: dest=1,0 budzet=2 perTurn=2 ruch=2 movePath=["1,0"] arrived=true cost=1 ok=true stop=-
+A2 sasiad, zapas 1: dest=1,0 budzet=1 perTurn=2 ruch=2 movePath=["1,0"] arrived=true cost=1 ok=true stop=-
+A3 sasiad, zapas 0: dest=1,0 budzet=0 perTurn=2 ruch=2 movePath=[] arrived=false cost=0 ok=false stop=no_movement
+B  dalej (2,0), zapas 4: dest=2,0 budzet=4 perTurn=4 ruch=4 movePath=["1,0","2,0"] arrived=true cost=2 ok=true stop=-
+B2 dalej (2,0), zapas 2: dest=2,0 budzet=2 perTurn=4 ruch=4 movePath=["1,0","2,0"] arrived=true cost=2 ok=true stop=-
+C  dalej (2,0), zapas 0: dest=2,0 budzet=0 perTurn=4 ruch=4 movePath=[] arrived=false cost=0 ok=false stop=no_movement
+D  daleko (3,0), zapas 1: dest=3,0 budzet=1 perTurn=2 ruch=2 movePath=["1,0"] arrived=false cost=1 ok=true stop=-

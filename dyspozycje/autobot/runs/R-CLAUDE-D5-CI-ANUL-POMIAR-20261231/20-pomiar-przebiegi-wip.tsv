@@ -1,0 +1,1001 @@
+okno	grupa_wf	name	conclusion	status	created_at	run_id	head_sha
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	-	queued	2027-01-01T02:50:14Z	53078293678	7488c8a5b07ae901e0f45addbe81d67d97303b86
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	-	queued	2027-01-01T02:45:26Z	53077784495	d4782530dcc5924ce18aa0149947079c436d4e8c
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	-	queued	2027-01-01T02:30:36Z	53076195812	22d98831fd3505a5ecc9ca6c129862a61569ee70
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	-	queued	2027-01-01T02:30:15Z	53076149172	452d9870b11718c76fad42a08460160d0ebc0957
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	-	queued	2027-01-01T02:29:49Z	53076097628	4d32ec8b38951ca8d55526bae9e714d3735dbda8
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	-	queued	2027-01-01T02:26:09Z	53075699487	d9deace4cacfb13d6333955253e5c54d8d5a366b
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	-	queued	2027-01-01T02:12:18Z	53074165516	0654e2fa142838e07ddcafe986dd5fc375566181
+C_po_7605f5f776_23:29:42Z	NOWE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	-	queued	2027-01-01T02:05:39Z	53073416945	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	-	queued	2027-01-01T02:05:39Z	53073416858	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	-	queued	2027-01-01T02:05:39Z	53073417023	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	-	queued	2027-01-01T02:05:39Z	53073417010	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	Rust engine (Linux + Windows parity)	-	queued	2027-01-01T02:05:39Z	53073416824	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	actionlint (składnia workflow)	success	completed	2027-01-01T02:05:39Z	53073416857	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	failure	completed	2027-01-01T02:05:39Z	53073416825	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	Code language (new lines in English, blocking)	success	completed	2027-01-01T02:05:39Z	53073416878	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	Cargo --locked guard (workflows + lockfiles)	success	completed	2027-01-01T02:05:39Z	53073416978	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	Rust renderer (scaffold, CPU + GPU feature build)	-	in_progress	2027-01-01T02:05:39Z	53073417022	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	Dependency audit (report only)	success	completed	2027-01-01T02:05:39Z	53073416880	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2027-01-01T02:05:39Z	53073417045	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2027-01-01T02:05:39Z	53073416974	72eb26c7e819dec02fba6492c1061ae2dfaf78a1
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	-	queued	2027-01-01T02:05:16Z	53073374361	ac8386b281d472e77c65664ba96e54e71fbb76ee
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	-	queued	2027-01-01T02:05:06Z	53073353839	007ba8fdcdd3a756bd9e7635e100843d7f7e48ae
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2027-01-01T01:40:32Z	53070638629	72f2815d74394d571ec54de225d0bf74778e2c89
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2027-01-01T01:39:26Z	53070507805	ab761a5f44410b9e59de8c974958bfa08b03fbe7
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2027-01-01T01:19:40Z	53068264759	3bfbbe31b1afb901fa5ab0dca353d07de8546c5a
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2027-01-01T01:18:58Z	53068185121	d01da040651b843bffe27194d520eb6f9944ac63
+C_po_7605f5f776_23:29:42Z	NOWE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	-	queued	2027-01-01T01:09:49Z	53067112187	2e88fa69f1eb0a97ff37171accee0c0f5a5da0ea
+C_po_7605f5f776_23:29:42Z	NOWE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2027-01-01T01:09:49Z	53067112190	2e88fa69f1eb0a97ff37171accee0c0f5a5da0ea
+C_po_7605f5f776_23:29:42Z	NOWE	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	success	completed	2027-01-01T01:09:49Z	53067112136	2e88fa69f1eb0a97ff37171accee0c0f5a5da0ea
+C_po_7605f5f776_23:29:42Z	NOWE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	failure	completed	2027-01-01T01:09:49Z	53067112182	2e88fa69f1eb0a97ff37171accee0c0f5a5da0ea
+C_po_7605f5f776_23:29:42Z	NOWE	Code language (new lines in English, blocking)	success	completed	2027-01-01T01:09:49Z	53067112122	2e88fa69f1eb0a97ff37171accee0c0f5a5da0ea
+C_po_7605f5f776_23:29:42Z	NOWE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2027-01-01T01:09:49Z	53067112185	2e88fa69f1eb0a97ff37171accee0c0f5a5da0ea
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2027-01-01T01:09:49Z	53067112175	2e88fa69f1eb0a97ff37171accee0c0f5a5da0ea
+C_po_7605f5f776_23:29:42Z	NOWE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2027-01-01T01:09:49Z	53067112163	2e88fa69f1eb0a97ff37171accee0c0f5a5da0ea
+C_po_7605f5f776_23:29:42Z	NOWE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2027-01-01T01:09:49Z	53067112161	2e88fa69f1eb0a97ff37171accee0c0f5a5da0ea
+C_po_7605f5f776_23:29:42Z	NOWE	Rust engine (Linux + Windows parity)	success	completed	2027-01-01T01:09:49Z	53067112124	2e88fa69f1eb0a97ff37171accee0c0f5a5da0ea
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2027-01-01T01:06:15Z	53066715619	d11f391e1165566c69ab4856983e02cab62dad6a
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2027-01-01T01:05:50Z	53066669153	f5b947582581be9266bf32f336e00bc789d52a82
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2027-01-01T00:54:48Z	53065388049	b72d6844e1d261a8a0c303f109e0d4afe6f296c9
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2027-01-01T00:47:44Z	53064565318	d2a73f86f08264374389e089b4673fc9b359f123
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2027-01-01T00:29:15Z	53062373263	9e87a4db479de733edcf86ea24d9f8566a0ecbad
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T23:59:22Z	53058886172	6ed99fdee8ad57c9c705c62359d9f1c9f8fe8ef9
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T23:38:01Z	53056580263	fa08948ffe8dc500a44fcd4d2d842dc727fbb709
+C_po_7605f5f776_23:29:42Z	NOWE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	failure	completed	2026-12-31T23:29:42Z	53055626185	7605f5f7763e4df32cec528853eaa827e709ce94
+C_po_7605f5f776_23:29:42Z	NOWE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-31T23:29:42Z	53055626147	7605f5f7763e4df32cec528853eaa827e709ce94
+C_po_7605f5f776_23:29:42Z	NOWE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T23:29:42Z	53055626184	7605f5f7763e4df32cec528853eaa827e709ce94
+C_po_7605f5f776_23:29:42Z	NOWE	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	success	completed	2026-12-31T23:29:42Z	53055626106	7605f5f7763e4df32cec528853eaa827e709ce94
+C_po_7605f5f776_23:29:42Z	NOWE	Code language (new lines in English, blocking)	success	completed	2026-12-31T23:29:42Z	53055626121	7605f5f7763e4df32cec528853eaa827e709ce94
+C_po_7605f5f776_23:29:42Z	NOWE	actionlint (składnia workflow)	success	completed	2026-12-31T23:29:42Z	53055626137	7605f5f7763e4df32cec528853eaa827e709ce94
+C_po_7605f5f776_23:29:42Z	NOWE	Dependency audit (report only)	success	completed	2026-12-31T23:29:42Z	53055626155	7605f5f7763e4df32cec528853eaa827e709ce94
+C_po_7605f5f776_23:29:42Z	NOWE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-31T23:29:42Z	53055626204	7605f5f7763e4df32cec528853eaa827e709ce94
+C_po_7605f5f776_23:29:42Z	NOWE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T23:29:42Z	53055626105	7605f5f7763e4df32cec528853eaa827e709ce94
+C_po_7605f5f776_23:29:42Z	NOWE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T23:29:42Z	53055626142	7605f5f7763e4df32cec528853eaa827e709ce94
+C_po_7605f5f776_23:29:42Z	NOWE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-31T23:29:42Z	53055626115	7605f5f7763e4df32cec528853eaa827e709ce94
+C_po_7605f5f776_23:29:42Z	NOWE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-31T23:29:42Z	53055626130	7605f5f7763e4df32cec528853eaa827e709ce94
+C_po_7605f5f776_23:29:42Z	NOWE	Rust engine (Linux + Windows parity)	success	completed	2026-12-31T23:29:42Z	53055626117	7605f5f7763e4df32cec528853eaa827e709ce94
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T23:23:59Z	53055007886	6d2717177965d3b1e11b1bd20012fc5f888a2615
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T23:21:54Z	53054765400	69acdb2d150e116b6b56cf587b386abafec57748
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T23:06:28Z	53052981474	35a0919608c594bcde51906c330e7a2a3484e28e
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T22:59:04Z	53052090382	b0ef1830e23e778b4dca59ffe97e089f9e495f74
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T22:50:06Z	53051090019	613c8a230c60c7e276a0e4c601c6e997051ce7d8
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T22:49:56Z	53051069739	aa43ad456315ee797ef5930eeb5e6cdfae7a8c94
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T22:38:50Z	53049781761	5c4de4b83b822872a26937b1b7639023f63b8cf6
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T22:37:05Z	53049580233	47488929d08b1b739cac0ff807b975ed9a20ee95
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T22:33:13Z	53049109675	4d028de011b7d7fa93b3ac18992e5b7a8f58993a
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T22:17:08Z	53047181918	2aed559019d387c7da471b33bf96645451952c7e
+B_14:35:23-23:29:42Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-31T22:17:08Z	53047181940	2aed559019d387c7da471b33bf96645451952c7e
+B_14:35:23-23:29:42Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-31T22:17:08Z	53047181938	2aed559019d387c7da471b33bf96645451952c7e
+B_14:35:23-23:29:42Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-31T22:17:08Z	53047181921	2aed559019d387c7da471b33bf96645451952c7e
+B_14:35:23-23:29:42Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-31T22:17:08Z	53047181896	2aed559019d387c7da471b33bf96645451952c7e
+B_14:35:23-23:29:42Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T22:17:08Z	53047181991	2aed559019d387c7da471b33bf96645451952c7e
+B_14:35:23-23:29:42Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T22:17:08Z	53047181846	2aed559019d387c7da471b33bf96645451952c7e
+B_14:35:23-23:29:42Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T22:17:08Z	53047181848	2aed559019d387c7da471b33bf96645451952c7e
+B_14:35:23-23:29:42Z	STARE	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	success	completed	2026-12-31T22:17:08Z	53047181873	2aed559019d387c7da471b33bf96645451952c7e
+B_14:35:23-23:29:42Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-31T22:17:08Z	53047181941	2aed559019d387c7da471b33bf96645451952c7e
+B_14:35:23-23:29:42Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-31T22:17:08Z	53047181875	2aed559019d387c7da471b33bf96645451952c7e
+B_14:35:23-23:29:42Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-31T22:17:08Z	53047181933	2aed559019d387c7da471b33bf96645451952c7e
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T22:15:25Z	53046973555	93d9ab1f0080b9f5d0b4bd67b1a429f703efbcbe
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T22:10:03Z	53046294738	5f89c7183dfaf9db192a9bb9b5afdf1483fd8011
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T22:09:19Z	53046203097	a26134d5affa8e49a1000907a136f173d960b1f2
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T22:06:51Z	53045900045	606850b3553b60dafd5f0a9e37bc17312d3ce40e
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:58:09Z	53044816293	799e451c61650770aff6475945a375b7f904041e
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:51:08Z	53043987970	ef290a29467a361d3be4ff279e2fd6e7e3f53b3d
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:49:57Z	53043839257	67a3229b27508414b731269dab245a69540f80d8
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:48:52Z	53043713824	c2de6edf82bc32cdec9ed15ef4a711cd0f4e8623
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:48:05Z	53043620663	232bfa9626cdfcd0da3d54782c516e7092417e69
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:47:32Z	53043554244	f017aa46569f6daf5ea295944585f10466797a8e
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T21:44:02Z	53043126988	e714cfb8359f224474cedc007059c09ccfcc094f
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:42:34Z	53042950996	9c358dd4b463cd73ff77ebdf8d15357bc4ae86d5
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:41:57Z	53042875800	18dbc9482861f9dfbd47a7e6bc369efc8a07f0b8
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:41:37Z	53042834648	95b4b156a637c32d4fe04391f78364c99ef6d7ae
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:38:19Z	53042431300	2679c5f850e695981abcca28633dbe5de83fb672
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:37:21Z	53042313183	741eb94f040e38cceb8818cdcb8ef76f3310967a
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:33:56Z	53041879693	61d616a9fbe9356bb02e793047dcd3b434eca6fd
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:30:26Z	53041425027	0f451c4675977d88e9be85ba58289d827724afdd
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:24:57Z	53040743858	8250fa29df9d34116794bb65ec6c795b7d4eeefe
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:20:38Z	53040183215	cd9c4b052cc21c0c1d77f8a91daaff54b6ec4097
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:18:07Z	53039851255	061a4675fc58fff5e0c8140c70529ce75cf51f48
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T21:01:54Z	53037732216	49012d1684ff773a2cd30fe3e626a9622c1ed3be
+B_14:35:23-23:29:42Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-31T21:01:14Z	53037643924	8fb1330131ffce556b7e8d07f9951820dec835fd
+B_14:35:23-23:29:42Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-31T21:01:14Z	53037643920	8fb1330131ffce556b7e8d07f9951820dec835fd
+B_14:35:23-23:29:42Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-31T21:01:14Z	53037643967	8fb1330131ffce556b7e8d07f9951820dec835fd
+B_14:35:23-23:29:42Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T21:01:14Z	53037643947	8fb1330131ffce556b7e8d07f9951820dec835fd
+B_14:35:23-23:29:42Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-31T21:01:14Z	53037643882	8fb1330131ffce556b7e8d07f9951820dec835fd
+B_14:35:23-23:29:42Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T21:01:14Z	53037643907	8fb1330131ffce556b7e8d07f9951820dec835fd
+B_14:35:23-23:29:42Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-31T21:01:14Z	53037644009	8fb1330131ffce556b7e8d07f9951820dec835fd
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:01:14Z	53037643915	8fb1330131ffce556b7e8d07f9951820dec835fd
+B_14:35:23-23:29:42Z	STARE	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	success	completed	2026-12-31T21:01:14Z	53037643867	8fb1330131ffce556b7e8d07f9951820dec835fd
+B_14:35:23-23:29:42Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T21:01:14Z	53037643886	8fb1330131ffce556b7e8d07f9951820dec835fd
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T21:00:35Z	53037546385	f36de2b143d5a9b669b3d5778f4768ad592915fd
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T20:58:13Z	53037245774	e1beeed3ed56fceb3f4bce8dcfe47d70b0ec5b45
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T20:57:16Z	53037129135	1b08dd3a6a811458763a966f718218937731eefc
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T20:57:00Z	53037097090	a157421eb3046d1dcdb50573c299fc255138c8e0
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T20:53:33Z	53036666125	bbd4c573159e9a235cd3d99a806a375af68643e4
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T20:42:26Z	53035242440	a2f3e5847965262c65b62ced71a1d2f95411450a
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T20:35:16Z	53034324115	c519f10448675be0ef6efc1eb8738c4c7de50f7f
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T20:31:03Z	53033756645	11e9d4f7a32a454a4c690e1137d70d34dc400ea7
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T20:16:24Z	53031833631	60824fe83491a11ffb77884ded584f9fe4cda507
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T20:15:56Z	53031772802	3f32a01348270623f26be0f4ef2a05ce99015c36
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T20:15:22Z	53031691407	e8a3b6a2901d0a955a445678a1e14576cd150d58
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T20:13:35Z	53031446654	75c7ec5366118b4e216371d7c3ecdf94b7045db1
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T19:58:01Z	53029343109	0b7ffe755f8a45d4764771370e66576fc09bcab4
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T19:56:05Z	53029101823	3cb9216cbcababe1d9b9c292ab4d6856439ed8dd
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T19:44:56Z	53027633929	36f4f1b09dd04a931056906567573b7e8b33c93f
+B_14:35:23-23:29:42Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T19:39:37Z	53026929036	8295bc0511ba24e24720eef70a8c16139af5761e
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T19:39:37Z	53026929081	8295bc0511ba24e24720eef70a8c16139af5761e
+B_14:35:23-23:29:42Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T19:39:37Z	53026929018	8295bc0511ba24e24720eef70a8c16139af5761e
+B_14:35:23-23:29:42Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T19:39:37Z	53026928983	8295bc0511ba24e24720eef70a8c16139af5761e
+B_14:35:23-23:29:42Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-31T19:39:37Z	53026929067	8295bc0511ba24e24720eef70a8c16139af5761e
+B_14:35:23-23:29:42Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-31T19:39:37Z	53026928998	8295bc0511ba24e24720eef70a8c16139af5761e
+B_14:35:23-23:29:42Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-31T19:39:37Z	53026928995	8295bc0511ba24e24720eef70a8c16139af5761e
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T19:38:20Z	53026762861	31236b43b4254ced16930223f5e0b534e2173b7c
+B_14:35:23-23:29:42Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-31T19:28:28Z	53025428988	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-31T19:28:28Z	53025429067	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T19:28:28Z	53025428982	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-31T19:28:28Z	53025429242	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T19:28:28Z	53025429035	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T19:28:28Z	53025428998	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-31T19:28:28Z	53025429077	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T19:28:28Z	53025429022	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	Dependency audit (report only)	success	completed	2026-12-31T19:28:28Z	53025428975	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-31T19:28:28Z	53025429010	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	success	completed	2026-12-31T19:28:28Z	53025429054	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-31T19:28:28Z	53025429007	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-31T19:28:28Z	53025429063	59ea481d0bb8f183bc1856c9a43d3931c0c3cd92
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T19:27:02Z	53025244478	e1fd0a42abdbd35d66b4d1eb93005c520d795be1
+B_14:35:23-23:29:42Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-31T19:20:41Z	53024374001	01a1ce7d82d2cc699d6becb11f17d3e12f30bd85
+B_14:35:23-23:29:42Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T19:20:41Z	53024374034	01a1ce7d82d2cc699d6becb11f17d3e12f30bd85
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T19:20:41Z	53024374098	01a1ce7d82d2cc699d6becb11f17d3e12f30bd85
+B_14:35:23-23:29:42Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-31T19:18:24Z	53024056583	9b951a538d5b2418626cf659151c14f7d1e3eb1a
+B_14:35:23-23:29:42Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T19:18:24Z	53024056496	9b951a538d5b2418626cf659151c14f7d1e3eb1a
+B_14:35:23-23:29:42Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-31T19:18:24Z	53024056688	9b951a538d5b2418626cf659151c14f7d1e3eb1a
+B_14:35:23-23:29:42Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T19:18:24Z	53024056549	9b951a538d5b2418626cf659151c14f7d1e3eb1a
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	failure	completed	2026-12-31T19:18:24Z	53024056555	9b951a538d5b2418626cf659151c14f7d1e3eb1a
+B_14:35:23-23:29:42Z	STARE	Dependency audit (report only)	success	completed	2026-12-31T19:18:24Z	53024056615	9b951a538d5b2418626cf659151c14f7d1e3eb1a
+B_14:35:23-23:29:42Z	STARE	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	success	completed	2026-12-31T19:18:24Z	53024056495	9b951a538d5b2418626cf659151c14f7d1e3eb1a
+B_14:35:23-23:29:42Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T19:18:24Z	53024056597	9b951a538d5b2418626cf659151c14f7d1e3eb1a
+B_14:35:23-23:29:42Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	cancelled	completed	2026-12-31T19:18:24Z	53024056573	9b951a538d5b2418626cf659151c14f7d1e3eb1a
+B_14:35:23-23:29:42Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-31T19:18:24Z	53024056505	9b951a538d5b2418626cf659151c14f7d1e3eb1a
+B_14:35:23-23:29:42Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-31T19:18:24Z	53024056749	9b951a538d5b2418626cf659151c14f7d1e3eb1a
+B_14:35:23-23:29:42Z	STARE	Rust engine (Linux + Windows parity)	cancelled	completed	2026-12-31T19:18:24Z	53024056486	9b951a538d5b2418626cf659151c14f7d1e3eb1a
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	failure	completed	2026-12-31T18:54:20Z	53020703088	14f628afb0567feec5e3f7d5064541e807784fd5
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	failure	completed	2026-12-31T18:47:43Z	53019792836	53342442cadf835bf1d433ba403a256e7a8931c9
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T18:39:10Z	53018596458	f8f416132c51dfd8c7f5379fff9d3cef059cf72c
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T18:35:09Z	53018041120	7b3ae882e39f7e5af7dc18084d72c492884f05ff
+B_14:35:23-23:29:42Z	STARE	Rust engine (Linux + Windows parity)	cancelled	completed	2026-12-31T18:10:24Z	53014496656	546483fb5d65590c05958953a5e6a65c7609ec6f
+B_14:35:23-23:29:42Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	failure	completed	2026-12-31T18:10:24Z	53014496673	546483fb5d65590c05958953a5e6a65c7609ec6f
+B_14:35:23-23:29:42Z	STARE	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	success	completed	2026-12-31T18:10:24Z	53014496688	546483fb5d65590c05958953a5e6a65c7609ec6f
+B_14:35:23-23:29:42Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T18:10:24Z	53014496651	546483fb5d65590c05958953a5e6a65c7609ec6f
+B_14:35:23-23:29:42Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	failure	completed	2026-12-31T18:10:24Z	53014496737	546483fb5d65590c05958953a5e6a65c7609ec6f
+B_14:35:23-23:29:42Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-31T18:10:24Z	53014496687	546483fb5d65590c05958953a5e6a65c7609ec6f
+B_14:35:23-23:29:42Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T18:10:24Z	53014496659	546483fb5d65590c05958953a5e6a65c7609ec6f
+B_14:35:23-23:29:42Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	failure	completed	2026-12-31T18:10:24Z	53014496652	546483fb5d65590c05958953a5e6a65c7609ec6f
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	failure	completed	2026-12-31T18:10:24Z	53014496653	546483fb5d65590c05958953a5e6a65c7609ec6f
+B_14:35:23-23:29:42Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T18:10:24Z	53014496715	546483fb5d65590c05958953a5e6a65c7609ec6f
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T17:48:40Z	53011391851	b8c6bb409e828aeea0d85d302d9035d342390a40
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T17:29:44Z	53008671279	b122257893f251790aaca9610c7d816ae692d864
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T17:14:50Z	53006504278	578aee89fa6eefa3b1edb6e973a7500c3ef67897
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	failure	completed	2026-12-31T16:57:59Z	53004004562	76bbb905690d166c1f18ff864275f6c5a99470f9
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T16:57:23Z	53003921671	1481635c9cd9d21fa343b586d313c3887555f628
+B_14:35:23-23:29:42Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-31T16:56:58Z	53003865993	b1a4d89422a5d4b5cde1df2d2b2e0fc0d2517810
+B_14:35:23-23:29:42Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-31T16:56:58Z	53003866040	b1a4d89422a5d4b5cde1df2d2b2e0fc0d2517810
+B_14:35:23-23:29:42Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-31T16:56:58Z	53003865939	b1a4d89422a5d4b5cde1df2d2b2e0fc0d2517810
+B_14:35:23-23:29:42Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-31T16:56:58Z	53003866027	b1a4d89422a5d4b5cde1df2d2b2e0fc0d2517810
+B_14:35:23-23:29:42Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T16:56:58Z	53003866009	b1a4d89422a5d4b5cde1df2d2b2e0fc0d2517810
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T16:56:58Z	53003865974	b1a4d89422a5d4b5cde1df2d2b2e0fc0d2517810
+B_14:35:23-23:29:42Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-31T16:56:58Z	53003865985	b1a4d89422a5d4b5cde1df2d2b2e0fc0d2517810
+B_14:35:23-23:29:42Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-31T16:56:58Z	53003865988	b1a4d89422a5d4b5cde1df2d2b2e0fc0d2517810
+B_14:35:23-23:29:42Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T16:56:58Z	53003865978	b1a4d89422a5d4b5cde1df2d2b2e0fc0d2517810
+B_14:35:23-23:29:42Z	STARE	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	success	completed	2026-12-31T16:56:58Z	53003866062	b1a4d89422a5d4b5cde1df2d2b2e0fc0d2517810
+B_14:35:23-23:29:42Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T16:56:58Z	53003865947	b1a4d89422a5d4b5cde1df2d2b2e0fc0d2517810
+B_14:35:23-23:29:42Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	failure	completed	2026-12-31T16:56:58Z	53003866008	b1a4d89422a5d4b5cde1df2d2b2e0fc0d2517810
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T16:42:11Z	53001714441	da8bccffa4aae6f7881024dd74775c2608197f43
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T16:40:03Z	53001394063	b835d7110b33c5bfcd471cafdf720c4fa8fa666e
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T16:38:17Z	53001141106	8f56964a3a41a84150e32d0514c94604cee82feb
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T16:30:43Z	52999997857	4cdff8dbfb9e00b310c771c9f947ed87b432f7ec
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T16:30:22Z	52999940196	0aa9b72515642811e360eb37434097279926f211
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	failure	completed	2026-12-31T15:47:46Z	52993596926	8a8d6d0ba064538c280a1f88dde17408de6b234c
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T15:42:25Z	52992797216	bd7a1f49f262f97b926cd6ac3279f1709065e6d9
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T15:40:52Z	52992569033	0d5dbe1a0dc6503cbf2b922917f21243ca0da75c
+B_14:35:23-23:29:42Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T15:25:57Z	52990354258	9934519fc629dcc6364825bb1c97a937b28d5293
+B_14:35:23-23:29:42Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	failure	completed	2026-12-31T15:25:57Z	52990354429	9934519fc629dcc6364825bb1c97a937b28d5293
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	failure	completed	2026-12-31T15:25:57Z	52990354312	9934519fc629dcc6364825bb1c97a937b28d5293
+B_14:35:23-23:29:42Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-31T15:25:57Z	52990354332	9934519fc629dcc6364825bb1c97a937b28d5293
+B_14:35:23-23:29:42Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T15:25:57Z	52990354313	9934519fc629dcc6364825bb1c97a937b28d5293
+B_14:35:23-23:29:42Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-31T15:25:57Z	52990354273	9934519fc629dcc6364825bb1c97a937b28d5293
+B_14:35:23-23:29:42Z	STARE	Dependency audit (report only)	success	completed	2026-12-31T15:25:57Z	52990354286	9934519fc629dcc6364825bb1c97a937b28d5293
+B_14:35:23-23:29:42Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-31T15:25:57Z	52990354287	9934519fc629dcc6364825bb1c97a937b28d5293
+B_14:35:23-23:29:42Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T15:25:57Z	52990354256	9934519fc629dcc6364825bb1c97a937b28d5293
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T15:25:02Z	52990209053	0194bd9b35663ea4a70d663e7195dce03cbc29bf
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T15:23:14Z	52989939978	643b2578d6eefdaf1469b9dca2710071969f78a1
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	failure	completed	2026-12-31T15:02:42Z	52986838917	6d91bd95682bc301dc594f66332a123909894063
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T15:02:21Z	52986784659	f6bfc4d996f080e32dddfa8f7728055499f1e5a1
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T14:54:03Z	52985574293	443661c2e7c705c67b912a42d15be1e29c83122b
+B_14:35:23-23:29:42Z	STARE	Dependency audit (report only)	success	completed	2026-12-31T14:51:21Z	52985182700	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	success	completed	2026-12-31T14:51:21Z	52985182684	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-31T14:51:21Z	52985182662	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T14:51:21Z	52985182696	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	cancelled	completed	2026-12-31T14:51:21Z	52985182683	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-31T14:51:21Z	52985182647	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-31T14:51:21Z	52985182690	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	cancelled	completed	2026-12-31T14:51:21Z	52985182648	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	cancelled	completed	2026-12-31T14:51:21Z	52985182713	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T14:51:21Z	52985182675	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T14:51:21Z	52985182816	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-31T14:51:21Z	52985182628	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-31T14:51:21Z	52985182613	e42bc9cf781b87836a7b83613d75d25bf7d20cee
+B_14:35:23-23:29:42Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T14:35:23Z	52982856539	1a0a5c76d233de68aff8369cabe970c025715718
+B_14:35:23-23:29:42Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-31T14:35:23Z	52982856672	1a0a5c76d233de68aff8369cabe970c025715718
+B_14:35:23-23:29:42Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-31T14:35:23Z	52982856556	1a0a5c76d233de68aff8369cabe970c025715718
+B_14:35:23-23:29:42Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-31T14:35:23Z	52982857119	1a0a5c76d233de68aff8369cabe970c025715718
+B_14:35:23-23:29:42Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-31T14:35:23Z	52982856603	1a0a5c76d233de68aff8369cabe970c025715718
+B_14:35:23-23:29:42Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T14:35:23Z	52982857150	1a0a5c76d233de68aff8369cabe970c025715718
+B_14:35:23-23:29:42Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-31T14:35:23Z	52982856610	1a0a5c76d233de68aff8369cabe970c025715718
+B_14:35:23-23:29:42Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T14:35:23Z	52982856597	1a0a5c76d233de68aff8369cabe970c025715718
+B_14:35:23-23:29:42Z	STARE	Dependency audit (report only)	success	completed	2026-12-31T14:35:23Z	52982856667	1a0a5c76d233de68aff8369cabe970c025715718
+B_14:35:23-23:29:42Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T14:35:23Z	52982856648	1a0a5c76d233de68aff8369cabe970c025715718
+B_14:35:23-23:29:42Z	STARE	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	success	completed	2026-12-31T14:35:23Z	52982856674	1a0a5c76d233de68aff8369cabe970c025715718
+B_14:35:23-23:29:42Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-31T14:35:23Z	52982856780	1a0a5c76d233de68aff8369cabe970c025715718
+B_14:35:23-23:29:42Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-31T14:35:23Z	52982856714	1a0a5c76d233de68aff8369cabe970c025715718
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	failure	completed	2026-12-31T14:28:34Z	52981838051	ad37b028e5f1fc1f7e3744bac1ee13dd5cf0a492
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T14:18:19Z	52980338684	60cab5f721b8b4835d6067265c62c38020e6caa9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T14:10:55Z	52979240070	5c0d709ef8e7f6abebb719f9baa100607bd405b6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T14:00:44Z	52977733055	6ee5349a6519aebfa44c16421b6eb7e31eaa9bef
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T13:52:43Z	52976610518	dbc15165dc1fc1827f13455292efb40740c7bf3a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T13:44:41Z	52975469849	29083403e16d052c7f1b63070556e4f1899d2e57
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T13:43:20Z	52975280538	ff0eead9764cea5d942c569f5e92e97b16317b30
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T13:42:38Z	52975178715	a8df7c34d443ea52af1ff0b896df467226b01127
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-31T13:36:47Z	52974349930	3b3a0c000a186de54088765c8a5cb4cdcffbc874
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T13:36:47Z	52974349877	3b3a0c000a186de54088765c8a5cb4cdcffbc874
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T13:36:47Z	52974349865	3b3a0c000a186de54088765c8a5cb4cdcffbc874
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-31T13:36:47Z	52974349870	3b3a0c000a186de54088765c8a5cb4cdcffbc874
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-31T13:36:47Z	52974349867	3b3a0c000a186de54088765c8a5cb4cdcffbc874
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T13:34:07Z	52973964601	424b8e198137824b4a8f4d6900fad7c665ce5045
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T13:22:46Z	52972334794	513720dfc7eab1e089eb72dc238e937ef795bc05
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	failure	completed	2026-12-31T12:47:44Z	52967370443	99b3709d275184b4d6729e03a90f3115f4dbe636
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T12:42:49Z	52966689273	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-31T12:42:49Z	52966689224	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-31T12:42:49Z	52966689486	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T12:42:49Z	52966689188	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-31T12:42:49Z	52966689200	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-31T12:42:49Z	52966689280	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default, gpu3d and no default features)	success	completed	2026-12-31T12:42:49Z	52966689318	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-31T12:42:49Z	52966689201	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T12:42:49Z	52966689242	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-31T12:42:49Z	52966689220	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-31T12:42:49Z	52966689226	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T12:42:49Z	52966689247	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Dependency audit (report only)	success	completed	2026-12-31T12:42:49Z	52966689237	0777f75b8c14ccd9892498b8bef6782bdc94bcf2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T12:42:08Z	52966591667	a54132668425904278a78b8f25aabf3d79e42722
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T12:40:05Z	52966295935	9acd2c6abf85d7d3efe3293fa426150cdf2567af
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T12:39:38Z	52966229784	13f85d4a027506cd4cd99a82af6887a2ee174448
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T12:37:25Z	52965927232	3bf80d18e401f580841b0e748389415332885f65
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T12:24:21Z	52964091477	042e469dbdbb6533211139c3e9da470361c51ef5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T12:15:58Z	52962912222	10945517bee46878b49b6f063f7fec18a5844481
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T12:11:53Z	52962331811	831c6d115e1cdf576821dc83029fde405865d6d2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T12:11:01Z	52962213733	d5830c29fedb3524382deaacac1408f17778ab96
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T12:07:52Z	52961775453	7b50640f555cc09b00bfa5758d6ebdca4851b7d0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T11:21:48Z	52955527739	29c525b6ce71a71a76d7ed7c66fe8b47da9f92b2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T11:21:00Z	52955416603	83f9450d1f31705085594f23be172baa2b54d20c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T11:08:57Z	52953730976	1b24213a8a977ee82a7f6c434ed04f0566571273
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T11:02:09Z	52952763733	84826299bfd6aaab88f84caebdc5fa2c9e0a2b02
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T10:36:28Z	52949259371	8db43d0c2cb9f0944c67dfb11a91730c1104f2a2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T10:31:51Z	52948607319	68d0f354f3d3f621e5a2b37c0d7e3ea162c9a923
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T10:11:56Z	52945816374	a180a5d7b909d7d42cb393ff3ee82816b7d6f86c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T09:59:31Z	52944040057	7cf7bdc01dc044d580a9e10cc35be6205beeb66e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T09:21:54Z	52938836575	eaaa4576781aeb6ab3064538f293f07fadddb703
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T09:20:01Z	52938561252	61bebeaf7b5d40fbf05546a44539e1c9275db826
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T09:14:39Z	52937806722	35e9cad15dcdf8571c1c83f754222d83f3abbae6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-31T08:34:01Z	52932263488	cff160a02de5ea6450b571f2832d9d75fceab182
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-31T08:34:01Z	52932263559	cff160a02de5ea6450b571f2832d9d75fceab182
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-31T08:34:01Z	52932263466	cff160a02de5ea6450b571f2832d9d75fceab182
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T08:34:01Z	52932263415	cff160a02de5ea6450b571f2832d9d75fceab182
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-31T08:34:01Z	52932263580	cff160a02de5ea6450b571f2832d9d75fceab182
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-31T08:34:01Z	52932263431	cff160a02de5ea6450b571f2832d9d75fceab182
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-31T08:34:01Z	52932263606	cff160a02de5ea6450b571f2832d9d75fceab182
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T08:34:01Z	52932263453	cff160a02de5ea6450b571f2832d9d75fceab182
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T08:34:01Z	52932263487	cff160a02de5ea6450b571f2832d9d75fceab182
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T08:34:01Z	52932263566	cff160a02de5ea6450b571f2832d9d75fceab182
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-31T08:34:01Z	52932263440	cff160a02de5ea6450b571f2832d9d75fceab182
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-31T08:34:01Z	52932263482	cff160a02de5ea6450b571f2832d9d75fceab182
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T08:33:24Z	52932178704	e0e5d174d234246e5e98295ee0d9f8084dc8d8bd
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T08:20:19Z	52930379950	9cab19ed6b28d5d7e58f8947fa32c7cc28d34539
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T08:10:07Z	52928993979	601aef553a3c07370cd65064448b07f00f26c043
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T08:09:47Z	52928950073	2ac940e3dacdc4c67f1d710495b18136214645af
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T08:04:09Z	52928201694	ae7cf251dcc915704d5b2cd005c0d35697b85b19
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T07:59:54Z	52927626930	1f6c8607acf3ac274b21bc2d1b99e5f8a58ad072
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T07:51:10Z	52926551834	2252e4c2bb3780b2c98094d593479af14c62b949
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T07:40:39Z	52925214062	7d388a5c40287ffe5e98f2596acce28d46d3c1e7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T07:29:50Z	52923815581	8ea21fe9c22e1853e0bf555ace42553fd9e5e694
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T07:26:35Z	52923422557	4c524620f4155ccae4761473c252d5eac951765f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T07:26:20Z	52923391690	43240f5dfe3eaf56fb096e8861c395207d04aa50
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T07:25:59Z	52923345009	929d645b6615cbf8b9c5dcd15ffdc7f7be545773
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T07:24:45Z	52923184336	5ee88d8276375edcd247918c80e75b96c36d6f67
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T07:05:33Z	52920689248	6469132fb62178c35eeb4c14600611efc5b9fc89
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T06:54:42Z	52919310135	efba908e7198d4899d14549e9e9d1bf1f01650b8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T06:38:10Z	52917235400	ea830e90812dad0d618f6cfe6c821a3c3ff6fa00
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T06:24:05Z	52915484832	b373280944977615510d181ab7dfb3dac7bdc8d9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T06:11:55Z	52913964508	58adcf5e2ec743bfd2f44864f6b59b5ca8e78e8a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T06:07:26Z	52913391910	1e338101cb3cf4db7485f31dfa80f4f684bed4e4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T06:00:47Z	52912575375	de3673eb04c4abdf6e799c340f52ddadcf8215ff
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T05:52:05Z	52911555389	51405d10101711a45f1d0c5b277b9db644b32d85
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T05:49:16Z	52911225050	be6aa18bd4c5315cdd44a3784865ebd0b5cef4fe
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T05:44:50Z	52910698667	08352b75d46ff6bb085b76ae6753e38be0b54b56
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T05:42:08Z	52910384043	ac9b30ae4df7a7620b24a16be70e5341094ab903
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T05:41:33Z	52910314424	5a36bdeb33fa41be668037cd032122d59dc00c6a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T05:39:47Z	52910100255	226204ccf983e45a8e7e89b8d94f1393550c31d9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T05:39:07Z	52910023857	c96410eb3aeef61fa124a4493dcc37be056a161f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T05:25:47Z	52908435716	c00ada4ff6a4fc2d2c4fff930fc5e3f8071f3519
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T05:25:06Z	52908350212	f015eecebd6181112a1943e9543fbe6421da4a8a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T05:24:44Z	52908306260	e17b46477ad8d2c8fbfbb34940cabe09bbbf1fe7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T05:09:04Z	52906369242	e0757056cc7a01df36823bcc1ead9a5774b17a9a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T05:01:43Z	52905482868	aaf2a4626157f954a0d7cc0e1433c4363a0e5d79
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T04:59:55Z	52905241405	e07a6fa75a8f1872f19241d69f136c49dc03cc09
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T04:44:34Z	52903457689	2c3e9288d9fbe66759ba6d1e0cba355c4e39f942
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T04:40:53Z	52903019161	5cb72ae3a134cc70ac6ae10d4ee6283a8b96e7df
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T04:24:45Z	52901035914	fde9d47a6f8ef753cdb5c066e990c4266b1dbe52
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T04:23:05Z	52900827653	c7ca23cf57a76ba70e5fc7eaaf87e9fb36d9ef91
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T04:20:04Z	52900445770	627da30f0fc99fea29fdb0aa5d71c9e7354883d4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T04:08:43Z	52899020145	f567a31c53590f842374f26c374f036b51fbd869
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T04:04:11Z	52898433585	5c865be13283cd833ee2b202b87ce2b1447fb3f9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T04:03:39Z	52898368053	5173292df87aea28f6a1c71d8fb8baa749488ed2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T03:58:55Z	52897766239	5eddfe18c42f9856b88433e1a4e880460aa4abe3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T03:58:15Z	52897689707	03680c52583608aaf55632be08ac768c917c9d0d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T03:56:29Z	52897486801	6e406ab0764dd6b40da0a1c2e2a2bc60c1cb2983
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T03:47:09Z	52896373643	bf909463dac96aa7cd6707a557d8c6f42521e549
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T03:39:50Z	52895485854	44ef0ace7cc35ad5e86021a9b4581e7d53c4a043
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T03:37:18Z	52895182585	e3fdba76c272186a8667a183ddc5f422fcd183b9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T03:32:08Z	52894539920	da979c1a43641e9cb07902bf230dced276448bc8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T03:29:54Z	52894245409	195a04e1c5893efb2e73b8d5ad2a90e4944dee66
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-31T03:25:18Z	52893687859	44fb56c2d26df636df7f151c513340f600235a95
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-31T03:25:18Z	52893687848	44fb56c2d26df636df7f151c513340f600235a95
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-31T03:25:18Z	52893687915	44fb56c2d26df636df7f151c513340f600235a95
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-31T03:25:18Z	52893687871	44fb56c2d26df636df7f151c513340f600235a95
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T03:25:18Z	52893687864	44fb56c2d26df636df7f151c513340f600235a95
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-31T03:25:18Z	52893687845	44fb56c2d26df636df7f151c513340f600235a95
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-31T03:25:18Z	52893688051	44fb56c2d26df636df7f151c513340f600235a95
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-31T03:25:18Z	52893687948	44fb56c2d26df636df7f151c513340f600235a95
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-31T03:25:18Z	52893687875	44fb56c2d26df636df7f151c513340f600235a95
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	failure	completed	2026-12-31T03:25:18Z	52893687886	44fb56c2d26df636df7f151c513340f600235a95
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-31T03:25:18Z	52893687862	44fb56c2d26df636df7f151c513340f600235a95
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-31T03:25:18Z	52893687798	44fb56c2d26df636df7f151c513340f600235a95
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T03:08:33Z	52891570426	820a595779bfd5398c2dbba11376d71c9c02d6d7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T03:01:10Z	52890618412	942b474bc12387a8df6047bee9885eb06e931be8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T03:01:01Z	52890595107	055fc8f784242bd96d175ed476f8bab302e92264
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T03:00:50Z	52890568853	f6b0471c840b8b0b77c402c5fd4dad53ea2b12fa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:58:06Z	52890224942	7e35b6494b1a6e73fc7c21a0ec49e9e0e804f843
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:57:59Z	52890210848	64095d1909516aaa82a6daecea3ea6cb52513848
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:56:07Z	52889993316	4d99213bbb10acc7254ed31bdaf1e99eb88ecad2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:55:47Z	52889953989	6763b0c0c3bbf7076fb06034c66831ee977aee3a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:55:38Z	52889936720	89691554c894675069bf91decb50a8edb71f6ba5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:51:17Z	52889402847	a3386e4dd0906f127763665cf196b8493b9acc76
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:50:33Z	52889310250	8a29e0290557959bf9f18d0fadbfb4928500d397
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:50:24Z	52889291130	e70ce67828ecebe7e2ffd2a3fd9c0200bfc345e9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:50:00Z	52889237518	311ac2a5ce2e6240a85ed876df369a7ec3831a3d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:41:20Z	52888165691	ac0960381127cc4985b0a89df9c8a8133ba2e535
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:40:48Z	52888100404	b5cfc5787d236b3e0b3173fa010386f1f8e65aff
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:39:52Z	52887976806	b1402c97892deb138acb7979d6a86fd6f33d4fd0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:37:34Z	52887693508	69ca83c2d6bdb2abde24a8f0fb4096d23f347eb4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T02:27:20Z	52886385132	c6cee003da36426900a072b608937fc9563c57f2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:15:11Z	52884821778	7305ff1d43958e6db37b170a8ca1bd18bc63b31d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:06:57Z	52883769120	6910d8b4466c4a3485e7f78df4d1ca50908800f2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:02:54Z	52883240841	bd30c7278d65c8fee92e973652be08d5d09b6dd9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T02:02:32Z	52883195097	97cfdd96b4e1fa5877c4db805df5acbe2dfe009c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T01:58:33Z	52882677451	45642ad8c9acbe0afa4d58f06ee129507a2dde03
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T01:49:55Z	52881605289	553337ec2a8e30b1545f37e6c9baed298b5f4b48
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T01:28:12Z	52878802822	fcd22e8bea66271e51e141c699207818b944afa5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T01:11:15Z	52876545255	23bec83153c77ac8047ac41e4f061bc553761d3c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T01:10:06Z	52876385705	941391a2f2f933ca9d77703ea79c9ee60c4c3687
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T00:58:16Z	52874782055	8634842ed781dfb5e63673429c847e6f097fba4a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T00:46:52Z	52873258015	4b53f8b0510512ccc950758bd18e0adee9001937
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T00:42:22Z	52872626959	b8b29799eabc3e08a4642318e48ae65ca86addd0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-31T00:41:50Z	52872547802	451c31f24b79cfc9e600575ba174c0f3547475ee
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T00:20:33Z	52869528000	ede04721a5185f54ba7d32edd94ec5be208996b1
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T00:09:25Z	52867966964	3a9e196cdf5bdc171c8786f4e291329536239f11
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-31T00:05:43Z	52867441566	739b7ea5b354f7f2eb773ede13aeea72b870ba5b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T23:49:52Z	52865221177	7a13ba2c2b7ff0aacf05c0f9b0a7c734f6311447
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T23:39:24Z	52863728080	33664228b2cc32e2fc7a566d10c5a6d2d7380543
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-30T23:38:09Z	52863553501	62a2ddbdfd1ae9d53909383af6607dfab17ebea6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T23:38:09Z	52863553561	62a2ddbdfd1ae9d53909383af6607dfab17ebea6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-30T23:38:09Z	52863553509	62a2ddbdfd1ae9d53909383af6607dfab17ebea6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T23:38:09Z	52863553672	62a2ddbdfd1ae9d53909383af6607dfab17ebea6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-30T23:38:09Z	52863553551	62a2ddbdfd1ae9d53909383af6607dfab17ebea6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-30T23:38:09Z	52863553541	62a2ddbdfd1ae9d53909383af6607dfab17ebea6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-30T23:38:09Z	52863553497	62a2ddbdfd1ae9d53909383af6607dfab17ebea6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	failure	completed	2026-12-30T23:38:09Z	52863553585	62a2ddbdfd1ae9d53909383af6607dfab17ebea6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-30T23:38:09Z	52863553574	62a2ddbdfd1ae9d53909383af6607dfab17ebea6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-30T23:38:09Z	52863553563	62a2ddbdfd1ae9d53909383af6607dfab17ebea6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-30T23:38:09Z	52863553747	62a2ddbdfd1ae9d53909383af6607dfab17ebea6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-30T23:38:09Z	52863553684	62a2ddbdfd1ae9d53909383af6607dfab17ebea6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T23:21:40Z	52861145452	4003f0feac5fc71782ea60cc908622cd8110342a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T23:20:51Z	52861024733	88598e78c7b74bb346de7d7d434dda534d8fbfd6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T23:19:35Z	52860830511	6417d826fdc0470a7f87c9f096bff9139d50b4cf
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T22:46:04Z	52855821685	ba3deb8f5172f63c2791cb13a8ec087561d5a794
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T22:44:52Z	52855631651	4aeb93530a1a07b3aa531718d01b5f46cdb7a87b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T22:36:23Z	52854376020	cc01c6d46c211fabae5b517f1c7ee25f8610e246
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T22:34:38Z	52854104436	09a7311b2358a2a3126ee7d974d2997030180b9d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T22:29:04Z	52853223487	ba63e409bf342cbabb732a4f812055f6a9d1f8b4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T22:28:59Z	52853209081	7f42bc0fd492ef63f0f3f451d9ba45407b85a382
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T22:20:37Z	52851910096	ee417dff00ef82865f6b9a5ac5ec7a8b82fa19b8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T22:07:57Z	52849870015	24f547ea8d91e5cc2ff5c45fa8485494e517e269
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T21:45:45Z	52846401734	aa0c21526c820f3995647cd204218c8d5f881bdd
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T21:37:07Z	52845028298	93d08ccf9fa1a8b99fbe2ecf1c37e2dbe0dec1f7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T21:36:47Z	52844973513	41475abb91656893849b8b52848b9dc72d6521d5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T21:24:43Z	52842998749	3b5257c767be5189e641d7f5f8ab80eb3cede2da
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T21:14:23Z	52841305411	7b300ebb002e8de71daae45c0e34b71046dca1ae
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-30T21:02:57Z	52839379266	48edb400309318c8f41be3ccd4b20b5eec9c7569
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T21:02:57Z	52839379268	48edb400309318c8f41be3ccd4b20b5eec9c7569
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-30T21:02:57Z	52839378990	48edb400309318c8f41be3ccd4b20b5eec9c7569
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-30T21:02:57Z	52839378959	48edb400309318c8f41be3ccd4b20b5eec9c7569
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-30T21:02:57Z	52839379346	48edb400309318c8f41be3ccd4b20b5eec9c7569
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-30T21:02:57Z	52839378944	48edb400309318c8f41be3ccd4b20b5eec9c7569
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-30T21:02:57Z	52839378946	48edb400309318c8f41be3ccd4b20b5eec9c7569
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-30T21:02:57Z	52839378980	48edb400309318c8f41be3ccd4b20b5eec9c7569
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T21:02:57Z	52839378986	48edb400309318c8f41be3ccd4b20b5eec9c7569
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	failure	completed	2026-12-30T21:02:56Z	52839378888	48edb400309318c8f41be3ccd4b20b5eec9c7569
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T20:58:47Z	52838707234	aa9e9fee2fa74bbec2a95417fdb7d6459bb0ba3b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T20:42:38Z	52836112877	539e8fcf9d0f1f5d1cf1d61cfb41d03aac5ba310
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T20:42:20Z	52836061519	ef5cd5cc2c2425ac5fa971424970db8c4d9da302
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T20:36:58Z	52835181800	21a1e59cde5fa72bfbc2344033c16853139ee70e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T20:36:34Z	52835117056	dbfaf6865a01321d0d68dd3917aaf23a618ec077
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T20:31:49Z	52834312656	2653d1d2ec357c8943855f5e73449cf63768515b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T20:23:49Z	52832976127	101b86d1ba98295c01aa00c1dfb2c749985757c5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T20:12:36Z	52831059744	916db9b5323927da0f63f88886eed47ce29efe0e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T20:11:54Z	52830936787	ae48a3724cb4d1e911dcef77bcc638422140f32a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T19:59:16Z	52828797610	5542828beae927b7f79c005d8ca74383a4288204
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T19:51:28Z	52827508360	e958e9c9b7a754c8add1837f196ef0b43dafd4c0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T19:38:00Z	52825231582	10fd8d17d0820b04aaffd4aa1ee8d2dba285f05e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T19:36:04Z	52824907290	60f311e56fa8e3438fca1491a994406c999995fd
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T19:21:49Z	52822454064	74af1607b4c341d2c52ea9fabde70547cecbec2b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T19:05:04Z	52819548904	154586494c41d3d0fa60dffd2ab8d5998848ca8a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T18:54:41Z	52817756905	7fe290dc01f277de2250f8f15be0781ef6560399
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T18:33:48Z	52814125932	abef54c152908df3957e765435f99a402177d448
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T18:26:18Z	52812806546	b26a56325f2764beceadc4d986d2fb9e2ebfb7b9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T18:11:50Z	52810262987	fa4c965b593fab07e41c219489345168feeb0b6b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T18:11:50Z	52810260836	fa4c965b593fab07e41c219489345168feeb0b6b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-30T18:11:50Z	52810260885	fa4c965b593fab07e41c219489345168feeb0b6b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-30T18:11:50Z	52810260946	fa4c965b593fab07e41c219489345168feeb0b6b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-30T18:11:50Z	52810260870	fa4c965b593fab07e41c219489345168feeb0b6b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-30T18:11:50Z	52810260764	fa4c965b593fab07e41c219489345168feeb0b6b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-30T18:11:50Z	52810260779	fa4c965b593fab07e41c219489345168feeb0b6b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	failure	completed	2026-12-30T18:11:50Z	52810260896	fa4c965b593fab07e41c219489345168feeb0b6b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-30T18:11:50Z	52810260843	fa4c965b593fab07e41c219489345168feeb0b6b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-30T18:11:50Z	52810260805	fa4c965b593fab07e41c219489345168feeb0b6b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T18:11:08Z	52810139383	a1240685ccb72b600388d9a670f8b2e55b2d54b9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T18:09:34Z	52809857683	ede6ee32fca9381e641a77b2bce81d551b6f3f1c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T18:05:39Z	52809170995	fd154cdf94709e44943e5c128c716c1953499457
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T18:02:05Z	52808538131	d288dc43304fe6ccd83f2b58550fcca21c5a4bf6
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T17:52:40Z	52806895102	5577c1076857b5e4ab825e4596e30f05fa5f155a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T17:45:40Z	52805653206	0023b7f57fc450e8d93bbe953a53885e4e417437
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T17:45:09Z	52805558965	e999ba04db8cbbea74a23b78fb06c11dd08158d5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T17:40:05Z	52804657819	0418d4df5391225fff7de7522df43a818aa5588e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T17:36:47Z	52804082947	a6750a494d64a063179dbc4a6166a013ed3fa39b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T17:20:49Z	52801271381	819698b78722e63c1705ebd03178fe1c35dee0d0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T17:11:59Z	52799674208	79df2206b1c17e53e55a8f463bfa4b18fa676534
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T17:08:51Z	52799099967	93776379e6f9ff72b3e2e347309f4222c4333a54
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T17:08:23Z	52799014653	10eda86707cc6139f8ac66eb900b31f0d93a8d71
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T17:01:41Z	52797783450	3d6991d6ae4f96140a1916f33f8fe903848aeea1
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T17:01:10Z	52797689767	fc3ddfba4dd83f80b905dd54288fa37c1da10cbc
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T17:00:34Z	52797569769	1ecdead4afe3f3d8f6c54386f56da4aa275d2d08
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T16:46:50Z	52795116147	01589f573bd5eb0b411f0f9413d621a6d8d40ba8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T16:38:26Z	52793621196	e7d9bbd9812ec774e1815b9cfd4a47081cc3d0dd
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	success	completed	2026-12-30T16:29:00Z	52791917172	a4d16473a0a9fd350166772ddb16fd21884b48cc
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-30T16:28:17Z	52791791008	e1ca9752384fdedcd8aaee2ea070033d5488c52b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-30T16:28:17Z	52791791103	e1ca9752384fdedcd8aaee2ea070033d5488c52b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-30T16:28:17Z	52791791030	e1ca9752384fdedcd8aaee2ea070033d5488c52b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-30T16:28:17Z	52791791132	e1ca9752384fdedcd8aaee2ea070033d5488c52b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tools tests (node --test, every tools/**/*.test.mjs)	cancelled	completed	2026-12-30T16:28:17Z	52791791083	e1ca9752384fdedcd8aaee2ea070033d5488c52b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-30T16:28:17Z	52791791042	e1ca9752384fdedcd8aaee2ea070033d5488c52b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T16:28:17Z	52791791024	e1ca9752384fdedcd8aaee2ea070033d5488c52b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-30T16:28:17Z	52791791061	e1ca9752384fdedcd8aaee2ea070033d5488c52b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-30T16:28:17Z	52791791145	e1ca9752384fdedcd8aaee2ea070033d5488c52b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-30T16:28:17Z	52791791033	e1ca9752384fdedcd8aaee2ea070033d5488c52b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-30T16:16:51Z	52789702326	aebcc590888821471d116ccb036af25499126f15
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T16:16:51Z	52789702325	aebcc590888821471d116ccb036af25499126f15
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-30T16:16:51Z	52789702341	aebcc590888821471d116ccb036af25499126f15
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	cancelled	completed	2026-12-30T16:16:51Z	52789702287	aebcc590888821471d116ccb036af25499126f15
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	cancelled	completed	2026-12-30T16:16:51Z	52789702312	aebcc590888821471d116ccb036af25499126f15
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-30T16:16:51Z	52789702289	aebcc590888821471d116ccb036af25499126f15
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-30T16:16:51Z	52789702275	aebcc590888821471d116ccb036af25499126f15
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-30T16:16:51Z	52789702378	aebcc590888821471d116ccb036af25499126f15
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-30T15:30:26Z	52781270467	ba1b893a43d6e3e767788baf9a86b48577e6bd1a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-30T15:30:26Z	52781270323	ba1b893a43d6e3e767788baf9a86b48577e6bd1a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-30T15:30:26Z	52781270307	ba1b893a43d6e3e767788baf9a86b48577e6bd1a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T15:30:26Z	52781270244	ba1b893a43d6e3e767788baf9a86b48577e6bd1a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-30T15:30:26Z	52781270372	ba1b893a43d6e3e767788baf9a86b48577e6bd1a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-30T15:30:26Z	52781270236	ba1b893a43d6e3e767788baf9a86b48577e6bd1a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-30T15:30:26Z	52781270243	ba1b893a43d6e3e767788baf9a86b48577e6bd1a
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-30T14:56:36Z	52775107391	f251b9f20a71d76b5f8ca3683200c64f1c431386
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-30T14:56:36Z	52775107484	f251b9f20a71d76b5f8ca3683200c64f1c431386
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-30T14:56:36Z	52775107275	f251b9f20a71d76b5f8ca3683200c64f1c431386
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T14:56:36Z	52775107410	f251b9f20a71d76b5f8ca3683200c64f1c431386
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-30T14:56:36Z	52775107315	f251b9f20a71d76b5f8ca3683200c64f1c431386
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	cancelled	completed	2026-12-30T14:56:36Z	52775107350	f251b9f20a71d76b5f8ca3683200c64f1c431386
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-30T14:56:36Z	52775107529	f251b9f20a71d76b5f8ca3683200c64f1c431386
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-30T14:56:36Z	52775107312	f251b9f20a71d76b5f8ca3683200c64f1c431386
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-30T13:47:03Z	52762989114	16de03b37dcaca03f83ebff04b1b4b1968194cd5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T13:47:03Z	52762989100	16de03b37dcaca03f83ebff04b1b4b1968194cd5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-30T13:47:03Z	52762989073	16de03b37dcaca03f83ebff04b1b4b1968194cd5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-30T13:47:03Z	52762989248	16de03b37dcaca03f83ebff04b1b4b1968194cd5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-30T13:47:03Z	52762989155	16de03b37dcaca03f83ebff04b1b4b1968194cd5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-30T13:47:03Z	52762989104	16de03b37dcaca03f83ebff04b1b4b1968194cd5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-30T13:47:03Z	52762989052	16de03b37dcaca03f83ebff04b1b4b1968194cd5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-30T12:03:26Z	52745993154	33df25f566d5a6edc97eca21963726e203e95529
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-30T12:03:26Z	52745993101	33df25f566d5a6edc97eca21963726e203e95529
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-30T12:03:26Z	52745993077	33df25f566d5a6edc97eca21963726e203e95529
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-30T12:03:26Z	52745993082	33df25f566d5a6edc97eca21963726e203e95529
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T12:03:26Z	52745993107	33df25f566d5a6edc97eca21963726e203e95529
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-30T12:03:26Z	52745993081	33df25f566d5a6edc97eca21963726e203e95529
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-30T12:03:26Z	52745993220	33df25f566d5a6edc97eca21963726e203e95529
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-30T11:00:20Z	52735996574	5f18d6efd78cfb7c506e9c4ce4ad7d30d0780c21
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-30T11:00:20Z	52735996429	5f18d6efd78cfb7c506e9c4ce4ad7d30d0780c21
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-30T11:00:20Z	52735996410	5f18d6efd78cfb7c506e9c4ce4ad7d30d0780c21
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-30T11:00:20Z	52735996594	5f18d6efd78cfb7c506e9c4ce4ad7d30d0780c21
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T11:00:20Z	52735996390	5f18d6efd78cfb7c506e9c4ce4ad7d30d0780c21
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-30T11:00:20Z	52735996454	5f18d6efd78cfb7c506e9c4ce4ad7d30d0780c21
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-30T11:00:20Z	52735996526	5f18d6efd78cfb7c506e9c4ce4ad7d30d0780c21
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-30T10:10:36Z	52728075922	8bd0738bcf271b90b68b0efbdf8f99ab7a1793e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-30T10:10:36Z	52728076023	8bd0738bcf271b90b68b0efbdf8f99ab7a1793e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-30T10:10:36Z	52728075904	8bd0738bcf271b90b68b0efbdf8f99ab7a1793e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-30T10:10:35Z	52728075811	8bd0738bcf271b90b68b0efbdf8f99ab7a1793e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T10:10:35Z	52728075740	8bd0738bcf271b90b68b0efbdf8f99ab7a1793e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-30T10:10:35Z	52728075634	8bd0738bcf271b90b68b0efbdf8f99ab7a1793e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-30T10:10:35Z	52728075795	8bd0738bcf271b90b68b0efbdf8f99ab7a1793e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-30T10:10:35Z	52728075755	8bd0738bcf271b90b68b0efbdf8f99ab7a1793e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-30T10:10:35Z	52728075671	8bd0738bcf271b90b68b0efbdf8f99ab7a1793e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-30T10:10:35Z	52728075762	8bd0738bcf271b90b68b0efbdf8f99ab7a1793e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-30T09:34:33Z	52722296616	e45dc9fb87bce19788cacb5669881bd5acbee120
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-30T09:34:33Z	52722296642	e45dc9fb87bce19788cacb5669881bd5acbee120
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T09:34:33Z	52722296610	e45dc9fb87bce19788cacb5669881bd5acbee120
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-30T09:34:33Z	52722296597	e45dc9fb87bce19788cacb5669881bd5acbee120
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-30T09:34:33Z	52722296562	e45dc9fb87bce19788cacb5669881bd5acbee120
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-30T08:41:49Z	52714011549	02f740b8f3974d4687fab3d7fd425002780a266c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-30T08:41:49Z	52714011534	02f740b8f3974d4687fab3d7fd425002780a266c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T08:41:49Z	52714011596	02f740b8f3974d4687fab3d7fd425002780a266c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	failure	completed	2026-12-30T08:41:49Z	52714011577	02f740b8f3974d4687fab3d7fd425002780a266c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-30T08:41:49Z	52714011593	02f740b8f3974d4687fab3d7fd425002780a266c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	failure	completed	2026-12-30T08:41:49Z	52714011517	02f740b8f3974d4687fab3d7fd425002780a266c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-30T08:41:49Z	52714011529	02f740b8f3974d4687fab3d7fd425002780a266c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-30T08:41:49Z	52714011540	02f740b8f3974d4687fab3d7fd425002780a266c
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-30T07:43:59Z	52705425598	7130befa7435c77ee175bfa60ea5da39f907631f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-30T07:43:59Z	52705425562	7130befa7435c77ee175bfa60ea5da39f907631f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-30T07:43:59Z	52705425494	7130befa7435c77ee175bfa60ea5da39f907631f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-30T07:43:59Z	52705425558	7130befa7435c77ee175bfa60ea5da39f907631f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	failure	completed	2026-12-30T07:43:59Z	52705425613	7130befa7435c77ee175bfa60ea5da39f907631f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-30T07:43:59Z	52705425580	7130befa7435c77ee175bfa60ea5da39f907631f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-30T07:43:59Z	52705425502	7130befa7435c77ee175bfa60ea5da39f907631f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-30T07:43:59Z	52705425530	7130befa7435c77ee175bfa60ea5da39f907631f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	failure	completed	2026-12-25T08:06:00Z	51752410247	6bc94828dee98074dd7e85f9cc4999f527cd0e40
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-25T08:06:00Z	51752410186	6bc94828dee98074dd7e85f9cc4999f527cd0e40
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-25T08:06:00Z	51752410194	6bc94828dee98074dd7e85f9cc4999f527cd0e40
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T08:06:00Z	51752410208	6bc94828dee98074dd7e85f9cc4999f527cd0e40
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-25T08:06:00Z	51752410321	6bc94828dee98074dd7e85f9cc4999f527cd0e40
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T07:45:39Z	51749781288	a1e5bf6301ae160d3cdf8ebdbe758f34fb39277d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-25T07:45:39Z	51749781348	a1e5bf6301ae160d3cdf8ebdbe758f34fb39277d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	failure	completed	2026-12-25T07:45:39Z	51749781269	a1e5bf6301ae160d3cdf8ebdbe758f34fb39277d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-25T07:45:39Z	51749781365	a1e5bf6301ae160d3cdf8ebdbe758f34fb39277d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-25T07:45:39Z	51749781355	a1e5bf6301ae160d3cdf8ebdbe758f34fb39277d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-25T07:45:39Z	51749781291	a1e5bf6301ae160d3cdf8ebdbe758f34fb39277d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-25T07:45:39Z	51749781293	a1e5bf6301ae160d3cdf8ebdbe758f34fb39277d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T07:04:27Z	51744367487	8ec92f8911e9c5d8557a9d4f1e12879c134fb70b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-25T07:02:12Z	51744067417	9a9e641bf489fa6cb76ba0bc7ab8f1805fd79297
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-25T07:02:12Z	51744067419	9a9e641bf489fa6cb76ba0bc7ab8f1805fd79297
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	failure	completed	2026-12-25T07:02:12Z	51744067436	9a9e641bf489fa6cb76ba0bc7ab8f1805fd79297
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T07:02:12Z	51744067377	9a9e641bf489fa6cb76ba0bc7ab8f1805fd79297
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-25T07:02:12Z	51744067424	9a9e641bf489fa6cb76ba0bc7ab8f1805fd79297
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	failure	completed	2026-12-25T07:02:12Z	51744067444	9a9e641bf489fa6cb76ba0bc7ab8f1805fd79297
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-25T07:02:12Z	51744067433	9a9e641bf489fa6cb76ba0bc7ab8f1805fd79297
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-25T06:29:03Z	51739765835	d52318cd7d4df9f2f6320ed34e1034768fb9b5aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-25T06:29:03Z	51739765827	d52318cd7d4df9f2f6320ed34e1034768fb9b5aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-25T06:29:03Z	51739765844	d52318cd7d4df9f2f6320ed34e1034768fb9b5aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-25T06:29:03Z	51739765872	d52318cd7d4df9f2f6320ed34e1034768fb9b5aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-25T06:29:03Z	51739765857	d52318cd7d4df9f2f6320ed34e1034768fb9b5aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	failure	completed	2026-12-25T06:29:03Z	51739765903	d52318cd7d4df9f2f6320ed34e1034768fb9b5aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-25T06:29:03Z	51739765921	d52318cd7d4df9f2f6320ed34e1034768fb9b5aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	failure	completed	2026-12-25T06:29:03Z	51739766045	d52318cd7d4df9f2f6320ed34e1034768fb9b5aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-25T06:29:03Z	51739765868	d52318cd7d4df9f2f6320ed34e1034768fb9b5aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T06:29:03Z	51739765826	d52318cd7d4df9f2f6320ed34e1034768fb9b5aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-25T06:29:03Z	51739765874	d52318cd7d4df9f2f6320ed34e1034768fb9b5aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T06:08:55Z	51737137251	830f720467d6227c827e97f9cdfcb4bcaed206aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-25T06:08:55Z	51737137212	830f720467d6227c827e97f9cdfcb4bcaed206aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-25T06:08:55Z	51737137247	830f720467d6227c827e97f9cdfcb4bcaed206aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-25T06:08:55Z	51737137190	830f720467d6227c827e97f9cdfcb4bcaed206aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-25T06:08:55Z	51737137258	830f720467d6227c827e97f9cdfcb4bcaed206aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-25T06:08:55Z	51737137220	830f720467d6227c827e97f9cdfcb4bcaed206aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-25T06:08:55Z	51737137198	830f720467d6227c827e97f9cdfcb4bcaed206aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-25T06:08:55Z	51737137194	830f720467d6227c827e97f9cdfcb4bcaed206aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-25T06:08:55Z	51737137234	830f720467d6227c827e97f9cdfcb4bcaed206aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	cancelled	completed	2026-12-25T06:08:55Z	51737137211	830f720467d6227c827e97f9cdfcb4bcaed206aa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-25T05:46:34Z	51734338062	4bbadd59184f9ba73c546c4f247754a5a3b7b04d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-25T05:46:34Z	51734338076	4bbadd59184f9ba73c546c4f247754a5a3b7b04d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-25T05:46:34Z	51734337990	4bbadd59184f9ba73c546c4f247754a5a3b7b04d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-25T05:46:34Z	51734338053	4bbadd59184f9ba73c546c4f247754a5a3b7b04d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T05:46:34Z	51734338067	4bbadd59184f9ba73c546c4f247754a5a3b7b04d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-25T05:10:08Z	51729733167	619da3746bebf3120b817de2f079831fa6781c25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T05:10:08Z	51729733450	619da3746bebf3120b817de2f079831fa6781c25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-25T05:10:08Z	51729733241	619da3746bebf3120b817de2f079831fa6781c25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-25T05:10:08Z	51729733188	619da3746bebf3120b817de2f079831fa6781c25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-25T05:10:08Z	51729733236	619da3746bebf3120b817de2f079831fa6781c25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-25T05:10:08Z	51729733267	619da3746bebf3120b817de2f079831fa6781c25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	cancelled	completed	2026-12-25T05:09:28Z	51729646403	1b696bfd5f2f0acc31eab090e94f64e42ef71c6e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	cancelled	completed	2026-12-25T05:09:28Z	51729646593	1b696bfd5f2f0acc31eab090e94f64e42ef71c6e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T05:09:28Z	51729646430	1b696bfd5f2f0acc31eab090e94f64e42ef71c6e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-25T05:09:28Z	51729646500	1b696bfd5f2f0acc31eab090e94f64e42ef71c6e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-25T05:09:28Z	51729646470	1b696bfd5f2f0acc31eab090e94f64e42ef71c6e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-25T05:09:28Z	51729646498	1b696bfd5f2f0acc31eab090e94f64e42ef71c6e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-25T05:09:28Z	51729646454	1b696bfd5f2f0acc31eab090e94f64e42ef71c6e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-25T04:47:03Z	51726900363	c9efce2684dfe0fd4745b11496058ca40ae6b3f7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-25T04:47:03Z	51726900358	c9efce2684dfe0fd4745b11496058ca40ae6b3f7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-25T04:47:03Z	51726900367	c9efce2684dfe0fd4745b11496058ca40ae6b3f7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-25T04:47:03Z	51726900539	c9efce2684dfe0fd4745b11496058ca40ae6b3f7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-25T04:47:03Z	51726900429	c9efce2684dfe0fd4745b11496058ca40ae6b3f7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-25T04:47:03Z	51726900360	c9efce2684dfe0fd4745b11496058ca40ae6b3f7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-25T04:47:03Z	51726900388	c9efce2684dfe0fd4745b11496058ca40ae6b3f7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T04:47:03Z	51726900387	c9efce2684dfe0fd4745b11496058ca40ae6b3f7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-25T04:47:03Z	51726900371	c9efce2684dfe0fd4745b11496058ca40ae6b3f7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-25T03:47:47Z	51719566040	8cc05aa95d360c2eb31edcdbde25b4bacd0e9ae0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-25T03:47:47Z	51719566055	8cc05aa95d360c2eb31edcdbde25b4bacd0e9ae0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T03:47:47Z	51719566029	8cc05aa95d360c2eb31edcdbde25b4bacd0e9ae0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-25T03:47:47Z	51719566105	8cc05aa95d360c2eb31edcdbde25b4bacd0e9ae0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-25T03:47:47Z	51719566092	8cc05aa95d360c2eb31edcdbde25b4bacd0e9ae0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-25T03:47:47Z	51719566090	8cc05aa95d360c2eb31edcdbde25b4bacd0e9ae0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-25T03:47:47Z	51719566019	8cc05aa95d360c2eb31edcdbde25b4bacd0e9ae0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-25T03:47:47Z	51719566147	8cc05aa95d360c2eb31edcdbde25b4bacd0e9ae0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-25T03:47:47Z	51719566050	8cc05aa95d360c2eb31edcdbde25b4bacd0e9ae0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-25T03:37:03Z	51718246019	21af513e8ec82e82726644bc71d8d52ee025147d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-25T03:37:03Z	51718245872	21af513e8ec82e82726644bc71d8d52ee025147d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-25T03:37:03Z	51718245971	21af513e8ec82e82726644bc71d8d52ee025147d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-25T03:37:03Z	51718245950	21af513e8ec82e82726644bc71d8d52ee025147d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-25T03:37:03Z	51718245917	21af513e8ec82e82726644bc71d8d52ee025147d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-25T03:37:03Z	51718245969	21af513e8ec82e82726644bc71d8d52ee025147d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T03:37:03Z	51718245860	21af513e8ec82e82726644bc71d8d52ee025147d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-25T03:16:53Z	51715686196	6674d42e691981a44d2cd24cd36ce561413f60cc
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-25T03:16:52Z	51715685490	6674d42e691981a44d2cd24cd36ce561413f60cc
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-25T03:16:52Z	51715685495	6674d42e691981a44d2cd24cd36ce561413f60cc
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T03:16:52Z	51715685496	6674d42e691981a44d2cd24cd36ce561413f60cc
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-25T03:16:52Z	51715685477	6674d42e691981a44d2cd24cd36ce561413f60cc
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-25T03:16:52Z	51715685562	6674d42e691981a44d2cd24cd36ce561413f60cc
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-25T03:16:52Z	51715685518	6674d42e691981a44d2cd24cd36ce561413f60cc
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-25T02:46:48Z	51711868164	0d37fee7b86baad3520889be017c50f988c00833
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-25T02:46:48Z	51711868171	0d37fee7b86baad3520889be017c50f988c00833
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-25T02:46:48Z	51711868166	0d37fee7b86baad3520889be017c50f988c00833
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T02:46:48Z	51711868190	0d37fee7b86baad3520889be017c50f988c00833
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-25T01:47:02Z	51704257667	efeaf1f8a93445a2762e535acc0ef40cca123ac7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T01:47:02Z	51704257380	efeaf1f8a93445a2762e535acc0ef40cca123ac7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-25T01:47:02Z	51704257482	efeaf1f8a93445a2762e535acc0ef40cca123ac7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-25T01:47:02Z	51704257391	efeaf1f8a93445a2762e535acc0ef40cca123ac7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-25T01:47:02Z	51704257438	efeaf1f8a93445a2762e535acc0ef40cca123ac7
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-25T01:15:51Z	51700256460	3d49b6c0c0ab94d07ee1becc11bde9532a61e7b3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T01:15:51Z	51700256462	3d49b6c0c0ab94d07ee1becc11bde9532a61e7b3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-25T01:15:51Z	51700256422	3d49b6c0c0ab94d07ee1becc11bde9532a61e7b3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-25T01:15:51Z	51700256466	3d49b6c0c0ab94d07ee1becc11bde9532a61e7b3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-25T01:15:51Z	51700256470	3d49b6c0c0ab94d07ee1becc11bde9532a61e7b3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-25T01:15:51Z	51700256549	3d49b6c0c0ab94d07ee1becc11bde9532a61e7b3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-25T00:46:57Z	51696516822	3a3faac48dc6b519b6620d6a723d9462c0553d19
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-25T00:46:57Z	51696516790	3a3faac48dc6b519b6620d6a723d9462c0553d19
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-25T00:46:57Z	51696516824	3a3faac48dc6b519b6620d6a723d9462c0553d19
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T00:46:57Z	51696516888	3a3faac48dc6b519b6620d6a723d9462c0553d19
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-25T00:46:57Z	51696516931	3a3faac48dc6b519b6620d6a723d9462c0553d19
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-25T00:46:57Z	51696516823	3a3faac48dc6b519b6620d6a723d9462c0553d19
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-25T00:46:57Z	51696516916	3a3faac48dc6b519b6620d6a723d9462c0553d19
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-25T00:46:57Z	51696516798	3a3faac48dc6b519b6620d6a723d9462c0553d19
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-25T00:46:57Z	51696516878	3a3faac48dc6b519b6620d6a723d9462c0553d19
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-25T00:46:57Z	51696516812	3a3faac48dc6b519b6620d6a723d9462c0553d19
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-25T00:46:20Z	51696438602	477ca51b75e393f7259de0030c2f9ba12dfe8754
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-25T00:46:20Z	51696438683	477ca51b75e393f7259de0030c2f9ba12dfe8754
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-25T00:46:20Z	51696438773	477ca51b75e393f7259de0030c2f9ba12dfe8754
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-25T00:46:20Z	51696438592	477ca51b75e393f7259de0030c2f9ba12dfe8754
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-25T00:46:20Z	51696438594	477ca51b75e393f7259de0030c2f9ba12dfe8754
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	cancelled	completed	2026-12-25T00:46:20Z	51696438657	477ca51b75e393f7259de0030c2f9ba12dfe8754
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	cancelled	completed	2026-12-25T00:46:20Z	51696438671	477ca51b75e393f7259de0030c2f9ba12dfe8754
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T23:28:20Z	51686372582	36fc9e5e63638a50de4c22ec772d6c9c07a0aa94
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T23:28:20Z	51686372657	36fc9e5e63638a50de4c22ec772d6c9c07a0aa94
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-24T23:28:20Z	51686372651	36fc9e5e63638a50de4c22ec772d6c9c07a0aa94
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T23:28:20Z	51686372694	36fc9e5e63638a50de4c22ec772d6c9c07a0aa94
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-24T23:28:20Z	51686372583	36fc9e5e63638a50de4c22ec772d6c9c07a0aa94
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T23:27:42Z	51686292978	1169b6c31d8d380ef58e665fefb8c7287722c317
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T23:27:42Z	51686292829	1169b6c31d8d380ef58e665fefb8c7287722c317
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-24T23:27:42Z	51686292950	1169b6c31d8d380ef58e665fefb8c7287722c317
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T23:27:42Z	51686292928	1169b6c31d8d380ef58e665fefb8c7287722c317
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T23:27:42Z	51686292933	1169b6c31d8d380ef58e665fefb8c7287722c317
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T23:27:42Z	51686293284	1169b6c31d8d380ef58e665fefb8c7287722c317
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	cancelled	completed	2026-12-24T23:27:42Z	51686292937	1169b6c31d8d380ef58e665fefb8c7287722c317
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	cancelled	completed	2026-12-24T23:27:42Z	51686292826	1169b6c31d8d380ef58e665fefb8c7287722c317
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	cancelled	completed	2026-12-24T23:27:42Z	51686292870	1169b6c31d8d380ef58e665fefb8c7287722c317
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T23:27:42Z	51686292931	1169b6c31d8d380ef58e665fefb8c7287722c317
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-24T23:10:10Z	51683963607	b5e32778909848265a07026c360ef3f9039059e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T23:10:10Z	51683963653	b5e32778909848265a07026c360ef3f9039059e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T23:10:10Z	51683963746	b5e32778909848265a07026c360ef3f9039059e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T23:10:10Z	51683963649	b5e32778909848265a07026c360ef3f9039059e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-24T23:10:10Z	51683963601	b5e32778909848265a07026c360ef3f9039059e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T23:10:10Z	51683963609	b5e32778909848265a07026c360ef3f9039059e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T23:10:10Z	51683963681	b5e32778909848265a07026c360ef3f9039059e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	cancelled	completed	2026-12-24T23:02:52Z	51682977954	7497dc421e7fefcfc4b110aae1e1bf26fff14688
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T23:02:52Z	51682977901	7497dc421e7fefcfc4b110aae1e1bf26fff14688
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-24T23:02:52Z	51682977891	7497dc421e7fefcfc4b110aae1e1bf26fff14688
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-24T23:02:52Z	51682978026	7497dc421e7fefcfc4b110aae1e1bf26fff14688
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	cancelled	completed	2026-12-24T23:02:52Z	51682977905	7497dc421e7fefcfc4b110aae1e1bf26fff14688
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-24T23:02:52Z	51682977896	7497dc421e7fefcfc4b110aae1e1bf26fff14688
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-24T23:02:52Z	51682977894	7497dc421e7fefcfc4b110aae1e1bf26fff14688
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-24T21:48:28Z	51672906394	f054416f012b21525930c9911b111a192dda10e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T21:48:28Z	51672906401	f054416f012b21525930c9911b111a192dda10e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T21:48:28Z	51672906436	f054416f012b21525930c9911b111a192dda10e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T21:48:28Z	51672906413	f054416f012b21525930c9911b111a192dda10e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T21:48:28Z	51672906393	f054416f012b21525930c9911b111a192dda10e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T21:48:28Z	51672906423	f054416f012b21525930c9911b111a192dda10e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T21:48:28Z	51672906449	f054416f012b21525930c9911b111a192dda10e2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T21:35:29Z	51671119681	f8d99c941e849b18a061f815e85c29dea9b1dc5d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T21:35:29Z	51671119586	f8d99c941e849b18a061f815e85c29dea9b1dc5d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T21:35:29Z	51671119612	f8d99c941e849b18a061f815e85c29dea9b1dc5d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-24T21:35:29Z	51671119544	f8d99c941e849b18a061f815e85c29dea9b1dc5d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-24T21:35:29Z	51671119547	f8d99c941e849b18a061f815e85c29dea9b1dc5d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T21:35:29Z	51671119664	f8d99c941e849b18a061f815e85c29dea9b1dc5d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-24T21:35:29Z	51671119617	f8d99c941e849b18a061f815e85c29dea9b1dc5d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T21:35:29Z	51671119711	f8d99c941e849b18a061f815e85c29dea9b1dc5d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T21:35:29Z	51671119634	f8d99c941e849b18a061f815e85c29dea9b1dc5d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-24T21:28:04Z	51670077393	b0c0a948b74bd970bf192908c0310c2db1d75456
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T21:28:04Z	51670077312	b0c0a948b74bd970bf192908c0310c2db1d75456
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T21:28:04Z	51670077331	b0c0a948b74bd970bf192908c0310c2db1d75456
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T21:28:04Z	51670077311	b0c0a948b74bd970bf192908c0310c2db1d75456
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T21:28:04Z	51670077405	b0c0a948b74bd970bf192908c0310c2db1d75456
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-24T21:28:04Z	51670077327	b0c0a948b74bd970bf192908c0310c2db1d75456
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-24T21:28:04Z	51670077414	b0c0a948b74bd970bf192908c0310c2db1d75456
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T21:28:04Z	51670077299	b0c0a948b74bd970bf192908c0310c2db1d75456
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-24T21:28:04Z	51670077386	b0c0a948b74bd970bf192908c0310c2db1d75456
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T20:39:52Z	51663272964	95066a56a100c9d72b13addd804773979d18d550
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T20:39:52Z	51663273044	95066a56a100c9d72b13addd804773979d18d550
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-24T20:39:52Z	51663272950	95066a56a100c9d72b13addd804773979d18d550
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T20:39:52Z	51663273046	95066a56a100c9d72b13addd804773979d18d550
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T20:39:52Z	51663273071	95066a56a100c9d72b13addd804773979d18d550
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T20:39:52Z	51663272951	95066a56a100c9d72b13addd804773979d18d550
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T20:02:21Z	51657855038	25752064e995bd1c5dfb930d3f8675d9911cc7c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, blocking)	success	completed	2026-12-24T20:02:21Z	51657855018	25752064e995bd1c5dfb930d3f8675d9911cc7c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T20:02:21Z	51657855092	25752064e995bd1c5dfb930d3f8675d9911cc7c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T20:00:27Z	51657566748	7ba1ad18533f108db3351f872eebca5d8d631e31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-24T20:00:27Z	51657566753	7ba1ad18533f108db3351f872eebca5d8d631e31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	cancelled	completed	2026-12-24T20:00:27Z	51657566784	7ba1ad18533f108db3351f872eebca5d8d631e31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	cancelled	completed	2026-12-24T20:00:27Z	51657566781	7ba1ad18533f108db3351f872eebca5d8d631e31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T20:00:27Z	51657566965	7ba1ad18533f108db3351f872eebca5d8d631e31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T20:00:27Z	51657566802	7ba1ad18533f108db3351f872eebca5d8d631e31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T20:00:27Z	51657566982	7ba1ad18533f108db3351f872eebca5d8d631e31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T20:00:27Z	51657566768	7ba1ad18533f108db3351f872eebca5d8d631e31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T20:00:27Z	51657566721	7ba1ad18533f108db3351f872eebca5d8d631e31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T20:00:27Z	51657566871	7ba1ad18533f108db3351f872eebca5d8d631e31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T20:00:27Z	51657566815	7ba1ad18533f108db3351f872eebca5d8d631e31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T16:18:42Z	51623276021	4d0876a956c46c4f20cc693d0bed6d9b743c31f3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T16:18:42Z	51623275926	4d0876a956c46c4f20cc693d0bed6d9b743c31f3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T16:18:42Z	51623275949	4d0876a956c46c4f20cc693d0bed6d9b743c31f3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T16:18:42Z	51623275967	4d0876a956c46c4f20cc693d0bed6d9b743c31f3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T16:18:42Z	51623276003	4d0876a956c46c4f20cc693d0bed6d9b743c31f3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T16:18:42Z	51623275962	4d0876a956c46c4f20cc693d0bed6d9b743c31f3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T16:18:42Z	51623275938	4d0876a956c46c4f20cc693d0bed6d9b743c31f3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	failure	completed	2026-12-24T16:12:47Z	51622272167	f97088a64643cc952630a3bba5a984a8978e14c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T16:12:47Z	51622272093	f97088a64643cc952630a3bba5a984a8978e14c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T16:12:47Z	51622272174	f97088a64643cc952630a3bba5a984a8978e14c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-24T16:12:47Z	51622272078	f97088a64643cc952630a3bba5a984a8978e14c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-24T16:12:47Z	51622272038	f97088a64643cc952630a3bba5a984a8978e14c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-24T16:12:47Z	51622272040	f97088a64643cc952630a3bba5a984a8978e14c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	cancelled	completed	2026-12-24T16:12:47Z	51622272042	f97088a64643cc952630a3bba5a984a8978e14c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	cancelled	completed	2026-12-24T16:12:47Z	51622272023	f97088a64643cc952630a3bba5a984a8978e14c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-24T16:12:47Z	51622272124	f97088a64643cc952630a3bba5a984a8978e14c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T16:12:47Z	51622272142	f97088a64643cc952630a3bba5a984a8978e14c9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	cancelled	completed	2026-12-24T16:12:13Z	51622176629	b7f35c619b6d387a693ca66be7a71d8586c6ff0b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	cancelled	completed	2026-12-24T16:12:13Z	51622176807	b7f35c619b6d387a693ca66be7a71d8586c6ff0b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-24T16:12:13Z	51622176689	b7f35c619b6d387a693ca66be7a71d8586c6ff0b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	cancelled	completed	2026-12-24T16:12:13Z	51622176726	b7f35c619b6d387a693ca66be7a71d8586c6ff0b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-24T16:12:13Z	51622176557	b7f35c619b6d387a693ca66be7a71d8586c6ff0b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-24T16:12:13Z	51622176732	b7f35c619b6d387a693ca66be7a71d8586c6ff0b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	cancelled	completed	2026-12-24T16:12:13Z	51622176640	b7f35c619b6d387a693ca66be7a71d8586c6ff0b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T16:12:13Z	51622176778	b7f35c619b6d387a693ca66be7a71d8586c6ff0b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T15:26:30Z	51614562191	9748e072231a993ddcd5b817b00e02d0d668ed43
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T15:26:30Z	51614562196	9748e072231a993ddcd5b817b00e02d0d668ed43
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	cancelled	completed	2026-12-24T15:26:30Z	51614562181	9748e072231a993ddcd5b817b00e02d0d668ed43
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-24T15:26:30Z	51614562254	9748e072231a993ddcd5b817b00e02d0d668ed43
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	cancelled	completed	2026-12-24T15:26:30Z	51614562233	9748e072231a993ddcd5b817b00e02d0d668ed43
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T15:26:30Z	51614562213	9748e072231a993ddcd5b817b00e02d0d668ed43
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T15:26:30Z	51614562259	9748e072231a993ddcd5b817b00e02d0d668ed43
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T15:26:30Z	51614562208	9748e072231a993ddcd5b817b00e02d0d668ed43
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T15:26:30Z	51614562263	9748e072231a993ddcd5b817b00e02d0d668ed43
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	cancelled	completed	2026-12-24T15:07:11Z	51611263771	4292a81d66516535b859ccc5d80e111360a7ab51
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-24T15:07:11Z	51611263716	4292a81d66516535b859ccc5d80e111360a7ab51
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-24T15:07:11Z	51611263655	4292a81d66516535b859ccc5d80e111360a7ab51
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-24T15:07:11Z	51611263658	4292a81d66516535b859ccc5d80e111360a7ab51
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T15:07:11Z	51611263790	4292a81d66516535b859ccc5d80e111360a7ab51
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T15:07:11Z	51611263704	4292a81d66516535b859ccc5d80e111360a7ab51
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T15:07:11Z	51611263690	4292a81d66516535b859ccc5d80e111360a7ab51
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	failure	completed	2026-12-24T15:01:39Z	51610314403	5212427397918523f453e6380484939e652fb4d2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-24T15:01:39Z	51610314405	5212427397918523f453e6380484939e652fb4d2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	cancelled	completed	2026-12-24T15:01:39Z	51610314442	5212427397918523f453e6380484939e652fb4d2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	cancelled	completed	2026-12-24T15:01:39Z	51610314847	5212427397918523f453e6380484939e652fb4d2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-24T15:01:39Z	51610314758	5212427397918523f453e6380484939e652fb4d2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-24T15:01:39Z	51610314638	5212427397918523f453e6380484939e652fb4d2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	cancelled	completed	2026-12-24T15:01:39Z	51610315138	5212427397918523f453e6380484939e652fb4d2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	cancelled	completed	2026-12-24T15:01:39Z	51610315579	5212427397918523f453e6380484939e652fb4d2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T15:01:39Z	51610315297	5212427397918523f453e6380484939e652fb4d2
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T13:50:06Z	51598345819	1a5be6da145a021b879eab07c0cd5faad79099f5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T13:50:06Z	51598345690	1a5be6da145a021b879eab07c0cd5faad79099f5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T13:50:06Z	51598346028	1a5be6da145a021b879eab07c0cd5faad79099f5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T13:50:06Z	51598345861	1a5be6da145a021b879eab07c0cd5faad79099f5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T13:50:06Z	51598345776	1a5be6da145a021b879eab07c0cd5faad79099f5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T13:50:06Z	51598345673	1a5be6da145a021b879eab07c0cd5faad79099f5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T13:50:06Z	51598345702	1a5be6da145a021b879eab07c0cd5faad79099f5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T13:50:06Z	51598345852	1a5be6da145a021b879eab07c0cd5faad79099f5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T13:50:06Z	51598345670	1a5be6da145a021b879eab07c0cd5faad79099f5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T13:50:06Z	51598345661	1a5be6da145a021b879eab07c0cd5faad79099f5
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-24T13:47:46Z	51597975534	8c3742085113be0aee2bb497cfca78357128e215
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	cancelled	completed	2026-12-24T13:47:46Z	51597975486	8c3742085113be0aee2bb497cfca78357128e215
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-24T13:47:46Z	51597975481	8c3742085113be0aee2bb497cfca78357128e215
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	cancelled	completed	2026-12-24T13:47:46Z	51597975462	8c3742085113be0aee2bb497cfca78357128e215
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	cancelled	completed	2026-12-24T13:47:46Z	51597975508	8c3742085113be0aee2bb497cfca78357128e215
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-24T13:47:46Z	51597975512	8c3742085113be0aee2bb497cfca78357128e215
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	cancelled	completed	2026-12-24T13:47:46Z	51597975449	8c3742085113be0aee2bb497cfca78357128e215
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	cancelled	completed	2026-12-24T13:47:46Z	51597975525	8c3742085113be0aee2bb497cfca78357128e215
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T13:47:46Z	51597975457	8c3742085113be0aee2bb497cfca78357128e215
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T13:47:46Z	51597975540	8c3742085113be0aee2bb497cfca78357128e215
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T13:47:46Z	51597975557	8c3742085113be0aee2bb497cfca78357128e215
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T12:12:12Z	51582413534	f0cbb6f40ec5d4cb15788437990c8cec026e0d3d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T12:12:12Z	51582413514	f0cbb6f40ec5d4cb15788437990c8cec026e0d3d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T12:12:12Z	51582413521	f0cbb6f40ec5d4cb15788437990c8cec026e0d3d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T12:12:12Z	51582413511	f0cbb6f40ec5d4cb15788437990c8cec026e0d3d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T12:12:12Z	51582413357	f0cbb6f40ec5d4cb15788437990c8cec026e0d3d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T12:12:12Z	51582413352	f0cbb6f40ec5d4cb15788437990c8cec026e0d3d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-24T12:12:12Z	51582413349	f0cbb6f40ec5d4cb15788437990c8cec026e0d3d
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T11:28:35Z	51575480139	2138cebabbcceb7fa2c4debc02d813e6e64f8988
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T11:28:35Z	51575480034	2138cebabbcceb7fa2c4debc02d813e6e64f8988
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T11:28:35Z	51575480035	2138cebabbcceb7fa2c4debc02d813e6e64f8988
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T11:28:35Z	51575480079	2138cebabbcceb7fa2c4debc02d813e6e64f8988
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T11:28:35Z	51575480075	2138cebabbcceb7fa2c4debc02d813e6e64f8988
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T11:28:35Z	51575480017	2138cebabbcceb7fa2c4debc02d813e6e64f8988
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T11:28:35Z	51575480076	2138cebabbcceb7fa2c4debc02d813e6e64f8988
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T11:28:35Z	51575480056	2138cebabbcceb7fa2c4debc02d813e6e64f8988
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T11:28:35Z	51575480121	2138cebabbcceb7fa2c4debc02d813e6e64f8988
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T11:28:35Z	51575480147	2138cebabbcceb7fa2c4debc02d813e6e64f8988
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T11:21:00Z	51574282452	a1e5c34ac2426245a7fc7e0ef814acdbe11b5e25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T11:21:00Z	51574282489	a1e5c34ac2426245a7fc7e0ef814acdbe11b5e25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T11:21:00Z	51574282486	a1e5c34ac2426245a7fc7e0ef814acdbe11b5e25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-24T11:21:00Z	51574282476	a1e5c34ac2426245a7fc7e0ef814acdbe11b5e25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-24T11:21:00Z	51574282479	a1e5c34ac2426245a7fc7e0ef814acdbe11b5e25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T11:21:00Z	51574282441	a1e5c34ac2426245a7fc7e0ef814acdbe11b5e25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T11:21:00Z	51574282471	a1e5c34ac2426245a7fc7e0ef814acdbe11b5e25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T11:21:00Z	51574282552	a1e5c34ac2426245a7fc7e0ef814acdbe11b5e25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T11:21:00Z	51574282466	a1e5c34ac2426245a7fc7e0ef814acdbe11b5e25
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T10:42:49Z	51568070410	7bc9e0240506b6b6b728bf12d42578ceb67aeebb
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T10:42:49Z	51568070375	7bc9e0240506b6b6b728bf12d42578ceb67aeebb
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T10:42:49Z	51568070454	7bc9e0240506b6b6b728bf12d42578ceb67aeebb
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T10:42:49Z	51568070365	7bc9e0240506b6b6b728bf12d42578ceb67aeebb
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T10:42:49Z	51568070346	7bc9e0240506b6b6b728bf12d42578ceb67aeebb
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T10:42:49Z	51568070364	7bc9e0240506b6b6b728bf12d42578ceb67aeebb
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T10:42:49Z	51568070388	7bc9e0240506b6b6b728bf12d42578ceb67aeebb
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T10:19:46Z	51564279077	f73a09daf0962b3d3c39e5695c5094cf5388d95f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T10:19:46Z	51564279256	f73a09daf0962b3d3c39e5695c5094cf5388d95f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T10:19:46Z	51564279244	f73a09daf0962b3d3c39e5695c5094cf5388d95f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T10:19:46Z	51564279095	f73a09daf0962b3d3c39e5695c5094cf5388d95f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T10:19:46Z	51564279088	f73a09daf0962b3d3c39e5695c5094cf5388d95f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T10:19:46Z	51564279163	f73a09daf0962b3d3c39e5695c5094cf5388d95f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-24T10:19:46Z	51564279094	f73a09daf0962b3d3c39e5695c5094cf5388d95f
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-24T10:13:23Z	51563221255	89884bf8b1f610025b4858acc00e6db143e373c0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-24T10:13:23Z	51563221319	89884bf8b1f610025b4858acc00e6db143e373c0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T10:13:23Z	51563221228	89884bf8b1f610025b4858acc00e6db143e373c0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T10:13:23Z	51563221235	89884bf8b1f610025b4858acc00e6db143e373c0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T10:13:23Z	51563221279	89884bf8b1f610025b4858acc00e6db143e373c0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T10:13:23Z	51563221250	89884bf8b1f610025b4858acc00e6db143e373c0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T10:13:23Z	51563221298	89884bf8b1f610025b4858acc00e6db143e373c0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T10:13:23Z	51563221230	89884bf8b1f610025b4858acc00e6db143e373c0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-24T10:13:23Z	51563221269	89884bf8b1f610025b4858acc00e6db143e373c0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T09:30:27Z	51556020300	0c7fc7268ad10e5e802ea15d90f3f253df5b7ffa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T09:30:27Z	51556020356	0c7fc7268ad10e5e802ea15d90f3f253df5b7ffa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T09:30:27Z	51556020400	0c7fc7268ad10e5e802ea15d90f3f253df5b7ffa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	cancelled	completed	2026-12-24T09:30:27Z	51556020392	0c7fc7268ad10e5e802ea15d90f3f253df5b7ffa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T09:30:27Z	51556020261	0c7fc7268ad10e5e802ea15d90f3f253df5b7ffa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T09:30:27Z	51556020396	0c7fc7268ad10e5e802ea15d90f3f253df5b7ffa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T09:30:27Z	51556020559	0c7fc7268ad10e5e802ea15d90f3f253df5b7ffa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T09:30:27Z	51556020397	0c7fc7268ad10e5e802ea15d90f3f253df5b7ffa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T09:30:27Z	51556020424	0c7fc7268ad10e5e802ea15d90f3f253df5b7ffa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T09:30:27Z	51556020379	0c7fc7268ad10e5e802ea15d90f3f253df5b7ffa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T08:45:46Z	51548554370	af849cc061d421c0cd01d00b334900e7753f89fa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T08:45:45Z	51548549979	af849cc061d421c0cd01d00b334900e7753f89fa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T08:45:45Z	51548549886	af849cc061d421c0cd01d00b334900e7753f89fa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T08:45:45Z	51548549855	af849cc061d421c0cd01d00b334900e7753f89fa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T08:45:45Z	51548549884	af849cc061d421c0cd01d00b334900e7753f89fa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T08:45:45Z	51548549843	af849cc061d421c0cd01d00b334900e7753f89fa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T08:45:45Z	51548549909	af849cc061d421c0cd01d00b334900e7753f89fa
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T08:14:06Z	51543339272	b438b840be0fa09dca3b4234484dd1797cf5b692
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T08:14:06Z	51543339751	b438b840be0fa09dca3b4234484dd1797cf5b692
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-24T08:14:06Z	51543339363	b438b840be0fa09dca3b4234484dd1797cf5b692
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T08:14:06Z	51543339178	b438b840be0fa09dca3b4234484dd1797cf5b692
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T08:14:06Z	51543339332	b438b840be0fa09dca3b4234484dd1797cf5b692
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T08:14:06Z	51543339322	b438b840be0fa09dca3b4234484dd1797cf5b692
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T08:14:06Z	51543339283	b438b840be0fa09dca3b4234484dd1797cf5b692
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T08:14:06Z	51543339368	b438b840be0fa09dca3b4234484dd1797cf5b692
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T08:14:06Z	51543339141	b438b840be0fa09dca3b4234484dd1797cf5b692
+A_przed_1a0a5c76d2_14:35:23Z	STARE	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	success	completed	2026-12-24T07:30:33Z	51536482593	aac0325240bf871ae0db34a512b57b7cbe1f5fc4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T07:30:33Z	51536482681	aac0325240bf871ae0db34a512b57b7cbe1f5fc4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T07:30:33Z	51536482462	aac0325240bf871ae0db34a512b57b7cbe1f5fc4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T07:30:33Z	51536482480	aac0325240bf871ae0db34a512b57b7cbe1f5fc4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T07:30:33Z	51536482496	aac0325240bf871ae0db34a512b57b7cbe1f5fc4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T07:30:33Z	51536482525	aac0325240bf871ae0db34a512b57b7cbe1f5fc4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	failure	completed	2026-12-24T07:30:33Z	51536482600	aac0325240bf871ae0db34a512b57b7cbe1f5fc4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T07:30:33Z	51536482424	aac0325240bf871ae0db34a512b57b7cbe1f5fc4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T07:30:33Z	51536482447	aac0325240bf871ae0db34a512b57b7cbe1f5fc4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T07:30:33Z	51536482629	aac0325240bf871ae0db34a512b57b7cbe1f5fc4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	cancelled	completed	2026-12-24T07:30:33Z	51536482487	aac0325240bf871ae0db34a512b57b7cbe1f5fc4
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T06:12:13Z	51524394037	30b9e64dffb2300c0adabc48d1b05678385ea092
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T06:12:13Z	51524394111	30b9e64dffb2300c0adabc48d1b05678385ea092
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T06:12:13Z	51524394191	30b9e64dffb2300c0adabc48d1b05678385ea092
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T06:12:13Z	51524393991	30b9e64dffb2300c0adabc48d1b05678385ea092
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T06:12:13Z	51524394047	30b9e64dffb2300c0adabc48d1b05678385ea092
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	failure	completed	2026-12-24T06:12:13Z	51524394013	30b9e64dffb2300c0adabc48d1b05678385ea092
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T06:12:13Z	51524394001	30b9e64dffb2300c0adabc48d1b05678385ea092
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T06:12:13Z	51524394106	30b9e64dffb2300c0adabc48d1b05678385ea092
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T06:12:13Z	51524394056	30b9e64dffb2300c0adabc48d1b05678385ea092
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	failure	completed	2026-12-24T06:12:13Z	51524394030	30b9e64dffb2300c0adabc48d1b05678385ea092
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	failure	completed	2026-12-24T04:34:11Z	51510160188	d4df7c63b41a3ff35c74325d2fbd3fe11d454df8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T04:34:11Z	51510160112	d4df7c63b41a3ff35c74325d2fbd3fe11d454df8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T04:34:11Z	51510160158	d4df7c63b41a3ff35c74325d2fbd3fe11d454df8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T04:34:11Z	51510160176	d4df7c63b41a3ff35c74325d2fbd3fe11d454df8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	failure	completed	2026-12-24T04:34:11Z	51510160030	d4df7c63b41a3ff35c74325d2fbd3fe11d454df8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T04:34:11Z	51510160116	d4df7c63b41a3ff35c74325d2fbd3fe11d454df8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T04:34:11Z	51510160201	d4df7c63b41a3ff35c74325d2fbd3fe11d454df8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T04:34:11Z	51510160202	d4df7c63b41a3ff35c74325d2fbd3fe11d454df8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T04:34:11Z	51510160118	d4df7c63b41a3ff35c74325d2fbd3fe11d454df8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T04:34:11Z	51510160115	d4df7c63b41a3ff35c74325d2fbd3fe11d454df8
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T02:14:28Z	51489606905	ee5e0c7d05aaef7749594999cb670ebe7e660b3b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T02:14:28Z	51489606864	ee5e0c7d05aaef7749594999cb670ebe7e660b3b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T02:14:28Z	51489607074	ee5e0c7d05aaef7749594999cb670ebe7e660b3b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T02:14:28Z	51489607060	ee5e0c7d05aaef7749594999cb670ebe7e660b3b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T02:14:28Z	51489606924	ee5e0c7d05aaef7749594999cb670ebe7e660b3b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T02:14:28Z	51489606903	ee5e0c7d05aaef7749594999cb670ebe7e660b3b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T02:14:28Z	51489606955	ee5e0c7d05aaef7749594999cb670ebe7e660b3b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T02:14:28Z	51489606931	ee5e0c7d05aaef7749594999cb670ebe7e660b3b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T02:14:28Z	51489606959	ee5e0c7d05aaef7749594999cb670ebe7e660b3b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-24T02:14:28Z	51489606892	ee5e0c7d05aaef7749594999cb670ebe7e660b3b
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-24T00:31:31Z	51473768209	4ef5487d8c1293a1a2ec369c233825c28d93c49e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-24T00:31:31Z	51473768234	4ef5487d8c1293a1a2ec369c233825c28d93c49e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-24T00:31:31Z	51473768320	4ef5487d8c1293a1a2ec369c233825c28d93c49e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-24T00:31:31Z	51473768312	4ef5487d8c1293a1a2ec369c233825c28d93c49e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-24T00:31:31Z	51473768163	4ef5487d8c1293a1a2ec369c233825c28d93c49e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-24T00:31:31Z	51473768213	4ef5487d8c1293a1a2ec369c233825c28d93c49e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-24T00:31:31Z	51473768358	4ef5487d8c1293a1a2ec369c233825c28d93c49e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-24T00:31:31Z	51473768362	4ef5487d8c1293a1a2ec369c233825c28d93c49e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-24T00:31:31Z	51473768228	4ef5487d8c1293a1a2ec369c233825c28d93c49e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-24T00:31:31Z	51473768266	4ef5487d8c1293a1a2ec369c233825c28d93c49e
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-23T23:01:36Z	51459139406	c621cd825015dc0c698a75ea1d938a1eca670be9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	failure	completed	2026-12-23T23:01:36Z	51459139336	c621cd825015dc0c698a75ea1d938a1eca670be9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-23T23:01:36Z	51459139540	c621cd825015dc0c698a75ea1d938a1eca670be9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-23T23:01:36Z	51459139628	c621cd825015dc0c698a75ea1d938a1eca670be9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-23T23:01:36Z	51459139392	c621cd825015dc0c698a75ea1d938a1eca670be9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-23T23:01:36Z	51459139823	c621cd825015dc0c698a75ea1d938a1eca670be9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-23T23:01:36Z	51459139382	c621cd825015dc0c698a75ea1d938a1eca670be9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-23T23:01:36Z	51459139334	c621cd825015dc0c698a75ea1d938a1eca670be9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-23T23:01:35Z	51459139278	c621cd825015dc0c698a75ea1d938a1eca670be9
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	success	completed	2026-12-23T21:44:02Z	51445199194	f596948ec4f3632ac4849d891ea2945dd78790a0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-23T21:44:02Z	51445199290	f596948ec4f3632ac4849d891ea2945dd78790a0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-23T21:44:02Z	51445199249	f596948ec4f3632ac4849d891ea2945dd78790a0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-23T21:44:02Z	51445199266	f596948ec4f3632ac4849d891ea2945dd78790a0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-23T21:44:02Z	51445199315	f596948ec4f3632ac4849d891ea2945dd78790a0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-23T21:44:02Z	51445199281	f596948ec4f3632ac4849d891ea2945dd78790a0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-23T21:44:02Z	51445199313	f596948ec4f3632ac4849d891ea2945dd78790a0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-23T21:44:02Z	51445199260	f596948ec4f3632ac4849d891ea2945dd78790a0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-23T21:44:02Z	51445199224	f596948ec4f3632ac4849d891ea2945dd78790a0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-23T21:44:02Z	51445199339	f596948ec4f3632ac4849d891ea2945dd78790a0
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-23T20:38:16Z	51432787375	1a70bae2f9e3ed3a18b03c08413c93a957decc31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-23T20:38:16Z	51432787487	1a70bae2f9e3ed3a18b03c08413c93a957decc31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-23T20:38:16Z	51432787371	1a70bae2f9e3ed3a18b03c08413c93a957decc31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-23T20:38:16Z	51432787383	1a70bae2f9e3ed3a18b03c08413c93a957decc31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust renderer (scaffold, CPU + GPU feature build)	success	completed	2026-12-23T20:38:16Z	51432787428	1a70bae2f9e3ed3a18b03c08413c93a957decc31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	success	completed	2026-12-23T20:38:16Z	51432787344	1a70bae2f9e3ed3a18b03c08413c93a957decc31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	actionlint (składnia workflow)	success	completed	2026-12-23T20:38:16Z	51432787526	1a70bae2f9e3ed3a18b03c08413c93a957decc31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-23T20:38:16Z	51432787355	1a70bae2f9e3ed3a18b03c08413c93a957decc31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	success	completed	2026-12-23T20:38:16Z	51432787366	1a70bae2f9e3ed3a18b03c08413c93a957decc31
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Code language (new lines in English, warn mode)	success	completed	2026-12-23T20:32:37Z	51431698836	4b4be6424369c384497367c9c5443d1cc75165e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	success	completed	2026-12-23T20:32:37Z	51431698928	4b4be6424369c384497367c9c5443d1cc75165e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Bridge contract (engine test, Tauri shell probe, frontend contract)	cancelled	completed	2026-12-23T20:32:37Z	51431698878	4b4be6424369c384497367c9c5443d1cc75165e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri Windows cargo check (--locked, default and gpu3d)	success	completed	2026-12-23T20:32:37Z	51431698858	4b4be6424369c384497367c9c5443d1cc75165e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	success	completed	2026-12-23T20:32:37Z	51431698875	4b4be6424369c384497367c9c5443d1cc75165e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-23T20:32:37Z	51431698899	4b4be6424369c384497367c9c5443d1cc75165e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	cancelled	completed	2026-12-23T20:32:37Z	51431698835	4b4be6424369c384497367c9c5443d1cc75165e3
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	cancelled	completed	2026-12-23T20:21:38Z	51429584755	15a78eaa2da6a4889c0f4ea1701a8cc0aefb0528
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Cargo --locked guard (workflows + lockfiles)	success	completed	2026-12-23T20:21:38Z	51429584733	15a78eaa2da6a4889c0f4ea1701a8cc0aefb0528
+A_przed_1a0a5c76d2_14:35:23Z	STARE	Rust engine (Linux + Windows parity)	cancelled	completed	2026-12-23T20:21:37Z	51429583979	15a78eaa2da6a4889c0f4ea1701a8cc0aefb0528

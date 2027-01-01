@@ -21,6 +21,7 @@ use super::{
 };
 use crate::data::units_combat::parse_units;
 use crate::domain::city_names::pick_next_city_name;
+use crate::domain::civ_matrix::ai_data::{embedded_sources, is_kopia_typu_obronna, CivGameData};
 use crate::domain::diplomacy::{CivilizationPair, Relation};
 use crate::domain::hex::HexCoord;
 use crate::domain::map_generator::{GeneratedMap, Terrain};
@@ -50,14 +51,14 @@ const REASON_MOUNTAINS: &str = "Nie można założyć miasta w górach";
 const REASON_TOO_CLOSE: &str = "Zbyt blisko innego miasta";
 
 /// Kontekst jednego wywolania komendy (mapa z generatora i poziomy trudnosci).
-struct FoundContext {
-    generated: GeneratedMap,
-    difficulty: Difficulty,
-    city_state_difficulty: Difficulty,
-    city_state_vs_player: Difficulty,
-    pace: String,
+pub(super) struct FoundContext {
+    pub(super) generated: GeneratedMap,
+    pub(super) difficulty: Difficulty,
+    pub(super) city_state_difficulty: Difficulty,
+    pub(super) city_state_vs_player: Difficulty,
+    pub(super) pace: String,
     /// Wlasciciele, ktorych miasta sa "startowymi miastami-panstwami" (web `City.startCityState`).
-    start_city_state_owners: HashSet<PlayerId>,
+    pub(super) start_city_state_owners: HashSet<PlayerId>,
 }
 
 fn base_ruch(type_id: &str) -> f64 {
@@ -73,7 +74,7 @@ fn base_ruch(type_id: &str) -> f64 {
     table.get(type_id).copied().unwrap_or(2.0)
 }
 
-fn used_city_names(cities: &[PlayableCity]) -> HashSet<String> {
+pub(super) fn used_city_names(cities: &[PlayableCity]) -> HashSet<String> {
     cities.iter().map(|city| city.name.clone()).collect()
 }
 
@@ -106,23 +107,7 @@ impl PlayableGame {
             ));
         }
         let params = self.state.params.clone();
-        let difficulty = difficulty_of_label(&params.difficulty);
-        let override_level =
-            difficulty_of_override(params.advanced.city_state_difficulty_override.as_deref());
-        let generated = session_generated_map(&params, plan.map_generator)?;
-        let mut ctx = FoundContext {
-            generated,
-            difficulty,
-            city_state_difficulty: city_state_difficulty(difficulty, override_level),
-            city_state_vs_player: city_state_difficulty_vs_player(difficulty, override_level),
-            pace: params.advanced.world_movement_pace.clone(),
-            start_city_state_owners: plan
-                .simplified_diplomacy_owners
-                .iter()
-                .chain(plan.typ_city_copy_owners.iter())
-                .copied()
-                .collect(),
-        };
+        let mut ctx = self.found_context(&plan)?;
         let start = position.unwrap_or(plan.player_start_hex);
         self.check_can_found(&ctx, start, false, false)
             .map_err(|reason| PlayableError::FirstCityRejected(reason.to_owned()))?;
@@ -160,11 +145,39 @@ impl PlayableGame {
         self.state.sync_ai_players_from_plan();
         self.state.selected_unit_id = None;
         self.state.status = format!("Miasto {city_name} założone!");
-        self.fog = super::PlayableFogSession::for_new_game(&self.state);
+        // Fog start anchor = the capital (same value as `for_new_game`); exploration and switches stay
+        // (R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231: rebuilding the session erased exploration).
+        self.fog.refresh_start_anchor(&self.state);
         // D6-52 (r2, K4): web `tryFoundPlayerCityAt` (`main.ts:16504-16508`)
         // calls `refreshFog()` after founding a city; a new city changes the vision, so contacts follow from the vision.
         self.refresh_diplomatic_discovery()?;
         Ok(())
+    }
+
+    /// City-founding context (generator map, difficulties, world pace, city-state owners) from the start plan.
+    /// Shared by `found_first_city` and `found_city` (D6-115).
+    pub(super) fn found_context(
+        &self,
+        plan: &PlayableStartPlan,
+    ) -> Result<FoundContext, PlayableError> {
+        let params = &self.state.params;
+        let difficulty = difficulty_of_label(&params.difficulty);
+        let override_level =
+            difficulty_of_override(params.advanced.city_state_difficulty_override.as_deref());
+        let generated = session_generated_map(params, plan.map_generator)?;
+        Ok(FoundContext {
+            generated,
+            difficulty,
+            city_state_difficulty: city_state_difficulty(difficulty, override_level),
+            city_state_vs_player: city_state_difficulty_vs_player(difficulty, override_level),
+            pace: params.advanced.world_movement_pace.clone(),
+            start_city_state_owners: plan
+                .simplified_diplomacy_owners
+                .iter()
+                .chain(plan.typ_city_copy_owners.iter())
+                .copied()
+                .collect(),
+        })
     }
 
     /// Civilisations the session asked for (the player excluded) that have no capital on the map: the
@@ -208,7 +221,7 @@ impl PlayableGame {
     /// mountains, minimum distance (a city-state has its own, smaller threshold; `cluster_start_slot` skips it).
     /// The city-state threshold is `MIN_CITY_DISTANCE_START_CITY_STATE` = 3 (`cities.ts:1119`, `:1303-1305`),
     /// not the cluster spacing `min_dist_start_city_state` = 5 (`clusters.ts:43`).
-    fn check_can_found(
+    pub(super) fn check_can_found(
         &self,
         ctx: &FoundContext,
         position: PositionDto,
@@ -251,7 +264,7 @@ impl PlayableGame {
         Ok(())
     }
 
-    fn push_city(
+    pub(super) fn push_city(
         &mut self,
         owner: PlayerId,
         position: PositionDto,
@@ -383,6 +396,10 @@ impl PlayableGame {
         let reserved: HashSet<PlayerId> = plan.spawn_cities.iter().map(|sc| sc.owner_id).collect();
         let credibility = starting_credibility(ctx.difficulty);
         let pools = session_city_name_pools();
+        // Web `civAiProfilMapy` (`main.ts:11135`): only a civilisation with the defensive profile of the
+        // civ matrix (`ai_profil_obronna`) makes its own city states defensive type copies.
+        let rival_is_type_copy =
+            is_kopia_typu_obronna(&embedded_sources(), &CivGameData::default(), &rival_civ);
         let mut founded = 0_usize;
         for hex in candidates {
             if founded >= target {
@@ -412,8 +429,7 @@ impl PlayableGame {
             if !plan.simplified_diplomacy_owners.contains(&owner) {
                 plan.simplified_diplomacy_owners.push(owner);
             }
-            // Rywal tego samego typu to kopia typu gracza (web `civAiProfilMapy == kopia_typu_obronna`).
-            if !plan.typ_city_copy_owners.contains(&owner) {
+            if rival_is_type_copy && !plan.typ_city_copy_owners.contains(&owner) {
                 plan.typ_city_copy_owners.push(owner);
             }
             let base = start_relation_for_player_same_civ_city_state();
@@ -469,6 +485,12 @@ impl PlayableGame {
         let pools = session_city_name_pools();
         let credibility = starting_credibility(ctx.difficulty);
         let mut bonus_granted: HashSet<PlayerId> = HashSet::new();
+        // R-CLAUDE-D4-STOLICA-PIERWSZA-20261231: civilisation types whose capital stands on the map. The spawn
+        // list puts the capital of a type before its city states (`cluster_compute.rs` `cities_with_state`, and
+        // the substitute capital of the promotion in `start_position.rs`), so a city state of a type without a
+        // standing capital is skipped (web `cluster-spawn.ts:335-402` removes the whole type). Asserted by the
+        // spawn-order test in `tests/p6_d4_capital_first.rs`.
+        let mut standing_capital_types: HashSet<String> = HashSet::new();
         for spawn in to_spawn {
             let is_city_state = plan.simplified_diplomacy_owners.contains(&spawn.owner_id)
                 || plan.typ_city_copy_owners.contains(&spawn.owner_id);
@@ -478,6 +500,9 @@ impl PlayableGame {
                 .find(|entry| entry.owner_id == spawn.owner_id)
                 .map(|entry| entry.civ_id.clone())
                 .unwrap_or_default();
+            if is_city_state && !standing_capital_types.contains(&civ_id) {
+                continue;
+            }
             let name = if civ_id.is_empty() {
                 spawn.name.clone()
             } else {
@@ -523,6 +548,9 @@ impl PlayableGame {
                 }
             }
             self.push_city(spawn.owner_id, spawn.position, name, is_capital);
+            if is_capital {
+                standing_capital_types.insert(civ_id.clone());
+            }
             if plan.cluster_capital_owner_ids.contains(&spawn.owner_id)
                 && bonus_granted.insert(spawn.owner_id)
             {

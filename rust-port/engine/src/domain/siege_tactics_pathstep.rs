@@ -36,6 +36,32 @@ fn in_bounds(col: f64, row: f64) -> bool {
     (0.0..BF_COLS).contains(&col) && (0.0..BF_ROWS as f64).contains(&row)
 }
 
+/// Hasher kluczy kafelkow BFS (D5-143): tylko wyszukiwanie (`contains_key` / `insert` / `get`), bez iteracji po mapie,
+/// wiec wybor hasza nie zmienia wyniku. Finalizer splitmix64 miesza bity wysokie do niskich (bity mantysy `f64` dla
+/// calkowitych kafelkow maja zera w niskich pozycjach, wiec sam mnozenie Fx dawaloby kolizje w kubelkach).
+#[derive(Default)]
+pub(crate) struct CellHasher(u64);
+
+impl std::hash::Hasher for CellHasher {
+    fn finish(&self) -> u64 {
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        z ^ (z >> 31)
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        for &b in bytes {
+            self.write_u64(u64::from(b));
+        }
+    }
+    fn write_u64(&mut self, i: u64) {
+        self.0 = (self.0 ^ i).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+    }
+}
+
+/// Mapa rodzicow BFS po kluczu kafelka (patrz [`CellHasher`]).
+type ParentMap = HashMap<CellKey, Option<Tile>, std::hash::BuildHasherDefault<CellHasher>>;
+
 /// Web `manhattan(ac, ar, bc, br)` (`battleScene.ts:1917-1919`).
 fn manhattan(a: Tile, b: Tile) -> f64 {
     (a.0 - b.0).abs() + (a.1 - b.1).abs()
@@ -63,7 +89,7 @@ pub fn first_step_along_path_to_attack<E: AutoBatchEnv>(
     }
 
     // web: parent (klucz -> klucz rodzica; start -> null).
-    let mut parent: HashMap<CellKey, Option<Tile>> = HashMap::new();
+    let mut parent: ParentMap = ParentMap::default();
     parent.insert(start_key, None);
     let mut frontier: VecDeque<Tile> = VecDeque::from([start]);
     let mut goal: Option<Tile> = None;

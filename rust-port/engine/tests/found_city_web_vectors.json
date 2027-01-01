@@ -1,0 +1,238 @@
+{
+  "pin": "07d2fbd72",
+  "costs": {
+    "workCost": 20,
+    "populationCost": 1
+  },
+  "cases": [
+    {
+      "name": "pierwsze-miasto-darmo",
+      "praca": 0,
+      "owner": 0,
+      "cities": [],
+      "web": {
+        "ok": true,
+        "reason": null,
+        "kosztPraca": 0,
+        "kosztLudnosc": 0,
+        "sourceCityId": null,
+        "praca_after": 0,
+        "source_pop_after": null
+      }
+    },
+    {
+      "name": "za-malo-pracy-19",
+      "praca": 19,
+      "owner": 0,
+      "cities": [
+        {
+          "id": "c1",
+          "ownerId": 0,
+          "population": 5
+        }
+      ],
+      "web": {
+        "ok": false,
+        "reason": "Za mało Pracy (potrzeba 20)",
+        "kosztPraca": 20,
+        "kosztLudnosc": 1,
+        "sourceCityId": null,
+        "praca_after": null,
+        "source_pop_after": null
+      }
+    },
+    {
+      "name": "dokladnie-20-pracy",
+      "praca": 20,
+      "owner": 0,
+      "cities": [
+        {
+          "id": "c1",
+          "ownerId": 0,
+          "population": 5
+        }
+      ],
+      "web": {
+        "ok": true,
+        "reason": null,
+        "kosztPraca": 20,
+        "kosztLudnosc": 1,
+        "sourceCityId": "c1",
+        "praca_after": 0,
+        "source_pop_after": 4
+      }
+    },
+    {
+      "name": "zrodlo-pop-1-za-malo",
+      "praca": 20,
+      "owner": 0,
+      "cities": [
+        {
+          "id": "c1",
+          "ownerId": 0,
+          "population": 1
+        }
+      ],
+      "web": {
+        "ok": false,
+        "reason": "Potrzebne miasto z co najmniej 2 ludności",
+        "kosztPraca": 20,
+        "kosztLudnosc": 1,
+        "sourceCityId": null,
+        "praca_after": null,
+        "source_pop_after": null
+      }
+    },
+    {
+      "name": "zrodlo-pop-2-granica",
+      "praca": 20,
+      "owner": 0,
+      "cities": [
+        {
+          "id": "c1",
+          "ownerId": 0,
+          "population": 2
+        }
+      ],
+      "web": {
+        "ok": true,
+        "reason": null,
+        "kosztPraca": 20,
+        "kosztLudnosc": 1,
+        "sourceCityId": "c1",
+        "praca_after": 0,
+        "source_pop_after": 1
+      }
+    },
+    {
+      "name": "najwieksze-miasto",
+      "praca": 50,
+      "owner": 0,
+      "cities": [
+        {
+          "id": "c1",
+          "ownerId": 0,
+          "population": 4
+        },
+        {
+          "id": "c2",
+          "ownerId": 0,
+          "population": 9
+        },
+        {
+          "id": "c3",
+          "ownerId": 0,
+          "population": 6
+        }
+      ],
+      "web": {
+        "ok": true,
+        "reason": null,
+        "kosztPraca": 20,
+        "kosztLudnosc": 1,
+        "sourceCityId": "c2",
+        "praca_after": 30,
+        "source_pop_after": 8
+      }
+    },
+    {
+      "name": "remis-pierwsze-z-listy",
+      "praca": 50,
+      "owner": 0,
+      "cities": [
+        {
+          "id": "c1",
+          "ownerId": 0,
+          "population": 3
+        },
+        {
+          "id": "c2",
+          "ownerId": 0,
+          "population": 7
+        },
+        {
+          "id": "c3",
+          "ownerId": 0,
+          "population": 7
+        }
+      ],
+      "web": {
+        "ok": true,
+        "reason": null,
+        "kosztPraca": 20,
+        "kosztLudnosc": 1,
+        "sourceCityId": "c2",
+        "praca_after": 30,
+        "source_pop_after": 6
+      }
+    },
+    {
+      "name": "obce-miasta-nie-sa-zrodlem",
+      "praca": 50,
+      "owner": 0,
+      "cities": [
+        {
+          "id": "x1",
+          "ownerId": 1,
+          "population": 9
+        }
+      ],
+      "web": {
+        "ok": true,
+        "reason": null,
+        "kosztPraca": 0,
+        "kosztLudnosc": 0,
+        "sourceCityId": null,
+        "praca_after": 50,
+        "source_pop_after": null
+      }
+    },
+    {
+      "name": "ai-prog-3",
+      "praca": 50,
+      "owner": 1,
+      "cities": [
+        {
+          "id": "a1",
+          "ownerId": 1,
+          "population": 2
+        },
+        {
+          "id": "a2",
+          "ownerId": 1,
+          "population": 3
+        }
+      ],
+      "web": {
+        "ok": true,
+        "reason": null,
+        "kosztPraca": 20,
+        "kosztLudnosc": 1,
+        "sourceCityId": "a2",
+        "praca_after": 30,
+        "source_pop_after": 2
+      }
+    },
+    {
+      "name": "ai-za-malo-pop",
+      "praca": 50,
+      "owner": 1,
+      "cities": [
+        {
+          "id": "a1",
+          "ownerId": 1,
+          "population": 2
+        }
+      ],
+      "web": {
+        "ok": false,
+        "reason": "Potrzebne miasto z co najmniej 3 ludności",
+        "kosztPraca": 20,
+        "kosztLudnosc": 1,
+        "sourceCityId": null,
+        "praca_after": null,
+        "source_pop_after": null
+      }
+    }
+  ]
+}

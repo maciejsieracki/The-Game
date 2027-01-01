@@ -23,6 +23,8 @@ writeFileSync(stub, [
 ].join('\n'));
 
 const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url: 'http://localhost/' });
+// Closing the window drops its timers (map3d loading board), so the process exits at once.
+test.after(() => dom.window.close());
 const W = dom.window;
 for (const key of ['window', 'document', 'navigator', 'localStorage', 'Node', 'Element', 'Event', 'CustomEvent', 'MouseEvent',
   'KeyboardEvent', 'HTMLElement']) {

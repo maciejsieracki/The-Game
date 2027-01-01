@@ -42,6 +42,7 @@ pub mod brake_power_rest;
 pub mod brake_war_effects;
 pub mod building_costs;
 pub mod city_capture_apply;
+pub mod city_capture_report_dto;
 pub mod city_growth;
 pub mod city_names;
 pub mod city_panel;
@@ -212,6 +213,8 @@ pub mod terrain;
 pub mod territory;
 
 pub mod diplo_list_view;
+pub mod game_end_view;
+pub mod power_ranking_view;
 pub mod trade;
 pub mod trade_flow_apply;
 pub mod turn_economy;

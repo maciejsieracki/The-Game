@@ -1,10 +1,10 @@
 /**
- * K08B-3 (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, runda 3, partia `owned`): lista „Budynki w mieście" (pin `edb8fb56`,
+ * K08B-3 (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, round 3, batch `owned`): list 'Buildings in the city' (pin `9b019a7d8`,
  * `gra/src/ui/cityPanel.ts`) — `renderBuildingsOwned` i prawa karta `renderBuildingsOwnedRightPanel`.
  * Jednostki DOM: 2 z zbioru 24 (`P5-8-K08B.md` §3, wiersze `renderBuildingsOwned` i `renderBuildingsOwnedRightPanel`).
  *
  * PLIK GENEROWANY przez `tools/dom-harness/gen-k08b-port.mjs --batch owned` (bloki = pin + `k08b-subs.mjs`).
- * Edycja ręczna bloku `// pin edb8fb56 …` … `// pin-end` = FAIL bramki `verify-k08b-copies.mjs --batch owned`.
+ * Manual edit of block `// pin 9b019a7d8 …` … `// pin-end` = FAIL of gate `verify-k08b-copies.mjs --batch owned`.
  * Delegaty bez portu: `k08b-deps.ts` (K08B-Z7, wiring `setK06bDeps`: NIE_ZROBIONE).
  */
 

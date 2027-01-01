@@ -29,12 +29,15 @@
 #![warn(missing_docs)]
 
 pub mod battle;
+pub mod city_capture_report;
 pub mod city_panel;
 pub mod diplo_list;
+pub mod game_end;
 pub mod ids;
 pub mod map;
 pub mod overlays;
 pub mod owners;
+pub mod power_ranking;
 pub mod root;
 pub mod territory_ranges_view;
 pub mod tile_yield;
@@ -55,6 +58,10 @@ pub use city_panel::{
 pub use diplo_list::{
     validate_diplo_list, DiploListDto, DiploListEntryDto, DiploListInvalid, KNOWN_DIPLO_LIST_GAPS,
 };
+pub use game_end::{
+    validate_game_end, GameEndDto, GameEndInvalid, GameEndKind, GAP_GAME_END_CYWILIZACJA,
+    GAP_GAME_END_EPOKA, GAP_GAME_END_TURA, GAP_GAME_END_UDZIAL_MOCY, KNOWN_GAME_END_GAPS,
+};
 pub use ids::{
     CityId, HexCoord, IdOutOfRange, OwnerRef, PlayerId, UnitId, BARBARIAN_OWNER_JSON, MAX_SAFE_ID,
     REBEL_OWNER_JSON,
@@ -71,6 +78,10 @@ pub use overlays::{
 pub use owners::{
     CityBadgeDto, CityViewDto, MapOutlineKind, OwnerViewDto, ProductionKind, RelationToViewer,
     ViewerDto, WallKind,
+};
+pub use power_ranking::{
+    validate_power_ranking, AbsoluteRankDto, PowerComponentDto, PowerRankingDto,
+    PowerRankingInvalid, PowerRankingRowDto, KNOWN_POWER_RANKING_GAPS,
 };
 pub use root::{RenderLayersDto, RenderViewDto, CONTRACT_VERSION};
 pub use territory_ranges_view::{

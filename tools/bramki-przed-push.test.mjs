@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -32,6 +32,8 @@ import {
   loadWorkflowPaths,
   runGate,
   sampleFromGlob,
+  runSets,
+  selectAllGates,
   summarize,
   UsageError,
 } from './bramki-przed-push.mjs';
@@ -241,6 +243,89 @@ test('summary: never claims a full green while long gates were not run or a gate
   assert.ok(allGreen.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
 });
 
+test('K1 --wszystkie: every gate of the map is selected, quick gates first, none left out', () => {
+  const all = selectAllGates(map);
+  const known = Object.keys(map.bramki);
+  assert.equal(all.length, known.length);
+  assert.deepEqual(all.map((g) => g.nazwa).sort(), [...known].sort());
+  const lastQuick = Math.max(...all.map((g, i) => (g.szybka ? i : -1)));
+  const firstLong = all.findIndex((g) => !g.szybka);
+  assert.ok(firstLong === -1 || firstLong > lastQuick, 'a quick gate comes after a long one');
+});
+
+test('K1 --bez-dlugich: the skip is an explicit option of --wszystkie; it never combines with --pelne', () => {
+  assert.equal(parseArgs(['--wszystkie']).wszystkie, true);
+  assert.equal(parseArgs(['--wszystkie', '--bez-dlugich']).bezDlugich, true);
+  assert.throws(() => parseArgs(['--bez-dlugich']), UsageError);
+  assert.throws(() => parseArgs(['--wszystkie', '--bez-dlugich', '--pelne']), UsageError);
+});
+
+test('K2 summary: an empty run is exit 2 only in --wszystkie (nothing ran), exit 0 for a change with no gates', () => {
+  const wszystkie = summarize([], { wszystkie: true });
+  assert.equal(wszystkie.exitCode, 2);
+  assert.ok(!wszystkie.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+  assert.ok(wszystkie.lines.join('\n').includes('nie uruchomilo zadnej bramki'));
+
+  const noGates = summarize([]);
+  assert.equal(noGates.exitCode, 0);
+  assert.ok(noGates.lines.join('\n').includes('brak bramek dla tych zmian'));
+});
+
+test('K2 summary: an explicit skip (POMINIETE) is never green, even when every other gate passed', () => {
+  const skipped = summarize([
+    { nazwa: 'szybka', status: 'ZIELONA', real: 1.5 },
+    { nazwa: 'dluga', status: 'POMINIETE', powod: 'flaga --bez-dlugich' },
+  ]);
+  assert.equal(skipped.exitCode, 2);
+  const text = skipped.lines.join('\n');
+  assert.ok(text.includes('Pominiete jawnie (--bez-dlugich): dluga (flaga --bez-dlugich)'), text);
+  assert.ok(text.includes('NIEPELNY'));
+  assert.ok(!text.includes('wszystkie wybrane bramki zielone'));
+
+  const redAndSkipped = summarize([
+    { nazwa: 'czerwona', status: 'CZERWONA' },
+    { nazwa: 'dluga', status: 'POMINIETE' },
+  ]);
+  assert.equal(redAndSkipped.exitCode, 1);
+});
+
+test('K2 summary: every gate line carries its status and wall time (real), "-" when it did not run', () => {
+  const { lines } = summarize([
+    { nazwa: 'szybka', status: 'ZIELONA', real: 1.5 },
+    { nazwa: 'dluga', status: 'POMINIETE' },
+  ]);
+  const text = lines.join('\n');
+  assert.ok(text.includes('[ZIELONA] szybka  real 1.5 s'), text);
+  assert.ok(text.includes('[POMINIETE] dluga  real -'), text);
+});
+
+test('K1 CLI: --wszystkie --bez-dlugich --plan lists every long gate as POMINIETE and runs nothing', () => {
+  const run = spawnSync(process.execPath, [TOOL, '--plan', '--wszystkie', '--bez-dlugich', '--base', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(run.stdout.includes('tryb --wszystkie'), run.stdout);
+  assert.ok(run.stdout.includes('status: POMINIETE (--bez-dlugich)'), run.stdout);
+  assert.ok(!run.stdout.includes('status: uruchomi (--wszystkie)'), run.stdout);
+});
+
+test('K1 runSets: --bez-dlugich runs the quick gates and leaves the long ones as POMINIETE; default and --pelne are unchanged', () => {
+  const all = selectAllGates(map);
+  const fast = all.filter((g) => g.szybka);
+  const long = all.filter((g) => !g.szybka);
+  const lists = { chosen: all, fast, long };
+  const skip = runSets(parseArgs(['--wszystkie', '--bez-dlugich']), lists);
+  assert.equal(skip.toRun.length, fast.length);
+  assert.equal(skip.toSkip.length, long.length);
+  assert.equal(skip.skipStatus, 'POMINIETE');
+  const whole = runSets(parseArgs(['--wszystkie']), lists);
+  assert.equal(whole.toRun.length, all.length);
+  assert.equal(whole.toSkip.length, 0);
+  const plain = runSets(parseArgs([]), { chosen: fast, fast, long: [] });
+  assert.equal(plain.skipStatus, 'NIE URUCHOMIONO');
+  const pelne = runSets(parseArgs(['--pelne']), { chosen: all, fast, long });
+  assert.equal(pelne.toRun.length, all.length);
+  assert.equal(pelne.toSkip.length, 0);
+});
+
 test('arguments: unknown options and missing values are usage errors', () => {
   assert.throws(() => parseArgs(['--nope']), UsageError);
   assert.throws(() => parseArgs(['--base']), UsageError);
@@ -314,10 +399,14 @@ test('runner: cargo gates get the private target and the incremental and debug s
 
 test('cargo target: a temporary directory is removed by cleanup, a --cel-cargo directory is kept', () => {
   const made = mkdtempSync(path.join(tmpdir(), 'bramki-provider-'));
-  const temp = cargoTargetProvider(null, () => made);
-  assert.equal(temp.get(), made);
-  temp.cleanup();
-  assert.equal(existsSync(made), false, 'temporary target removed');
+  try {
+    const temp = cargoTargetProvider(null, () => made);
+    assert.equal(temp.get(), made);
+    temp.cleanup();
+    assert.equal(existsSync(made), false, 'temporary target removed');
+  } finally {
+    rmSync(made, { recursive: true, force: true });
+  }
 
   const kept = mkdtempSync(path.join(tmpdir(), 'bramki-kept-'));
   try {
@@ -508,7 +597,7 @@ test('Tylko CI: a fixture workflow with a CI-only reason is listed only for its 
 test('K2: every single-file node --test step of a workflow is a local gate of that workflow', () => {
   for (const file of realWorkflowFiles) {
     const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', file), 'utf8');
-    for (const m of text.matchAll(/run:\s*node --test\s+(\S+)/g)) {
+    for (const m of unwrapLogged(text).matchAll(/run:\s*node --test\s+(\S+)/g)) {
       const testFile = m[1];
       const local = (map.workflowy[file]?.lokalne ?? []).map((name) => map.bramki[name]);
       const covered = local.some((gate) => (gate?.polecenia ?? []).some((argv) => argv.join(' ') === `node --test ${testFile}`));
@@ -589,8 +678,17 @@ function checkOf(command) {
 
 // All checks of a workflow: { job, dir, command: { text, argv } }. dir is the repo-relative working
 // directory ('.' by default); steps whose directory is a runner path (${{ ... }}) are skipped.
+// The run-logged.sh wrapper (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231) sits in front of a test command;
+// the command itself is what these checks compare, so the prefix is removed first. Three spellings occur in the
+// workflows: `${{ github.workspace }}/.github/scripts/run-logged.sh NAME` (linux steps), `bash ../../.github/...`
+// (Windows steps, working-directory rust-port/engine) and `"$rl"` (tools-testy.yml, per-file loop).
+const LOGGED_PREFIX = /(?:(?:bash )?(?:\$\{\{ github\.workspace \}\}|\.\.\/\.\.)\/\.github\/scripts\/run-logged\.sh|"\$rl") \S+ /g;
+function unwrapLogged(text) {
+  return text.replace(LOGGED_PREFIX, '');
+}
+
 function workflowChecks(text) {
-  const lines = text.split(/\r?\n/);
+  const lines = unwrapLogged(text).split(/\r?\n/);
   const jobs = [];
   for (const line of lines.slice(lines.indexOf('jobs:') + 1)) {
     const header = line.match(/^  ([A-Za-z0-9_-]+):\s*$/);
@@ -669,40 +767,117 @@ test('K2 parser: job and step directories, run blocks, continuation lines and no
   ]);
 });
 
-test('K2: every cargo, node and actionlint check of a workflow with local gates is one of its local gates or a documented difference', () => {
-  for (const file of realWorkflowFiles) {
-    const entry = map.workflowy[file];
-    if ((entry.lokalne ?? []).length === 0) {
-      continue; // CI-only workflow: its tylkoCI reason is checked above.
-    }
-    const differences = entry.rozbieznosci ?? [];
-    for (const difference of differences) {
-      assert.ok(String(difference.powod ?? '').trim() !== '', `${file}: difference "${difference.wzorzec}" has no reason`);
-    }
-    const localGates = entry.lokalne.map((name) => map.bramki[name]);
-    const used = new Set();
-    const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', file), 'utf8');
-    for (const check of workflowChecks(text)) {
-      const local = localGates.some((gate) => (gate.katalog ?? '.') === check.dir
-        && (gate.polecenia ?? []).some((argv) => argv.length === check.command.argv.length
-          && argv.every((token, i) => token === check.command.argv[i])));
-      if (local) {
-        continue;
-      }
-      const difference = differences.find((d) => check.command.text.includes(d.wzorzec));
-      assert.ok(difference, `${file}: job ${check.job} runs "${check.command.text}" in ${check.dir}: no local gate of this workflow and no documented difference`);
-      used.add(difference.wzorzec);
-    }
-    for (const difference of differences) {
-      assert.ok(used.has(difference.wzorzec), `${file}: difference "${difference.wzorzec}" matches no check of this workflow (stale)`);
+// K2 guard (review R-CLAUDE-D5-BRAMKI-SKRYPT-W-REPO r1, finding 1): the single implementation of the rule
+// "every cargo/node/actionlint check of a workflow with local gates is a local gate or a documented difference".
+// It returns the list of problems (empty = covered). The real-workflow test and the negative control both call
+// this function, so a weakened guard turns the negative control red too.
+function k2Problems(file, text, entry, gates) {
+  const problems = [];
+  if ((entry.lokalne ?? []).length === 0) {
+    return problems; // CI-only workflow: its tylkoCI reason is checked elsewhere.
+  }
+  const differences = entry.rozbieznosci ?? [];
+  for (const difference of differences) {
+    if (String(difference.powod ?? '').trim() === '') {
+      problems.push(`${file}: difference "${difference.wzorzec}" has no reason`);
     }
   }
+  const localGates = entry.lokalne.map((name) => gates[name]);
+  const used = new Set();
+  for (const check of workflowChecks(text)) {
+    const local = localGates.some((gate) => (gate.katalog ?? '.') === check.dir
+      && (gate.polecenia ?? []).some((argv) => argv.length === check.command.argv.length
+        && argv.every((token, i) => token === check.command.argv[i])));
+    if (local) {
+      continue;
+    }
+    const difference = differences.find((d) => check.command.text.includes(d.wzorzec));
+    if (!difference) {
+      problems.push(`${file}: job ${check.job} runs "${check.command.text}" in ${check.dir}: no local gate of this workflow and no documented difference`);
+      continue;
+    }
+    used.add(difference.wzorzec);
+  }
+  for (const difference of differences) {
+    if (!used.has(difference.wzorzec)) {
+      problems.push(`${file}: difference "${difference.wzorzec}" matches no check of this workflow (stale)`);
+    }
+  }
+  return problems;
+}
+
+test('K2: every cargo, node and actionlint check of a workflow with local gates is one of its local gates or a documented difference', () => {
+  for (const file of realWorkflowFiles) {
+    const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', file), 'utf8');
+    assert.deepEqual(k2Problems(file, text, map.workflowy[file], map.bramki), [], `${file}: K2 problems`);
+  }
+});
+
+test('K2 wrapper (review r2, finding 1): the Windows job of rust-engine.yml keeps its 5 main checks behind bash ../../run-logged.sh (slow targets run only in windows-slow)', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-engine.yml'), 'utf8');
+  const windows = workflowChecks(text).filter((c) => c.job === 'windows');
+  assert.deepEqual(windows.map((c) => [c.dir, c.command.text]), [
+    ['rust-port/engine', 'cargo test --locked --test parity_suite'],
+    ['rust-port/engine', 'cargo test --locked --all-targets --no-fail-fast'],
+    ['rust-port/engine', 'cargo clippy --locked --all-targets -- -D warnings'],
+    ['rust-port/engine', 'cargo bench --locked --bench engine_modules --no-run'],
+    ['rust-port/engine', 'cargo test --locked --release --bench engine_modules -- --nocapture'],
+  ]);
+});
+
+test('K2 wrapper (review r2, finding 2): the per-file loop of tools-testy.yml keeps its node --test check behind "$rl"', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'tools-testy.yml'), 'utf8');
+  const commands = workflowChecks(text).filter((c) => c.job === 'tools-testy').map((c) => c.command.text);
+  assert.ok(commands.some((t) => t.startsWith('node --test "$file"')), `tools-testy checks: ${commands.join(' | ')}`);
 });
 
 // Review r1, finding 1: a documented difference for a CI step with --pin-dir is accepted by the K2 match
 // on its text alone, so the local gate could drop that step and K2 would stay green. This guard requires
 // every such step to be a step of a local gate chain of its own workflow (run-k01b, run-k02-styles and
 // run-k05a-units are in frontend-v2-harnesy-kb; the same rule covers the part B steps).
+// D5-201: guard for the slow engine targets of the linux-slow job (rust-engine.yml).
+// Helper: CI checks of the job that have no long local gate of rust-port/engine with the same argv.
+function slowCoverageGaps(checks, mapObj) {
+  const gates = Object.entries(mapObj.bramki).filter(([name]) => name.startsWith('engine-slow-'));
+  const crateGates = mapObj.crate['rust-port/engine']?.bramki ?? [];
+  return checks.filter((check) => !gates.some(([name, gate]) => crateGates.includes(name)
+    && (gate.katalog ?? '.') === check.dir
+    && gate.szybka === false
+    && (gate.polecenia ?? []).some((argv) => argv.join(' ') === check.command.argv.join(' '))));
+}
+
+test('K2 slow (D5-201): every check of the linux-slow job of rust-engine.yml is a long local gate engine-slow-* of rust-port/engine', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-engine.yml'), 'utf8');
+  const slow = workflowChecks(text).filter((c) => c.job === 'linux-slow');
+  assert.ok(slow.length >= 1, 'linux-slow job has at least one check (the slow clippy step)');
+  assert.deepEqual(slowCoverageGaps(slow, map), [], 'no slow CI check without a local engine-slow-* gate');
+  for (const name of ['engine-slow-clippy', 'engine-slow-testy']) {
+    assert.ok(map.workflowy['rust-engine.yml'].lokalne.includes(name), `${name} is a local gate of rust-engine.yml`);
+  }
+});
+
+test('K2 slow mutation (D5-201): a map without the slow clippy or slow test gate makes the slow CI check uncovered', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-engine.yml'), 'utf8');
+  const slow = workflowChecks(text).filter((c) => c.job === 'linux-slow');
+  const mutated = structuredClone(map);
+  delete mutated.bramki['engine-slow-testy'];
+  assert.ok(slowCoverageGaps(slow, mutated).length > 0, 'removing engine-slow-testy leaves a slow CI check uncovered');
+  const noCrate = structuredClone(map);
+  noCrate.crate['rust-port/engine'].bramki = noCrate.crate['rust-port/engine'].bramki.filter((n) => n !== 'engine-slow-clippy');
+  assert.ok(slowCoverageGaps(slow, noCrate).length > 0, 'dropping engine-slow-clippy from the crate leaves a slow CI check uncovered');
+});
+
+// K2 negative control (R-CLAUDE-D5-BRAMKI-SKRYPT-W-REPO): a node --test step that appears in tools-testy.yml
+// without a local gate or a documented difference must be reported; the real workflow must not be.
+test('K2 tools-testy (negative control): a new node --test step in tools-testy.yml without a local gate is reported by the production K2 guard, the real workflow is not', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'tools-testy.yml'), 'utf8');
+  const entry = map.workflowy['tools-testy.yml'];
+  assert.deepEqual(k2Problems('tools-testy.yml', text, entry, map.bramki), [], 'the real tools-testy.yml has no K2 problem');
+  const mutated = `${text}\n  nowy-krok-testow:\n    steps:\n      - name: Nowy krok\n        run: node --test tools/nowy-krok.test.mjs\n`;
+  const gaps = k2Problems('tools-testy.yml', mutated, entry, map.bramki);
+  assert.ok(gaps.some((problem) => problem.includes('tools/nowy-krok.test.mjs')), `K2 problems: ${gaps.join(' | ')}`);
+});
+
 test('K2 pin: every CI harness step with --pin-dir is a step of a local gate chain of its workflow', () => {
   for (const file of realWorkflowFiles) {
     const entry = map.workflowy[file];
@@ -719,11 +894,104 @@ test('K2 pin: every CI harness step with --pin-dir is a step of a local gate cha
   }
 });
 
+// Review r1 (D5-BRAMKI-KROK-BEZ-PINU, poz. 188): the pin guard above covers only --pin-dir steps. A harness
+// step without a pin (run-k09a-deps.mjs) can leave the local chain while its documented difference still
+// matches the CI text, so K2 stayed green. This guard covers every CI step that runs a dom-harness script: the
+// script must be run by a local gate chain of its own workflow, or the step is an explicit exception
+// ("wyjatkiHarness" of that workflow, with a reason). An exception that matches no missing step is dead.
+const harnessScriptOf = (text) => text.match(/tools\/dom-harness\/run-[^\s"]+\.mjs/)?.[0] ?? null;
+
+function harnessStepGaps(entry, bramki = map.bramki) {
+  const localText = (entry.lokalne ?? [])
+    .flatMap((name) => (bramki[name]?.polecenia ?? []).map((argv) => argv.join(' ')))
+    .join('\n');
+  const exceptions = entry.wyjatkiHarness ?? [];
+  const steps = (entry.rozbieznosci ?? []).filter((d) => harnessScriptOf(d.wzorzec) !== null);
+  // Match the whole CI command (script and its arguments), not the script name alone: a local chain that runs
+  // the same script with other arguments (e.g. without --pin-dir) must not satisfy the CI step.
+  const missing = steps.filter((d) => !localText.includes(d.wzorzec));
+  const problems = [];
+  for (const step of missing) {
+    if (!exceptions.some((x) => x.wzorzec === step.wzorzec)) {
+      problems.push(`CI step "${step.wzorzec}" runs a harness that no local gate chain of this workflow runs`);
+    }
+  }
+  for (const x of exceptions) {
+    if (String(x.powod ?? '').trim() === '') {
+      problems.push(`exception "${x.wzorzec}" has no reason`);
+    }
+    if (!missing.some((d) => d.wzorzec === x.wzorzec)) {
+      problems.push(`exception "${x.wzorzec}" is dead: it matches no CI harness step missing from the local chain`);
+    }
+  }
+  return problems;
+}
+
+// Scope note (review r1, finding 2): this guard only inspects CI steps that have a documented difference ("rozbieznosci").
+// Completeness over all CI checks is enforced by the K2 test above, which requires every non-local CI check to match
+// a documented difference. Together: a dom-harness CI step is either a local gate step, or a difference that this guard checks.
+test('K2 harness: every CI dom-harness step with a documented difference is run by a local gate chain of its workflow, or is a justified exception', () => {
+  for (const file of realWorkflowFiles) {
+    assert.deepEqual(harnessStepGaps(map.workflowy[file]).map((p) => `${file}: ${p}`), []);
+  }
+});
+
+test('K2 harness guard: a missing harness step is reported, a justified exception is not, a dead or reason-less one is', () => {
+  const bramki = { g: { polecenia: [['bash', '-c', 'node tools/dom-harness/run-a.mjs && node tools/dom-harness/run-b.mjs --pin-dir x']] } };
+  const rozbieznosci = [
+    { wzorzec: 'node tools/dom-harness/run-a.mjs', powod: 'r' },
+    { wzorzec: 'node tools/dom-harness/run-c.mjs', powod: 'r' },
+    { wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: 'r' },
+  ];
+  const ok = harnessStepGaps({ lokalne: ['g'], rozbieznosci, wyjatkiHarness: [{ wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: 'ok' }] }, bramki);
+  assert.equal(ok.length, 1, ok.join('\n'));
+  assert.ok(ok[0].includes('run-c.mjs'), ok.join('\n'));
+  const dead = harnessStepGaps({ lokalne: ['g'], rozbieznosci, wyjatkiHarness: [
+    { wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: 'ok' },
+    { wzorzec: 'node tools/dom-harness/run-a.mjs', powod: 'ok' },
+  ] }, bramki);
+  assert.ok(dead.some((p) => p.includes('run-a.mjs') && p.includes('dead')), dead.join('\n'));
+  const noReason = harnessStepGaps({ lokalne: ['g'], rozbieznosci, wyjatkiHarness: [
+    { wzorzec: 'node tools/dom-harness/run-d.mjs --pin-dir', powod: ' ' },
+  ] }, bramki);
+  assert.ok(noReason.some((p) => p.includes('no reason')), noReason.join('\n'));
+  // Same script, different arguments: the local chain runs run-b.mjs --pin-dir x, the CI step runs run-b.mjs --pin-dir y.
+  const otherArgs = harnessStepGaps({ lokalne: ['g'], rozbieznosci: [{ wzorzec: 'node tools/dom-harness/run-b.mjs --pin-dir y', powod: 'r' }] }, bramki);
+  assert.equal(otherArgs.length, 1, otherArgs.join('\n'));
+  assert.ok(otherArgs[0].includes('run-b.mjs --pin-dir y'), otherArgs.join('\n'));
+});
+
 test('summary: CI-only and long parts are never reported as green (K5)', () => {
   const onlyCi = summarize([{ nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO', powod: 'GPU' }]);
   assert.equal(onlyCi.exitCode, 0);
   assert.ok(onlyCi.lines.join('\n').includes('nic nie zostalo uruchomione'), onlyCi.lines.join('\n'));
   assert.ok(!onlyCi.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+});
+
+test('D5-BSKR summary: --wszystkie with all gates green and only CI-only entries never says "szybkie zielone; dlugie NIE URUCHOMIONO"', () => {
+  const results = [
+    { nazwa: 'szybka', status: 'ZIELONA', real: 1.0 },
+    { nazwa: 'dluga', status: 'ZIELONA', real: 9.0 },
+    { nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO', powod: 'GPU' },
+  ];
+  const wszystkie = summarize(results, { wszystkie: true });
+  const text = wszystkie.lines.join('\n');
+  assert.equal(wszystkie.exitCode, 0);
+  assert.ok(!text.includes('szybkie bramki zielone'), text);
+  assert.ok(!text.includes('dlugie i tylko-CI bramki NIE URUCHOMIONO'), text);
+  assert.ok(!text.includes('dlugie i tylko CI'), text);
+  assert.ok(text.includes('wszystkie bramki z mapy uruchomione zielone'), text);
+  assert.ok(text.includes('Nie uruchomiono (tylko CI; zrobi CI): tauri-gpu3d.yml (tylko CI) (GPU)'), text);
+
+  // Without --wszystkie the same results keep the old, honest wording for long gates.
+  const plain = summarize(results);
+  assert.ok(plain.lines.join('\n').includes('dlugie i tylko-CI bramki NIE URUCHOMIONO'), plain.lines.join('\n'));
+});
+
+test('D5-BSKR: --wszystkie z czerwona bramka daje exit 1 (nie 0, nie 2)', () => {
+  const red = summarize([{ nazwa: 'x', status: 'CZERWONA' }, { nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO' }], { wszystkie: true });
+  assert.equal(red.exitCode, 1);
+  assert.ok(red.lines.join('\n').includes('WYNIK: CZERWONA'), red.lines.join('\n'));
 });
 
 test('summary: a code file without gate or a map note is never reported as all green (review r3, finding 1)', () => {
@@ -1245,6 +1513,8 @@ test('L1 real: the i18n gate in a clone without origin/main is NOT CHECKED with 
     assert.equal(cloned.status, 0, cloned.stderr);
     mkdirSync(path.join(clone, 'tools', 'i18n'), { recursive: true });
     copyFileSync(path.join(HERE, 'i18n', 'check-new-code-en.mjs'), path.join(clone, 'tools', 'i18n', 'check-new-code-en.mjs'));
+    // The gate imports the run tracker from tools/sprzatanie-biegu.mjs; the clone needs it too.
+    copyFileSync(path.join(HERE, 'sprzatanie-biegu.mjs'), path.join(clone, 'tools', 'sprzatanie-biegu.mjs'));
 
     const result = runGate(map.bramki['i18n-kod-en'], { root: clone, baseSha: '0'.repeat(40), cargoTarget: () => clone });
     assert.equal(result.status, 'NIE SPRAWDZONO', JSON.stringify(result));
@@ -1265,8 +1535,9 @@ test('D5-94: client-testy runs the two CI steps of client-tests (bridge tests on
     ['cargo', 'test', '--locked', '--test', 'engine_bridge_renderer', 'bridge::'],
   ], 'client-testy must mirror the two steps of rust-lint.yml client-tests');
   const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'rust-lint.yml'), 'utf8');
-  assert.ok(yml.includes('run: cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"'), 'CI step 1 text');
-  assert.ok(yml.includes('run: cargo test --locked --test engine_bridge_renderer "bridge::"'), 'CI step 2 text');
+  const ci = unwrapLogged(yml);
+  assert.ok(ci.includes('run: cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"'), 'CI step 1 text');
+  assert.ok(ci.includes('run: cargo test --locked --test engine_bridge_renderer "bridge::"'), 'CI step 2 text');
   const testsDir = path.join(REPO_ROOT, 'rust-port', 'client', 'tests');
   const includes = readdirSync(testsDir)
     .filter((name) => name.endsWith('.rs'))
@@ -1283,4 +1554,83 @@ test('D5-OPISY: the descriptions name the CI step of the web compare summary as 
   assert.ok(!mapText.includes('Step Summary'), 'no description names the step "Step Summary", which CI does not have');
   const cited = mapText.split('Web compare summary w rust-renderer.yml (linie 486-489)').length - 1;
   assert.equal(cited, 3, 'the three descriptions cite the step by its CI name and the lines of the step');
+});
+
+// Control for installAbortCleanup() in main(): SIGTERM during a gate run that makes a temporary cargo
+// target must leave no bramki-cargo-* directory, while a foreign directory in the same temporary root
+// survives. The run is a real child process with a fake cargo on PATH (sleeps, so SIGTERM lands while
+// the gate runs). The child also runs this file through its own gate, so it skips this test (guard).
+const SIGTERM_CHILD_ENV = 'BRAMKI_PRZED_PUSH_SIGTERM_CHILD';
+const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// The last commit that changed rust-port/engine, and its parent: the diff base that selects its cargo gate.
+function baseBeforeLastEngineChange() {
+  const last = spawnSync('git', ['log', '-n1', '--format=%H', '--', 'rust-port/engine'], { cwd: REPO_ROOT, encoding: 'utf8' });
+  const sha = last.stdout.trim();
+  if (last.status !== 0 || sha === '') return null;
+  const parent = spawnSync('git', ['rev-parse', '--verify', '--quiet', `${sha}^`], { cwd: REPO_ROOT, encoding: 'utf8' });
+  return parent.status === 0 ? parent.stdout.trim() : null;
+}
+
+test('main: SIGTERM during a cargo gate leaves no temporary cargo target; a foreign directory survives', async (t) => {
+  if (process.platform === 'win32') {
+    return t.skip('the fake cargo is a sh script');
+  }
+  if (process.env[SIGTERM_CHILD_ENV] === '1') {
+    return t.skip('nested run started by this test');
+  }
+  const base = baseBeforeLastEngineChange();
+  if (base === null) {
+    return t.skip('no commit before the last rust-port/engine change in this checkout');
+  }
+  const sandbox = mkdtempSync(path.join(tmpdir(), 'bramki-sigterm-'));
+  let child = null;
+  try {
+    const tmp = path.join(sandbox, 'tmp');
+    const bin = path.join(sandbox, 'bin');
+    const foreign = path.join(tmp, 'foreign-keep');
+    mkdirSync(foreign, { recursive: true });
+    writeFileSync(path.join(foreign, 'keep.txt'), 'not ours');
+    mkdirSync(bin);
+    writeFileSync(path.join(bin, 'cargo'), '#!/bin/sh\ncase "$1" in --version) echo "cargo 0.0"; exit 0;; esac\nsleep 3\nexit 0\n');
+    chmodSync(path.join(bin, 'cargo'), 0o755);
+    const env = { ...process.env, TMPDIR: tmp, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ''}`, [SIGTERM_CHILD_ENV]: '1' };
+    delete env.CARGO_TARGET_DIR;
+    let output = '';
+    child = spawn(process.execPath, [path.join(REPO_ROOT, 'tools', 'bramki-przed-push.mjs'), '--base', base], { cwd: REPO_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    child.stdout.on('data', (chunk) => { output += chunk; });
+    child.stderr.on('data', (chunk) => { output += chunk; });
+    const exited = new Promise((resolve) => child.on('exit', resolve));
+    let own = null;
+    // The gates before the cargo gate (i18n-kod-en alone takes about a minute) must fit in the deadline too.
+    const deadline = Date.now() + 600000;
+    while (own === null && child.exitCode === null && Date.now() < deadline) {
+      own = readdirSync(tmp).find((name) => name.startsWith('bramki-cargo-')) ?? null;
+      if (own === null) await sleepMs(50);
+    }
+    assert.ok(own, `the run made its temporary cargo target before the deadline; output tail: ${output.slice(-1500)}`);
+    child.kill('SIGTERM');
+    await exited;
+    assert.equal(existsSync(path.join(tmp, own)), false, 'the run removes its own temporary cargo target after SIGTERM');
+    assert.equal(existsSync(path.join(foreign, 'keep.txt')), true, 'a foreign directory in the same temporary root survives');
+  } finally {
+    if (child !== null && child.exitCode === null) child.kill('SIGKILL');
+    rmSync(sandbox, { recursive: true, force: true });
+  }
+});
+
+// K-SJSC: the pre-push language gate must lint the same merged-in lines as the code-language CI step.
+// CI passes --unlinted-ref so lines a merge brings in from an unlinted claude-* branch are counted.
+test('K-SJSC: i18n-kod-en gate passes the same --mode, --base-candidate and --unlinted-ref as code-language.yml', () => {
+  const ciText = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'code-language.yml'), 'utf8');
+  const start = ciText.indexOf('node tools/i18n/check-new-code-en.mjs');
+  assert.ok(start >= 0, 'code-language.yml runs tools/i18n/check-new-code-en.mjs');
+  const block = ciText.slice(start, ciText.indexOf('\n\n', start));
+  const ciArgv = block.replace(/\\\n/g, ' ').split(/\s+/).map((token) => token.replace(/^'|'$/g, ''));
+  const gateArgv = map.bramki['i18n-kod-en'].polecenia[0];
+  for (const flag of ['--mode', '--base-candidate', '--unlinted-ref']) {
+    const ciValue = ciArgv[ciArgv.indexOf(flag) + 1];
+    assert.ok(ciValue && !ciValue.startsWith('--'), `code-language.yml passes ${flag}`);
+    assert.equal(gateArgv[gateArgv.indexOf(flag) + 1], ciValue, `gate i18n-kod-en passes ${flag} ${ciValue} as CI does`);
+  }
 });

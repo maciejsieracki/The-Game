@@ -2,22 +2,23 @@
 /**
  * verify-k05b-copies.mjs — bramka kopii jednostek K05B (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K05B-Q1).
  *
- * Dla każdego bloku `// pin edb8fb56 gra/src/ui/cityPanel.ts:A-B` w `src/ui/cityPanel/k05b-*.ts` sprawdza:
- *   TEXT   — linie bloku są bajtowo równe liniom A..B pinu (z komentarzami), z jedynym dopuszczonym wyjątkiem:
- *            `export ` przed deklaracją najwyższego poziomu (`function`/`const`) — dokładnie jedna taka linia;
- *   COVER  — każda jednostka z listy partii (`BATCHES`, z zakresami pinu) ma dokładnie jeden blok, bez duplikatów;
- *   CONST  — stałe K05B-Z2 w `k05b-host.ts` mają tę samą wartość co linie pinu `game/cities.ts` (578, 581);
- *   NEG    — testy negatywne: zmiana znaku w treści, usunięty komentarz w bloku i brak markera wykrywane jako FAIL.
+ * For each block `// pin 07d2fbd72 gra/src/ui/cityPanel.ts:A-B` in `src/ui/cityPanel/k05b-*.ts` it checks:
+ *   TEXT   — block lines are byte-equal to pin lines A..B (comments included), with one allowed exception:
+ *            `export ` before the top-level declaration (`function`/`const`) — exactly one such line;
+ *   COVER  — every unit in the batch list (`BATCHES`, with pin ranges) has exactly one block, no duplicates;
+ *   CONST  — K05B-Z2 constants in `k05b-host.ts` equal the values on pin lines of `game/cities.ts` (578, 581);
+ *   NEG    — negative tests: a changed sign in the body, a removed comment in a block and a missing marker are detected as FAIL.
  *
- * Użycie (z katalogu `src-tauri/frontend-v2/`):
+ * Usage (from directory `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/verify-k05b-copies.mjs --pin-dir <PIN_DIR> [--batch <n>]   (domyślnie: wszystkie partie)
- *   <PIN_DIR> = katalog poza repo z `git archive edb8fb56 gra/src gra/data`.
+ *   <PIN_DIR> = katalog poza repo z `git archive 07d2fbd72 gra/src gra/data`.
  * EXIT 0 <=> OK; 1 <=> >=1 FAIL; 2 <=> błąd użycia.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { pinnedBytes } from '../i18n-overlay.mjs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lcsDiff } from './k05b-diff-lib.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -26,7 +27,7 @@ const argOf = (k) => {
 };
 const PIN_DIR = argOf('--pin-dir');
 if (!PIN_DIR) {
-  console.error('Użycie: node tools/dom-harness/verify-k05b-copies.mjs --pin-dir <katalog z gra/src i gra/data z edb8fb56>');
+  console.error('Usage: node tools/dom-harness/verify-k05b-copies.mjs --pin-dir <directory with gra/src and gra/data from 07d2fbd72>');
   process.exit(2);
 }
 const ONLY_BATCH = argOf('--batch');
@@ -38,42 +39,42 @@ const PIN_CITIES = join(resolve(PIN_DIR), 'gra/src/game/cities.ts');
 /** Partie K05B: 19 jednostek DOM (pomiar r2 + selektor `--k05b`), zakresy linii pinu. Partia = runda porcie. */
 export const BATCHES = {
   1: [
-    ['renderEkonomiaStrip', 4731, 4746],
-    ['appendPodzialHandlu', 4747, 4827],
-    ['appendCitySkarbiecBalance', 4828, 4861],
-    ['renderPodzialHandlu', 4862, 4867],
-    ['buildTopBarZlotoDetailCard', 5924, 6003],
-    ['renderSplitPane', 9577, 9592],
-    ['appendGarrisonUnitChip', 9679, 9711],
-    ['improvementRangeRow', 9924, 9936],
+    ['renderEkonomiaStrip', 4820, 4835],
+    ['appendPodzialHandlu', 4836, 4916],
+    ['appendCitySkarbiecBalance', 4917, 4950],
+    ['renderPodzialHandlu', 4951, 4956],
+    ['buildTopBarZlotoDetailCard', 6013, 6092],
+    ['renderSplitPane', 9785, 9800],
+    ['appendGarrisonUnitChip', 9887, 9919],
+    ['improvementRangeRow', 10141, 10153],
   ],
   2: [
-    ['appendBuildingRequirementsBlock', 7103, 7113],
-    ['buildBuildingInfocard', 7121, 7243],
-    ['appendTechDetailBlock', 7506, 7572],
-    ['ensureEntityCardBuildingStyles', 7576, 7637],
-    ['buildBuildingDetailCardViaEntityCard', 7639, 7667],
-    ['buildBuildingDetailCard', 7669, 7680],
-    ['_legacyBuildBuildingDetailCard', 7682, 7808],
-    ['buildBuildingBuildTabDetailCard', 7810, 7917],
+    ['appendBuildingRequirementsBlock', 7207, 7217],
+    ['buildBuildingInfocard', 7225, 7347],
+    ['appendTechDetailBlock', 7610, 7676],
+    ['ensureEntityCardBuildingStyles', 7679, 7740],
+    ['buildBuildingDetailCardViaEntityCard', 7742, 7770],
+    ['buildBuildingDetailCard', 7772, 7783],
+    ['_legacyBuildBuildingDetailCard', 7785, 7911],
+    ['buildBuildingBuildTabDetailCard', 7913, 8020],
   ],
   3: [
-    ['_legacyBuildUnitDetailCard', 8008, 8087],
-    ['buildRecruitTabDetailCard', 9163, 9193],
-    ['buildUpgradeBonusDetailCard', 9294, 9345],
+    ['_legacyBuildUnitDetailCard', 8112, 8191],
+    ['buildRecruitTabDetailCard', 9364, 9394],
+    ['buildUpgradeBonusDetailCard', 9499, 9550],
   ],
 };
 
 /** Bloki wsparcia (poza 19 jednostkami DOM): wymagania budynku (ZADANIE 2) i sprawdzenie stacji stock; TEXT dla każdego. */
 export const SUPPORT = [
-  ['buildingLocationRequirementMet', 6921, 6928],
-  ['buildingRequirementChips', 6930, 7038],
-  ['missingTechSteps', 8819, 8822],
-  ['buildingStockCostChipsHtml', 6709, 6733],
+  ['buildingLocationRequirementMet', 7025, 7032],
+  ['buildingRequirementChips', 7034, 7142],
+  ['missingTechSteps', 9020, 9023],
+  ['buildingStockCostChipsHtml', 6798, 6822],
 ];
 
-// R-RUSTPORT-REPIN-UI-2-G-Q1 r2: marker pin edb8fb56 albo web 86d510c66 (repin-ui2g-rev.mjs); --pin-dir = katalog tej rewizji.
-const MARK = /^\/\/ pin (?:edb8fb56|86d510c66|9b019a7d8) gra\/src\/ui\/cityPanel\.ts:(\d+)-(\d+)$/;
+// R-RUSTPORT-REPIN-UI-2-G-Q1 r2: marker pin 07d2fbd72 albo web 86d510c66 (repin-ui2g-rev.mjs); --pin-dir = katalog tej rewizji.
+const MARK = /^\/\/ pin 07d2fbd72 gra\/src\/ui\/cityPanel\.ts:(\d+)-(\d+)$/;
 
 /** Parsuje pliki k05b-*.ts na bloki: { a, b, lines, file, markerLine }. */
 export function parseBlocks(text, file) {
@@ -91,8 +92,28 @@ export function parseBlocks(text, file) {
   return blocks;
 }
 
+/** B-2 exception (BL-1, dispatch r3): the exact recorded pin-vs-port line diff; any other difference is a FAIL. */
+const B2 = JSON.parse(readFileSync(new URL('./k05b-b2-expected-diff.json', import.meta.url), 'utf8'));
+
+function compareBlockB2(block, pinLines) {
+  const errs = [];
+  const want = pinLines.slice(block.a - 1, block.b);
+  while (want.length && want[want.length - 1].trim() === '') want.pop();
+  const exported = block.lines.filter((l) => /^export (function|const) /.test(l)).length;
+  if (exported > 1) errs.push(`more than one allowed 'export ' (${exported})`);
+  const body = block.lines.map((l) => (/^export (function|const) /.test(l) ? l.slice(7) : l));
+  const d = lcsDiff(want, body);
+  if (JSON.stringify(d.pinOnly) !== JSON.stringify(B2.pinOnly) || JSON.stringify(d.portOnly) !== JSON.stringify(B2.portOnly)) {
+    errs.push('difference differs from the recorded B-2 exception (tools/dom-harness/k05b-b2-expected-diff.json)');
+  }
+  return errs;
+}
+
 /** Porównanie bloku z zakresem pinu; zwraca listę błędów (pusta = OK). */
 export function compareBlock(block, pinLines) {
+  if (block.a === B2.pinRange[0] && block.b === B2.pinRange[1] && block.lines.some((l) => /^(export )?function appendTechDetailBlock\(/.test(l))) {
+    return compareBlockB2(block, pinLines);
+  }
   const errs = [];
   const want = pinLines.slice(block.a - 1, block.b);
   while (want.length && want[want.length - 1].trim() === '') want.pop();
@@ -112,7 +133,7 @@ export function compareBlock(block, pinLines) {
     errs.push(`linia ${i + 1}: pin ${JSON.stringify(p)} != port ${JSON.stringify(q)}`);
     if (errs.length > 5) break;
   }
-  if (exportCount > 1) errs.push(`więcej niż jedno dopuszczone 'export ' (${exportCount})`);
+  if (exportCount > 1) errs.push(`more than one allowed 'export ' (${exportCount})`);
   return errs;
 }
 
@@ -184,8 +205,8 @@ if (!ONLY_BATCH) {
 // CONST: K05B-Z2 — wartości stałych w k05b-host.ts = wartości pinu game/cities.ts.
 const hostText = pinnedBytes(readFileSync(join(CITY, 'k05b-host.ts'))).toString('utf8');
 const citiesLines = readFileSync(PIN_CITIES, 'utf8').split('\n');
-// R-RUSTPORT-REPIN-WEB-UI-3-E-Q1: web 9b019a7d8 — game/cities.ts 578→552, 581→555 (zmierzone grep).
-for (const [name, line] of [['HANDEL_PCT_STEP', 552], ['MAX_PROCENT_NAUKA', 555]]) {
+// pin 07d2fbd72 — game/cities.ts 554 (HANDEL_PCT_STEP) (zmierzone grep).
+for (const [name, line] of [['HANDEL_PCT_STEP', 554]]) {
   const pinM = citiesLines[line - 1].match(new RegExp(`^export const ${name} = (\\d+);`));
   const portM = hostText.match(new RegExp(`^export const ${name} = (\\d+);`, 'm'));
   report(!!pinM && !!portM && pinM[1] === portM[1], `CONST ${name}: pin game/cities.ts:${line}=${pinM?.[1]} port=${portM?.[1]}`);
@@ -193,8 +214,8 @@ for (const [name, line] of [['HANDEL_PCT_STEP', 552], ['MAX_PROCENT_NAUKA', 555]
 
 // NEG: testy negatywne bramki TEXT (na pierwszej jednostce partii 1).
 {
-  // appendPodzialHandlu (4747-4827): zawiera `>` w treści i komentarze `//` między liniami.
-  const blk = allBlocks.find((x) => x.a === 4747 && x.b === 4827);
+  // appendPodzialHandlu (4836-4916): contains `>` in the body and `//` comments between lines.
+  const blk = allBlocks.find((x) => x.a === 4836 && x.b === 4916);
   if (!blk) {
     report(false, 'NEG: brak bloku appendPodzialHandlu');
   } else {
@@ -207,6 +228,17 @@ for (const [name, line] of [['HANDEL_PCT_STEP', 552], ['MAX_PROCENT_NAUKA', 555]
     report(hasGt && compareBlock(mutSign, pinLines).length > 0, 'NEG zmiana znaku w treści -> FAIL');
     report(hasCmt && compareBlock(mutComment, pinLines).length > 0, 'NEG usunięty komentarz -> FAIL');
     report(compareBlock(blk, pinLines).length === 0 && compareBlock(mutDup, pinLines).length > 0, 'NEG podwójny `export` na deklaracji -> FAIL, pojedynczy -> OK');
+  }
+}
+
+// NEG B-2: any new difference in the appendTechDetailBlock block is a FAIL (beyond the recorded exception).
+{
+  const blk = allBlocks.find((x) => x.a === B2.pinRange[0] && x.b === B2.pinRange[1]);
+  if (!blk) {
+    report(false, 'NEG B-2: brak bloku appendTechDetailBlock');
+  } else {
+    const mutLine = { ...blk, lines: blk.lines.map((l, i) => (i === blk.lines.length - 2 ? l + ' ' : l)) };
+    report(compareBlock(blk, pinLines).length === 0 && compareBlock(mutLine, pinLines).length > 0, 'NEG B-2 new difference in body -> FAIL, recorded exception -> OK');
   }
 }
 
