@@ -175,43 +175,43 @@ try {
     const rail = q(mount, ':scope > div');
     check('rail.horiz.class', 'cityPanel.ts:11950 railCls', rail?.className, 'civ-v-icon-rail');
     const btns = qa(mount, 'button');
-    check('rail.horiz.count', 'cityPanel.ts:11956 items.length', btns.length, 2);
-    check('rail.horiz.on', 'cityPanel.ts:11958 activeCityPanelTab === item.id ? " on"', btns.map((b) => b.className), ['civ-v-icon-btn', 'civ-v-icon-btn on']);
-    check('rail.horiz.pressed', 'cityPanel.ts:11961 aria-pressed', btns.map((b) => b.getAttribute('aria-pressed')), ['false', 'true']);
-    check('rail.horiz.label', 'cityPanel.ts:11960 aria-label = title', btns.map((b) => [b.title, b.getAttribute('aria-label')]), [['Budowa', 'Budowa'], ['Handel', 'Handel']]);
-    check('rail.horiz.type', 'cityPanel.ts:11959 type=button', btns.map((b) => b.type), ['button', 'button']);
-    check('rail.horiz.glyph', 'cityPanel.ts:11963 glyph innerHTML = cityRailIconHtml(iconId)', btns.map((b) => q(b, '.civ-v-icon-glyph').innerHTML), [m.cityRailIconHtml('icon-a'), m.cityRailIconHtml('icon-b')]);
-    check('rail.horiz.noStyle', 'cityPanel.ts:11973-11979 brak stylu gdy !vertical i iconPx=0', q(btns[0], '.civ-v-icon-glyph').getAttribute('style'), null);
+    check('rail.horiz.count', 'cityPanel.ts:11954 items.length (loop)', btns.length, 2);
+    check('rail.horiz.on', 'cityPanel.ts:11954 activeCityPanelTab === item.id ? " on"', btns.map((b) => b.className), ['civ-v-icon-btn', 'civ-v-icon-btn on']);
+    check('rail.horiz.pressed', 'cityPanel.ts:11958 aria-pressed', btns.map((b) => b.getAttribute('aria-pressed')), ['false', 'true']);
+    check('rail.horiz.label', 'cityPanel.ts:11956-11957 aria-label = title', btns.map((b) => [b.title, b.getAttribute('aria-label')]), [['Budowa', 'Budowa'], ['Handel', 'Handel']]);
+    check('rail.horiz.type', 'cityPanel.ts:11955 type=button', btns.map((b) => b.type), ['button', 'button']);
+    check('rail.horiz.glyph', 'cityPanel.ts:11960 glyph innerHTML = cityRailIconHtml(iconId)', btns.map((b) => q(b, '.civ-v-icon-glyph').innerHTML), [m.cityRailIconHtml('icon-a'), m.cityRailIconHtml('icon-b')]);
+    check('rail.horiz.noStyle', 'cityPanel.ts:11969-11972 no style when !vertical and iconPx=0', q(btns[0], '.civ-v-icon-glyph').getAttribute('style'), null);
 
     mount = fresh();
     m.renderCityIconRail(mount, items, true, false);
     check('rail.vert.class', 'cityPanel.ts:11949 civ-v-icon-rail-vert', q(mount, ':scope > div')?.className, 'civ-v-icon-rail civ-v-icon-rail-vert');
-    check('rail.vert.glyph24', 'cityPanel.ts:11970-11972 vertical 24px', q(mount, '.civ-v-icon-glyph').style.width, '24px');
+    check('rail.vert.glyph24', 'cityPanel.ts:11966-11967 vertical 24px', q(mount, '.civ-v-icon-glyph').style.width, '24px');
 
     mount = fresh();
     m.renderCityIconRail(mount, items, true, true);
     check('rail.w3.class', 'cityPanel.ts:11948 civ-v-icon-rail-w3', q(mount, ':scope > div')?.className, 'civ-v-icon-rail civ-v-icon-rail-vert civ-v-icon-rail-w3');
-    check('rail.w3.glyph26', 'cityPanel.ts:11966-11969 w3 26px', [q(mount, '.civ-v-icon-glyph').style.width, q(mount, '.civ-v-icon-glyph').style.height], ['26px', '26px']);
+    check('rail.w3.glyph26', 'cityPanel.ts:11962-11963 w3 26px', [q(mount, '.civ-v-icon-glyph').style.width, q(mount, '.civ-v-icon-glyph').style.height], ['26px', '26px']);
 
-    // klik na nieaktywną: clearGarrisonPanel, ustawienie zakładki, rerender (pin :11984-11987)
+    // click on an inactive tab: clearGarrisonPanel, set tab, rerender (pin :11975-11981)
     mount = fresh();
     m.setK08aActiveCityPanelTab('handel');
     m.renderCityIconRail(mount, items, false, false);
     qa(mount, 'button')[0].click();
-    check('rail.click.inactive.calls', 'cityPanel.ts:11981-11983 clearGarrisonPanel; rerender', calls.slice(), ['clearGarrisonPanel', 'rerender']);
-    check('rail.click.inactive.tab', 'cityPanel.ts:11982 activeCityPanelTab = item.id', m.getK08aActiveCityPanelTab(), 'budowa');
-    // klik na drugi element przy aktywnym pierwszym: zakładka = id KLIKNIĘTEGO elementu (pin :11646)
+    check('rail.click.inactive.calls', 'cityPanel.ts:11977-11979 clearGarrisonPanel; rerender', calls.slice(), ['clearGarrisonPanel', 'rerender']);
+    check('rail.click.inactive.tab', 'cityPanel.ts:11978 activeCityPanelTab = item.id', m.getK08aActiveCityPanelTab(), 'budowa');
+    // click on the second element while the first is active: tab = id of the CLICKED element (pin :11978)
     mount = fresh();
     m.setK08aActiveCityPanelTab('budowa');
     m.renderCityIconRail(mount, items, false, false);
     qa(mount, 'button')[1].click();
-    check('rail.click.second.tab', 'cityPanel.ts:11982 activeCityPanelTab = item.id (drugi)', m.getK08aActiveCityPanelTab(), 'handel');
-    // klik na aktywną: brak efektów (pin :11644 if (activeCityPanelTab !== item.id))
+    check('rail.click.second.tab', 'cityPanel.ts:11978 activeCityPanelTab = item.id (second)', m.getK08aActiveCityPanelTab(), 'handel');
+    // click on the active tab: no effects (pin :11976 if (activeCityPanelTab !== item.id))
     mount = fresh();
     m.setK08aActiveCityPanelTab('budowa');
     m.renderCityIconRail(mount, items, false, false);
     qa(mount, 'button')[0].click();
-    check('rail.click.active.noop', 'cityPanel.ts:11980 brak efektów dla aktywnej', calls.slice(), []);
+    check('rail.click.active.noop', 'cityPanel.ts:11976 no effects for active tab', calls.slice(), []);
   }
 
   // ─── renderCityIconLeftRail (pin :11125-11133) ──────────────────────────────────────────────────────────────────
@@ -223,8 +223,8 @@ try {
     const iconMount = q(mount, '#cs-icon-rail-left');
     check('left.mount.class', 'cityPanel.ts:11129 civ-v-icon-rail-mount', iconMount?.className, 'civ-v-icon-rail-mount');
     const rail = q(mount, '#cs-icon-rail-left .civ-v-icon-rail');
-    check('left.rail.class', 'cityPanel.ts:11133 vert+w3', rail?.className, 'civ-v-icon-rail civ-v-icon-rail-vert civ-v-icon-rail-w3');
-    check('left.rail.count', 'cityPanel.ts:11133 CITY_PANEL_ICONS_LEFT', qa(mount, '#cs-icon-rail-left button').length, m.CITY_PANEL_ICONS_LEFT.length);
+    check('left.rail.class', 'cityPanel.ts:11132 vert+w3', rail?.className, 'civ-v-icon-rail civ-v-icon-rail-vert civ-v-icon-rail-w3');
+    check('left.rail.count', 'cityPanel.ts:11132 CITY_PANEL_ICONS_LEFT (call; definition :11890)', qa(mount, '#cs-icon-rail-left button').length, m.CITY_PANEL_ICONS_LEFT.length);
   }
 
   // ─── renderCityExitFooter (pin :11042-11052) ────────────────────────────────────────────────────────────────────
@@ -234,11 +234,11 @@ try {
     m.renderCityExitFooter(mount, () => n++);
     const wrap = q(mount, ':scope > div');
     check('footer.class', 'cityPanel.ts:11043 civ-v-exit-foot', wrap?.className, 'civ-v-exit-foot');
-    check('footer.btn', 'cityPanel.ts:11046 data-city-exit title', [q(mount, '[data-city-exit]')?.title, q(mount, '[data-city-exit]')?.className], ['Wróć na mapę świata (Esc)', 'civ-v-exit-map-btn civ-v-exit-foot-btn']);
-    check('footer.hint', 'cityPanel.ts:11050 hint', q(mount, '.civ-v-exit-foot-hint')?.textContent, 'Esc — szybkie zamknięcie');
-    check('footer.label', 'cityPanel.ts:11049 label', q(mount, '[data-city-exit] > span:last-child')?.textContent, 'Wróć na mapę');
+    check('footer.btn', 'cityPanel.ts:11045 data-city-exit title', [q(mount, '[data-city-exit]')?.title, q(mount, '[data-city-exit]')?.className], ['Wróć na mapę świata (Esc)', 'civ-v-exit-map-btn civ-v-exit-foot-btn']); // i18n-allow: pinned Polish UI text used as test expectation
+    check('footer.hint', 'cityPanel.ts:11049 hint', q(mount, '.civ-v-exit-foot-hint')?.textContent, 'Esc — szybkie zamknięcie'); // i18n-allow: pinned Polish UI text used as test expectation
+    check('footer.label', 'cityPanel.ts:11047 label', q(mount, '[data-city-exit] > span:last-child')?.textContent, 'Wróć na mapę'); // i18n-allow: pinned Polish UI text used as test expectation
     q(mount, '[data-city-exit]').click();
-    check('footer.click.calls', 'cityPanel.ts:11051 closeCityView(onClose) -> clearCityPanelUxMode, onClose', [calls.slice(), n], [['clearGarrisonPanel', 'disposeHoverDetailDock'], 1]);
+    check('footer.click.calls', 'cityPanel.ts:11050 closeCityView(onClose) -> clearCityPanelUxMode, onClose', [calls.slice(), n], [['clearGarrisonPanel', 'disposeHoverDetailDock'], 1]);
     check('footer.click.tab', 'K08A closeCityView -> zakładka budowa', m.getK08aActiveCityPanelTab(), 'budowa');
   }
 
@@ -247,33 +247,33 @@ try {
     const mount = fresh();
     let n = 0;
     m.renderCivMapChrome(mount, city, () => n++);
-    check('chrome.stack', 'cityPanel.ts:11393 civ-v-map-bottom-stack', !!q(mount, ':scope > .civ-v-map-bottom-stack'), true);
+    check('chrome.stack', 'cityPanel.ts:11394 civ-v-map-bottom-stack', !!q(mount, ':scope > .civ-v-map-bottom-stack'), true);
     check('chrome.btn', 'cityPanel.ts:11396 #civ-v-map-close', q(mount, '#civ-v-map-close')?.title, 'Wróć na mapę świata (Esc)');
-    check('chrome.hint', 'cityPanel.ts:11402 hint', q(mount, '.civ-v-exit-foot-hint')?.textContent, 'Esc — szybkie wyjście');
-    check('chrome.center.ids', 'cityPanel.ts:11404-11407', ['cs-okhead-ux', 'cs-oktoolbar-ux', 'cs-okmode'].map((id) => !!q(mount, '#cs-okolica-center #' + id)), [true, true, true]);
-    check('chrome.aux.hidden', 'cityPanel.ts:11410 hidden aria-hidden', [q(mount, '#cs-okolica-aux')?.hasAttribute('hidden'), q(mount, '#cs-okolica-aux')?.getAttribute('aria-hidden')], [true, 'true']);
-    check('chrome.aux.children', 'cityPanel.ts:11411-11414', ['cs-oksurowce', 'cs-okolica', 'cs-okstats', 'cs-okhint'].map((id) => !!q(mount, '#cs-okolica-aux > #' + id)), [true, true, true, true]);
-    check('chrome.stats.class', 'cityPanel.ts:11413 okstats is-collapsed', q(mount, '#cs-okstats')?.className, 'okstats is-collapsed');
+    check('chrome.hint', 'cityPanel.ts:11400 hint', q(mount, '.civ-v-exit-foot-hint')?.textContent, 'Esc — szybkie wyjście'); // i18n-allow: pinned Polish UI text used as test expectation
+    check('chrome.center.ids', 'cityPanel.ts:11402-11405', ['cs-okhead-ux', 'cs-oktoolbar-ux', 'cs-okmode'].map((id) => !!q(mount, '#cs-okolica-center #' + id)), [true, true, true]);
+    check('chrome.aux.hidden', 'cityPanel.ts:11408 hidden aria-hidden', [q(mount, '#cs-okolica-aux')?.hasAttribute('hidden'), q(mount, '#cs-okolica-aux')?.getAttribute('aria-hidden')], [true, 'true']);
+    check('chrome.aux.children', 'cityPanel.ts:11409-11412', ['cs-oksurowce', 'cs-okolica', 'cs-okstats', 'cs-okhint'].map((id) => !!q(mount, '#cs-okolica-aux > #' + id)), [true, true, true, true]);
+    check('chrome.stats.class', 'cityPanel.ts:11411 okstats is-collapsed', q(mount, '#cs-okstats')?.className, 'okstats is-collapsed');
     q(mount, '#civ-v-map-close').click();
-    check('chrome.click', 'cityPanel.ts:11415 closeCityView(onClose)', [calls.slice(), n], [['clearGarrisonPanel', 'disposeHoverDetailDock'], 1]);
+    check('chrome.click', 'cityPanel.ts:11414 closeCityView(onClose)', [calls.slice(), n], [['clearGarrisonPanel', 'disposeHoverDetailDock'], 1]);
   }
 
-  // ─── withW4TabCard (pin :11987-12003) ───────────────────────────────────────────────────────────────────────────
+  // ─── withW4TabCard (pin :11987-12002) ───────────────────────────────────────────────────────────────────────────
   {
     const parent = fresh();
     let seen = null;
     m.withW4TabCard(parent, 'cs-x', city, (body) => { seen = body; body.dataset.probe = '1'; }, { scrollable: true });
     const card = q(parent, ':scope > div');
-    check('w4.scroll.card', 'cityPanel.ts:11992 civ-w4-tab-card--scroll', card?.className, 'civ-w4-tab-card civ-w4-tab-card--scroll');
-    check('w4.id', 'cityPanel.ts:11993 card.id', card?.id, 'cs-x');
-    check('w4.body', 'cityPanel.ts:11995-11996 body class', seen?.className, 'civ-w4-tab-body civ-w4-tab-body--scroll');
-    check('w4.body.parent', 'cityPanel.ts:11998 card.appendChild(body)', seen?.parentElement === card, true);
+    check('w4.scroll.card', 'cityPanel.ts:11994 civ-w4-tab-card--scroll', card?.className, 'civ-w4-tab-card civ-w4-tab-card--scroll');
+    check('w4.id', 'cityPanel.ts:11996 card.id', card?.id, 'cs-x');
+    check('w4.body', 'cityPanel.ts:11997-11998 body class', seen?.className, 'civ-w4-tab-body civ-w4-tab-body--scroll');
+    check('w4.body.parent', 'cityPanel.ts:11999 card.appendChild(body)', seen?.parentElement === card, true);
     const p2 = fresh();
     m.withW4TabCard(p2, undefined, city, () => {}, undefined);
     const c2 = q(p2, ':scope > div');
-    check('w4.plain.card', 'cityPanel.ts:11992 bez opts', c2?.className, 'civ-w4-tab-card');
-    check('w4.plain.noid', 'cityPanel.ts:11993 brak id gdy undefined', c2?.hasAttribute('id'), false);
-    check('w4.plain.body', 'cityPanel.ts:11995 body bez scroll', q(c2, ':scope > div')?.className, 'civ-w4-tab-body');
+    check('w4.plain.card', 'cityPanel.ts:11994 no opts', c2?.className, 'civ-w4-tab-card');
+    check('w4.plain.noid', 'cityPanel.ts:11996 no id when undefined', c2?.hasAttribute('id'), false);
+    check('w4.plain.body', 'cityPanel.ts:11997 body without scroll', q(c2, ':scope > div')?.className, 'civ-w4-tab-body');
   }
 
   // ─── renderOwnedBuildingsBar (pin :9593-9613) ───────────────────────────────────────────────────────────────────
@@ -282,11 +282,11 @@ try {
     let mount = fresh();
     m.renderOwnedBuildingsBar(mount, city, null);
     const bar = q(mount, 'button.bld-owned-bar');
-    check('owned.cfg-undef.label', 'cityPanel.ts:9596 count ?? 0', bar?.getAttribute('aria-label'), 'Budynki w mieście (0) — pokaż szczegóły');
-    check('owned.type', 'cityPanel.ts:9597 type=button', bar?.type, 'button');
-    check('owned.chev', 'cityPanel.ts:9610 chevron', q(bar, '.bld-owned-chevron')?.textContent, 'ℹ szczegóły');
-    check('owned.left.text', 'cityPanel.ts:9604 span text', q(bar, ':scope > span:first-child > span:last-child')?.textContent, 'Budynki w mieście (0)');
-    check('owned.left.style', 'cityPanel.ts:9605 cssText', q(bar, ':scope > span').getAttribute('style'), 'display: inline-flex; align-items: center; gap: 0.4em;');
+    check('owned.cfg-undef.label', 'cityPanel.ts:9599 aria-label (count ?? 0 from 9596)', bar?.getAttribute('aria-label'), 'Budynki w mieście (0) — pokaż szczegóły'); // i18n-allow: pinned Polish UI text used as test expectation
+    check('owned.type', 'cityPanel.ts:9598 type=button', bar?.type, 'button');
+    check('owned.chev', 'cityPanel.ts:9604-9605 chevron', q(bar, '.bld-owned-chevron')?.textContent, 'ℹ szczegóły'); // i18n-allow: pinned Polish UI text used as test expectation
+    check('owned.left.text', 'cityPanel.ts:9601 span text', q(bar, ':scope > span:first-child > span:last-child')?.textContent, 'Budynki w mieście (0)'); // i18n-allow: pinned Polish UI text used as test expectation
+    check('owned.left.style', 'cityPanel.ts:9602 cssText', q(bar, ':scope > span').getAttribute('style'), 'display: inline-flex; align-items: center; gap: 0.4em;');
     check('owned.single', 'cityPanel.ts:9596-9612 jeden przycisk w mount', qa(mount, 'button').length, 1);
 
     host.cfg.getBuiltBuildingIds = (cid) => (cid === 1 ? ['a', 'b', 'c'] : undefined);
@@ -341,7 +341,7 @@ try {
     check('scale.accessor', 'K08B-Z3 getK07aScalePx() zwraca wartość z setK07aScalePx (round-trip akcesora)', m.getK07aScalePx(), 20);
     const mount = fresh();
     m.renderCityIconRail(mount, items, true, false);
-    check('scale.vertical.unchanged', 'cityPanel.ts:11970 gałąź vertical (24px) ma pierwszeństwo przed iconPx', q(mount, '.civ-v-icon-glyph').style.width, '24px');
+    check('scale.vertical.unchanged', 'cityPanel.ts:11965-11967 vertical branch (24px) takes precedence over iconPx', q(mount, '.civ-v-icon-glyph').style.width, '24px');
     m.setK07aScalePx(10);
   }
 } catch (e) {

@@ -119,7 +119,7 @@ export const batchByName = (name) => {
  * (`clearGarrisonPanel`, `rerender`) przechodzą przez akcesory K08A/K07A i `requireK08aDeps()` — tak jak K08A-Z2/Z3.
  */
 export const LINE_SUBS = [
-  // renderCityIconRail (pin :11941-11986)
+  // renderCityIconRail (pin :11941-11985; the a..b range below ends on blank line 11986)
   { a: 11941, b: 11986, from: 'Math.round(scalePx * ', to: 'Math.round(getK07aScalePx() * ', why: 'K08B-Z3 scalePx (stan K07A) -> getK07aScalePx' },
   { a: 11941, b: 11986, from: "activeCityPanelTab === item.id ? ' on'", to: "getK08aActiveCityPanelTab() === item.id ? ' on'", why: 'K08B-Z3 activeCityPanelTab (K08A) -> akcesor' },
   { a: 11941, b: 11986, from: "activeCityPanelTab === item.id ? 'true'", to: "getK08aActiveCityPanelTab() === item.id ? 'true'", why: 'K08B-Z3 activeCityPanelTab (aria-pressed) -> akcesor' },
