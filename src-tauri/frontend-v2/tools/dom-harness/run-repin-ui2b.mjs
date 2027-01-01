@@ -204,8 +204,12 @@ const LIB = () => {
       } else if (sc.kind === 'split') {
         U.sp.showArmySplitPanel({ hexLabel: sc.hexLabel, units: units(sc.n, false), destHexes: sc.dests, onSplit: act('onSplit'), onCancel: act('onCancel') });
       } else if (sc.kind === 'picker') {
-        // Web 07d2fbd72 (`gra/src/ui/unitReplacePicker.ts:181-183`) reads the cost from `moneyCost`, web 86d510c from `surcharge`:
-        // the fixture supplies both so affordability is computed the same way on both sides (otherwise web greys out every option).
+        // WORKAROUND FIXTURE (H6, R-CLAUDE-D5-HARNESS-CZERWONE-PORT-20270101 r2, objection 1): web pin 07d2fbd72
+        // (gra/src/ui/unitReplacePicker.ts:158 "Koszt = pełna rekrutacja", :181-183 affordability from o.moneyCost, :211 cost text)
+        // reads moneyCost as the FULL recruitment cost. The fixture has no full cost, so it passes the surcharge here.
+        // Effect: on the web side the numbers and affordability are the surcharge, not the full cost. This semantic gap is NOT
+        // hidden by the workaround; it is port gap P5 (locales/pl/ui-panels.ftl:130 "Dopłata = …", port affordable = skarb >= surcharge),
+        // reported to owners D3/D6 in round 2; it stays among the ui2b differences (U5).
         const options = U.side === 'web' ? sc.options.map((o) => ({ ...o, moneyCost: o.surcharge })) : sc.options.map((o) => ({ ...o, affordable: sc.skarb >= o.surcharge }));
         U.rp.showUnitReplacePicker({ unitName: 'Wojownik & <co>', options, skarb: sc.skarb, onPick: act('onPick'), onCancel: sc.cancel ? act('onCancel') : undefined });
       } else if (sc.kind === 'siege') {
@@ -563,7 +567,7 @@ try {
   if (OUT) {
     const steps = Object.fromEntries(Object.entries(web).map(([k, v]) => [k, v.map(h16)]));
     const png = Object.fromEntries(webShots.map((s) => [s.key, createHash('sha256').update(s.png).digest('hex')]));
-    writeFileSync(OUT, JSON.stringify({ topic: 'R-RUSTPORT-REPIN-UI-2-B-Q1', source: 'web origin/main 86d510c66 (Chromium 141, git archive gra/src gra/data)', webVectorsSha256: webHash, viewports: VIEWPORTS, pngSha256: png, stepSha256_16: steps }, null, 0).replace(/\],"/g, '],\n"') + '\n');
+    writeFileSync(OUT, JSON.stringify({ topic: 'R-RUSTPORT-REPIN-UI-2-B-Q1', source: 'web --web-dir ' + resolve(WEB_DIR).split('/').pop() + ' (Chromium 141, git archive gra/src gra/data; version identity: webVectorsSha256)', webVectorsSha256: webHash, viewports: VIEWPORTS, pngSha256: png, stepSha256_16: steps }, null, 0).replace(/\],"/g, '],\n"') + '\n');
   }
   if (argOf('--out-full')) writeFileSync(argOf('--out-full'), JSON.stringify({ webVectorsSha256: webHash, vectors: web }) + '\n');
   const steps = [...groups.values()].reduce((a, g) => a + g.steps, 0);
