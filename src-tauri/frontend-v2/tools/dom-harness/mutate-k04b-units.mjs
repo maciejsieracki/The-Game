@@ -49,7 +49,7 @@ const MUTANTS = [
   ['podzial', 'split-doPuli-off-by-one', 'doPuli: split.doPuli,', 'doPuli: split.doPuli + 1,'],
   ['podzial', 'split-puli-uses-pct-plus-1', 'pctPuli: procentPuliImperiumZBudynkowK04b(pctB, bounds),', 'pctPuli: procentPuliImperiumZBudynkowK04b(pctB + 1, bounds),'],
   // --- paski surowcow ---
-  ['stock', 'strip-label-raw-key', 'const label = stockLabels[e.k] ?? e.k;', 'const label = e.k;'],
+  ['stock', 'strip-label-raw-key', 'const label = stockResourceText(e.k, stockLabels);', 'const label = e.k;'],
   ['stock', 'strip-no-core', '.filter(e => e.v > 0 || CS_RES_STRIP_CORE.has(e.k));', '.filter(e => e.v > 0);'],
   ['stock', 'strip-round-not-floor', 'Math.floor(pool[k] ?? 0) })', 'Math.round(pool[k] ?? 0) })'],
   ['stock', 'recruit-no-cost-keys', 'const cost = item.stockCost;', 'const cost = {};'],
@@ -58,7 +58,7 @@ const MUTANTS = [
   ['stock', 'recruit-order-reversed', '...CS_RES_STRIP_ORDER.filter(k => seen.has(k)),', '...CS_RES_STRIP_ORDER.filter(k => seen.has(k)).reverse(),'],
   ['stock', 'recruit-accepts-buildings', "if (item.kind !== 'unit') continue;", "if (item.kind !== 'unit' && item.kind !== 'building') continue;"],
   ['stock', 'recruit-qty-not-floor', 'const qty = Math.floor(input.pool[key] ?? 0);', 'const qty = input.pool[key] ?? 0;'],
-  ['stock', 'recruit-label-raw-key', 'const label = input.stockLabels[key] ?? key;', 'const label = key;'],
+  ['stock', 'recruit-label-raw-key', 'const label = stockResourceText(key, input.stockLabels);', 'const label = key;'],
   // --- kolejka / przyciski / przeciaganie ---
   ['queue', 'addItem-no-queued-guard', "if (ctx.queue.some(q => q.kind === 'building' && q.id === item.id)) return null;", ''],
   ['queue', 'addItem-upgrade-ignored', "if (!opts?.upgrade && (ctx.builtIds ?? []).includes(item.id)) return null;", "if ((ctx.builtIds ?? []).includes(item.id)) return null;"],
@@ -68,7 +68,7 @@ const MUTANTS = [
   ['queue', 'btn-stock-from-cost-not-dto', "const missing: StockCostMap = item.kind === 'building' ? item.stockMissing : {};", 'const missing: StockCostMap = {};'],
   ['queue', 'btn-skarb-undef-false', 'const stac = ctx.skarb === undefined ? true : ctx.skarb >= goldKoszt;', 'const stac = ctx.skarb === undefined ? false : ctx.skarb >= goldKoszt;'],
   ['queue', 'btn-purchase-title-gold', 'else buyTitle = `Kup natychmiast za ${goldKoszt} złota', 'else buyTitle = `Kup natychmiast za ${goldKoszt + 1} złota'],
-  ['queue', 'btn-missing-raw-label', '.map(([k, v]) => `${v} ${ctx.stockLabels[k] ?? k}`)', '.map(([k, v]) => `${v} ${k}`)'],
+  ['queue', 'btn-missing-raw-label', '.map(([k, v]) => `${v} ${stockResourceText(k, ctx.stockLabels)}`)', '.map(([k, v]) => `${v} ${k}`)'],
   ['queue', 'btn-build-ignores-upgrade', 'ctx.onBuild(ctx.upgrade ? { upgrade: true } : undefined);', 'ctx.onBuild(undefined);'],
   ['queue', 'btn-purchase-ignores-wired', 'const canBuy = !!(purchaseHook && stac && canBuild);', 'const canBuy = !!(stac && canBuild);'],
   ['queue', 'drag-same-index-allowed', 'if (!Number.isFinite(toIndex) || toIndex === dragFromIndex) {', 'if (!Number.isFinite(toIndex)) {'],

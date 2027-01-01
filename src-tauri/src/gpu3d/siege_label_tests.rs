@@ -356,7 +356,7 @@ fn window_redraw_places_the_label_by_css_pixels_at_any_pixel_ratio() {
     let ctx = match GpuContext::new_headless() {
         Ok(ctx) => ctx,
         Err(err @ GpuError::NoAdapter(_)) => {
-            eprintln!("SKIPPED [gpu3d siege label redraw]: no GPU adapter ({err})");
+            crate::gpu3d::test_gpu::no_adapter("gpu3d siege label redraw", &err);
             return;
         }
         Err(other) => panic!("unexpected GPU error: {other}"),
@@ -436,7 +436,7 @@ fn window_picture_shows_the_siege_label_near_and_far() {
     let ctx = match GpuContext::new_headless() {
         Ok(ctx) => ctx,
         Err(err @ GpuError::NoAdapter(_)) => {
-            eprintln!("SKIPPED [gpu3d siege label picture]: no GPU adapter ({err})");
+            crate::gpu3d::test_gpu::no_adapter("gpu3d siege label picture", &err);
             return;
         }
         Err(other) => panic!("unexpected GPU error: {other}"),

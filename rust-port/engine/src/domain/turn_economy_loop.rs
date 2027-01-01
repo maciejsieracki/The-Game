@@ -41,12 +41,14 @@ use crate::domain::ai_turn_core::{difficulty_level, owner_epoch};
 use crate::domain::building_costs::p6_7b::{
     built_ids_for_spichlerz_yields, SpichlerzCityBonusState,
 };
+use crate::domain::city_growth::p6_7a::empire_food::EmpireFoodState;
 use crate::domain::city_growth::p6_7a::growth_v85::{
     compute_growth_percent_v85, get_city_ration_level, GrowthPercentInput,
 };
 use crate::domain::city_growth::p6_7a::happiness::compute_growth_happiness_netto;
 use crate::domain::city_growth::p6_7a::SpichlerzCityBonusState as GrowthSpichlerz;
 use crate::domain::city_growth::p6_7a::{compute_city_food_balance_v85, GameDifficulty};
+use crate::domain::city_growth::p6_7a::{EmpireFoodRuntime, OwnerFoodStates};
 use crate::domain::city_growth::repin_b3::{
     route_cash_for_city, wealth_params_for_owner, WealthModParams,
 };
@@ -68,7 +70,8 @@ use crate::domain::okolica::{
     compute_lost_to_nearer_sibling_by_city, is_land_workable_hex, js_floor_nonneg,
     resolve_worked_tiles, OkolicaYield, ResolveWorkedTilesOpts,
 };
-use crate::domain::playable::{PlayableCity, PlayableState, HUMAN_PLAYER_ID};
+use crate::domain::order_effects_culture::{city_border_radius, load_culture_params};
+use crate::domain::playable::{base_type_id, PlayableCity, PlayableState, HUMAN_PLAYER_ID};
 use crate::domain::production_units::split_praca;
 use crate::domain::recruitment::manpower::{
     city_manpower_max, civ_manpower_matrix_mults, load_manpower_regen_params, tick_manpower_regen,
@@ -76,12 +79,13 @@ use crate::domain::recruitment::manpower::{
 };
 use crate::domain::render_frame::build_terrain;
 use crate::domain::terrain::city_founding::p6_6b::cities::{
+    default_poziom_racji, default_procent_rozwoj_wyzywienie,
     fresh_wealth_state as city_fresh_wealth_state, normalize_podzial_handlu, City,
     CityPodzialHandlu, CityPodzialPracy, FoodBuffer, WealthState as CityWealthState,
 };
 use crate::domain::terrain::city_founding::p6_6b::empire_city_defaults::resolve_city_podzial_pracy;
 use crate::domain::terrain::city_range_for_population;
-use crate::domain::territory::TerritoryNode;
+use crate::domain::territory::{territory_owner_at, TerritoryNode};
 use crate::domain::turn_economy::economy_upkeep_p1::read_city_food_buffer;
 use crate::domain::turn_economy::economy_upkeep_p1::FoodBuffer as EconFoodBuffer;
 use crate::domain::turn_economy::wealth::{
@@ -92,9 +96,16 @@ use crate::domain::turn_economy_advance::{
     advance_city_economy_resources_with_map, advance_city_economy_upkeep_health, owner_era_for,
     AdvanceCityEconomyInput, AdvanceResourceOutcome, UpkeepHealthInput, UpkeepHealthOutcome,
 };
-use crate::domain::turn_economy_inputs_podzial::{
-    ai_seed_podzial_handlu, fresh_owner_default_podzial_handlu,
+use crate::domain::turn_economy_attrition::AttritionUnit;
+use crate::domain::turn_economy_empirefood::{EmpireFoodBlockState, FoodUnit};
+use crate::domain::turn_economy_inputs_native::{
+    build_all_territory_nodes, StateSources, StateSourcesWorld,
 };
+use crate::domain::turn_economy_inputs_podzial::{
+    ai_seed_podzial_handlu, fresh_owner_default_podzial_handlu, init_owner_default_podzial_handlu,
+    init_owner_default_podzial_pracy, seed_city_owner_defaults_podzial,
+};
+use crate::domain::turn_economy_inputs_state::MennicaZlotoGraceState;
 use crate::domain::turn_economy_inputs_wonders::{
     build_wonder_city_yields_by_owner_map, PlacedWonderRef,
 };
@@ -104,6 +115,13 @@ use crate::domain::turn_economy_resources::{
 use crate::domain::turn_economy_territory::{
     okolica_city_of, territory_nodes_of, TerrainContext, TerrainInputs,
 };
+use crate::domain::turn_economy_tick::EconUnit;
+use crate::domain::turn_economy_upkeep::unit_rows_from_json_str;
+use crate::domain::turn_economy_wire::{
+    run_economy_tick_for_game_with_food, EmpireFoodWireInput, GameEconomyContext,
+    GameEconomyTickOutcome,
+};
+use crate::domain::types::Difficulty;
 
 /// Pola `City` weba, ktorych nie ma w `state::City` (patrz ZALOZENIA).
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -1138,16 +1156,22 @@ fn session_yield_map(state: &PlayableState) -> BuildMap {
     BuildMap::new(hexes, paths)
 }
 
+/// D6-104 stages B2 and C: persisted economy state, production loop and population growth.
+#[path = "turn_economy_session.rs"]
+pub mod session;
+
 /// Static game data of the yields, parsed once.
-struct YieldData {
+pub(crate) struct YieldData {
     terrain: TerrainYieldsFile,
-    matrix: CivMatrixFile,
-    buildings: Vec<Building>,
+    pub(crate) matrix: CivMatrixFile,
+    pub(crate) buildings: Vec<Building>,
     wonders: Wonders,
-    econ: Value,
+    pub(crate) econ: Value,
+    society: Value,
+    unit_rows: Vec<crate::domain::turn_economy::economy_upkeep_p2::UnitRow>,
 }
 
-fn yield_data() -> &'static YieldData {
+pub(crate) fn yield_data() -> &'static YieldData {
     static DATA: OnceLock<YieldData> = OnceLock::new();
     DATA.get_or_init(|| YieldData {
         terrain: parse_terrain_yields().expect("embedded terrain-yields.json"),
@@ -1156,6 +1180,10 @@ fn yield_data() -> &'static YieldData {
         wonders: parse_wonders().expect("embedded wonders.json"),
         econ: serde_json::from_str(include_str!("../../data/econ-params.json"))
             .expect("embedded econ-params.json"),
+        society: serde_json::from_str(include_str!("../../data/society-params.json"))
+            .expect("embedded society-params.json"),
+        unit_rows: unit_rows_from_json_str(include_str!("../../data/units.json"))
+            .expect("embedded units.json"),
     })
 }
 
@@ -1165,7 +1193,7 @@ fn state_owner_id(owner: PlayerId) -> i64 {
 
 /// Web `ownerCivMap.get(owner)` from the session (main.ts:38247-38252): the seat's civilization, else the start
 /// plan, else (primary human seat only, main.ts:38249-38251) the fallback `'grecy'`.
-fn state_owner_civ(state: &PlayableState, owner: PlayerId) -> Option<String> {
+pub(crate) fn state_owner_civ(state: &PlayableState, owner: PlayerId) -> Option<String> {
     if let Some(p) = state.players.iter().find(|p| p.id == owner) {
         if !p.civilization.is_empty() {
             return Some(p.civilization.clone());
@@ -1185,7 +1213,8 @@ fn state_owner_civ(state: &PlayableState, owner: PlayerId) -> Option<String> {
 
 /// A session city as a freshly founded web `City` (`cities.ts` `foundCity` / `foundCityAt`): the state keeps only
 /// id, owner, position and population, so every other field has its founding value (rations, work splits,
-/// worked-tile focus `zrownowazone` in auto mode, no manual tiles, no stock).
+/// worked-tile focus `zrownowazone` in auto mode, no manual tiles). The stock (`surowce`) is attached by the caller
+/// from `economy.city_stock`.
 fn state_city(c: &PlayableCity) -> City {
     City {
         id: c.id.get().to_string(),
@@ -1194,9 +1223,19 @@ fn state_city(c: &PlayableCity) -> City {
         r: f64::from(c.position.y()),
         name: c.name.clone(),
         population: f64::from(c.population),
+        // Founding values of web `foundCityAt` (`cities.ts:1391-1405`).
+        wealth_state: Some(city_fresh_wealth_state()),
+        wealth_immunity_remaining: Some(FOUNDING_WEALTH_IMMUNITY_TURNS),
+        procent_rozwoj: Some(default_procent_rozwoj_wyzywienie()),
+        poziom_racji: Some(default_poziom_racji()),
+        poziom_racji_override: Some(false),
+        auto_wyzywienie: Some(true),
         ..City::default()
     }
 }
+
+/// Web `foundCityAt` `wealthImmunityRemaining: 5` (`cities.ts:1393`).
+const FOUNDING_WEALTH_IMMUNITY_TURNS: f64 = 5.0;
 
 /// Trade routes of the city economy. The route state and its recalculation arrive with row 60 of the D6
 /// register; until then the list is empty, as in the web before the trade technology and a contact.
@@ -1206,9 +1245,9 @@ fn session_trade_route_cash() -> (f64, f64) {
 
 /// Science per turn of every city of `owner`, keyed by city id (web `tick.nauka` of each of its cities).
 ///
-/// Inputs the session state does not have are the web values of a new session: empire default Handel split
-/// (player `freshOwnerDefaultPodzialHandlu`, AI `aiSeedPodzialHandlu`, `main.ts:6212-6236`), no order multipliers (first turn of an order), no manual
-/// Work tax, no trade routes, no administrator, no access to Gold.
+/// Inputs the session state does not have are explicit gaps (report R-CLAUDE-D6-TURA-EKONOMIA-20261231, round 2,
+/// gaps L1-L13): no order multipliers, no manual Work tax, no trade routes, no administrator, no access to Gold.
+/// The empire default Handel and Praca splits are seeded from the city defaults (`init_owner_default_podzial_*`).
 #[must_use]
 pub fn city_science_by_city(state: &PlayableState, owner: PlayerId) -> BTreeMap<u64, f64> {
     let mut out = BTreeMap::new();
@@ -1373,6 +1412,351 @@ pub fn city_science_by_city(state: &PlayableState, owner: PlayerId) -> BTreeMap<
 #[must_use]
 pub fn city_science_for_owner(state: &PlayableState, owner: PlayerId) -> f64 {
     city_science_by_city(state, owner).values().sum()
+}
+
+/// Result of one economy tick of the session state (web `advanceCityEconomy` with the bank block, `main.ts:38356`).
+pub struct SessionEconomyTick {
+    /// Cities after the tick, in `state.cities` order.
+    pub cities: Vec<City>,
+    /// Per-city extras after the tick (`oblegane`, `garnizon`, `manpower`), keyed by the city id text.
+    pub extras: BTreeMap<String, CityLoopExtra>,
+    /// Mint gold grace state after the tick.
+    pub grace: MennicaZlotoGraceState,
+    /// Web tick outcome: banks per owner (treasury deltas) and the tick result.
+    pub outcome: GameEconomyTickOutcome,
+    /// Web `empireFoodStates` after the tick, keyed by owner id.
+    pub empire_food_states: Vec<(u64, session::PlayableEmpireFood)>,
+    /// Web `econUnits` of this tick with the food fields (`camping`, `onOwnTerritory`).
+    pub food_units: Vec<FoodUnit>,
+}
+
+/// Builds the economy tick context from the session state (`GameEconomyContext`, stage A of
+/// R-CLAUDE-D6-TURA-EKONOMIA-20261231) and runs one tick over the cities of the state.
+///
+/// Sources read from the state: map and terrain, cities (population, culture, position, stock from
+/// `economy.city_stock`), buildings per city, placed world wonders, civilizations, humans, researched techs, era
+/// (`owner_epoch`), trade-based and native gold access and the active resource labels (`StateSources`), the culture
+/// border radius. Inputs the state does not have are explicit gaps (report R-CLAUDE-D6-TURA-EKONOMIA-20261231,
+/// round 2, gaps L1-L13): no order multipliers, no manual Work tax, no trade routes, no econ units, no forts
+/// territory nodes, no owner-level hex ownership, no explored-tech set. No value is taken from a web new-game default
+/// for these inputs; they are left empty on purpose.
+#[must_use]
+pub fn run_session_economy_tick(state: &PlayableState) -> SessionEconomyTick {
+    let data = yield_data();
+    let difficulty_label = match difficulty_level(&state.params.difficulty) {
+        1 => "easy",
+        3 => "hard",
+        _ => "normal",
+    };
+    let difficulty = match difficulty_label {
+        "easy" => Difficulty::Easy,
+        "hard" => Difficulty::Hard,
+        _ => Difficulty::Normal,
+    };
+    let map = session_yield_map(state);
+    let terrain = TerrainContext {
+        map: &map,
+        terrain_yields: &data.terrain,
+    };
+    let mut cities: Vec<City> = state.cities.iter().map(state_city).collect();
+    // Web `city.surowce`: the session keeps the stock per city id in `economy.city_stock` (stage B1 writes it back).
+    for (city, session_city) in cities.iter_mut().zip(&state.cities) {
+        city.surowce = state
+            .economy
+            .city_stock
+            .get(&session_city.id.get())
+            .cloned();
+        if let Some(growth) = state
+            .economy
+            .city_growth_by_city
+            .get(&session_city.id.get())
+        {
+            growth.overlay(city);
+        }
+    }
+
+    let owners: BTreeSet<PlayerId> = state
+        .players
+        .iter()
+        .map(|p| p.id)
+        .chain(state.cities.iter().map(|c| c.owner_id))
+        .collect();
+    let humans: BTreeSet<i64> = state
+        .players
+        .iter()
+        .filter(|p| p.is_human)
+        .map(|p| state_owner_id(p.id))
+        .collect();
+    let ai_owners: Vec<i64> = owners
+        .iter()
+        .map(|&o| state_owner_id(o))
+        .filter(|o| !humans.contains(o))
+        .collect();
+    let human_list: Vec<i64> = humans.iter().copied().collect();
+    let civ: BTreeMap<i64, String> = owners
+        .iter()
+        .filter_map(|&o| state_owner_civ(state, o).map(|c| (state_owner_id(o), c)))
+        .collect();
+
+    let mut def_handlu = init_owner_default_podzial_handlu(&human_list, &ai_owners);
+    let mut def_pracy = init_owner_default_podzial_pracy(&human_list, &ai_owners);
+    // Web `aiSeedPodzialHandlu` (`ai.ts:7634`, pin `07d2fbd72`) for every AI owner, as `city_science_by_city` does.
+    for &ai in &ai_owners {
+        def_handlu.insert(ai, ai_seed_podzial_handlu());
+    }
+    for city in &cities {
+        seed_city_owner_defaults_podzial(
+            city,
+            &|x| humans.contains(&x),
+            &mut def_handlu,
+            &mut def_pracy,
+        );
+    }
+
+    let built: BTreeMap<String, Vec<String>> = state
+        .stores
+        .buildings_by_city
+        .iter()
+        .map(|(id, b)| (id.to_string(), b.clone()))
+        .collect();
+    let placed: Vec<PlacedWonderRef> = state
+        .placed_world_wonders
+        .iter()
+        .map(|w| PlacedWonderRef {
+            owner_id: state_owner_id(w.owner_id),
+            wonder_id: w.wonder_id.clone(),
+        })
+        .collect();
+    let mut capital: BTreeMap<i64, String> = BTreeMap::new();
+    for city in state.cities.iter().filter(|c| c.is_capital) {
+        capital
+            .entry(state_owner_id(city.owner_id))
+            .or_insert_with(|| city.id.get().to_string());
+    }
+    let tax: BTreeMap<i64, f64> = BTreeMap::new();
+    let order: BTreeMap<String, OrderYieldMults> = BTreeMap::new();
+    let explored_techs: BTreeSet<String> = BTreeSet::new();
+    let owner_list: Vec<i64> = owners.iter().map(|&o| state_owner_id(o)).collect();
+
+    // Era and techs per owner (`empireEpochForOwner`, `unlockedTechSetForOwner`).
+    let era_by_owner: BTreeMap<i64, f64> = owners
+        .iter()
+        .map(|&o| (state_owner_id(o), owner_epoch(state, o)))
+        .collect();
+    let tech_by_owner: BTreeMap<i64, BTreeSet<String>> = state
+        .stores
+        .researched_techs_by_owner
+        .iter()
+        .filter_map(|(o, t)| i64::try_from(*o).ok().map(|o| (o, t.clone())))
+        .collect();
+
+    // Native gold access and active labels per owner (`StateSources`, `main.ts:5088-5121`, `:3234-3258`).
+    let culture_params = load_culture_params(Some(&data.society), difficulty);
+    let border = |k: f64| f64::from(city_border_radius(k, &culture_params));
+    let era_fn = |o: i64| era_by_owner.get(&o).copied().unwrap_or(1.0);
+    let (native_by_owner, labels_by_owner, on_own_territory) = {
+        let kultura: BTreeMap<String, f64> = state
+            .cities
+            .iter()
+            .map(|c| (c.id.get().to_string(), f64::from(c.culture)))
+            .collect();
+        let placed_layers: Vec<(String, Vec<String>)> = state
+            .map
+            .improvements
+            .iter()
+            .map(|e| {
+                let layers = e
+                    .ulepszenia
+                    .clone()
+                    .unwrap_or_else(|| e.ulepszenie.iter().cloned().collect());
+                (format!("{},{}", e.position.x(), e.position.y()), layers)
+            })
+            .collect();
+        let hex_owners = std::collections::HashMap::new();
+        let world = StateSourcesWorld {
+            cities: &cities,
+            built_by_city: &built,
+            placed: &placed_layers,
+            extra_territory_nodes: &[],
+            map: &map,
+            hex_owners: &hex_owners,
+            kultura_by_city: &kultura,
+        };
+        let sources = StateSources::new(world, &[], &era_fn, &border);
+        let native: BTreeMap<i64, bool> = owner_list
+            .iter()
+            .map(|&o| (o, sources.native_zloto_access(o)))
+            .collect();
+        let labels: BTreeMap<i64, Vec<String>> = owner_list
+            .iter()
+            .map(|&o| (o, sources.empire_active_labels(o)))
+            .collect();
+        // Web `territoryOwnerAt(u.q, u.r, buildAllTerritoryNodes()) === u.ownerId` (`main.ts:38243`).
+        let nodes = build_all_territory_nodes(&sources.world);
+        let on_own: Vec<bool> = state
+            .units
+            .iter()
+            .map(|u| {
+                territory_owner_at(u.position.x(), u.position.y(), &nodes)
+                    == Some(state_owner_id(u.owner_id))
+            })
+            .collect();
+        (native, labels, on_own)
+    };
+    let native_fn = |o: i64| native_by_owner.get(&o).copied().unwrap_or(false);
+    let labels_fn = |o: i64| labels_by_owner.get(&o).cloned().unwrap_or_default();
+    let tech_fn = |o: i64| tech_by_owner.get(&o).cloned().unwrap_or_default();
+    let player_era = owner_epoch(state, HUMAN_PLAYER_ID);
+
+    // Web `econUnits` (`main.ts:38233-38246`): every unit; `camping` = garrisoned, which the session does not
+    // keep yet, so it is false.
+    let unit_type = |u: &crate::domain::playable::PlayableUnit| -> String {
+        state
+            .economy
+            .units
+            .get(&u.id.get())
+            .and_then(|entry| entry.type_id.clone())
+            .unwrap_or_else(|| base_type_id(u.kind).to_owned())
+    };
+    let econ_units: Vec<EconUnit> = state
+        .units
+        .iter()
+        .map(|u| EconUnit {
+            owner_id: state_owner_id(u.owner_id),
+            type_id: unit_type(u),
+        })
+        .collect();
+    let food_units: Vec<FoodUnit> = state
+        .units
+        .iter()
+        .zip(&on_own_territory)
+        .map(|(u, &on_own)| FoodUnit {
+            owner_id: state_owner_id(u.owner_id),
+            type_id: unit_type(u),
+            camping: false,
+            on_own_territory: on_own,
+            in_garnizon: false,
+            garrison_city_id: None,
+        })
+        .collect();
+
+    let gctx = GameEconomyContext {
+        difficulty: difficulty_label,
+        player_era,
+        player_zbadane: &explored_techs,
+        econ_params: &data.econ,
+        terrain: &terrain,
+        matrix: &data.matrix,
+        buildings: &data.buildings,
+        unit_rows: &data.unit_rows,
+        society_params: Some(&data.society),
+        wonders: &data.wonders,
+        built_by_city: &built,
+        owner_civ_by_owner_id: &civ,
+        order_mult_by_city: &order,
+        owner_default_podzial_handlu_by_owner: &def_handlu,
+        owner_default_podzial_pracy_by_owner: &def_pracy,
+        trade_routes: &[],
+        placed_wonders: &placed,
+        pending_manual_work_tax_by_owner: &tax,
+        capital_city_id_by_owner: &capital,
+        human_owner_ids: &humans,
+        econ_units: &econ_units,
+        owner_era: &era_fn,
+        owner_tech: &tech_fn,
+        native_zloto_access: &native_fn,
+        empire_active_labels: &labels_fn,
+    };
+    // Web `city.oblegane` of the besieged cities (`main.ts:38357`).
+    let mut extras: BTreeMap<String, CityLoopExtra> = state
+        .oblegane
+        .iter()
+        .map(|id| {
+            (
+                id.get().to_string(),
+                CityLoopExtra {
+                    oblegane: true,
+                    garnizon: None,
+                    manpower: state.economy.manpower_by_city.get(&id.get()).copied(),
+                },
+            )
+        })
+        .collect();
+    let mut grace = MennicaZlotoGraceState::default();
+    // Web `empireFoodStates` of the owners (`main.ts:38569`); the runtime caches are rebuilt every turn.
+    let mut food_states = OwnerFoodStates::new();
+    for (&owner, food) in &state.economy.empire_food_by_owner {
+        if let Ok(owner) = i64::try_from(owner) {
+            food_states.set(
+                owner,
+                EmpireFoodState {
+                    zapasy_panstwa: food.state_stock,
+                    procent_rozwoj: food.development_percent,
+                    tury_ujemnych_zapasow: food.negative_stock_turns,
+                },
+            );
+        }
+    }
+    let typ_city_copy: BTreeSet<i64> = state
+        .start_plan
+        .as_ref()
+        .map(|plan| {
+            plan.typ_city_copy_owners
+                .iter()
+                .map(|&o| state_owner_id(o))
+                .collect()
+        })
+        .unwrap_or_default();
+    let mut runtime = EmpireFoodRuntime::default();
+    // Army starvation losses belong to their own topic (register D6-85): no units are handed to the attrition.
+    let mut attrition_units = Vec::new();
+    let mut siege_cities = Vec::new();
+    let mut besieger_by_city = BTreeMap::new();
+    let health = |_: &str| 0.0;
+    let max_hp = |_: &AttritionUnit| 0.0;
+    let outcome = run_economy_tick_for_game_with_food(
+        &mut cities,
+        &mut extras,
+        &mut grace,
+        &gctx,
+        None,
+        Some(EmpireFoodWireInput {
+            econ_units: &food_units,
+            typ_city_copy_owners: &typ_city_copy,
+            unit_health_by_type: &health,
+            runtime_max_hp: &max_hp,
+            state: EmpireFoodBlockState {
+                states: &mut food_states,
+                runtime: &mut runtime,
+                units: &mut attrition_units,
+                siege_cities: &mut siege_cities,
+                besieger_by_city: &mut besieger_by_city,
+            },
+        }),
+    );
+    let empire_food_states: Vec<(u64, session::PlayableEmpireFood)> = food_states
+        .keys()
+        .into_iter()
+        .filter_map(|owner| {
+            let food = food_states.get(owner)?;
+            Some((
+                u64::try_from(owner).ok()?,
+                session::PlayableEmpireFood {
+                    state_stock: food.zapasy_panstwa,
+                    development_percent: food.procent_rozwoj,
+                    negative_stock_turns: food.tury_ujemnych_zapasow,
+                },
+            ))
+        })
+        .collect();
+    SessionEconomyTick {
+        cities,
+        extras,
+        grace,
+        outcome,
+        empire_food_states,
+        food_units,
+    }
 }
 
 #[cfg(test)]

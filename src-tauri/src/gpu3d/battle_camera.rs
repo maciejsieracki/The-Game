@@ -1537,7 +1537,7 @@ mod tests {
         let ctx = match civ_renderer::gpu::GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d battle camera]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d battle camera", &err);
                 return;
             }
         };
@@ -1649,7 +1649,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d battle bars]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d battle bars", &err);
                 return;
             }
         };
@@ -1738,7 +1738,7 @@ mod tests {
         let ctx = match civ_renderer::gpu::GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d battle bars]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d battle bars", &err);
                 return;
             }
         };

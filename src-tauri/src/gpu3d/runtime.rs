@@ -28,7 +28,9 @@ use super::battle_camera::{canvas_of, tick_battle_camera};
 use super::camera::{CameraRig, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
 use super::hint::Hint;
-use super::map_click::{hex_visible, run_click, ClickEffect, ClickTracker, MapMouse};
+use super::map_click::{
+    hex_visible, map_cursor_at, run_click, ClickEffect, ClickTracker, MapCursor, MapMouse,
+};
 use super::map_ui::MapUi;
 use super::march_audio::{MarchAudioEvent, UnitsSeen};
 use super::move_anim::{capture, detect, marching_unit, ActiveMove};
@@ -40,6 +42,7 @@ use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene
 use super::siege_end::SiegeEndDesk;
 use super::siege_labels;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
+use super::sign_list::{replace_signs, shows_signs};
 use super::state_event::{MainEvent, UnitArrived};
 use super::window_keys::BattleSignal;
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
@@ -127,6 +130,8 @@ pub struct ThreadArgs {
     pub to_main: Box<dyn Fn(MainEvent) -> bool + Send>,
     /// Tells `main` that a battle has covered or left the map.
     pub battle_to_main: Box<dyn Fn(bool) + Send>,
+    /// Sets the cursor of the map window to a [`MapCursor`] (`applyMapCanvasCursor`).
+    pub cursor_to_window: Box<dyn Fn(MapCursor) + Send>,
     /// Shows the message of a click over the map.
     pub show_hint: Box<dyn Fn(Hint) + Send>,
     /// A new surface after the graphics card was lost.
@@ -407,6 +412,12 @@ pub(crate) struct World {
     /// The message of the last click, shown by the loop ([`send_to_main`]).
     hint: Option<Hint>,
     show_hint: Box<dyn Fn(Hint) + Send>,
+    /// The cursor last sent to the map window (`None` = none sent yet).
+    cursor: Option<MapCursor>,
+    /// The cursor over the last hovered hex, kept until the engine state changes
+    /// (cleared by [`World::reload`] and by a map input other than a move).
+    cursor_at: Option<(HexCoord, MapCursor)>,
+    cursor_to_window: Box<dyn Fn(MapCursor) + Send>,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -456,6 +467,12 @@ impl WorldDrawList {
         self.frame_slot = self.frame_slot + with.len() - removed;
     }
 
+    /// Puts `signs` in place of the signs at the end of the objects (a camera
+    /// step or a glide frame changes only the tail of the list).
+    fn set_signs(&mut self, signs: &[SharedBatch]) {
+        self.frame_slot = replace_signs(&mut self.batches, self.objects_at, self.frame_slot, signs);
+    }
+
     /// Runs `draw` on the list with `extra` (this frame's billboards) in
     /// the frame slot, then takes them out again.
     fn with_frame<T>(
@@ -489,6 +506,8 @@ impl World {
     /// The loop has failed: the end screen and the panels go away, a siege
     /// battle ends in the engine and `main` hears of it.
     fn end_failed_battle(&mut self, engine: &SharedEngine) {
+        // `end_siege` changes the engine without a reload.
+        self.cursor_at = None;
         let Some(siege) = self.siege.as_mut() else {
             return;
         };
@@ -516,6 +535,7 @@ impl World {
         self.move_anim = None;
         self.move_units = None;
         self.march_sent = false;
+        self.cursor_at = None;
         let mut origin = None;
         match self.scene.as_mut() {
             Some(scene) if scene.generation() == generation => {
@@ -660,7 +680,24 @@ impl World {
         if self.move_anim.is_none() {
             self.move_units = None;
         }
+        self.sync_signs()?;
         Ok(true)
+    }
+
+    /// Puts the current signs of the scene at the end of the objects and of
+    /// the cached draw list; nothing when they are already there.
+    fn sync_signs(&mut self) -> Result<(), String> {
+        let Some(scene) = self.scene.as_ref() else {
+            return Ok(());
+        };
+        let signs = scene.sign_batches()?;
+        if shows_signs(&self.objects, &signs) {
+            return Ok(());
+        }
+        let end = self.objects.len();
+        replace_signs(&mut self.objects, 0, end, &signs);
+        self.draw.set_signs(&signs);
+        Ok(())
     }
 
     /// `setZoomLod(dist, minDist, maxDist)` after a camera change
@@ -673,10 +710,13 @@ impl World {
         let (min_dist, max_dist) = controller.dist_limits();
         if let Some(scene) = self.scene.as_mut() {
             scene.set_badge_zoom_lod(focus.dist)?;
+            // `applyGeneralRingLod` / `applySmallPartLod` of the stars run in
+            // every web frame, not only on a zoom level change.
+            scene.set_sign_lod(focus.dist, rig.client_rect().height);
         }
         let zoom = zoom_flags_at(focus.dist, min_dist, max_dist);
         if zoom == self.zoom {
-            return Ok(());
+            return self.sync_signs();
         }
         self.zoom = zoom;
         if let Some(scene) = self.scene.as_mut() {
@@ -830,6 +870,47 @@ impl World {
         Ok(changed)
     }
 
+    /// Sends the cursor over the map to its window when it changed (web
+    /// `applyMapCanvasCursor`, `main.ts:14733`). A unit cursor needs a pointer
+    /// move over the map with a selected unit; a battle, the choice "city or
+    /// unit?", the city panel, a glide, the build mode, a pointer that left and
+    /// a nothing-selected map give the default cursor.
+    fn send_cursor(
+        &mut self,
+        engine: &SharedEngine,
+        rig: &CameraRig,
+        moved: bool,
+    ) -> Result<(), String> {
+        let idle = !moved
+            || self.battle.is_open()
+            || self.city_pick.is_open()
+            || rig.city_panel_open()
+            || self.move_anim.is_some();
+        let hover = match self.scene.as_ref() {
+            Some(scene) if !idle => scene.hover_hex(),
+            _ => None,
+        };
+        // The cursor depends on the hex under the pointer and on the state of
+        // the engine only; the last result is kept per hex (web `hoverKey`,
+        // `main.ts:32318`) until a state change clears it.
+        let kind = match (self.scene.as_ref(), hover) {
+            (Some(scene), Some(hex)) => match self.cursor_at {
+                Some((at, kind)) if at == hex => kind,
+                _ => {
+                    let kind = map_cursor_at(scene, engine, hex)?;
+                    self.cursor_at = Some((hex, kind));
+                    kind
+                }
+            },
+            _ => MapCursor::Default,
+        };
+        if self.cursor != Some(kind) {
+            self.cursor = Some(kind);
+            (self.cursor_to_window)(kind);
+        }
+        Ok(())
+    }
+
     /// A left click on the map (canvas `mouseup`, [`run_click`]), ignored
     /// while a unit moves (`if (isAnimating) return;`, `main.ts:32373`). With
     /// the choice "city or unit?" open it lands on the backdrop of the web
@@ -841,6 +922,15 @@ impl World {
         rig: &CameraRig,
         mouse: MapMouse,
     ) -> Result<ClickEffect, String> {
+        if mouse == MapMouse::Dismiss {
+            // The right button drops the selection as Escape does (`clear_selection`); the city pick stays open,
+            // as in the web `mouseup` of button 2.
+            return Ok(if self.clear_selection(engine)? {
+                ClickEffect::Changed { moved: false }
+            } else {
+                ClickEffect::None
+            });
+        }
         let MapMouse::Release(click) = mouse else {
             let shown = self.scene.as_ref().map(SessionScene::generation);
             self.to_main.extend(shown.map(MainEvent::map_pressed));
@@ -1010,6 +1100,14 @@ fn map_input(
     input: &WindowInput,
     report: impl FnOnce(String),
 ) {
+    // Anything but a pointer move may change the engine state (a click, Escape,
+    // the interface of `main`): the cursor kept per hex is then stale.
+    if !matches!(
+        input,
+        WindowInput::MouseMove { .. } | WindowInput::CursorLeft
+    ) {
+        world.cursor_at = None;
+    }
     if let WindowInput::MapUi(ui) = input {
         match world.set_map_ui(ui) {
             Ok(true) => state.camera_changed(),
@@ -1056,7 +1154,15 @@ fn map_input(
         _ => Ok(false),
     };
     if world.battle.is_open() {
-        if let Err(e) = badge {
+        let cursor = if matches!(
+            input,
+            WindowInput::MouseMove { .. } | WindowInput::CursorLeft
+        ) {
+            world.send_cursor(engine, rig, false).err()
+        } else {
+            None
+        };
+        if let Some(e) = badge.err().or(cursor) {
             report(e);
         }
         // Before the M key, like the capture listener of the web (`battleScene.ts:3523-3524`).
@@ -1085,6 +1191,16 @@ fn map_input(
         WindowInput::CursorLeft => badge,
         WindowInput::KeyDown { key } if key == "Escape" => world.clear_selection(engine),
         _ => Ok(false),
+    };
+    // The cursor follows the hover that `hover_at` has just set.
+    let changed = match input {
+        WindowInput::MouseMove { .. } => {
+            changed.and_then(|c| world.send_cursor(engine, rig, true).map(|()| c))
+        }
+        WindowInput::CursorLeft => {
+            changed.and_then(|c| world.send_cursor(engine, rig, false).map(|()| c))
+        }
+        _ => changed,
     };
     match changed {
         Ok(true) => state.camera_changed(),
@@ -1145,6 +1261,9 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         map_ui: None,
         hint: None,
         show_hint: Box::new(drop),
+        cursor: None,
+        cursor_at: None,
+        cursor_to_window: Box::new(drop),
     }
 }
 
@@ -1188,6 +1307,18 @@ pub(crate) fn test_map_input(
 #[cfg(test)]
 pub(crate) const fn test_battle(world: &mut World) -> &mut BattleOverlay {
     &mut world.battle
+}
+
+/// Keeps `kind` as the cursor of `hex`, as a pointer move over it does.
+#[cfg(test)]
+pub(crate) fn test_keep_cursor(world: &mut World, hex: HexCoord, kind: MapCursor) {
+    world.cursor_at = Some((hex, kind));
+}
+
+/// The cursor kept per hex, if any.
+#[cfg(test)]
+pub(crate) fn test_kept_cursor(world: &World) -> Option<(HexCoord, MapCursor)> {
+    world.cursor_at
 }
 
 /// Lets a test world run the siege battle of `engine`, like `thread_main`.
@@ -1630,6 +1761,11 @@ pub(super) fn tick_frame(
         // (`tick_battle`): a window without an area advances no battle time.
         let wall_ms = if state.drawable() { dt * 1000.0 } else { 0.0 };
         siege.frame(state, &mut world.battle, wall_ms, report);
+        // A siege command changes the engine without a reload (a step, or the
+        // end of the battle applied here): the cursor kept per hex is stale.
+        if siege.take_engine_touched() {
+            world.cursor_at = None;
+        }
         if siege.take_gesture() {
             world
                 .to_main
@@ -1696,6 +1832,7 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         autopilot,
         to_main,
         battle_to_main,
+        cursor_to_window,
         show_hint,
         renew,
         on_failed: _,
@@ -1739,6 +1876,9 @@ fn thread_main(args: ThreadArgs) -> Result<(), String> {
         map_ui: None,
         hint: None,
         show_hint,
+        cursor: None,
+        cursor_at: None,
+        cursor_to_window,
     };
     let mut world = LastEvents::of_loop(&mut world, &engine, &to_main);
     let mut battle_signal = BattleSignal::new(battle_to_main);
@@ -2905,6 +3045,204 @@ mod tests {
         }
     }
 
+    /// The window gets the cursor of the map once per change: a move onto a
+    /// reachable hex sends its kind, a repeat sends nothing, the pointer leaving
+    /// and a battle over the map send the default.
+    #[test]
+    fn window_cursor_is_sent_once_per_change() {
+        let mut lp = SelectionLoop::new();
+        let (_, from, _) = lp.select_with_far_route();
+        let near = lp.near(from);
+        let sent: Arc<Mutex<Vec<MapCursor>>> = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&sent);
+        lp.world.cursor_to_window = Box::new(move |kind| log.lock().expect("sent").push(kind));
+        let taken =
+            |sent: &Arc<Mutex<Vec<MapCursor>>>| std::mem::take(&mut *sent.lock().expect("sent"));
+
+        lp.cursor_on(near);
+        assert_eq!(
+            taken(&sent),
+            [MapCursor::Move],
+            "a move onto a reachable hex"
+        );
+        lp.cursor_on(near);
+        lp.input(&WindowInput::MouseMove { x: 641.0, y: 400.0 });
+        assert!(taken(&sent).is_empty(), "the same hex sends nothing");
+        lp.input(&WindowInput::CursorLeft);
+        assert_eq!(taken(&sent), [MapCursor::Default], "the pointer left");
+        lp.input(&WindowInput::CursorLeft);
+        assert!(taken(&sent).is_empty(), "the default is not sent twice");
+
+        lp.cursor_on(near);
+        assert_eq!(taken(&sent), [MapCursor::Move]);
+        let battle = crate::gpu3d::battle::tests::setup(civ_view_model::BattleSide::Atk);
+        lp.world.battle.sync(Some(&battle)).expect("battle opens");
+        lp.input(&WindowInput::MouseMove { x: 640.0, y: 400.0 });
+        assert_eq!(
+            taken(&sent),
+            [MapCursor::Default],
+            "a battle covers the map"
+        );
+    }
+
+    /// The cursor kept for a hex is dropped by a state change: the selection
+    /// cleared by Escape changes the cursor under the same pointer.
+    #[test]
+    fn cursor_over_a_hex_follows_the_selection_made_there() {
+        let mut lp = SelectionLoop::new();
+        let (_, from, _) = lp.select_with_far_route();
+        let near = lp.near(from);
+        let sent: Arc<Mutex<Vec<MapCursor>>> = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&sent);
+        lp.world.cursor_to_window = Box::new(move |kind| log.lock().expect("sent").push(kind));
+
+        lp.cursor_on(near);
+        assert_eq!(
+            std::mem::take(&mut *sent.lock().expect("sent")),
+            [MapCursor::Move]
+        );
+        lp.input(&WindowInput::KeyDown {
+            key: "Escape".into(),
+        });
+        lp.input(&WindowInput::MouseMove { x: 640.0, y: 400.0 });
+        assert_eq!(
+            std::mem::take(&mut *sent.lock().expect("sent")),
+            [MapCursor::Default],
+            "nothing is selected any more"
+        );
+    }
+
+    /// A state change of the engine (a reload) drops the cursor kept for a hex:
+    /// the selection cleared by a command changes the cursor under the same pointer.
+    #[test]
+    fn cursor_over_a_hex_follows_a_reload_of_the_engine() {
+        let mut lp = SelectionLoop::new();
+        let (_, from, _) = lp.select_with_far_route();
+        let near = lp.near(from);
+        let sent: Arc<Mutex<Vec<MapCursor>>> = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&sent);
+        lp.world.cursor_to_window = Box::new(move |kind| log.lock().expect("sent").push(kind));
+
+        lp.cursor_on(near);
+        assert_eq!(
+            std::mem::take(&mut *sent.lock().expect("sent")),
+            [MapCursor::Move]
+        );
+        assert!(
+            lp.world.cursor_at.is_some(),
+            "the cursor of the hex is kept"
+        );
+        lp.command(EngineCommand::ClearSelection);
+        assert!(
+            lp.world.cursor_at.is_none(),
+            "the reload drops the kept cursor"
+        );
+        lp.input(&WindowInput::MouseMove { x: 640.0, y: 400.0 });
+        assert_eq!(
+            std::mem::take(&mut *sent.lock().expect("sent")),
+            [MapCursor::Default],
+            "the engine state changed under the pointer"
+        );
+    }
+
+    /// A press on the map (any input but a pointer move) drops the cursor kept
+    /// for a hex, even when no reload came: the engine changed without one
+    /// here, so the next pointer move over the same hex must send the cursor of
+    /// the new state, not the kept one.
+    #[test]
+    fn a_press_drops_the_cursor_kept_for_a_hex() {
+        let mut lp = SelectionLoop::new();
+        let (_, from, _) = lp.select_with_far_route();
+        let near = lp.near(from);
+        let sent: Arc<Mutex<Vec<MapCursor>>> = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&sent);
+        lp.world.cursor_to_window = Box::new(move |kind| log.lock().expect("sent").push(kind));
+
+        lp.cursor_on(near);
+        assert_eq!(
+            std::mem::take(&mut *sent.lock().expect("sent")),
+            [MapCursor::Move]
+        );
+        assert!(
+            lp.world.cursor_at.is_some(),
+            "the cursor of the hex is kept"
+        );
+        // The selection is cleared in the engine, but no reload follows.
+        SelectionLoop::send(&lp.engine, EngineCommand::ClearSelection);
+        lp.input(&WindowInput::MouseDown {
+            button: 0,
+            x: 640.0,
+            y: 400.0,
+        });
+        assert!(
+            lp.world.cursor_at.is_none(),
+            "a press drops the kept cursor"
+        );
+        lp.input(&WindowInput::MouseMove { x: 640.0, y: 400.0 });
+        assert_eq!(
+            std::mem::take(&mut *sent.lock().expect("sent")),
+            [MapCursor::Default],
+            "the cursor is read from the engine state, not kept"
+        );
+    }
+
+    /// A build mode that places a city, an improvement or a wonder gives the
+    /// default cursor over a reachable hex while the unit stays selected (web
+    /// `main.ts:32272`); an open panel with nothing chosen keeps the unit cursor.
+    /// Opening the panel clears the selection (web `onOpenBuild`), so the unit
+    /// is selected again with the panel open.
+    #[test]
+    fn a_placing_build_mode_gives_the_default_cursor() {
+        let mut lp = SelectionLoop::new();
+        let (id, from, _) = lp.select_with_far_route();
+        let near = lp.near(from);
+        let sent: Arc<Mutex<Vec<MapCursor>>> = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&sent);
+        lp.world.cursor_to_window = Box::new(move |kind| log.lock().expect("sent").push(kind));
+        let taken =
+            |sent: &Arc<Mutex<Vec<MapCursor>>>| std::mem::take(&mut *sent.lock().expect("sent"));
+        let selected = |lp: &SelectionLoop| {
+            lp.world
+                .scene
+                .as_ref()
+                .is_some_and(|scene| scene.selected_unit().is_some())
+        };
+        let build_mode = |lp: &SelectionLoop, mode: serde_json::Value| {
+            serde_json::from_value::<WindowInput>(serde_json::json!({
+                "kind": "mapUi",
+                "sessionGeneration": lp.generation,
+                "borders": true,
+                "tradeRoutes": true,
+                "workers": true,
+                "cityPanel": null,
+                "buildMode": mode,
+            }))
+            .expect("map ui")
+        };
+
+        let open = build_mode(&lp, serde_json::json!({ "kind": "open" }));
+        lp.input(&open);
+        taken(&sent);
+        lp.command(EngineCommand::SelectUnit { unit_id: id });
+        assert!(selected(&lp), "the unit is selected with the panel open");
+        lp.cursor_on(near);
+        assert_eq!(
+            taken(&sent),
+            [MapCursor::Move],
+            "an open panel with nothing chosen places nothing"
+        );
+
+        let city = build_mode(&lp, serde_json::json!({ "kind": "city" }));
+        lp.input(&city);
+        lp.input(&WindowInput::MouseMove { x: 640.0, y: 400.0 });
+        assert!(selected(&lp), "choosing a city keeps the selection");
+        assert_eq!(
+            taken(&sent),
+            [MapCursor::Default],
+            "a city is placed under the pointer"
+        );
+    }
+
     #[test]
     fn open_battle_freezes_the_world_camera() {
         // main.ts:44285 `if (!isBattleSceneOpen()) camCtrl.update();` and
@@ -2974,7 +3312,7 @@ mod tests {
             let ctx = match GpuContext::new_headless() {
                 Ok(ctx) => ctx,
                 Err(err) => {
-                    eprintln!("SKIPPED [gpu3d lod window]: {err}");
+                    crate::gpu3d::test_gpu::no_adapter("gpu3d lod window", &err);
                     return None;
                 }
             };
@@ -3330,7 +3668,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d large map cache]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d large map cache", &err);
                 return;
             }
         };
@@ -3419,6 +3757,8 @@ mod tests {
             let part = self.frames.scene.unit_object_batches().expect("units");
             self.draw.splice_objects(self.units.clone(), &part);
             self.units.end = self.units.start + part.len();
+            let signs = self.frames.scene.sign_batches().expect("signs");
+            self.draw.set_signs(&signs);
             id
         }
 
@@ -3567,9 +3907,285 @@ mod tests {
         // A glide frame moves one token.
         let before = w.draw.batches.clone();
         let id = w.glide(3);
-        let own = [format!("unit:{id}#"), format!("plate:{id}/")];
+        let own = [
+            format!("unit:{id}#"),
+            format!("plate:{id}/"),
+            format!("owner:{id}/"),
+        ];
         let own = own.each_ref().map(String::as_str);
         of(&w.new_batches(&before, "glide"), &own);
+    }
+
+    /// A window loop over a session frame whose units carry every sign
+    /// (`test_sign_frame`).
+    struct SignWindow {
+        lp: SelectionLoop,
+        map: civ_client::MapStatic,
+        dto: civ_view_model::RenderLayersDto,
+    }
+
+    /// Sign kinds of the web and the label prefixes of the list.
+    const SIGN_KINDS: [&str; 6] = [
+        "stars",
+        "commander",
+        "barracks",
+        "forge",
+        "owner",
+        "general",
+    ];
+
+    impl SignWindow {
+        fn new() -> Self {
+            let mut lp = SelectionLoop::new();
+            let scene = test_scene_mut(&mut lp.world);
+            let (map, dto) = scene.test_sign_frame();
+            let map = scene.test_show(&map, &dto);
+            let mut w = Self { lp, map, dto };
+            w.recompose();
+            w.camera(10.0);
+            w
+        }
+
+        /// The list of a new state (`World::reload`, without the engine).
+        fn recompose(&mut self) {
+            let world = &mut self.lp.world;
+            let scene = world.scene.as_ref().expect("scene");
+            world.objects = scene.object_batches(&world.zoom).expect("objects");
+            world.draw = WorldDrawList::build(scene, &world.objects).expect("draw");
+        }
+
+        /// A new frame of `self.dto`.
+        fn apply(&mut self) {
+            let (map, dto) = (&self.map, &self.dto);
+            test_scene_mut(&mut self.lp.world).test_apply(map, dto);
+            self.recompose();
+        }
+
+        /// Looks at the unit 9301 from `dist`, as a frame of the loop does.
+        fn camera(&mut self, dist: f64) {
+            let hex = self.hex(9301);
+            self.lp.rig.apply(&WindowInput::FocusHex {
+                q: hex.q,
+                r: hex.r,
+                dist: Some(dist),
+            });
+            self.lp.world.set_zoom_lod(&self.lp.rig).expect("lod");
+        }
+
+        fn hex(&self, id: u64) -> civ_view_model::HexCoord {
+            let unit = self.dto.units.iter().find(|u| u.id.get() == id);
+            unit.expect("unit").hex
+        }
+
+        fn scene(&self) -> &SessionScene {
+            test_scene(&self.lp.world)
+        }
+
+        fn drawn(&self) -> &[SharedBatch] {
+            &self.lp.world.draw.batches
+        }
+
+        /// The drawn batches of the sign `kind` of unit `id`.
+        fn sign(&self, kind: &str, id: u64) -> Vec<SharedBatch> {
+            let (a, b) = (format!("{kind}:{id}/"), format!("{kind}:{id}#"));
+            let hit = |x: &&SharedBatch| x.label.starts_with(&a) || x.label.starts_with(&b);
+            self.drawn().iter().filter(hit).cloned().collect()
+        }
+
+        /// Batches per [`SIGN_KINDS`] of unit `id`.
+        fn signs_of(&self, id: u64) -> [usize; 6] {
+            SIGN_KINDS.map(|k| self.sign(k, id).len())
+        }
+
+        /// Every sign batch of the drawn list.
+        fn all_signs(&self) -> Vec<SharedBatch> {
+            let hit = |b: &&SharedBatch| super::super::sign_list::is_sign(b);
+            self.drawn().iter().filter(hit).cloned().collect()
+        }
+
+        /// The drawn list equals the plain exports of the renderer.
+        fn assert_list_is_exported(&self, event: &str) {
+            let (_, world) = self.scene().exported_batches(&self.lp.world.zoom);
+            assert!(self.drawn() == world, "{event}: list == exports");
+        }
+
+        /// Translation of the first instance of the first batch.
+        fn at(batches: &[SharedBatch]) -> [f64; 3] {
+            let m = batches.first().expect("a batch").matrices[0];
+            [12, 13, 14].map(|i| f64::from(m[i]))
+        }
+    }
+
+    /// R-CLAUDE-R3D-D2-ZNACZKI-ZETONU-20261231: the draw list of the window
+    /// holds every sign the web hangs on a token (`units.ts:6204-6237`): two
+    /// meshes per veteran star, the commander star, one quad per badge and
+    /// for the owner medallion, the 7-hex band of a general. A unit outside
+    /// `visibleIds` or outside the frame (fog of war) has none.
+    #[test]
+    fn window_list_draws_every_token_sign_and_none_of_a_hidden_unit() {
+        let mut w = SignWindow::new();
+        // [stars, commander, barracks, forge, owner, general]
+        assert_eq!(
+            w.signs_of(9301),
+            [6, 0, 1, 1, 1, 0],
+            "3 stars, levels 3 / 1"
+        );
+        assert_eq!(w.signs_of(9302), [2, 2, 0, 0, 1, 1], "1 star, commander");
+        assert_eq!(w.signs_of(9303), [0, 0, 0, 0, 1, 0], "no level");
+        assert_eq!(w.signs_of(9304), [4, 0, 0, 0, 1, 0], "foreign owner");
+        assert_eq!(w.signs_of(9305), [0; 6], "not in visibleIds");
+        w.assert_list_is_exported("first frame");
+
+        // The general leaves the frame (fog of war): all its signs go, the
+        // others stay the very batches.
+        let kept = w.sign("stars", 9301);
+        let gone = civ_view_model::UnitId::try_new(9302).expect("id");
+        w.dto.units.retain(|u| u.id != gone);
+        w.dto.stacks.visible_ids.retain(|&id| id != gone);
+        w.apply();
+        assert_eq!(w.signs_of(9302), [0; 6], "gone with the unit");
+        assert!(!w.drawn().iter().any(|b| b.label.starts_with("general:")));
+        let now = w.sign("stars", 9301);
+        assert!(kept.iter().zip(&now).all(|(a, b)| Arc::ptr_eq(a, b)));
+        w.assert_list_is_exported("unit gone");
+
+        // Still in the frame, but hidden under the stack.
+        let hidden = civ_view_model::UnitId::try_new(9301).expect("id");
+        w.dto.stacks.visible_ids.retain(|&id| id != hidden);
+        w.apply();
+        assert_eq!(w.signs_of(9301), [0; 6], "hidden under its stack");
+        w.assert_list_is_exported("hidden");
+    }
+
+    /// A glide frame of `World::tick_move` carries the signs and the band
+    /// along with their unit; the signs of the standing units stay.
+    #[test]
+    fn window_signs_follow_the_march_of_their_unit() {
+        use super::super::move_anim::DetectedMove;
+        let mut w = SignWindow::new();
+        let from = w.hex(9302);
+        let taken: std::collections::HashSet<_> = w.dto.units.iter().map(|u| u.hex).collect();
+        let near = [(1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1)];
+        let to = near
+            .iter()
+            .map(|&(q, r)| civ_view_model::HexCoord {
+                q: from.q + q,
+                r: from.r + r,
+            })
+            .find(|h| !taken.contains(h))
+            .expect("free neighbour");
+        let before = w.all_signs();
+        let token = |w: &SignWindow| {
+            let t = w.scene().units().expect("units").token("9302");
+            let (x, y, z) = t.expect("token").position();
+            [x, y, z]
+        };
+        let start = token(&w);
+        let at = ["stars", "commander", "owner"].map(|k| SignWindow::at(&w.sign(k, 9302)));
+        let band = w.sign("general", 9302)[0].clone();
+        let mv = DetectedMove {
+            id: "9302".to_owned(),
+            stack: vec!["9302".to_owned()],
+            from: HexCoord::new(from.q, from.r),
+            path: vec![HexCoord::new(to.q, to.r)],
+        };
+        let units = test_scene_mut(&mut w.lp.world).units_mut().expect("units");
+        w.lp.world.move_anim = Some(ActiveMove::start(units, &mv, 0.0));
+        test_scene_mut(&mut w.lp.world).set_gliding(true);
+
+        let mut frames = 0;
+        for step in 1..=200 {
+            let moving = w.lp.world.tick_move(f64::from(step) * 0.02).expect("tick");
+            if !moving {
+                break;
+            }
+            frames += 1;
+            w.assert_list_is_exported("glide");
+            let d: Vec<f64> = token(&w).iter().zip(start).map(|(a, b)| a - b).collect();
+            for (k, was) in ["stars", "commander", "owner"].into_iter().zip(at) {
+                let now = SignWindow::at(&w.sign(k, 9302));
+                for i in 0..3 {
+                    assert!(
+                        (now[i] - was[i] - d[i]).abs() < 1e-5,
+                        "{k} follows axis {i}"
+                    );
+                }
+            }
+            // The band follows the ground position (x, z); its height stays.
+            let ring = w.sign("general", 9302);
+            let m = ring[0].matrices[0];
+            let was = band.matrices[0];
+            for (i, axis) in [(12, 0), (14, 2)] {
+                assert!((f64::from(m[i] - was[i]) - d[axis]).abs() < 1e-5, "band");
+            }
+            for b in w.all_signs() {
+                let own = b.label.contains(":9302");
+                let same = before.iter().any(|a| Arc::ptr_eq(a, &b));
+                assert_eq!(same, !own, "{} after a glide frame", b.label);
+            }
+        }
+        assert!(frames > 3, "the march takes several frames: {frames}");
+        let d: Vec<f64> = token(&w).iter().zip(start).map(|(a, b)| a - b).collect();
+        assert!(d[0].hypot(d[2]) > 1.0, "the unit moved: {d:?}");
+    }
+
+    /// The camera standing builds nothing; far out the web hides the stars
+    /// (`applySmallPartLod`) and widens the band (`applyGeneralRingLod`), the
+    /// badges and the medallion stay; a step within a zoom level builds no
+    /// list.
+    #[test]
+    fn window_signs_follow_the_camera_lod_without_rebuilding() {
+        let mut w = SignWindow::new();
+        let width = |w: &SignWindow| {
+            let ring = w.sign("general", 9302);
+            let xs: Vec<f32> = ring[0].positions.iter().step_by(3).copied().collect();
+            let max = xs.iter().copied().fold(f32::MIN, f32::max);
+            let zs = ring[0].positions.iter().skip(2).step_by(3).copied();
+            (max, zs.fold(f32::MIN, f32::max))
+        };
+        let near_width = width(&w);
+        let exports = w.scene().sign_exports();
+        let drawn = w.drawn().to_vec();
+        let builds = list_builds();
+        for _ in 0..5 {
+            w.camera(10.0);
+        }
+        assert_eq!(w.scene().sign_exports(), exports, "standing camera");
+        assert_eq!(list_builds(), builds, "standing camera");
+        assert!(drawn.iter().zip(w.drawn()).all(|(a, b)| Arc::ptr_eq(a, b)));
+        assert_eq!(drawn.len(), w.drawn().len());
+
+        // Zoom out in small steps, every step checked against the exports.
+        let (mut inside_level, mut dist) = (false, 10.0);
+        let mut stars_at_far = true;
+        for _ in 0..80 {
+            let (zoom, builds) = (w.lp.world.zoom, list_builds());
+            let stars = w.sign("stars", 9301).len();
+            dist *= 1.06;
+            w.camera(dist);
+            w.assert_list_is_exported("zoom out");
+            stars_at_far = !w.sign("stars", 9301).is_empty();
+            if w.lp.world.zoom == zoom {
+                assert_eq!(list_builds(), builds, "no list inside a level");
+                inside_level |= stars != w.sign("stars", 9301).len();
+            }
+        }
+        assert!(!stars_at_far, "stars gone far out");
+        assert!(inside_level, "the stars went inside one zoom level");
+        assert_eq!(
+            w.signs_of(9301),
+            [0, 0, 1, 1, 1, 0],
+            "badges and medallion stay"
+        );
+        assert_eq!(w.signs_of(9302), [0, 0, 0, 0, 1, 1], "band stays");
+        let far_width = width(&w);
+        assert!(
+            far_width.0 > near_width.0 && far_width.1 > near_width.1,
+            "band wider far out: {near_width:?} -> {far_width:?}"
+        );
+        w.camera(10.0);
+        assert_eq!(w.signs_of(9301), [6, 0, 1, 1, 1, 0], "back near");
+        w.assert_list_is_exported("back near");
     }
 
     /// Criterion 1 for the billboards: a frame with a still camera draws the
@@ -3664,7 +4280,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d list uploads]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d list uploads", &err);
                 return;
             }
         };
@@ -3936,7 +4552,7 @@ mod tests {
         let mut ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d perf]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d perf", &err);
                 return;
             }
         };
@@ -4158,7 +4774,7 @@ mod tests {
         let mut ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d resize targets]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d resize targets", &err);
                 return;
             }
         };
@@ -4262,7 +4878,7 @@ mod tests {
         let mut ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d pixel ratio targets]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d pixel ratio targets", &err);
                 return;
             }
         };
@@ -4312,7 +4928,7 @@ mod tests {
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d window frames]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d window frames", &err);
                 return;
             }
         };
@@ -4417,7 +5033,7 @@ mod tests {
         let adapter = match pollster::block_on(instance.request_adapter(&options)) {
             Ok(adapter) => adapter,
             Err(err) => {
-                eprintln!("SKIPPED [gpu3d window resources]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("gpu3d window resources", &err);
                 return;
             }
         };

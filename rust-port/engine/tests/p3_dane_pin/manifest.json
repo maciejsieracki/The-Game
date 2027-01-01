@@ -1,0 +1,176 @@
+{
+ "derived": {
+  "army-consolidation-params.json": "c34e90cce6f2c004",
+  "diplomacy-aggressor-params.json": "f0ee0babffbbac47",
+  "diplomacy-tick-params.json": "438e96ec03a1cf8a",
+  "diplomacy-war-peace-params.json": "db04633646464ec3",
+  "war-allin-params.json": "0f5953c9b2c5f32f"
+ },
+ "files": {
+  "ai-params.json": {
+   "bytes": "937760ab550d14c4"
+  },
+  "auto-battle-params.json": {
+   "bytes": "376bd7ce508b32ed"
+  },
+  "buildings.json": {
+   "bytes": "9fa8f38405317d48"
+  },
+  "citizen-resource-upkeep.json": {
+   "bytes": "975c7489c78e2a1c"
+  },
+  "city-names-pools.json": {
+   "bytes": "8da84cf323e5a5b9"
+  },
+  "civ-ai.json": {
+   "bytes": "a03e050130d23cff"
+  },
+  "civ-matrix.json": {
+   "bytes": "0d7e7e85e5a6e015"
+  },
+  "civ-params.json": {
+   "bytes": "10b8ef1bf467b21d"
+  },
+  "civs.json": {
+   "bytes": "62b5f5878fa4d651"
+  },
+  "combat-params.json": {
+   "bytes": "ea3cb33199a0498f"
+  },
+  "counters.json": {
+   "bytes": "a78e267754e02144"
+  },
+  "diplomacy-acceptance-points.json": {
+   "bytes": "a24dcf42062704f5"
+  },
+  "diplomacy.json": {
+   "bytes": "6cc897e2c8a06f92"
+  },
+  "e-start-params.json": {
+   "bytes": "de49340ec496b45f"
+  },
+  "econ-params.json": {
+   "bytes": "2c6e284569a91f61"
+  },
+  "epoka-ludnosc-manpower.json": {
+   "bytes": "320c77bd5509fade"
+  },
+  "map-gen-params.json": {
+   "bytes": "9e90e5108893fe17"
+  },
+  "miasto-params.json": {
+   "bytes": "101c124a2a32780b"
+  },
+  "power-params.json": {
+   "bytes": "2a5151e400fae3e8"
+  },
+  "resources.json": {
+   "canonical": "e99a1cb41d3d1c27",
+   "port_ids": [
+    "/0/id",
+    "/1/id",
+    "/2/id",
+    "/3/id",
+    "/4/id",
+    "/5/id",
+    "/6/id",
+    "/7/id",
+    "/8/id",
+    "/9/id",
+    "/10/id",
+    "/11/id",
+    "/12/id",
+    "/13/id",
+    "/14/id"
+   ]
+  },
+  "society-params.json": {
+   "canonical": "903827ace8c86621",
+   "port_ids": [
+    "/religie_cywilizacji/0/id",
+    "/religie_cywilizacji/1/id",
+    "/religie_cywilizacji/2/id",
+    "/religie_cywilizacji/3/id",
+    "/religie_cywilizacji/4/id",
+    "/religie_cywilizacji/5/id",
+    "/religie_cywilizacji/6/id",
+    "/religie_cywilizacji/7/id",
+    "/religie_cywilizacji/8/id"
+   ]
+  },
+  "tech.json": {
+   "canonical": "a1efa8985fa9d04d",
+   "port_ids": [
+    "/technologie/0/id",
+    "/technologie/1/id",
+    "/technologie/2/id",
+    "/technologie/3/id",
+    "/technologie/4/id",
+    "/technologie/5/id",
+    "/technologie/6/id",
+    "/technologie/7/id",
+    "/technologie/8/id",
+    "/technologie/9/id",
+    "/technologie/10/id",
+    "/technologie/11/id",
+    "/technologie/12/id",
+    "/technologie/13/id",
+    "/technologie/14/id",
+    "/technologie/15/id",
+    "/technologie/16/id",
+    "/technologie/17/id",
+    "/technologie/18/id",
+    "/technologie/19/id",
+    "/technologie/20/id",
+    "/technologie/21/id",
+    "/technologie/22/id",
+    "/technologie/23/id",
+    "/technologie/24/id",
+    "/technologie/25/id",
+    "/technologie/26/id",
+    "/technologie/27/id",
+    "/technologie/28/id",
+    "/technologie/29/id",
+    "/technologie/30/id",
+    "/technologie/31/id"
+   ]
+  },
+  "terrain-combat.json": {
+   "bytes": "82f676518864b644"
+  },
+  "terrain-improvements.json": {
+   "bytes": "f0ec3b7efd55e3c9"
+  },
+  "terrain-movement.json": {
+   "bytes": "f9e49129aef6ad5a"
+  },
+  "terrain-yields.json": {
+   "bytes": "b4c21d958ef2b106"
+  },
+  "ui-params.json": {
+   "bytes": "01285ca8ac98fe1a"
+  },
+  "units.json": {
+   "bytes": "642eb20f6bd9e320"
+  },
+  "wonders.json": {
+   "bytes": "f4a4bf11e5f92242"
+  }
+ },
+ "missing": [
+  "army-consolidation-params.json",
+  "building-cards-top5.json",
+  "city-administrator-params.json",
+  "civ-music.json",
+  "diplomacy-aggressor-params.json",
+  "diplomacy-tick-params.json",
+  "diplomacy-war-peace-params.json",
+  "siege-engine-params.json",
+  "tech-cards-top5.json",
+  "war-allin-params.json",
+  "war-rules-params.json",
+  "war-weariness-params.json"
+ ],
+ "pin": "07d2fbd72",
+ "pin_json_count": 41
+}

@@ -136,6 +136,8 @@ function makeFixture(variant) {
     getProd: () => ({ kolejka: [], rekrutacja: [] }),
     gameData: () => ({ jednostki: {}, budynki: {} }),
     tileYield: () => ({ zywnosc: 1, praca: 2, handel: 0 }),
+    // K06B-OKOLICA: numeric copy of ringsTiles from the pin (cityPanel.ts:9867); the stub returned a string and broke the inflection of `pól`.
+    ringsTiles: (R, rings) => { let n = 0; for (let k = 1; k <= rings; k++) n += 6 * (R + k); return n; },
     cityPanelChipIconWrap: (n) => `<chip ${n}>`,
     cpInlineIcons: () => '<ic>',
     setShowEraBuildingPreview: (on) => { state.showEra = on; log.push(['setShowEraBuildingPreview', [on]]); },
@@ -205,8 +207,11 @@ function buildCases(F) {
   add('renderTopBarGarrison', (m) => [m.mount, city2], { units });
   add('buildGarnizonDetailCard', () => [units, 1, 0, 0], { units });
   add('buildGarnizonDetailCard', () => [null, 0], {});
-  add('buildOkolicaDetailCard', () => [city, { Rwork: 2, tryb: 'auto', reczne: {}, worked: [], map: {}, illegalReczneKeys: new Set() }], {});
-  add('buildOkolicaDetailCard', () => [city2, { Rwork: 1, tryb: 'reczny', reczne: { '1,0': 2 }, worked: [{ q: 1, r: 0 }], map: {} }], {});
+  // K06B-OKOLICA (R-CLAUDE-D5-HARNESS-K06B-OKOLICA-20261231): the opts stub omitted clickHint (required as a string by the type),
+  // so clickHint.trim() threw TypeError on both sides and the comparison ended in err. Opts built as in
+  // the call of the port dependency (k07b-p1.ts:584) and of the pin (cityPanel.ts:10012): full fields, nothing omitted.
+  add('buildOkolicaDetailCard', () => [city, { Rwork: 2, workedCount: 0, tilesInRange: 19, borderR: 0, focus: 'zywnosc', tryb: 'auto', clickHint: 'Pełny zasięg (~19 pól) na mapie świata. Klik heks = przypisz/zabierz pracownika.', reczne: {}, worked: [], map: {}, illegalReczneKeys: new Set() }], {}); // i18n-allow: game UI text in Polish (clickHint), compared with the pin; data, not code
+  add('buildOkolicaDetailCard', () => [city2, { Rwork: 1, workedCount: 1, tilesInRange: 7, borderR: 1, focus: 'produkcja', tryb: 'reczny', clickHint: `Pełny zasięg (~${1 + 3 * 1 * (1 + 1) + 6 * (1 + 1)} pól) na mapie świata. Klik heks = przypisz/zabierz pracownika.`, reczne: { '1,0': 2 }, worked: [{ q: 1, r: 0 }], map: {} }], {}); // i18n-allow: game UI text in Polish (clickHint), compared with the pin; data, not code
   add('appendOkolicaYieldLabel', () => [svg(), { cx: 1, cy: 2, hex: { terenBazowy: 'Laka' }, isCity: false }, 10], {});
   add('setGarrisonLabelPinned', () => [label(), true], {});
   add('setGarrisonLabelPinned', () => [label(), false], {});

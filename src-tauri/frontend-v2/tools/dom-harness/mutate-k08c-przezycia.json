@@ -1,24 +1,12 @@
 {
   "owned": {
-    "k08b-owned.ts:39": "detailSide używane tylko w appendOwnedBuildingRow dla zbudowanych budynków; nieosiągnięta w harnessie: wszystkie scenariusze K08C-owned/purchase mają getBuiltBuildingIds=[] (built=[]), data.units=[], isMeCity(0)=true i brak kolejki rekrutacji; gałąź wykonuje się tylko dla built>0",
-    "k08b-owned.ts:52": "gałąź compact && built>0 && totalUpkeep>0; nieosiągnięta w harnessie: wszystkie scenariusze K08C-owned/purchase mają getBuiltBuildingIds=[] (built=[]), data.units=[], isMeCity(0)=true i brak kolejki rekrutacji; gałąź wykonuje się tylko dla built>0. Dodatkowo ikona res-treasury (k08b-owned.ts:52) nie jest obserwowalna: atrapa import.meta.glob w harnessie daje pusty słownik SVG, cityPanelChipIcon zwraca '' po obu stronach",
-    "k08b-owned.ts:64": "summary przy !compact && built>0; nieosiągnięta w harnessie: wszystkie scenariusze K08C-owned/purchase mają getBuiltBuildingIds=[] (built=[]), data.units=[], isMeCity(0)=true i brak kolejki rekrutacji; gałąź wykonuje się tylko dla built>0",
-    "k08b-owned.ts:69": "opcja fill createScrollList; przy built=[] funkcja kończy się wcześniej (return w k08b-owned.ts:60); nieosiągnięta w harnessie: wszystkie scenariusze K08C-owned/purchase mają getBuiltBuildingIds=[] (built=[]), data.units=[], isMeCity(0)=true i brak kolejki rekrutacji; gałąź wykonuje się tylko dla built>0",
-    "k08b-owned.ts:71": "opcja visible (visibleRows) createScrollList; przy built=[] funkcja kończy się wcześniej (return w k08b-owned.ts:60); nieosiągnięta w harnessie: wszystkie scenariusze K08C-owned/purchase mają getBuiltBuildingIds=[] (built=[]), data.units=[], isMeCity(0)=true i brak kolejki rekrutacji; gałąź wykonuje się tylko dla built>0",
-    "k08b-owned.ts:78": "pętla grup przy built>0; nieosiągnięta w harnessie: wszystkie scenariusze K08C-owned/purchase mają getBuiltBuildingIds=[] (built=[]), data.units=[], isMeCity(0)=true i brak kolejki rekrutacji; gałąź wykonuje się tylko dla built>0",
-    "k08b-owned.ts:80": "nagłówek grupy przy built>0; nieosiągnięta w harnessie: wszystkie scenariusze K08C-owned/purchase mają getBuiltBuildingIds=[] (built=[]), data.units=[], isMeCity(0)=true i brak kolejki rekrutacji; gałąź wykonuje się tylko dla built>0",
-    "k08b-owned.ts:85": "pusta grupa przy !compact && built>0; nieosiągnięta w harnessie: wszystkie scenariusze K08C-owned/purchase mają getBuiltBuildingIds=[] (built=[]), data.units=[], isMeCity(0)=true i brak kolejki rekrutacji; gałąź wykonuje się tylko dla built>0",
-    "k08b-owned.ts:94": "gałąź else (built lub data nieobecne); w scenariuszach built=[] i data≠null, gałąź nieosiągnięta",
-    "k08b-owned.ts:95": "gałąź else (built lub data nieobecne); w scenariuszach built=[] i data≠null, gałąź nieosiągnięta",
-    "k08b-purchase.ts:40": "if (!data) w callbacku karty szczegółów rekrutacji; karta budowana leniwie po kliku, harness jej nie wywołuje",
-    "k08b-purchase.ts:41": "gałąź karty szczegółów dla !data; karta budowana leniwie po kliku, harness jej nie wywołuje",
-    "k08b-purchase.ts:51": "if (!data) przy data≠null we wszystkich scenariuszach K08C-purchase (brak scenariusza data=null)",
-    "k08b-purchase.ts:53": "gałąź !isMeCity; w harnessie isMeCity(0)=true, brak scenariusza miasta rywala",
-    "k08b-purchase.ts:67": "ikona res-treasury w appendTabIndicators (scenariusz purchase.w4) nie jest obserwowalna: atrapa import.meta.glob w harnessie daje pusty słownik SVG, cityPanelChipIcon zwraca '' po obu stronach, więc zmiana identyfikatora ikony nie zmienia HTML (luka harnessu: brak renderu ikon marki)",
-    "k08b-purchase.ts:73": "ikona cp-recruit w appendTabIndicators (purchase.w4): ta sama luka co :67 (pusty słownik SVG w harnessie, identyfikator ikony niewidoczny w HTML)",
-    "k08b-purchase.ts:76": "cls 'green' przy units.length>0; scenariusz purchase.w4 ma units=[], a scenariusz z 1 jednostką nie używa w4 (brak chipów), gałąź nieosiągnięta w obserwowanym wyjściu",
-    "k08b-purchase.ts:79": "ikona tb-army w appendTabIndicators (purchase.w4): ta sama luka co :67 (pusty słownik SVG w harnessie)",
-    "k08b-purchase.ts:82": "cls 'blue' przy rqLen>0; getProd(...).rekrutacja w harnessie brak, rqLen=0 we wszystkich scenariuszach"
+    "k08b-owned.ts:39": "ROWNOWAZNY (typ, nie kod): mutant zmienia literał 'left' w adnotacji typu `const detailSide: 'left' | 'right'` (pierwszy literał linii; brak mutanta na runtime'owym '.civ-ux-right'). Adnotacja typu jest usuwana przez esbuild: wyjście JS dla źródła oryginalnego i zmutowanego jest bajt w bajt identyczne (dowód: node esbuild.transform, 4073 B, K08C-MUT r1). Runtime'owa zmiana strony karty jest osobno obserwowalna: zamiana gałęzi ? 'right' : 'left' daje FAIL hover.ownedRow.right (60/61)."
+  },
+  "nieZmierzoneNazwaZnacznika": {
+    "owned": {
+      "k08b-owned.ts:78": "NIEZMIERZONE (R4, nazwa znacznika): literał to nazwa znacznika 'details' w el('details', …). Mutant 'details~' rzuca InvalidCharacterError w el() → harness EXIT 2, nie EXIT 1, więc nie jest mierzalny. Nie jest ani zabity, ani udowodniony równoważny (zmiana nazwy znacznika zmienia DOM). Poprzednia podstawiona mierzona wersja (' bld-group-empty') nie liczy się jako zabicie tego ID. Do decyzji orkiestratora: semantyka harnessu (różnica wyjątku przy zgodnym pinie = ZABITA) albo zaakceptowanie NIEZMIERZONE jako odstępstwa od K1.",
+      "k08b-owned.ts:80": "NIEZMIERZONE (R4, nazwa znacznika): literał to nazwa znacznika 'summary' w el('summary', 'bld-group-h'). Mutant 'summary~' rzuca InvalidCharacterError w el() → harness EXIT 2 (nie EXIT 1), więc nie jest mierzalny. Nie jest ani zabity, ani udowodniony równoważny. Poprzednia podstawiona mierzona wersja (' bld-group-h') nie liczy się jako zabicie tego ID. Do decyzji orkiestratora jak dla k08b-owned.ts:78."
+    }
   },
   "praca": {
     "k08c-praca.ts:46": "RÓWNOWAŻNY z założenia (CSS): literał to deklaracje cssText; mutant dopisuje na końcu token '~', który parser CSS odrzuca jako niepoprawną deklarację i pomija (potwierdzone na jsdom: 'font-size:0.88em;margin-bottom:0.35em;~' serializuje się jak bez '~', tak samo w przeglądarce). Harness porównuje outerHTML karty (atrybut style obecny w scenariuszu praca.view), więc wartości font-size/margin-bottom są porównywane; zmiana wartości (nie token) czerwieni harness"
