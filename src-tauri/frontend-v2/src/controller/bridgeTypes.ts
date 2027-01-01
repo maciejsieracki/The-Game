@@ -90,6 +90,12 @@ export type EngineCommand =
    */
   | { kind: 'found_first_city'; position?: PositionDto }
   /**
+   * `FoundCity { position }` (R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231, D6-115): found a later city of the human player
+   * (web `tryFoundPlayerCityAt`, `main.ts:16451-16530`). `position` is required. A refusal is a bridge error whose
+   * `refusal` is one of `FoundCityRefusal` (read it with `foundCityRefusalOf`).
+   */
+  | { kind: 'found_city'; position: PositionDto }
+  /**
    * `GetFieldPower { unit_ids: Vec<u64> }` (R-CLAUDE-FIELD-POWER-DTO-A1-20261221): Moc pola jednostek
    * (web `fieldPower`, `game/unit-power.ts:113`). Odpowiedź: `State` (stan bez zmian) + `fieldPower`.
    */
@@ -735,6 +741,51 @@ export function startSiegeStorm(cityId: number, unitId: number): Extract<EngineC
 /** Komenda `found_first_city`; bez `position` JSON = `{kind}` (pole `position` pomijane, nie `null`). */
 export function foundFirstCityCommand(position?: PositionDto): Extract<EngineCommand, { kind: 'found_first_city' }> {
   return position === undefined ? { kind: 'found_first_city' } : { kind: 'found_first_city', position };
+}
+
+/** Command `found_city` (D6-115): a later city of the human player at `position`; JSON always has `position`. */
+export function foundCityCommand(position: PositionDto): Extract<EngineCommand, { kind: 'found_city' }> {
+  return { kind: 'found_city', position };
+}
+
+/**
+ * D6-115: machine code of a refused `found_city` (`bridge.rs` `BridgeRefusal`, same strings as the engine codes)
+ * with the text key of its player message in `locales/*.ftl`. The keys in `FOUND_CITY_TEXT_KEYS_PENDING` have no
+ * catalog entry yet (`locales/` is outside this topic): look them up with `tryT(key) ?? error.message`.
+ */
+export const FOUND_CITY_REFUSAL_TEXT_KEY = {
+  out_of_map: 'mh-found-out-of-map',
+  sea: 'mh-found-sea',
+  mountains: 'mh-found-mountains',
+  too_close: 'mh-found-too-close',
+  outside_territory: 'mh-found-outside-territory',
+  city_limit: 'mh-found-city-limit',
+  first_city_start_reveal_denied: 'mh-found-outside-start',
+  first_city_missing: 'mh-found-first-city-missing',
+  no_start_plan: 'mh-found-no-start-plan',
+  no_work: 'mh-found-no-work',
+  no_source_city: 'mh-found-no-source-city',
+  refused: 'mh-found-refused',
+} as const;
+
+export type FoundCityRefusal = keyof typeof FOUND_CITY_REFUSAL_TEXT_KEY;
+
+export const FOUND_CITY_TEXT_KEYS_PENDING = [
+  'mh-found-outside-territory',
+  'mh-found-city-limit',
+  'mh-found-first-city-missing',
+  'mh-found-no-start-plan',
+  'mh-found-no-work',
+  'mh-found-no-source-city',
+  'mh-found-refused',
+] as const;
+
+/** The `found_city` refusal of a bridge error; `undefined` for any other error. */
+export function foundCityRefusalOf(error: { refusal?: string }): FoundCityRefusal | undefined {
+  const code = error.refusal;
+  return code !== undefined && Object.prototype.hasOwnProperty.call(FOUND_CITY_REFUSAL_TEXT_KEY, code)
+    ? (code as FoundCityRefusal)
+    : undefined;
 }
 
 /**

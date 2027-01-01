@@ -84,6 +84,7 @@ use super::{events::*, CityId, OwnerRef, PlayerId, PositionDto, UnitId};
 use serde_json::{Map, Value};
 
 mod first_city;
+mod found_city;
 
 pub const PLAYABLE_STATE_VERSION: u16 = 1;
 const DEFAULT_SEED: u32 = 42;
@@ -1946,6 +1947,15 @@ pub enum PlayableError {
     /// R-CLAUDE-SESJA-AI-B-20261220: komenda "zaloz pierwsze miasto" odrzucona (brak planu startu, miasto
     /// juz zalozone albo `canFoundCity` mowi nie - web `showHintMessage('Nie można założyć: ' + powod)`).
     FirstCityRejected(String),
+    /// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (D6-115, K2): refusal to found a later city of the human player (web
+    /// `canFoundPlayerCityAt` / `evaluateFoundCityAffordance` / `tryFoundPlayerCityAt`). `code` = machine code
+    /// (`out_of_map`, `sea`, `mountains`, `too_close`, `outside_territory`, `city_limit`,
+    /// `first_city_start_reveal_denied`, `first_city_missing`, `no_start_plan`, `no_work`, `no_source_city`,
+    /// `refused`); `reason` = reason text as in the web.
+    FoundCityRejected {
+        code: &'static str,
+        reason: String,
+    },
     /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223: odmowa budowy/cofniecia ulepszenia (web toast / bramka).
     ImprovementRejected(String),
 }
@@ -2029,6 +2039,9 @@ impl fmt::Display for PlayableError {
             Self::FirstCityRejected(reason) => {
                 write!(formatter, "Nie można założyć pierwszego miasta: {reason}")
             }
+            Self::FoundCityRejected { code, reason } => {
+                write!(formatter, "{reason} [{code}]")
+            }
             Self::FieldBattleInProgress {
                 attacker_unit_id,
                 defender_unit_id,
@@ -2096,15 +2109,7 @@ impl PlayableFogSession {
         let start_reveal_radius = start_reveal_radius_for_difficulty(diff) as f64;
         // Web `playerStartHex` (`main.ts:10875`, `:12886-12895`): przed zalozeniem pierwszego miasta promien
         // odkrycia dotyczy heksu startu z planu.
-        let player_start_hex_by_owner = state
-            .cities
-            .iter()
-            .find(|c| c.owner_id == HUMAN_PLAYER_ID && c.is_capital)
-            .map(|c| c.position)
-            .or_else(|| state.start_plan.as_ref().map(|plan| plan.player_start_hex))
-            .map(|position| (HUMAN_PLAYER_ID, klucz_of(position)))
-            .into_iter()
-            .collect();
+        let player_start_hex_by_owner = Self::start_anchor_of(state);
         let mut explored_by_human = ExploredByHuman::new();
         explored_by_human.insert(HUMAN_PLAYER_ID, BTreeSet::new());
         Self {
@@ -2115,6 +2120,27 @@ impl PlayableFogSession {
             start_reveal_radius,
             explored_by_human,
         }
+    }
+
+    /// Fog start anchor (web `playerStartHexByOwner`): the main seat capital, before it the start hex of the plan.
+    fn start_anchor_of(state: &PlayableState) -> BTreeMap<PlayerId, Klucz> {
+        state
+            .cities
+            .iter()
+            .find(|c| c.owner_id == HUMAN_PLAYER_ID && c.is_capital)
+            .map(|c| c.position)
+            .or_else(|| state.start_plan.as_ref().map(|plan| plan.player_start_hex))
+            .map(|position| (HUMAN_PLAYER_ID, klucz_of(position)))
+            .into_iter()
+            .collect()
+    }
+
+    /// Refreshes ONLY the fog start anchor after the cities change (R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231, D6-115).
+    /// Exploration (`explored_by_human`), `fog_on`, `reveal_all_land` and `active_seat` stay: rebuilding the whole
+    /// session with [`PlayableFogSession::for_new_game`] erased the explored map at every founding, and web
+    /// `refreshFog` (`main.ts:13475`) does not reset exploration.
+    pub fn refresh_start_anchor(&mut self, state: &PlayableState) {
+        self.player_start_hex_by_owner = Self::start_anchor_of(state);
     }
 
     /// R-RUSTPORT-P4-364-FOG-SAVE-R1 (D-FS-3): eksploracja z wczytanego zapisu, web `main.ts:46393-46411`:
@@ -2948,6 +2974,24 @@ impl PlayableGame {
             city_id,
             postep,
         )
+    }
+
+    /// R-CLAUDE-D6-ZAKLADANIE-MIAST-20261231 (test scenario, like `set_city_stock_for_scenario`): sets the city
+    /// population (web `City.population`) so a test can have a source city for the population cost.
+    /// No city with this id = `ProductionCityNotFound`.
+    pub fn set_city_population_for_scenario(
+        &mut self,
+        city_id: u64,
+        population: u32,
+    ) -> Result<(), PlayableError> {
+        let city = self
+            .state
+            .cities
+            .iter_mut()
+            .find(|city| city.id.get() == city_id)
+            .ok_or(PlayableError::ProductionCityNotFound(city_id))?;
+        city.population = population;
+        Ok(())
     }
 
     /// Ustawia skarbiec gracza ludzkiego (scenariusz startowy/testowy; brak komendy w UI).

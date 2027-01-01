@@ -8,6 +8,8 @@
 
 #[path = "../combat_ai_multipliers.rs"]
 mod combat_ai_multipliers;
+#[path = "../d6_zaklad_found_city.rs"]
+mod d6_zaklad_found_city;
 #[path = "../owner_ref.rs"]
 mod owner_ref;
 #[path = "../p4_1h_move_q6.rs"]

@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 44] = [
+const COMMAND_KINDS: [&str; 45] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -76,6 +76,7 @@ const COMMAND_KINDS: [&str; 44] = [
     "cancel_field_battle",
     "get_power_ranking",
     "get_game_end",
+    "found_city",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -126,6 +127,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::CancelFieldBattle => 41,
         EngineCommand::GetPowerRanking => 42,
         EngineCommand::GetGameEnd => 43,
+        EngineCommand::FoundCity { .. } => 44,
     }
 }
 
@@ -210,6 +212,9 @@ fn every_command() -> Vec<EngineCommand> {
         },
         EngineCommand::FoundFirstCity {
             position: Some(civ_engine::PositionDto::new(3, 4)),
+        },
+        EngineCommand::FoundCity {
+            position: civ_engine::PositionDto::new(3, 4),
         },
         EngineCommand::GetFieldPower { unit_ids: vec![1] },
         EngineCommand::GetTileYield { q: 1, r: 1 },
