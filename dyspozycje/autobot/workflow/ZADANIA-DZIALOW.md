@@ -112,7 +112,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 10. KLAWIATURA-KAMERA — [OPUS/low] skróty klawiszowe kamery (WASD/strzałki/zoom) jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawiatura-kamera-fc@9c61b9e45, scalone na wip
 11. KURSOR-TRYBY — [OPUS/low] kursor nad mapą wg trybu (ruch, atak, budowa) jak web. ▶ w toku
 12. TOOLTIP-HEKSA-3D — [OPUS/low] podpowiedź heksa po najechaniu w oknie 3D (dane jak hexContextTooltip web). ▶ przejęte przez orkiestratora (R-CLAUDE-P4-TOOLTIP-HEKSA-3D), D2 nie zaczyna
-13. MENU-KONTEKSTOWE — [OPUS/low] prawy klik na heksie/jednostce jak web.
+13. MENU-KONTEKSTOWE — [OPUS/low] prawy klik na heksie/jednostce jak web. ▶ w toku
 14. MINIMAPA-KAMERA — [OPUS/low] minimapa ↔ kamera 3D (klik przesuwa kamerę, prostokąt widoku) jak web. ✅ -fc 6dda2dd29d
 15. FOCUS-UTRATA-OKNA — [OPUS/low] zachowanie pętli przy utracie fokusu/minimalizacji (pauza klatek jak web rAF). ✅ -fc de7eb60cde
 16. DOUBLE-CLICK-I-DRAG — [OPUS/low] przeciąganie mapy i dwuklik jak web (progi z weba). ✅ -fc 666943f7d3
@@ -184,7 +184,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 82. BITWA-USTAWIENIA-ZEBATKA — [OPUS/low] menu zębatki w bitwie (paski HP i morale, muzyka, efekty) nad oknem 3D jak web (pin 07d2fbd72, gra/src/battle/battleScene.ts:3288-3329, :10980); po poz. 52 węzeł B, na warstwie z D2-52A. ⏸ W KOLEJCE
 83. BITWA-RECZNA-WEJSCIE — [OPUS/low] klawisz R włącza ręczne dowodzenie, a klik, ramka zaznaczenia, kursor i spacja sterują oddziałami w oknie 3D jak web (pin 07d2fbd72, gra/src/battle/battleScene.ts:17406-17428, :12360-12383, :11549-11575); najpierw ustalić, jakich komend brakuje w silniku. ⏸ W KOLEJCE
 84. DIAGNOSTYKA-F9-MAP3D — [OPUS/low] F9 pokazuje licznik klatek i obciążenia okna 3D, a F10 panel diagnostyczny, z obu okien, jak web (pin 07d2fbd72, gra/src/main.ts:32130-32140, dane :44342); niski priorytet. ⏸ W KOLEJCE
-85. MGLA-KLAWISZE-F-M — [OPUS/low] klawisze F i M (odkrycie mapy i lądu) działają w obu oknach z tą samą bramką trybu testowego i ustawieniem co web (pin 07d2fbd72, gra/src/main.ts:43954-43977, :13577-13600); niski priorytet. ⏸ W KOLEJCE
+85. MGLA-KLAWISZE-F-M — [OPUS/low] klawisze F i M (odkrycie mapy i lądu) działają w obu oknach z tą samą bramką trybu testowego i ustawieniem co web (pin 07d2fbd72, gra/src/main.ts:43954-43977, :13577-13600); niski priorytet. ⛔ BLOK: brak komendy silnika przełączającej fog_on i reveal_all_land (rust-port/engine)
 86. AWARIA-3D-BEZ-ZAPISU-2D — [OPUS/low] awaria okna 3D przełącza na widok 2D tylko na tę sesję i nie nadpisuje wyboru gracza; w web odzyskanie grafiki wraca do 3D (pin 07d2fbd72, gra/src/main.ts:16010 webglcontextrestored); dziś gpu3d zapisuje „2d” i gra zostaje w 2D po restarcie (z D2-7); razem z poz. 18. — ✅ -fc
 87. NOWA-JEDNOSTKA-KAMERA — [OPUS/low] po wyprodukowaniu jednostki okno 3D zaznacza ją i przenosi do niej kamerę bez zmiany zoomu jak web (pin 07d2fbd72, gra/src/main.ts:14985-15000). — ✅ -fc
 88. DZWIEK-WODY-KAMERA — [OPUS/low] odgłosy rzeki i morza zależą od tego, ile wody widzi kamera okna 3D (próbka co 0,5 s), jak web (pin 07d2fbd72, gra/src/main.ts:44310-44319 computeWaterView, setAmbienceWaterView); razem z odtwarzaczem dźwięku z poz. 81 (w miejsce poz. 80). ⏸ W KOLEJCE
@@ -284,6 +284,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 79. ZETON-PRZYGASZONY-DTO — [HAIKU/medium] rust-port render_frame.rs:659 ustawia `dimmed: false` na stałe, żeton w grze się nie przygasza; web main.ts:4518-4520, 15009-15012 (pin 07d2fbd72). Renderer D1: claude-d1-zeton-przygaszony-fc@d93dd555b (czeka na wip). ⏸ W KOLEJCE; po bieżącej pozycji (dotyka render_frame.rs).
 80. TILE-YIELD-RZEKA-ZLOZE — [HAIKU/medium] zapytanie GetTileYield (rust-port/engine/src/domain/tile_yield_view.rs) nie uwzględnia rzeki i złoża heksa; web hexContextTooltip.ts:264-285 (fullTileYield z maRzeke; pin 07d2fbd72). Zgłoszone przy poz. 66. ⏸ W KOLEJCE; po scaleniu poz. 66.
 81. BRIDGE-ERROR-KLUCZE — [HAIKU/medium] addytywne pola key + args w BridgeError (rust-port/engine/src/bridge.rs, wzór siegeBattle/refusal), message zostaje; raport D5 (143 wywołania, 119 engine_rejected): rust-port-wip/claude-d5-bledy-wip; teksty PL 1:1 z webem (pin 07d2fbd72) i UI robi D5 (D5-141). Po -fc powiadomić orkiestratora i D5. ⏸ W KOLEJCE; po rundzie łączącej D3-64/39/66.
+82. RENDER-SESSION-DLUGA-GRA — [HAIKU/medium] po 180 turach render_session ~640-720 kB przy TOTAL_LIMIT 500 000 B (frame.cities 25→105 kB przy 49→203 miastach, plus territory; pomiar D6). Zmniejszyć te warstwy i dodać test na realnej ramce po długiej grze (test syntetyczny po D6-104 mierzy ramkę startową: claude-d6-payload-test-fc@58bf6d455c). ⏸ W KOLEJCE; po rundzie łączącej D3 (format ramki).
 
 ## D4 MAPGEN (rust-port/engine/src/mapgen/**, start sesji z generatorem; decyzja właściciela 2026-12-23)
 
@@ -542,6 +543,12 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 192. CI-LOGI-PROBA — [HAIKU/medium] po wejściu logów na wip: czy czerwony job naprawdę zapisuje artefakt, także na Windows.
 193. CI-WOLNE-JOBY-POMIAR — [HAIKU/medium] po wejściu poz. 164: czasy i minuty linux-slow/windows-slow na prawdziwym CI.
 194. KOD-EN-ZAKRES-PUSHU — [HAIKU/medium] bramka języka na pushu wip sprawdza cały zakres before..after, także linie wniesione scaleniami z claude-* (luka z FC D5-186; decyzja orkiestratora; bez pilności). ✅ FC 2027-01-01, -fc rust-port-wip/claude-d5-kenz-fc
+195. CI-PIERWSZY-PRZEBIEG — [HAIKU/medium] po wejściu partii 14/15 na wip: odczyt przebiegów na prawdziwym CI (k04c/k04d, ren3, kbp, okol, logi, wyzwalacze); każda czerwień z przyczyną plik:linia.
+196. HARNESS-K04-RESZTA — [HAIKU/medium] pozostałe harnessy k04*: stan, naprawa i wpięcie w CI albo nazwana przeszkoda.
+197. BRAMKI-PELNY-BIEG — [HAIKU/medium] jeden pełny zielony bieg bramki-przed-push --wszystkie z pomiarem czasu per bramka (po npm ci i pobraniu pinów).
+198. TESTY-DATA-STREFA — [HAIKU/medium] przegląd testów zależnych od daty, strefy czasowej i locale (jak perf-report w dniach 1–9): uruchomienie pod sztuczną datą i TZ, naprawa.
+199. BRAMKI-DYSK — [HAIKU/medium] zużycie dysku przez bramki (cargo target, node_modules, katalogi /tmp/civ-*): pomiar i automatyczne sprzątanie własnych plików.
+200. CI-NAJWOLNIEJSZY-JOB — [HAIKU/medium] skrócenie najwolniejszego joba CI bez wyłączania testów, z pomiarem przed i po.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
@@ -667,6 +674,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 116. PRZEGRANA-OSTATNIE-MIASTO (od orkiestratora): przegrana po utracie ostatniego miasta w bitwie (web main.ts:34027, pin 07d2fbd72) wpiąć w silniku; start po wejściu rundy D3 z D3-75 na wip  ✅ bez zmian kodu — web sprawdza to tylko po ataku barbarzyńców na miasto, którego port nie ma (do D4 razem z atakami barbarzyńców)
 ✅ D6 poz. 104 TURA-EKONOMIA: claude-d6-tura-ekonomia-fc@2946b5a067 — FC PASS-WITH-NOTES r6
 117. RACJE-FOTEL-DOMYSLNY (z FC 104, przy D6-81): domyślne [0] dla fotela gracza w clampie racji i filtrze auto-wyżywienia różni się od webu (utajone)
+118. AI-TEMPO-MIAST (po D6-104): po 180 turach port ma 203 miasta przy 49 cywilizacjach (przed ekonomią 49); sprawdzić wobec web tempo i warunki zakładania miast przez AI (koszt Pracy, limit miast na epokę)
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
