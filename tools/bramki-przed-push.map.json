@@ -9,10 +9,10 @@
       "polecenia": [["node", "--test", "tools/bramki-przed-push.test.mjs"]]
     },
     "tools-testy-wszystkie": {
-      "opis": "Wszystkie testy tools/**/*.test.mjs, jeden plik po kolejnym procesie node --test, jak krok Run every tools test file w tools-testy.yml; liczniki zerowych i pominietych testow oraz zgodnosc z indeksem git sprawdza tylko CI",
+      "opis": "Wszystkie testy tools/**/*.test.mjs, jeden plik po kolejnym procesie node --test, jak krok Run every tools test file w tools-testy.yml; sprawdza plik bez testow (0 testow albo jeden test nazwany po pliku) tak jak CI; liczniki pominietych i todo oraz zgodnosc z indeksem git sprawdza tylko CI",
       "szybka": false,
       "katalog": ".",
-      "polecenia": [["bash", "-c", "set -e; for f in $(find tools -type f -name '*.test.mjs' | sort); do node --test \"$f\" >/dev/null || { echo \"FAIL $f\"; exit 1; }; done; echo 'UWAGA-BRAMKI: liczniki zerowych i pominietych testow oraz zgodnosc z indeksem git sprawdza tylko CI (tools-testy.yml)'"]]
+      "polecenia": [["bash", "-c", "set -e; for f in $(find tools -type f -name '*.test.mjs' | sort); do out=$(node --test \"$f\" 2>&1) || { printf '%s\\n' \"$out\"; echo \"FAIL $f\"; exit 1; }; n=$(printf '%s\\n' \"$out\" | awk '$1 == \"#\" && $2 == \"tests\" { n = $3 } END { print n + 0 }'); if [ \"$n\" -eq 0 ] || printf '%s\\n' \"$out\" | grep -qxF \"ok 1 - $f\"; then echo \"FAIL (plik bez testow) $f\"; exit 1; fi; done; echo 'UWAGA-BRAMKI: liczniki pominietych i todo oraz zgodnosc z indeksem git sprawdza tylko CI (tools-testy.yml)'"]]
     },
     "bramki-dlugie-testy": {
       "opis": "Testy runnera dlugich bramek (tools/bramki-dlugie.mjs): wybor, lista, kod wyjscia, mutacja czerwieni na atrapach",
@@ -846,10 +846,10 @@
     "tools-testy.yml": {
       "lokalne": ["tools-testy-wszystkie"],
       "rozbieznosci": [
-        {"wzorzec": "node --test \"$file\"", "powod": "Krok CI uruchamia kazdy plik osobno w petli z run-logged.sh i liczy zerowe oraz pominiete testy; lokalna bramka tools-testy-wszystkie robi ta sama petle bez logow i bez tych licznikow (patrz tylkoCI)."},
+        {"wzorzec": "node --test \"$file\"", "powod": "Krok CI uruchamia kazdy plik osobno w petli z run-logged.sh i liczy zerowe, pominiete i todo testy; lokalna bramka tools-testy-wszystkie robi ta sama petle bez logow, sprawdza plik bez testow, ale nie liczy pominietych i todo (patrz tylkoCI)."},
         {"wzorzec": "node tools/fixtures-generatory.mjs", "powod": "Odtworzenie wszystkich fixture'ow bajt w bajt wymaga Playwright 1.56.1 i Chromium 141 poza repo oraz pinow z FIXTURES_PIN_TOKEN (tylko CI). Lokalnie: bramka testdata-gen-testy (rejestr i wyjscie generatorow bez zewnetrznych zaleznosci)."}
       ],
-      "tylkoCI":"Liczniki zerowych i pominietych testow oraz zgodnosc wyszukiwania z indeksem git (krok Run every tools test file) robi tylko CI; lokalna bramka tools-testy-wszystkie uruchamia te same pliki, jeden proces node na plik. Krok Test logs i upload artefaktow: tylko CI."
+      "tylkoCI":"Liczniki pominietych i todo testow oraz zgodnosc wyszukiwania z indeksem git (krok Run every tools test file) robi tylko CI; lokalna bramka tools-testy-wszystkie uruchamia te same pliki, jeden proces node na plik, i sprawdza plik bez testow. Krok Test clean-test-binaries.sh (as root; SKIP = czerwono) robi tylko CI: lokalna bramka clean-test-binaries-testy uruchamia te testy jako zwykly uzytkownik, wiec testy root sa SKIP. Krok Test logs i upload artefaktow: tylko CI."
     },
     "tauri-gpu3d.yml": {
       "lokalne": ["ignorowane-testy", "gpu3d-czasy-testy"],

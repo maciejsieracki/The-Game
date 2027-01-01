@@ -52,18 +52,18 @@ Windows, kompilacja na Rust 1.88, Playwright w przeglądarce) robi tylko CI.
 | `rust-engine.yml` | `engine-clippy`, `engine-testy`, `engine-slow-clippy`, `engine-slow-testy`, `engine-grupy-testy`, `i18n-clippy`, `i18n-testy`, `rust-testy-po-lint` | 5 | tak |
 | `rust-lint.yml` | `view-model-clippy`, `view-model-testy`, `client-clippy`, `client-testy`, `engine-inputs-clippy`, `src-tauri-clippy`, `rust-lint-coverage`, `apt-install-test` | 0 | nie |
 | `rust-renderer.yml` | `renderer-clippy`, `renderer-testy`, `apt-install-test`, `rust-testy-po-lint`, `web-compare-high-straznik`, `web-compare-podsumowanie-testy`, `web-compare-podsumowanie-skrypt`, `web-compare-pin-testy`, `web-pins-testy` | 2 | tak |
-| `tools-testy.yml` | `tools-testy-wszystkie` | 2 | tak (liczniki zerowych i pominiętych testów, logi, artefakty) |
+| `tools-testy.yml` | `tools-testy-wszystkie` | 2 | tak (liczniki pominiętych i todo testów, zgodność z indeksem git, logi, artefakty; testy `clean-test-binaries.sh` jako root, SKIP = czerwono) |
 | `tauri-gpu3d.yml` | `ignorowane-testy`, `gpu3d-czasy-testy` | 1 | tak (pełne gpu3d na Mesa lavapipe) |
 | `tauri-windows.yml` | — | 0 | tak (budowa MSI/NSIS na Windows) |
 | `msrv.yml` | `msrv-spojnosc`, `apt-install-test` | 1 | tak (Rust 1.88) |
 | `tauri-windows-check.yml` | `cargo-lock-wersje`, `tauri-windows-check-straznik` | 1 | tak (runner windows-latest) |
 
 Bramki dlugie (`szybka: false`) uruchamia `tools/bramki-dlugie.mjs` albo
-`bramki-przed-push.mjs --pelne`; dla `tools-testy-wszystkie` to ok. 45 s
-(805 testów w `tools/`).
+`bramki-przed-push.mjs --pelne`; dla `tools-testy-wszystkie` to ok. 45 s bez obciążenia hosta, a 62,6 s real
+pod obciążeniem (zależnie od obciążenia hosta; 806 testów w `tools/`).
 
 ## Testy tego katalogu
 
-- `node --test tools/*.test.mjs` — wszystkie testy narzędzi (bramka `tools-testy-wszystkie` robi to samo co krok CI, jeden plik na proces).
+- `node --test tools/*.test.mjs` — wszystkie testy narzędzi. Bramka `tools-testy-wszystkie` uruchamia te same pliki jeden proces na plik i, jak krok CI, odrzuca plik bez testów (0 testów albo jeden test nazwany po pliku). Nie sprawdza licznika pominiętych i todo testów ani zgodności z indeksem git: to robi tylko CI (`tools-testy.yml`).
 - `node --test tools/bramki-przed-push.test.mjs` — skrypt bramek i jego mapa (88 testów).
 - `node --test tools/bramki-dlugie.test.mjs` — runner dlugich bramek.
