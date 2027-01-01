@@ -20,6 +20,7 @@ use std::sync::OnceLock;
 use civ_engine::data::units_combat::parse_units;
 use civ_engine::domain::diplomacy::is_relation_at_war;
 use civ_engine::domain::map_generator::Terrain;
+use civ_engine::domain::overlays_view::reachable_overlay;
 use civ_engine::domain::pathfinding::can_unit_occupy_city_hex;
 use civ_engine::domain::pathfinding::ruch_jednostek::{
     compute_path, hex_distance, path_cost, RuchJednostka,
@@ -76,6 +77,9 @@ pub enum MapMouse {
     Press,
     /// A left release (`mouseup`).
     Release(MapClick),
+    /// A right release (`mouseup` of button 2, `main.ts:32354-32357`): drops the selection
+    /// (`dismissPlayerUnitSelectionIfAny`). No press is needed before it.
+    Dismiss,
 }
 
 /// `mouseDownX` / `mouseDownY` (`main.ts:32205-32216`).
@@ -104,6 +108,9 @@ impl ClickTracker {
                 self.down = (!covered).then(|| rig.css_point(x, y));
                 self.down.map(|_| MapMouse::Press)
             }
+            // The right button: the web `mouseup` of button 2 keeps the press of the left button (`mouseDownX`).
+            WindowInput::MouseRelease { button: 2, .. }
+            | WindowInput::ButtonUp { button: 2, .. } => (!covered).then_some(MapMouse::Dismiss),
             WindowInput::MouseRelease { button, x, y } => {
                 let down = self.down.take()?;
                 if button != 0 || covered {
@@ -378,6 +385,112 @@ pub fn click_order<'a>(
         }
         None => board.open_hex(hit),
     }
+}
+
+/// The cursor of the map over a hex: the kinds of web `resolveMapUnitCursor`
+/// (`ui/mapUnitCursor.ts`), set by the canvas `mousemove` (`main.ts:32296-32344`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MapCursor {
+    /// No unit of the player to order, or no hex under the pointer.
+    Default,
+    /// Attack: a visible foreign unit, or a foreign city next to the unit (`CURSOR_MAP_SWORD`).
+    Sword,
+    /// Entering an own city in reach (`CURSOR_MAP_ENTER_CITY`).
+    EnterCity,
+    /// Joining an own army in reach (`CURSOR_MAP_MERGE`).
+    Merge,
+    /// Moving to an empty hex in reach (`CURSOR_MAP_MOVE`).
+    Move,
+}
+
+impl MapCursor {
+    /// The name the page `map3d/input.js` maps to its CSS cursor.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Sword => "sword",
+            Self::EnterCity => "enterCity",
+            Self::Merge => "merge",
+            Self::Move => "move",
+        }
+    }
+}
+
+/// Picks the cursor over `hover` for the selected unit of the player, in the
+/// order of `resolveMapUnitCursor`: sword, own city, merge, move, default.
+/// `visible` is the fog of the shown frame (`currentVisible()`).
+#[must_use]
+pub fn map_cursor(
+    state: &PlayableState,
+    fog: &PlayableFogSession,
+    visible: &dyn Fn(HexCoord) -> bool,
+    hover: HexCoord,
+) -> MapCursor {
+    let board = Board::new(state, fog.active_seat, visible);
+    let Some(selected) = board.own_unit_selected() else {
+        return MapCursor::Default;
+    };
+    let unit = selected.unit;
+    let hover_key = (hover.q, hover.r);
+    let dist = hex_distance(unit.q, unit.r, hover.q, hover.r);
+    let city = state
+        .cities
+        .iter()
+        .find(|c| klucz_of(c.position) == (hover.q, hover.r));
+    let enemy_unit = board
+        .units
+        .iter()
+        .any(|u| (u.q, u.r) == hover_key && !board.mine(u));
+    let foreign_city = city.is_some_and(|c| c.owner_id != board.me);
+    if unit.ruch_left > 0.0 && ((enemy_unit && visible(hover)) || (foreign_city && dist <= 1)) {
+        return MapCursor::Sword;
+    }
+    let reachable = reachable_overlay(state)
+        .iter()
+        .any(|h| (h.q, h.r) == (hover.q, hover.r));
+    if !reachable {
+        return MapCursor::Default;
+    }
+    if city.is_some_and(|c| c.owner_id == board.me) {
+        return MapCursor::EnterCity;
+    }
+    let joins = board
+        .units
+        .iter()
+        .any(|u| (u.q, u.r) == hover_key && board.mine(u) && unit_id(u) != unit_id(unit));
+    if joins {
+        MapCursor::Merge
+    } else {
+        MapCursor::Move
+    }
+}
+
+/// [`map_cursor`] for the picture of `scene` and the engine state under it; a
+/// field battle covers the map and has no cursor of its kind (`Default`).
+///
+/// # Errors
+///
+/// When the engine lock is poisoned.
+pub fn map_cursor_at(
+    scene: &SessionScene,
+    engine: &std::sync::Mutex<EngineBridge<CivEngineAdapter>>,
+    hover: HexCoord,
+) -> Result<MapCursor, String> {
+    let engine = engine
+        .lock()
+        .map_err(|_| "engine lock poisoned".to_owned())?;
+    let adapter = engine.adapter();
+    if super::field_battle::covers_map(adapter.state()) {
+        return Ok(MapCursor::Default);
+    }
+    let visible = |h: HexCoord| hex_visible(scene, h);
+    Ok(map_cursor(
+        adapter.state(),
+        adapter.fog_session(),
+        &visible,
+        hover,
+    ))
 }
 
 fn command_order<'a>(command: EngineCommand) -> ClickOrder<'a> {
@@ -948,6 +1061,12 @@ mod tests {
             self.read(|s| s.selected_unit_id)
         }
 
+        /// The cursor of the map over `hex` (`resolveMapUnitCursor`).
+        fn cursor_on(&self, hex: (i32, i32)) -> MapCursor {
+            let scene = test_scene(&self.world);
+            map_cursor_at(scene, &self.engine, HexCoord::new(hex.0, hex.1)).expect("cursor")
+        }
+
         fn unit_at(&self, id: u64) -> (i32, i32) {
             self.read(|s| {
                 let unit = s.units.iter().find(|u| u.id.get() == id);
@@ -1258,9 +1377,11 @@ mod tests {
         // Away from the screen edge, which pans the map by itself.
         w.page(&json!({ "kind": "mouseMove", "x": 60.0, "y": 60.0 }));
         w.page(&json!({ "kind": "mouseMove", "x": 90.0, "y": 60.0 }));
+        // The right release drops the selection (web `mouseup` of button 2, `main.ts:32354-32357`); the camera stays.
         w.page(&at("mouseRelease", 2));
         w.frame();
-        assert_eq!(w.state_events(), [] as [Value; 0]);
+        assert_eq!(w.selected(), None);
+        assert_eq!(w.state_events().len(), 1);
         assert_eq!(w.rig.focus_state(), camera);
         // A cancelled press leaves nothing for a later release.
         w.page(&at("mouseDown", 2));
@@ -1268,6 +1389,31 @@ mod tests {
         w.page(&json!({ "kind": "mouseUp" }));
         w.page(&at("buttonUp", 0));
         w.frame();
+        assert_eq!(w.state_events(), [] as [Value; 0]);
+    }
+
+    /// The right button released on the map drops the selection, also with no press before it on the map: the web
+    /// `mouseup` of button 2 calls `dismissPlayerUnitSelectionIfAny` (`main.ts:32354-32357`). The release comes as
+    /// `pointerup` from `input.js`, and a release under a battle is not the map's.
+    #[test]
+    fn a_right_release_drops_the_selection() {
+        let a = (128, 60);
+        let mut w = Window::with(&[(WARRIOR, a)]);
+        w.aim(a);
+        let at = |kind: &str, button: i32| json!({ "kind": kind, "button": button, "x": CSS.0 / 2.0, "y": CSS.1 / 2.0 });
+        w.page(&at("mouseDown", 0));
+        w.page(&at("mouseRelease", 0));
+        assert!(reloaded(w.frame()));
+        assert_eq!(w.selected(), Some(WARRIOR));
+        w.state_events();
+        w.page(&at("mouseRelease", 2));
+        w.frame();
+        assert_eq!(w.selected(), None);
+        assert_eq!(w.state_events().len(), 1);
+        // With nothing selected the right release changes nothing.
+        w.page(&at("mouseRelease", 2));
+        w.frame();
+        assert_eq!(w.selected(), None);
         assert_eq!(w.state_events(), [] as [Value; 0]);
     }
 
@@ -1671,6 +1817,63 @@ mod tests {
     /// `closed`.
     fn city_pick_fixture() -> Value {
         serde_json::from_str(include_str!("testdata/city-pick.json")).expect("fixture")
+    }
+
+    /// The cursor over a reachable hex is a move; nothing selected or a hex out
+    /// of reach gives the default cursor.
+    #[test]
+    fn map_cursor_is_a_move_on_a_reachable_hex_and_default_otherwise() {
+        let (a, b) = ((128, 60), (130, 60));
+        let mut w = Window::with(&[(WARRIOR, a)]);
+        assert_eq!(w.cursor_on(b), MapCursor::Default, "nothing selected");
+        w.select(WARRIOR);
+        assert_eq!(w.cursor_on(b), MapCursor::Move);
+        assert_eq!(w.cursor_on((140, 40)), MapCursor::Default, "out of reach");
+    }
+
+    /// An own army on a reachable hex gives the merge cursor.
+    #[test]
+    fn map_cursor_joins_an_own_army_on_a_reachable_hex() {
+        let (a, b) = ((128, 60), (130, 60));
+        let mut w = Window::with(&[(WARRIOR, a), (SCOUT, b)]);
+        w.select(WARRIOR);
+        assert_eq!(w.cursor_on(b), MapCursor::Merge);
+    }
+
+    /// A visible foreign unit in reach of the selected unit, and a foreign city
+    /// next to it, give the sword cursor (web `resolveMapUnitCursor`: no war
+    /// state is asked for). Without movement left there is no sword.
+    #[test]
+    fn map_cursor_is_a_sword_on_a_visible_foe_and_a_foreign_city_next_to_the_unit() {
+        let (a, foe) = ((128, 60), (131, 60));
+        let mut w = Window::with(&[(WARRIOR, a), (FOE, foe)]);
+        w.select(WARRIOR);
+        assert!(hex_visible(test_scene(&w.world), HexCoord::new(131, 60)));
+        assert_eq!(w.cursor_on(foe), MapCursor::Sword, "a visible foe");
+
+        let mut w = Window::with(&[(WARRIOR, (122, 64))]);
+        w.select(WARRIOR);
+        assert_eq!(
+            w.cursor_on(OSTIA),
+            MapCursor::Sword,
+            "a foreign city next to it"
+        );
+
+        let mut tired = save();
+        place(&mut tired, &[(WARRIOR, a), (FOE, foe)]);
+        no_movement(&mut tired, WARRIOR);
+        let mut w = Window::load(&tired, 1.0);
+        w.select(WARRIOR);
+        assert_eq!(w.cursor_on(foe), MapCursor::Default, "no movement left");
+    }
+
+    /// An own city in reach of the selected unit gives the enter cursor, also
+    /// where another own unit stands (`resolveMapUnitCursor`: city before merge).
+    #[test]
+    fn map_cursor_enters_an_own_city_in_reach() {
+        let mut w = Window::with(&[(WARRIOR, (127, 63))]);
+        w.select(WARRIOR);
+        assert_eq!(w.cursor_on(ROME), MapCursor::EnterCity);
     }
 
     /// The first thing a player does: found the capital by a click and click

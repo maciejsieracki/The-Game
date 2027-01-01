@@ -1307,6 +1307,10 @@ pub struct PlayableState {
     /// do tego tematu. Pusty => pole pomijane w DTO i zapisie.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub siege_machines_ready: BTreeMap<CityId, Vec<PlayableSiegeMachineKind>>,
+    /// Web `city.militiaRegenAtTurn` (`cities.ts:882`): the turn from which the city militia defends again.
+    /// Set when the whole militia has fallen in an assault. Empty => the field is skipped in the DTO and the save.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub militia_regen_at_turn: BTreeMap<CityId, u32>,
     /// P4-1F3: web `placedWorldWonders` (`main.ts:4025`, `PlacedWonder[]` bez `ruin`), kolejnosc
     /// tablicy. `ruin` liczy producent `overlays_view::wonder_views` (web `placedWonderSnapshot`,
     /// `main.ts:4205-4210`). Pusty => pole pomijane w DTO i zapisie.
@@ -1844,6 +1848,7 @@ impl PlayableState {
             postep_budynkow_usuniete_by_city: BTreeMap::new(),
             capture_events: crate::domain::city_capture_apply::PlayableCaptureEvents::default(),
             siege_machines_ready: BTreeMap::new(),
+            militia_regen_at_turn: BTreeMap::new(),
             placed_world_wonders: Vec::new(),
             siege_city: BTreeMap::new(),
             oblega_city_by_unit: BTreeMap::new(),
@@ -2417,6 +2422,7 @@ impl PlayableGame {
             postep_budynkow_usuniete_by_city: BTreeMap::new(),
             capture_events: crate::domain::city_capture_apply::PlayableCaptureEvents::default(),
             siege_machines_ready: BTreeMap::new(),
+            militia_regen_at_turn: BTreeMap::new(),
             placed_world_wonders: Vec::new(),
             siege_city: BTreeMap::new(),
             oblega_city_by_unit: BTreeMap::new(),

@@ -6,6 +6,7 @@ import { renderHexInfoPanel } from './hexInfoPanel.ts';
 import { renderFoundFirstCityPanel, setFoundCityTarget } from './foundFirstCityPanel.ts';
 import { createFoundFirstCityAction } from '../controller/foundFirstCity.ts';
 import { attachHexSelection } from '../controller/hexSelection.ts';
+import { attachHexInfoSlot } from '../controller/hexInfoSlot.ts';
 import { localeSources, translator } from '../i18n/testTranslator.mjs';
 import { createI18n } from '../i18n/core.ts';
 
@@ -160,11 +161,51 @@ test('zdarzenie zaznaczenia na SVG zasila panel kafla i cel założenia (integra
   handle.dispose();
 });
 
-test('main.ts: zaznaczenie zasila panel kafla i cel założenia stolicy (jedno źródło pickedHex)', () => {
+test('main.ts: the hex panel is the slot; the city target and the right click are wired to it', () => {
   const source = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
-  assert.match(source, /getSelectedHex: \(\) => pickedHex/);
+  assert.match(source, /getSelectedHex: \(\) => hexSlot\?\.picked\(\) \?\? null/);
+  assert.match(source, /hexSlot = attachHexInfoSlot\(svg, \{/);
   assert.match(source, /presentHexInfo\(\{/);
   assert.match(source, /setFoundCityTarget\(cityPanel, hex, foundAvailability\.position, t\)/);
+  assert.match(source, /isBlocked: \(\) => isPostBattleSummaryOpen\(\)/);
+  assert.match(source, /onDismissSelection: \(\) => \{ if \(is3dGame\(\)\) focusPanels\.dismissSelection\(\); \}/);
+});
+
+test('hexInfoSlot: right click puts the hint back and a late answer for the dropped hex does not fill the panel', async () => {
+  const dom = new JSDOM('<!doctype html><body><svg viewBox="0 0 100 100"></svg></body>');
+  const doc = dom.window.document;
+  const svg = doc.querySelector('svg');
+  svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 });
+  const hint = doc.createElement('p');
+  hint.textContent = 'session-click-hex';
+  const container = doc.createElement('div');
+  container.append(hint);
+  // Each fill draws "loading" at once (as `presentHexInfo` does) and writes the answer only if still current.
+  const answers = [];
+  const fill = (hex, target, isCurrent) => {
+    target.replaceChildren(doc.createTextNode('loading'));
+    return new Promise((resolve) => {
+      answers.push(() => {
+        if (isCurrent()) target.replaceChildren(doc.createTextNode(`filled ${hex.q},${hex.r}`));
+        resolve();
+      });
+    });
+  };
+  const slot = attachHexInfoSlot(svg, { width: W, height: fixture.map.height, container, hint, fill });
+  const [cx, cy] = [Math.sqrt(3) * 18 * (2 + 0.5), 1.5 * 18];
+  svg.dispatchEvent(new dom.window.MouseEvent('click', { clientX: cx, clientY: cy, bubbles: true }));
+  assert.deepEqual(slot.picked(), { q: 2, r: 1 });
+  assert.equal(container.textContent, 'loading');
+  svg.dispatchEvent(new dom.window.MouseEvent('contextmenu', { clientX: cx, clientY: cy, bubbles: true, cancelable: true, button: 2 }));
+  assert.equal(slot.picked(), null);
+  assert.equal(container.childNodes.length, 1);
+  assert.equal(container.firstChild, hint, 'the hint is back in the panel');
+  answers.shift()();
+  assert.equal(container.textContent, 'session-click-hex', 'the late answer of the dropped hex does not fill the panel');
+  // A new pick is still answered.
+  svg.dispatchEvent(new dom.window.MouseEvent('click', { clientX: cx, clientY: cy, bubbles: true }));
+  answers.shift()();
+  assert.equal(container.textContent, 'filled 2,1');
 });
 
 import { loadHexFieldPower, unitIdsOnHex } from '../controller/hexFieldPower.ts';
@@ -215,5 +256,6 @@ test('Moc pola: błąd silnika → komunikat w panelu, bez wyjątku i bez zera',
 test('main.ts: hex selection goes through presentHexInfo with the current pick and the engine', () => {
   const source = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
   assert.match(source, /presentHexInfo\(\{\s*doc: document, container: hexInfo, hex, rendered, state, t, tryT, icon: tileIcon,/);
-  assert.match(source, /send: \(command\) => controller\.send\(command\),\s*isCurrent: \(\) => pickedHex === hex,/);
+  assert.match(source, /send: \(command\) => controller\.send\(command\),\s*isCurrent,/);
+  assert.match(source, /fill: fillHexInfo,/);
 });

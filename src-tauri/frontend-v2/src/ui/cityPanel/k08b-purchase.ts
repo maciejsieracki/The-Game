@@ -1,10 +1,10 @@
 /**
- * K08B-4 (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, runda 3, partia `purchase`): panel „Rekrutuj jednostkę" (pin `edb8fb56`,
+ * K08B-4 (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, round 3, batch `purchase`): panel 'Recruit unit' (pin `9b019a7d8`,
  * `gra/src/ui/cityPanel.ts`) — `renderPurchasableUnits` (zakładka Rekrutacja, kolumna lewa lub karta W4).
  * Jednostki DOM: 1 z zbioru 24 (`P5-8-K08B.md` §3, wiersz `renderPurchasableUnits`).
  *
  * PLIK GENEROWANY przez `tools/dom-harness/gen-k08b-port.mjs --batch purchase` (bloki = pin + `k08b-subs.mjs`).
- * Edycja ręczna bloku `// pin edb8fb56 …` … `// pin-end` = FAIL bramki `verify-k08b-copies.mjs --batch purchase`.
+ * Manual edit of block `// pin 9b019a7d8 …` … `// pin-end` = FAIL of gate `verify-k08b-copies.mjs --batch purchase`.
  * Delegaty bez portu: `k08b-deps.ts` (K08B-Z7, wiring `setK06bDeps`: NIE_ZROBIONE).
  */
 

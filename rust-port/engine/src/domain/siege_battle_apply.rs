@@ -85,7 +85,7 @@ use crate::domain::playable::{
 use crate::domain::playable_movement::teren_of;
 use crate::domain::siege_battle_adapter::{
     append_ready_machines_to_roster, collect_atk_roster_near_city, collect_siege_rosters,
-    is_civilian_unit, unit_def_index, AdapterError, RosterUnit, SiegeRosterInput,
+    is_civilian_unit, unit_def_index, AdapterError, MilitiaParams, RosterUnit, SiegeRosterInput,
     BATTLE_MAX_PER_SIDE,
 };
 use crate::domain::siege_battle_adapter_body::clamp_era;
@@ -1994,6 +1994,22 @@ pub fn apply_outcome(
         .iter()
         .flat_map(|v| v.iter().map(String::as_str))
         .collect();
+    // R-WEB-CITY-MILITIA-REGEN-COOLDOWN-Q1 (`applyMilitiaDestroyedCooldown`, `siegeDefenders.ts:74-85`,
+    // `main.ts:34553-34574`): the whole militia has fallen (every militiaman in the battle log, none among
+    // the survivors) => it regenerates after `militia_regen_turns` turns. Partial losses do not start regeneration.
+    let militia: Vec<&RosterUnit> = battle
+        .def_roster
+        .iter()
+        .filter(|u| u.militia.is_some())
+        .collect();
+    if !militia.is_empty()
+        && militia
+            .iter()
+            .all(|u| logged.contains(u.id.as_str()) && !survivors.contains_key(&u.id))
+    {
+        let at = state.turn + MilitiaParams::pin().regen_turns;
+        state.militia_regen_at_turn.insert(cid, at);
+    }
     let mut removed = Vec::new();
     let mut hp_set = Vec::new();
     for u in battle.atk_roster.iter().chain(battle.def_roster.iter()) {

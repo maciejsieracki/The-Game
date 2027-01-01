@@ -78,6 +78,8 @@ mod siege_window_tests;
 mod sign_list;
 pub mod state_event;
 pub mod surface;
+#[cfg(test)]
+mod test_gpu;
 pub mod window_keys;
 
 use std::path::{Path, PathBuf};
@@ -479,6 +481,16 @@ fn create_and_spawn<R: Runtime>(
             log::warn!("gpu3d: battle signal for {UI_WINDOW_LABEL}: {e}");
         }
     });
+    let cursor_app = app.clone();
+    let cursor_to_window = Box::new(move |kind: map_click::MapCursor| {
+        let Some(window) = cursor_app.get_webview_window(WINDOW_LABEL) else {
+            return;
+        };
+        let script = cursor_script(kind);
+        if let Err(e) = window.eval(script) {
+            log::warn!("gpu3d: {WINDOW_LABEL}: cannot set the cursor: {e}");
+        }
+    });
     let over_app = app.clone();
     let (show_hint, to_main) = ways_to_windows(
         move |state| panel_window::update(&over_app, state, stored_language(&over_app)),
@@ -508,6 +520,7 @@ fn create_and_spawn<R: Runtime>(
         autopilot,
         to_main,
         battle_to_main,
+        cursor_to_window,
         show_hint,
         renew: Box::new(move || renew_surface(&renew_app, label)),
         on_failed: Box::new(move |reason| thread_failed(&failed_app, reason)),
@@ -1374,7 +1387,7 @@ mod tests {
             "let (show_hint, to_main) = ways_to_windows(",
             "move |state| panel_window::update(&over_app, state, stored_language(&over_app)),",
             "app.emit_to(UI_WINDOW_LABEL, name, event)",
-            "autopilot, to_main, battle_to_main, show_hint, renew:",
+            "autopilot, to_main, battle_to_main, cursor_to_window, show_hint, renew:",
         ] {
             assert!(body.contains(part), "{part}");
         }
@@ -1713,5 +1726,37 @@ mod tests {
         );
         let bad = parse_input("main", serde_json::json!({"kind": "mouseUp"}));
         assert!(input_trace_line("main", &bad, 1).contains("rejected"));
+    }
+}
+
+/// The script that sets the cursor of the map page (`setCursor` of
+/// `public/map3d/input.js`, by the name of the kind).
+fn cursor_script(kind: map_click::MapCursor) -> String {
+    format!(
+        "window.civMap3dInput && window.civMap3dInput.setCursor('{}')",
+        kind.name()
+    )
+}
+
+#[cfg(test)]
+mod cursor_script_tests {
+    use super::cursor_script;
+    use super::map_click::MapCursor;
+
+    /// Each kind is the name the page maps to its CSS cursor.
+    #[test]
+    fn cursor_script_names_each_kind_for_set_cursor() {
+        assert_eq!(
+            cursor_script(MapCursor::Sword),
+            "window.civMap3dInput && window.civMap3dInput.setCursor('sword')"
+        );
+        assert_eq!(
+            cursor_script(MapCursor::EnterCity),
+            "window.civMap3dInput && window.civMap3dInput.setCursor('enterCity')"
+        );
+        assert_eq!(
+            cursor_script(MapCursor::Default),
+            "window.civMap3dInput && window.civMap3dInput.setCursor('default')"
+        );
     }
 }

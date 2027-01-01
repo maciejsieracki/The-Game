@@ -1,0 +1,21 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-HARNESS-JEZYK-DLUG-20270101
+GOAL: Poz. 207, zawężony dopiskiem rundy 2: przełożenie na angielski 34 polskich linii frontendowych z listy czerwieni CI "Code language (blocking)" (job 164462053192) w src-tauri/frontend-v2/tools/**, bez zmiany zachowania harnessów. Ocena Evaluatora r2 dla commita d6b73be3c5 (gałąź claude-wip/d5-hjd; zmiany kodu w d5e1223331).
+ZMIANY/COMMIT: ocenione d6b73be3c5b537ed1a0630e80d9e52b54ab06423 (baza dispatchu a108aa25c7). Diff względem bazy: 7 plików, 115 wstawień, 34 usunięć. Cztery pliki kodu mieszczą się w allowliście src-tauri/frontend-v2/tools/**: dom-harness-run-helpers.test.mjs, dom-harness/approved-text.mjs, dom-harness/pin-label.mjs, dom-harness/run.mjs. Trzy pliki dyspozycji (00-dispatch, 10-operator-r1, 14-operator-r2) leżą w katalogu runu. Poza allowlistą: nic. Zmiany tylko komentarze, nazwy testów, komunikaty i literały syntetyczne ('nieznany błąd' -> 'unknown error', 'brak wartości' -> 'no value'), etykieta linii podsumowania run.mjs (modułów= -> modules=, przypadków= -> cases=, różnic= -> diffs=, kolizji_kategorii= -> category_collisions=). Logika porównania, asercje, progi i dane nieruszone. gra/ nietknięte, brak zmian w Rust.
+TESTY:
+- K1 lista: lista CI ma 34 linie w zakresie frontendu: dom-harness-run-helpers.test.mjs 16 (1,13,17,27,34,35,36,39,40,41,42,43,44,47,51,56), approved-text.mjs 11, pin-label.mjs 2 (3,5), run.mjs 5 (173,174,175,176,756). Suma 34 zgadza się z raportem Operatora. Linie rust-port (silnik, 10 trafień w logu CI) poza zakresem wg dopisku.
+- K1 brama: node tools/i18n/check-new-code-en.mjs --base a108aa25c7 --head HEAD --mode error --repo . -> "new-code-en: 0 hit(s); 0 warning(s); 34 in-scope added line(s) in 4 file(s) checked ... mode=error", rc=0. Ta sama wartość dla --base f649714b79 (rc=0).
+- K2 node --test dom-harness-run-helpers.test.mjs (świeży worktree na d6b73be3c5): tests 7, pass 7, fail 0.
+- K2 harness DOM (świeży worktree, npm ci w src-tauri/frontend-v2, pin 07d2fbd72 wyciągnięty przez git archive do katalogu scratch): PRZED (f649714b79): modułów=15 przypadków=3865 różnic=0 kolizji_kategorii=0 jsdomErrors=0, rc=0. PO (d6b73be3c5): modules=15 cases=3865 diffs=0 category_collisions=0 jsdomErrors=0, rc=0. Pliki JSON: totalCases, totalDiffs i tablica modules identyczne bajtowo (JSON.stringify równe).
+- K2 mutanty (mutate.mjs --pin-dir, 14 mutacji; Operator tego nie uruchomił, Evaluator uruchomił sam): PRZED 14/14 wykryte, rc=0; PO 14/14 wykryte, rc=0. Dla każdej mutacji liczba różnic (różnic= przed, diffs= po) identyczna. Pierwszy bieg Evaluatora był nieważny (katalog pinu zniknął w trakcie, błąd rozwiązywania ścieżek, EXIT=2); powtórzony na świeżym katalogu pinu, wyniki podane są z biegu ważnego.
+- K3: git diff --check a108aa25c7..d6b73be3c5: czysto. Zakres diffu = allowlista (sprawdzone git diff --name-only).
+- Grep nazw zmienionych etykiet w całym repo (poza dyspozycje/): tylko pin-label.mjs i run.mjs. Nic nie parsuje linii podsumowania ani nazw testów; tekst "dom-harness: pin=" występuje wyłącznie w tych dwóch plikach.
+- Zgodność dopisków: trailer commita to Co-Authored-By: Claude Haiku 5.5 oraz Claude-Session, zgodnie z przypomnieniem o atrybucji w sesji (dispatch wskazywał inny trailer; Operator to odnotował, nie jest wadą).
+- Nie uruchamiano cargo (brak zmian w Rust), natywnej aplikacji Tauri ani rerunów CI. Worktree Evaluatora i pomocnicze katalogi zostały usunięte; brak commitów i pushy z tej rundy.
+BLOKADY: brak blokad zgłoszonych przez Evaluatora. Uwagi nieblokujące (nie wpływają na K1-K3):
+1. pin-label.mjs linia 4 ("Etykieta trafia do podsumowania ... nie mówi już „edb8fb56”") nadal po polsku. Nie ma jej na liście CI (bramka sprawdza tylko dodane linie), a dopisek zawęża zakres do 34 linii. Do ewentualnego osobnego tematu (poz. D5-213 KOMENTARZE-PIN-EDB8FB56 w liście zadań jest pending).
+2. run.mjs ma dalej polskie linie spoza listy CI (Operator podał 61 linii z polskimi znakami w pliku). Poza zakresem tej rundy.
+RUNDY: 2/10 (werdykt Evaluatora r2: PASS-WITH-NOTES, defenseNeeded=false).
+NASTĘPNY KROK: Final Control (ta sama para ID, gałąź claude-wip/d5-hjd, commit d6b73be3c5). Integracja, push i merge poza tym tematem.
+DEPLOY/PUSH: NIE WYKONANO

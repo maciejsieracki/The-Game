@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * prove-k08c-owned-39-rownowaznosc.mjs — dowód równoważności mutanta k08b-owned.ts:39 (K08C-MUT r1).
- * Mutant literalowy trafia w literał 'left' w adnotacji typu (`const detailSide: 'left' | 'right'`). Adnotacja jest
- * usuwana przy transpilacji, więc wyjście JS (esbuild, ta sama wersja co harness) musi być identyczne.
- * EXIT 0 <=> wyjście JS oryginału i mutanta bajt w bajt identyczne; 1 <=> różne; 2 <=> błąd (linia nie pasuje).
- * Użycie (z katalogu `src-tauri/frontend-v2/`): node tools/dom-harness/prove-k08c-owned-39-rownowaznosc.mjs
+ * prove-k08c-owned-39-rownowaznosc.mjs — proof of equivalence of mutant k08b-owned.ts:39 (K08C-MUT r1).
+ * The literal mutant hits the literal 'left' in a type annotation (`const detailSide: 'left' | 'right'`). The annotation is
+ * erased on transpilation, so the JS output (esbuild, same version as the harness) must be identical.
+ * EXIT 0 <=> JS output of the original and of the mutant byte-for-byte identical; 1 <=> different; 2 <=> error (line does not match).
+ * Usage (from directory `src-tauri/frontend-v2/`): node tools/dom-harness/prove-k08c-owned-39-rownowaznosc.mjs
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

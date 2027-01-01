@@ -1,11 +1,11 @@
 /**
- * K08B-1 (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, runda 1, partia `rail`): jednostki DOM bloku K08 (pin `edb8fb56`,
+ * K08B-1 (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, round 1, batch `rail`): DOM units of block K08 (pin `9b019a7d8`,
  * `gra/src/ui/cityPanel.ts`) — lewa/prawa szyna ikon, pasek „Budynki", zejście na mapę, karta W4.
  * 6 jednostek, 150 LOC (z 24 jednostek DOM bloku K08 = 1 324 LOC; reszta w kolejnych partiach, patrz
  * `dyspozycje/rust-port/p5/P5-8-K08B.md`).
  *
  * PLIK GENEROWANY przez `tools/dom-harness/gen-k08b-port.mjs` (bloki = pin + `k08b-subs.mjs`).
- * Edycja ręczna bloku `// pin edb8fb56 …` … `// pin-end` = FAIL bramki `verify-k08b-copies.mjs`.
+ * Manual edit of block `// pin 9b019a7d8 …` … `// pin-end` = FAIL of gate `verify-k08b-copies.mjs`.
  *
  * Zależności: DOM/kontroler przez `requireK08aDeps()` (K08A-Z2: `clearGarrisonPanel`, `rerender`); stan
  * `activeCityPanelTab` przez akcesory K08A; `scalePx` przez `getK07aScalePx` (K08B-Z3); `cfg` z `k05b-host`.
