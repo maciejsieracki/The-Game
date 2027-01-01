@@ -278,6 +278,16 @@ jobs:
           fi
           node "$SCRIPT" podsumuj --czasy "$TIMES" --start-s "$GPU3D_JOB_START" --limit-min 30 --prog-s 30 --md "$GITHUB_STEP_SUMMARY"
 
+      # Test log (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): the gpu3d test step tees its output here; uploaded only on failure.
+      - name: Test log (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-gpu3d-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gpu3d-tests.log
+          retention-days: 7
+          if-no-files-found: ignore
+
   # Manual run only (workflow_dispatch with testy_ignorowane=true). Every
   # #[ignore] test of the gpu3d feature and of the renderer runs alone, with a
   # time limit, and all of them run even after a red one. A test is green only
@@ -341,8 +351,19 @@ jobs:
       # REQUIRE_GPU=1 is set by the runner for every test. Exit 1 when a test of this
       # group is red (it is named in the log and in the Step Summary); the summary is
       # written even then. The group comes from the matrix (one build per group).
+      # Test log (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): run-logged.sh keeps the output in
+      # ${RUNNER_TEMP}/test-logs/ignorowane-tests.log; the upload below runs only when this job failed.
       - name: Run the listed #[ignore] tests of this group alone (Step Summary)
         if: steps.rust.outcome == 'success'
         env:
           GRUPA: ${{ matrix.grupa }}
-        run: node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom --grupa "$GRUPA"
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh ignorowane-tests node "$GITHUB_WORKSPACE/tools/ignorowane-testy.mjs" --uruchom --grupa "$GRUPA"
+
+      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-ignorowane-${{ strategy.job-index }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore

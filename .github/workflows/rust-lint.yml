@@ -158,7 +158,17 @@ jobs:
           toolchain: 1.100.1
 
       - name: Tests (all targets)
-        run: cargo test --locked --all-targets --no-fail-fast
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh view-model-tests cargo test --locked --all-targets --no-fail-fast
+
+      # Test logs (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): kept by run-logged.sh; uploaded only when this job failed.
+      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore
 
   # Every test target of civ-client. The engine bridge tests (engine/src/bridge.rs)
   # are included through #[path] by six test binaries, so without the filter they
@@ -192,10 +202,20 @@ jobs:
           toolchain: 1.100.1
 
       - name: Tests (all targets, without engine bridge tests)
-        run: cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh client-tests-skip-bridge cargo test --locked --all-targets --no-fail-fast -- --skip "bridge::"
 
       - name: Engine bridge tests (once, in engine_bridge_renderer)
-        run: cargo test --locked --test engine_bridge_renderer "bridge::"
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh client-bridge-tests cargo test --locked --test engine_bridge_renderer "bridge::"
+
+      # Test logs (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): kept by run-logged.sh; uploaded only when this job failed.
+      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore
 
   # Builds the inputs of three web_compare scenes through civ-engine (D1-5); a
   # separate workspace, so the renderer and engine jobs do not lint it.

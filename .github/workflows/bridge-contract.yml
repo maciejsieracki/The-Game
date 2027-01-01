@@ -97,7 +97,7 @@ jobs:
 
       - name: Bridge contract (node tests/bridge_contract.cjs)
         id: bridge
-        run: node tests/bridge_contract.cjs
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh bridge-contract node tests/bridge_contract.cjs
 
       # Checks what the bridge test left behind, so it runs after a red test too.
       # It runs only when the bridge test itself ran (outcome success or failure):
@@ -111,3 +111,13 @@ jobs:
             echo "::error::bridge contract test changed the repository"
             exit 1
           fi
+
+      # Test logs (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): kept by run-logged.sh; uploaded only when this job failed.
+      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore
