@@ -91,8 +91,8 @@ function stepsOf(job) {
 }
 
 // Rule 5: two run-logged.sh calls of one job must not share a NAME (the wrapper appends to the same log).
-// Static NAMEs are compared as written. A NAME with one $VAR is expanded over the fixed word list of the
-// "for VAR in WORDS; do" loop of the same job; every expanded name is compared too. A NAME that cannot be
+// Static NAMEs are compared as written. A NAME whose $VARs are all loop variables is expanded over the fixed
+// word lists of their "for VAR in WORDS; do" loops of the same job (cartesian product); every expanded name is compared too. A NAME that cannot be
 // resolved statically (e.g. built from a file path) is not checked here: run-logged.sh appends at runtime.
 const RUN_LOGGED_CALL = /run-logged\.sh\s+("?)([^\s"]+)\1\s/;
 const FOR_LOOP = /\bfor\s+([A-Za-z_]\w*)\s+in\s+([^;]+);\s*do\b/;
@@ -115,8 +115,13 @@ export function nameCollisions(file, job) {
     const vars = [...name.matchAll(/\$\{?(\w+)\}?/g)].map((m) => m[1]);
     let names = [name];
     if (vars.length > 0) {
-      if (vars.length !== 1 || !loops.has(vars[0]) || loops.get(vars[0]).some((w) => w.includes('$'))) continue;
-      names = loops.get(vars[0]).map((w) => name.replace(new RegExp(`\\$\\{?${vars[0]}\\}?`), w));
+      // Every variable must come from a loop with a static word list; otherwise the NAME is runtime-only.
+      // The expansion is the cartesian product over the distinct variables (dom-$h-$k: all pairs).
+      const unique = [...new Set(vars)];
+      if (unique.some((v) => !loops.has(v) || loops.get(v).some((w) => w.includes('$')))) continue;
+      let combos = [{}];
+      for (const v of unique) combos = combos.flatMap((c) => loops.get(v).map((w) => ({ ...c, [v]: w })));
+      names = combos.map((c) => name.replace(/\$\{?(\w+)\}?/g, (_, v) => c[v]));
     }
     for (const resolved of names) {
       if (seen.has(resolved)) {

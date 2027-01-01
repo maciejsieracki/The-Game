@@ -227,3 +227,26 @@ test('the wrapper appends to a reused NAME and does not overwrite the log', () =
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a NAME with two loop variables collides with a static NAME of the cartesian expansion', () => {
+  const loops = '        run: |\n          for h in a b; do\n            for k in x; do\n';
+  const call = `              ${'${{ github.workspace }}'}/.github/scripts/run-logged.sh dom-$h-$k node x.mjs\n            done\n          done\n`;
+  const body = head(loops + call + wrappedAs('dom-b-x')) + UPLOAD;
+  const v = reuse(findViolations(fixture(body)));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /NAME dom-b-x \(first at line \d+\)/);
+});
+
+test('a NAME with two loop variables and distinct expansions is not a violation', () => {
+  const loops = '        run: |\n          for h in a b; do\n            for k in x y; do\n';
+  const call = `              ${'${{ github.workspace }}'}/.github/scripts/run-logged.sh dom-$h-$k node x.mjs\n            done\n          done\n`;
+  const body = head(loops + call + wrappedAs('dom-c-x')) + UPLOAD;
+  assert.deepEqual(reuse(findViolations(fixture(body))), []);
+});
+
+test('a NAME with a loop variable and a runtime variable is not checked statically', () => {
+  const loop = '        run: |\n          for h in one two; do\n';
+  const call = `            ${'${{ github.workspace }}'}/.github/scripts/run-logged.sh dom-$h-$suffix node x.mjs\n          done\n`;
+  const body = head(loop + call + wrappedAs('dom-one-x')) + UPLOAD;
+  assert.deepEqual(reuse(findViolations(fixture(body))), []);
+});
