@@ -97,20 +97,21 @@ function stepsOf(job) {
 const RUN_LOGGED_CALL = /run-logged\.sh\s+("?)([^\s"]+)\1\s/;
 const FOR_LOOP = /\bfor\s+([A-Za-z_]\w*)\s+in\s+([^;]+);\s*do\b/;
 
+// Loops are read in line order: a call is expanded over the words of the nearest loop of its variable
+// that precedes it (a later loop with the same variable does not rewrite the earlier call's words).
 export function nameCollisions(file, job) {
   const loops = new Map();
-  const calls = [];
+  const seen = new Map();
+  const violations = [];
   for (const line of job.lines) {
     const trimmed = line.text.trim();
     if (trimmed.startsWith('#')) continue;
     const loop = FOR_LOOP.exec(trimmed);
     if (loop) loops.set(loop[1], loop[2].trim().split(/\s+/));
     const call = RUN_LOGGED_CALL.exec(trimmed);
-    if (call) calls.push({ no: line.no, name: call[2] });
-  }
-  const seen = new Map();
-  const violations = [];
-  for (const { no, name } of calls) {
+    if (!call) continue;
+    const no = line.no;
+    const name = call[2];
     const vars = [...name.matchAll(/\$\{?(\w+)\}?/g)].map((m) => m[1]);
     let names = [name];
     if (vars.length > 0) {

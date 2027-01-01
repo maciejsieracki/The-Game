@@ -195,6 +195,27 @@ test('a loop with distinct words and a NAME from a file path is not a violation'
   assert.deepEqual(reuse(findViolations(fixture(body))), []);
 });
 
+test('two loops over one variable: a call of the first loop still collides with a static NAME', () => {
+  const loopA = '        run: |\n          for h in one two; do\n';
+  const callA = `            ${'${{ github.workspace }}'}/.github/scripts/run-logged.sh dom-$h node x.mjs\n          done\n`;
+  const loopB = '          for h in three; do\n            echo\n          done\n';
+  const body = head(loopA + callA + loopB + wrappedAs('dom-one')) + UPLOAD;
+  const v = reuse(findViolations(fixture(body)));
+  assert.equal(v.length, 1);
+  assert.match(v[0], /NAME dom-one \(first at line \d+\)/);
+});
+
+test('two loops over one variable: a call of the second loop expands over its own words', () => {
+  const loopA = '        run: |\n          for h in one two; do\n';
+  const callA = `            ${'${{ github.workspace }}'}/.github/scripts/run-logged.sh dom-$h node x.mjs\n          done\n`;
+  const loopB = '          for h in three; do\n';
+  const callB = `            ${'${{ github.workspace }}'}/.github/scripts/run-logged.sh dom-$h node y.mjs\n          done\n`;
+  const body = head(loopA + callA + loopB + callB) + UPLOAD;
+  assert.deepEqual(reuse(findViolations(fixture(body))), []);
+  const clash = head(loopA + callA + loopB + callB + wrappedAs('dom-three')) + UPLOAD;
+  assert.equal(reuse(findViolations(fixture(clash))).length, 1);
+});
+
 test('the wrapper appends to a reused NAME and does not overwrite the log', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'run-logged-reuse-'));
   try {
