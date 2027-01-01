@@ -38,7 +38,7 @@ Uzupełnienie (Obrona r2, zarzut 3): szerszy zakres, bramka z `--base 073c6b2323
 
 Punkt 4 (proweniencja danych):
 - Wiersze tabeli K1 w `10-operator-r1.md` są pomiarem Operatora r1 (80 przebiegów: 20 bez obciążenia, 20 pod 6 pętlami obciążającymi, 40 przebiegów w układzie 20 iteracji × 2 równoległe procesy) oraz 2 przebiegi bazowe. Operator r1 nie mierzył CPU osobno dla każdej serii.
-- Dane „Pomiar FC” (20 normalnych, 20 pod obciążeniem, 20 równoległych w 5 procesach × 4 rundy, 6 w dwóch strefach, wszystkie zielone) pochodzą z ustaleń Final Control r1. Nie zostały przez Operatora r2 powtórzone poza pomiarem w dwóch strefach (wiersze TZ powyżej). Układ równoległy w opisie FC różni się od układu Operatora r1; obie serie są zielone. Rozbieżności nie rozstrzygam.
+- Seria „Pomiar FC” (20 normalnych, 20 pod obciążeniem, 20 równoległych w 5 procesach × 4 rundy, 6 w dwóch strefach, wszystkie zielone) jest NIEZWERYFIKOWANA i WYŁĄCZONA z dowodu: `13-final-control-r1.md` (tdat) linia 6 zawiera tylko kD 135/136, ponowienie 3/3 i base 2/2; tej serii nie ma w FC ani w innych plikach runu tdat. Nie jest podstawą żadnego wniosku w tym raporcie (korekta ustaleń FC, punkt 1; patrz `18-operator-r3.md`). Wyłącznie przebiegi wymienione w tabeli K1 (Operator r1) i wiersze TZ (Operator r2) są dowodem.
 - Mutacja diagnostyczna (60 ms, 16 fail) pochodzi wyłącznie z pomiaru Operatora r1 (kopia testu, usunięta). FC jej nie powtórzył, Operator r2 też nie.
 - Ewaluator i Obrona r1 nie powtórzyły danych tabeli K1.
 
