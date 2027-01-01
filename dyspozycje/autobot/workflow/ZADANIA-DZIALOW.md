@@ -277,7 +277,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 72. LACZENIE-PODZIAL-ARMII-DTO — [OPUS/low] dane okien łączenia i podziału armii na mapie: składy, ruch, dostępne pola docelowe; web main.ts:14875, 15083, ui/armyMergePanel.ts:15, ui/armySplitPanel.ts:12-28 (pin 07d2fbd72). ⏸ W KOLEJCE; komendy łączenia i podziału, jeśli ich nie ma, → D6
 73. PODSUMOWANIE-BITWY-DTO — [OPUS/low] dane podsumowania po bitwie na mapie: wynik, straty obu stron, łup, awanse, wodzowie; web main.ts:33669, ui/postBattleSummary.ts (pin 07d2fbd72). Dane dla D2-53. ⏸ W KOLEJCE po D6-55 i D6-56
 74. ZDOBYCIE-MIASTA-RAPORT-DTO — [OPUS/low] raport zdobycia miasta (przejęte, łup, strata, upadek państwa) z heksem do ustawienia kamery; web main.ts:12760, ui/cityCaptureNotice.ts:59 (pin 07d2fbd72). ⏸ W KOLEJCE; najpierw tabela, co zapisuje city_capture_apply.rs
-75. KONIEC-GRY-DTO — [HAIKU/high] zwycięstwo lub porażka z danymi ekranu końca (rodzaj, tura, udział Mocy, epoka, cywilizacja) w odpowiedzi po turze; web main.ts:34027, 43488-43494, ui/victoryScreen.ts:79 (pin 07d2fbd72). ▶ W TOKU 2026-12-31 R-CLAUDE-R3D-D3-KONIEC-GRY-DTO-20261231
+75. KONIEC-GRY-DTO — [HAIKU/high] zwycięstwo lub porażka z danymi ekranu końca (rodzaj, tura, udział Mocy, epoka, cywilizacja) w odpowiedzi po turze; web main.ts:34027, 43488-43494, ui/victoryScreen.ts:79 (pin 07d2fbd72). ✅ ZROBIONE 2027-01-01 FC PASS-WITH-NOTES; -fc rust-port-wip/claude-d3-koniec-gry-fc@a834259855
 76. ULEPSZENIA-LISTA-DTO — [OPUS/low] lista ulepszeń dla trybu budowy na mapie: koszt, dostępność i powód blokady; web main.ts:16333, 26726 (listTypes; pin 07d2fbd72). ⏸ W KOLEJCE po D6-43
 77. BITWA-MUR-CEGLA — [HAIKU/high] BattleFortDto (rust-port/view-model/src/battle.rs:68) dostaje rodzaj muru, wypełniany w rust-port/engine/src/domain/siege_battle_apply.rs:1480: budynek „mury” = mur ceglany (0x8b3a2a) jak web battle/battleScene.ts:2742, 4090 (pin 07d2fbd72). Rysowanie po stronie D1 po wejściu pola. Zlecenie orkiestratora 2026-12-25. ⏸ W KOLEJCE po wspólnej rundzie poz. 36 i poz. 55
 78. I18N-TEKSTY-3D-D3 — [HAIKU/medium] 40 kandydatów na polskie teksty na stałe w plikach działu; czy gracz EN je widzi, nie jest rozstrzygnięte: sprawdzić przy zmianie, widoczne przenieść na klucze (PL dosłownie z weba). Lista: rust-port-wip/claude-d5-widocznosc-fc:dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-TEKSTY-3D-WIDOCZNOSC-20261230/CZESC-D3.md (od D5 poz. 88, decyzja orkiestratora 2026-12-30).
@@ -536,8 +536,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 186. CI-KOLEJKA-GALEZIE — [HAIKU/medium] przyczyna kolejki CI (2027-01-01: 21 jobów w toku, 228 czeka; 65 z 86 czekających przebiegów z gałęzi claude-*): propozycja ograniczenia przebiegów na -fc bez utraty pokrycia na wip; zmiana wyzwalaczy tylko po decyzji. ▶ W TOKU 2026-12-31
 187. BRAMKI-SONDY — [HAIKU/medium] lokalna bramka frontend-v2-harnesy-kb odtwarza sondy NODE_OPTIONS z CI (uwaga Evaluatora z P10).
 188. BRAMKI-KROK-BEZ-PINU — [HAIKU/medium] usunięcie z łańcucha bramki kroku CI bez --pin-dir (np. k09a) ma czerwienić test (mutacja C z FC P10).
-189. HARNESS-K08C-MUTANTY — [HAIKU/medium] 21 przeżytych mutantów k08b-owned/k08b-purchase: dopisać wektory albo udowodnić równoważność. ▶ W TOKU 2026-12-31
-190. HARNESS-K06B-OKOLICA — [HAIKU/medium] TypeError "trim" w karcie okolicy po obu stronach porównania: harness ma porównywać kartę w całości.
+189. HARNESS-K08C-MUTANTY — [HAIKU/medium] 21 przeżytych mutantów k08b-owned/k08b-purchase: dopisać wektory albo udowodnić równoważność. ✅ FC 2027-01-01 (2 mutanty niezmierzone, odstępstwo), -fc rust-port-wip/claude-d5-mut-fc
+190. HARNESS-K06B-OKOLICA — [HAIKU/medium] TypeError "trim" w karcie okolicy po obu stronach porównania: harness ma porównywać kartę w całości. ▶ W TOKU 2026-12-31
 191. CI-LOGI-NAZWY — [HAIKU/medium] strażnik logów: unikalność nazw logów składanych w czasie działania (pętle harnessów).
 192. CI-LOGI-PROBA — [HAIKU/medium] po wejściu logów na wip: czy czerwony job naprawdę zapisuje artefakt, także na Windows.
 193. CI-WOLNE-JOBY-POMIAR — [HAIKU/medium] po wejściu poz. 164: czasy i minuty linux-slow/windows-slow na prawdziwym CI.
@@ -664,6 +664,9 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 113. ZAJECIE-MIASTA-LUKI-2: luki z tabeli K1 poz. 53 (wiersze 21-28): foundedByOwner, wonderGateOk w kolejce przy zdobyciu, naukaPool i Spichlerz w łupie stolicy, komunikat o zjednoczeniu miast-państw
 114. OBOZY-BARBARZYNCOW-PARYTET (z testów D5-152, claude-d5-obozy-fc@00a6fc2d8): tundra w porcie nieprzechodnia (barbarians.rs:76, web :781); inna kolejność wyboru heksu w pierścieniu 2 (port :481-505, web :1481); web zależy od kolejności wstawiania heksów mapy (sprawdzić na realnej mapie). 1:1 jak web; linie potwierdzić na pinie 07d2fbd72; obozy prowadzi też D4 (D6-8) — przed startem uzgodnić pliki  ➡ przekazane do D4 (D4-45), decyzja orkiestratora
 115. ZAKLADANIE-MIAST (od orkiestratora, odblokowuje D2-68): komenda mostu i reguła zakładania kolejnych miast 1:1 web main.ts:16451-16530 (pin 07d2fbd72); w bridge.rs tylko dodawać (D3 tam pracuje)
+116. PRZEGRANA-OSTATNIE-MIASTO (od orkiestratora): przegrana po utracie ostatniego miasta w bitwie (web main.ts:34027, pin 07d2fbd72) wpiąć w silniku; start po wejściu rundy D3 z D3-75 na wip  ✅ bez zmian kodu — web sprawdza to tylko po ataku barbarzyńców na miasto, którego port nie ma (do D4 razem z atakami barbarzyńców)
+✅ D6 poz. 104 TURA-EKONOMIA: claude-d6-tura-ekonomia-fc@2946b5a067 — FC PASS-WITH-NOTES r6
+117. RACJE-FOTEL-DOMYSLNY (z FC 104, przy D6-81): domyślne [0] dla fotela gracza w clampie racji i filtrze auto-wyżywienia różni się od webu (utajone)
 
 ## D1 PRIORYTET 2026-12-30 (właściciel)
 
