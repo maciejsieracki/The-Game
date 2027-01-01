@@ -541,6 +541,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 191. CI-LOGI-NAZWY — [HAIKU/medium] strażnik logów: unikalność nazw logów składanych w czasie działania (pętle harnessów).
 192. CI-LOGI-PROBA — [HAIKU/medium] po wejściu logów na wip: czy czerwony job naprawdę zapisuje artefakt, także na Windows.
 193. CI-WOLNE-JOBY-POMIAR — [HAIKU/medium] po wejściu poz. 164: czasy i minuty linux-slow/windows-slow na prawdziwym CI.
+194. KOD-EN-ZAKRES-PUSHU — [HAIKU/medium] bramka języka na pushu wip sprawdza cały zakres before..after, także linie wniesione scaleniami z claude-* (luka z FC D5-186; decyzja orkiestratora; bez pilności).
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
