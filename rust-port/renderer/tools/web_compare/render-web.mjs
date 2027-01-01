@@ -56,9 +56,13 @@ const browser = await chromium.launch({
 try {
   const scenePath = process.env.WEB_COMPARE_SCENE_JSON;
   const scene = scenePath && existsSync(scenePath) ? JSON.parse(readFileSync(scenePath, 'utf8')) : {};
-  // `dpr`: device pixel ratio of the window (`zoom_*` scenes), else 1.
-  const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: scene.dpr ?? 1 });
-  page.on('console', (m) => { if (m.type() === 'error') console.error(`[page] ${m.text()}`); });
+  // `deviceScaleFactor` of the page (`devicePixelRatio`): `hidpi.scale` of the
+  // `hidpi_*` scenes, `dpr` of the `zoom_*` scenes, else 1.
+  const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: scene.hidpi?.scale ?? scene.dpr ?? 1 });
+  page.on('console', (m) => {
+    if (m.type() === 'error') console.error(`[page] ${m.text()}`);
+    else if (m.text().startsWith('hidpi web:')) console.log(m.text());
+  });
   await page.setContent(
     `<!doctype html><html><body style="margin:0;overflow:hidden">` +
       `<canvas id="c" style="display:block;width:${w}px;height:${h}px"></canvas></body></html>`,
@@ -72,14 +76,16 @@ try {
   await page.waitForFunction(() => window.__DONE || window.__ERR, null, { timeout: 600000 });
   const err = await page.evaluate(() => window.__ERR);
   if (err) throw new Error(err);
-  const { png, lit, dark, cam, gl, info } = await page.evaluate(() => (
-    { png: window.__PNG, lit: window.__PNG_LIT, dark: window.__PNG_DARK, cam: window.__CAM, gl: window.__GL,
-      info: window.__INFO }));
+  const { png, lit, dark, before, cam, gl, info } = await page.evaluate(() => (
+    { png: window.__PNG, lit: window.__PNG_LIT, dark: window.__PNG_DARK, before: window.__PNG_BEFORE,
+      cam: window.__CAM, gl: window.__GL, info: window.__INFO }));
   const save = (path, url) => writeFileSync(path, Buffer.from(url.split(',')[1], 'base64'));
   save(out, png);
   // Ends of the shadow layer (scenes with a `layer` ROI, see compare.mjs).
   if (lit) save(out.replace(/\.png$/, '_lit.png'), lit);
   if (dark) save(out.replace(/\.png$/, '_dark.png'), dark);
+  // The frame before the breach (battle_breach_*), to look at.
+  if (before) save(out.replace(/\.png$/, '_before.png'), before);
   console.log(`web camera ${JSON.stringify(cam)}`);
   // What the web's own rules computed (march, territory), for the log only.
   if (info) console.log(`web result ${JSON.stringify(info)}`);

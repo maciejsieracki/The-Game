@@ -30,6 +30,7 @@
 
 use serde::Serialize;
 
+use super::battle_audio::{BattleAudioEvent, BATTLE_AUDIO_EVENT};
 use super::battle_panels::Panels;
 use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
 use super::city_panel::{CityPanelClick, CITY_PANEL_EVENT};
@@ -90,6 +91,8 @@ pub enum MainEvent {
     SiegeEnd(siege_end::ToMain),
     /// `None` = no panels.
     BattlePanels(Option<Box<Panels>>),
+    /// A sound of the battle, or the M key of the map window ([`super::battle_audio`]).
+    BattleAudio(BattleAudioEvent),
 }
 
 impl MainEvent {
@@ -118,6 +121,7 @@ impl MainEvent {
             Self::Minimap(_) => VIEWPORT_EVENT,
             Self::SiegeEnd(_) => SIEGE_END_EVENT,
             Self::BattlePanels(_) => panel_window::STATE_EVENT,
+            Self::BattleAudio(_) => BATTLE_AUDIO_EVENT,
         }
     }
 }

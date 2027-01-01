@@ -40,7 +40,9 @@ pub use anchor::{
     r15b_anchor_world, r4_anchor_world, r5_anchor_world, siege_label_position, world_to_client_px,
     AnchorTransform, FloatFrame, FloatLabel, ProjectionCamera, ScreenRect,
 };
-pub use layout::{layout_r15a, layout_r15b, layout_r4, layout_r5, LabelLayout, TextFragment};
+pub use layout::{
+    layout_r15a, layout_r15b, layout_r4, layout_r5, layout_r5_titled, LabelLayout, TextFragment,
+};
 pub use paint::{render_label, LabelTexture};
 
 /// One label instance of the four groups.
