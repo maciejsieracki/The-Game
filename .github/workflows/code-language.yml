@@ -59,6 +59,9 @@ jobs:
       # range that the branch's own commits added; lines brought in by a merge, or
       # already on a candidate branch, were linted there and are not counted for the
       # author of the merge (see the header of tools/i18n/check-new-code-en.mjs).
+      # Exception: the rust-port-wip/claude-* branches (--unlinted-ref below) run no CI
+      # on push, so lines that a merge brought in from them were never linted. Those
+      # lines are counted on this push, even though they are not the branch's own commits.
       # Blocking mode: a hit fails the job (exit 1). Exit 2 (a bug of the script or a
       # configuration error) and exit 3 (the check did not finish: a missing base object,
       # shallow history, a git error) both fail it too: neither is a clean result. Exit 3
@@ -85,6 +88,7 @@ jobs:
             --base "$BASE_SHA" \
             --fallback-base "origin/$DEFAULT_BRANCH" \
             --base-candidate 'refs/remotes/origin/rust-port-wip/civ3-*' \
+            --unlinted-ref 'refs/remotes/origin/rust-port-wip/claude-*' \
             --own-branch "$OWN_BRANCH" \
             "${PUSH_FLAG[@]}"
 
