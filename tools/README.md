@@ -64,6 +64,6 @@ pod obciążeniem (zależnie od obciążenia hosta; 932 testy w 27 plikach `tool
 
 ## Testy tego katalogu
 
-- `node --test tools/*.test.mjs` — wszystkie testy narzędzi. Bramka `tools-testy-wszystkie` uruchamia te same pliki jeden proces na plik i, jak krok CI, odrzuca plik bez testów (0 testów albo jeden test nazwany po pliku). Nie sprawdza licznika pominiętych i todo testów ani zgodności z indeksem git: to robi tylko CI (`tools-testy.yml`).
+- `find tools -name '*.test.mjs' -print0 | xargs -0 -n1 node --test` — wszystkie testy narzędzi (27 plików, 932 testy; glob `tools/*.test.mjs` bez `**` pomija `tools/i18n/`). Bramka `tools-testy-wszystkie` uruchamia te same pliki jeden proces na plik i, jak krok CI, odrzuca plik bez testów (0 testów albo jeden test nazwany po pliku). Nie sprawdza licznika pominiętych i todo testów ani zgodności z indeksem git: to robi tylko CI (`tools-testy.yml`).
 - `node --test tools/bramki-przed-push.test.mjs` — skrypt bramek i jego mapa (88 testów).
 - `node --test tools/bramki-dlugie.test.mjs` — runner dlugich bramek.
