@@ -20,3 +20,9 @@ seedCityOwnerDefaults, applyLiveSafeRationForCity, grantPlayerStartUnits tylko d
 rust-port/engine/src/** (bez mapgen i render_frame), rust-port/engine/tests/**, rust-port/engine/Cargo.toml (z generate.py),
 src-tauri/frontend-v2/src/controller/bridgeTypes*.ts, src-tauri/src (tylko dopasowania kompilacji nowej komendy), ten katalog runu.
 W bridge.rs wyłącznie dodawać (D3 równolegle zmienia BridgeError). Klawisz B i widok robi D2 — nie ruszać. Zakaz gra/.
+
+## Dopisek D6 po rundzie 2 (to nie jest decyzja właściciela)
+K3 obowiązuje w całości, także dopuszczalność: porównać canFoundCity (cities.ts) z uruchomionym kodem weba (esbuild na git
+archive pinu, jak tests/p6_ekonomia_vectors/gen-ekonomia.mjs lub p6_produkcja_vectors/gen-nauka.mjs): morze, góry, odległość,
+miasto-państwo, teren z lasem. Limit miast i granica terytorium: jeśli web je stosuje dla gracza w tej ścieżce, przenieść
+1:1 (to część GOAL), o ile port ma potrzebne dane; inaczej jawna luka z plikiem i linią.
