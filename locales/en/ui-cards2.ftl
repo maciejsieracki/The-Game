@@ -341,3 +341,9 @@ opl-rebelia-miasto-pod-kontrola = Rebellion — city under rebel control
 opl-spokoj = Calm
 opl-bunt = Revolt
 opl-szybkie-dzialania-obniz-podatk = Quick actions: lower taxes (Luxury) or station troops (Law).
+
+# veteran.ts:150-205 @07d2fbd72 (veteran star tooltip, R-CLAUDE-R3D-D2-WETERAN-HOVER-20261231)
+veteran-level-rekrut = Recruit
+veteran-level-doswiadczony = Experienced
+veteran-level-weteran = Veteran
+veteran-stars-tooltip = Combat experience: { $level } (+{ $pct }% attack, defence and HP; armour unchanged). Stars grow only after won battles — max ★★★ Veteran (+20%).
