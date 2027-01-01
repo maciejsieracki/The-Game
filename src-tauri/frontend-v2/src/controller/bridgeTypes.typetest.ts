@@ -38,6 +38,7 @@ import type {
   CityPanelBridgeDto,
   TurnEventBridgeDto,
   TurnEventsBridgeDto,
+  GameEndBridgeDto,
   DiploListBridgeDto,
   PowerRankingBridgeDto,
   FieldBattleOutcomeDto,
@@ -120,6 +121,7 @@ const RUST_COMMAND_KINDS = [
   'disband_unit',
   'resolve_field_battle',
   'cancel_field_battle',
+  'get_game_end',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
 export type _ThirtyKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 30>>;
@@ -173,6 +175,8 @@ export const COMMAND_FIXTURES = {
   get_diplo_list: [{ kind: 'get_diplo_list' }],
   // bridge.rs `power_ranking_is_answered_read_only_for_the_active_seat` (module `city_panel_bridge_tests`): `{"kind":"get_power_ranking"}`
   get_power_ranking: [{ kind: 'get_power_ranking' }],
+  // bridge.rs `handle_answers_the_game_end_read_only` (module `city_panel_bridge_tests`): `{"kind":"get_game_end"}`
+  get_game_end: [{ kind: 'get_game_end' }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -512,6 +516,7 @@ export type _CmdCityPanel = Expect<Equal<Cmd<'get_city_panel'>, { kind: 'get_cit
 export type _CmdTurnEvents = Expect<Equal<Cmd<'get_turn_events'>, { kind: 'get_turn_events' }>>;
 export type _CmdDiploList = Expect<Equal<Cmd<'get_diplo_list'>, { kind: 'get_diplo_list' }>>;
 export type _CmdPowerRanking = Expect<Equal<Cmd<'get_power_ranking'>, { kind: 'get_power_ranking' }>>;
+export type _CmdGameEnd = Expect<Equal<Cmd<'get_game_end'>, { kind: 'get_game_end' }>>;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
 export type _CmdDeclareWar = Expect<Equal<Cmd<'declare_war'>, { kind: 'declare_war'; declarer: number; target: number }>>;
@@ -661,6 +666,7 @@ export type _EngineResponse = Expect<
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
       powerRanking?: PowerRankingBridgeDto;
+      gameEnd?: GameEndBridgeDto;
       fieldBattle?: FieldBattleOutcomeDto;
     }
   >
@@ -683,6 +689,7 @@ export type _NarrowResponse = Expect<
       turnEvents?: TurnEventsBridgeDto;
       diploList?: DiploListBridgeDto;
       powerRanking?: PowerRankingBridgeDto;
+      gameEnd?: GameEndBridgeDto;
       fieldBattle?: FieldBattleOutcomeDto;
     }
   >

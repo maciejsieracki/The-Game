@@ -212,6 +212,7 @@ pub mod terrain;
 pub mod territory;
 
 pub mod diplo_list_view;
+pub mod game_end_view;
 pub mod power_ranking_view;
 pub mod trade;
 pub mod trade_flow_apply;
