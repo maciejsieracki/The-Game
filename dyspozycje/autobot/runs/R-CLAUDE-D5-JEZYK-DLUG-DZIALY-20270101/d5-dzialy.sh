@@ -25,9 +25,9 @@ node tools/i18n/check-new-code-en.mjs --report > "$tmp/report.txt"
 #    (the gate's default rule, kept as D5).
 # ---------------------------------------------------------------------------
 dept_of() {
-  # Files directly in frontend-v2/src (any extension, not subdirectories): app code, not tools/CI/i18n.
+  # Files directly in frontend-v2/src (any extension, not subdirectories): frontend i18n (Polish text), department of the code disputed.
   if [[ "$1" =~ ^src-tauri/frontend-v2/src/[^/]+$ ]]; then
-    printf 'D5 CI-NARZEDZIA-I18N\tfrontend app file directly in src/: app code, not tools, CI or i18n; DZIALY names no department for it (owner decision)\tdisputed\n'
+    printf 'D5 CI-NARZEDZIA-I18N\tfrontend i18n (Polish comments and literals, DZIALY D5 line 10); department of frontend code disputed (owner decision)\tdisputed\n'
     return
   fi
   case "$1" in
@@ -54,11 +54,11 @@ dept_of() {
     src-tauri/frontend-v2/src/rendering/renderPayload*)
       printf 'D3 SILNIK-DTO\trender DTO in the frontend (renderPayload; DZIALY D3 = DTO)\tdisputed\n' ;;
     src-tauri/frontend-v2/src/controller/*|src-tauri/frontend-v2/src/viewmodel/*)
-      printf 'D5 CI-NARZEDZIA-I18N\tfrontend app code (controller, viewmodel): not tools, CI or i18n; DZIALY names no department for it (owner decision)\tdisputed\n' ;;
+      printf 'D5 CI-NARZEDZIA-I18N\tfrontend i18n (Polish comments and literals, DZIALY D5 line 10); department of frontend code disputed (owner decision)\tdisputed\n' ;;
     src-tauri/frontend-v2/src/rendering/*|src-tauri/frontend-v2/src/battlePanels/*)
-      printf 'D5 CI-NARZEDZIA-I18N\tfrontend app code (2D rendering, battle panels): not tools, CI or i18n; DZIALY names no department for it (owner decision)\tdisputed\n' ;;
+      printf 'D5 CI-NARZEDZIA-I18N\tfrontend i18n (Polish comments and literals, DZIALY D5 line 10); department of frontend code disputed (owner decision)\tdisputed\n' ;;
     src-tauri/frontend-v2/src/ui/*)
-      printf 'D5 CI-NARZEDZIA-I18N\tfrontend UI: Polish comments and literals, i18n frontu (DZIALY D5 line 10)\tdefault rule\n' ;;
+      printf 'D5 CI-NARZEDZIA-I18N\tfrontend UI: Polish comments and literals, frontend i18n (DZIALY D5 line 10)\tdefault rule\n' ;;
     *)
       printf 'D5 CI-NARZEDZIA-I18N\tdefault rule: tools, CI, harnesses, frontend i18n (DZIALY D5)\tdefault rule\n' ;;
   esac

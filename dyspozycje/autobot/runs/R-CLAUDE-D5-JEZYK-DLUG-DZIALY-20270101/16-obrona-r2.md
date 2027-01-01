@@ -12,7 +12,7 @@ TESTY:
 - `bash -n d5-dzialy.sh`: OK. `git diff --check`: rc 0 (czysto).
 - Bramka języka: `node tools/i18n/check-new-code-en.mjs --base b2830a7fef --head HEAD --mode error` → `new-code-en: 0 hit(s); 0 warning(s); 0 in-scope added line(s) in 0 file(s) checked`, rc 0.
 - Cargo i npm nie uruchamiano (brak zmian w kodzie produktu); nie powstał CARGO_TARGET_DIR do usunięcia.
-BLOKADY: brak blokad technicznych. Sporne do decyzji właściciela (nie rozstrzygane tutaj): `rust-port/engine/tests/*` (5763) jako D6 lub D5; 1392 trafień kodu aplikacji frontu (controller, viewmodel, pliki src/, rendering 2D, battlePanels) bez adresu w DZIALY; 289 trafień 3D w `ui/entityCards/renderer.ts` (D2 czy D5); pozostałe pliki 3D w controller (240).
+BLOKADY: brak blokad technicznych. Sporne do decyzji właściciela (nie rozstrzygane tutaj): `rust-port/engine/tests/*` (5763) jako D6 lub D5; 1392 trafień polskich komentarzy i literałów frontu (i18n frontu, D5; sporne co do katalogu działu: controller, viewmodel, pliki src/, rendering 2D, battlePanels); 289 trafień 3D w `ui/entityCards/renderer.ts` (D2 czy D5); pozostałe pliki 3D w controller (240).
 RUNDY: 2/10
 NASTĘPNY KROK: Evaluator (runda 3) weryfikuje odpowiedzi 1–3 i wynik skryptu (29582; D5 15617 = 13732 + 1866 + 19; sporne 7938); następnie Final Control. Orkiestrator: decyzje właściciela z sekcji 5 raportu `10-operator-r1.md`. Uwaga: `14-operator-r2.md` nadal podaje liczby sprzed tej poprawki (sporne 6257, reguła domyślna 15413, D5 sekcja 8036/8348 w starym podziale); do aktualizacji przez Operatora przy rundzie 3.
 DEPLOY/PUSH: NIE WYKONANO
@@ -21,7 +21,7 @@ DEPLOY/PUSH: NIE WYKONANO
 
 1. PRZYJMUJĘ — zarzut trafny. Naprawione:
    - `d5-dzialy.sh`, `dept_of`: dodano reguły przed `*)`: `src-tauri/frontend-v2/src/controller/*|viewmodel/*` → D5, disputed (948 + 216 trafień); `src-tauri/frontend-v2/src/rendering/*|battlePanels/*` → D5, disputed (25 + 7); pliki bezpośrednio w `src-tauri/frontend-v2/src/` (dowolne rozszerzenie, bez podkatalogów; regex `^src-tauri/frontend-v2/src/[^/]+$`) → D5, disputed (196 trafień, 16 plików). Wynik skryptu: `196 hits 16 files ... disputed ... src-tauri/frontend-v2/src`, `948 hits 54 files ... disputed ... controller`, `216 hits 1 files ... disputed ... viewmodel`.
-   - `10-operator-r1.md`, Wniosek (dawna linia 56): zastąpiony. Teraz: 1392 trafień to kod aplikacji frontu, nie tools/CI/i18n, bez adresu w DZIALY, status sporne; 6644 to narzędzia, CI i i18n.
+   - `10-operator-r1.md`, Wniosek (dawna linia 56): zastąpiony. Teraz: 1392 trafień to polskie komentarze i literały kodu frontu = i18n frontu (DZIALY.md:10, D5); status sporne tylko co do katalogu działu (pytanie właściciela, czy kod controller/viewmodel/rendering/battlePanels/src ma iść do D2/D3); 6644 to narzędzia, CI i i18n. Korekta rundy 3 (zarzut 1 z FC r2): wcześniejsze zdanie „nie tools/CI/i18n, DZIALY nie przypisuje ich D5” było fałszywe.
    - `10-operator-r1.md`, sekcja 5: nowy pkt 6 z liczbami (controller 948, viewmodel 216, src/ 196, rendering 25, battlePanels 7 = 1392); pkt 1 zaktualizowany.
    - `src-tauri/frontend-v2/src/ui/**` (7377) zostaje w D5 z jawnym uzasadnieniem (DZIALY.md:10 „i18n frontu”; trafienia w `ui/` to polskie komentarze i literały, np. `ui/aiCivPicker.ts:5–7` komentarze; 289 trafień w plikach 3D oznaczono jako sporne, sekcja 5 pkt 1).
    - Sekcja 3 r1 przepisana: 8348 = 303 (D3 sporne) + 3 (D3 heurystyka) + 6 (D2) + 1392 (sporne frontu) + 6644 (reguła domyślna) — kontrola arytmetyczna zgadza się.
