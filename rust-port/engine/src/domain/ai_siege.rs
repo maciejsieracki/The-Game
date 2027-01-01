@@ -9,15 +9,13 @@
 //! shape the defender strength. Thresholds come from `combat-params.json` `siege_ai`.
 
 use crate::data::units_combat::parse_combat_params;
+use crate::domain::siege_battle_adapter::MilitiaParams;
 
 /// Web `DEFAULT_UNIT_HP_BASE` (`siegeAi.ts`).
 const UNIT_HP_BASE: f64 = 30.0;
 /// Web `HILL_DEFENSE_MULT` / `MOUNTAIN_DEFENSE_MULT` (`combat-params.json` `oblężenie`).
 const HILL_DEFENSE_MULT: f64 = 1.5;
 const MOUNTAIN_DEFENSE_MULT: f64 = 1.75;
-/// Web `MILITIA_POP_FRACTION` / `MILITIA_STRENGTH_FRACTION` at the pin.
-const MILITIA_POP_FRACTION: f64 = 1.0;
-const MILITIA_STRENGTH_FRACTION: f64 = 0.5;
 
 /// Combat fields of one unit (web `SiegeUnit`).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -108,12 +106,14 @@ pub fn army_strength(units: &[SiegeStrengthUnit]) -> f64 {
 /// Web `makeMilitia` (one pooled unit, halved Stone Age warrior); `None` without population.
 #[must_use]
 pub fn militia_unit(population: f64) -> Option<SiegeStrengthUnit> {
-    let count = (population.max(0.0) * MILITIA_POP_FRACTION).floor();
+    // Web `MILITIA_POP_FRACTION` / `MILITIA_STRENGTH_FRACTION` = `combat-params.json` (jak `siege.ts:144-151`).
+    let params = MilitiaParams::pin();
+    let count = (population.max(0.0) * params.pop_fraction).floor();
     if count <= 0.0 {
         return None;
     }
     // Web `roundHalfUp` over the `STONE_WARRIOR` fields.
-    let half = |v: f64| (v * MILITIA_STRENGTH_FRACTION + 0.5).floor();
+    let half = |v: f64| (v * params.strength_fraction + 0.5).floor();
     let health_each = half(17.0).max(1.0);
     Some(SiegeStrengthUnit {
         attack: half(4.0).max(1.0),

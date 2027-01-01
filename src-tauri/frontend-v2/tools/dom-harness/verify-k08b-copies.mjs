@@ -2,7 +2,7 @@
 /**
  * verify-k08b-copies.mjs — bramka wierności KOPII tekstowych K08B (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, runda 1).
  *
- * Każdy blok w `src/ui/cityPanel/k08b-*.ts` jest poprzedzony markerem `// pin edb8fb56 gra/src/ui/cityPanel.ts:A-B`
+ * Each block in `src/ui/cityPanel/k08b-*.ts` is preceded by the marker `// pin 9b019a7d8 gra/src/ui/cityPanel.ts:A-B` (K08B_PIN)
  * i zamknięty linią `// pin-end`. Treść bloku musi odpowiadać liniom A..B pinu po podstawieniach `k08b-subs.mjs`
  * (`applySubs`) i normalizacji `export ` (po obu stronach).
  *
@@ -51,8 +51,9 @@ for (const s of LINE_SUBS) {
 }
 
 // Bloki w porcie.
-// R-RUSTPORT-REPIN-UI-2-G-Q1 r2: marker pin edb8fb56 albo web 86d510c66 (repin-ui2g-rev.mjs); --pin-dir = katalog tej rewizji.
-const markerRe = /^\/\/ pin (?:edb8fb56|86d510c66|9b019a7d8) gra\/src\/ui\/cityPanel\.ts:(\d+)-(\d+)$/;
+// Marker pin = K08B_PIN (9b019a7d8); --pin-dir = checkout of that pin. Older pins (edb8fb56, 86d510c66) are rejected.
+// Marker pin must equal the batch pin (K08B_PIN); a block from another pin is a PIN failure, not silent.
+const markerRe = /^\/\/ pin ([0-9a-f]{7,40}) gra\/src\/ui\/cityPanel\.ts:(\d+)-(\d+)$/;
 const blocks = [];
 for (let i = 0; i < port.length; i++) {
   const m = markerRe.exec(port[i]);
@@ -60,10 +61,11 @@ for (let i = 0; i < port.length; i++) {
   let j = i + 1;
   while (j < port.length && port[j] !== '// pin-end') j++;
   if (j >= port.length) {
-    fails.push(`TEXT: marker ${m[1]}-${m[2]} bez // pin-end`);
+    fails.push(`TEXT: marker ${m[2]}-${m[3]} without // pin-end`);
     break;
   }
-  blocks.push({ a: Number(m[1]), b: Number(m[2]), body: port.slice(i + 1, j), line: i + 1 });
+  if (m[1] !== BATCH.pin) fails.push(`PIN: marker ${m[1]} (line ${i + 1}) != batch pin ${BATCH.pin}`);
+  blocks.push({ a: Number(m[2]), b: Number(m[3]), pin: m[1], body: port.slice(i + 1, j), line: i + 1 });
   i = j;
 }
 report.blocks = blocks.length;

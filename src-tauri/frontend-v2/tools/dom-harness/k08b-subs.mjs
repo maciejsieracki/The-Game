@@ -10,9 +10,13 @@
  * Każdy `from` musi wystąpić w zakresie DOKŁADNIE raz (generator i bramka to sprawdzają).
  */
 
+// K08B_PIN: reference pin of every K08B batch (CI job repin-ui3-9b019a7d). Prose above may still name edb8fb56 (historical).
+export const K08B_PIN = '9b019a7d8';
+
 /** Partia `rail`: nazwy jednostek pinu, zakresy (po przycięciu do końca kodu) i plik docelowy. */
 export const BATCH_RAIL = {
   file: 'k08b-rail.ts',
+  pin: K08B_PIN,
   units: [
     { name: 'renderOwnedBuildingsBar', a: 9593, b: 9625 },
     { name: 'renderCityExitFooter', a: 11042, b: 11060 },
@@ -30,6 +34,7 @@ export const BATCH_RAIL = {
  */
 export const BATCH_TITLE = {
   file: 'k08b-title.ts',
+  pin: K08B_PIN,
   units: [
     { name: 'resolveDetailSideHint', a: 11848, b: 11852 },
     { name: 'appendSectionTitleWithDetails', a: 11854, b: 11873 },
@@ -43,6 +48,7 @@ export const BATCH_TITLE = {
  */
 export const BATCH_OWNED = {
   file: 'k08b-owned.ts',
+  pin: K08B_PIN,
   header: `/**
  * K08B-3 (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, runda 3, partia \`owned\`): lista „Budynki w mieście" (pin \`edb8fb56\`,
  * \`gra/src/ui/cityPanel.ts\`) — \`renderBuildingsOwned\` i prawa karta \`renderBuildingsOwnedRightPanel\`.
@@ -73,6 +79,7 @@ import { withW4TabCard } from './k08b-rail';`,
  */
 export const BATCH_PURCHASE = {
   file: 'k08b-purchase.ts',
+  pin: K08B_PIN,
   header: `/**
  * K08B-4 (P5-8, R-RUSTPORT-P5-8-CITYPANEL-K08B-Q1, runda 3, partia \`purchase\`): panel „Rekrutuj jednostkę" (pin \`edb8fb56\`,
  * \`gra/src/ui/cityPanel.ts\`) — \`renderPurchasableUnits\` (zakładka Rekrutacja, kolumna lewa lub karta W4).

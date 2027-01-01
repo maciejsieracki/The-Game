@@ -38,6 +38,8 @@ mod p6_8d_wealth;
 mod p6_cred_wojna_forced;
 #[path = "../p6_cred_wojna_vectors.rs"]
 mod p6_cred_wojna_vectors;
+#[path = "../p6_d4_capital_first.rs"]
+mod p6_d4_capital_first;
 #[path = "../p6_d4_civ_capacity.rs"]
 mod p6_d4_civ_capacity;
 #[path = "../p6_d4_start_variants.rs"]

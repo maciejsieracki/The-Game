@@ -6,6 +6,8 @@
 // hold a module named like the file; both lints are about this layout, not the tests.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../barbarian_moves_web_vectors.rs"]
+mod barbarian_moves_web_vectors;
 #[path = "../data_loader.rs"]
 mod data_loader;
 #[path = "../found_city_web_vectors.rs"]

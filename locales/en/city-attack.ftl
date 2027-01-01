@@ -1,6 +1,6 @@
 # Storm from the 3D map (R-CLAUDE-R3D-D2-SZTURM-PRZYCISK-20261224): controller/cityAttack.ts.
 storm-wall-intact = { $city }: the wall or palisade is intact — without siege engines you cannot take the city (the gate or the wall has to fall).
-storm-no-defenders = { $city }: the city has no defenders. Taking a city without a battle is not in this version of the game yet.
+storm-no-defenders = { $city }: the city has no defenders, but this storm cannot take it.
 storm-target-gone = Storm: the city or the attacking unit is no longer on the map.
 storm-no-wall = The city has no wall — fight an ordinary skirmish, not a storm.
 storm-only-besieger = Only the besieger can start a storm. This is an enemy siege — defend the city (BESIEGE / Continue the turn).

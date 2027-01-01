@@ -12,6 +12,9 @@ name: actionlint (składnia workflow)
 # SHA-256 (wartość wpisana poniżej). Skrypt pobierania NIE jest brany z gałęzi.
 "on":
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - ".github/**"
       - "tools/**/*.sh"
@@ -26,7 +29,7 @@ permissions:
 
 # Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
-  group: actionlint-${{ github.workflow }}-${{ github.ref }}
+  group: actionlint-${{ github.workflow }}-${{ github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 jobs:
@@ -87,4 +90,14 @@ jobs:
       # apt-install.sh is used by several workflows; the test runs on stubs
       # of sudo and apt-get, so it needs no network and takes seconds.
       - name: Test apt-install.sh and playwright-deps.sh
-        run: bash .github/scripts/apt-install.test.sh
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh apt-install-test bash .github/scripts/apt-install.test.sh
+
+      # Test logs (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): kept by run-logged.sh; uploaded only when this job failed.
+      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore

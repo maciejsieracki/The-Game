@@ -34,6 +34,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs'; // R-CLAUDE-D5-HARNESS-CZERWONE-K-B r4: jawna tabela odstępstw
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -54,6 +55,7 @@ const TMP = mkdtempSync(join(argOf('--tmp-dir') ?? tmpdir(), 'k09a-pin-'));
 const results = [];
 const diffAt = (p, q) => { if (p === q) return ''; let i = 0; while (i < Math.min(p.length, q.length) && p[i] === q[i]) i += 1; return `@${i} pin=…${p.slice(Math.max(0, i - 150), i + 150)} | port=…${q.slice(Math.max(0, i - 150), i + 150)}`; };
 const check = (id, what, ok, detail = '') => results.push({ id, what, ok: ok === true, detail });
+const odsUzyte = new Set(); // klucze tabeli odstępstw użyte w tym przebiegu (k-odstepstwa.mjs)
 
 /* ── 1. Zakresy jednostek: markery `// pin edb8fb56 gra/src/ui/cityPanel.ts:A-B` w portie K09A ───────────────────── */
 const PORT_FILES = ['k09a-rerender.ts', 'k09a-tabs.ts', 'k09a-paint.ts'].map((f) => join(CITY, f));
@@ -624,7 +626,10 @@ try {
       const pinOk = !JSON.parse(pinOut).out?.toString().startsWith('THROW:');
       if (process.env.K09A_SHOW === sc.id) console.log(`SHOW ${sc.id} pin=${pinOut.slice(0, 1500)}\nSHOW ${sc.id} port=${portOut.slice(0, 1500)}`);
       if (pinOk) covered += 1;
-      check(`exec.${sc.id}`, `pin-exec vs port: ${sc.id}${pinOk ? '' : ' (pin THROW)'}`, portOut === pinOut && pinOk, pinOk ? diffAt(pinOut, portOut) : pinOut.slice(0, 400));
+      const odsPin = applyOdstepstwa('run-k09a-pin', pinOut);
+      for (const k of odsPin.uzyte) odsUzyte.add(k);
+      const pinOutOds = odsPin.text;
+      check(`exec.${sc.id}`, `pin-exec vs port: ${sc.id}${pinOk ? '' : ' (pin THROW)'}`, portOut === pinOutOds && pinOk, pinOk ? diffAt(pinOutOds, portOut) : pinOut.slice(0, 400));
     }
     check(`cover.${u.name}`, `${u.name}: >=1 scenariusz bez wyjątku po stronie pinu (${covered}/${rows.length})`, covered >= 1);
   }
@@ -636,6 +641,8 @@ try {
 }
 rmSync(TMP, { recursive: true, force: true });
 
+const odsMartwe = martweWpisy('run-k09a-pin', odsUzyte);
+if (odsMartwe.length) results.push({ id: 'odstepstwa.martwe', what: `martwe wpisy tabeli: ${odsMartwe.join(', ')}`, ok: false });
 const fails = results.filter((r) => !r.ok);
 for (const r of results) console.log(`${r.ok ? 'OK  ' : 'FAIL'} ${r.id} | ${r.what}${r.ok || !r.detail ? '' : `\n     ${r.detail}`}`);
 console.log(`\nk09a-pin: ${results.length - fails.length}/${results.length} zgodnych`);

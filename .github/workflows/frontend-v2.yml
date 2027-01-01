@@ -12,6 +12,8 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
 # main.cityPanel and main.mapState). gra/src does not appear in the probe log of the measured node steps; the browser steps
 # (Playwright) are not probed. Web sources are read via git show <pin> or git archive, which the probe does not count.
 # src-tauri/src/gpu3d/**: tools/dom-harness/mutate-i18n-panels.mjs copies the whole directory (cpSync).
+# rust-port/renderer/src/**, client/src, i18n/src, view-model/src, spike-gpu-embed/src and src-tauri/src/**: the step
+# "Weryfikator repin render-3" (tools/verify-repin-render3-scope.mjs) lists these directories and reads their files (scope, anchors).
 # .github/workflows/**: tools/check-dom-harness-ci.test.mjs and tools/check-frontend-ci-paths.test.mjs read the workflow files.
 # .github/scripts/apt-install.sh and playwright-deps.sh: bash scripts of the Playwright step (not node, so the probe does not
 # see them; listed by hand, as in rust-renderer.yml).
@@ -32,6 +34,12 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
+      - "rust-port/renderer/src/**"
+      - "rust-port/client/src/**"
+      - "rust-port/i18n/src/**"
+      - "rust-port/view-model/src/**"
+      - "rust-port/spike-gpu-embed/src/**"
+      - "src-tauri/src/**"
       - ".github/workflows/**"
       - ".github/scripts/apt-install.sh"
       - ".github/scripts/playwright-deps.sh"
@@ -42,6 +50,9 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "tools/check-web-pins-ci.probe.mjs"
       - "tools/check-web-pins-ci.test.mjs"
   push:
+    # R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231: a push to rust-port-wip/claude-* does not start this workflow (run it by hand: workflow_dispatch).
+    branches-ignore:
+      - "rust-port-wip/claude-*"
     paths:
       - "src-tauri/frontend-v2/**"
       - "gra/**"
@@ -58,6 +69,12 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
+      - "rust-port/renderer/src/**"
+      - "rust-port/client/src/**"
+      - "rust-port/i18n/src/**"
+      - "rust-port/view-model/src/**"
+      - "rust-port/spike-gpu-embed/src/**"
+      - "src-tauri/src/**"
       - ".github/workflows/**"
       - ".github/scripts/apt-install.sh"
       - ".github/scripts/playwright-deps.sh"
@@ -74,7 +91,7 @@ permissions:
 
 # Gałąź rust-port-wip/civ3-claude-20261220: przebieg trwający dobiega do końca (nie jest anulowany przez nowszy push); inne gałęzie bez zmian. R-CLAUDE-D5-CI-CANCEL-WIP-20261231.
 concurrency:
-  group: frontend-v2-${{ github.workflow }}-${{ github.ref }}
+  group: frontend-v2-${{ github.workflow }}-${{ github.ref == 'refs/heads/rust-port-wip/civ3-claude-20261220' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/rust-port-wip/civ3-claude-20261220' }}
 
 # Playwright NIE jest zaleznoscia frontend-v2 (brak w package.json/package-lock.json),
@@ -143,7 +160,7 @@ jobs:
           fi
           mapfile -t files <<< "$files_list"
           echo "Testy: ${#files[@]} plikow"
-          node --test "${files[@]}"
+          ${{ github.workspace }}/.github/scripts/run-logged.sh frontend-v2-node-tests node --test "${files[@]}"
 
       # Tests of the web pin list and its guard (R-CLAUDE-D5-CI-PINY-LISTA): the fetch script on a shallow clone of a local origin
       # (no network), then the guard and its probe on fixtures. The test processes do not inherit the CI logs (cleanEnv).
@@ -153,8 +170,8 @@ jobs:
         env:
           NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
         run: |
-          bash .github/scripts/web-pins.test.sh
-          node --test tools/check-web-pins-ci.test.mjs
+          ${{ github.workspace }}/.github/scripts/run-logged.sh web-pins-test-sh bash .github/scripts/web-pins.test.sh
+          ${{ github.workspace }}/.github/scripts/run-logged.sh web-pins-tests node --test tools/check-web-pins-ci.test.mjs
 
       # Bramki statyczne: import-guard, kopie pinow, manifesty repin i wyjatki r4 (wymagaja pinow z kroku wyzej).
       - name: Bramki statyczne (npm run check)
@@ -178,12 +195,23 @@ jobs:
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
           npm run verify:repin-ui3d:self-test -- --web-dir "$pin_dir"
 
+      # Weryfikator zakresu repin render-3 (R-CLAUDE-D5-CI-REPIN-RENDER3-20261231): C2 czyta obiekty pinow 86d510c66 (baza)
+      # i 9b019a7d8 (cel) z git (krok "Fetch web pin objects" wyzej). --require-web: missing web ref = FAIL, not SKIP.
+      # Mutacje (--self-test) wymagaja czystego przebiegu bazowego, wiec tez czytaja te same piny. Oba piny sa w web-pins.tsv dla frontend-v2.
+      - name: Weryfikator repin render-3 (zakres, kotwice; mutacje)
+        timeout-minutes: 5
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
+        run: |
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-repin-render3 npm run verify:repin-render3 -- --require-web
+          ${{ github.workspace }}/.github/scripts/run-logged.sh verify-repin-render3-mutate npm run verify:repin-render3:mutate
+
       # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
       # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
       - name: Harness i18n (PL <-> EN, jsdom)
         env:
           NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
-        run: npm run harness:i18n
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh harness-i18n npm run harness:i18n
 
       - name: Typecheck harnessu i18n (tools/dom-harness)
         env:
@@ -195,7 +223,7 @@ jobs:
       - name: Mutacje harnessu i18n (dowod czerwieni)
         env:
           NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
-        run: npm run harness:i18n:mutate
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh harness-i18n-mutate npm run harness:i18n:mutate
 
       # Harness Start Rust path of the new-game wizard (jsdom, no browser). It was not wired into any job, so drift in its
       # expectations went unnoticed. The pin (edb8fb56, fetched by the "Fetch web pin objects" step) is exported with
@@ -210,11 +238,12 @@ jobs:
           mkdir -p "$pin_dir"
           pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha pin-manifest)"
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
-          npm run harness:newgame-rust-path -- --pin-dir "$pin_dir"
+          ${{ github.workspace }}/.github/scripts/run-logged.sh harness-newgame-rust-path npm run harness:newgame-rust-path -- --pin-dir "$pin_dir"
 
       # K-series harnesses that pass at pin edb8fb56 (R-CLAUDE-D5-HARNESS-K-CI-A): jsdom, no browser. The pin is pin-manifest,
-      # exported with git archive as in the step above. Red harnesses stay out of CI, with a reason and the error line in
-      # tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails; the step fails at the end.
+      # exported with git archive as in the step above. Exception: run-k03-units and run-k01a use web 9b019a7d8
+      # (repin UI-3-E, R-CLAUDE-D5-HARNESS-K01A-K03-20270101); their reference dir is $web9b_dir, see the comment inside the step.
+      # Red harnesses stay out of CI, with a reason and the error line in tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails; the step fails at the end.
       - name: K-series harnesses (jsdom, pin-manifest)
         timeout-minutes: 3
         shell: bash
@@ -226,17 +255,29 @@ jobs:
           rm -rf "$pin_dir"
           mkdir -p "$pin_dir"
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          # K01A and K03 units (R-CLAUDE-D5-HARNESS-K01A-K03-20270101): the port follows web 9b019a7d8 (repin UI-3-E), the
+          # reference of their markers. pin-manifest (edb8fb56) stays the selection pin of K01A (--sel-pin-dir).
+          web9b_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha repin-ui3-9b019a7d)"
+          web9b_dir="$RUNNER_TEMP/pin-k-series-9b"
+          rm -rf "$web9b_dir"
+          mkdir -p "$web9b_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$web9b_sha" gra/src gra/data | tar -x -C "$web9b_dir"
           k_rc=0
-          node tools/dom-harness/run-k03.mjs || { echo "::error::run-k03 exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k02-breakdown.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-breakdown exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k02-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-units exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k04-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k04-units-b2.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units-b2 exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k03 node tools/dom-harness/run-k03.mjs || { echo "::error::run-k03 exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k03-units node tools/dom-harness/run-k03-units.mjs --pin-dir "$web9b_dir" || { echo "::error::run-k03-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k01a node tools/dom-harness/run-k01a.mjs --pin-dir "$web9b_dir" --sel-pin-dir "$pin_dir" || { echo "::error::run-k01a exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k02-breakdown node tools/dom-harness/run-k02-breakdown.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-breakdown exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k02-units node tools/dom-harness/run-k02-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04-units node tools/dom-harness/run-k04-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04-units-b2 node tools/dom-harness/run-k04-units-b2.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units-b2 exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04b-units node tools/dom-harness/run-k04b-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04b-units exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
-      # K-series harnesses, batch B (R-CLAUDE-D5-HARNESS-K-CI-B): jsdom, no browser. Wiring harnesses take no pin; the two
-      # pin harnesses run at pin repin-ui3-9b019a7d (listed for this job in web-pins.tsv). Red harnesses stay out of CI, with a
-      # reason and the error line in tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails.
+      # K-series harnesses, batch B (R-CLAUDE-D5-HARNESS-K-CI-B): jsdom, no browser. Five pin harnesses run at pin
+      # repin-ui3-9b019a7d (listed for this job in web-pins.tsv): run-k08c-wiring, run-k08c-podzial-pin, run-k01b,
+      # run-k02-styles, run-k05a-units (K-A: pin edb8fb56 is no longer their reference). The other harnesses in this step
+      # take no pin. Red harnesses stay out of CI, with a reason and the error line in
+      # tools/dom-harness-ci-exceptions.json. Every harness runs even when an earlier one fails.
       - name: K-series harnesses B (jsdom, pin repin-ui3-9b019a7d)
         timeout-minutes: 3
         shell: bash
@@ -249,14 +290,34 @@ jobs:
           mkdir -p "$pin_dir"
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
           k_rc=0
-          node tools/dom-harness/run-k08a-units.mjs || { echo "::error::run-k08a-units exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k08c-wiring.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-wiring exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k08c-podzial-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-podzial-pin exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k08d-wiring.mjs || { echo "::error::run-k08d-wiring exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k08e-wiring.mjs || { echo "::error::run-k08e-wiring exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k09a-deps.mjs || { echo "::error::run-k09a-deps exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k09a-wiring.mjs || { echo "::error::run-k09a-wiring exited with code $?"; k_rc=1; }
-          node tools/dom-harness/run-k09b-wiring.mjs || { echo "::error::run-k09b-wiring exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08a-units node tools/dom-harness/run-k08a-units.mjs || { echo "::error::run-k08a-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08c-wiring node tools/dom-harness/run-k08c-wiring.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-wiring exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08c-podzial-pin node tools/dom-harness/run-k08c-podzial-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-podzial-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08d-wiring node tools/dom-harness/run-k08d-wiring.mjs || { echo "::error::run-k08d-wiring exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08e-wiring node tools/dom-harness/run-k08e-wiring.mjs || { echo "::error::run-k08e-wiring exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k09a-deps node tools/dom-harness/run-k09a-deps.mjs || { echo "::error::run-k09a-deps exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k09a-wiring node tools/dom-harness/run-k09a-wiring.mjs || { echo "::error::run-k09a-wiring exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k09b-wiring node tools/dom-harness/run-k09b-wiring.mjs || { echo "::error::run-k09b-wiring exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k01b node tools/dom-harness/run-k01b.mjs --pin-dir "$pin_dir" || { echo "::error::run-k01b exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k02-styles node tools/dom-harness/run-k02-styles.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-styles exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k05a-units node tools/dom-harness/run-k05a-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k05a-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k06a-units node tools/dom-harness/run-k06a-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k06a-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08b-rail node tools/dom-harness/run-k08b-rail.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08b-rail exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08b-title node tools/dom-harness/run-k08b-title.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08b-title exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08b-title-pin node tools/dom-harness/run-k08b-title-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08b-title-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08d-religia-pin node tools/dom-harness/run-k08d-religia-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08d-religia-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k06a-wiring node tools/dom-harness/run-k06a-wiring.mjs || { echo "::error::run-k06a-wiring exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k07a-units node tools/dom-harness/run-k07a-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k07a-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k06b-units node tools/dom-harness/run-k06b-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k06b-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k07b-units node tools/dom-harness/run-k07b-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k07b-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08d-handel-pin node tools/dom-harness/run-k08d-handel-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08d-handel-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08e-pin node tools/dom-harness/run-k08e-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08e-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08d-wealth-pin node tools/dom-harness/run-k08d-wealth-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08d-wealth-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k09a-pin node tools/dom-harness/run-k09a-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k09a-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08c-praca-pin node tools/dom-harness/run-k08c-praca-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-praca-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k08c-owned-purchase-pin node tools/dom-harness/run-k08c-owned-purchase-pin.mjs --pin-dir "$pin_dir" || { echo "::error::run-k08c-owned-purchase-pin exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04c-units node tools/dom-harness/run-k04c-units.mjs || { echo "::error::run-k04c-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04d-units node tools/dom-harness/run-k04d-units.mjs || { echo "::error::run-k04d-units exited with code $?"; k_rc=1; }
           exit "$k_rc"
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)
@@ -285,7 +346,7 @@ jobs:
           NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
-        run: node tools/dom-harness/run-tile-yield.mjs
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh dom-tile-yield node tools/dom-harness/run-tile-yield.mjs
 
       # Test data generators that need three.js 0.169.0 and Chromium (testdata-gen.test.mjs, R-CLAUDE-D5-TESTDATA-GENERATORY-GPU3D).
       # The step above installed both outside the repository. The node step "Testy frontend-v2" runs the same file without
@@ -297,7 +358,7 @@ jobs:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
           CIV_THREE_DIR: ${{ runner.temp }}/pw-tool/node_modules/three
-        run: node --test tools/testdata-gen.test.mjs
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh testdata-gen-tests node --test tools/testdata-gen.test.mjs
 
       - name: Typecheck
         env:
@@ -305,7 +366,7 @@ jobs:
         run: npm run typecheck
 
       - name: Harness mapy 168x120 (Chromium)
-        run: npm run harness:mapa-duza
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh harness-mapa-duza npm run harness:mapa-duza
         env:
           NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
@@ -317,7 +378,7 @@ jobs:
       # Exit 0 = tylko roznice oczekiwane (expected-newgame-diffs.json) i known_bug; nieoczekiwana roznica = exit 1.
       # Bez continue-on-error i bez ponawiania.
       - name: Harness nowej gry (newgame, Chromium)
-        run: npm run harness:newgame
+        run: ${{ github.workspace }}/.github/scripts/run-logged.sh harness-newgame npm run harness:newgame
         env:
           NODE_OPTIONS: ${{ env.READ_PROBE }} ${{ env.WEB_PINS_PROBE }}
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
@@ -351,9 +412,15 @@ jobs:
       # (measured, EXIT 0). Gating PNG again for any of them is an owner decision once the cause is established.
       # All four harnesses run even when one of them fails (no fail-fast): the exit codes are collected and the step
       # fails at the end, so the PNG evidence of every harness reaches the artifact.
-      # Timing: measured on the 4-core dev box, job with other topics running: ~5.2 min real, ~48 s CPU in all four.
-      # The 12-minute step timeout and the 25-minute job timeout are set from that measurement. They are NOT verified
-      # on the ubuntu-latest runner (2 vCPU): correct them from the wall time in the first CI run log.
+      # Timing BEFORE the parallel change (sequential run, 4-core dev box, job with other topics running): ~5.2 min real,
+      # ~48 s CPU in all four. Timing AFTER the change (same box, same load, one run each): ~170 s real, ~47 s CPU.
+      # The four harnesses run in parallel (R-CLAUDE-D5-CI-NAJWOLNIEJSZY-JOB-20270101): each has its own TMP dir
+      # (mkdtemp), its own server on an ephemeral port (listen(0)) and its own --png-dir, so they share nothing but the
+      # read-only web export. Their wall time is waiting (the CPU time of all four is ~48 s), so they overlap well.
+      # Each harness log stays under its own name (run-logged.sh dom-repin-<harness>); the step fails when any of them fails.
+      # The 12-minute step timeout and the 25-minute job timeout are set from the old sequential measurement. They are NOT
+      # verified on the ubuntu-latest runner. The vCPU count (assumed 2) is an assumption, not read from the job log
+      # or the API: correct the timeouts from the wall time in the first CI run log.
       - name: Harnesy repin (ui2c, ui3b, ui3c, ui3d; Chromium)
         timeout-minutes: 12
         shell: bash
@@ -369,8 +436,13 @@ jobs:
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
           pix_reason="hypothesis, not established: PNG bytes depend on the runner system fonts or rendering stack (browser build alone refuted: local Chrome for Testing 153 equals local HeadlessChrome 159); measured on run 52827421726 ui3b: 10 PNG pairs differed on the runner"
           repin_rc=0
+          declare -A repin_pid=()
           for h in run-repin-ui2c run-repin-ui3b run-repin-ui3c run-repin-ui3d; do
-            node "tools/dom-harness/$h.mjs" --web-dir "$pin_dir" --playwright "$PLAYWRIGHT_DIR" --png-dir "$RUNNER_TEMP/repin-pix/$h" --pix-report-only "$pix_reason" || {
+            ${{ github.workspace }}/.github/scripts/run-logged.sh dom-repin-$h node "tools/dom-harness/$h.mjs" --web-dir "$pin_dir" --playwright "$PLAYWRIGHT_DIR" --png-dir "$RUNNER_TEMP/repin-pix/$h" --pix-report-only "$pix_reason" &
+            repin_pid[$h]=$!
+          done
+          for h in run-repin-ui2c run-repin-ui3b run-repin-ui3c run-repin-ui3d; do
+            wait "${repin_pid[$h]}" || {
               echo "::error::$h exited with code $?"
               repin_rc=1
             }
@@ -408,3 +480,13 @@ jobs:
         env:
           CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: node tools/check-frontend-ci-paths.mjs --dynamic "$CI_PATHS_PROBE_LOG"
+
+      # Test logs (R-CLAUDE-D5-CI-ARTEFAKTY-LOGI-20261231): kept by run-logged.sh; uploaded only when this job failed.
+      - name: Test logs (only on failure)
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: test-logs-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-logs/
+          retention-days: 7
+          if-no-files-found: ignore

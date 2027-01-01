@@ -274,6 +274,10 @@ impl Window {
     fn send_to_main(&mut self) {
         for event in test_to_main(&mut self.world, &self.gate) {
             self.names.push(event.name());
+            // The sounds of the battle are not a change of the game: `told` keeps the others only.
+            if let MainEvent::BattleAudio(_) = event {
+                continue;
+            }
             if let MainEvent::BattlePanels(panels) = event {
                 // Panels lie only over an open battle.
                 assert!(panels.is_none() || test_battle(&mut self.world).is_open());
@@ -519,7 +523,7 @@ impl Screen {
                 Some(Self { ctx, out })
             }
             Err(err) => {
-                eprintln!("SKIPPED [siege battle picture]: {err}");
+                crate::gpu3d::test_gpu::no_adapter("siege battle picture", &err);
                 None
             }
         }
@@ -2295,7 +2299,7 @@ fn refused_storms_answer_what_the_fixture_says() {
     fn no_defenders(st: &mut PlayableState) {
         st.units.retain(|u| u.owner_id.get() == HUMAN);
     }
-    let cases: [(&str, Change); 8] = [
+    let cases: [(&str, Change); 7] = [
         ("peace", |st| relation(st, RelationStatus::Neutral)),
         ("the unit has moved", |st| {
             unit_mut(st, ANCHOR).position = PositionDto::new(7, 3)
@@ -2313,7 +2317,6 @@ fn refused_storms_answer_what_the_fixture_says() {
             no_defenders(st);
             set_type(st, ANCHOR + 5, "Wojownik");
         }),
-        ("no defenders, a catapult", no_defenders),
         ("the city is the player's", |st| {
             let city = st.cities.iter_mut().find(|c| c.id.get() == CITY);
             city.expect("city").owner_id = PlayerId::new(HUMAN);
@@ -2333,6 +2336,26 @@ fn refused_storms_answer_what_the_fixture_says() {
         got.push(Refusal { name, error });
     }
     assert_eq!(got, fixture.refusals);
+}
+
+/// Pin `main.ts:36830-36834`: no defenders, and the attacking catapult passes the capture gate, so the city
+/// is taken without a battle and the machines ready in the city are spent.
+#[test]
+fn no_defenders_with_a_catapult_takes_the_city_without_battle() {
+    let w = Window::new(walled(|st| {
+        st.units.retain(|u| u.owner_id.get() == HUMAN);
+        st.siege_machines_ready
+            .insert(CityId::new(CITY), vec![PlayableSiegeMachineKind::Taran]);
+    }));
+    let fixture = attack_fixture();
+    let command = serde_json::from_value(fixture.command).expect("command");
+    let request = BridgeRequest::new("ui", command);
+    handle_request(&w.engine, request, |_, _| {}).expect("taken without a battle");
+    assert!(!w.engine_in_battle(), "no battle");
+    let after = w.game();
+    let city = after.cities.iter().find(|c| c.id.get() == CITY);
+    assert_eq!(city.expect("city").owner_id, PlayerId::new(HUMAN));
+    assert!(!after.siege_machines_ready.contains_key(&CityId::new(CITY)));
 }
 
 // ---- The side panels "wall" and "forces" (R-CLAUDE-R3D-D2-BITWA-WARSTWA-A-20261224) ----
@@ -3002,6 +3025,28 @@ fn inputs_of_the_page_end_with_the_fight() {
     w.frame(16.7);
     assert_eq!(w.boards.last(), Some(&None));
     assert_eq!(w.inbox.panels().take(), Vec::<PanelInput>::new());
+}
+
+/// A press on the panels of a storm reaches `main` once, as a gesture of the battle audio.
+#[test]
+fn a_press_on_the_panels_is_a_gesture_of_the_battle_audio() {
+    let mut w = Window::new(ram_and_towers());
+    w.ui(START);
+    w.frame(16.7);
+    let battle = w.board()["battle"].clone();
+    let audio = |w: &Window| {
+        let of = |n: &&&str| **n == super::battle_audio::BATTLE_AUDIO_EVENT;
+        w.names.iter().filter(of).count()
+    };
+    let before = audio(&w);
+    w.frame(16.7);
+    assert_eq!(audio(&w), before, "no sound is due in these frames");
+    w.page(&battle, &json!({ "do": "gesture" }))
+        .expect("accepted");
+    w.frame(16.7);
+    assert_eq!(audio(&w), before + 1);
+    w.frame(16.7);
+    assert_eq!(audio(&w), before + 1, "once per press");
 }
 
 // ---- The minimap of a battle and a march on the map (D2-52B with D2-25) ----

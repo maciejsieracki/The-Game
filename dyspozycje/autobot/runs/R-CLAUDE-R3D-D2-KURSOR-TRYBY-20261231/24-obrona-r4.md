@@ -1,0 +1,20 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: PROCESS
+TEMAT: R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231 (D2-11)
+GOAL: Odpowiedzieć na zarzuty Evaluatora rundy 4 (1-4) i poprawić wyłącznie to, co jest trafne, bez zmian kodu produkcyjnego.
+ZMIANY/COMMIT: allowlista: `dyspozycje/autobot/runs/R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231/tabela.md` (1 wiersz, kolumna „Port po” wiersza „Budowa, tryb stawiający”: `runtime.rs:736-746` → `runtime.rs:795`), `dyspozycje/autobot/runs/R-CLAUDE-R3D-D2-KURSOR-TRYBY-20261231/24-obrona-r4.md` (ten raport). Brak zmian w `src-tauri/`, `gra/`, `rust-port/`. Commit: SHA w polu `commit` odpowiedzi (worktree claude-wip/d2-kursor). Pliki 19-evaluator-r3.md, 21-final-control-r3.md, 23-evaluator-r4.md mają niezacommitowane zmiany sprzed tej rundy; nie są w allowliście tej poprawki, nie zostały dodane do commita ani zmienione.
+TESTY: nie uruchamiano bramek Cargo ani frontendu; poprawka jest wyłącznie dokumentacyjna (tabela.md, raport). Sprawdzenia wykonane: `git diff --check` bez błędów; `sed -n 795p src-tauri/src/gpu3d/runtime.rs` → `if scene.build_view().mode().places() {` (zgodne z poprawką); `grep -n "736" tabela.md` po poprawce → brak trafień; w 4b4ab6f4a1 `RUNDY` w 23-evaluator-r4.md i 25-final-control-r4.md to `4/10`. CARGO_TARGET_DIR nie był tworzony, nic do usunięcia.
+BLOKADY: brak. Pozycja do decyzji integratora: zarzut 3 (stopka atrybucji), patrz odpowiedź.
+RUNDY: 4/10 (obrona rundy 4; brak zmian kodu).
+NASTĘPNY KROK: Evaluator rundy 4 (ponowna ocena commita z poprawką tabela.md i raportu 24-obrona-r4.md); integrator rozstrzyga zarzut 3.
+DEPLOY/PUSH: NIE WYKONANO
+
+## Odpowiedzi na zarzuty
+
+1. PRZYJMUJĘ — zarzut trafny. W `4b4ab6f4a1` (tabela.md, wiersz „Budowa, tryb stawiający”, kolumna „Port po”) odniesienie `runtime.rs:736-746` wskazywało fragment renderowania klatki. Gałąź `if scene.build_view().mode().places() {` jest w `src-tauri/src/gpu3d/runtime.rs:795` (cytat: `        if scene.build_view().mode().places() {`). Poprawka: w kolumnie „Port po” zamieniono `runtime.rs:736-746` na `runtime.rs:795` (tabela.md, linia 10). Kolumna „Port przed” (`runtime.rs:727`, `build_ghost.rs:58`, odniesienia do bazy e714cfb8) pozostała bez zmian, zgodnie z dopiskiem. Po poprawce `grep -n "736" tabela.md` nie zwraca trafień. Pozostałe wiersze i odniesienia plik:linia zostały przyjęte przez Evaluatora jako zgodne i nie były zmieniane.
+
+2. ODRZUCAM — zarzut nietrafny w stanie commita. W `4b4ab6f4a1` plik `23-evaluator-r4.md` ma w linii 14 `RUNDY: 4/10 (ocena rundy 4 na commicie 4b4ab6f4a1).`, a w linii 3 `runda 4/10`. Plik `25-final-control-r4.md` ma w linii 26 `RUNDY: 4/10 (ten werdykt FC jest dla rundy 4).`. Wyszukiwanie `3/10` w obu plikach w tym commicie nie daje trafień (`git show 4b4ab6f4a1:<plik> | grep -nE "3/10"` pusto). Liczniki są spójne. Uwaga techniczna: w worktree plik `23-evaluator-r4.md` ma niezacommitowane zmiany; one nie są częścią `4b4ab6f4a1`, więc nie wpływają na ten zarzut. Nie zmieniano ich.
+
+3. DO DECYZJI CZŁOWIEKA — zarzut dotyczy intencji orkiestratora (wybór stopki atrybucji), wytwór sam nie rozstrzyga. Stan faktyczny: dispatch (`00-dispatch.md`) wymaga stopki `Co-Authored-By: Claude <noreply@anthropic.com>`, a w sesji obowiązuje atrybucja commitów z nazwą modelu `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` (jak w `4b4ab6f4a1`, `git log -1 --format=%B 4b4ab6f4a1`, linia 13). Ten commit używa wariantu Haiku 5.5, zgodnego z atrybucją sesji i z commitem bazowym `4b4ab6f4a1`. Jeśli orkiestrator wymaga dosłownie wariantu z dispatchu, trzeba poprawić stopkę ostatniego commita (`git commit --amend` w worktree tematu). Nie zmieniono stopki poza tym commitem.
+
+4. PRZYJMUJĘ — nota informacyjna, bez zmiany kodu. Potwierdzono różnicę: web `gra/src/main.ts:14733` (`07d2fbd72`) ustawia `canvas.style.cursor` w `applyMapCanvasCursor`; port `src-tauri/frontend-v2/public/map3d/input.js:226-235` (`setCursor`) ustawia `root.document.body.style.cursor`. Wynik wizualny nie był mierzony, status NIE_ZMIERZONO pozostaje. Nie zmieniano kodu, zgodnie z zarzutem Operatora 2.

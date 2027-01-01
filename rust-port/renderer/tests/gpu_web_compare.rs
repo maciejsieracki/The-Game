@@ -252,6 +252,8 @@ mod battle;
 mod catalog;
 #[path = "fixtures/session_map/mod.rs"]
 mod fixture;
+#[path = "gpu_web_compare/hidpi.rs"]
+mod hidpi;
 #[path = "fixtures/large_maps/mod.rs"]
 mod large_map_fixture;
 #[path = "gpu_web_compare/large_maps.rs"]
@@ -1514,7 +1516,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest", "zoom_one_near", "zoom_one_far", "zoom_two_near", "zoom_two_far", "zoom_three_near", "zoom_three_far", "zoom_four_near", "zoom_four_far", "lite_medium_at", "lite_medium_above", "lite_large_at", "lite_large_above", "river_fast_below", "river_fast_at", "unit_set_a", "unit_set_b", "unit_set_c", "unit_set_d", "unit_set_e", "revolt", "revolt_far", "wonder_ruins", "wonder_ruins_b", "wonder_ruins_c", "walls_stone_age", "walls_greek", "walls_rome", "battle_units", "battle_units_siege", "battle_units_move", "battle_units_attack", "fog_sight", "stack_moved", "unit_embarked", "city_entered", "reveal_land", "reveal_rivers", "deferred_token", "battle_shots", "battle_shots_siege", "terrain_flat", "terrain_relief", "terrain_water", "battle_breach_wall", "battle_breach_gate", "battle_breach_palisade"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates", "owner_colors", "battle_field", "battle_desert", "battle_siege", "battle_field_near", "map_flat", "map_flattened", "map_hills", "map_mountains", "map_forest", "zoom_one_near", "zoom_one_far", "zoom_two_near", "zoom_two_far", "zoom_three_near", "zoom_three_far", "zoom_four_near", "zoom_four_far", "lite_medium_at", "lite_medium_above", "lite_large_at", "lite_large_above", "river_fast_below", "river_fast_at", "unit_set_a", "unit_set_b", "unit_set_c", "unit_set_d", "unit_set_e", "revolt", "revolt_far", "wonder_ruins", "wonder_ruins_b", "wonder_ruins_c", "walls_stone_age", "walls_greek", "walls_rome", "battle_units", "battle_units_siege", "battle_units_move", "battle_units_attack", "fog_sight", "stack_moved", "unit_embarked", "city_entered", "reveal_land", "reveal_rivers", "deferred_token", "battle_shots", "battle_shots_siege", "terrain_flat", "terrain_relief", "terrain_water", "battle_breach_wall", "battle_breach_gate", "battle_breach_palisade", "hidpi_quarter", "hidpi_half", "hidpi_double", "battle_orders", "battle_orders_preview", "battle_orders_target", "battle_towers_stone", "battle_towers_palisade", "battle_towers_destroyed", "battle_towers_volley", "battle_machines_strike", "battle_machines_recoil"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -3700,7 +3702,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         Err(_) => drop_object.then_some(0),
     };
     let labels = LABEL_SCENES.contains(&scene.as_str());
-    let (frame_w, frame_h) = label_frame(&scene);
+    let hidpi_scale = hidpi::scale_of(&scene);
+    let (frame_w, frame_h) = hidpi_scale.map_or_else(|| label_frame(&scene), hidpi::frame_px);
     let objects =
         scene == "cities" || scene == CITIES_SIZE_SCENE || unit_scene_items(&scene).is_some();
     let map_objects = MAP_OBJECT_SCENES.contains(&scene.as_str());
@@ -3849,7 +3852,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     if let Ok(name) = std::env::var("WEB_COMPARE_DROP_COAST") {
         drop_coast_layer(&mut terrain.scene.coast, &name);
     }
-    let zoom = labels.then(|| label_zoom(&full, &scene));
+    let zoom = match hidpi_scale {
+        Some(s) => Some(hidpi::zoom(&full, s)),
+        None => labels.then(|| label_zoom(&full, &scene)),
+    };
     let signs = SIGN_SCENES
         .contains(&scene.as_str())
         .then(|| sign_setup(&full, &scene));
@@ -4537,8 +4543,17 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         json["camera"] = cam_json.clone().expect("trade camera");
         scene_json = json;
     }
+    // The `frame` negative test of the `hidpi_*` scenes draws at CSS size.
+    let drawn = match (hidpi_scale, hidpi::negative()) {
+        (Some(_), hidpi::Negative::Frame) => (FRAME_W, FRAME_H),
+        _ => (frame_w, frame_h),
+    };
     if let Some(z) = &zoom {
-        let (objs, json) = label_scene(&full, &compact.compact, z, (frame_w, frame_h), drop_object);
+        let (objs, mut json) =
+            label_scene(&full, &compact.compact, z, (frame_w, frame_h), drop_object);
+        if let Some(s) = hidpi_scale {
+            hidpi::finish(&objs, &mut json, &full, &compact.compact, z, s, drawn);
+        }
         object_batches = objs.len();
         batches.extend(objs);
         scene_json = json;
@@ -4583,6 +4598,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .map(|b| b.label.as_str())
         .collect();
     assert!(unlisted.is_empty(), "no web shadow flags for {unlisted:?}");
+    if let (Some(_), Some(z)) = (hidpi_scale, &zoom) {
+        hidpi::lines(&mut batches, &mut scene_json, z, (frame_w, frame_h), |b| {
+            render_batches_with(&ctx, frame_w, frame_h, b, &cam, &lights, clear, &effects)
+                .expect("render")
+        });
+    }
     scene_json["terrainTriangles"] = ground_triangles.into();
     // `buildScene` options: the own preset of a cloud scene, or low + low.
     if cloud_preset.is_some() || tier == QualityTier::Low {
@@ -4621,9 +4642,14 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         scene_json["webOnlyAllowed"] = serde_json::json!("WEB_COMPARE_WRONG_RELATION");
     }
     let draw = |effects: &FrameEffects, lights: &SceneLights| {
-        render_batches_with(
-            &ctx, frame_w, frame_h, &batches, &cam, lights, clear, effects,
-        )
+        let img = render_batches_with(
+            &ctx, drawn.0, drawn.1, &batches, &cam, lights, clear, effects,
+        )?;
+        Ok::<_, GpuError>(if drawn == (frame_w, frame_h) {
+            img
+        } else {
+            hidpi::stretch(&img, (frame_w, frame_h))
+        })
     };
     if unit_sets::draws(&scene) {
         let alone = |b: &[MeshBatch]| {
@@ -4754,6 +4780,8 @@ struct LabelZoom {
     /// ROI would measure the mesh rasterisation, not the icons; the meshes
     /// and plates are measured by `labels_max`.
     hide_tokens: bool,
+    /// Device scale the badge canvases are painted at (`devicePixelRatio`).
+    badge_dpr: f64,
 }
 
 /// Yields of one hex: `(hex, [zywnosc, praca, handel], worked)`.
@@ -4918,6 +4946,7 @@ fn label_zoom(full: &fixture::FullMap, scene: &str) -> LabelZoom {
         units,
         marks,
         hide_tokens: scene == "labels_max_icons",
+        badge_dpr: 1.0,
     }
 }
 
@@ -5127,7 +5156,7 @@ fn label_scene(
     // `syncStatChip` of the city sync, then `setBadgeZoomLod(dist)` with
     // `syncStatChips` on a level change (main.ts:44302-44303).
     let ui = MapUiState::WEB_INITIAL;
-    let mut chips = CityStatChips::new(Some(1.0));
+    let mut chips = CityStatChips::new(Some(zoom.badge_dpr));
     chips
         .sync_after_city_models(&dtos, &objects.cities, &ui)
         .expect("badges");
@@ -5140,7 +5169,7 @@ fn label_scene(
         &chips,
         &objects.cities,
         Some(&BundledBadgeAssets),
-        Some(1.0),
+        Some(zoom.badge_dpr),
         &mut std::collections::HashMap::new(),
     )
     .expect("paint");

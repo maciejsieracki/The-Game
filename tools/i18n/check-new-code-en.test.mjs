@@ -13,7 +13,7 @@ import {
   ConfigError, EXCEPTION_LIST_FILE, EXCLUSIONS, LintError, RENAME_LIMIT, SCOPE_PATHSPECS, UsageError, forEachLine,
   git as runGit, hitKind, outOfScopeReason, parseExceptionList, parseUnifiedDiff, rangeDiffArgs,
   renamePartnerPathspecs, toLintError, unquoteGitPath, blankQuoted, judgeLine, judgeAddedLine,
-  splitTrailingComment, describeFailure, exitCodeOfFailure, parseArgs,
+  splitTrailingComment, describeFailure, exitCodeOfFailure, parseArgs, departmentOf, DEPARTMENT_RULES,
 } from './check-new-code-en.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -1829,4 +1829,195 @@ test('conflict resolution: a line the merge repeats from a parent (text in a par
   const json = lintJson(repo, ['--base', root, '--fallback-base', 'origin/main', '--mode', 'error']);
   assert.equal(json.exitCode, 0, JSON.stringify(json));
   assert.equal(json.hits.length, 0, JSON.stringify(json.hits));
+});
+
+// D5-194 (KOD-EN-ZAKRES-PUSHU): a push to a wip branch takes in lines a merge brings from a
+// rust-port-wip/claude-* branch. Those branches are not linted on push, so the merged line was
+// never checked; with --unlinted-ref the commit counts as own and a Polish comment blocks.
+const CIVIL_WIP = 'refs/heads/rust-port-wip/civ3-*';
+const UNLINTED = 'refs/heads/rust-port-wip/claude-*';
+
+function mergeFromClaude(repo) {
+  const root = commit(repo, { 'tools/z.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-x']);
+  const wipTip = commit(repo, { 'tools/w.mjs': CLEAN_JS }, 'wip: clean line');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/claude-y', root]);
+  commit(repo, { 'tools/c.mjs': CLEAN_JS + PL_COMMENT }, 'claude-y: Polish comment, not linted on push');
+  git(repo, ['checkout', '-q', 'rust-port-wip/civ3-x']);
+  git(repo, ['merge', '-q', '--no-ff', '-m', 'merge claude-y', 'rust-port-wip/claude-y']);
+  return { root, wipTip, merge: git(repo, ['rev-parse', 'HEAD']) };
+}
+
+test('D5-194 unlinted merge: a Polish comment from a claude branch merged into wip is a hit when the unlinted ref is given', () => {
+  const repo = makeRepo();
+  const { wipTip, merge } = mergeFromClaude(repo);
+  const args = ['--base', wipTip, '--head', merge, '--fallback-base', 'main', '--base-candidate', CIVIL_WIP, '--push'];
+
+  const withFlag = lintJson(repo, [...args, '--unlinted-ref', UNLINTED, '--mode', 'error']);
+  assert.equal(withFlag.exitCode, 1, JSON.stringify(withFlag.notes));
+  assert.deepEqual(withFlag.hits.map((hit) => hit.file), ['tools/c.mjs'], JSON.stringify(withFlag.hits));
+
+  // Without the option the range is as before: the merged line is not counted (documents the gap).
+  const withoutFlag = lintJson(repo, [...args, '--mode', 'error']);
+  assert.equal(withoutFlag.exitCode, 0, JSON.stringify(withoutFlag.hits));
+});
+
+test('D5-194 unlinted merge: a line already on the base (an earlier merge) is not counted again', () => {
+  const repo = makeRepo();
+  const { merge } = mergeFromClaude(repo);
+  const head = commit(repo, { 'tools/next.mjs': CLEAN_JS }, 'wip: clean line after the merge');
+
+  const json = lintJson(repo, [
+    '--base', merge, '--head', head, '--fallback-base', 'main', '--base-candidate', CIVIL_WIP,
+    '--unlinted-ref', UNLINTED, '--push', '--mode', 'error',
+  ]);
+  assert.equal(json.exitCode, 0, JSON.stringify(json.hits));
+  assert.equal(json.ownCommits, 1);
+});
+
+test('D5-194 unlinted merge: a commit that a wip candidate branch already holds is not counted, the flag does not widen it', () => {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/z.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-x']);
+  const wipTip = commit(repo, { 'tools/w.mjs': CLEAN_JS }, 'wip: clean line');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-other', root]);
+  commit(repo, { 'tools/o.mjs': CLEAN_JS + PL_COMMENT }, 'civ3-other: Polish comment, linted on its own push');
+  git(repo, ['checkout', '-q', 'rust-port-wip/civ3-x']);
+  git(repo, ['merge', '-q', '--no-ff', '-m', 'merge civ3-other', 'rust-port-wip/civ3-other']);
+  const merge = git(repo, ['rev-parse', 'HEAD']);
+
+  const json = lintJson(repo, [
+    '--base', wipTip, '--head', merge, '--fallback-base', 'main', '--base-candidate', CIVIL_WIP,
+    '--unlinted-ref', UNLINTED, '--push', '--mode', 'error',
+  ]);
+  assert.equal(json.exitCode, 0, JSON.stringify(json.hits));
+  assert.equal(json.ownCommits, 0, JSON.stringify(json.notes));
+});
+
+test('D5-194 manual run on an unlinted branch (zero base): a wip candidate that holds head is not a base, the Polish comment is a hit', () => {
+  const repo = makeRepo();
+  const { root, merge } = mergeFromClaude(repo);
+  git(repo, ['checkout', '-q', 'rust-port-wip/claude-y']);
+  const claudeTip = git(repo, ['rev-parse', 'HEAD']);
+  assert.notEqual(claudeTip, merge);
+
+  const json = lintJson(repo, [
+    '--base', ZERO_SHA, '--fallback-base', 'main', '--base-candidate', CIVIL_WIP, '--unlinted-ref', UNLINTED,
+    '--own-branch', 'rust-port-wip/claude-y', '--mode', 'error',
+  ]);
+  assert.equal(json.base, root, JSON.stringify(json.notes));
+  assert.equal(json.exitCode, 1, JSON.stringify(json.notes));
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/c.mjs'], JSON.stringify(json.hits));
+});
+
+// Report mode (--report): the whole tracked tree, nothing blocks (D5-210).
+function report(repo, args = []) {
+  const result = lint(repo, ['--report', ...args, '--json']);
+  return { code: result.code, stderr: result.stderr, ...(result.stdout ? JSON.parse(result.stdout) : {}) };
+}
+
+const PL_CODE_WARN = 'pub fn zmien() -> u32 { 2 }\n';
+
+test('D5-210 report: control, a clean tree has no findings and exits 0', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/i18n/a.mjs': CLEAN_JS, 'rust-port/engine/src/lib.rs': CLEAN_RS }, 'clean');
+  const json = report(repo);
+  assert.equal(json.code, 0, json.stderr);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.warnings.length, 0);
+  assert.equal(json.files, 2);
+});
+
+test('D5-210 report: every in-scope file is judged, findings carry their department, exit 0 with hits', () => {
+  const repo = makeRepo();
+  commit(repo, {
+    'rust-port/renderer/src/a.rs': CLEAN_RS + PL_COMMENT,
+    'tools/i18n/b.mjs': CLEAN_JS + PL_LITERAL,
+    'rust-port/engine/src/domain/c.rs': CLEAN_RS + PL_CODE_WARN,
+    'gra/tools/d.mjs': CLEAN_JS + PL_COMMENT,
+  }, 'tree with Polish lines and one excluded game file');
+  const json = report(repo);
+  assert.equal(json.code, 0, json.stderr);
+  assert.deepEqual(json.hits.map((hit) => [hit.file, hit.line, hit.department]), [
+    ['rust-port/renderer/src/a.rs', 2, 'D1 RENDERER'],
+    ['tools/i18n/b.mjs', 2, 'D5 CI-NARZEDZIA-I18N'],
+  ], JSON.stringify(json.hits));
+  assert.deepEqual(json.warnings.map((hit) => [hit.file, hit.severity, hit.department]), [
+    ['rust-port/engine/src/domain/c.rs', 'warn', 'D6 ROZGRYWKA'],
+  ], JSON.stringify(json.warnings));
+  assert.equal(json.files, 3, 'gra/ is outside the scope and is not counted as a file');
+});
+
+test('D5-210 report: a dispensed literal (list or inline marker) is allowed, a marker on a comment is not', () => {
+  const repo = makeRepo();
+  commit(repo, {
+    'tools/i18n/b.mjs': CLEAN_JS + PL_LITERAL,
+    'tools/i18n/e.mjs': CLEAN_JS + 'const label2 = "Zr\u00F3b ruch"; // i18n-allow: dane gry\n',
+    'tools/i18n/f.mjs': CLEAN_JS + '// Obs\u0142uga i18n-allow: dane gry\n',
+    [EXCEPTION_LIST_FILE]: 'tools/i18n/b.mjs\tconst label = "Zr\u00F3b ruch";\tdane gry, wektor testowy\n',
+  }, 'dispensations');
+  const json = report(repo);
+  assert.equal(json.code, 0, json.stderr);
+  assert.deepEqual(json.allowed.map((entry) => [entry.file, entry.source]), [
+    ['tools/i18n/b.mjs', 'list'],
+    ['tools/i18n/e.mjs', 'inline'],
+  ], JSON.stringify(json.allowed));
+  assert.deepEqual(json.hits.map((hit) => [hit.file, hit.kind]), [['tools/i18n/f.mjs', 'comment']], JSON.stringify(json.hits));
+});
+
+test('D5-210 report: the same lines get the same verdicts as the blocking check on a fully own range', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/i18n/a.mjs': CLEAN_JS }, 'base');
+  const content = CLEAN_JS + PL_COMMENT + PL_LITERAL + PL_CODE_WARN + 'const x = "brak"; // zmien\n';
+  commit(repo, { 'tools/i18n/a.mjs': content }, 'own lines');
+  const key = (entry) => `${entry.file}:${entry.line}:${entry.kind}:${entry.severity}:${entry.word}`;
+  const blocking = lintJson(repo, ['--base', base, '--mode', 'warn']);
+  const listed = report(repo);
+  const fromBlocking = [...blocking.hits, ...blocking.warnings].map(key).sort();
+  const fromReport = [...listed.hits, ...listed.warnings].map(key).sort();
+  assert.ok(fromBlocking.length > 0, 'the control range has findings');
+  assert.deepEqual(fromReport, fromBlocking);
+});
+
+test('D5-210 report: departments follow DZIALY.md, the heuristic D3 rule is named, the default is D5', () => {
+  const cases = [
+    ['rust-port/renderer/src/x.rs', 'D1 RENDERER'],
+    ['tools/web_compare/y.mjs', 'D1 RENDERER'],
+    ['src-tauri/src/gpu3d/z.rs', 'D2 OKNO'],
+    ['rust-port/engine/src/mapgen/m.rs', 'D4 MAPGEN'],
+    ['rust-port/engine/src/dto_bridge.rs', 'D3 SILNIK-DTO'],
+    ['rust-port/engine/src/render/r.rs', 'D3 SILNIK-DTO'],
+    ['src-tauri/src/render_payload.rs', 'D3 SILNIK-DTO'],
+    ['rust-port/engine/src/domain/tura.rs', 'D6 ROZGRYWKA'],
+    ['rust-port/engine/tests/p6.rs', 'D5 CI-NARZEDZIA-I18N'],
+    ['rust-port/engine/tests/mapgen_gen_opts.rs', 'D4 MAPGEN'],
+    ['rust-port/engine/tests/playable_mapgen_d1b.rs', 'D4 MAPGEN'],
+    ['.github/workflows/ci.yml', 'D5 CI-NARZEDZIA-I18N'],
+    ['tools/i18n/a.mjs', 'D5 CI-NARZEDZIA-I18N'],
+  ];
+  for (const [file, dept] of cases) {
+    assert.equal(departmentOf(file).dept, dept, file);
+  }
+  assert.ok(departmentOf('rust-port/engine/src/dto_bridge.rs').basis.startsWith('heurystyka'));
+  assert.equal(DEPARTMENT_RULES.filter((rule) => rule.basis.startsWith('heurystyka')).length, 2);
+});
+
+test('D5-210 report: reads the head revision, not the working tree', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/i18n/a.mjs': CLEAN_JS }, 'clean');
+  writeFileSync(path.join(repo, 'tools/i18n/a.mjs'), CLEAN_JS + PL_COMMENT);
+  const json = report(repo);
+  assert.equal(json.code, 0, json.stderr);
+  assert.equal(json.hits.length, 0, 'an uncommitted Polish line is not in the tree at head');
+});
+
+test('D5-210 report: a dispensation without a reason is still a configuration error, exit 2', () => {
+  const repo = makeRepo();
+  commit(repo, {
+    'tools/i18n/a.mjs': CLEAN_JS + PL_LITERAL,
+    [EXCEPTION_LIST_FILE]: 'tools/i18n/a.mjs\tconst label = "Zr\u00F3b ruch";\n',
+  }, 'list without reason');
+  const run = lint(repo, ['--report']);
+  assert.equal(run.code, 2, run.stdout);
 });

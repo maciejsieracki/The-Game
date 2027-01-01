@@ -178,7 +178,7 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.67 / 0.07 / 0.9871 | 0.67 / 0.07 / 0.9871 | unit_figure 2.93 / 2.21 / 0.9395 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 112 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 121 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
@@ -430,7 +430,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 112 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 121 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -2929,3 +2929,215 @@ The whole frame passes every negative below; only the ROIs see them.
 | `WEB_COMPARE_NO_DIM=1` | `model@602` 0.8330 / 0.8323, `model@603` 0.8269 / 0.8435, `model@604` 0.8285 / 0.8374 |
 | `WEB_COMPARE_DIM_PLATE=1` | `plate@602` 0.7377 / 0.7345, `plate@603` 0.6589 / 0.6545, `plate@604` 0.6338 / 0.6355 |
 | `WEB_COMPARE_DROP_OBJECT=1` | `model@601` 0.4082, `plate@601` 0.2457 (medium) |
+
+## Display scale (`hidpi_*`, R-CLAUDE-R3D-D1-EKRAN-DPR-20261231)
+
+`hidpi_quarter`, `hidpi_half` and `hidpi_double` compare the frame of a display
+with scale 1.25, 1.5 and 2: `scene.json` `hidpi.scale` sets the
+`deviceScaleFactor` of the web page (`render-web.mjs`), the CSS window stays
+640 x 400, both frames are the drawing buffer (800x500, 960x600, 1280x800).
+One frame holds city outlines (lines), city badges, unit stat plates and yield
+labels (labels), stack badge, hunger and gold icons, worker icon and badge
+medallions (icons): 17 ROIs, among them the badge names alone.
+
+Sizes are compared as data too (`checkHidpi` of `entry.ts`): the drawing buffer
+and the badge canvases of the frame, and a table of 90 buffer sizes (6 device
+scales x 3 quality settings x 5 zoom levels, so also above `pixelRatioMax`) and
+18 badge canvas tables (6 scales x 3 badge LOD levels) that the web code
+computes in the same page with `devicePixelRatio` overridden.
+
+Two properties of the reference rasterisers, both held out of these scenes:
+
+- **Line width.** three.js asks `gl.lineWidth(pixelRatio)` for every line.
+  D3D11 (ANGLE, WebView2 / Chrome on Windows, the only bundle target of the
+  game) and SwiftShader have the range 1..1, Mesa llvmpipe honours the width.
+  `entry.ts` holds the width at 1 in `hidpi_*`. Without that the high reference
+  draws 2 px lines at scale 2 and the line ROIs fail (SSIM 0.78-0.87).
+- **Edges on pixel centres.** With the camera exactly over a hex some stat
+  plate edges fall on a pixel centre; SwiftShader (medium, 4 subpixel bits)
+  rounds them to another row than lavapipe (plate ROI SSIM 0.62 at scale 1.5;
+  against llvmpipe the same Rust frame gives 0.98). The camera target is moved
+  by 0.18 hex units and the test asserts that no plate vertex is within 0.05 px
+  of a pixel centre.
+
+CI time: the three scenes add about 27 s to the medium step and about 35 s to
+the high step, about 1 min in total (measured locally on 4 shared cores with the
+crate already built, not on a CI runner).
+
+### Difference in the window (`src-tauri`), not fixed here
+
+The window (`src-tauri/src/gpu3d`) is not measured by these scenes: it sizes the
+drawing buffer itself and paints the badges itself. This section comes from
+reading its code (pin 07d2fbd72 for the web), the app was not started.
+
+**The window paints the city badge canvases at scale 1 at every display scale.**
+
+- `src-tauri/src/gpu3d/scene.rs:415`: `CityStatChips::new(None)` (canvas sizes);
+- `scene.rs:656`: the `None` scale of `city_badge_sprites` (painting);
+- `scene.rs:1651`: the same `None` in the test-only `exported_labels`, so the
+  window tests that compare it with `label_batches` do not notice.
+
+`None` means scale 1 (`badge_pixel_ratio`). The web multiplies by
+`devicePixelRatio` clamped to 1..3 (`cityMapStatChip.ts:149-152`, `:183-185`).
+Canvas sizes of the two badges of the `hidpi_*` scenes at LOD 0:
+
+| display scale | window | web |
+|---|---|---|
+| 1.25 | 174x48, 164x48 | 218x60, 205x60 |
+| 1.5 | 174x48, 164x48 | 261x72, 246x72 |
+| 2 | 174x48, 164x48 | 348x96, 328x96 |
+
+Effect: the badge takes the same place on screen but its raster is upscaled, so
+names and numbers are blurred. This is the state of the negative test
+`WEB_COMPARE_HIDPI=canvas`, which fails the badge name ROIs (`name@*`).
+
+The fix is in `src-tauri` and needs its own topic:
+
+- pass the display scale (`WindowInput::ScaleFactor`, `rig.scale()`) to both
+  calls and to `exported_labels`;
+- give the chips the new scale after a change (`gpu3d/mod.rs:944`):
+  `CityStatChips` keeps the value of `new` and has no setter
+  (`cities/sync/stat_chips.rs:137`);
+- check the invalidation of `badge_textures` and of the chip texture sizes: both
+  are keyed by `city_map_badge_key`, which has no scale
+  (`raster/atlas/keys.rs:181`), so a new scale alone keeps the old canvases. The
+  web key has no scale either (`cityMapStatChip.ts:962-1012`) and the web has no
+  listener for a change of `devicePixelRatio`.
+
+**Drawing buffer size, inferred from code and not measured.**
+`render_target_size` (`gpu3d/runtime.rs:285-306`) computes
+`floor(physical / scale * ratio)`, the web starts from the integer
+`canvas.clientWidth` (`scene.ts:1616-1620`). For 1283 px at scale 1.25 the port
+gives 1283, the web probably 1282. `checkHidpi` does not cover this function
+(`hidpi.rs` computes its own `buffer_size`); the same window topic should.
+
+## Battle order arrows (R-CLAUDE-R3D-D1-BITWA-ROZKAZY-20261231)
+
+`battle_orders`, `battle_orders_preview`, `battle_orders_target` (1920 × 1200, flat meadow,
+wheel −1900): the arrows of the player's orders. The page sets `playerOrder`, the Ctrl/Shift
+queue and the selection and calls `_refreshQueuedOrderVisuals`; a preview comes from a real
+`pointermove` on the canvas (`_updateOrderPreview`, with the move ghosts). The Rust side calls
+`refresh_queued_order_visuals` / `update_order_preview`, the functions of the port. The window
+does not call them: the port runs no manual battle (`SessionError::ManualModeNotPorted`).
+The board, not the port, says how many arrows a scene has (one per order, and under the pointer
+one per selected unit): the Rust side asserts that number and the page gets the orders whatever
+the port drew.
+
+| scene | arrows |
+|---|---|
+| `battle_orders` | move, attack, attack-move, each given at once and queued, and a one-tile arrow |
+| `battle_orders_preview` | move preview over the arrows at rest; 11 lies exactly on its attack-move arrow |
+| `battle_orders_target` | attack preview over an enemy; 11 (march to its tile) and 12 (attack) under it |
+
+ROI per arrow, 16 × 16 px inside it: `order@<unit>:shaft`, `order@<unit>:head`,
+`preview@<unit>:shaft`, `preview@<unit>:head`. A head under more than one other
+layer (several arrows on one tip, a move ghost) has no ROI: removing one of them
+stays within the thresholds. Besides the objects, the page compares the arrow meshes in the order
+three.js drew them (colour, opacity, sort point; `arrowDraw`).
+
+Equal depth: two arrows on each other have the same sort point; three.js draws the older object
+first. The tree order of the scene has the `orderPreview` group before the arrows at rest, so
+the port drew the preview below a red attack-move arrow. `gpu::battle_batches` lists the
+order-line batches in node creation order. Without that, in `medium` and `high`:
+`battle_orders_preview` has 4 differences in `arrowDraw` and its frame (the same as with
+`order-reversed`) fails the ROIs `order@11:shaft` and `preview@11:shaft` with MAE 14.67;
+`battle_orders_target` fails the draw order check (2 wrong pairs).
+
+| negative (Rust frame only) | fails by |
+|---|---|
+| `WEB_COMPARE_DROP_LABEL=order@<unit>` / `preview@<unit>` | both ROIs of that arrow (every arrow, one at a time) |
+| `WEB_COMPARE_BATTLE=order-color` | the arrow ROIs (move and attack colours swapped) |
+| `WEB_COMPARE_BATTLE=order-reversed` | `battle_orders_preview`: ROIs of unit 11 (preview made before the arrows at rest) |
+
+With `WEB_COMPARE_BATTLE_DATA=1` each of them fails in the data comparison of the page.
+
+## Wall towers (R-CLAUDE-R3D-D1-BITWA-WIEZE-20261231)
+
+Towers of the city wall / palisade (`_placeSiegeTowers`, `battleScene.ts:4158`),
+a broken tower (`_destroyTowerAtRow`, `:4194`) and the volley
+(`_fireSiegeTowers`, `:4208`, `_fireOneTower`, `:4223`). The port takes
+`TowerDestroyed` / `TowerShot` through `BattlePlayback`; the targets and stagger
+slots of the volley come from the engine's rules (`engine_inputs`,
+`pick_tower_target`, `TOWER_STAGGER_MS`). The page calls the methods of the
+class and compares the towers (place, broken, hidden) and the projectiles
+(`t0`, `from`, `to`, position) as numbers (`towerData`).
+
+| scene | shows | ROI |
+|---|---|---|
+| `battle_towers_stone` | stone towers on the wall | `tower@<row>`, `shadow:tower@<row>` |
+| `battle_towers_palisade` | wooden towers on the palisade | the same |
+| `battle_towers_destroyed` | rows 70 and 78 broken, wall standing | the same, `gone@<row>`, `shadow:gone@<row>` |
+| `battle_towers_volley` | row 66 broken, towers of rows 70 and 74 in flight at 3200 ms | towers, `shot@tower:<row>/tail\|mid\|head` |
+
+Measured 2026-12-31 (masked frame MAE / SSIM): medium 0.36-0.37 /
+0.9829-0.9831, worst ROI SSIM 0.9542 `shot@tower:70/tail`; high 0.17-0.18 /
+0.9882-0.9884, worst ROI SSIM 0.9492 the same ROI.
+
+| negative (Rust frame only) | fails |
+|---|---|
+| `WEB_COMPARE_DROP_LABEL=tower@<row>` | the ROIs of that tower (and of its shadow) |
+| `WEB_COMPARE_BATTLE=tower-kept` (`_destroyed`) | `gone@78`, `shadow:gone@78` |
+| `WEB_COMPARE_DROP_LABEL=shot@` or `shot@tower:<row>` | the three ROIs of each dropped javelin |
+
+With `WEB_COMPARE_BATTLE_DATA=1` the same negatives fail on the data
+(`towers[19] visible web true rust false`).
+
+## Siege machines in motion (R-CLAUDE-R3D-D1-BITWA-MACHINY-20261231)
+
+The web battle animates two machines (pin `07d2fbd72`, `battle/battleScene.ts`):
+
+| animation | web | called by | motion |
+|---|---|---|---|
+| ram lunge | `_animateRam` `:7339-7361` | `_attackGate` `:7323`, from `_siegeRamTowerStep` `:8028` | the whole unit group 0.25 towards the gate tile and back, 320 ms (triangle); bars stay |
+| catapult stone | `_spawnCatapultBoulder` `:7571-7605` | `_attackWallTile` `:7552`, from `_activateUnit` `:6209` | sphere 0.32, 7 x 7, 700 ms, `tileTopY + 0.8` to height 1.5, arc 3.5 |
+
+Neither turns the unit, and the web moves no part of either model: the arm of the
+catapult keeps its loaded pose while the stone flies. The port has both
+(`battle/dynamics.rs` `RamAnim`, `Boulder`), driven by the `Ram` and `Boulder`
+actions through `BattlePlayback`, as the window plays them.
+
+`battle_machines_strike` (`now` 608 ms) and `battle_machines_recoil` (672 ms)
+show one board: two rams (one started 64 ms later) and three catapults whose
+stones left at 64, 256 and 512 ms. The rams stand at column 38, one tile further
+back than the game attacks from (column 39, `_siegeRamTowerStep`): there a log
+point at full reach goes into the gate and no wheel / pan position tried showed
+both points in both scenes. The game's cells are compared as data only. ROIs (41 per scene): the
+board, every unit, the point of each ram log (`head@`), the arm and sling of each
+catapult (`arm@`), each of the three stones and each of their three ground
+shadows. A ram without `head@` parts, a catapult without `arm@` parts or a stone
+shadow off the frame fails the Rust test. The page calls `_attackGate` and
+`_attackWallTile`.
+
+Measured 2026-12-31 (masked MAE / BAD% / SSIM of the frame):
+
+| scene | medium | high |
+|---|---|---|
+| `battle_machines_strike` | 0.30 / 0.03 / 0.9909 | 0.14 / 0.03 / 0.9945 |
+| `battle_machines_recoil` | 0.30 / 0.03 / 0.9908 | 0.14 / 0.03 / 0.9945 |
+
+Worst SSIM of a `head@` / `arm@` / `stone@` / `shadow:stone@` ROI: 0.968 medium,
+0.970 high (`arm@13`).
+
+The two moments differ on both sides alike (high, pixels over 48 between the two
+frames in the ROI of both scenes joined, web / Rust: ram 11 2288 / 2296, ram 15
+1834 / 1839, stone 13 25488 / 25478, static defender 0 / 0).
+
+Negatives, run one by one for each of the two scenes in medium and in high (44
+runs, all FAIL by ROIs, frame thresholds still met):
+
+| negative | red ROIs (both scenes, both qualities) |
+|---|---|
+| `WEB_COMPARE_DROP_LABEL=head@11`, `head@15` | that `head@` (SSIM 0.33-0.48) |
+| `WEB_COMPARE_DROP_LABEL=stone@12`, `stone@13`, `stone@14` | that `stone@` (0.53-0.69) and its `shadow:` (0.15-0.71) |
+| `WEB_COMPARE_DROP_LABEL=arm@12`, `arm@13`, `arm@14` | that `arm@` (0.63-0.69) and its `unit@` |
+| `WEB_COMPARE_BATTLE=other-moment` (48 ms earlier) | both `head@`, every stone and stone shadow |
+| `WEB_COMPARE_BATTLE=ram-still` (rams at their tile centres) | both `head@` and ram `unit@` |
+| `WEB_COMPARE_BATTLE=stone-still` (stones where they left) | every stone and stone shadow |
+
+With `WEB_COMPARE_BATTLE_DATA=1` the unit values (`other-moment`, `ram-still`)
+or the object comparison (`stone-still`) in the page fail too.
+
+Data at more moments: `tests/battle_machines_web.rs` compares position and
+quaternion of the rams and stones bit for bit with vectors of the pin methods
+(`tests/battle_machines_gen.mjs`, `--check` for drift), and that no other part of
+a machine moves.

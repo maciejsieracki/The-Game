@@ -28,6 +28,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs';
+import { anchorLine, relocateRange } from './pin-relocate.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -45,6 +47,7 @@ const TMP = mkdtempSync(join(argOf('--tmp-dir') ?? tmpdir(), 'k08c-praca-pin-'))
 const PORT_FILE = resolve(argOf('--port') ?? join(V2_ROOT, 'src/ui/cityPanel/k08c-praca.ts'));
 
 const results = [];
+const odsUzyte = new Set(); // R-CLAUDE-D5-HARNESS-CZERWONE-K-B r4: jawna tabela odstępstw (k-odstepstwa.mjs)
 const check = (id, pin, got, want) => {
   const ok = JSON.stringify(got) === JSON.stringify(want);
   results.push({ id, pin, ok });
@@ -71,16 +74,18 @@ const PIN_ANCHORS = [
 let exitCode = 0;
 try {
   const pinExecText = [];
+  const relocated = [];
   for (const [name, a, b, start, end] of PIN_RANGES) {
-    const okStart = PIN_LINES[a - 1]?.includes(start) ?? false;
-    const okEnd = PIN_LINES[b - 1] === end;
-    check(`pin.range.${name}`, `cityPanel.ts:${a}-${b}`, [okStart, okEnd], [true, true]);
-    if (!okStart || !okEnd) throw new Error(`zakres ${name} ${a}-${b} nie pasuje do pinu`);
-    pinExecText.push(...PIN_LINES.slice(a - 1, b));
+    const r = relocateRange(PIN_LINES, a, b, start, end);
+    relocated.push(r);
+    check(`pin.range.${name}`, `cityPanel.ts:${r.a}-${r.b}`, [r.okStart, r.okEnd], [true, true]);
+    if (!r.okStart || !r.okEnd) throw new Error(`zakres ${name} ${a}-${b} nie pasuje do pinu`);
+    pinExecText.push(...PIN_LINES.slice(r.a - 1, r.b));
   }
   PIN_ANCHORS.forEach(([line, lit], i) => {
-    const hit = PIN_LINES[line - 1]?.includes(lit.trim()) ?? false;
-    check(`pin.anchor.${i + 1}`, `cityPanel.ts:${line} ${lit}`, hit, true);
+    const at = anchorLine(line, relocated);
+    const hit = PIN_LINES[at - 1]?.includes(lit.trim()) ?? false;
+    check(`pin.anchor.${i + 1}`, `cityPanel.ts:${at} ${lit}`, hit, true);
   });
 
   // ─── bundle: PIN-EXEC (verbatim) + PORT + wiring TEST ─────────────────────────────────────────────────────────────
@@ -218,7 +223,9 @@ try {
     const pinHtml = run(() => call({ card: mod.pinBuildPracaDetailCard, top: mod.pinBuildTop }), id);
     setup();
     const portHtml = run(() => call({ card: mod.portBuildPracaDetailCard, top: mod.portBuildTop }), id);
-    check(`exec.${id}`, `pin-exec vs port: outerHTML (${pinHtml.length} znaków)`, portHtml, pinHtml);
+    const ods = applyOdstepstwa('run-k08c-praca-pin', pinHtml); // pin → port tylko dla wpisów tabeli
+    for (const k of ods.uzyte) odsUzyte.add(k);
+    check(`exec.${id}`, `pin-exec vs port: outerHTML (${pinHtml.length} znaków)`, portHtml, ods.text);
     check(`exec.${id}.nonEmpty`, 'karta niepusta', pinHtml.includes('detail-card'), true);
   }
   // Kotwice treści (wykonane): tekst, który musi być w karcie pinu.
@@ -232,6 +239,8 @@ try {
   check('exec.anchor.sumCities', 'suma miast z dwóch grodów (rywal praca 25 → +25)', sc.includes('+25'), true);
   check('exec.anchor.split', 'podział z atrapy silnika: doBudynkow=round(40*0.6)=24', tg.includes('+24'), true);
 
+  const odsMartwe = martweWpisy('run-k08c-praca-pin', odsUzyte);
+  check('ods.noDead', `wpisy tabeli odstępstw użyte w porównaniu (martwe: ${odsMartwe.join(', ') || 'brak'})`, odsMartwe.length, 0);
   const fails = results.filter((r) => !r.ok);
   for (const r of results) console.log(`${r.ok ? 'OK  ' : 'FAIL'} ${r.id} | ${r.pin}`);
   console.log(`\nk08c-praca-pin: ${results.length - fails.length}/${results.length} zgodnych`);
