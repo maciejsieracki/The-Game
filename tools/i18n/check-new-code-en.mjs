@@ -640,7 +640,7 @@ function listCandidateRefs(repo, patterns) {
 // Full names of the refs matching the glob patterns whose tip contains sha (sha is an ancestor of the
 // tip, or the tip itself), as one for-each-ref --contains per pattern. Same answer as a merge-base
 // --is-ancestor per ref, without a process per ref.
-function refsContaining(repo, sha, patterns) {
+export function refsContaining(repo, sha, patterns) {
   const refs = new Set();
   for (const pattern of patterns) {
     if (pattern.startsWith('-')) {
