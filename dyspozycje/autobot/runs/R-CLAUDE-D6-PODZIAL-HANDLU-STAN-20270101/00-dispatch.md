@@ -22,3 +22,7 @@ rust-port/engine/src/** (bez mapgen i render_frame), rust-port/engine/tests/**, 
   tematu; integracja bez nich jest przyjęta.
 - Czerwony test slow p6_d4_start_city_names::session_start_city_names_match_web jest czerwony także na bazie 1e1dcfc23f: nie należy
   do tematu; K4 ocenia się bez niego (zgłoszony orkiestratorowi).
+
+## Dopisek D6 po rundzie 4 (decyzja działu)
+L-1 (luksus podziału w szczęściu / order lane) należy do D6-34 PORZADEK-W-TURZE; tura sesji nie buduje OrderLaneCtx.
+Test start_city_names naprawiony na nowszym wip. Temat idzie do integracji.
