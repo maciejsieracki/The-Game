@@ -3146,7 +3146,7 @@ a machine moves.
 
 `battle_deploy*` show the deployment of `BattleScene` (`_buildDeployZone`
 `battleScene.ts:12462`, `_refreshDeployGhosts` `:16750`, `_refreshDeployGhostsAt`
-`:16847`, `_addSelectionRing` `:18876`). All 1920 × 1200, wheel −2050, one
+`:16846`, `_addSelectionRing` `:18876`). All 1920 × 1200, wheel −2050, one
 horseman, one swordsman and one archer a side (the web groups two units of one
 kind by itself; the group frames are another topic).
 
