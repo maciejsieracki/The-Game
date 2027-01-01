@@ -604,6 +604,57 @@ mod tests {
     }
 
     #[test]
+    fn ai_move_over_village_loots_it_and_pays_ai_owner() {
+        // Web `checkVillageRewardsAlongPath(path, u.ownerId)` (main.ts:42537) dla ruchu AI: wioska zniknie z mapy,
+        // a nagroda trafia do skarbca/puli nauki/jednostki wlasciciela AI (nie gracza).
+        use crate::domain::ai_turn::AiCommand;
+        use crate::domain::ai_turn_exec::execute_ai_commands_explored;
+        let ai = PlayerId::new(2);
+        let mut state = plains_corridor(5);
+        village_at(&mut state, 2);
+        state.units.push(PlayableUnit {
+            id: UnitId::new(901),
+            owner_id: ai,
+            kind: PlayableUnitKind::Warrior,
+            position: PositionDto::new(0, 0),
+            movement: MovementPoints::new(5.0),
+            movement_max: MovementPoints::new(5.0),
+            selected: false,
+        });
+        let treasury_before = state.economy.treasury;
+        let units_before = state.units.len();
+        let commands = [AiCommand::Move {
+            unit_id: 901,
+            to_q: 3,
+            to_r: 0,
+        }];
+        let report = execute_ai_commands_explored(&mut state, ai, &commands, None, &HashSet::new());
+        assert_eq!(report.moved, 1, "ruch AI wykonany");
+        assert!(!has_village(&state, 2), "ruch AI przez wioske zbiera ja");
+        assert!(
+            (state.economy.treasury - treasury_before).abs() < 1e-9,
+            "skarbiec gracza nietkniety"
+        );
+        let ai_gold = state
+            .economy
+            .ai_treasury_by_owner
+            .get(&ai.get())
+            .copied()
+            .unwrap_or(0.0);
+        let ai_science = state
+            .economy
+            .ai_science_pool_by_owner
+            .get(&ai.get())
+            .copied()
+            .unwrap_or(0.0);
+        let spawned = state.units.len() > units_before;
+        assert!(
+            ai_gold > 0.0 || ai_science > 0.0 || spawned,
+            "nagroda trafia do wlasciciela AI (zloto, nauka albo jednostka)"
+        );
+    }
+
+    #[test]
     fn move_unit_over_village_loots_it_and_serde_keeps_it_looted() {
         let mut state = plains_corridor(5);
         village_at(&mut state, 2);

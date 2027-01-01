@@ -3322,10 +3322,20 @@ impl PlayableGame {
                     self.hex_clearing = clearing_before;
                     return Err(error);
                 }
-                self.last_ai_phase = crate::domain::ai_turn_exec::run_ai_phase_after_research(
-                    &mut self.state,
-                    researched_ai,
-                );
+                // R-CLAUDE-D6-WIOSKI-NAGRODY-20270101 (runda 4): odkryte heksy glownego miejsca (web `explored`)
+                // dla nagrod z wiosek ruchu AI (`checkVillageRewardsAlongPath`, `main.ts:42537`).
+                let explored_ai: std::collections::HashSet<(i32, i32)> = self
+                    .fog
+                    .explored_by_human
+                    .get(&HUMAN_PLAYER_ID)
+                    .map(|set| set.iter().copied().collect())
+                    .unwrap_or_default();
+                self.last_ai_phase =
+                    crate::domain::ai_turn_exec::run_ai_phase_after_research_explored(
+                        &mut self.state,
+                        researched_ai,
+                        &explored_ai,
+                    );
                 // Web `finalizeCityFounding` (`main.ts:16172`): miasto zalozone w fazie AI konczy wycinke na heksie.
                 self.end_clearings_under_cities();
             }

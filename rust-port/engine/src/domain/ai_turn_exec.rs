@@ -72,6 +72,7 @@ use crate::domain::production_units::{
 };
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
 use crate::domain::territory::{is_in_territory, CityNode};
+use crate::domain::village_rewards_session;
 use crate::domain::{CityId, PlayerId, PositionDto, UnitId};
 
 /// Web `AI_FOUNDING_SOURCE_MIN_POP` (`city-founding.ts`): miasto-zrodlo AI wymaga ludnosci >= 3.
@@ -444,6 +445,7 @@ fn exec_move(
     to_q: i32,
     to_r: i32,
     guard: Option<&AiMarchGuard>,
+    explored: &HashSet<(i32, i32)>,
 ) -> bool {
     let uid = UnitId::new(unit_id);
     let Some(unit) = state
@@ -549,6 +551,19 @@ fn exec_move(
         unit.position = to;
         unit.movement = crate::domain::playable::MovementPoints::new(0.0);
     }
+    // Web `checkVillageRewardsAlongPath(path, u.ownerId)` (`main.ts:42537`) po ruchu, kazdy unikalny heks trasy
+    // w kolejnosci trasy. Ta sama sciezka obsluguje AI i miasta-panstwa (web: jedno wpiecie). Nagroda AI idzie do
+    // puli nauki i skarbca wlasciciela; blad nie jest mozliwy dla AI (nauka gracza jest tylko dla glownego
+    // miejsca), a gdyby wystapil, sesja cofnelaby zdjecie wioski.
+    let (seed, turn) = (state.params.seed, state.turn);
+    let route: Vec<(i32, i32)> = path.iter().map(|&(q, r)| (q as i32, r as i32)).collect();
+    let _ = village_rewards_session::check_village_rewards_along_path(
+        state,
+        explored,
+        &route,
+        owner,
+        &mut |q, r| village_rewards_session::village_rolls(seed, turn, q, r),
+    );
     true
 }
 
@@ -625,6 +640,18 @@ pub fn execute_ai_commands(
     execute_ai_commands_with(state, owner, commands, None)
 }
 
+/// [`execute_ai_commands_with`] with the explored hexes of the primary human seat (web `explored`, used by the
+/// village spawn search `findVillageRewardSpawnHex`, `main.ts:42537` -> `checkVillageRewardAt`).
+pub fn execute_ai_commands_explored(
+    state: &mut PlayableState,
+    owner: PlayerId,
+    commands: &[AiCommand],
+    guard: Option<&AiMarchGuard>,
+    explored: &HashSet<(i32, i32)>,
+) -> AiOwnerReport {
+    execute_ai_commands_inner(state, owner, commands, guard, explored)
+}
+
 /// [`execute_ai_commands`] with the march guard of the owner (web `aiMarchCostFn(u, guard)`, `main.ts:42483`):
 /// a war unit's move route avoids the territory of third civilizations without a march treaty.
 pub fn execute_ai_commands_with(
@@ -632,6 +659,16 @@ pub fn execute_ai_commands_with(
     owner: PlayerId,
     commands: &[AiCommand],
     guard: Option<&AiMarchGuard>,
+) -> AiOwnerReport {
+    execute_ai_commands_inner(state, owner, commands, guard, &HashSet::new())
+}
+
+fn execute_ai_commands_inner(
+    state: &mut PlayableState,
+    owner: PlayerId,
+    commands: &[AiCommand],
+    guard: Option<&AiMarchGuard>,
+    explored: &HashSet<(i32, i32)>,
 ) -> AiOwnerReport {
     let mut report = AiOwnerReport {
         owner: owner.get(),
@@ -677,7 +714,7 @@ pub fn execute_ai_commands_with(
                     }
                     CaptureOutcome::NotApplicable => {}
                 }
-                if exec_move(state, owner, *unit_id, *to_q, *to_r, guard) {
+                if exec_move(state, owner, *unit_id, *to_q, *to_r, guard, explored) {
                     report.moved += 1;
                 } else {
                     report.rejected += 1;
@@ -728,17 +765,32 @@ pub fn run_ai_phase_research(state: &mut PlayableState) -> usize {
 /// `researched` is the count returned by [`run_ai_phase_research`]. Equal to [`run_ai_phase_session`] when called
 /// in that order with nothing in between.
 pub fn run_ai_phase_after_research(state: &mut PlayableState, researched: usize) -> AiPhaseReport {
-    run_phase_body(state, true, researched)
+    run_phase_body(state, true, researched, &HashSet::new())
+}
+
+/// [`run_ai_phase_after_research`] with the explored hexes of the primary human seat (the game path in
+/// `advance_turn`). The village rewards of AI moves (web `checkVillageRewardsAlongPath`, `main.ts:42537`) read them.
+pub fn run_ai_phase_after_research_explored(
+    state: &mut PlayableState,
+    researched: usize,
+    explored: &HashSet<(i32, i32)>,
+) -> AiPhaseReport {
+    run_phase_body(state, true, researched, explored)
 }
 
 /// `session = false`: the harness (no `canAfford`, no B1 options); `session = true`: the game phase with the
 /// per-owner profile, power rank / power map and march guard (R-CLAUDE-TURA-AI-D-B, web `main.ts:40941-41054`).
 fn run_phase_with(state: &mut PlayableState, session: bool) -> AiPhaseReport {
     let researched = run_ai_phase_research(state);
-    run_phase_body(state, session, researched)
+    run_phase_body(state, session, researched, &HashSet::new())
 }
 
-fn run_phase_body(state: &mut PlayableState, session: bool, researched: usize) -> AiPhaseReport {
+fn run_phase_body(
+    state: &mut PlayableState,
+    session: bool,
+    researched: usize,
+    explored: &HashSet<(i32, i32)>,
+) -> AiPhaseReport {
     let mut phase = AiPhaseReport {
         researched,
         ..AiPhaseReport::default()
@@ -766,8 +818,13 @@ fn run_phase_body(state: &mut PlayableState, session: bool, researched: usize) -
                     .insert(owner.get(), memory.clone());
             }
         }
-        let mut report =
-            execute_ai_commands_with(state, owner, &commands, opts.march_guard.as_ref());
+        let mut report = execute_ai_commands_explored(
+            state,
+            owner,
+            &commands,
+            opts.march_guard.as_ref(),
+            explored,
+        );
         if let Some(guard) = opts.march_guard.as_ref() {
             report.guard_stats = Some(guard.stats());
             report.passage_requests = guard.requests();
