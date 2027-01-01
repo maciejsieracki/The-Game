@@ -155,4 +155,6 @@ const summary = {
 };
 if (OUT) writeFileSync(resolve(OUT), JSON.stringify(summary, null, 1) + '\n');
 console.log(JSON.stringify(summary, null, 1));
-process.exit(count('NIE_ZMIERZONO') === 0 ? 0 : 1);
+// R7/r7-obrona: exit 0 tylko gdy brak NIE_ZMIERZONO i każde przeżycie ma nazwany powód (jak mutate-k08c-literals.mjs).
+const przezyteBezPowodu = results.filter((r) => r.status === 'PRZEZYLA' && !r.powod).length;
+process.exit(results.length > 0 && count('NIE_ZMIERZONO') === 0 && przezyteBezPowodu === 0 ? 0 : 1);
