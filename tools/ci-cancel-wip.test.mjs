@@ -4,10 +4,12 @@
 // branch the flag stays as it was: true in the workflows that had true, and the event rule in
 // code-language.yml. Each cancel-in-progress line must be the one of this list, not a literal
 // true or false that would silently change the rule.
-// Limit of the GitHub queue (K4): a concurrency group keeps at most one pending run. On the branch the
-// running run finishes, but among several pushes that arrive meanwhile only the newest stays queued, so
-// intermediate SHAs may never get a run. This applies to every workflow with the branch rule (13 files).
-// The description is next to the concurrency block of .github/workflows/tauri-gpu3d.yml.
+// Limit of the GitHub queue (K4, R-CLAUDE-D5-CI-ANULOWANIA-20261231): a concurrency group keeps at most one
+// pending run, and a newly pending run cancels the previous pending one (no job starts). With a group per
+// ref, pushes that arrived while another run was in progress were cancelled before any job ran. On the
+// branch the group therefore also contains github.sha, so every push gets its own group and its own full run.
+// This applies to every workflow with the branch rule (13 files). The description is next to the concurrency
+// block of .github/workflows/tauri-gpu3d.yml.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readWorkflows } from './ci-persist-credentials.mjs';
@@ -43,6 +45,24 @@ export function findCancelViolations(workflows) {
     if (value === WIP_EXPR) continue;
     if (exception && value === exception.expr) continue;
     violations.push(`${file}: cancel-in-progress is "${value}", expected the branch rule`);
+  }
+  return violations;
+}
+
+// The group of every branch-rule workflow must key the branch by github.sha (K2). Per-ref groups let GitHub
+// cancel a pending run when a newer one joins, so a push was dropped with no job started.
+export const GROUP_SHA_PART = `github.ref == '${WIP_REF}' && github.sha || github.ref }}`;
+const GROUP_LINE = /^\s*group:\s*(.*?)\s*$/m;
+
+// Violations as text: a workflow that has the branch rule but whose group line lacks the github.sha part.
+export function findGroupViolations(workflows) {
+  const violations = [];
+  for (const [file, text] of workflows) {
+    if (!text.includes(WIP_EXPR)) continue;
+    const m = text.match(GROUP_LINE);
+    if (!m || !m[1].includes(GROUP_SHA_PART)) {
+      violations.push(`${file}: concurrency group is not keyed by github.sha on the branch`);
+    }
   }
   return violations;
 }
@@ -85,7 +105,7 @@ test('mutation: a literal true in a workflow is red', () => {
 test('mutation: the rule with another ref is red', () => {
   const workflows = readWorkflows();
   const mutated = withFile(workflows, 'msrv.yml', (text) =>
-    text.replace(WIP_REF, 'refs/heads/main'));
+    text.replace(`cancel-in-progress: ${WIP_EXPR}`, "cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}"));
   const violations = findCancelViolations(mutated);
   assert.equal(violations.length, 1, violations.join('\n'));
   assert.match(violations[0], /^msrv\.yml: cancel-in-progress is/);
@@ -98,4 +118,29 @@ test('mutation: the exception of code-language.yml with a literal is red', () =>
   const violations = findCancelViolations(mutated);
   assert.equal(violations.length, 1, violations.join('\n'));
   assert.match(violations[0], /^code-language\.yml: cancel-in-progress is "true"/);
+});
+
+test('the branch-rule workflows key the group by github.sha', () => {
+  const workflows = readWorkflows();
+  const keyed = [...workflows].filter(([, text]) => text.includes(GROUP_SHA_PART));
+  assert.ok(keyed.length >= 13, `found ${keyed.length} keyed groups`);
+  assert.deepEqual(findGroupViolations(workflows), []);
+});
+
+test('mutation: a per-ref group on the branch is red', () => {
+  const workflows = readWorkflows();
+  const mutated = withFile(workflows, 'tools-testy.yml', (text) =>
+    text.replace(GROUP_SHA_PART, 'github.ref }}'));
+  const violations = findGroupViolations(mutated);
+  assert.equal(violations.length, 1, violations.join('\n'));
+  assert.match(violations[0], /^tools-testy\.yml: concurrency group/);
+});
+
+test('mutation: a per-ref group in tauri-gpu3d with the suffix is red', () => {
+  const workflows = readWorkflows();
+  const mutated = withFile(workflows, 'tauri-gpu3d.yml', (text) =>
+    text.replace(`github.ref == '${WIP_REF}' && github.sha || github.ref }}-`, 'github.ref }}-'));
+  const violations = findGroupViolations(mutated);
+  assert.equal(violations.length, 1, violations.join('\n'));
+  assert.match(violations[0], /^tauri-gpu3d\.yml: concurrency group/);
 });

@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
  * run-k02-styles.mjs — harness porównania DOM: `ensureCityPanelStyles` (`src/ui/cityPanel/k02-styles.ts`, P5.8 K02,
- * runda 1 `R-RUSTPORT-P5-8-CITYPANEL-K02-Q1`) w frontend-v2 vs funkcja `ensureStyles` z pinu web `edb8fb56`
- * (`gra/src/ui/cityPanel.ts` linie 1948–3009, stałe 1755–1773).
+ * runda 1 `R-RUSTPORT-P5-8-CITYPANEL-K02-Q1`) w frontend-v2 vs funkcja `ensureStyles` z pinu web `9b019a7d8`
+ * (`gra/src/ui/cityPanel.ts` linie 2031–3092, stałe 1838–1856; pin edb8fb56: 1948–3009, stałe 1755–1773).
+ * R2 (K-A): referencja CI = 9b019a7d8 (repin-ui3-9b019a7d). Pin edb8fb56 daje EXIT 1 (CSS po 2. wywołaniu), 9b019a7d8 EXIT 0.
  *
  * Użycie (z katalogu `src-tauri/frontend-v2/`):
- *   git archive edb8fb56 gra/src gra/data | tar -x -C <PIN_DIR>
+ *   git archive 9b019a7d8 gra/src gra/data | tar -x -C <PIN_DIR>
  *   node tools/dom-harness/run-k02-styles.mjs --pin-dir <PIN_DIR> [--json <plik>]
  * EXIT 0 ⇔ 0 różnic; 1 ⇔ ≥1 różnica; 2 ⇔ błąd harnessu.
  *
@@ -49,7 +50,7 @@ const argOf = (k) => {
 const PIN_DIR = argOf('--pin-dir');
 const JSON_OUT = argOf('--json');
 if (!PIN_DIR) {
-  console.error('Użycie: node tools/dom-harness/run-k02-styles.mjs --pin-dir <katalog z gra/src i gra/data z edb8fb56>');
+  console.error('Użycie: node tools/dom-harness/run-k02-styles.mjs --pin-dir <katalog z gra/src i gra/data z 9b019a7d8>');
   process.exit(2);
 }
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));

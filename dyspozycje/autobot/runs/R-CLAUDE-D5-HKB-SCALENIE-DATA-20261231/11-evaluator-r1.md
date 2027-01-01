@@ -1,0 +1,27 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-HKB-SCALENIE-DATA-20261231
+GOAL: (1) merge --no-ff rust-port-wip/claude-d5-hkb-fc@220c2ad3ce do gałęzi tematu z zachowaniem obu stron (konflikt .github/workflows/frontend-v2.yml); (2) naprawa testu daty src-tauri/frontend-v2/src/i18n/perf-report-pl-en.test.mjs (pl-PL bez zera wiodącego); K2-K4 z dispatchu.
+ZMIANY/COMMIT: ocenianie commit 0c0a98803702694660b0641de9d9186a79222f77 (merge 121b0ee446 + 220c2ad3ce, baza 7a578196ce). Zakres względem pierwszego rodzica: wszystkie pliki mieszczą się w allowliście (.github/**, tools/**, src-tauri/frontend-v2/tools/**, src-tauri/frontend-v2/src/i18n/*.test.mjs, katalog runu) lub wchodzą z merge (runy D5-HARNESS-CZERWONE-K-B i D5-HKB, pliki hkb). Brak plików .rs, brak zmian w gra/. Zmienione ręcznie w stosunku do obu rodziców: .github/workflows/frontend-v2.yml (konflikt), tools/bramki-przed-push.map.json (dopisek), src-tauri/frontend-v2/src/i18n/perf-report-pl-en.test.mjs:72 (1 linia). Pozostałe pliki obu stron są identyczne z rodzicami (sprawdzone diffem każdego pliku zmienionego po stronie wip i po stronie hkb).
+TESTY (własny świeży worktree --detach 0c0a988037, usunięty na końcu; npm ci w src-tauri/frontend-v2 w tym worktree):
+- Zgodność merge: git merge-tree --write-tree 121b0ee446 220c2ad3ce daje konflikt tylko w frontend-v2.yml (oczekiwany); rozwiązanie w commicie jest 'suma obu stron': każda linia po stronie wip i po stronie hkb występuje w wyniku (hkb-side harnessy występują w formie owiniętej run-logged.sh, kolejność zgodna z blokiem partii B). Żadna linia wip nie została usunięta (diff względem 121b0: tylko dodania w yml). Diff yml względem hkb: tylko zamiana na run-logged i przesunięcie w bloku B, bez utraty harnessu.
+- K1 (yml): actionlint .github/workflows/frontend-v2.yml rc 0.
+- K2 (data): node --test src/i18n/perf-report-pl-en.test.mjs: 4/4 pass. Dowód sztucznej daty (preload nadpisujący Date, FAKE_DATE): 2027-01-01T12:00Z, 2026-11-15T12:00Z, 2027-01-09T12:00Z → 4/4 pass każda. Ujemny test (regex zmieniony na format ISO w kopii, przywrócony po teście): 3 pass, 1 fail (test czerwienieje przy złym formacie). Plik przywrócony, worktree czysty przed usunięciem.
+- K2 (web pin 07d2fbd72): gra/src/ui/perfReport.ts: `Data: ${new Date().toLocaleString('pl-PL')}`; port src-tauri/frontend-v2/src/ui/perfReport.ts: toLocaleString(currentLocale()). Zgodne; brak zmian produktu. Inne testy zależne od bieżącej daty: src/controller/saveSlots.test.mjs i tools/ci-raport.test.mjs używają stałych dat; tools/i18n/locale-format.test.mjs stałej daty — brak zależności od dnia.
+- K3: root tools: node --test na wszystkich tools/**/*.test.mjs (git ls-files): 891/891 pass, rc 0 (w tym bramki-przed-push, ci-logi, ci-logi-guard).
+- K3: frontend-v2 node --test (src + tools, 106 plików *.test.mjs): tests 1034, pass 1027, fail 0, rc 0.
+- K3: harnessy K-series z workflow (31 poleceń: partia A 5 na pin edb8fb56, partia B 26 na pin 9b019a7d89, wyciągnięte z yml, uruchomione z src-tauri/frontend-v2 z PIN_DIR = git archive pina): 31/31 rc 0.
+- K3: bramki-przed-push nie traci sprawdzeń: 15 nowych poleceń w bramce frontend-v2-harnesy-kb + 15 wpisów rozbieżności; testy root tools zielone.
+- K4: git merge-tree --write-tree 0c0a988037 origin/rust-port-wip/civ3-claude-20261220 (d11f391e1165): rc 0, bez konfliktów.
+- Cargo: nie dotyczy (brak zmian w .rs względem pierwszego rodzica). Nie uruchamiano natywnej aplikacji Tauri ani Playwright.
+- git diff --check: nie uruchamiano w tym worktree (ocena na podstawie testów i diffu; operator raportuje czysto).
+BLOKADY: brak dla zakresu oceny. Nie wykonano: push, PR, merge do wip, deploy, rerun CI, zmiany gra/.
+RUNDY: 1/10
+NASTĘPNY KROK: Final Control R1 (ustalenia 1-3 są nitami dokumentacyjnymi, nie blokują; można je poprawić w raporcie operatora przed integracją).
+DEPLOY/PUSH: NIE WYKONANO
+
+USTALENIA (wszystkie nit, bez wady funkcjonalnej):
+1. tools/bramki-przed-push.map.json: raport operatora (10-operator-r1.md, sekcja ZMIANY) twierdzi „Nie zmieniono żadnego istniejącego wpisu”. Faktycznie istniejące polecenie bramki frontend-v2-harnesy-kb (jeden element polecenia, bash -c) zostało rozszerzone o 15 poleceń na końcu łańcucha &&; stary ciąg jest prefiksem nowego (815 → 1817 znaków), liczba bramek bez zmian (51), reguly bez zmian. Oczekiwana poprawka: w raporcie doprecyzować „rozszerzono istniejące polecenie bramki o dopisane na końcu”.
+2. src-tauri/frontend-v2/tools/dom-harness-ci-exceptions.json (usunięte 15 wpisów, m.in. run-k06a-units, run-k06b-units, run-k07a-units, run-k08b-*, run-k08c-*, run-k08d-*, run-k08e-pin, run-k09a-pin; plus run-k01b, run-k02-styles, run-k05a-units). Zmiana jest spójna z faktem, że te harnessy są teraz w CI i zielone na pinie 9b019a7d, ale raport operatora jej nie wymienia. Oczekiwana poprawka: dopisać do raportu listę usuniętych wpisów wyjątków i powód.
+3. .github/workflows/frontend-v2.yml (rozwiązanie konfliktu): w bloku partii B harnessy z gałęzi hkb są owinięte w run-logged.sh i zmieniono im kolejność względem hkb; treść komend i argumenty zgodne z hkb (zweryfikowano: 31 poleceń uruchomionych z tymi samymi argumentami). Bez oczekiwanej poprawki, informacyjnie.
+4. Raport operatora podaje „testy frontend-v2: 69 plików”; w tym worktree find src tools *.test.mjs daje 106 plików (1034 testy, wszystkie zielone). Rozbieżność liczby plików z formułą CI jest informacyjna; nie wpływa na wynik.

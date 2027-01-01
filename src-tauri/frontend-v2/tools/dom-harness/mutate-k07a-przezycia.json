@@ -1,0 +1,4 @@
+{
+  "ad-format-mp": "RÓWNOWAŻNY Z DEFINICJI (martwy adapter): funkcja lokalna formatManpower (k07a-fundament.ts:208-209) nie jest eksportowana i nie ma żadnego wywołania w pliku k07a-fundament.ts (jedyne trafienia słowa: deklaracja interfejsu :169 i definicja); mutacja jej ciała nie zmienia wyjścia żadnego scenariusza harnessu. Wywołania formatManpower w pinie (gra/src/ui/unitRecruitCard.ts) leżą poza zakresem K07A.",
+  "eq-null-return": "RÓWNOWAŻNY: if (activeCity === null) return activeCity; zwraca tę samą wartość null co return null; (ten sam wynik, zapisany w samym mutancie; dowód w P5-8-K07A.md:92)."
+}

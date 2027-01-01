@@ -1,0 +1,234 @@
+run_id	jobs_ogolem_lub_zanulowane	created_at	name	okno
+53054765400	0	2026-12-31T23:21:54	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53052981474	0	2026-12-31T23:06:28	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53052090382	0	2026-12-31T22:59:04	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53051090019	0	2026-12-31T22:50:06	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53051069739	0	2026-12-31T22:49:56	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53049781761	0	2026-12-31T22:38:50	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53049580233	0	2026-12-31T22:37:05	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53049109675	0	2026-12-31T22:33:13	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53046973555	0	2026-12-31T22:15:25	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53046294738	0	2026-12-31T22:10:03	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53046203097	0	2026-12-31T22:09:19	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53045900045	0	2026-12-31T22:06:51	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53044816293	0	2026-12-31T21:58:09	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53043987970	0	2026-12-31T21:51:08	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53043839257	0	2026-12-31T21:49:57	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53043713824	0	2026-12-31T21:48:52	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53043620663	0	2026-12-31T21:48:05	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53043554244	0	2026-12-31T21:47:32	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53042950996	0	2026-12-31T21:42:34	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53042875800	0	2026-12-31T21:41:57	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53042834648	0	2026-12-31T21:41:37	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53042431300	0	2026-12-31T21:38:19	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53042313183	0	2026-12-31T21:37:21	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53041879693	0	2026-12-31T21:33:56	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53041425027	0	2026-12-31T21:30:26	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53040743858	0	2026-12-31T21:24:57	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53040183215	0	2026-12-31T21:20:38	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53039851255	0	2026-12-31T21:18:07	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53037643915	0	2026-12-31T21:01:14	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53037546385	0	2026-12-31T21:00:35	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53037245774	0	2026-12-31T20:58:13	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53037129135	0	2026-12-31T20:57:16	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53037097090	0	2026-12-31T20:57:00	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53031772802	0	2026-12-31T20:15:56	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53031446654	0	2026-12-31T20:13:35	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53029101823	0	2026-12-31T19:56:05	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53025244478	0	2026-12-31T19:27:02	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53024056573	0	2026-12-31T19:18:24	Rust renderer (scaffold, CPU + GPU feature build)	B_14:35-23:29
+53024056505	0	2026-12-31T19:18:24	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	B_14:35-23:29
+53024056486	0	2026-12-31T19:18:24	Rust engine (Linux + Windows parity)	B_14:35-23:29
+53018596458	0	2026-12-31T18:39:10	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53018041120	0	2026-12-31T18:35:09	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53014496656	0	2026-12-31T18:10:24	Rust engine (Linux + Windows parity)	B_14:35-23:29
+53011391851	0	2026-12-31T17:48:40	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53008671279	0	2026-12-31T17:29:44	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53006504278	0	2026-12-31T17:14:50	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53003921671	0	2026-12-31T16:57:23	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53003865974	0	2026-12-31T16:56:58	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53001714441	0	2026-12-31T16:42:11	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53001394063	0	2026-12-31T16:40:03	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+53001141106	0	2026-12-31T16:38:17	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+52999997857	0	2026-12-31T16:30:43	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+52999940196	0	2026-12-31T16:30:22	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+52992797216	0	2026-12-31T15:42:25	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+52992569033	0	2026-12-31T15:40:52	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+52990209053	0	2026-12-31T15:25:02	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+52989939978	0	2026-12-31T15:23:14	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+52986784659	0	2026-12-31T15:02:21	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+52985574293	0	2026-12-31T14:54:03	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+52985182683	0	2026-12-31T14:51:21	Rust renderer (scaffold, CPU + GPU feature build)	B_14:35-23:29
+52985182647	0	2026-12-31T14:51:21	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	B_14:35-23:29
+52985182690	0	2026-12-31T14:51:21	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	B_14:35-23:29
+52985182648	0	2026-12-31T14:51:21	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	B_14:35-23:29
+52985182713	0	2026-12-31T14:51:21	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	B_14:35-23:29
+52985182816	0	2026-12-31T14:51:21	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+52982856648	0	2026-12-31T14:35:23	Tools tests (node --test, every tools/**/*.test.mjs)	B_14:35-23:29
+52980338684	2	2026-12-31T14:18:19	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52979240070	2	2026-12-31T14:10:55	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52977733055	2	2026-12-31T14:00:44	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52976610518	2	2026-12-31T13:52:43	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52975469849	2	2026-12-31T13:44:41	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52975280538	2	2026-12-31T13:43:20	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52975178715	2	2026-12-31T13:42:38	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52974349865	2	2026-12-31T13:36:47	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52973964601	2	2026-12-31T13:34:07	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52972334794	1	2026-12-31T13:22:46	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52966689247	2	2026-12-31T12:42:49	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52966591667	2	2026-12-31T12:42:08	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52966295935	2	2026-12-31T12:40:05	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52966229784	2	2026-12-31T12:39:38	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52965927232	2	2026-12-31T12:37:25	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52962331811	1	2026-12-31T12:11:53	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52962213733	2	2026-12-31T12:11:01	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52961775453	1	2026-12-31T12:07:52	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52955416603	2	2026-12-31T11:21:00	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52938561252	2	2026-12-31T09:20:01	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52937806722	2	2026-12-31T09:14:39	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52932178704	1	2026-12-31T08:33:24	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52928950073	1	2026-12-31T08:09:47	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52923391690	1	2026-12-31T07:26:20	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52923345009	1	2026-12-31T07:25:59	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52923184336	1	2026-12-31T07:24:45	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52913391910	1	2026-12-31T06:07:26	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52911225050	1	2026-12-31T05:49:16	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52910384043	1	2026-12-31T05:42:08	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52910314424	1	2026-12-31T05:41:33	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52910023857	1	2026-12-31T05:39:07	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52908350212	1	2026-12-31T05:25:06	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52908306260	1	2026-12-31T05:24:44	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52900827653	1	2026-12-31T04:23:05	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52898433585	1	2026-12-31T04:04:11	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52898368053	1	2026-12-31T04:03:39	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52897689707	1	2026-12-31T03:58:15	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52895182585	1	2026-12-31T03:37:18	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52894539920	1	2026-12-31T03:32:08	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52893687864	1	2026-12-31T03:25:18	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52891570426	1	2026-12-31T03:08:33	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52890595107	1	2026-12-31T03:01:01	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52890568853	1	2026-12-31T03:00:50	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52890224942	1	2026-12-31T02:58:06	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52890210848	1	2026-12-31T02:57:59	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52889993316	1	2026-12-31T02:56:07	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52889953989	1	2026-12-31T02:55:47	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52889936720	1	2026-12-31T02:55:38	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52889402847	1	2026-12-31T02:51:17	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52889310250	1	2026-12-31T02:50:33	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52889291130	1	2026-12-31T02:50:24	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52889237518	1	2026-12-31T02:50:00	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52888165691	1	2026-12-31T02:41:20	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52888100404	1	2026-12-31T02:40:48	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52887976806	1	2026-12-31T02:39:52	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52887693508	1	2026-12-31T02:37:34	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52884821778	1	2026-12-31T02:15:11	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52883769120	1	2026-12-31T02:06:57	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52883240841	1	2026-12-31T02:02:54	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52883195097	1	2026-12-31T02:02:32	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52882677451	1	2026-12-31T01:58:33	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52881605289	1	2026-12-31T01:49:55	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52878802822	1	2026-12-31T01:28:12	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52876545255	1	2026-12-31T01:11:15	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52876385705	1	2026-12-31T01:10:06	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52872547802	1	2026-12-31T00:41:50	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52861024733	1	2026-12-30T23:20:51	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52860830511	1	2026-12-30T23:19:35	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52855631651	1	2026-12-30T22:44:52	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52853209081	1	2026-12-30T22:28:59	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52844973513	1	2026-12-30T21:36:47	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52836061519	1	2026-12-30T20:42:20	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52835181800	1	2026-12-30T20:36:58	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52835117056	1	2026-12-30T20:36:34	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52834312656	1	2026-12-30T20:31:49	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52830936787	1	2026-12-30T20:11:54	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52824907290	1	2026-12-30T19:36:04	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52810139383	1	2026-12-30T18:11:08	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52808538131	1	2026-12-30T18:02:05	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52805558965	1	2026-12-30T17:45:09	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52799099967	1	2026-12-30T17:08:51	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52799014653	1	2026-12-30T17:08:23	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52797783450	1	2026-12-30T17:01:41	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52797689767	1	2026-12-30T17:01:10	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52797569769	1	2026-12-30T17:00:34	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52791791083	1	2026-12-30T16:28:17	Tools tests (node --test, every tools/**/*.test.mjs)	A_przed_14:35
+52789702287	1	2026-12-30T16:16:51	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	A_przed_14:35
+52789702312	3	2026-12-30T16:16:51	Rust renderer (scaffold, CPU + GPU feature build)	A_przed_14:35
+52789702289	1	2026-12-30T16:16:51	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	A_przed_14:35
+52781270372	4	2026-12-30T15:30:26	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	A_przed_14:35
+52775107350	4	2026-12-30T14:56:36	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	A_przed_14:35
+52775107529	1	2026-12-30T14:56:36	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+52775107312	5	2026-12-30T14:56:36	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	A_przed_14:35
+51737137211	2	2026-12-25T06:08:55	Rust engine (Linux + Windows parity)	A_przed_14:35
+51729646403	7	2026-12-25T05:09:28	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	A_przed_14:35
+51729646593	1	2026-12-25T05:09:28	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	A_przed_14:35
+51726900367	1	2026-12-25T04:47:03	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51718245872	1	2026-12-25T03:37:03	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51718245971	1	2026-12-25T03:37:03	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51718245950	1	2026-12-25T03:37:03	Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)	A_przed_14:35
+51715686196	1	2026-12-25T03:16:53	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51696438773	1	2026-12-25T00:46:20	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51696438592	5	2026-12-25T00:46:20	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	A_przed_14:35
+51696438594	1	2026-12-25T00:46:20	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51696438657	7	2026-12-25T00:46:20	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	A_przed_14:35
+51696438671	1	2026-12-25T00:46:20	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	A_przed_14:35
+51686292937	1	2026-12-24T23:27:42	actionlint (składnia workflow)	A_przed_14:35
+51686292826	1	2026-12-24T23:27:42	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	A_przed_14:35
+51686292870	1	2026-12-24T23:27:42	Cargo --locked guard (workflows + lockfiles)	A_przed_14:35
+51683963607	1	2026-12-24T23:10:10	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51682977954	2	2026-12-24T23:02:52	Rust engine (Linux + Windows parity)	A_przed_14:35
+51682978026	2	2026-12-24T23:02:52	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	A_przed_14:35
+51682977905	6	2026-12-24T23:02:52	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	A_przed_14:35
+51682977896	1	2026-12-24T23:02:52	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51682977894	1	2026-12-24T23:02:52	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51671119544	1	2026-12-24T21:35:29	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51671119547	1	2026-12-24T21:35:29	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51670077327	1	2026-12-24T21:28:04	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51670077414	1	2026-12-24T21:28:04	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51657566784	1	2026-12-24T20:00:27	actionlint (składnia workflow)	A_przed_14:35
+51657566781	1	2026-12-24T20:00:27	Cargo --locked guard (workflows + lockfiles)	A_przed_14:35
+51622272038	1	2026-12-24T16:12:47	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51622272040	1	2026-12-24T16:12:47	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51622272042	1	2026-12-24T16:12:47	Tauri Windows cargo check (--locked, default and gpu3d)	A_przed_14:35
+51622272023	7	2026-12-24T16:12:47	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	A_przed_14:35
+51622272124	5	2026-12-24T16:12:47	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	A_przed_14:35
+51622176629	2	2026-12-24T16:12:13	Tauri Windows cargo check (--locked, default and gpu3d)	A_przed_14:35
+51622176807	7	2026-12-24T16:12:13	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	A_przed_14:35
+51622176689	1	2026-12-24T16:12:13	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51622176726	3	2026-12-24T16:12:13	Rust engine (Linux + Windows parity)	A_przed_14:35
+51622176557	5	2026-12-24T16:12:13	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	A_przed_14:35
+51622176732	1	2026-12-24T16:12:13	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51622176640	3	2026-12-24T16:12:13	Rust renderer (scaffold, CPU + GPU feature build)	A_przed_14:35
+51614562181	6	2026-12-24T15:26:30	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	A_przed_14:35
+51614562254	5	2026-12-24T15:26:30	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	A_przed_14:35
+51614562233	2	2026-12-24T15:26:30	Rust renderer (scaffold, CPU + GPU feature build)	A_przed_14:35
+51611263771	2	2026-12-24T15:07:11	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	A_przed_14:35
+51611263716	2	2026-12-24T15:07:11	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	A_przed_14:35
+51611263655	1	2026-12-24T15:07:11	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51611263658	1	2026-12-24T15:07:11	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51610314405	1	2026-12-24T15:01:39	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51610314442	1	2026-12-24T15:01:39	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	A_przed_14:35
+51610314847	2	2026-12-24T15:01:39	Tauri Windows cargo check (--locked, default and gpu3d)	A_przed_14:35
+51610314758	5	2026-12-24T15:01:39	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	A_przed_14:35
+51610314638	1	2026-12-24T15:01:39	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51610315138	7	2026-12-24T15:01:39	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	A_przed_14:35
+51610315579	3	2026-12-24T15:01:39	Rust renderer (scaffold, CPU + GPU feature build)	A_przed_14:35
+51597975486	1	2026-12-24T13:47:46	Tauri Windows cargo check (--locked, default and gpu3d)	A_przed_14:35
+51597975481	1	2026-12-24T13:47:46	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51597975462	1	2026-12-24T13:47:46	Frontend v2 (typecheck + harness mapy 168x120 w Chromium)	A_przed_14:35
+51597975508	4	2026-12-24T13:47:46	MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)	A_przed_14:35
+51597975512	1	2026-12-24T13:47:46	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51597975449	3	2026-12-24T13:47:46	Rust renderer (scaffold, CPU + GPU feature build)	A_przed_14:35
+51597975525	1	2026-12-24T13:47:46	Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)	A_przed_14:35
+51574282476	1	2026-12-24T11:21:00	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51574282479	1	2026-12-24T11:21:00	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51564279094	1	2026-12-24T10:19:46	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51563221255	1	2026-12-24T10:13:23	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51563221319	1	2026-12-24T10:13:23	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51556020392	1	2026-12-24T09:30:27	Rust engine (Linux + Windows parity)	A_przed_14:35
+51536482487	2	2026-12-24T07:30:33	Rust engine (Linux + Windows parity)	A_przed_14:35
+51445199290	1	2026-12-23T21:44:02	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51431698878	1	2026-12-23T20:32:37	Bridge contract (engine test, Tauri shell probe, frontend contract)	A_przed_14:35
+51431698899	1	2026-12-23T20:32:37	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51431698835	1	2026-12-23T20:32:37	Rust engine (Linux + Windows parity)	A_przed_14:35
+51429584755	1	2026-12-23T20:21:38	Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)	A_przed_14:35
+51429583979	2	2026-12-23T20:21:37	Rust engine (Linux + Windows parity)	A_przed_14:35

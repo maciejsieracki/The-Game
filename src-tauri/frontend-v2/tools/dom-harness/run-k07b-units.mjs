@@ -26,6 +26,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pinFileLabel } from './repin-ui2g-rev.mjs'; // REPIN-UI-2-G r2 (Z6): etykieta = rewizja faktycznego --pin-dir
 import * as esbuild from 'esbuild';
 import { i18nPlugin } from './build.mjs';
+import { applyOdstepstwa, martweWpisy } from './k-odstepstwa.mjs'; // R5: jawna tabela odstępstw (rejestr, także szablony)
 import { JSDOM } from 'jsdom';
 
 const args = process.argv.slice(2);
@@ -366,6 +367,7 @@ let logEntries = 0;
 let htmlCases = 0;
 const report = [];
 const notes = [];
+const odsUzyte = new Set(); // R5: klucze tabeli odstępstw użyte w tym przebiegu (rejestr, także szablony)
 
 /** Wtyczka esbuild: importy `*.svg?raw` (ikony v2) jako tekst — tak jak w buildzie Vite. */
 const rawPlugin = {
@@ -491,7 +493,10 @@ try {
     const key = c.unit;
     const row = unitSummary.get(key) ?? { cases: 0, diffs: 0 };
     row.cases++;
-    if (JSON.stringify(results.pin) !== JSON.stringify(results.v2)) {
+    // R5: pin → port tylko dla wpisów tabeli (rejestr; szablony z { $x } dopasowane z zachowaniem zmiennych).
+    const odsPin = applyOdstepstwa('run-k07b-units', JSON.stringify(results.pin));
+    for (const k of odsPin.uzyte) odsUzyte.add(k);
+    if (odsPin.text !== JSON.stringify(results.v2)) {
       diffs++;
       row.diffs++;
       report.push({ unit: c.unit, label: c.label, pin: results.pin, v2: results.v2 });
@@ -643,7 +648,9 @@ try {
     console.log(`  log@${at} pin=${JSON.stringify(pl[at] ?? null).slice(0, 220)}`);
     console.log(`  log@${at} v2 =${JSON.stringify(vl[at] ?? null).slice(0, 220)}`);
   }
-  exitCode = diffs === 0 && wiringFails === 0 ? 0 : 1;
+  const odsMartwe = martweWpisy('run-k07b-units', odsUzyte); // R5: martwe wpisy tabeli = FAIL
+  if (odsMartwe.length) console.log(`MARTWE WPISY ODSTĘPSTW: ${odsMartwe.join(', ')}`);
+  exitCode = diffs === 0 && wiringFails === 0 && odsMartwe.length === 0 ? 0 : 1;
 } catch (err) {
   console.error('BLAD HARNESSU:', err && err.stack ? err.stack : err);
   exitCode = 2;

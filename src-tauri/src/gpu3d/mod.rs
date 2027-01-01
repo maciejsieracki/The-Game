@@ -33,9 +33,11 @@
 
 pub mod arrival;
 pub mod battle;
+pub mod battle_audio;
 pub mod battle_camera;
 pub mod battle_layer;
 pub mod battle_panels;
+pub mod board_order;
 pub mod build_ghost;
 pub mod camera;
 pub mod city_attack;
@@ -65,11 +67,15 @@ mod resize_leak_tests;
 pub mod runtime;
 pub mod scene;
 pub mod siege_end;
+#[cfg(test)]
+mod siege_label_tests;
+pub mod siege_labels;
 pub mod siege_lead;
 #[cfg(test)]
 mod siege_tests;
 #[cfg(test)]
 mod siege_window_tests;
+mod sign_list;
 pub mod state_event;
 pub mod surface;
 pub mod window_keys;
@@ -109,6 +115,10 @@ pub const PAGE_PATH: &str = "map3d/index.html";
 /// Event telling the `main` window that the shown map view changed outside
 /// its own switch (the player closed the 3D window); payload `"2d"`/`"3d"`.
 pub const VIEW_CHANGED_EVENT: &str = "map-view://changed";
+/// The first frame of a session is on screen in the 3D window
+/// (payload `{ sessionGeneration }`).
+/// `main` hides its loading board then (`frontend-v2/src/main.ts`).
+pub const FIRST_FRAME_EVENT: &str = "map3d://first-frame";
 
 /// Command of `settings.rs` that stores the language.
 const LANGUAGE_COMMAND: &str = "set_language_setting";
@@ -238,7 +248,13 @@ impl Gpu3dHandle {
         emit: impl FnOnce(&str, window_keys::MapKey) -> Result<(), E>,
     ) -> Result<(), E> {
         if let Some(key) = game_key {
-            return key.route(&self.stats(), emit);
+            let guards = self.stats();
+            // The web starts its sounds at any key of a battle (`battleScene.ts:3524`), also at
+            // one which its battle does not use.
+            if guards.battle_open && battle_audio::is_gesture(&input) {
+                self.send(LoopCmd::Gesture);
+            }
+            return key.route(&guards, emit);
         }
         self.send_input(input);
         Ok(())
@@ -374,6 +390,30 @@ fn thread_failed<R: Runtime>(app: &AppHandle<R>, reason: String) {
     }
 }
 
+/// Payload of [`FIRST_FRAME_EVENT`]: the session whose first frame is on screen.
+fn first_frame_payload(session_generation: u64) -> serde_json::Value {
+    serde_json::json!({ "sessionGeneration": session_generation })
+}
+
+/// Tells `main` that the first frame of the session `session_generation` is on
+/// screen, so the loading board of that session goes (`frontend-v2/src/main.ts`).
+/// Called from the render thread: emitting an event needs no main thread.
+fn notify_first_frame<R: Runtime>(app: &AppHandle<R>, session_generation: u64) {
+    let payload = first_frame_payload(session_generation);
+    if let Err(e) = app.emit_to(UI_WINDOW_LABEL, FIRST_FRAME_EVENT, payload) {
+        log::warn!("gpu3d: first frame signal for {UI_WINDOW_LABEL}: {e}");
+    }
+    // The board is gone with the first frame: the 3D window comes back on top
+    // with the focus (window calls belong to the main thread).
+    let front_app = app.clone();
+    let posted = app.run_on_main_thread(move || {
+        board_order::apply(&front_app, board_order::Event::FirstFrame);
+    });
+    if let Err(e) = posted {
+        log::warn!("gpu3d: first frame order: {e}");
+    }
+}
+
 /// How the render thread shows the message of a click ([`ThreadArgs::show_hint`]).
 type ShowHint = Box<dyn Fn(hint::Hint) + Send>;
 
@@ -421,12 +461,18 @@ fn create_and_spawn<R: Runtime>(
         }
     };
     let app = window.app_handle().clone();
+    siege_labels::set_language(stored_language(&app).as_deref());
     let (renew_app, failed_app) = (app.clone(), app.clone());
     let label = if window.label() == WINDOW_LABEL {
         WINDOW_LABEL
     } else {
         UI_WINDOW_LABEL
     };
+    let first_frame: Option<runtime::FirstFrameHook> = (label == WINDOW_LABEL).then(|| {
+        let first_app = app.clone();
+        Arc::new(move |generation| notify_first_frame(&first_app, generation))
+            as runtime::FirstFrameHook
+    });
     let battle_app = app.clone();
     let battle_to_main = Box::new(move |open: bool| {
         if let Err(e) = battle_app.emit_to(UI_WINDOW_LABEL, window_keys::BATTLE_EVENT, open) {
@@ -466,6 +512,7 @@ fn create_and_spawn<R: Runtime>(
         renew: Box::new(move || renew_surface(&renew_app, label)),
         on_failed: Box::new(move |reason| thread_failed(&failed_app, reason)),
         on_done,
+        on_first_frame: first_frame,
     })
     .map_err(|e| (None, format!("render thread: {e}")))
 }
@@ -487,6 +534,7 @@ pub fn guarded_commands<R: Runtime>(
         let known = next(invoke);
         if let Some(app) = app {
             let chosen = stored_language(&app);
+            siege_labels::set_language(chosen.as_deref());
             panel_window::set_language(&app, chosen.clone());
             set_map_window_language(&app, chosen.as_deref());
         }
@@ -495,10 +543,12 @@ pub fn guarded_commands<R: Runtime>(
 }
 
 /// The frontend reported the language of the system (`settings::set_system_language`).
-/// Without a stored choice the open 3D window takes it; with a choice nothing changes.
+/// Without a stored choice the open 3D window and the siege labels take it; with a
+/// choice nothing changes.
 pub fn system_language_changed<R: Runtime>(app: &AppHandle<R>) {
     let chosen = stored_language(app);
     if chosen.is_none() {
+        siege_labels::set_language(None);
         set_map_window_language(app, None);
         panel_window::set_language(app, None);
     }
@@ -603,8 +653,20 @@ fn create_autopilot_session(app: &tauri::App) -> Result<u64, String> {
 }
 
 /// Brings the window `label` to the front with the keyboard focus. The 3D
-/// window is hidden in the 2D view and stays so.
+/// window is hidden in the 2D view and stays so. While the loading board of
+/// `main` is up, the 3D window does not come in front of `main`
+/// ([`board_order`]).
 fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
+    if label == WINDOW_LABEL {
+        board_order::apply(app, board_order::Event::Raise3d);
+    } else {
+        show_and_focus(app, label);
+    }
+}
+
+/// Shows, unminimizes and focuses the window `label`; the 3D window only when
+/// it is already shown (see [`raise`]).
+fn show_and_focus<R: Runtime>(app: &AppHandle<R>, label: &str) {
     let Some(window) = app.get_webview_window(label) else {
         return;
     };
@@ -635,6 +697,12 @@ pub fn accept_input<R: Runtime>(
     input: serde_json::Value,
 ) -> Result<(), String> {
     let handle = app.try_state::<Gpu3dHandle>();
+    if let Some(board_order::FromMain::BoardUp { up }) =
+        board_order::FromMain::from_payload(sender, &input)
+    {
+        board_order::apply(app, board_order::Event::Board(up));
+        return Ok(());
+    }
     if let Some(from_main) = city_pick::FromMain::from_payload(sender, &input) {
         let gate = handle.map(|h| h.stats().city_pick);
         if let Some(label) = gate.and_then(|gate| city_pick::answer(&gate, from_main)) {
@@ -744,17 +812,18 @@ pub fn apply_view<R: Runtime>(app: &AppHandle<R>, view: MapView) -> Result<(), S
         .get_webview_window(WINDOW_LABEL)
         .ok_or_else(|| format!("window {WINDOW_LABEL} does not exist"))?;
     match view {
-        MapView::ThreeD => window
-            .show()
-            .and_then(|()| window.unminimize())
-            .and_then(|()| window.set_focus())
-            .map(|()| {
-                // Lazy surface: the show request is handled by the event loop
-                // later, so try after it (and again on window events).
-                let app = app.clone();
-                let _ = window.run_on_main_thread(move || attempt_surface(&app));
-            }),
-        MapView::TwoD => window.hide(),
+        MapView::ThreeD => window.show().and_then(|()| window.unminimize()).map(|()| {
+            // The order of the windows follows the loading board of `main`
+            // (`board_order`): `main` stays on top until the first frame.
+            board_order::apply(app, board_order::Event::View3d);
+            // Lazy surface: the show request is handled by the event loop
+            // later, so try after it (and again on window events).
+            let app = app.clone();
+            let _ = window.run_on_main_thread(move || attempt_surface(&app));
+        }),
+        MapView::TwoD => window
+            .hide()
+            .map(|()| board_order::apply(app, board_order::Event::View2d)),
     }
     .map_err(|e| format!("{WINDOW_LABEL}: {e}"))
     .inspect(|()| panel_window::sync_soon(app))
@@ -780,6 +849,8 @@ fn switch_to_2d<R: Runtime>(window: &WebviewWindow<R>, failure: Option<&str>) {
         log::warn!("gpu3d: hide {WINDOW_LABEL}: {e}");
     }
     let app = window.app_handle();
+    // Without the 3D window `main` keeps the focus, whatever the board did.
+    board_order::apply(app, board_order::Event::View2d);
     panel_window::sync_soon(app);
     if let Ok(dir) = settings::config_dir_of(app) {
         if let Err(e) = store_2d(&dir, failure) {
@@ -1154,6 +1225,44 @@ mod tests {
         let closed = "api.prevent_close();\n            switch_to_2d(window, None);";
         assert!(code.contains(closed));
         assert!(!code.contains("write_map_view(&"));
+    }
+
+    /// The shape `main.ts` reads from [`FIRST_FRAME_EVENT`].
+    #[test]
+    fn the_first_frame_signal_carries_the_session_generation() {
+        assert_eq!(
+            first_frame_payload(7),
+            serde_json::json!({ "sessionGeneration": 7 })
+        );
+    }
+
+    /// The window events call [`board_order::apply`] (the order itself is
+    /// tested in `board_order`). The callers need a running app, so the calls
+    /// are counted in the source: each event site and no old direct call.
+    #[test]
+    fn window_events_go_through_the_board_order() {
+        let source = include_str!("mod.rs").replace("\r\n", "\n");
+        let code = source
+            .split("#[cfg(test)]\nmod tests")
+            .next()
+            .expect("code");
+        let count = |call: &str| code.matches(call).count();
+        let expected = [
+            ("board_order::apply(app, board_order::Event::View3d);", 1),
+            ("board_order::apply(app, board_order::Event::View2d)", 2),
+            ("board_order::apply(app, board_order::Event::Raise3d);", 1),
+            ("board_order::apply(app, board_order::Event::Board(up));", 1),
+            (
+                "board_order::apply(&front_app, board_order::Event::FirstFrame);",
+                1,
+            ),
+            ("board_order::front(", 0),
+            ("board_order::clear(", 0),
+            ("board_order::set_board_up(", 0),
+        ];
+        for (call, times) in expected {
+            assert_eq!(count(call), times, "{call}");
+        }
     }
 
     /// `main` must not offer a 3D view without a render thread.
