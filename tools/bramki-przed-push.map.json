@@ -646,9 +646,9 @@
       "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy"]
     },
     {
-      "opis": "sam plik frontend-v2.yml: harnesy K-serii partii A i B (R-CLAUDE-D5-BRAMKI-WYBOR-HARNESY-K-20270101); bramka frontend-v2-harnesy-kc jeszcze nie istnieje na tej bazie, po jej dodaniu trafia tu takze (wymusza test K-C)",
+      "opis": "sam plik frontend-v2.yml: harnesy K-serii partii A, B i C (R-CLAUDE-D5-BRAMKI-WYBOR-HARNESY-K-20270101); bramka frontend-v2-harnesy-kc (K05B) wymuszona testem K-C",
       "wzorce": [".github/workflows/frontend-v2.yml"],
-      "bramki": ["frontend-v2-harnesy-k", "frontend-v2-harnesy-kb"]
+      "bramki": ["frontend-v2-harnesy-k", "frontend-v2-harnesy-kb", "frontend-v2-harnesy-kc"]
     },
     {
       "opis": "strażnik paths frontend-v2.yml (check-frontend-ci-paths, jego probe i testy w src-tauri/frontend-v2/tools)",

@@ -48,7 +48,7 @@ Windows, kompilacja na Rust 1.88, Playwright w przeglądarce) robi tylko CI.
 | `cargo-locked.yml` | `cargo-locked`, `msrv-spojnosc` | 0 | nie |
 | `code-language.yml` | `i18n-kod-en`, `i18n-kod-en-testy`, `bramki-testy` | 1 | nie |
 | `dependency-audit.yml` | `actionlint`, `cargo-locked` | 1 | nie |
-| `frontend-v2.yml` | `frontend-v2-szybkie`, `frontend-v2-newgame-rust-path`, `frontend-v2-repin-render3`, `frontend-v2-harnesy-k`, `frontend-v2-harnesy-kb`, `frontend-v2-harnesy-repin`, `frontend-v2-testy-node`, `frontend-ci-sciezki-testy`, `testdata-gen-testy`, `apt-install-test`, `web-pins-testy` | 50 | tak |
+| `frontend-v2.yml` | `frontend-v2-szybkie`, `frontend-v2-newgame-rust-path`, `frontend-v2-repin-render3`, `frontend-v2-harnesy-k`, `frontend-v2-harnesy-kb`, `frontend-v2-harnesy-kc`, `frontend-v2-harnesy-repin`, `frontend-v2-testy-node`, `frontend-ci-sciezki-testy`, `testdata-gen-testy`, `apt-install-test`, `web-pins-testy` | 53 | tak |
 | `rust-engine.yml` | `engine-clippy`, `engine-testy`, `engine-slow-clippy`, `engine-slow-testy`, `engine-grupy-testy`, `i18n-clippy`, `i18n-testy`, `rust-testy-po-lint` | 5 | tak |
 | `rust-lint.yml` | `view-model-clippy`, `view-model-testy`, `client-clippy`, `client-testy`, `engine-inputs-clippy`, `src-tauri-clippy`, `rust-lint-coverage`, `apt-install-test` | 0 | nie |
 | `rust-renderer.yml` | `renderer-clippy`, `renderer-testy`, `apt-install-test`, `rust-testy-po-lint`, `web-compare-high-straznik`, `web-compare-podsumowanie-testy`, `web-compare-podsumowanie-skrypt`, `web-compare-pin-testy`, `web-pins-testy` | 2 | tak |

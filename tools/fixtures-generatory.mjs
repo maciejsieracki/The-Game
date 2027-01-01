@@ -39,7 +39,8 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { RECIPES, runReproduction, withoutPinToken } from './fixtures-repro.mjs';
+import { installAbortCleanup } from './sprzatanie-biegu.mjs';
+import { RECIPES, runReproduction, runTracker, withoutPinToken } from './fixtures-repro.mjs';
 
 const execFileP = promisify(execFile);
 
@@ -375,7 +376,7 @@ async function runGenerator(gen, root, workDir, ctx) {
 // Runs every CI generator and checks that the fixtures tree did not change during the run.
 export async function checkCiGenerators({ root = FIXTURES_DIR, workDir, cacheDir } = {}) {
   const ownWork = workDir === undefined;
-  const work = ownWork ? await mkdtemp(join(tmpdir(), 'fixtures-generatory-')) : workDir;
+  const work = ownWork ? runTracker.mkTemp('fixtures-generatory-') : workDir;
   const problems = [];
   const results = [];
   try {
@@ -494,5 +495,8 @@ export async function runGuard({
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  // SIGINT / SIGTERM removes the work directories of this run (registered with runTracker).
+  const uninstallAbort = installAbortCleanup(runTracker);
   process.exitCode = await runGuard();
+  uninstallAbort();
 }
