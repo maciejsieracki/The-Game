@@ -29,6 +29,7 @@ use super::diplomacy_player_war::declare_war_by_player;
 use super::diplomacy_truce_flow::TruceDiplomacy;
 use super::economy_city_terrain::js_number_from_str;
 use super::eliminacja::read_eliminated;
+use super::game_end_view::GameEndStats;
 use super::improvement_build::{
     compute_improvement_build_impact, create_improvement_build_api,
     get_improvement_forest_block_hint, get_improvement_meta, hex_key, is_improvement_tech_unlocked,
@@ -75,8 +76,8 @@ use super::unit_replace_cost::ReplaceUnitProgress;
 use super::unit_replace_defs::production_replace_defs_for_civ;
 use super::unit_replace_wiring::{replace_unit_wired, ReplaceCity, ReplaceUnitDef};
 use super::victory::{
-    check_victory, victory_mode_from_web, victory_mode_sanitized, VictoryInput, VictoryResult,
-    DEFAULT_VICTORY_MODE, OSTATNIA_EPOKA_GRY_V1,
+    check_victory, power_share, victory_mode_from_web, victory_mode_sanitized, VictoryInput,
+    VictoryResult, DEFAULT_VICTORY_MODE, OSTATNIA_EPOKA_GRY_V1,
 };
 use super::war_turn_state::WarTurnState;
 use super::{events::*, CityId, OwnerRef, PlayerId, PositionDto, UnitId};
@@ -898,7 +899,7 @@ pub struct PlayableCity {
     pub is_capital: bool,
     /// Populacja miasta (web `City.population`). Zapis sprzed W8 r6 klocek 2 nie ma pola: domyslnie
     /// `FOUNDING_CITY_POPULATION` (1 = populacja zalozonego miasta, dotychczasowe zalozenie producentow).
-    /// `PlayableState` NIE symuluje fazy Economy, wiec wartosc nie rosnie miedzy turami (znana luka).
+    /// D6-104: the growth step of `advance_turn` changes it (`turn_economy_session::run_population_growth`).
     #[serde(default = "default_city_population")]
     pub population: u32,
     /// Skumulowana kultura miasta (web `kultura_skumulowana`); domyslnie 0 (zapis sprzed zmiany).
@@ -1088,6 +1089,12 @@ pub struct PlayableReplaceEconomy {
     /// jednostki (`ai_turn_purchase`).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub manpower_by_city: BTreeMap<u64, f64>,
+    /// D6-104: economy values of a web `City` (growth fraction, rations, wealth) that `PlayableCity` does not keep.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub city_growth_by_city: BTreeMap<u64, super::turn_economy_loop::session::PlayableCityGrowth>,
+    /// D6-104: web `empireFoodStates`, keyed by owner id.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub empire_food_by_owner: BTreeMap<u64, super::turn_economy_loop::session::PlayableEmpireFood>,
 }
 
 impl PlayableReplaceEconomy {
@@ -1191,6 +1198,10 @@ pub struct PlayableState {
     /// `gameOver` i resetuje go do `false` przy wczytaniu (main.ts:47333), wiec po wczytaniu gra trwa.
     #[serde(skip)]
     pub koniec_gry: Option<VictoryResult>,
+    /// D3-75 KONIEC-GRY-DTO: end-of-game screen data (turn, Power share, era, civilization) saved together with
+    /// `koniec_gry` in the Victory phase. `#[serde(skip)]` like `koniec_gry`; cleared the same way.
+    #[serde(skip)]
+    pub koniec_gry_stats: Option<super::game_end_view::GameEndStats>,
     /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: field battle waiting for resolution (web pre-battle window,
     /// `openPlayerMapUnitAttackCore`, `main.ts:33404-33560`). Set by a march segment with attack
     /// ([`crate::domain::field_battle::open_field_battle`]). The web does not save the pre-battle window, so the field
@@ -1806,6 +1817,7 @@ impl PlayableState {
             gracz_kiedys_mial_miasto: false,
             player_ever_owned_city: BTreeSet::new(),
             koniec_gry: None,
+            koniec_gry_stats: None,
             planned_marches: Vec::new(),
             march_attack_targets: BTreeMap::new(),
             field_battle: None,
@@ -2378,6 +2390,7 @@ impl PlayableGame {
             // Pin `main.ts:45645-45646`: `clear()` + fotel glowny (wpis fotela glownego = flaga wyzej).
             player_ever_owned_city: BTreeSet::new(),
             koniec_gry: None,
+            koniec_gry_stats: None,
             planned_marches: Vec::new(),
             march_attack_targets: BTreeMap::new(),
             field_battle: None,
@@ -3208,6 +3221,18 @@ impl PlayableGame {
         // P6-WIRE-R7K7C (zarzut obrony r1): migawka ekonomii cofa przyrosty skarbcow/pul Pracy zastosowane przez
         // faze Diplomacy, gdy tura nie zostanie zaliczona (kolejka niekompletna).
         let economy_before = self.state.economy.clone();
+        // D6-104: web keeps the human treasuries apart from `aiSkarbiecByOwner`, so an entry of a seat that is human
+        // now (it was AI before) is not read by the web and is dropped here.
+        let humans: Vec<u64> = self
+            .state
+            .players
+            .iter()
+            .filter(|p| p.is_human)
+            .map(|p| p.id.get())
+            .collect();
+        for owner in humans {
+            self.state.economy.ai_treasury_by_owner.remove(&owner);
+        }
         // R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K3): tick wycinek zmienia mape (las) i stan wycinek;
         // niekompletna kolejka faz cofa tez te zmiany.
         let map_before = self.state.map.clone();
@@ -3215,6 +3240,7 @@ impl PlayableGame {
         // Migawka pol zwyciestwa: niekompletna kolejka faz (blad przejscia tury) cofa tez koniec gry i flage.
         // Sam blad sprawdzenia zwyciestwa nie cofa tury (semantyka pina, zob. faza Victory nizej).
         let koniec_before = self.state.koniec_gry;
+        let koniec_stats_before = self.state.koniec_gry_stats.clone();
         let flag_before = self.state.gracz_kiedys_mial_miasto;
         let ever_owned_before = self.state.player_ever_owned_city.clone();
         // R-CLAUDE-TURA-AI-A-20261221: faza AI zmienia jednostki, miasta i kolejki Pracy; niekompletna kolejka
@@ -3225,6 +3251,10 @@ impl PlayableGame {
         // `R-CLAUDE-D6-BADANIA-GRACZA-20261224` (K7): the human research step writes the researched set; an incomplete
         // turn (or a failed step) restores it. The research pool and plan live in `economy`, restored by `economy_before`.
         let researched_before = self.state.stores.researched_techs_by_owner.clone();
+        // D6-104: production completes buildings in the Ai phase; an incomplete turn restores them.
+        let buildings_before = self.state.stores.buildings_by_city.clone();
+        // D6-104: the tick of the Economy phase, consumed by production and growth after the research step.
+        let mut city_turn = None;
         let mut phases = Vec::with_capacity(PHASE_COUNT);
         while let Some(entry) = self.phase_queue.peek_next() {
             if entry.turn() != current_turn {
@@ -3244,6 +3274,10 @@ impl PlayableGame {
             }
             // R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K3): tick wycinek na fazie Economy (web `main.ts:38710`).
             if entry.phase() == TurnPhase::Economy {
+                // R-CLAUDE-D6-TURA-EKONOMIA-20261231 (stage B1): the city economy tick runs before the hex clearings
+                // (web `main.ts:38356` before `:38710`) and its banking writes the treasuries and city stock. This step
+                // cannot fail; an error in the clearing step below restores the economy (snapshot `economy_before`).
+                city_turn = Some(self.run_city_economy_phase());
                 // Blad wejscia capu magazynu (etykieta trudnosci) zanim cokolwiek zmieni wycinki: cofa to samo co blad fazy
                 // dyplomacji (kolejka, wojna, ekonomia), tura nie jest zaliczona.
                 if let Err(error) = self.tick_hex_clearing() {
@@ -3265,12 +3299,18 @@ impl PlayableGame {
                 }
                 self.last_siege_tick = report;
             }
+            // D6-104: web banks the treasuries after the siege tick.
+            if entry.phase() == TurnPhase::Economy {
+                if let Some(tick) = city_turn.as_ref() {
+                    self.bank_city_economy(tick);
+                }
+            }
             // P6-ZWYCIESTWO-WIRING: sprawdzenie zwyciestwa/porazki gracza na fazie Victory (pin main.ts:43441-43483).
             // Semantyka bledu jak w pinie: blad sprawdzenia jest logowany (pin: console.error w catch) i tura
             // trwa dalej; NIE cofa tury ani stanu wojny. Flaga i koniec gry zostaja nietkniete.
             if entry.phase() == TurnPhase::Victory {
                 match self.evaluate_victory() {
-                    Ok((flag, result)) => {
+                    Ok((flag, result, stats)) => {
                         self.state.gracz_kiedys_mial_miasto = flag;
                         // R-RUSTPORT-P4-364-AWAITING-SEAT-R1: ten sam punkt synchronizacji co flaga dla
                         // pozostalych wlascicieli (pin dopisuje przy zalozeniu/zdobyciu miasta; Rust nie ma
@@ -3282,6 +3322,7 @@ impl PlayableGame {
                         }
                         if self.state.koniec_gry.is_none() {
                             self.state.koniec_gry = result;
+                            self.state.koniec_gry_stats = stats;
                         }
                     }
                     Err(error) => {
@@ -3313,6 +3354,7 @@ impl PlayableGame {
                     self.state.economy = economy_before;
                     self.state.stores = stores_before_ai;
                     self.state.koniec_gry = koniec_before;
+                    self.state.koniec_gry_stats = koniec_stats_before.clone();
                     self.state.gracz_kiedys_mial_miasto = flag_before;
                     self.state.player_ever_owned_city = ever_owned_before;
                     self.state.units = units_before;
@@ -3321,6 +3363,14 @@ impl PlayableGame {
                     self.state.map = map_before;
                     self.hex_clearing = clearing_before;
                     return Err(error);
+                }
+                // D6-104: web order after the research step: per city production (`main.ts:39765`), population
+                // growth (`:39930`), Work upkeep (`:39967`), all before the AI actions of the next turn.
+                if let Some(tick) = city_turn.take() {
+                    use crate::domain::turn_economy_loop::session;
+                    session::run_city_production(&mut self.state, &tick);
+                    session::run_population_growth(&mut self.state, &tick);
+                    session::pay_praca_upkeep(&mut self.state, &tick);
                 }
                 self.last_ai_phase = crate::domain::ai_turn_exec::run_ai_phase_after_research(
                     &mut self.state,
@@ -3338,10 +3388,12 @@ impl PlayableGame {
         }
         if phases.len() != PHASE_COUNT {
             self.state.koniec_gry = koniec_before;
+            self.state.koniec_gry_stats = koniec_stats_before;
             self.state.gracz_kiedys_mial_miasto = flag_before;
             self.state.player_ever_owned_city = ever_owned_before;
             self.state.economy = economy_before;
             self.state.stores.researched_techs_by_owner = researched_before;
+            self.state.stores.buildings_by_city = buildings_before;
             self.state.units = units_before;
             self.state.cities = cities_before;
             self.state.city_prod_by_city = city_prod_before;
@@ -3745,13 +3797,16 @@ impl PlayableGame {
     /// Zwraca nowa flage `graczKiedysMialMiasto` (zapisana wczesniejsza albo miasto gracza teraz) i wynik.
     /// Rakieta nigdy nie jest ustawiana (parytet z pinem), wiec nauka pozostaje nieosiagalna przy
     /// `NAUKA_WYMAGA_RAKIETY`; `wszystkieTechZbadane` przekazywane jako false (bez wplywu na wynik).
-    fn evaluate_victory(&self) -> Result<(bool, Option<VictoryResult>), PlayableError> {
+    fn evaluate_victory(
+        &self,
+    ) -> Result<(bool, Option<VictoryResult>, Option<GameEndStats>), PlayableError> {
         let state = &self.state;
         let gracz = HUMAN_PLAYER_ID.get() as i64;
         let (powers, era) = victory_power_inputs(state)?;
         let potega = *powers.get(&gracz).ok_or_else(|| {
             PlayableError::VictoryCheck("brak mocy gracza w wejsciu warunkow".to_owned())
         })?;
+        let potegi: Vec<f64> = powers.values().copied().collect();
         let input = VictoryTurnInput {
             city_owner_ids: state
                 .cities
@@ -3761,14 +3816,30 @@ impl PlayableGame {
             gracz,
             flaga_zapisana: state.gracz_kiedys_mial_miasto,
             potega_gracza: potega,
-            potegi_wszystkich: powers.values().copied().collect(),
+            potegi_wszystkich: potegi.clone(),
             gracz_era: era,
             ostatnia_epoka: OSTATNIA_EPOKA_GRY_V1,
         };
-        Ok(victory_turn_decision_for_mode(
-            &input,
-            &state.params.advanced.victory_mode,
-        ))
+        let (flag, result) =
+            victory_turn_decision_for_mode(&input, &state.params.advanced.victory_mode);
+        // D3-75: end-of-game screen data at the moment of the decision. The web increments `turn` BEFORE the victory
+        // check (gra/src/main.ts:38156 `turn++`, then checkVictory and buildVictoryScreenData({ turn }) at main.ts:43486-43493),
+        // so the shown turn is the number after the increment. Here `state.turn` is incremented only at the end of
+        // advance_turn (after the Victory phase), hence `+ 1` to match the web value.
+        let stats = result.map(|_| GameEndStats {
+            tura: state.turn.saturating_add(1),
+            udzial_mocy: power_share(potega, &potegi),
+            // The human era is derived from the start era, not read from state (KNOWN_GAPS[0] in turn_war_epoch.rs),
+            // so no era is stored here and the DTO names `epoka` as a gap. `era` still feeds the victory check above.
+            epoka: None,
+            cywilizacja: state
+                .players
+                .iter()
+                .find(|player| player.is_human)
+                .map(|player| player.civilization.clone())
+                .unwrap_or_default(),
+        });
+        Ok((flag, result, stats))
     }
 
     fn enqueue_turn_phases(&mut self, turn: u32) {
@@ -4032,6 +4103,7 @@ impl PlayableGame {
             unit.selected = false;
         }
         state.koniec_gry = None;
+        state.koniec_gry_stats = None;
         state.gracz_kiedys_mial_miasto = false;
         state.player_ever_owned_city.clear();
         state.odtworz_flage_zwyciestwa_ze_miast();
@@ -4460,6 +4532,50 @@ impl PlayableGame {
         ImprovementTurnKeys {
             clearing_hex_keys: self.hex_clearing.iter().map(|(k, _)| k.clone()).collect(),
             pending_undo_keys: self.pending_improvements.undo_key_set(),
+        }
+    }
+
+    /// R-CLAUDE-D6-TURA-EKONOMIA-20261231 (D6-104): web `advanceCityEconomy` (`main.ts:38356`) with the central food
+    /// block (`:38569`) in the Economy phase. Writes the city stock and the central food states before the hex
+    /// clearings (`:38710`); the treasuries are banked after the siege tick (`bank_city_economy`). Science is not
+    /// banked here: it belongs to `ai_turn_research` / `player_research`. The returned tick drives banking,
+    /// production and growth later in the turn.
+    fn run_city_economy_phase(&mut self) -> crate::domain::turn_economy_loop::SessionEconomyTick {
+        let tick = crate::domain::turn_economy_loop::run_session_economy_tick(&self.state);
+        for city in &tick.cities {
+            if let (Ok(id), Some(stock)) = (city.id.parse::<u64>(), &city.surowce) {
+                self.state.economy.city_stock.insert(id, stock.clone());
+            }
+        }
+        for (owner, food) in &tick.empire_food_states {
+            self.state
+                .economy
+                .empire_food_by_owner
+                .insert(*owner, food.clone());
+        }
+        tick
+    }
+
+    /// Web banking of the treasuries (human `main.ts:38897-38905`, AI `:38950-38978`), after the siege tick
+    /// (`:38808-38872`). The human sum was taken before the siege (`playerEcon`); the AI owners are those that own a
+    /// city now (`aiOwnerIds`, `:38950`), and a missing AI treasury reads as 0 (web `?? 0`, `:38958`).
+    fn bank_city_economy(&mut self, tick: &crate::domain::turn_economy_loop::SessionEconomyTick) {
+        for bank in &tick.outcome.banks {
+            let Ok(owner) = u64::try_from(bank.owner_id) else {
+                continue;
+            };
+            if bank.is_human && owner == HUMAN_PLAYER_ID.get() {
+                self.state.economy.treasury = bank.apply_treasury(self.state.economy.treasury);
+            } else if !bank.is_human && self.state.cities.iter().any(|c| c.owner_id.get() == owner)
+            {
+                let treasury = self
+                    .state
+                    .economy
+                    .ai_treasury_by_owner
+                    .entry(owner)
+                    .or_insert(0.0);
+                *treasury = bank.apply_treasury(*treasury);
+            }
         }
     }
 
@@ -5139,6 +5255,101 @@ mod unit_replace_error_tests {
         );
     }
 
+    /// D3-75 KONIEC-GRY-DTO (pin main.ts:43488-43494, victoryScreen.ts:79-83): a defeat saves the screen data at the moment
+    /// of the decision (turn as shown by the web, i.e. after `turn++` at main.ts:38156; era; civilization), and the DTO
+    /// reads them. No end = no DTO.
+    #[test]
+    fn game_end_dto_defeat_carries_screen_data() {
+        let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
+            epoch_id: "kamien".to_owned(),
+            ..StartGameParams::default()
+        })
+        .expect("nowa gra");
+        assert_eq!(
+            crate::domain::game_end_view::game_end_dto(&game.state),
+            None
+        );
+        game.advance_turn().expect("turn with a city");
+        game.state
+            .cities
+            .retain(|city| city.owner_id != HUMAN_PLAYER_ID);
+        game.advance_turn().expect("turn after elimination");
+        let dto = crate::domain::game_end_view::game_end_dto(&game.state).expect("koniec gry");
+        assert_eq!(dto.rodzaj, civ_view_model::GameEndKind::Przegrana);
+        // Game starts at turn 1; two advance_turn calls, the defeat is decided in the second one (state.turn == 2 then).
+        // The web shows turn 3 there (turn++ runs before the victory check, main.ts:38156 and 43486-43493).
+        assert_eq!(dto.tura, Some(3), "web turn after turn++ at the decision");
+        assert_eq!(dto.udzial_mocy, None, "share only for dominacja");
+        assert_eq!(
+            dto.epoka, None,
+            "era is not tracked: a named gap, not the start era"
+        );
+        assert!(
+            dto.gaps.contains(&"epoka".to_owned()),
+            "epoka named in gaps"
+        );
+        assert_eq!(civ_view_model::validate_game_end(&dto), Ok(()));
+        let stats = game
+            .state
+            .koniec_gry_stats
+            .clone()
+            .expect("stats at end of game");
+        assert_eq!(stats.tura, 3);
+        assert_eq!(stats.epoka, None);
+    }
+
+    /// D3-75: mapping of dominacja and of the named gaps (pin victoryScreen.ts:208-283): the share only for dominacja,
+    /// and a missing civilization or an era outside the table give gaps, not zeros.
+    #[test]
+    fn game_end_dto_dominacja_and_gaps() {
+        use crate::domain::game_end_view::{game_end_dto, GameEndStats};
+        use crate::domain::victory::{VictoryKind, VictoryResult};
+        let mut game = kamien_game();
+        game.state.koniec_gry = Some(VictoryResult {
+            winner: 1,
+            rodzaj: VictoryKind::Dominacja,
+        });
+        game.state.koniec_gry_stats = Some(GameEndStats {
+            tura: 40,
+            udzial_mocy: 0.61,
+            epoka: Some(3),
+            cywilizacja: "Rzym".to_owned(),
+        });
+        let dto = game_end_dto(&game.state).expect("dominacja");
+        assert_eq!(dto.rodzaj, civ_view_model::GameEndKind::Dominacja);
+        assert_eq!(dto.udzial_mocy, Some(0.61));
+        assert_eq!(dto.epoka.as_deref(), Some("Żelazo")); // i18n-allow: game era label from the web table
+        assert!(dto.gaps.is_empty());
+        assert_eq!(civ_view_model::validate_game_end(&dto), Ok(()));
+
+        game.state.koniec_gry_stats = Some(GameEndStats {
+            tura: 40,
+            udzial_mocy: 0.61,
+            epoka: Some(9),
+            cywilizacja: "  ".to_owned(),
+        });
+        let dto = game_end_dto(&game.state).expect("dominacja z lukami");
+        assert_eq!(dto.epoka.as_deref(), Some("Epoka 9"));
+        assert_eq!(dto.cywilizacja, None);
+        assert_eq!(dto.gaps, vec!["cywilizacja".to_owned()]);
+        assert_eq!(civ_view_model::validate_game_end(&dto), Ok(()));
+
+        game.state.koniec_gry_stats = None;
+        let dto = game_end_dto(&game.state).expect("koniec bez statystyk");
+        assert_eq!(dto.tura, None);
+        assert_eq!(dto.udzial_mocy, None, "no stats: share is not zero");
+        assert_eq!(
+            dto.gaps,
+            vec![
+                "tura".to_owned(),
+                "udzialMocy".to_owned(),
+                "epoka".to_owned(),
+                "cywilizacja".to_owned()
+            ]
+        );
+        assert_eq!(civ_view_model::validate_game_end(&dto), Ok(()));
+    }
+
     fn kamien_game() -> PlayableGame {
         PlayableGame::new_with_founded_start_city(StartGameParams {
             epoch_id: "kamien".to_owned(),
@@ -5665,6 +5876,45 @@ mod clearing_city_tests {
         founded.is_capital = false;
         founded.position = PositionDto::new(target.0 as u16, target.1 as u16);
         game.state.cities.push(founded);
+        // Web `tickEmpireResourcePipeline` credits the logistic resources (wood included) of every city into
+        // `city.surowce` on each `advanceCityEconomy` (`turn-economy.ts:1764-1800`, called from `:2619` inside
+        // `advanceCityEconomy`, `:2353`). The Economy-phase tick adds that credit on top of the clearing yield, so the
+        // expectation is the clearing yield plus the tick credit, both measured on the pre-turn state.
+        let wood_in_stock = |stock: Option<&BTreeMap<String, f64>>| {
+            stock.and_then(|s| s.get("drewno")).copied().unwrap_or(0.0)
+        };
+        let tick_wood_credit: f64 =
+            crate::domain::turn_economy_loop::run_session_economy_tick(&game.state)
+                .cities
+                .iter()
+                .map(|city| {
+                    let id: u64 = city.id.parse().expect("numeric city id");
+                    wood_in_stock(city.surowce.as_ref())
+                        - wood_in_stock(game.state.economy.city_stock.get(&id))
+                })
+                .sum();
+        // Web per city production (`main.ts:39765-39779`): a city with an empty queue puts its whole Work into the
+        // imperial pool, so the turn adds that gain (and pays the improvement upkeep, `:39967`); a refund of the
+        // clearing cost would come on top of it.
+        let tick = crate::domain::turn_economy_loop::run_session_economy_tick(&game.state);
+        let human = HUMAN_OWNER_ID;
+        let city_work: f64 = tick
+            .outcome
+            .tick
+            .result
+            .per_city
+            .iter()
+            .filter(|city| city.owner_id == human)
+            .map(|city| city.do_budynkow + city.do_puli)
+            .sum();
+        let upkeep = tick
+            .outcome
+            .tick
+            .result
+            .praca_upkeep_by_owner
+            .get(&human)
+            .copied()
+            .unwrap_or(0.0);
 
         game.advance_turn().expect("koniec tury");
 
@@ -5674,7 +5924,7 @@ mod clearing_city_tests {
         );
         assert_eq!(
             game.praca_pool(),
-            pool_after_start,
+            (pool_after_start + city_work - upkeep).max(0.0),
             "miasto nie moze zwracac Pracy"
         );
         let tile = &game.state.map.tiles[index];
@@ -5690,8 +5940,8 @@ mod clearing_city_tests {
             .filter_map(|stock| stock.get("drewno"))
             .sum();
         assert!(
-            (wood_after - wood_before - one_turn_wood).abs() < 1e-9,
-            "w tej turze wplynal tylko plon jednej tury tick-u Economy (bez drugiego plonu)"
+            (wood_after - wood_before - one_turn_wood - tick_wood_credit).abs() < 1e-9,
+            "this turn adds one clearing yield and the Economy tick credit, and no second clearing yield"
         );
     }
     /// Web `tickHexClearing` (`game/improvement-tech.ts:176`) dla stanu z `turnsLeft: 3` (przypadek syntetyczny

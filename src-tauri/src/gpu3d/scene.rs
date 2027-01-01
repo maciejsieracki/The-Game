@@ -45,10 +45,10 @@ use civ_renderer::core::zoom_lod::{
 use civ_renderer::gpu::draw::{render_batches_with, render_batches_with_target};
 use civ_renderer::gpu::sprites::{export_sprites, route_label_sprites_with, GlyphTextures};
 use civ_renderer::gpu::{
-    city_badge_sprites, map_scene_background, retain_terrain_at_zoom, share, wgpu, BatchTexture,
-    BillboardCache, DecorBatchCache, FrameEffects, GpuContext, MapListCache, MapObjectBatchCache,
-    MapOverlayCache, MapOverlays, QualityEffects, RgbaImage, SceneLights, SharedBatch,
-    SiegeBatchCache, WonderBatchCache,
+    city_badge_sprites, map_scene_background, retain_terrain_at_zoom, share, small_part_cutoff,
+    wgpu, BatchTexture, BillboardCache, DecorBatchCache, FrameEffects, GpuContext, MapListCache,
+    MapObjectBatchCache, MapOverlayCache, MapOverlays, QualityEffects, RgbaImage, SceneLights,
+    SharedBatch, SiegeBatchCache, WonderBatchCache,
 };
 use civ_renderer::improvements::sync::build::ulepszenie_web;
 use civ_renderer::improvements::sync::{
@@ -56,7 +56,7 @@ use civ_renderer::improvements::sync::{
 };
 use civ_renderer::models::misc::siege::{SiegeMarkerRenderer, SiegeMarkerSyncOptions};
 use civ_renderer::pick::accel::{ray_to_hex_indexed, TerrainPickIndex};
-use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
+use civ_renderer::pick::camera::{far_clip_roblox, PickCamera, FOV_DEG};
 use civ_renderer::pick::hex::{ClientRect, HexCoord};
 use civ_renderer::pick::terrain::TerrainPickScene;
 use civ_renderer::rivers::{RiverRibbons, DEFAULT_RIVER_RENDER_STAGE};
@@ -66,6 +66,7 @@ use civ_renderer::view::{FogSets, MapUiState};
 use super::build_ghost::BuildView;
 use super::map_ui::{BuildMode, MapUi};
 use super::siege_labels::{SiegeLabels, Viewport};
+use super::sign_list::SignList;
 use crate::bridge::{CivEngineAdapter, EngineBridge};
 
 #[cfg(test)]
@@ -144,6 +145,11 @@ pub struct SessionScene {
     /// Terrain, rivers, borders, units and cities
     /// (R-CLAUDE-R3D-D1-OKNO-LISTA-PARTII-20261224).
     lists: Mutex<MapListCache>,
+    /// Veteran / commander stars, badges, medallions and general bands.
+    signs: Mutex<SignList>,
+    /// Small-part cut-off of the camera for the stars ([`Self::set_sign_lod`]);
+    /// `None` = no frame yet.
+    sign_cutoff: Option<f64>,
     /// City badges, revolt glyphs and route turn labels.
     labels: Mutex<LabelCache>,
     /// `now` of the last window frame (seconds), the time of the siege marker
@@ -430,6 +436,8 @@ impl SessionScene {
             wonder_cache: Mutex::new(WonderBatchCache::default()),
             overlay_cache: Mutex::default(),
             lists: Mutex::default(),
+            signs: Mutex::default(),
+            sign_cutoff: None,
             labels: Mutex::default(),
             pulse_sec: None,
             build: BuildView::default(),
@@ -1161,6 +1169,7 @@ impl SessionScene {
             std::mem::swap(&mut rebuilt.badge_textures, &mut self.badge_textures);
             rebuilt.hover_badge = self.hover_badge;
             rebuilt.pulse_sec = self.pulse_sec;
+            rebuilt.sign_cutoff = self.sign_cutoff;
             rebuilt.apply_map_ui(self.client.ui().map_ui)?;
             if *self.build.mode() != (BuildMode::Off {}) {
                 rebuilt
@@ -1277,7 +1286,8 @@ impl SessionScene {
     /// `civ_renderer::gpu::session_object_batches`: river ribbons, forest /
     /// jungle clumps, dunes and oases (`buildScene`), improvements, deposits
     /// and villages, wonders, then territory borders, map overlays (ranges,
-    /// trade routes, city surroundings), units, cities, outlines. The rivers
+    /// trade routes, city surroundings), units, cities, outlines and the unit
+    /// signs with the general bands ([`Self::sign_batches`]). The rivers
     /// follow the fog of the last frame and its `riverRevealKeys`, and are
     /// left out while `zoom.rivers` is off (`applyZoomLodDecor`,
     /// `scene.ts:3431-3508`). `applyZoomLodDecor` touches no improvement,
@@ -1363,7 +1373,48 @@ impl SessionScene {
         batches.extend(lists.units.batches(scene.units(), !self.gliding));
         let units = start..batches.len();
         batches.extend(lists.cities.batches(scene.cities()));
+        self.signs()?
+            .extend(scene.units(), self.sign_cutoff, &mut batches);
         Ok((batches, units))
+    }
+
+    /// The signs of the visible unit tokens (veteran stars, commander star,
+    /// Barracks / Forge badges, owner medallion) and the bands of the visible
+    /// generals: the last objects of [`Self::object_batches`]. They follow the
+    /// token positions of a move glide and the camera LOD ([`Self::set_sign_lod`]).
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn sign_batches(&self) -> Result<Vec<SharedBatch>, String> {
+        let units = self.scene()?.units();
+        let mut out = Vec::new();
+        self.signs()?.extend(units, self.sign_cutoff, &mut out);
+        Ok(out)
+    }
+
+    /// The camera part of the signs in every web frame (`main.ts:44289-44293`):
+    /// `applyGeneralRingLod` widens the general bands and `applySmallPartLod`
+    /// hides the stars below 3 px at camera distance `dist` over a canvas
+    /// `viewport_h` CSS px tall. The list is refreshed with
+    /// [`Self::sign_batches`].
+    pub fn set_sign_lod(&mut self, dist: f64, viewport_h: f64) {
+        self.sign_cutoff = Some(small_part_cutoff(dist, FOV_DEG, viewport_h));
+        if let Some(units) = self.units_mut() {
+            units.apply_general_ring_lod(dist, FOV_DEG, viewport_h);
+        }
+    }
+
+    /// Times the token signs were exported (cache diagnostics).
+    #[must_use]
+    pub fn sign_exports(&self) -> u64 {
+        self.signs.lock().map_or(0, |c| c.exports())
+    }
+
+    fn signs(&self) -> Result<std::sync::MutexGuard<'_, SignList>, String> {
+        self.signs
+            .lock()
+            .map_err(|_| "sign cache lock poisoned".to_owned())
     }
 
     /// The unit part of [`Self::object_batches`]: token models, then the
@@ -1565,6 +1616,7 @@ impl SessionScene {
         self.wonder_cache = Mutex::default();
         self.overlay_cache = Mutex::default();
         self.lists = Mutex::default();
+        self.signs = Mutex::default();
         self.labels = Mutex::default();
         self.pick = Mutex::default();
         map
@@ -1624,13 +1676,76 @@ impl SessionScene {
         (map, dto, painted)
     }
 
+    /// The map and a fully visible frame of this session with units that carry
+    /// every sign of the web on free flat land next to the first unit: ids
+    /// 9301 (3 stars, Forge 3, Barracks 1), 9302 (1 star, commander), 9303
+    /// (nothing), 9304 (2 stars, foreign owner) and 9305 (commander, 3 stars,
+    /// not in `visibleIds`). The stack vitals are left out, so the levels are
+    /// those of the units.
+    pub(super) fn test_sign_frame(
+        &self,
+    ) -> (civ_view_model::MapViewDto, civ_view_model::RenderLayersDto) {
+        use civ_view_model::{self as vm, FogState, RelationToViewer, Terrain};
+        let map = self.client.map().expect("map").map().clone();
+        let mut dto = self.last_frame().expect("frame").clone();
+        dto.fog.state.fill(FogState::Visible);
+        let base = dto.units.first().expect("a unit").clone();
+        let taken: HashSet<_> = (dto.units.iter().map(|u| u.hex))
+            .chain(dto.cities.iter().map(|c| c.hex))
+            .collect();
+        let mut free: Vec<_> = map
+            .hexes
+            .iter()
+            .filter(|h| matches!(h.teren_bazowy, Terrain::Laka | Terrain::Rownina))
+            .map(|h| h.coord)
+            .filter(|c| !taken.contains(c))
+            .collect();
+        free.sort_by_key(|c| (c.q - base.hex.q).abs() + (c.r - base.hex.r).abs());
+        let mut enemy = dto.owners.first().expect("an owner").clone();
+        let next = 1 + dto
+            .owners
+            .iter()
+            .map(|o| o.owner_id.legacy_i64())
+            .max()
+            .unwrap_or(0);
+        let next = u64::try_from(next).expect("owner id");
+        enemy.owner_id = vm::OwnerRef::Player(vm::PlayerId::try_new(next).expect("owner id"));
+        enemy.relation_to_viewer = RelationToViewer::Wojna;
+        let enemy_id = enemy.owner_id;
+        dto.owners.push(enemy);
+        let rows = [
+            (9301, base.owner_id, 3, 3, 1, false),
+            (9302, base.owner_id, 1, 0, 0, true),
+            (9303, base.owner_id, 0, 0, 0, false),
+            (9304, enemy_id, 2, 0, 0, false),
+            (9305, base.owner_id, 3, 0, 0, true),
+        ];
+        dto.stacks.vitals_by_rep_id.clear();
+        for ((id, owner, stars, armor, soft, general), hex) in rows.into_iter().zip(free) {
+            let mut u = base.clone();
+            u.id = vm::UnitId::try_new(id).expect("id");
+            u.owner_id = owner;
+            u.hex = hex;
+            u.veteran_stars = stars;
+            u.armor_badge_level = armor;
+            u.soft_badge_level = soft;
+            u.is_general = general;
+            if id != 9305 {
+                dto.stacks.visible_ids.push(u.id);
+            }
+            dto.units.push(u);
+        }
+        (map, dto)
+    }
+
     /// [`Self::object_batches`] and [`Self::world_batches`] made by the plain
     /// exports, without any cache.
     pub(super) fn exported_batches(
         &self,
         zoom: &ZoomLodFlags,
     ) -> (Vec<SharedBatch>, Vec<SharedBatch>) {
-        use civ_renderer::gpu::{self, HIGHLIGHT_LABEL, ROUTE_LABEL};
+        use civ_renderer::gpu::{self, TokenSignTextures, HIGHLIGHT_LABEL, ROUTE_LABEL};
+        use civ_renderer::units::overlay::bundled::BundledTokenAssets;
         let scene = self.scene().expect("scene");
         let mut out = gpu::map_scene_river_batches(&self.rivers, scene, &self.hexes, zoom.rivers);
         if let Some((fog, _)) = scene.last_fog().filter(|_| zoom.styled_decor) {
@@ -1660,6 +1775,13 @@ impl SessionScene {
             let id = kinds.find_map(|k| b.label.strip_prefix(k));
             id.is_none_or(|l| self.city_shown(l.split('#').next().unwrap_or(l)))
         });
+        out.extend(gpu::unit_sign_batches(
+            units,
+            &BundledTokenAssets,
+            &mut TokenSignTextures::default(),
+            self.sign_cutoff,
+        ));
+        out.extend(gpu::general_ring_batches(units));
         let objects = share(out);
         let mut terrain = gpu::map_scene_terrain_batches(scene);
         retain_terrain_at_zoom(&mut terrain, zoom.styled_decor);
@@ -5619,8 +5741,8 @@ mod tests {
     /// Red when any of the three resolvers of `UnitOwners::apply` is left out:
     /// every owner here differs from the fallback colour, every foreign one but
     /// player 9 from the fallback ring, and without the resolver there is no
-    /// emblem. The window does not draw the medallion yet (its state is
-    /// checked; the picture is in web_compare `owner_colors`).
+    /// emblem. The medallion of the emblem is in the list (its picture is in
+    /// web_compare `owner_colors`).
     #[test]
     fn window_units_have_the_colour_ring_and_emblem_of_their_owner() {
         use civ_renderer::map_units::{default_owner_color, default_ring_stance, RingStance};
@@ -5646,6 +5768,11 @@ mod tests {
             let framed = (list.iter())
                 .any(|b| b.label.starts_with(&plate) && b.colors.contains(&batch_color(color)));
             assert!(framed, "power box of owner {owner}");
+            let medal = format!("owner:{id}/");
+            assert!(
+                list.iter().any(|b| b.label.starts_with(&medal)),
+                "medallion of owner {owner}"
+            );
             let units = scene.units().expect("units");
             let token = units.token(&id.to_string()).expect("token");
             let e = token.overlays.plate_owner.as_ref().expect("emblem");
@@ -5793,7 +5920,14 @@ mod tests {
             let units = w.dto.units.iter();
             let own: Vec<String> = units
                 .filter(|u| u.owner_id.legacy_i64() == legacy)
-                .flat_map(|u| [format!("unit:{}#", u.id), format!("plate:{}/", u.id)])
+                .flat_map(|u| {
+                    let id = u.id;
+                    [
+                        format!("unit:{id}#"),
+                        format!("plate:{id}/"),
+                        format!("owner:{id}/"),
+                    ]
+                })
                 .collect();
             let made: Vec<_> = (list.iter())
                 .filter(|b| !before.iter().any(|a| Arc::ptr_eq(a, b)))
