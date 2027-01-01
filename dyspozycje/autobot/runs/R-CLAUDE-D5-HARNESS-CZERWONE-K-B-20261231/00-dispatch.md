@@ -44,3 +44,8 @@ To kontrakt testu, nie decyzja produktowa: tabela odstępstw może obejmować sz
 Wariant (a): różnice w karcie wealth, które wynikają z decyzji właściciela z poz. 44 (wariant B: zapis z kodu zastąpiony zwykłymi słowami, np. „+=”, „−=”, „×=”, „cap”, „rownowaga(W)”), dostają wpisy w tools/i18n-web-divergence.json z tą decyzją w polu reason. Tekstów portu nie zmieniać, bramki KBLOK nie przepinać.
 - Każda różnica klasyfikowana osobno (plik:linia port i pin). Różnicy, której poz. 44 ani inne zatwierdzone odstępstwo nie tłumaczy, nie wpisywać do rejestru: popraw port 1:1, a jeśli blokuje to bramka, nazwij ją.
 - K: run-k08d-wealth-pin EXIT 0 i wpięty w CI; tools/*.test.mjs 0 fail; mutacja spoza rejestru czerwieni.
+
+## Dopisek r9 (rozstrzygnięcie D5 spraw z r7/r8; dla Final Control)
+1. „Procent równowagi”: to zastosowanie decyzji właściciela D5-41 → D5-44 wariant B (REJESTR-RUST.md:4233: nazwy z kodu → zwykłe słowa). Tekst wszedł na wip w D5-44 po FC i nie jest zmieniany w tym temacie. Nie wymaga nowej decyzji.
+2. 19 przeżyć k08c-owned z nazwanym powodem spełnia kryterium „domknąć albo nazwać”; domykanie wektorami to osobna pozycja 189.
+3. Punkty 4 i 5 z r8 są nieblokujące i zaakceptowane (mutacje poza CI to poz. 112 HARNESS-MUTACJE-CI).
