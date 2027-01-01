@@ -254,8 +254,17 @@ jobs:
           rm -rf "$pin_dir"
           mkdir -p "$pin_dir"
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
+          # K01A and K03 units (R-CLAUDE-D5-HARNESS-K01A-K03-20270101): the port follows web 9b019a7d8 (repin UI-3-E), the
+          # reference of their markers. pin-manifest (edb8fb56) stays the selection pin of K01A (--sel-pin-dir).
+          web9b_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha repin-ui3-9b019a7d)"
+          web9b_dir="$RUNNER_TEMP/pin-k-series-9b"
+          rm -rf "$web9b_dir"
+          mkdir -p "$web9b_dir"
+          git -C "$GITHUB_WORKSPACE" archive "$web9b_sha" gra/src gra/data | tar -x -C "$web9b_dir"
           k_rc=0
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k03 node tools/dom-harness/run-k03.mjs || { echo "::error::run-k03 exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k03-units node tools/dom-harness/run-k03-units.mjs --pin-dir "$web9b_dir" || { echo "::error::run-k03-units exited with code $?"; k_rc=1; }
+          ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k01a node tools/dom-harness/run-k01a.mjs --pin-dir "$web9b_dir" --sel-pin-dir "$pin_dir" || { echo "::error::run-k01a exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k02-breakdown node tools/dom-harness/run-k02-breakdown.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-breakdown exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k02-units node tools/dom-harness/run-k02-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k02-units exited with code $?"; k_rc=1; }
           ${{ github.workspace }}/.github/scripts/run-logged.sh dom-k04-units node tools/dom-harness/run-k04-units.mjs --pin-dir "$pin_dir" || { echo "::error::run-k04-units exited with code $?"; k_rc=1; }

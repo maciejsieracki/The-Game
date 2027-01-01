@@ -20,10 +20,10 @@ const argOf = (k) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const PIN_DIR = argOf('--pin-dir');
-// R-RUSTPORT-REPIN-UI-2-G-Q1: K01A przepięta na web 86d510c66 — --pin-dir <WEB> --sel-pin-dir <PIN edb8fb56> (jak run-k01a).
+// K01A markers name web 9b019a7d8 (repin UI-3-E): --pin-dir <WEB 9b019a7d8> --sel-pin-dir <PIN edb8fb56> (as run-k01a).
 const SEL_DIR = argOf('--sel-pin-dir');
 if (!PIN_DIR) {
-  console.error('Użycie: node tools/dom-harness/mutate-k01a.mjs --pin-dir <katalog z gra/src i gra/data z edb8fb56>');
+  console.error('Usage: node tools/dom-harness/mutate-k01a.mjs --pin-dir <dir with gra/src and gra/data of 9b019a7d8> [--sel-pin-dir <dir of edb8fb56>]');
   process.exit(2);
 }
 const V2_SRC = resolve(fileURLToPath(new URL('../../src/', import.meta.url)));
@@ -37,9 +37,9 @@ const MUTANTS = [
   ['M3 token DOM w bloku', REL, "export const STYLE_ID = 'civ-city-screen-css-w3-hudfix';", 'export const STYLE_ID = document.title;', ['A', 'C']],
   ['M4 usunięty export', REL, 'export const STYLE_ID =', 'const STYLE_ID =', ['B']],
   ['M5 import z warstwy logiki', REL, '', "import { UNIT_DEFS } from '../../data/loader';\n", ['C']],
-  ['M6 zły zakres linii pinu', REL, 'cityPanel.ts:290-296', 'cityPanel.ts:290-295', ['A']], // repin UI-2-G: pin 285-291 → web 290-296
+  ['M6 wrong pin line range', REL, 'cityPanel.ts:296-302', 'cityPanel.ts:296-301', ['A']], // block range of the first marker (web 9b019a7d8 :296-302)
   ['M7 dryf wartości zależności ui/uiParams (bez zmiany tekstu bloków)', 'ui/uiParams.ts', 'const raw = staticCatalog().uiParams;', 'const raw = JSON.parse(JSON.stringify(staticCatalog().uiParams)); (raw as any).panel_miasta.font_scale_domyslna_px = 999;', ['V']],
-  ['M8 usunięty marker bloku wybranego (zbiór wyboru ≠ plik)', REL, '// pin 86d510c66 gra/src/ui/cityPanel.ts:1943-1949\n', '', ['A', 'S']],
+  ['M8 removed marker of a selected block (selection set != file)', REL, '// pin 9b019a7d8 gra/src/ui/cityPanel.ts:296-302\n', '', ['A', 'S']],
   ['M9 dryf lokalnej kopii typu względem pinu (ZAŁOŻENIE K01A-Z5)', REL, "export type OkolicaFocus = 'zrownowazone' | 'zywnosc' | 'produkcja' | 'podatki';", "export type OkolicaFocus = 'zrownowazone' | 'zywnosc' | 'produkcja' | 'podatek';", ['T']],
 ];
 
