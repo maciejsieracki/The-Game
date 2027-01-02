@@ -426,7 +426,8 @@ jobs:
       # Repin harnesses (R-CLAUDE-D5-HARNESS-REPIN-CI-20261230): ui2c, ui3b, ui3c, ui3d (Chromium). Web = pin
       # repin-ui3-9b019a7d8 (web-pins.tsv), exported with git archive. Exit 0 = no difference outside the baseline
       # (ui3b: expected-repin-ui3b-diffs.json). DOM, VEC, ERR and COVER stay gated in all four harnesses.
-      # PNG (PIX) is report-only in all four, with one reason (pix_reason in the run block). Measured on run 52827421726
+      # PNG (PIX) is report-only in ui2c and ui3b, with one reason (pix_reason in the run block). ui3c and ui3d are gated
+      # again (R-CLAUDE-D5-HARNESS-UI3C-UI3D-PNG-20270101, see the loop below). Measured on run 52827421726
       # (ui3b): the DOM/VEC part matched the baseline (26 of 26 matched); 10 PNG pairs differed on the runner
       # (PIX_differing=10, unexpected=10). Locally the same harness gives 9 PNG differences, all in the baseline.
       # The cause is NOT established. Hypothesis (narrowed in round 3): PNG bytes depend on the system fonts or the
@@ -435,9 +436,9 @@ jobs:
       # settings scene @360x640 web 33ea7818, 186471 B, identical in both), while the runner gave 09af7290 (609567 B)
       # and bfe9c89e (143659 B) for the same scenes. The PNG pairs of all four harnesses are uploaded as artifact
       # repin-pix-<run>, so the next CI run gives the evidence for the cause.
-      # Why report-only also for ui2c, ui3c and ui3d: same runner, same PNG pipeline. ui3c and ui3d have not run on CI
-      # yet; ui2c is red on its old pin 86d510c66 (557 differences, measured) and gives 0 differences on 9b019a7d8
-      # (measured, EXIT 0). Gating PNG again for any of them is an owner decision once the cause is established.
+      # Why report-only for ui2c and ui3b: same runner, same PNG pipeline (the cause is not established). ui2c is red on its
+      # old pin 86d510c66 (557 differences, measured) and gives 0 differences on 9b019a7d8
+      # (measured, EXIT 0). Gating PNG again for ui2c or ui3b is an owner decision once the cause is established.
       # All four harnesses run even when one of them fails (no fail-fast): the exit codes are collected and the step
       # fails at the end, so the PNG evidence of every harness reaches the artifact.
       # Timing BEFORE the parallel change (sequential run, 4-core dev box, job with other topics running): ~5.2 min real,
@@ -466,7 +467,10 @@ jobs:
           repin_rc=0
           declare -A repin_pid=()
           for h in run-repin-ui2c run-repin-ui3b run-repin-ui3c run-repin-ui3d; do
-            ${{ github.workspace }}/.github/scripts/run-logged.sh dom-repin-$h node "tools/dom-harness/$h.mjs" --web-dir "$pin_dir" --playwright "$PLAYWRIGHT_DIR" --png-dir "$RUNNER_TEMP/repin-pix/$h" --pix-report-only "$pix_reason" &
+            pix_args=(--pix-report-only "$pix_reason")
+            # ui3c and ui3d: PNG gated again (R-CLAUDE-D5-HARNESS-UI3C-UI3D-PNG-20270101): 21 CI runs, 0 differences, same PNG bytes every run.
+            case "$h" in run-repin-ui3c | run-repin-ui3d) pix_args=() ;; esac
+            ${{ github.workspace }}/.github/scripts/run-logged.sh dom-repin-$h node "tools/dom-harness/$h.mjs" --web-dir "$pin_dir" --playwright "$PLAYWRIGHT_DIR" --png-dir "$RUNNER_TEMP/repin-pix/$h" "${pix_args[@]}" &
             repin_pid[$h]=$!
           done
           for h in run-repin-ui2c run-repin-ui3b run-repin-ui3c run-repin-ui3d; do
