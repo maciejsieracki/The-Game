@@ -1,3 +1,11 @@
+## ROBOCZA c058099d -- 2027-01-02 -- FALA 1047: siedem zatwierdzonych poprawek P8
+
+- Zakres: wyłącznie pierwsza paczka F1047, 25 zweryfikowanych ścieżek źródłowych.
+- Źródło integracji: `e155166e762448255c3bee94553c948b72cabc1c`. Commit publikacji: `982f5e96f45770759c586fa6c1ba582f875a7314`.
+- Bundle: MD5 `c058099d931af41eedb59458437699b8`, SHA-256 `c423b874567eb7a79fdd060a15aab54b848c75dd2662cff35fe6a7f82219d0f7`, 21871750 B.
+- Weryfikacja: stock validator PASS. Publiczny odczyt HTML, manifestu i START zgodny dla przypiętego commita i main. 11/11 plików zgodnych w zdalnym drzewie.
+- Rollback: 11 zweryfikowanych plików F1046 z `2a6f96dae39de27d9bc255ac850a0df5187a6687`, przez nowy commit.
+
 ## ROBOCZA 60982424 -- 2026-12-31 -- FALA 1046: nowe modele 3D jednostek epoki brązu G4, G8, G9 (testowa)
 
 - Zakres: `R-WEB-GRAFIKA-BRAZ-20261230` (G4, G8, G9 i scalenie INT1046): rydwany egipski, sumeryjski, mykeński i Shang (w tym orientacja koni w bitwie), Impi, uThulwana, Wojownik z toporem, Procarz (Huaracoc), Królewska Gwardia, Gwardzista z champi, Galera, Wieża oblężnicza.
