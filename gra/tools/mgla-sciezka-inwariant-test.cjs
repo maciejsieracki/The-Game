@@ -261,8 +261,8 @@ const KLASYFIKACJA = [
   { plik: 'src/game/ai-city-capture-executor.ts', tekst: 'unit.r = last.r;', nr: 1, klasa: 'BEZ-MGLY-GRACZA', uzasadnienie: 'j.w.' },
 
   // --- powrot po bitwie: przesuniecia lokalne wokol heksu bitwy ---
-  { plik: 'src/game/post-battle-map.ts', tekst: 'u.q = tq;', nr: 1, klasa: 'KROK-1-HEX', uzasadnienie: 'rout fan-out: u.q + dq*step, step<=3, kierunek od heksu bitwy — caly wachlarz w zasiegu wzroku heksu bitwy, ktory jest juz odkryty' },
-  { plik: 'src/game/post-battle-map.ts', tekst: 'u.r = tr;', nr: 1, klasa: 'KROK-1-HEX', uzasadnienie: 'j.w.' },
+  { plik: 'src/game/post-battle-map.ts', tekst: 'u.q = q;', nr: 1, klasa: 'WIELOHEKS-HAK-ZEWNETRZNY', uzasadnienie: 'applyCoherentRetreat: wybrana legalna trasa BFS do 3 krokow od faktycznego heksu grupy; exact pathHexes z id/owner kazdego przesunietego ocalego. main.ts odkrywa dla wlasciciela po preBattle i applyPostBattleMap; sprawdza blok [3b].' },
+  { plik: 'src/game/post-battle-map.ts', tekst: 'u.r = r;', nr: 1, klasa: 'WIELOHEKS-HAK-ZEWNETRZNY', uzasadnienie: 'j.w.' },
   { plik: 'src/game/post-battle-map.ts', tekst: 'u.q = input.battleQ;', nr: 1, klasa: 'KROK-1-HEX', uzasadnienie: 'wejscie zwyciezcy na heks bitwy — heks sasiedni, juz widoczny (bitwa sie na nim odbyla)' },
   { plik: 'src/game/post-battle-map.ts', tekst: 'u.r = input.battleR;', nr: 1, klasa: 'KROK-1-HEX', uzasadnienie: 'j.w.' },
   { plik: 'src/game/post-battle-map.ts', tekst: 'u.q = start.q;', nr: 1, klasa: 'POWROT-NA-ODWIEDZONY', uzasadnienie: 'retreatAtkRosterToStart — powrot na atkStart, heks opuszczony w tej samej turze' },
@@ -539,6 +539,42 @@ if (wywolanieScout) {
 // Sama obecnosc `refreshFog()` po petli NIE wystarcza -- to wlasnie byl bug.
 assert(/revealAlongPathForStack\(\[u\], \[\{ q: u\.q, r: u\.r \}\]\)/.test(mainSrc),
   '[3] odkrycie per-krok zwiadowcy woła helper dla BIEZACEGO heksu kroku');
+
+// [3b] Coherent retreat: all real callers transport the actual BFS path, not just endpoint.
+console.log('\n[3b] SPOJNY ODWROT -- zapis rzeczywistej trasy i odkrycie dla wlasciciela');
+const retreatSrc = fs.readFileSync(path.join(SRC_DIR, 'game/post-battle-map.ts'), 'utf8');
+const coherentPathPins = [
+  ['post', 'const path = [...cur.path, { q, r }];'],
+  ['post', 'queue.push({ q, r, depth: cur.depth + 1, path });'],
+  ['post', 'tiles.push({ q, r, room, order: tiles.length, path });'],
+  ['post', 'paths.push({ unitId: u.id, ownerId: u.ownerId, pathHexes: part.tile.path.map(h => ({ q: h.q, r: h.r })) });'],
+  ['post', 'if (plan) applyCoherentRetreat(input, g, plan, paths);'],
+  ['post', 'placeFanOutGroup(pbInput, defAlive, lead, dir, paths, false);'],
+  ['post', 'return paths;'],
+  ['post', 'placeFanOutGroup(input, defAlive, lead, dir, paths, !!input.cityOnBattleHex, twoHex);'],
+  ['post', 'placeFanOutGroup(input, defAlive, lead, dir, paths, !!input.cityOnBattleHex);'],
+  ['post', 'retreatDefendersAfterAtkWin(input, coherentRetreatPaths, fieldTwoHex);'],
+  ['post', 'placeFanOutGroup(input, atkAlive, input.atkAnchor, atkDir, coherentRetreatPaths, stayCity);'],
+  ['post', 'retreatDefendersOnTie(input, coherentRetreatPaths);'],
+  ['post', 'coherentRetreatPaths,\n    retreatedTwoHexIds: twoHex.retreated,'],
+  ['main', 'const coherentRetreatPaths = applyDefenderPreBattleRetreat({'],
+  ['main', 'revealCoherentRetreatPaths(coherentRetreatPaths);'],
+  ['main', 'revealCoherentRetreatPaths(postBattleRes.coherentRetreatPaths);'],
+  ['main', 'if (!isHuman(move.ownerId)) continue;'],
+  ['main', 'const ru = units.find(x => x.id === move.unitId && x.ownerId === move.ownerId);'],
+  ['main', 'if (!ru || !end || ru.q !== end.q || ru.r !== end.r) continue;'],
+  ['main', 'revealPathForOwner(move.ownerId, [ru], move.pathHexes);'],
+];
+function coherentPathWiring(postText, mainText) {
+  const clean = { post: wygasKomentarze(postText), main: wygasKomentarze(mainText) };
+  return coherentPathPins.every(([file, needle]) => clean[file].split(needle).length === 2);
+}
+assert(coherentPathWiring(retreatSrc, mainSrc), '[3b] kazdy runner spojnego odwrotu przekazuje exact BFS path dla wlasciciela');
+for (const [file, needle] of coherentPathPins) {
+  const changed = (file === 'post' ? retreatSrc : mainSrc).replace(needle, '/* MUTACJA */');
+  assert(!coherentPathWiring(file === 'post' ? changed : retreatSrc, file === 'main' ? changed : mainSrc),
+    '[3b] mutacja usuwa wymagane okablowanie: ' + needle);
+}
 
 // ---------------------------------------------------------------------------
 // [4] INTEGRALNOSC HELPERA -- helper nie moze zostac wydrazony (pusty korpus

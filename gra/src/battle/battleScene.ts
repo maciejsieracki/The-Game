@@ -11342,22 +11342,23 @@ export class BattleScene {
   }
 
   /**
-   * TASK D: per-side end-of-battle stat snapshot. A unit counts as LOST if it is
-   * dead OR routed (broke and fled); REMAINING = still alive on the field (not
-   * dead, not routed). HP totals are summed over the side's whole roster.
+   * End-screen totals use the same per-attempt starting HP and surviving HP
+   * as the detail rows. A routed unit that returns to the map is not destroyed.
+   * Staff transfer between units is not a casualty: count the net side loss.
    */
   private _sideEndStats(side: 'atk' | 'def'): {
-    total: number; lost: number; remaining: number; hp: number; hpMax: number;
+    total: number; lost: number; remaining: number; hp: number; hpMax: number; hpBefore: number;
   } {
-    const roster = side === 'atk' ? this.atk : this.def;
-    let lost = 0, remaining = 0, hp = 0, hpMax = 0;
-    for (const u of roster) {
-      const out = u.dead || u.routed;
-      if (out) lost++; else remaining++;
-      hp    += out ? 0 : Math.max(0, u.bu.hp);
-      hpMax += Math.max(0, u.bu.maxHp);
-    }
-    return { total: roster.length, lost, remaining, hp, hpMax };
+    const details = this._buildEndDetailsSide(side);
+    const lost = details.units.filter(u => u.fate === 'destroyed').length;
+    return {
+      total: details.units.length,
+      lost,
+      remaining: details.units.length - lost,
+      hp: details.totalAfter,
+      hpMax: details.units.reduce((sum, u) => sum + u.maxHp, 0),
+      hpBefore: details.totalBefore,
+    };
   }
 
   private _sideDisplayLabel(side: 'atk' | 'def'): string {
@@ -11398,9 +11399,16 @@ export class BattleScene {
     return (id: string) => {
       const ru = byId.get(id);
       if (!ru) return null;
-      if (ru.dead) return null;
-      return ru.bu.hp;
+      if (ru.dead && !ru.routed) return null;
+      return ru.bu.hp > 0 ? ru.bu.hp : null;
     };
+  }
+
+  /** The result actually passed to onFinish, including instant fallback and field rout survivors. */
+  private _finalHpLookup(): (id: string) => number | null {
+    if (this._endWinner === null) return this._liveHpLookup();
+    const byId = new Map(this._endSurvivors.map(u => [u.id, u.hp] as const));
+    return (id: string) => byId.get(id) ?? null;
   }
 
   private _battleSummaryWinner(): BattleSummaryWinner {
@@ -11435,7 +11443,7 @@ export class BattleScene {
       mode: 'manual',
       atkBefore: this._startAtkSnaps,
       defBefore: this._startDefSnaps,
-      lookupHp: this._liveHpLookup(),
+      lookupHp: live ? this._liveHpLookup() : this._finalHpLookup(),
     });
   }
 
@@ -11489,15 +11497,16 @@ export class BattleScene {
     const roster = side === 'atk' ? this.atk : this.def;
     const snaps = side === 'atk' ? this._startAtkSnaps : this._startDefSnaps;
     const snapById = new Map(snaps.map(s => [s.id, s]));
+    const lookupHp = this._finalHpLookup();
     const units: EndDetailsUnitRow[] = roster.map(ru => {
       const snap = snapById.get(ru.bu.id);
-      const hpBefore = Math.max(0, Math.round(snap ? snap.hp : ru.bu.maxHp));
-      const hpAfter = ru.dead ? 0 : Math.max(0, Math.round(ru.bu.hp));
+      const hpBefore = Math.max(0, snap ? snap.hp : ru.bu.maxHp);
+      const hpAfter = Math.max(0, lookupHp(ru.bu.id) ?? 0);
       // ZNALEZISKO 86: maxHp z tego samego snapshotu (_startAtkSnaps/_startDefSnaps),
       // które już zasila _buildBattleSummaryData/postBattleSummary — jedno źródło,
       // bez ponownego liczenia. Fallback na ru.bu.maxHp, jak przy hpBefore wyżej.
-      const maxHp = Math.max(0, Math.round(snap ? snap.maxHp : ru.bu.maxHp));
-      const fate: EndDetailsUnitRow['fate'] = ru.dead ? 'destroyed' : ru.routed ? 'routed' : 'survived';
+      const maxHp = Math.max(0, snap ? snap.maxHp : ru.bu.maxHp);
+      const fate: EndDetailsUnitRow['fate'] = hpAfter <= 0 ? 'destroyed' : ru.routed ? 'routed' : 'survived';
       return {
         name: this._unitDisplayLabel(ru),
         kind: this._unitBattleClass(ru),

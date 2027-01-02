@@ -1,5 +1,6 @@
 import { generalFollowDestination, nearestLivingGeneral, type GeneralFollowCandidate } from './generals';
 import type { PlannedMarchDest } from './planned-march';
+import { pickRallyGeneral } from './recruit-general';
 
 export type FollowCommanderTitle = 'Wódz' | 'Generał';
 export function commanderTitleGenitive(title: FollowCommanderTitle): string {
@@ -14,6 +15,7 @@ export interface GeneralQuickFollowUnit extends GeneralFollowCandidate {
   inGarnizon?: boolean;
   oblegaCityId?: string;
   followGeneral?: boolean;
+  rallyGeneralId?: string;
 }
 
 /** Start tracked orders for opt-in units once they are separated from their commander. */
@@ -25,8 +27,9 @@ export function planEnabledGeneralFollowMarches<T extends GeneralQuickFollowUnit
   const planned: string[] = [];
   for (const unit of roster) {
     if (unit.followGeneral !== true || hasMarch(unit.id) || unit.isGeneral === true
-        || unit.inGarnizon === true || unit.oblegaCityId) continue;
-    const commander = nearestLivingGeneral(unit, roster);
+        || unit.inGarnizon === true || unit.oblegaCityId
+        || unit.dead === true || unit.removed === true || unit.routed === true) continue;
+    const commander = pickRallyGeneral(unit, roster, () => nearestLivingGeneral(unit, roster));
     const follow = commander ? generalFollowDestination(unit, commander) : null;
     if (!follow || hexDistance(unit.q, unit.r, follow.point.q, follow.point.r) === 0) continue;
     if (planMarch(unit, follow.point, follow.generalTargetId)) planned.push(unit.id);

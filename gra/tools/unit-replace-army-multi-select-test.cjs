@@ -64,7 +64,7 @@ assert(/unitReplaceEligible/.test(forSel), 'grupy tylko z kwalifikujacych sie je
 const groupSrc = extractFn(main, 'openUnitReplaceGroupPicker');
 assert(/count: n/.test(groupSrc) && /affordableCount/.test(groupSrc) && /totalMoneyCost/.test(groupSrc), 'picker dostaje liczbe, ile stac, koszt zbiorczy');
 assert(/performUnitReplace\(gu\.id, newTypeId, true\)/.test(groupSrc), 'zbiorcza zamiana wola performUnitReplace per jednostka (ruch/koszt/limity jak dotad)');
-assert(/openUnitReplaceGroupPicker\(chain, index \+ 1\)/.test(groupSrc), 'kolejne grupy typow -> kolejne okna wyboru (lancuch chain, index+1)');
+assert(/openUnitReplaceGroupPicker\(chain, index \+ 1, original\)/.test(groupSrc), 'kolejne grupy typow -> kolejne okna wyboru (lancuch chain, index+1)');
 const performSrc = extractFn(main, 'performUnitReplace');
 assert(/quiet = false\): boolean/.test(performSrc) && /unit\.ruchLeft = 0/.test(fs.readFileSync(path.resolve(__dirname, '..', 'src', 'game', 'unit-replace-execute.ts'), 'utf8')) && /replaceUsedThisTurn = true/.test(fs.readFileSync(path.resolve(__dirname, '..', 'src', 'game', 'unit-replace-execute.ts'), 'utf8')), 'performUnitReplace: zwraca boolean, zuzywa ruch i flage tury');
 assert(!/isGeneral\s*=/.test(performSrc), 'zamiana nie rusza isGeneral -> wodz zachowuje role');

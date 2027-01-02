@@ -9,10 +9,16 @@
  * (gra/tools/army-follow-leader-auto-merge-test.cjs) i uzywa ich promptMergeIfCoLocated w main.ts.
  */
 import { canJoinStackAt, type StackUnitLike } from './army-stack-limit';
+import { resolveRecruitGeneral } from './recruit-general';
 
 export interface FollowAutoMergeUnit extends StackUnitLike {
   followGeneral?: boolean;
   isGeneral?: boolean;
+  rallyGeneralId?: string;
+  hp?: number;
+  dead?: boolean;
+  removed?: boolean;
+  routed?: boolean;
 }
 
 /**
@@ -40,4 +46,31 @@ export function followLeaderAutoMergeDecision(
   if (!existing.some(u => u.isGeneral === true)) return 'none';
   if (!canJoinStackAt(units, arriving, q, r, limit)) return 'limit-blocked';
   return 'merge';
+}
+
+/**
+ * Follow orders from the empire recruitment panel are pinned to a living
+ * selected commander. Passing another commander must not merge with that army;
+ * a co-located commander may be a different stack. A lost commander or an
+ * ordinary nearest-commander order retains the existing fallback policy.
+ */
+export function pinnedFollowMergeScope(
+  units: ReadonlyArray<FollowAutoMergeUnit>,
+  arriving: ReadonlyArray<FollowAutoMergeUnit>,
+  existing: ReadonlyArray<FollowAutoMergeUnit>,
+): { kind: 'ordinary' | 'skip' } | { kind: 'target'; generalId: string } {
+  if (arriving.length === 0 || !arriving.every(u => u.followGeneral === true && u.isGeneral !== true)) {
+    return { kind: 'ordinary' };
+  }
+  const targets = new Set<string>();
+  for (const u of arriving) {
+    const target = resolveRecruitGeneral(u.rallyGeneralId, units, u.ownerId);
+    if (target.status === 'ok' && target.general) targets.add(target.general.id);
+  }
+  if (targets.size === 0) return { kind: 'ordinary' };
+  if (targets.size !== 1) return { kind: 'skip' };
+  const generalId = [...targets][0]!;
+  return existing.some(u => u.id === generalId && u.isGeneral === true)
+    ? { kind: 'target', generalId }
+    : { kind: 'skip' };
 }

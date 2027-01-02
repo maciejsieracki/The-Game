@@ -93,7 +93,7 @@ const pins = [
   ['ograniczenie: strzelcy (luk/proca) zwolnieni', BS, /if \(ru\.primaryRanged && canShoot\(ru\) && ru\.shootingEnabled !== false\) return false; \/\/ strzelec/],
   ['zrodla ognia: lucznicy z amunicja + wiezyczki muru', BS, /for \(const t of this\.siegeTowers\) \{\s*\n\s*if \(t\.destroyed\) continue;\s*\n\s*out\.push\(\{ q: this\.siegeWallCol, r: t\.row, range: this\.towerRange \}\);/],
   ['main: hak ?rams/towers/bare', MAIN, /addSiegeMachinesCount\(armies, \(data as any\)\.units, Number\(qp\.get\('rams'\)\) \|\| 0, Number\(qp\.get\('towers'\)\) \|\| 0, Number\(qp\.get\('chariots'\)\) \|\| 0\)/],
-  ['AUTO: machiny oblezenia atakujacego pomijaja doktryne (taran jedzie do bramy, nie flankuje)', BS, /const siegeMachineNeverDoctrine = ru\.side === 'atk' && this\.siegeWallCol >= 0 && isSiegeUnit\(ru\.bu\);\s*\n\s*if \(!this\._manualMode && !siegeDefenderNeverDoctrine && !siegeMachineNeverDoctrine\) \{/],
+  ['AUTO: machiny oblezenia atakujacego pomijaja doktryne (taran jedzie do bramy, nie flankuje)', BS, /const siegeDefenderNeverDoctrine = ru\.side === 'def' && this\.siegeWallCol >= 0;(?:[ \t]*\n[ \t]*\/\/[^\n]*)*[ \t]*\n[ \t]*const siegeMachineNeverDoctrine = ru\.side === 'atk' && this\.siegeWallCol >= 0 && isSiegeUnit\(ru\.bu\);(?:[ \t]*\n[ \t]*\/\/[^\n]*)*[ \t]*\n[ \t]*const enemyDoctrineInManual = this\._manualMode && !this\._isPlayerSide\(ru\.side\);\s*\n\s*if \(\(!this\._manualMode \|\| enemyDoctrineInManual\) && !siegeDefenderNeverDoctrine && !siegeMachineNeverDoctrine\) \{/],
 ];
 for (const [name, text, re] of pins) {
   const ok = re.test(text);

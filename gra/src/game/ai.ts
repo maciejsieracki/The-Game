@@ -4103,7 +4103,9 @@ function applyArmySeeksEnemyArmy(
   const defaultMove = getAiParam(data, 'ai_wojna_armia_szuka_armii_ruch_domyslny', ARMY_SEEKS_ARMY_DEFAULTS.defaultMove);
   const toSeek = (u: RuntimeUnit): SeekUnit => ({ id: u.id, q: u.q, r: u.r, ownerId: u.ownerId, ruch: u.ruch ?? defaultMove });
   // Armia = jednostki bojowe poza garnizonem (najslabsza jednostka na heksie wlasnego miasta zostaje).
-  const mine = units.filter(u => u.ownerId === playerId && isField(u));
+  // An ordinary army-seeking overlay must not pull a committed besieger away from its city.
+  // Siege stance/assault and the canonical release (endMapSiege) own that decision.
+  const mine = units.filter(u => u.ownerId === playerId && isField(u) && !u.oblegaCityId);
   // R-WEB-AI-CITY-GARRISON-MIN-ONE-IMPL-Q1: garnizon = wspólna funkcja (ai-city-garrison.ts).
   const garrison = cityGarrisonPoolIds(myCities, units, playerId, data, opts);
   const locked = new Set<string>();

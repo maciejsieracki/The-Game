@@ -188,16 +188,16 @@ console.log('11. Narodowi łucznicy Brązu (nubijski, akadyjski, asyryjski) i Os
   const mutNub = unitsJson.map(u => (u.Jednostka === 'Łucznik nubijski' ? { ...u, 'Zastąp specjalnie': '—' } : u));
   check(!idsOf({ buildings: [], units: mutNub }, 'Łucznik nubijski', baseCtx(2, 'Egipt')).includes('Procarz'),
     'mutacja kopii (pole Łucznika nubijskiego cofnięte do "—") -> Procarz znika');
-  // Oszczepnik (Estólica) = dystansowa jednostka Inków (Kamień, Specjalna): „Zastąp" = TYLKO Łucznik
-  // (decyzja właściciela 2026-11-17, wariant A); Procarz i Procarz (Huaracoc) NIE są zamiennikami.
+  // 2026-12-31: preserve the historical one-edge table, but the picker now offers
+  // legal transitive higher-era targets directly (no forced purchase of Łucznik first).
   const est = idsOf(DATA, 'Oszczepnik (Estólica)', baseCtx(2, 'Inkowie'));
-  check(est.includes('Łucznik') && !est.includes('Procarz') && !est.includes('Procarz (Huaracoc)'),
-    'Oszczepnik (Estólica) w Brązie (Inkowie): Łucznik na liście, Procarz i Huaracoc nie', JSON.stringify(est));
+  check(est.includes('Łucznik') && est.includes('Procarz') && est.includes('Procarz (Huaracoc)'),
+    'Oszczepnik (Estólica) w Brązie (Inkowie): Łucznik oraz osiągalni Procarz i Huaracoc', JSON.stringify(est));
   const estKam = idsOf(DATA, 'Oszczepnik (Estólica)', baseCtx(1, 'Inkowie'));
   check(estKam.includes('Łucznik') && !estKam.includes('Procarz'), 'Oszczepnik (Estólica) w Kamieniu: Łucznik tak, Procarz nie', JSON.stringify(estKam));
   const estRome = idsOf(DATA, 'Oszczepnik (Estólica)', baseCtx(2, 'Rzym'));
-  check(estRome.includes('Łucznik') && !estRome.includes('Procarz') && !estRome.includes('Procarz (Huaracoc)'),
-    'Oszczepnik (Estólica) w Rzymie: Łucznik tak, Procarz i Huaracoc nie', JSON.stringify(estRome));
+  check(estRome.includes('Łucznik') && estRome.includes('Procarz') && !estRome.includes('Procarz (Huaracoc)'),
+    'Oszczepnik (Estólica) w Rzymie: Łucznik i generyczny Procarz tak, Huaracoc nie', JSON.stringify(estRome));
   // Procarz (Huaracoc) nie jest zamiennikiem Estólicy poza Inkami (gating nacji)
   check(!estRome.includes('Procarz (Huaracoc)'), 'Huaracoc nie wchodzi do listy dla nacji spoza Inków');
   // AI: wyjątek same-epoch dla narodowych łuczników Brązu -> Procarz (ai-era-unit-promotion.ts,
@@ -233,9 +233,9 @@ console.log('11. Narodowi łucznicy Brązu (nubijski, akadyjski, asyryjski) i Os
     });
     check(!okM && unitM.typeId === 'Łucznik nubijski', 'mutacja kopii (AI nubijski cofnięty do "—") -> AI nie awansuje');
   }
-  // AI dla Estólicy (Kamień -> Brąz): wzrost epoki, awans dozwolony
+  // Test helper selects highest era from the real offer list (not the main.ts AI policy).
   const aiEst = aiPromote('Oszczepnik (Estólica)', { ...baseCtx(2, 'Inkowie'), empireResourceStock: { braz: 10, zelazo: 10, Drewno: 100, drewno: 100 } }, 100);
-  check(aiEst.ok && aiEst.typeId === 'Łucznik', 'AI Oszczepnik (Estólica) -> Łucznik (Zastąp, jedyny cel): awans dozwolony', JSON.stringify(aiEst));
+  check(aiEst.ok && ['Procarz', 'Procarz (Huaracoc)'].includes(aiEst.typeId), 'Testowy wybór najwyższej epoki: Estólica -> osiągalny Procarz bez pośredniego zakupu', JSON.stringify(aiEst));
 }
 
 console.log('12. Oszczepnik i Oszczepnik Zulu -> Łucznik (decyzja właściciela 2026-11-17)');
@@ -243,7 +243,7 @@ console.log('12. Oszczepnik i Oszczepnik Zulu -> Łucznik (decyzja właściciela
   const ozg = idsOf(DATA, 'Oszczepnik', baseCtx(1, 'Rzym'));
   check(ozg.includes('Łucznik'), 'Oszczepnik w Kamieniu: Łucznik jest na liście zamienników', JSON.stringify(ozg));
   // Asercja dokumentacyjna (Procarz to Brąz, więc w Kamieniu jest niedostępny z epoki, nie z łańcucha).
-  check(!ozg.includes('Procarz'), 'Oszczepnik w Kamieniu: Procarz nie jest zamiennikiem (dokumentacja: brak skoku, dowód pośrednio przez epokę)', JSON.stringify(ozg));
+  check(!ozg.includes('Procarz'), 'Oszczepnik w Kamieniu: Procarz nie jest zamiennikiem (wyższa epoka jeszcze niedostępna)', JSON.stringify(ozg));
   const ozu = idsOf(DATA, 'Oszczepnik Zulu (Izijula)', baseCtx(1, 'Zulu'));
   check(ozu.includes('Łucznik'), 'Oszczepnik Zulu w Kamieniu: Łucznik jest na liście zamienników', JSON.stringify(ozu));
   check(!ozu.includes('Procarz'), 'Oszczepnik Zulu w Kamieniu: Procarz nie jest zamiennikiem (dokumentacja)', JSON.stringify(ozu));

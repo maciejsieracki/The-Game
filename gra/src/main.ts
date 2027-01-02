@@ -716,7 +716,7 @@ import {
   stackGroupIdOf,
   stackRenderKey,
 } from './game/armyMerge';
-import { followLeaderAutoMergeDecision } from './game/army-follow-auto-merge';
+import { followLeaderAutoMergeDecision, pinnedFollowMergeScope } from './game/army-follow-auto-merge';
 import { mergeCompletedAiRecruitment } from './game/army-concentration';
 import {
   resolveMapUnitCursor,
@@ -1094,6 +1094,7 @@ import {
 import {
   applyPostBattleMap,
   type PostBattleMapResult,
+  type CoherentRetreatPath,
   applyDefenderPreBattleRetreat,
   snapshotRosterPositions,
   battleReserveNotice,
@@ -1228,13 +1229,12 @@ import {
   empireManpowerLedger, empireManpowerSpendable, clampEmpireManpowerAvailable,
 } from './game/manpower';
 import { computeObjectivePower, battlePowerPointsFromDefeatedEnemy, type ObjectivePowerResult } from './game/power-objective';
-import { filterOwnersForPowerRanking, computeAbsolutePowerRank } from './game/power-ranking';
+import { collectLivingPowerOwnerIds, filterOwnersForPowerRanking, computeAbsolutePowerRank } from './game/power-ranking';
 import { buildAiMocDiagRows } from './game/ai-moc-diag';
 import { loadPowerOpcje } from './game/power-options';
 import {
   armyFieldPower,
   isSiegeUnit,
-  siegePower,
   sortByUnitPowerDescending,
   type UnitPowerInput,
 } from './game/unit-power';
@@ -5446,6 +5446,7 @@ async function boot(): Promise<void> {
     function empireRecruitCityInputs(
       unitId: string,
       purchasableByCity?: ReadonlyMap<City, ReturnType<typeof recruitPanelPurchasableUnits>>,
+      includeCapacity = true,
     ): { inputs: RecruitCityInput[]; koszt: number } {
       const ownerId = ME();
       let koszt = 0;
@@ -5464,6 +5465,11 @@ async function boot(): Promise<void> {
           blockedReason: siege ? CITY_SIEGE_RECRUIT_BLOCK_PL : (!item ? 'jednostka niedostępna w tym mieście' : undefined),
           queuedOfType: queue.filter(q => q.id === unitId).length,
           queueLength: queue.length,
+          // Paid recruitment shares the city hex stack limit with living units.
+          // Plan only the actual remaining room so an oversized whole-city batch
+          // cannot discard otherwise usable slots and concentrate orders elsewhere.
+          ...(includeCapacity ? { maxNewSlots: Math.max(0,
+            stackFreeSlots(units, ownerId, c.q, c.r, armyStackLimit()) - queue.length) } : {}),
         });
       }
       return { inputs, koszt };
@@ -5503,7 +5509,9 @@ async function boot(): Promise<void> {
         }
       }
       return order.map(id => {
-        const { inputs, koszt } = empireRecruitCityInputs(id, purchasableByCity);
+        // Rows describe production eligibility, not available stack slots. Keep
+        // display refresh free of stack scans; orders request fresh capacity.
+        const { inputs, koszt } = empireRecruitCityInputs(id, purchasableByCity, false);
         const capable = inputs.filter(i => i.canRecruit).length;
         return {
           id,
@@ -8387,7 +8395,8 @@ async function boot(): Promise<void> {
     //   limit = raz na turę na jednostkę (RuntimeUnit.replaceUsedThisTurn, reset w N: End turn);
     //   nacja = tylko własna (unitAllowedForCivNation w availableReplacementsFor, niezmienione);
     //   zakres = JEDNA zaznaczona karta w stosie (selectedId), nie cały stos;
-    //   awans między typami = wyłącznie pole "Zastąp specjalnie" w units.json (tabela awansów, D3 = C).
+    //   awans między typami = wyłącznie legalna ścieżka wpisów "Zastąp specjalnie" w units.json (D3 = C);
+    //   Maciej 2026-12-31: można wybrać od razu osiągalny cel wyższej epoki, płacąc jego pełny koszt raz.
     // -------------------------------------------------------------------
 
     /** Miasto-garnizon jednostki, o ile stoi na heksie WŁASNEGO miasta (cityAtUnit już filtruje ownerId). */
@@ -8928,7 +8937,8 @@ async function boot(): Promise<void> {
     }
 
     function unitReplaceEligible(u: RuntimeUnit): boolean {
-      return u.ownerId === ME() && isUnitInPlayerTerritory(u) && u.replaceUsedThisTurn !== true
+      return units.find(x => x.id === u.id) === u && u.ownerId === ME()
+        && isUnitInPlayerTerritory(u) && u.replaceUsedThisTurn !== true
         && computeUnitReplacements(u).length > 0;
     }
 
@@ -9048,12 +9058,38 @@ async function boot(): Promise<void> {
     }
 
     /** Okno zamiany dla grupy `index` łańcucha; kolejne typy idą same (Zastąp / Pomiń), Zakończ/Esc przerywa. */
-    function openUnitReplaceGroupPicker(chain: UnitReplaceChain, index: number): void {
+    function openUnitReplaceGroupPicker(chain: UnitReplaceChain, index: number, authority?: {
+      ownerId: number;
+      openedTurn: number;
+      snapshots: Array<Array<{ unit: RuntimeUnit; id: RuntimeUnit['id']; ownerId: number; typeId: string; isGeneral: boolean; used: boolean }>>;
+      }): void {
+      // Capture the entire selection only once, before the first picker. A later
+      // callback cannot grant itself fresh authority when a seat/turn/unit changed.
+      if (!authority) {
+        if (index !== 0) return;
+        authority = {
+          ownerId: ME(), openedTurn: turn,
+          snapshots: chain.groups.map(group => group.map(unit => ({ unit, id: unit.id,
+            ownerId: unit.ownerId, typeId: unit.typeId, isGeneral: unit.isGeneral === true,
+            used: unit.replaceUsedThisTurn === true }))),
+        };
+      }
+      const original = authority;
+      const isCurrent = () => turn === original.openedTurn && ME() === original.ownerId
+        && chain.groups.length === original.snapshots.length
+        && original.snapshots.every((snaps, gi) => chain.groups[gi]?.length === snaps.length
+          && snaps.every((snap, ui) => chain.groups[gi]?.[ui] === snap.unit
+            && units.find(x => x.id === snap.id) === snap.unit
+            && snap.unit.ownerId === snap.ownerId && snap.ownerId === original.ownerId
+            && snap.unit.typeId === snap.typeId && (snap.unit.isGeneral === true) === snap.isGeneral
+            && (snap.unit.replaceUsedThisTurn === true) === snap.used));
+      const stale = () => showHintMessage('Zastąp: wybór nieaktualny — otwórz panel ponownie.', 3200);
+      if (!isCurrent()) { stale(); return; }
       const { groups } = chain;
       if (index >= groups.length) return;
       const group = groups[index]?.filter(unitReplaceEligible) ?? [];
       if (group.length === 0) {
-        openUnitReplaceGroupPicker(chain, index + 1);
+        openUnitReplaceGroupPicker(chain, index + 1, original);
         return;
       }
       const sample = group[0]!;
@@ -9063,7 +9099,16 @@ async function boot(): Promise<void> {
         computeUnitReplacements(sample),
         item => lookupUnitDef(item.id),
       );
-      const label = (sample.isGeneral === true ? '★ Wódz: ' : '') + sample.typeId;
+      const sourceTypeId = sample.typeId;
+      const label = (sample.isGeneral === true ? '★ Wódz: ' : '') + sourceTypeId;
+      const offeredIds = new Set(ordered.map(it => it.id));
+      let resolved = false;
+      const resolve = () => {
+        if (resolved) return false;
+        resolved = true;
+        if (!isCurrent()) { stale(); return false; }
+        return true;
+      };
       showUnitReplacePicker({
         unitName: label,
         count: n,
@@ -9093,24 +9138,33 @@ async function boot(): Promise<void> {
           };
         }),
         onPick: (newTypeId) => {
+          if (!resolve()) return;
+          if (!offeredIds.has(newTypeId)) { stale(); return; }
           let done = 0;
           for (const gu of group) {
-            if (performUnitReplace(gu.id, newTypeId, true)) done++;
-            else break;
+            if (performUnitReplace(gu.id, newTypeId, true)) {
+              done++;
+              // Only successful, authorized changes update the expected snapshot.
+              // Never refresh identity, owner, role, or turn from live state.
+              const snap = original.snapshots[index]!.find(s => s.unit === gu)!;
+              snap.typeId = newTypeId;
+              snap.used = true;
+            } else break;
           }
           const failed = n - done;
           const hint = unitReplaceHintWithTail(chain, index,
-            'Zastąp: ' + sample.typeId + ' → ' + newTypeId + ' ×' + done
+            'Zastąp: ' + sourceTypeId + ' → ' + newTypeId + ' ×' + done
               + (failed > 0 ? ' (nie zastąpiono ' + failed + ' z ' + n + ' — brak zasobów/limit)' : ''));
           showHintMessage(hint.text, hint.ms);
-          openUnitReplaceGroupPicker(chain, index + 1);
+          openUnitReplaceGroupPicker(chain, index + 1, original);
         },
         onSkip: () => {
+          if (!resolve()) return;
           const hint = unitReplaceHintWithTail(chain, index, 'Zastąp: pominięto typ ' + sample.typeId + ' ×' + n);
           showHintMessage(hint.text, hint.ms);
-          openUnitReplaceGroupPicker(chain, index + 1);
+          openUnitReplaceGroupPicker(chain, index + 1, original);
         },
-        onCancel: () => unitReplaceChainStopped(chain, index),
+        onCancel: () => { if (resolve()) unitReplaceChainStopped(chain, index); },
       });
     }
 
@@ -9135,6 +9189,8 @@ async function boot(): Promise<void> {
         item => lookupUnitDef(item.id),
       );
       const ownerPool = ownerSurowcePoolFor(u.ownerId);
+      const opened = { id: u.id, ownerId: u.ownerId, typeId: u.typeId, isGeneral: u.isGeneral === true, turn };
+      const offeredIds = new Set(orderedReplacements.map(it => it.id));
       showUnitReplacePicker({
         unitName: u.typeId,
         skarb: player.skarbiec,
@@ -9160,7 +9216,16 @@ async function boot(): Promise<void> {
             ),
           };
         }),
-        onPick: (newTypeId) => performUnitReplace(u.id, newTypeId),
+        onPick: (newTypeId) => {
+          if (!offeredIds.has(newTypeId) || turn !== opened.turn || ME() !== opened.ownerId
+            || units.find(x => x.id === opened.id) !== u || u.ownerId !== opened.ownerId
+            || u.typeId !== opened.typeId || (u.isGeneral === true) !== opened.isGeneral
+            || u.replaceUsedThisTurn === true) {
+            showHintMessage('Zastąp: wybór nieaktualny — otwórz panel ponownie.', 3200);
+            return;
+          }
+          performUnitReplace(opened.id, newTypeId);
+        },
       });
     }
 
@@ -9174,6 +9239,7 @@ async function boot(): Promise<void> {
         gateReason: (u, newTypeId) => {
           const newDef = lookupUnitDef(newTypeId);
           if (!newDef) return 'nieznana jednostka';
+          if (u.ownerId !== ownerId || newTypeId === u.typeId) return 'Zastąp: nieaktualna jednostka lub wybór';
           if (isSiegeEngineDef(newDef)) return 'Machiny oblężnicze można budować wyłącznie podczas oblężenia.';
           // R-WEB-SUPER-UNIT-LIMIT-ONE-NOT-ENFORCED-Q1: zamiana nie może dać drugiej sztuki Super-jednostki
           // (żywa albo opłacona w kolejce któregokolwiek miasta) -- egzekucja po stronie wykonania.
@@ -9183,6 +9249,12 @@ async function boot(): Promise<void> {
           if (unitStockShortfallLabel(newDef, unitReplaceCtx(u).empireResourceStock)) {
             return 'Zastąp: brak surowca dla ' + newTypeId;
           }
+          // Revalidate the exact live graph and structural unlocks before any cost/mutation,
+          // even if the picker was opened before an era/tech/building/ownership change.
+          const techs = humanTreasury ? Array.from(player.zbadane) : Array.from(unlockedTechSetForOwner(ownerId));
+          if (!availableReplacementsFor(u.typeId, data, techs, {
+            ...unitReplaceCtx(u), showStockGatedUnits: true,
+          }).some(item => item.id === newTypeId)) return 'Zastąp: zamiennik już niedostępny';
           return null;
         },
         // D1 = C (właściciel 2026-11-09): pełny koszt rekrutacji nowej jednostki -- Pieniądz + surowiec.
@@ -15942,6 +16014,17 @@ async function boot(): Promise<void> {
       return ownerExplored.size !== before;
     }
 
+    // Coherent retreat records the actual traversed BFS path, not a straight-line guess.
+    function revealCoherentRetreatPaths(paths: ReadonlyArray<CoherentRetreatPath>): void {
+      for (const move of paths) {
+        if (!isHuman(move.ownerId)) continue;
+        const ru = units.find(x => x.id === move.unitId && x.ownerId === move.ownerId);
+        const end = move.pathHexes[move.pathHexes.length - 1];
+        if (!ru || !end || ru.q !== end.q || ru.r !== end.r) continue;
+        revealPathForOwner(move.ownerId, [ru], move.pathHexes);
+      }
+    }
+
     /**
      * Re-apply fog and unit visibility after any state change.
      * Must NOT be called while gallery is active (gallery drives its own sync).
@@ -17350,12 +17433,48 @@ async function boot(): Promise<void> {
 
       // R-WEB-SIEGE-NEARBY-UNIT-LOCK-AND-JOIN-BESIEGING-ARMY-Q1: armia OBLEGAJĄCA na tym heksie
       // (poza miastem) jest celem dołączenia -- dokładamy ją do zbioru; garnizon miasta nie wchodzi.
-      const besiegersHere = besiegingUnitsOnHex(units, rep.q, rep.r, rep.ownerId)
+      let besiegersHere = besiegingUnitsOnHex(units, rep.q, rep.r, rep.ownerId)
         .filter(x => !movedSet.has(x.id));
-      const onHex = [...coLocatedForMergePrompt(units, rep.q, rep.r, rep.ownerId), ...besiegersHere];
-      const existing = onHex.filter(x => !movedSet.has(x.id));
+      let onHex = [...coLocatedForMergePrompt(units, rep.q, rep.r, rep.ownerId), ...besiegersHere];
+      let existing = onHex.filter(x => !movedSet.has(x.id));
       if (existing.length === 0) return;
 
+      const arrivingUnits = onHex.filter(x => movedSet.has(x.id));
+      // R-WEB-ARMY-MERGE-JOIN-BESIEGING-TYPEID-CRASH-Q2: gdy wszystkie ruszone jednostki są OBLEGAJĄCE
+      // (oblegaCityId), nie wchodzą do `onHex` (coLocatedForMergePrompt je pomija), więc `arrivingUnits`
+      // jest puste i `arrivingUnits[0]!` dawało `undefined` -> TypeError „reading 'typeId'” w mergeUnitRow
+      // (BOOT ERROR). Nie ma czego scalać -- bez monitu, z logiem diagnostycznym.
+      // EN: all moved units besieging -> arrivingUnits empty -> no prompt, log, return (no crash).
+      if (arrivingUnits.length === 0) {
+        console.warn('[ArmyMerge] pominięto monit: ruszone jednostki są oblegające (brak przybyłych)', movedUnitIds);
+        return;
+      }
+      // An explicit recruitment rally follows its selected living commander,
+      // not every friendly army on this segment's final hex. Keep the arriving
+      // stack distinct even when ungrouped legacy units share a hex fallback key.
+      const pinned = pinnedFollowMergeScope(units, arrivingUnits, existing);
+      if (pinned.kind === 'skip') {
+        if (arrivingUnits.some(a => existing.some(e => stackGroupIdOf(a) === stackGroupIdOf(e)))) {
+          assignSharedStackGroupId(arrivingUnits);
+          syncUnitsRender();
+        }
+        return;
+      }
+      if (pinned.kind === 'target') {
+        const general = existing.find(e => e.id === pinned.generalId)!;
+        const group = stackGroupIdOf(general);
+        const intended = existing.filter(e => stackGroupIdOf(e) === group);
+        // Detach from an unrelated legacy hex-fallback group before deferred merge.
+        if (arrivingUnits.some(a => existing.some(e => stackGroupIdOf(e) !== group
+          && stackGroupIdOf(a) === stackGroupIdOf(e)))) {
+          assignSharedStackGroupId(arrivingUnits);
+          syncUnitsRender();
+        }
+        // Keep unrelated stacks separate, including a different general on this hex.
+        existing = intended;
+        besiegersHere = besiegersHere.filter(e => stackGroupIdOf(e) === group);
+        onHex = [...arrivingUnits, ...existing];
+      }
       // P-KONIEC-TURY-ZDARZENIA-NACHODZA-NA-SIEBIE (Maciej 2026-08-14): odłóż też gdy
       // preBattle/audiencja są otwarte, NIE tylko gdy endTurnInProgress -- `finally` w
       // triggerPlayerEndTurn gasi endTurnInProgress ZANIM gracz zdąży zamknąć preBattle
@@ -17378,16 +17497,6 @@ async function boot(): Promise<void> {
         return;
       }
 
-      const arrivingUnits = onHex.filter(x => movedSet.has(x.id));
-      // R-WEB-ARMY-MERGE-JOIN-BESIEGING-TYPEID-CRASH-Q2: gdy wszystkie ruszone jednostki są OBLEGAJĄCE
-      // (oblegaCityId), nie wchodzą do `onHex` (coLocatedForMergePrompt je pomija), więc `arrivingUnits`
-      // jest puste i `arrivingUnits[0]!` dawało `undefined` -> TypeError „reading 'typeId'” w mergeUnitRow
-      // (BOOT ERROR). Nie ma czego scalać -- bez monitu, z logiem diagnostycznym.
-      // EN: all moved units besieging -> arrivingUnits empty -> no prompt, log, return (no crash).
-      if (arrivingUnits.length === 0) {
-        console.warn('[ArmyMerge] pominięto monit: ruszone jednostki są oblegające (brak przybyłych)', movedUnitIds);
-        return;
-      }
       const arrivingRow = arrivingUnits.length === 1
         ? mergeUnitRow(arrivingUnits[0]!)
         : {
@@ -17572,6 +17681,17 @@ async function boot(): Promise<void> {
       // R-WEB-ARMY-AUTO-RECRUIT-GENERAL-Q1: jednostka z panelu Rekrutacja idzie do WYBRANEGO generała.
       const general = pickRallyGeneral(u, units, () => pickNearestLeaderForUnit(u));
       const follow = generalFollowDestination(u, general);
+      if (follow && general && u.followGeneral === true && u.rallyGeneralId === general.id) {
+        // A newly born recruit must not drag an unrelated legacy hex stack
+        // away from its birth city when it starts for the chosen commander.
+        if (u.q === general.q && u.r === general.r) {
+          if (stackGroupIdOf(u) !== stackGroupIdOf(general)) {
+            promptMergeIfCoLocated([u.id], u.q, u.r, 0, 0);
+          }
+          return true;
+        }
+        if (playerStackAt(u).some(other => other.id !== u.id)) assignSharedStackGroupId([u]);
+      }
       return !!follow && planGeneralFollowMarch(u, follow.point, follow.generalTargetId, false);
     }
 
@@ -17581,8 +17701,12 @@ async function boot(): Promise<void> {
       if (!u || u.ownerId !== ME()) return;
       const coLocated = coLocatedForMergePrompt(units, u.q, u.r, u.ownerId)
         .filter(x => x.id !== newUnitId);
+      const preplannedGeneral = generalMarchPreplanned && u.rallyGeneralId
+        ? resolveRecruitGeneral(u.rallyGeneralId, units, u.ownerId).general
+        : undefined;
       const autoMarchingToGeneral = u.followGeneral === true && (generalMarchPreplanned
         ? plannedMarches.get(newUnitId)?.generalTargetId != null
+          || (preplannedGeneral !== undefined && u.q === preplannedGeneral.q && u.r === preplannedGeneral.r)
         : planSpawnedUnitFollowGeneral(newUnitId));
       if (coLocated.length > 0 && !autoMarchingToGeneral) {
         // Świeżo wyprodukowana jednostka nie wykonała żadnego ruchu tej tury —
@@ -22012,11 +22136,28 @@ async function boot(): Promise<void> {
       return civKey;
     }
 
+    /** Ranking UI nie używa historycznych pozycji startowych z allPowerOwnerIds() (AI/dyplomacja). */
+    function livingPowerRankingOwnerIds(): number[] {
+      return collectLivingPowerOwnerIds(humanSeats.humanOwnerIds, cities, units, eliminatedOwners);
+    }
+
+    /** Ranking pełnych państw nie powinien przypisywać Grecji nieznanemu ownerowi. */
+    function powerRankingLabelForOwner(ownerId: number): string {
+      const civKey = civKeyForOwnerId(ownerId);
+      if (civKey) return civDisplayNameForKey(civKey);
+      const cityName = ownerCityLabelFromMap(ownerId);
+      if (cityName?.trim() && !isTechnicalOwnerLabel(cityName)) {
+        return cityName + ' (nieznana cywilizacja)';
+      }
+      return 'Nieznana cywilizacja';
+    }
+
     /** Ranking Mocy po państwach (ownerId) — ta sama metryka co panel Moc w HUD. */
     function buildPowerRankingByOwner(): PowerOverlayData['ranking'] {
-      const eligible = filterOwnersForPowerRanking(allPowerOwnerIds(), {
+      const eligible = filterOwnersForPowerRanking(livingPowerRankingOwnerIds(), {
         cityStateOpts: ownerCityStateOpts(),
         discoveredOwners: getDiplomaticContacts(),
+        playerOwnerId: ME(),
         showAllCivs: !fogOn,
       });
       const rows = eligible.map(oid => {
@@ -22050,7 +22191,8 @@ async function boot(): Promise<void> {
           else powerEconomic += c.points;
         }
         return {
-          civ: oid === ME() ? civDisplayNameForKey(civKeyForOwner(oid)) : ownerDiploLabel(oid),
+          ownerId: oid,
+          civ: powerRankingLabelForOwner(oid),
           power: objectivePowerForOwnerEffective(oid),
           powerMilitary: Math.round(powerMilitary),
           powerEconomic: Math.round(powerEconomic),
@@ -22099,7 +22241,7 @@ async function boot(): Promise<void> {
      * per-AI-owner na potrzeby decyzji AI, nietknięty tą decyzją.
      */
     function buildAbsolutePowerRankEffective(): { rank: number; total: number } {
-      return computeAbsolutePowerRank(0, allPowerOwnerIds(), objectivePowerForOwnerEffective, {
+      return computeAbsolutePowerRank(ME(), livingPowerRankingOwnerIds(), objectivePowerForOwnerEffective, {
         cityStateOpts: ownerCityStateOpts(),
       });
     }
@@ -22138,10 +22280,8 @@ async function boot(): Promise<void> {
         : undefined;
       const absoluteRank = buildAbsolutePowerRankEffective();
       const diagMajorAi = buildAiMocDiagRows({
-        ownerIds: allPowerOwnerIds(),
-        labelForOwner: (oid) => oid === ME()
-          ? civDisplayNameForKey(civKeyForOwner(oid))
-          : ownerDiploLabel(oid),
+        ownerIds: livingPowerRankingOwnerIds(),
+        labelForOwner: powerRankingLabelForOwner,
         mocForOwner: objectivePowerForOwnerEffective,
         pracaPoolForOwner: ownerPracaPool,
         cities: cities.map(c => ({ ownerId: c.ownerId, cityId: c.id })),
@@ -30978,6 +31118,9 @@ async function boot(): Promise<void> {
       } else if (actionId === 'march-stop') {
         stopPlannedMarchForSelected();
       } else if (actionId === 'general-follow') {
+        // An explicit player toggle switches this live unit to ordinary
+        // nearest-commander following; an old recruitment pin must not retarget it.
+        delete u.rallyGeneralId;
         if (u.followGeneral === true) {
           u.followGeneral = false;
           if (plannedMarches.get(u.id)?.generalTargetId) clearPlannedMarch(u.id, true);
@@ -40603,10 +40746,9 @@ async function boot(): Promise<void> {
       structBonusPct: number,
       defQ: number,
       defR: number,
-      atkSiegeBonus: number = 0,
     ): number {
       const aLeadDef = unitDefFor(atkRoster[0]!);
-      const mAtk = rosterFieldPowerM(atkRoster) + atkSiegeBonus;
+      const mAtk = rosterFieldPowerM(atkRoster);
       const mDef = effectiveDefenderM(defRoster, terrain, structBonusPct, aLeadDef, defQ, defR);
       return autoBattleWinPct(mAtk, mDef);
     }
@@ -41144,15 +41286,34 @@ async function boot(): Promise<void> {
       );
     }
 
-    /** #51: machiny (Rola=Oblężnicza) nie liczą się w rosterFieldPowerM (decyzja 2A, pole) —
-     *  ich wkład do M ataku SZTURMU muru liczy się osobno przez siegePower(). */
-    function rosterSiegeMachinePowerM(roster: RuntimeUnit[]): number {
-      let sum = 0;
-      for (const u of roster) {
-        const def = unitDefFor(u);
-        if (isSiegeUnit(def)) sum += siegePower(def).total;
+    /** Auto-szturm: machiny nie dodają własnego M ataku. Każda uprawniona
+     *  machina osłabia już wyliczoną pełną moc obrońcy; limit 50 pp.
+     *  Pierwsza machina jednocześnie spełnia istniejący warunek szturmu. */
+    function siegeAutoCombatPower(
+      atkRoster: RuntimeUnit[],
+      defRoster: RuntimeUnit[],
+      terrain: string,
+      structBonusPct: number,
+      atkLeadDef: Record<string, unknown>,
+      q: number,
+      r: number,
+    ): { mAtk: number; mDef: number } {
+      let reductionPct = 0;
+      for (const u of atkRoster) {
+        if (!isSiegeUnit(unitDefFor(u))) continue;
+        switch (u.typeId) {
+          case 'Taran': reductionPct += 5; break;
+          case 'Taran okuty': reductionPct += 7; break;
+          case 'Wieża oblężnicza': reductionPct += 8; break;
+          case 'Katapulta': reductionPct += 10; break;
+          // Nieznany typ oblężniczy zachowuje dotychczasowe prawo szturmu,
+          // lecz nie otrzymuje niezatwierdzonego procentu.
+        }
       }
-      return Math.round(sum * 10) / 10;
+      const mAtk = rosterFieldPowerM(atkRoster);
+      const effectiveMDef = effectiveDefenderM(defRoster, terrain, structBonusPct, atkLeadDef, q, r);
+      const mDef = effectiveMDef * (100 - Math.min(50, reductionPct)) / 100;
+      return { mAtk, mDef };
     }
 
     function effectiveDefenderM(
@@ -41775,8 +41936,10 @@ async function boot(): Promise<void> {
           // can't retreat a second time even if onCancel fires despite the greyed-out
           // button.
           if (playerDefends && !defenderLockedByGarnizon && !retreatExhaustedThisTurn) {
-            applyDefenderPreBattleRetreat({
+            const coherentRetreatPaths = applyDefenderPreBattleRetreat({
               units,
+              cities,
+              stackLimit: armyStackLimit(),
               battleQ: battleHex.q,
               battleR: battleHex.r,
               atkRoster: atkRosterRef,
@@ -41784,6 +41947,7 @@ async function boot(): Promise<void> {
               isPassableHex: retreatHexPassable,
               isUnitAt: isOccupiedHex,
             });
+            revealCoherentRetreatPaths(coherentRetreatPaths);
             // P-WYCOFANIE-JEDNORAZOWE-TURA: oznacz cały roster obrony jako "wycofany
             // w tej turze" -- blokuje kolejne wycofanie przy następnym ataku na te
             // jednostki w tej samej turze (patrz RuntimeUnit.retreatedThisTurn).
@@ -41944,6 +42108,7 @@ async function boot(): Promise<void> {
         units,
         map,
         cities,
+        stackLimit: armyStackLimit(),
         // R-WEB-BATTLE-RETREAT-LIMIT-3-PER-TURN-THEN-DESTROYED-Q1: obrona wyczerpala limit
         // odwrotow w tej turze (garnizon i miasto poza tym limitem -- bez zmian).
         defRetreatBudgetExhausted: !cityOnHex
@@ -41992,6 +42157,7 @@ async function boot(): Promise<void> {
         const ru = units.find(x => String(x.id) === rid);
         if (ru && ru.ownerId === ME()) revealPathForOwner(ru.ownerId, [ru], [{ q: battleQ, r: battleR }, { q: ru.q, r: ru.r }]);
       }
+      revealCoherentRetreatPaths(postBattleRes.coherentRetreatPaths);
       // R-WEB-ELIMINATION-SCREEN-SPECTACULAR-Q1: straty obu stron do kronik (atrybucja per
       // właściciel). Polegli = jednostki rosteru, których nie ma już w `units`. Wirtualna
       // Milicja (poza units[]) nie jest liczona.
@@ -44535,8 +44701,7 @@ async function boot(): Promise<void> {
       try {
         const atkStartSnap = snapshotRosterPositions(atkRoster);
         const aLeadDef = unitDefFor(atkRoster[0]!);
-        const mAtk = rosterFieldPowerM(atkRoster) + rosterSiegeMachinePowerM(atkRoster);
-        const mDef = effectiveDefenderM(defRoster, dTeren, dStructBonus, aLeadDef, city.q, city.r);
+        const { mAtk, mDef } = siegeAutoCombatPower(atkRoster, defRoster, dTeren, dStructBonus, aLeadDef, city.q, city.r);
         const powerRes = resolveAutoBattleByPower({ mAtk, mDef, rng: autoBattleRng(city.q, city.r, atkRoster[0]!.id) });
         if (powerRes.winner === 'none') return;
 
@@ -44631,15 +44796,10 @@ async function boot(): Promise<void> {
 
       const atkLeadDef = unitDefFor(atkRoster[0]!);
       const defSideTitle = defenderSideTitle(city, defRoster);
-      const szanse = preBattleSzanseAtkPct(
-        atkRoster,
-        defRoster,
-        dTeren,
-        dStructBonus,
-        city.q,
-        city.r,
-        rosterSiegeMachinePowerM(atkRoster),
+      const siegePowerPreview = siegeAutoCombatPower(
+        atkRoster, defRoster, dTeren, dStructBonus, atkLeadDef, city.q, city.r,
       );
+      const szanse = autoBattleWinPct(siegePowerPreview.mAtk, siegePowerPreview.mDef);
 
       const atkCivLabel = civLabelForOwner(anchor.ownerId);
       const defCivLabel = civLabelForOwner(city.ownerId);
@@ -44723,8 +44883,7 @@ async function boot(): Promise<void> {
         try {
           const atkLead = atkRosterRef[0]!;
           const aLeadDef = unitDefFor(atkLead);
-          const mAtk = rosterFieldPowerM(atkRosterRef) + rosterSiegeMachinePowerM(atkRosterRef);
-          const mDef = effectiveDefenderM(defRosterRef, dTeren, dStructBonus, aLeadDef, city!.q, city!.r);
+          const { mAtk, mDef } = siegeAutoCombatPower(atkRosterRef, defRosterRef, dTeren, dStructBonus, aLeadDef, city!.q, city!.r);
           const powerRes = resolveAutoBattleByPower({ mAtk, mDef, rng: autoBattleRng(city!.q, city!.r, atkLead.id) });
           if (powerRes.winner === 'none') {
             showHintMessage('Szturm: brak sił bojowych w składzie', 3000);

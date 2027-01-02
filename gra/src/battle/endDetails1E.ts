@@ -203,8 +203,10 @@ function buildSideColumn(side: 'atk' | 'def', data: EndDetailsSideData, isWinner
     esc(data.roleLabel) + '</div></div>' +
     '<div class="tnum" style="text-align:right;flex-shrink:0;">' +
     '<div style="font:700 15px ' + BATTLE_FONT + ';color:' + BATTLE_TEXT + ';">' +
-    data.totalBefore + ' → <b style="color:' + afterColor + ';">' + data.totalAfter + '</b></div>' +
-    '<div style="font-size:10px;color:' + BATTLE_TEXT_DIM + ';">ludzi po bitwie</div></div>';
+    Math.round(data.totalBefore) + ' → <b style="color:' + afterColor + ';">' + Math.round(data.totalAfter) + '</b></div>' +
+    '<div style="font-size:10px;color:' + BATTLE_TEXT_DIM + ';">ludzi po bitwie</div>' +
+    '<div style="font-size:11px;color:' + BATTLE_TEXT_DIM + ';">Straty: ' +
+    Math.max(0, Math.round(data.totalBefore - data.totalAfter)).toLocaleString('pl-PL') + '</div></div>';
   col.appendChild(hdr);
 
   const scroll = document.createElement('div');

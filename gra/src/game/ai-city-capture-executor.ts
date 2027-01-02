@@ -21,6 +21,8 @@ export interface AiCityMoveUnit {
   q: number;
   r: number;
   ruchLeft: number;
+  /** Canonical committed siege lock; cleared only by the siege lifecycle. */
+  oblegaCityId?: string;
 }
 
 export interface AiCityMoveCity {
@@ -87,6 +89,9 @@ export function executeAiCityMove(
   opts: ExecuteAiCityMoveOptions,
 ): ExecuteAiCityMoveResult {
   const { command, unit } = opts;
+  // Stale or late ordinary orders cannot bypass the committed siege lock, even with zero MP.
+  // Assault, retreat and canonical endMapSiege are separate paths.
+  if (unit.oblegaCityId) return { moved: false, captured: false, path: [] };
   const destinationCity = opts.cities.find(
     city => city.q === command.toQ
       && city.r === command.toR

@@ -13,7 +13,8 @@ import { applyPostCaptureLawOnCapture } from './post-capture-law';
 import type { RuntimeUnit } from '../units/setup';
 import type { BattleEventLog } from '../units/battleRoster';
 import { hexNeighborCoords, isCivilianUnit } from '../units/setup';
-import { syncStackRuchLeft, allDefendersFortifiedInGarnizon } from './armyMerge';
+import { syncStackRuchLeft, allDefendersFortifiedInGarnizon, stackGroupIdOf, freshStackGroupId } from './armyMerge';
+import { stackFreeSlots } from './army-stack-limit';
 import { recordRetreatOnRoster } from './battle-retreat-limit';
 import { applyLossPctToRoster, isFieldBattleUnit } from './auto-battle-power';
 import type { UnitPowerInput } from './unit-power';
@@ -35,6 +36,8 @@ export interface PostBattleMapInput {
   units: RuntimeUnit[];
   map: GameMap;
   cities: City[];
+  /** Production uses the single armyStackLimit(); absent legacy callers may only move a whole stack to an empty hex. */
+  stackLimit?: number;
   battleQ: number;
   battleR: number;
   atkAnchor: RuntimeUnit;
@@ -93,8 +96,16 @@ export function battleReserveNotice(
   return parts.join('');
 }
 
+export interface CoherentRetreatPath {
+  unitId: RuntimeUnit['id'];
+  ownerId: number;
+  pathHexes: ReadonlyArray<{ q: number; r: number }>;
+}
+
 export interface PostBattleMapResult {
   removedIds: string[];
+  /** Exact traversed fallback paths; separate from historical two-hex cascade IDs. */
+  coherentRetreatPaths: CoherentRetreatPath[];
   /**
    * R-WEB-BATTLE-DEFEAT-SURVIVOR-RETREAT-TWO-HEX-Q1: ocalali PRZEGRANEJ strony, ktorzy
    * cofneli sie o 2 heksy (id), oraz ci, dla ktorych nie bylo legalnej trasy 2 heksow
@@ -271,6 +282,8 @@ export function pickRetreatTargetTowardAttackerSide(input: PostBattleMapInput): 
 
 export interface DefenderPreBattleRetreatInput {
   units: RuntimeUnit[];
+  cities?: City[];
+  stackLimit?: number;
   battleQ: number;
   battleR: number;
   atkRoster: RuntimeUnit[];
@@ -279,17 +292,18 @@ export interface DefenderPreBattleRetreatInput {
   isUnitAt: (q: number, r: number, exceptId?: string | number) => boolean;
 }
 
-/** Taktyczne wycofanie obrońcy przed bitwą — fan-out 1 heks od atakującego, bez strat HP. */
-export function applyDefenderPreBattleRetreat(input: DefenderPreBattleRetreatInput): void {
+/** Taktyczne wycofanie obrońcy przed bitwą — spójny stos od atakującego, bez strat HP. */
+export function applyDefenderPreBattleRetreat(input: DefenderPreBattleRetreatInput): CoherentRetreatPath[] {
   const defAlive = input.defRoster
     .map(r => liveUnit(input.units, r.id))
     .filter((u): u is RuntimeUnit => !!u);
-  if (defAlive.length === 0) return;
+  if (defAlive.length === 0) return [];
 
   const pbInput: PostBattleMapInput = {
     units: input.units,
     map: {} as GameMap,
-    cities: [],
+    cities: input.cities ?? [],
+    stackLimit: input.stackLimit,
     battleQ: input.battleQ,
     battleR: input.battleR,
     atkAnchor: input.atkRoster[0]!,
@@ -305,7 +319,9 @@ export function applyDefenderPreBattleRetreat(input: DefenderPreBattleRetreatInp
 
   const lead = pickLiveDefLead(pbInput, defAlive) ?? defAlive[0]!;
   const dir = pickRetreatTargetAwayFromAttacker(pbInput);
-  placeFanOutGroup(pbInput, defAlive, lead, dir, false);
+  const paths: CoherentRetreatPath[] = [];
+  placeFanOutGroup(pbInput, defAlive, lead, dir, paths, false);
+  return paths;
 }
 
 
@@ -356,12 +372,14 @@ function tryTwoHexRetreat(
   if (dq === 0 && dr === 0) return done;
   const groups = new Map<string, RuntimeUnit[]>();
   for (const u of members) {
-    const k = u.q + ',' + u.r;
+    const k = u.ownerId + '|' + u.q + ',' + u.r;
     const g = groups.get(k);
     if (g) g.push(u); else groups.set(k, [u]);
   }
   for (const g of groups.values()) {
     const head = g[0]!;
+    // Same 2/1 cascade, but never relocate an oversized group past the actual army limit.
+    if (input.stackLimit != null && (!Number.isSafeInteger(input.stackLimit) || input.stackLimit < g.length)) continue;
     const ids = new Set<string | number>(g.map(x => x.id));
     const q1 = head.q + dq;
     const r1 = head.r + dr;
@@ -432,57 +450,135 @@ function tryRetreatCascade(
   return done;
 }
 
+type RetreatTile = { q: number; r: number; room: number; order: number; path: ReadonlyArray<{ q: number; r: number }> };
+type RetreatPart = { tile: RetreatTile; members: RuntimeUnit[] };
+
+/** Reachable ring, not a jump along an occupied line. Keep the requested direction first. */
+function coherentRetreatTiles(
+  input: PostBattleMapInput, group: RuntimeUnit[], dq: number, dr: number,
+): RetreatTile[] {
+  const head = group[0]!;
+  if (dq === 0 && dr === 0) return [];
+  const ids = new Set(group.map(x => x.id));
+  const order = hexNeighborCoords(0, 0).sort((a, b) =>
+    axialDist(a.q, a.r, dq, dr) - axialDist(b.q, b.r, dq, dr));
+  const visited = new Set<string>([head.q + ',' + head.r]);
+  const queue = [{ q: head.q, r: head.r, depth: 0, path: [{ q: head.q, r: head.r }] }];
+  const tiles: RetreatTile[] = [];
+  for (let cursor = 0; cursor < queue.length; cursor++) {
+    const cur = queue[cursor]!;
+    if (cur.depth >= 3) continue;
+    for (const d of order) {
+      const q = cur.q + d.q, r = cur.r + d.r, key = q + ',' + r;
+      if (visited.has(key)) continue;
+      visited.add(key);
+      // A retreat never crosses a foreign unit/city or impassable terrain, including #23 field fallback restriction.
+      if ((q === input.battleQ && r === input.battleR) || !retreatHexFreeForGroup(input, q, r, ids, head.ownerId, false)) continue;
+      const path = [...cur.path, { q, r }];
+      queue.push({ q, r, depth: cur.depth + 1, path });
+      const limit = input.stackLimit;
+      const room = limit === undefined
+        ? (retreatHexFreeForGroup(input, q, r, ids, head.ownerId, true) ? group.length : 0)
+        : Number.isSafeInteger(limit) && limit > 0 ? stackFreeSlots(input.units, head.ownerId, q, r, limit, ids) : 0;
+      if (room > 0) tiles.push({ q, r, room, order: tiles.length, path });
+    }
+  }
+  return tiles;
+}
+
+/** Whole group preferred. Only if impossible, find a complete adjacent capacity split before moving anybody. */
+function planCoherentRetreat(input: PostBattleMapInput, group: RuntimeUnit[], dq: number, dr: number): RetreatPart[] | null {
+  const tiles = coherentRetreatTiles(input, group, dq, dr);
+  const together = tiles.find(t => t.room >= group.length);
+  if (together) return [{ tile: together, members: group }];
+  if (input.stackLimit === undefined) return null;
+  // Largest connected capacity first. Commander stays in the primary subset.
+  const sorted = [...tiles].sort((a, b) => b.room - a.room || a.order - b.order);
+  const ordered = [...group].sort((a, b) => Number(b.isGeneral === true) - Number(a.isGeneral === true));
+  for (const seed of sorted) {
+    const selected = [seed];
+    let room = seed.room;
+    while (room < group.length) {
+      const next = sorted.find(t => !selected.includes(t) &&
+        selected.some(s => axialDist(s.q, s.r, t.q, t.r) === 1));
+      if (!next) break;
+      selected.push(next);
+      room += next.room;
+    }
+    if (room < group.length) continue;
+    let offset = 0;
+    const plan: RetreatPart[] = [];
+    for (const t of selected) {
+      const members = ordered.slice(offset, offset + t.room);
+      if (members.length > 0) plan.push({ tile: t, members });
+      offset += members.length;
+      if (offset === group.length) return plan;
+    }
+  }
+  return null; // No complete coherent legal plan: leave all survivors in place, no teleport/destruction.
+}
+
+function applyCoherentRetreat(input: PostBattleMapInput, group: RuntimeUnit[], plan: RetreatPart[], paths: CoherentRetreatPath[]): void {
+  const originalId = stackGroupIdOf(group[0]!);
+  const groupIds = new Set(group.map(u => u.id));
+  const hadExplicitId = group.some(u => u.stackGroupId != null && u.stackGroupId !== '');
+  for (const [i, part] of plan.entries()) {
+    const { q, r } = part.tile;
+    const sharesWithOther = input.units.some(u => u.q === q && u.r === r && !groupIds.has(u.id));
+    // Preserve original explicit identity on the commander/primary subset. Distinct reserve parts or
+    // legacy groups sharing a hex acquire their own group id, never an implicit unrelated merge.
+    const id = i > 0 ? freshStackGroupId(group[0]!.ownerId)
+      : hadExplicitId ? originalId : (plan.length > 1 || sharesWithOther) ? freshStackGroupId(group[0]!.ownerId) : undefined;
+    for (const u of part.members) {
+      u.q = q;
+      u.r = r;
+      if (id !== undefined) u.stackGroupId = id;
+      paths.push({ unitId: u.id, ownerId: u.ownerId, pathHexes: part.tile.path.map(h => ({ q: h.q, r: h.r })) });
+    }
+  }
+}
+
 function placeFanOutGroup(
   input: PostBattleMapInput,
   roster: RuntimeUnit[],
   lead: RuntimeUnit,
   direction: { q: number; r: number },
+  paths: CoherentRetreatPath[],
   stayOnCityCenter = false,
   twoHex?: { retreated: string[]; noRoute: string[] },
 ): void {
   const dq = direction.q - input.battleQ;
   const dr = direction.r - input.battleR;
   const order = [lead, ...roster.filter(u => u.id !== lead.id)];
-
+  const seen = new Set<string>();
+  const movable = order
+    .map(ref => liveUnit(input.units, ref.id))
+    .filter((u): u is RuntimeUnit => !!u)
+    .filter(u => {
+      if (seen.has(u.id)) return false;
+      seen.add(u.id);
+      return !(stayOnCityCenter && input.cityOnBattleHex
+        && u.q === input.cityOnBattleHex.q && u.r === input.cityOnBattleHex.r);
+    });
   let twoHexDone = new Set<string | number>();
   if (twoHex) {
-    const movable = order
-      .map(ref => liveUnit(input.units, ref.id))
-      .filter((u): u is RuntimeUnit => !!u)
-      .filter(u => !(stayOnCityCenter && input.cityOnBattleHex
-        && u.q === input.cityOnBattleHex.q && u.r === input.cityOnBattleHex.r));
     twoHexDone = tryRetreatCascade(input, movable, retreatDirectionCascade(input, direction));
     for (const id of twoHexDone) twoHex.retreated.push(String(id));
     for (const u of movable) if (!twoHexDone.has(u.id)) twoHex.noRoute.push(String(u.id));
   }
 
-  for (const ref of order) {
-    const u = liveUnit(input.units, ref.id);
-    if (!u) continue;
+  // Group by original position AND actual stack identity; never re-merge distinct armies merely because they share a hex.
+  const groups = new Map<string, RuntimeUnit[]>();
+  for (const u of movable) {
     if (twoHexDone.has(u.id)) continue;
-
-    if (stayOnCityCenter && input.cityOnBattleHex &&
-        u.q === input.cityOnBattleHex.q && u.r === input.cityOnBattleHex.r) {
-      continue;
-    }
-
-    let placed = false;
-    for (let step = 1; step <= 3; step++) {
-      const tq = u.q + dq * step;
-      const tr = u.r + dr * step;
-      if (!input.isPassableHex(tq, tr)) break;
-      if (!input.isUnitAt(tq, tr, u.id)) {
-        u.q = tq;
-        u.r = tr;
-        placed = true;
-        break;
-      }
-    }
-
-    if (!placed) {
-      // Brak wolnego heksu na fan-out — zostaje na miejscu (rout ≠ usunięcie z mapy).
-      u.defLossesThisTurn = (u.defLossesThisTurn ?? 0) + 1;
-    }
+    const k = JSON.stringify([u.ownerId, u.q, u.r, stackGroupIdOf(u)]);
+    const g = groups.get(k);
+    if (g) g.push(u); else groups.set(k, [u]);
+  }
+  for (const g of groups.values()) {
+    const plan = planCoherentRetreat(input, g, dq, dr);
+    if (plan) applyCoherentRetreat(input, g, plan, paths);
+    else for (const u of g) u.defLossesThisTurn = (u.defLossesThisTurn ?? 0) + 1;
   }
 }
 
@@ -498,6 +594,7 @@ function pickLiveDefLead(
 /** Ocalali obrońcy odwrót o 2 heksy od zwycięzcy (R-WEB-BATTLE-DEFEAT-SURVIVOR-RETREAT-TWO-HEX-Q1; bez trasy 2 heksów: dawny fan-out). Pierwotnie −1 heks (pole i miasto — Maciej B 2026-06-26). Centrum miasta = wipe przed fan-out. */
 function retreatDefendersAfterAtkWin(
   input: PostBattleMapInput,
+  paths: CoherentRetreatPath[],
   twoHex?: { retreated: string[]; noRoute: string[] },
 ): void {
   const defAlive = input.defRoster
@@ -507,10 +604,10 @@ function retreatDefendersAfterAtkWin(
   if (!lead) return;
 
   const dir = pickRetreatTargetAwayFromAttacker(input);
-  placeFanOutGroup(input, defAlive, lead, dir, !!input.cityOnBattleHex, twoHex);
+  placeFanOutGroup(input, defAlive, lead, dir, paths, !!input.cityOnBattleHex, twoHex);
 }
 
-function retreatDefendersOnTie(input: PostBattleMapInput): void {
+function retreatDefendersOnTie(input: PostBattleMapInput, paths: CoherentRetreatPath[]): void {
   const defAlive = input.defRoster
     .map(r => liveUnit(input.units, r.id))
     .filter((u): u is RuntimeUnit => !!u);
@@ -518,7 +615,7 @@ function retreatDefendersOnTie(input: PostBattleMapInput): void {
   if (!lead) return;
 
   const dir = pickRetreatTargetAwayFromAttacker(input);
-  placeFanOutGroup(input, defAlive, lead, dir, !!input.cityOnBattleHex);
+  placeFanOutGroup(input, defAlive, lead, dir, paths, !!input.cityOnBattleHex);
 }
 
 /**
@@ -527,6 +624,11 @@ function retreatDefendersOnTie(input: PostBattleMapInput): void {
  */
 function moveAtkRosterOntoBattleHex(input: PostBattleMapInput): void {
   const anchor = input.atkAnchor;
+  // No legal group retreat can leave surviving field defenders on the contested hex. Do not stack opponents there.
+  if (!input.cityOnBattleHex && input.defRoster.some(ref => {
+    const u = liveUnit(input.units, ref.id);
+    return u && u.ownerId !== anchor.ownerId && u.q === input.battleQ && u.r === input.battleR;
+  })) return;
   const anchorStart = input.atkStart.get(anchor.id);
   const liveAtk = input.atkRoster
     .map(r => liveUnit(input.units, r.id))
@@ -628,6 +730,7 @@ function registerVeteranProgressAfterBattle(input: PostBattleMapInput): void {
 export function applyPostBattleMap(input: PostBattleMapInput): PostBattleMapResult {
   const removedIds: string[] = [];
   const twoHex = { retreated: [] as string[], noRoute: [] as string[] };
+  const coherentRetreatPaths: CoherentRetreatPath[] = [];
   let defenderAnnihilated = false;
   let attackerAnnihilated = false;
   let defenderAnnihilatedUnitCount = 0;
@@ -669,7 +772,7 @@ export function applyPostBattleMap(input: PostBattleMapInput): PostBattleMapResu
       }
       defenderAnnihilated = true;
     } else {
-      retreatDefendersAfterAtkWin(input, fieldTwoHex);
+      retreatDefendersAfterAtkWin(input, coherentRetreatPaths, fieldTwoHex);
       // Każdy odwrót ocalałych liczy się do limitu tury (wspólny licznik rosteru);
       // przy garnizonie nie ma odwrotu, więc nic nie liczymy (bez zmian).
       const survivorsLeft = input.defRoster
@@ -711,14 +814,15 @@ export function applyPostBattleMap(input: PostBattleMapInput): PostBattleMapResu
     const stayCity = !!input.cityOnBattleHex;
     const atkAlive = input.atkRoster.map(r => liveUnit(input.units, r.id)).filter(Boolean) as RuntimeUnit[];
     if (atkAlive.length > 0) {
-      placeFanOutGroup(input, atkAlive, input.atkAnchor, atkDir, stayCity);
+      placeFanOutGroup(input, atkAlive, input.atkAnchor, atkDir, coherentRetreatPaths, stayCity);
     }
-    retreatDefendersOnTie(input);
+    retreatDefendersOnTie(input, coherentRetreatPaths);
   }
 
   spendAttackMpOnLive(input.units, input.atkRoster, input.atkAnchor.id);
   return {
     removedIds,
+    coherentRetreatPaths,
     retreatedTwoHexIds: twoHex.retreated,
     retreatNoTwoHexRouteIds: twoHex.noRoute,
     defenderAnnihilatedByRetreatLimit: defenderAnnihilated,

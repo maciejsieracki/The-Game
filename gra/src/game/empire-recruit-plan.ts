@@ -231,8 +231,8 @@ export function executeEmpireRecruitment(args: {
   // Jedna runda ponownego planowania: sztuki miast, które silnik odrzucił (np. oblężenie między planem
   // a zakupem), są rozkładane na pozostałe zdolne miasta (odrzucone wykluczone; kolejka przyjętych
   // miast uwzględnia już przyjęte sztuki, więc rozkład pozostaje równomierny).
-  // ZAŁOŻENIE: `enqueueRecruitment` (production.ts) nie ma limitu długości kolejki ani garnizonu,
-  // więc `maxNewSlots` nie jest przekazywane z main.ts (planer je wspiera, brak źródła limitu).
+  // `maxNewSlots` (jeśli podane) to miejsce na heksie miasta po uwzględnieniu żywych
+  // jednostek i wszystkich opłaconych wpisów. Po sukcesie odliczamy nowe rezerwacje.
   const perCityMap = new Map<string, number>();
   let accepted = 0;
   let pending = cap;
@@ -253,7 +253,9 @@ export function executeEmpireRecruitment(args: {
       .filter(c => !refused.has(c.cityId))
       .map(c => {
         const got = perCityMap.get(c.cityId) ?? 0;
-        return got > 0 ? { ...c, queuedOfType: c.queuedOfType + got, queueLength: c.queueLength + got } : c;
+        return got > 0 ? { ...c, queuedOfType: c.queuedOfType + got, queueLength: c.queueLength + got,
+          maxNewSlots: c.maxNewSlots === undefined ? undefined : Math.max(0, c.maxNewSlots - got),
+        } : c;
       });
   }
   const perCity: RecruitAssignment[] = [...perCityMap.entries()]
