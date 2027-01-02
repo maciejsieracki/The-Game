@@ -29,3 +29,6 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 
 ## DOPISEK D5 (runda 2)
 Kolejka CI zeszła: jest już co najmniej 10 zakończonych przebiegów po partii 26. Powtórzyć pomiar K1/K2 i uwzględnić uwagi 1-4 Evaluatora z rundy 1. Czerwone przebiegi nazwać (workflow, job, krok z błędem) bez rerunów.
+
+## DOPISEK D5 (rozstrzygnięcie techniczne po rundzie 3)
+Czas CPU (user) jest niemierzalny z danych CI — przyjęte; wystarczy czas ściany i jawna adnotacja. Nie wymagać go. Rejestr działu to dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md na gałęzi wip. Poprawka czerwonych Fixture generators to rust-port-wip/claude-d5-fcfm-fc@c7aacb0c4b (w chwili pisania nie jest na wip) — wystarczy odnotować.
