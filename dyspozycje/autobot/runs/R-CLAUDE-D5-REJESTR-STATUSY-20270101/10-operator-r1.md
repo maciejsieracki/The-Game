@@ -18,11 +18,13 @@ GOAL: sprawdzić statusy pozycji sekcji D5 w rejestrze względem faktycznego sta
 | Stan | PRZED (rejestr) | PO (proponowane, rejestr nietknięty) |
 |---|---|---|
 | ✅ | 211 | 213 (+103, +186) |
-| ▶ W TOKU | 5 | 4 (−186; 234 to to zadanie) |
+| ▶ W TOKU | 4 | 3 (−186) |
 | ⏸ | 2 | 2 |
 | ⏳ | 1 | 0 (103 → ✅) |
-| bez znacznika statusu | 22 | 22 |
+| bez znacznika statusu | 23 (w tym 234) | 23 (w tym 234) |
 | Razem | 241 | 241 |
+
+Zasada liczenia (poprawka, Obrona R1, zarzut 4): liczy się pierwszy znacznik statusu w treści pozycji. Pozycja 88 ma „✅” przed „⏸” → liczona jako ✅; pozycja 103 ma „⏳” przed „✅” → liczona jako ⏳ przed zmianą. Pozycja 234 nie ma znacznika → bez znacznika. Źródło liczb: skrypt nad `ZADANIA-DZIALOW.md`, sekcja D5 (wiersze 371–615), wynik PRZED: ✅ 211, ▶ 4, ⏸ 2, ⏳ 1, bez 23 (suma 241).
 
 Zmiany w rejestrze: brak (K3: zmiany tylko w katalogu runu). Pozycje „GOTOWE DO INTEGRACJI” na wip są rozjazdem danych, nie zmianą stanu — patrz §Rozjazdy.
 
@@ -30,7 +32,7 @@ Zmiany w rejestrze: brak (K3: zmiany tylko w katalogu runu). Pozycje „GOTOWE D
 
 1. **34 pozycje ze statusem „✅ GOTOWE DO INTEGRACJI” są już na wip** (gałąź -fc jest przodkiem wip). Proponowane brzmienie: „✅ NA WIP”. Lista: 51, 55, 66, 81, 83, 84, 87, 89, 91–93, 94–102, 104–108, 111, 116, 117, 119, 120, 121, 124, 125, 131.
 2. **103 CI-MSRV-RENDERER-NO-RUN** ma naraz „⏳” i „✅”; wariant V1 (`claude-d5-msrv-no-run-fc`, merge `be769948c`) jest na wip. Proponowane: „✅ NA WIP”.
-3. **186 CI-KOLEJKA-GALEZIE** stoi w „▶ W TOKU”, ale run `R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231` ma na wip ostatni werdykt `STATUS: PASS-WITH-NOTES` (runda 2, `17-final-control-r2.md`), a zmiana wyzwalaczy (`bc75adce64`, poz. 167) jest na wip. Proponowane: „✅ ZROBIONE” (do potwierdzenia przez sesję D5, bo treść pozycji mówi „zmiana wyzwalaczy tylko po decyzji”).
+3. **186 CI-KOLEJKA-GALEZIE** stoi w „▶ W TOKU”, ale run `R-CLAUDE-D5-CI-KOLEJKA-GALEZIE-20261231` ma na wip ostatni werdykt `STATUS: PASS-WITH-NOTES` (runda 2, `17-final-control-r2.md`), a commit `bc75adce64` („CI: push na rust-port-wip/claude-* bez pełnego CI, workflow_dispatch wszędzie”) jest na wip i dotyczy wiersza 186 (poprawka, Obrona R1, zarzut 5). Proponowane: „✅ ZROBIONE” (do potwierdzenia przez sesję D5, bo treść pozycji mówi „zmiana wyzwalaczy tylko po decyzji”).
 4. **88 I18N-TEKSTY-3D-RUST** ma „✅” przy niezakończonym etapie 2 (wg treści: 214 niewidocznych, 765 nierozstrzygniętych). Proponowane: „✅ ETAP 1 (SPIS)” i „⏸ ETAP 2 (widoczność)”.
 5. **134 DEP-PARSE5** (W TOKU) jest częściowo zrobione: `src-tauri/frontend-v2/package-lock.json` ma `parse5 8.1.1` (na wip przez `ebd5341ef6`), a `gra/package-lock.json` ma `parse5 8.0.1`. Zmiana w `gra/` jest zakazana bez zgody, więc pozycja zostaje W TOKU do decyzji właściciela.
 
@@ -74,7 +76,7 @@ Pozycje W TOKU bez dowodu zakończenia na wip (zostają W TOKU): 176 TESTY-CZAS-
 
 ## Tabela pozycji D5 (K1)
 
-Legenda dowodu: „-fc na wip” = tip gałęzi -fc jest przodkiem wip; „-fc NIE na wip” = nie jest; „bez gałęzi” = brak odwołania do gałęzi w treści (dowód z treści / SHA); „brak” = brak znacznika statusu.
+Uwaga Obrony R1: poniższa tabela jest historyczna. Poprawiona tabela (SHA tipów gałęzi, wynik ancestry, werdykty) jest w `12-obrona-r1.md` (zarzuty 1, 2, 3, 6). Legenda dowodu: „-fc na wip” = tip gałęzi -fc jest przodkiem wip; „-fc NIE na wip” = nie jest; „bez gałęzi” = brak odwołania do gałęzi w treści (dowód z treści / SHA); „brak” = brak znacznika statusu.
 
 | ID | Nazwa | Rejestr | Dowód | Wniosek |
 |---|---|---|---|---|
