@@ -610,7 +610,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 244. VERIFY-K08B-NAGLOWEK — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) nagłówek verify-k08b-copies wymienia tylko rail|title, skrypt ma 4 partie (uwaga poz. 212). ✅ PO FC 2027-01-01 (k8hd-fc)
 245. CLEAN-BINARIES-BRAMKA — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) tools/clean-test-binaries.test.sh poza lokalną bramką tools-testy-wszystkie: dodać albo zapisać powód. ✅ PO FC 2027-01-01 (clbn-fc)
 246. HARNESSY-UI2-NAPRAWA — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) po poz. 224: naprawa błędów harnessu dla czerwonych ui2b/ui2d/ui2e-cycles i P5, wpięcie zielonych w CI.
-247. CI-CZASY-PO-PARTII-26 — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) po partii 26: czasy jobów z 10 przebiegów wip, porównanie z poz. 211; tylko raport.
+247. CI-CZASY-PO-PARTII-26 — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) po partii 26: czasy jobów z 10 przebiegów wip, porównanie z poz. 211; tylko raport. ✅ PO FC 2027-01-02 (czp26-fc; tylko raport)
 248. BRAMKI-PELNY-BIEG-2 — [HAIKU/medium] (D5 na prośbę orkiestratora 2027-01-01, 2) pełny bieg --wszystkie na świeżym wip z czasem per bramka (po poz. 227), porównanie z poz. 197.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
