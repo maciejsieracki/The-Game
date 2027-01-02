@@ -6,9 +6,9 @@ ZMIANY/COMMIT: Allowlista: katalog runu. Dodane pliki: 10-operator-r1.md (raport
 
 ## Źródło danych (K1)
 - Zapytania wyłącznie REST GET przez `gh api`: `actions/workflows/461483931/runs` (workflow „Frontend v2 (typecheck + harness mapy 168x120 w Chromium)”, plik `.github/workflows/frontend-v2.yml`), `actions/runs/{id}/jobs`. Bez rerunów.
-- Okno: 482 przebiegi od 2026-12-20T15:17Z do 2027-01-01T22:53Z (wszystkie przebiegi workflow w tym zakresie, w tym push i pull_request).
+- Okno: 482 przebiegi od 2026-12-20T15:17Z do 2027-01-01T22:53Z (wszystkie przebiegi workflow w tym zakresie). Zebrane dane zawierają wyłącznie przebiegi z event = push (482 z 482); w oknie nie wystąpił żaden przebieg pull_request.
 - Wyniki: 388 success, 81 failure, 13 cancelled (anulowane: m.in. 52985182648, 52973680546, 52972316092, 52793565174, 52789702287, 52761828162 z 2026-12-30/31; 51729646593…51610314442 z 2026-12-24/25). Czerwone i anulowane są oznaczone w `20-dane-przebiegi-frontend-v2.tsv` (kolumna wynik).
-- Statystyki czasów poniżej liczone z 60 ostatnich przebiegów ze wszystkimi krokami zakończonymi success (`run_id` od 53212311461 wstecz). Czasy to czas ścienny kroku z API (started_at, completed_at), w sekundach.
+- Statystyki czasów poniżej liczone z 60 ostatnich zielonych przebiegów (wynik success, `run_id` od 53212311461 wstecz do 52966225032). Nie każdy krok występuje we wszystkich 60, dlatego przy każdym kroku podano n. Czasy to czas ścienny kroku z API (started_at, completed_at), w sekundach.
 - Czas CPU (user) NIE został zmierzony: REST API tego nie zwraca, a bez rerunów nie ma lokalnego pomiaru w tych samych warunkach. Przy tym ograniczeniu podaję tylko czas ścienny.
 
 ## Pomiar PRZED (stan dziś, workflow `frontend-v2`, jeden job „Typecheck i harness:mapa-duza”, 28 nazwanych kroków)
@@ -19,13 +19,16 @@ Mediana / maksimum z 60 ostatnich zielonych przebiegów:
 | Setup (checkout, setup-node, npm ci) | 3 | 46 | 64 |
 | Instalacja Playwright (chromium) | 19 | 22 | 213 |
 | Chromium gra: tile-yield, gpu3d generatory, mapa 168x120, newgame | 20, 21, 23, 24 | 117 | 140 |
+
+Uwaga do wiersza „Chromium gra”: 117 s to mediana sumy czterech kroków liczona per przebieg (maksimum tej sumy 140 s). Suma median tych kroków (2 + 30 + 6 + 81) wynosi 119 s. Mediany nie sumują się addytywnie, więc obie wartości są poprawne i różnią się tylko definicją.
+Wartości „Cały job” i szacunki wall/suma dla P1/P2 są orientacyjne (składanie median kroków, nie pomiar całego przebiegu).
 | Chromium repin (dwa kroki „Harnesy repin …”) | 26, 27 | 298 | 325 |
 | Reszta testów frontendu (bez Chromium) | pozostałe | 374 | 499 |
 | Cały job (start..koniec ostatniego kroku) | | 838 | 1133 |
 
-Kroki Chromium osobno (mediana s, maks s): Harness tile-yield 2 (4); Generatory gpu3d 30 (31); Harness mapy 168x120 6 (8); Harness nowej gry (newgame) 81 (102); Harnesy repin ui2c/ui3b/ui3c/ui3d 297,5 (325); Harnesy repin ui2a/ui2e/ui2g/ui3a/ui3e (krok dodany później, 6 przebiegów) 83 (89); Instalacja Playwright 22 (213, wartość odstająca).
+Kroki Chromium osobno (n; mediana s, maks s): Harness tile-yield n=51: 2 (4); Generatory gpu3d n=60: 30 (31); Harness mapy 168x120 n=60: 6 (8); Harness nowej gry (newgame) n=60: 81 (102); Harnesy repin ui2c/ui3b/ui3c/ui3d n=58: 297,5 (325); Harnesy repin ui2a/ui2e/ui2g/ui3a/ui3e n=6 (krok dodany później): 83 (89); Instalacja Playwright n=60: 22 (213, wartość odstająca).
 
-Suma kroków Chromium (bez instalacji) na przebieg: mediana 405 s, maksimum 458 s. Około połowy czasu joba to Chromium, a ok. 74 % tego to dwa kroki repin.
+Suma kroków Chromium (bez instalacji) na przebieg: mediana 405 s, maksimum 458 s. Około połowy czasu joba to Chromium, a ok. 73 % tego to dwa kroki repin (mediana sumy obu kroków repin per przebieg 296,5 s z 405 s; sam pierwszy krok repin to 297,5 s).
 
 Uwaga do interpretacji: w przebiegach 53212311461 (ostatni, zielony) wszystkie kroki trwały 951 s; mediana joba z 60 przebiegów to 838 s. Wartości w tabeli są medianami z 60 przebiegów.
 
@@ -67,10 +70,10 @@ TESTY:
 - Bramka tools/i18n/check-new-code-en.mjs (--base f94577c20f --head HEAD): 0 trafień, 0 linii w zakresie (pliki md/tsv w katalogu runu).
 
 BLOKADY:
-- Czas CPU (user) niedostępny przez REST API; bez rerunów nie da się go zmierzyć w tych samych warunkach.
+- Wymóg CPU user z dispatchu: NIESPEŁNIONY. Powód: REST API (`actions/runs/{id}/jobs`) zwraca tylko started_at/completed_at, bez czasu CPU; zmierzenie wymagałoby rerunów, których ten temat nie wykonuje. Propozycja dostarczenia w osobnym temacie (po zgodzie właściciela, bez rerunów w tym temacie): krok w workflow lub lokalny pomiar na obrazie runnera, np. `/usr/bin/time -f '%U %S %e'` owijający każdy krok Chromium, w 3 powtórzeniach na krok i w tych samych warunkach równoległości.
 - Propozycja nie została wdrożona ani przetestowana na runnerze; wymaga osobnego tematu z pełnym zakresem zmian w workflow i skryptach kontroli (punkty 1–4 wyżej).
 - Uprawnienia: gh auth (GH_TOKEN) zgłasza błąd logowania, ale zapytania REST do tego repo działały poprawnie.
 
 RUNDY: 1/10
-NASTĘPNY KROK: Evaluator weryfikuje pomiary (K1: przebiegi i czasy z plików 20/21) i decyzję o wariancie P1 lub P2. Osobny temat wdrożeniowy wymaga zgody właściciela i obejmie zmiany w `frontend-v2.yml`, `web-pins.tsv` i skryptach kontroli ścieżek.
+NASTĘPNY KROK: Evaluator weryfikuje poprawki rundy 2 (opisy okna, n, 73 %, 117 vs 119, wymóg CPU oznaczony NIESPEŁNIONY) i decyzję o wariancie P1 lub P2; wymóg CPU user wymaga osobnego tematu (patrz BLOKADY). Osobny temat wdrożeniowy wymaga zgody właściciela i obejmie zmiany w `frontend-v2.yml`, `web-pins.tsv` i skryptach kontroli ścieżek.
 DEPLOY/PUSH: NIE WYKONANO
