@@ -36,6 +36,16 @@ evidence_line() {
   grep -nE -m1 -- "$2" "$1" 2>/dev/null | cut -d: -f1 || true
 }
 
+# evidence_kind FILE LINE: label of the evidence line, so the table tells a doc comment
+# (//, ///, //!) from code (a use or an import). Does not change any status or count.
+evidence_kind() {
+  if sed -n "${2}p" "$1" | grep -qE '^[[:space:]]*//'; then
+    printf 'doc comment (weaker than a use)'
+  else
+    printf 'code'
+  fi
+}
+
 dept_of() {
   # Files directly in frontend-v2/src (any extension, not subdirectories): frontend i18n (Polish text), department of the code disputed.
   if [[ "$1" =~ ^src-tauri/frontend-v2/src/[^/]+$ ]]; then
@@ -52,7 +62,7 @@ dept_of() {
     rust-port/engine/tests/p6_d4_*)
       line="$(evidence_line "$1" 'civ_engine::domain::(map_generator|mapgen|playable_map_gen)')"
       if [[ -n "$line" ]]; then
-        printf 'D4 MAPGEN\tmap generator test, imports a mapgen module (%s:%s)\tcontent\n' "$1" "$line"
+        printf 'D4 MAPGEN\tmap generator test, imports a mapgen module (%s:%s; evidence: %s)\tcontent\n' "$1" "$line" "$(evidence_kind "$1" "$line")"
       else
         printf 'D4 MAPGEN\tp6_d4_ name only (case glob * also matches subdirectory files, e.g. p6_d4_civ_capacity_data/uruchom-mape.sh, a shell script, not a test); no mapgen import found; owner decision\tdisputed\n'
       fi ;;
@@ -63,12 +73,18 @@ dept_of() {
     rust-port/engine/tests/r3d_*|rust-port/engine/tests/view_*)
       line="$(evidence_line "$1" 'bridge::|civ_view_model|overlays_view|city_view|render_frame|komendami mostu')"
       if [[ -n "$line" ]]; then
-        printf 'D3 SILNIK-DTO\tDTO/view test, uses the bridge or view-model types (%s:%s)\tcontent\n' "$1" "$line"
+        printf 'D3 SILNIK-DTO\tDTO/view test, uses the bridge or view-model types (%s:%s; evidence: %s)\tcontent\n' "$1" "$line" "$(evidence_kind "$1" "$line")"
       else
         printf 'D3 SILNIK-DTO\tr3d_/view_ name only; no bridge or view-model line found; owner decision\tdisputed\n'
       fi ;;
     rust-port/engine/tests/*)
       printf 'D6 ROZGRYWKA\tengine tests outside the patterns above; DZIALY D6 lists rust-port/engine/src (not tests), and DZIALY D5 lists engine tests as infrastructure: owner decision\tdisputed\n' ;;
+    rust-port/view-model/src/game_end.rs)
+      # Line 1 carries the run identifier R-CLAUDE-R3D-D3 (D3), in a doc comment. This evidence
+      # concerns this one file only. The file has no gate hits, so this rule changes no sum, and
+      # it does not decide the status of the rest of rust-port/view-model/.
+      line="$(evidence_line "$1" 'R-CLAUDE-R3D-D3')"
+      printf 'D3 SILNIK-DTO\tview-model game_end.rs: run identifier R-CLAUDE-R3D-D3 (%s:%s), doc comment, weaker than a use; this file only\tcontent\n' "$1" "$line" ;;
     rust-port/view-model/*)
       printf 'D3 SILNIK-DTO\trust-port/view-model: view DTOs; DZIALY does not name the directory, so this is an inference from the directory name; owner decision\tdisputed\n' ;;
     rust-port/client/*)
@@ -80,7 +96,7 @@ dept_of() {
     src-tauri/src/render_payload*.rs)
       line="$(evidence_line "$1" 'civ_view_model|render_payload')"
       if [[ -n "$line" ]]; then
-        printf 'D3 SILNIK-DTO\trender_payload test, uses the view-model DTO types (%s:%s)\tcontent\n' "$1" "$line"
+        printf 'D3 SILNIK-DTO\trender_payload test, uses the view-model DTO types (%s:%s; evidence: %s)\tcontent\n' "$1" "$line" "$(evidence_kind "$1" "$line")"
       else
         printf 'D3 SILNIK-DTO\trender_payload name only; no DTO line found; owner decision\tdisputed\n'
       fi ;;
@@ -92,6 +108,12 @@ dept_of() {
       printf 'D5 CI-NARZEDZIA-I18N\tfrontend i18n (Polish comments and literals, DZIALY D5 line 10); department of frontend code disputed (owner decision)\tdisputed\n' ;;
     src-tauri/frontend-v2/src/ui/*)
       printf 'D5 CI-NARZEDZIA-I18N\tfrontend UI: Polish comments and literals, frontend i18n (DZIALY D5 line 10)\tdefault rule\n' ;;
+    src-tauri/frontend/*)
+      # Legacy frontend (main.js, index.html): not frontend-v2, and DZIALY names no line for it.
+      printf 'D5 CI-NARZEDZIA-I18N\tlegacy frontend src-tauri/frontend: no DZIALY line, no file:line evidence; owner check (D5 i18n or a separate owner)\tdisputed\n' ;;
+    rust-port/i18n/*)
+      # i18n test crate: no DZIALY line names it; D5 is the default only.
+      printf 'D5 CI-NARZEDZIA-I18N\trust-port/i18n tests: no DZIALY line names this directory; owner check\tdisputed\n' ;;
     *)
       printf 'D5 CI-NARZEDZIA-I18N\tdefault rule: tools, CI, harnesses, frontend i18n (DZIALY D5)\tdefault rule\n' ;;
   esac
@@ -171,11 +193,21 @@ awk -F'\t' '{ s[$1 " | " $3] += $4 } END { for (k in s) printf "%6d  %s\n", s[k]
 echo
 reg_default="$(awk -F'\t' '$3=="default rule" {s+=$4} END{print s+0}' "$tmp/classified.tsv")"
 reg_ui="$(awk -F'\t' '$3=="default rule" && $5 ~ /^src-tauri\/frontend-v2\/src\/ui\// {s+=$4} END{print s+0}' "$tmp/classified.tsv")"
+# The 8348 set is mixed: it holds every status, not only the default rule. Its statuses are
+# printed below and must sum to the set total (checked).
 gate_default="$(awk -F'\t' '$5 !~ /^rust-port\/engine\/tests\// && $5 !~ /^src-tauri\/frontend-v2\/src\/ui\// {s+=$4} END{print s+0}' "$tmp/classified.tsv")"
-echo "D5 hits outside rust-port/engine/tests and src/ui (gate default-rule set): ${gate_default}"
+echo "D5 hits outside rust-port/engine/tests and src/ui (mixed set, all statuses): ${gate_default}"
+mix_sum=0
+for st in "catalog/DZIALY" "content" "disputed" "default rule"; do
+  v="$(awk -F'\t' -v st="$st" '$5 !~ /^rust-port\/engine\/tests\// && $5 !~ /^src-tauri\/frontend-v2\/src\/ui\// && $3 == st {s+=$4} END{print s+0}' "$tmp/classified.tsv")"
+  mix_sum=$((mix_sum + v))
+  echo "  of the mixed set, status ${st}: ${v}"
+done
+if [[ "$mix_sum" -ne "$gate_default" ]]; then echo "CHECK FAILED: mixed-set statuses do not sum to the set total"; exit 1; fi
 echo "Default-rule hits after reassignment ("default rule"): ${reg_default}"
 echo "  of which src-tauri/frontend-v2/src/ui (frontend i18n, stays D5): ${reg_ui}"
-echo "  default-rule hits outside src/ui: $((reg_default - reg_ui)) (rest of the gate default set went to D2/D3 by catalog)"
+echo "  default-rule hits outside src/ui (stay D5 as tools, CI and i18n, status default rule): $((reg_default - reg_ui))"
+echo "  the other mixed-set hits (status content, disputed, catalog/DZIALY) are listed by department in the table above"
 echo "Disputed hits: $(awk -F'\t' '$3=="disputed" {s+=$4} END{print s+0}' "$tmp/classified.tsv")"
 
 # ---------------------------------------------------------------------------
