@@ -26,6 +26,9 @@ node tools/i18n/check-new-code-en.mjs --report > "$tmp/report.txt"
 #    (the gate's default rule, kept as D5).
 #    A file whose name suggests a department but which has no such line is
 #    "disputed", never "content".
+#    Weaker evidence: "content" accepts any matching line, including a documentation
+#    comment (//!, e.g. r3d_bitwa_dto_kontrakt.rs:2), not only a use/import line.
+#    Such a match is weaker evidence than a use.
 # ---------------------------------------------------------------------------
 
 # evidence_line FILE ERE: prints the first line number of FILE matching ERE (empty if none).
@@ -42,15 +45,16 @@ dept_of() {
   local line
   case "$1" in
     rust-port/engine/tests/p6_d4_terrain8_state.rs)
-      # Gameplay test: it imports the AI turn, siege and pathfinding modules, not map generation.
+      # Gameplay test: it imports the AI turn, siege and pathfinding modules, and also
+      # map generator modules (lines 15, 22, 84). Disputed: owner decision.
       line="$(evidence_line "$1" 'civ_engine::domain::ai_turn')"
-      printf 'D6 ROZGRYWKA\tgameplay test, imports the AI turn module (%s:%s); not map generation; owner decision\tdisputed\n' "$1" "$line" ;;
+      printf 'D6 ROZGRYWKA\tgameplay test: AI turn/siege/pathfinding (%s:%s); also imports mapgen modules :15, :22, :84; owner decision\tdisputed\n' "$1" "$line" ;;
     rust-port/engine/tests/p6_d4_*)
       line="$(evidence_line "$1" 'civ_engine::domain::(map_generator|mapgen|playable_map_gen)')"
       if [[ -n "$line" ]]; then
         printf 'D4 MAPGEN\tmap generator test, imports a mapgen module (%s:%s)\tcontent\n' "$1" "$line"
       else
-        printf 'D4 MAPGEN\tp6_d4_ name only; no mapgen import found; owner decision\tdisputed\n'
+        printf 'D4 MAPGEN\tp6_d4_ name only (case glob * also matches subdirectory files, e.g. p6_d4_civ_capacity_data/uruchom-mape.sh, a shell script, not a test); no mapgen import found; owner decision\tdisputed\n'
       fi ;;
     rust-port/engine/tests/suite_*|rust-port/engine/tests/parity_suite*|rust-port/engine/tests/*.sh)
       printf 'D5 CI-NARZEDZIA-I18N\tengine test infrastructure (suite_guard, generator, scripts)\tcatalog/DZIALY\n' ;;
