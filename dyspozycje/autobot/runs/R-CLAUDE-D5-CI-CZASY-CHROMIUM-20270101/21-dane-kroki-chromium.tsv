@@ -1,3 +1,4 @@
+run_id	job	conclusion_przebiegu	numer_kroku	nazwa_kroku	conclusion_kroku	start_utc	end_utc
 53191892277	Typecheck i harness:mapa-duza	success	19	Instalacja Playwright (przypieta wersja, poza repo)	success	2027-01-01T20:09:21Z	2027-01-01T20:09:40Z
 53191892277	Typecheck i harness:mapa-duza	success	20	Harness tile-yield (Chromium)	success	2027-01-01T20:09:40Z	2027-01-01T20:09:41Z
 53191892277	Typecheck i harness:mapa-duza	success	21	Generatory danych testow gpu3d (three, Chromium)	success	2027-01-01T20:09:41Z	2027-01-01T20:10:11Z
