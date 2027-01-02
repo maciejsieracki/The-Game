@@ -1,0 +1,25 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-FIXTURES-CACHE-FIX-20270101
+GOAL: Naprawić czerwone generatory fixture (labels, text, image) po trafieniu cache pinów FIXTURES_PIN_CACHE (`git show edb8fb56:...` → "fatal: invalid object name"). Ocena commita 0e951efae9 (raport operatora) wraz z kodem d22a35290079 (allowlista tools/**, .github/workflows/tools-testy.yml, katalog runu).
+ZMIANY/COMMIT: Oceniany HEAD 0e951efae9373a68ddd692694b2a85212d7b9d16 (gałąź claude-wip/d5-fcfx). Diff względem bazy bb3a62e584271d6e2e54c9d7ad0ff1fa8ef0afa1: 6 plików, 81 wstawień, 107 usunięć. Kod: .github/workflows/tools-testy.yml (-9), tools/fixtures-generatory.mjs (+1/-2), tools/fixtures-repro.mjs (-49 net), tools/fixtures-repro.test.mjs (trzy testy cache zastąpione jednym). Dokumenty: 00-dispatch.md, 10-operator-r1.md. Wszystkie zmienione ścieżki mieszczą się w allowlista. gra/ nietknięte. Brak diffu poza allowlistą.
+
+Ocena przeciw kryteriom z dispatchu:
+K1 (odtworzenie i lokalizacja): przyczyna wskazana w kodzie bb3a62e: tools/fixtures-repro.mjs fetchPins, gałąź trafienia cache (`if (cached && ...) { copyFile; tars.set; continue; }`) omija `git fetch` do repozytorium pinów (`git init`), więc generatory runIn 'pin' (tools/fixtures-repro.mjs:630 stepCwd = ctx.pinRepo; rust-port/renderer/tests/fixtures/{labels/gen.mjs:52, text/gen.mjs, image/gen.mjs:39}) nie mają obiektu commita. Hipoteza orkiestratora potwierdzona logicznie z diffu. Log CI (gh run view 53201740695) i sonda lokalna operatora NIE zostały przeze mnie powtórzone; to ustalenie opieram na kodzie, nie na logu.
+K2 (naprawa): usunięcie cache jest dopuszczalne wg dispatchu („jeśli nie, usunąć cache”). Każdy przebieg robi fetch --depth=1 i cat-file -e sha^{commit} przed git archive (tools/fixtures-repro.mjs ok. linii 400-410). Zweryfikowane: w repo nie ma już żadnej referencji do FIXTURES_PIN_CACHE, pinCacheDir, fixtures-pin-cache, isReadableTar, isNonEmptyFile (git grep, poza dyspozycje/). Receptury runIn 'pin' to dokładnie trzy (labels, text, image; tools/fixtures-repro.mjs:281/298/317); tylko one czytają git po pinie. Pozostałe receptury czytają rozpakowany websrc. Kryterium „sprawdzić WSZYSTKIE receptury” spełnione. Wyniki bajtowe: ścieżki odczytu i archiwum nie zmienione.
+K2 (test z trafieniem cache, czerwony bez poprawki): NIE SPEŁNIONE literalnie. Nowy test „pins: every run leaves the pin commit…” przechodzi także na kodzie sprzed zmiany (sprawdzone: przywrócono bb3a62e tools/fixtures-repro.mjs i fixtures-generatory.mjs, node --test tools/fixtures-repro.test.mjs → 28/28 pass; worktree przywrócony przez git checkout). Operator uczciwie to zgłosił. Usunięcie cache czyni scenariusz „trafienie cache” niemożliwym, więc red-without-fix nie da się już odtworzyć w nowym kodzie. To uzasadnione, ale test regresyjny w obecnej formie nie dowodzi poprawki.
+K3 (testy): w świeżym worktree na 0e951ef uruchomiono node --test tools/*.test.mjs tools/i18n/*.test.mjs łącznie: tests 954, pass 954, fail 0, rc 0 (zgodnie z raportem operatora). Testy osobno per plik nie były uruchamiane osobno (ta sama pula). fixtures-repro.test.mjs: 28/28. actionlint .github/workflows/tools-testy.yml: rc 0. git diff --check bb3a62e..0e951ef: czysto. Bramka języka: node tools/i18n/check-new-code-en.mjs --base bb3a62e584271d6e2e54c9d7ad0ff1fa8ef0afa1 --head HEAD → 0 hit(s), 0 warning(s), 23 linii w 3 plikach, exit 0 (rc odczytany z wyjścia, nie z pipe). Dowód cache na CI niemożliwy przed pushem; operator to napisał poprawnie.
+
+Uwaga o atrybucji commitów: trailery zgodne z instrukcją systemową (Co-Authored-By: Claude Haiku 5.5), a nie z dispatchu; nie traktuję tego jako wadę.
+
+Środowisko: worktree ewaluatora /tmp/claude-0/s/978716030049/scratchpad/eval-TURES-CACHE-FIX-20270101-r1 (detached 0e951ef) usunięto po bramkach. Cargo/Tauri nie były potrzebne (zakres tools/ i workflow). Nie pushowano, nie mergowano, nie tworzono PR, nie zmieniano gra/.
+
+BLOKADY: brak blokad technicznych. Nie zweryfikowano logu CI (gh) ani czasu kroku na CI.
+
+RUNDY: 1/10
+NASTĘPNY KROK: Obrona (lub Final Control) rozstrzyga lukę K2-test: albo jawne zaakceptowanie braku testu red-without-fix jako konsekwencji usunięcia cache (wpis w raporcie), albo wzmocnienie testu, które rozróżnia stan sprzed zmiany. Bez tego nie wystawiać PASS. Po pushu na wip: job „Fixture generators” zielony i czas kroku „Reproduce every fixture generator”.
+DEPLOY/PUSH: NIE WYKONANO
+
+Ustalenia:
+1. tools/fixtures-repro.test.mjs:499-520 (test „pins: every run leaves the pin commit…”): test przechodzi na kodzie sprzed zmiany (bb3a62e), więc nie jest regresją dla defektu z cache. Kryterium K2 „test z trafieniem cache, czerwony bez poprawki” nie jest spełnione literalnie. Oczekiwana poprawka: Final Control zapisuje wyraźną akceptację tej luki z uzasadnieniem (usunięcie cache), albo test zostaje wzmocniony tak, by wykrywał powrót ścieżki pomijającej fetch (np. asercja, że fetchPins wykonuje git fetch dla każdego SHA, nawet przy wcześniej obecnym archiwum w work dir).
+2. Pozostałe punkty (K1 log CI, czas na CI) niezweryfikowane przeze mnie; do odnotowania w raporcie integracji, nie blokują oceny kodu.
