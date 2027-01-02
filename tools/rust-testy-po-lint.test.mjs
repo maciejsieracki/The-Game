@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -302,23 +302,32 @@ test('a comment or a step name that mentions cargo test is not a test step', () 
 });
 
 test('main: exit 1 on a violation, 0 when clean, 2 without workflows or jobs', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'rust-testy-po-lint-'));
-  const wf = path.join(root, '.github', 'workflows');
-  mkdirSync(wf, { recursive: true });
+  // Both allocations sit inside the try, so a failing mkdtemp still cleans up the one that succeeded.
+  let root;
+  let empty;
+  try {
+    root = mkdtempSync(path.join(os.tmpdir(), 'rust-testy-po-lint-'));
+    empty = mkdtempSync(path.join(os.tmpdir(), 'rust-testy-po-lint-none-'));
+    const wf = path.join(root, '.github', 'workflows');
+    mkdirSync(wf, { recursive: true });
 
-  writeFileSync(path.join(wf, 'ci.yml'), workflow(job('linux', install, fmt, testStep(null))));
-  const red = quiet(() => main(['--root', root]));
-  assert.equal(red.code, 1);
-  assert.match(red.out, /violations=1/);
+    writeFileSync(path.join(wf, 'ci.yml'), workflow(job('linux', install, fmt, testStep(null))));
+    const red = quiet(() => main(['--root', root]));
+    assert.equal(red.code, 1);
+    assert.match(red.out, /violations=1/);
 
-  writeFileSync(path.join(wf, 'ci.yml'), workflow(job('linux', install, fmt, testStep(GUARDED))));
-  assert.equal(quiet(() => main(['--root', root])).code, 0);
+    writeFileSync(path.join(wf, 'ci.yml'), workflow(job('linux', install, fmt, testStep(GUARDED))));
+    assert.equal(quiet(() => main(['--root', root])).code, 0);
 
-  writeFileSync(path.join(wf, 'ci.yml'), 'name: no jobs here\n');
-  assert.equal(quiet(() => main(['--root', root])).code, 2);
+    writeFileSync(path.join(wf, 'ci.yml'), 'name: no jobs here\n');
+    assert.equal(quiet(() => main(['--root', root])).code, 2);
 
-  const empty = mkdtempSync(path.join(os.tmpdir(), 'rust-testy-po-lint-none-'));
-  assert.equal(quiet(() => main(['--root', empty])).code, 2);
+    assert.equal(quiet(() => main(['--root', empty])).code, 2);
+  } finally {
+    // Both temporary roots are removed after the assertions, also when one of them fails.
+    if (root !== undefined) rmSync(root, { recursive: true, force: true });
+    if (empty !== undefined) rmSync(empty, { recursive: true, force: true });
+  }
 });
 
 // Third rule (topic R-CLAUDE-D5-CI-GPU3D-NAJWOLNIEJSZE-20261225): a run step before the
